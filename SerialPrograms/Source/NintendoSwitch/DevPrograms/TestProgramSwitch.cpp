@@ -5,6 +5,7 @@
  */
 
 #include <iostream>
+#include <stacktrace>
 
 //#include <immintrin.h>
 #include "Common/Cpp/Exceptions.h"
@@ -314,6 +315,13 @@ void TestProgram::program(MultiSwitchProgramEnvironment& env, CancellableScope& 
 //    context->run_string_command("100|LJ:+1:0");
 
 //    console.controller().run_string_command(16ms, "asdf");
+
+
+    auto stacktrace = std::stacktrace::current();
+    std::stringstream ss;
+    ss << stacktrace << endl;
+    std::cerr << ss.str() << std::endl;
+
 
 
 #if 0
