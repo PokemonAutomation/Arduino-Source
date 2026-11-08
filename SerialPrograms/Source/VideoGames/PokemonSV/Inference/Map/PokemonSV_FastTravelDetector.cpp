@@ -69,8 +69,7 @@ bool FastTravelDetector::detect(const ImageViewRGB32& screen){
 
 std::vector<ImageFloatBox> FastTravelDetector::detect_all(const ImageViewRGB32& screen) const{
     const std::vector<std::pair<uint32_t, uint32_t>> filters = {
-        {combine_rgb(180, 180, 180), combine_rgb(255, 255, 255)},
-
+        {combine_rgb(160, 160, 160), combine_rgb(255, 255, 255)},
     };
 
     /* 
