@@ -26,6 +26,7 @@
 #include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/ImageTools/ImageStats_Tests.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
+#include "CommonFramework/Recording/StreamHistory_Tests.h"
 #include "CommonFramework/Tools/GlobalThreadPools.h"
 #include "CommonTools/VisualDetectors/BlackBorderDetector.h"
 #include "CommonTools/OCR/OCR_Tests.h"
@@ -89,6 +90,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     ML::add_tests_ONNXModelParsing(ret);
     ML::add_tests_ONNXModelEditing(ret);
 #endif
+    add_tests_StreamHistory(ret);
     OCR::add_tests(ret);
     Kernels::add_tests(ret);
     Pokemon::add_tests_AutoStorySelect(ret);
