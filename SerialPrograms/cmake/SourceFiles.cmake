@@ -1627,6 +1627,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Inference/PokemonBDSP_ReceivePokemonDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_SelectionArrow.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_SelectionArrow.h
+    Source/PokemonBDSP/Inference/PokemonBDSP_SummaryReader.cpp
+    Source/PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h
     Source/PokemonBDSP/Inference/PokemonBDSP_VSSeekerReaction.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_VSSeekerReaction.h
     Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.cpp
@@ -1635,8 +1637,6 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkScenes.h
     Source/PokemonBDSP/Inference/Rng/PokemonBDSP_EyeBlinkDetector.cpp
     Source/PokemonBDSP/Inference/Rng/PokemonBDSP_EyeBlinkDetector.h
-    Source/PokemonBDSP/Inference/Rng/PokemonBDSP_SummaryReader.cpp
-    Source/PokemonBDSP/Inference/Rng/PokemonBDSP_SummaryReader.h
     Source/PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinyEncounterDetector.cpp
     Source/PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinyEncounterDetector.h
     Source/PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinySparkleSet.cpp
@@ -1723,22 +1723,10 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Programs/PokemonBDSP_OverworldTrigger.h
     Source/PokemonBDSP/Programs/PokemonBDSP_RunFromBattle.cpp
     Source/PokemonBDSP/Programs/PokemonBDSP_RunFromBattle.h
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_AdvanceClock.cpp
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_AdvanceClock.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BedroomSeedFinder.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BedroomSeedFinder.h
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkModel.cpp
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkModel.h
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkRecovery.cpp
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkRecovery.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.h
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngDisplays.cpp
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngDisplays.h
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateReidentifier.cpp
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateReidentifier.h
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateSolver.cpp
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateSolver.h
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_LegendaryReset.cpp
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_LegendaryReset.h
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_ShinyHunt-Fishing.cpp
@@ -1763,6 +1751,18 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Programs/Trading/PokemonBDSP_TradeRoutines.h
     Source/PokemonBDSP/Resources/PokemonBDSP_NameDatabase.cpp
     Source/PokemonBDSP/Resources/PokemonBDSP_NameDatabase.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_AdvanceClock.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_AdvanceClock.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_BlinkModel.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_BlinkModel.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngDisplays.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_StateReidentifier.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_StateReidentifier.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_StateSolver.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_StateSolver.h
     Source/VideoGames/PokemonFRLG/Inference/Box/PokemonFRLG_BoxCellOccupiedDetector.cpp
     Source/VideoGames/PokemonFRLG/Inference/Box/PokemonFRLG_BoxCellOccupiedDetector.h
     Source/VideoGames/PokemonFRLG/Inference/Box/PokemonFRLG_BoxCellReader.cpp
