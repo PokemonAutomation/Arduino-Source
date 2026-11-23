@@ -108,15 +108,17 @@ public:
     const std::string& display_name() const{
         return entry().display_name;
     }
-    const StringSelectEntry& entry() const{
-        return database()[index()];
-    }
+    const StringSelectEntry& entry() const;
 
     void set_by_index(size_t index);
     std::string set_by_slug(const std::string& slug);
     std::string set_by_name(const std::string& display_name);
 
     const StringSelectDatabase& database() const;
+
+    // Replace the list of choices, for a list that depends on other options. 
+    // The current choice is kept if the new list has it, and otherwise changes to a default or the first entry
+    void set_database(StringSelectDatabase database);
 
 
 public:
