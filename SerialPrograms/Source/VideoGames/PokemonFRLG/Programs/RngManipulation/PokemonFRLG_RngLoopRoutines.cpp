@@ -143,7 +143,7 @@ WildCatchOutcome catch_wild_for_seed_id(
 
     go_to_summary(env.console, context);
     pokemon = read_summary(env.console, context, language, species_list);
-    species_stats = RngStatsDatabase::instance().get_nothrow(pokemon.species);
+    species_stats = frlg_rng_stats().get_nothrow(pokemon.species);
     if (species_stats == nullptr){
         env.log("Failed to load base stats for species: \"" + pokemon.species + "\"");
         return WildCatchOutcome::failed;
