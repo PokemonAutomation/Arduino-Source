@@ -79,8 +79,10 @@ StringSelectCellWidget::StringSelectCellWidget(QWidget& parent, StringSelectCell
 
 void StringSelectCellWidget::load_options(){
 //    cout << "load_options()" << endl;
-    const std::vector<StringSelectEntry>& cases = m_value.database().case_list();
-    if (this->count() <= 1){
+    const StringSelectDatabase& database = m_value.database();
+    const std::vector<StringSelectEntry>& cases = database.case_list();
+    if (this->count() <= 1 || m_loaded_database != &database){
+        m_loaded_database = &database;
         global_logger_tagged().log("Loading dropdown with " + tostr_u_commas(cases.size()) + " elements.");
         this->clear();
         for (const StringSelectEntry& item : cases){
@@ -92,6 +94,10 @@ void StringSelectCellWidget::load_options(){
         }
     }
     size_t index = m_value.index();
+    if (index >= cases.size()){
+        //  The list was replaced since it was read. The change will update this again.
+        return;
+    }
     this->setCurrentIndex((int)index);
 
     set_selected_text_color(cases[index].text_color, *this->lineEdit());
