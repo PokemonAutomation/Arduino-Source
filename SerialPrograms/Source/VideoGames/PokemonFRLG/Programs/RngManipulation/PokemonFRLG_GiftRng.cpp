@@ -319,7 +319,7 @@ void GiftRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
     default:
         break;
     }
-    const RngStats& STATS = RngStatsDatabase::instance().get_throw(SPECIES);
+    const RngStats& STATS = frlg_rng_stats().get_throw(SPECIES);
     const int16_t GENDER_THRESHOLD = STATS.gender_threshold;
     const BaseStats& BASE_STATS = STATS.base_stats;
 
