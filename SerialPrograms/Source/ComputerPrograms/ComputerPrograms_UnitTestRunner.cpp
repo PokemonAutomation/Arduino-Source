@@ -30,6 +30,7 @@
 #include "CommonTools/VisualDetectors/BlackBorderDetector.h"
 #include "CommonTools/OCR/OCR_Tests.h"
 #include "Controllers/JoystickTools_Tests.h"
+#include "ML/Models/ML_ModelCache.h"
 
 #include "NintendoSwitch/Inference/NintendoSwitch_CheckOnlineDetector.h"
 #include "NintendoSwitch/Inference/NintendoSwitch_FailedToConnectDetector.h"
@@ -78,6 +79,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_AudioFileLoader(ret);
     add_tests_ImageStats(ret);
     add_tests_JoystickTools(ret);
+    ML::add_tests_ModelCache(ret);
     OCR::add_tests(ret);
     Kernels::add_tests(ret);
     Pokemon::add_tests_AutoStorySelect(ret);

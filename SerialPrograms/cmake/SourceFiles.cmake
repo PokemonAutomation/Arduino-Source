@@ -1319,6 +1319,8 @@ file(GLOB LIBRARY_SOURCES
     Source/ML/Inference/ML_YOLODetector.h
     Source/ML/ML_Panels.cpp
     Source/ML/ML_Panels.h
+    Source/ML/Models/ML_ModelCache.cpp
+    Source/ML/Models/ML_ModelCache.h
     Source/ML/Models/ML_ONNXRuntimeHelpers.cpp
     Source/ML/Models/ML_ONNXRuntimeHelpers.h
     Source/ML/Models/ML_OrtEnv.cpp

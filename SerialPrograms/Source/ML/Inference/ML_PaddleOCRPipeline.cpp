@@ -77,7 +77,6 @@ PaddleOCRPipeline::PaddleOCRPipeline(
     : m_rec_session(
         create_session(
             rec_path,
-            ML_MODEL_CACHE_PATH() + "PaddleOCRPipeline/",
             PerformanceOptions::instance().ONNX_OPTIONS.USE_GPU
         )
     )

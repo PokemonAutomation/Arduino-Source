@@ -32,7 +32,7 @@ namespace ML{
 
 
 SAMEmbedderSession::SAMEmbedderSession(const std::string& model_path, bool use_gpu)
-    : session{create_session(model_path, ML_MODEL_CACHE_PATH() + "SAMEmbedder/", use_gpu)}
+    : session{create_session(model_path, use_gpu)}
     , memory_info{Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeCPU)}
     , input_names{session.GetInputNames()}
     , output_names{session.GetOutputNames()}
@@ -74,7 +74,7 @@ void SAMEmbedderSession::run(const cv::Mat& input_image, std::vector<float>& mod
 
 
 SAMSession::SAMSession(const std::string& model_path, bool use_gpu)
-    : session{create_session(model_path, ML_MODEL_CACHE_PATH() + "SAM/", use_gpu)}
+    : session{create_session(model_path, use_gpu)}
     , memory_info{Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeCPU)}
     , input_names{session.GetInputNames()}
     , output_names{session.GetOutputNames()}

@@ -161,7 +161,6 @@ PaddleOCRDetector::PaddleOCRDetector(const std::string& model_path, PaddleOCRDet
     , m_session(
         create_session(
             model_path,
-            ML_MODEL_CACHE_PATH() + "PaddleOCRDetector/",
             PerformanceOptions::instance().ONNX_OPTIONS.USE_GPU
         )
     )
