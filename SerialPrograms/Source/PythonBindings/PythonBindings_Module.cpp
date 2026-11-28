@@ -87,7 +87,12 @@ public:
         return std::vector<std::string>(m_recent.end() - count, m_recent.end());
     }
 
-    virtual void log(const std::string& msg, PokemonAutomation::Color color = PokemonAutomation::Color()) override{
+    // Keep lines of every level, ignoring arg `level`.
+    virtual void log(
+        const std::string& msg,
+        PokemonAutomation::Color color = PokemonAutomation::Color(),
+        PokemonAutomation::LogLevel level = PokemonAutomation::LogLevel::Info
+    ) override{
         PokemonAutomation::LockGuard<PokemonAutomation::Mutex> lg(m_lock);
         if (m_stderr){
             std::cerr << msg << std::endl;

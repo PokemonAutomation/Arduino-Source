@@ -15,14 +15,14 @@ SerialLogger::SerialLogger(Logger& logger, bool log_everything)
     : m_logger(logger)
     , m_history(200)
 {}
-void SerialLogger::log(const char* msg, Color color){
+void SerialLogger::log(const char* msg, Color color, LogLevel level){
     if (ok_to_log()){
-        m_logger.log(msg, color);
+        m_logger.log(msg, color, level);
     }
 }
-void SerialLogger::log(const std::string& msg, Color color){
+void SerialLogger::log(const std::string& msg, Color color, LogLevel level){
     if (ok_to_log()){
-        m_logger.log(msg, color);
+        m_logger.log(msg, color, level);
     }
 }
 
