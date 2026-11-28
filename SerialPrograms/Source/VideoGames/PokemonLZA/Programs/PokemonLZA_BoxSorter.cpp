@@ -8,10 +8,10 @@
 #include <sstream>
 #include <algorithm>
 #include "Common/Cpp/Exceptions.h"
+#include "Common/Cpp/Json/JsonArray.h"
 #include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
-#include "CommonFramework/Tools/ErrorDumper.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonTools/StartupChecks/StartProgramChecks.h"
@@ -21,7 +21,6 @@
 #include "Pokemon/Resources/Pokemon_PokemonNames.h"
 #include "Pokemon/Pokemon_BoxCursor.h"
 #include "Pokemon/Pokemon_CollectedPokemonInfo.h"
-#include "VideoGames/PokemonHome/Inference/PokemonHome_BoxGenderDetector.h"
 #include "VideoGames/PokemonLZA/Inference/Boxes/PokemonLZA_BoxDetection.h"
 #include "VideoGames/PokemonLZA/Inference/Boxes/PokemonLZA_BoxInfoDetector.h"
 #include "VideoGames/PokemonLZA/Resources/PokemonLZA_AvailablePokemon.h"
@@ -77,7 +76,7 @@ BoxSorter::BoxSorter()
         )
     , SORT_TABLE(
           "<b>Sort Order Rules:</b><br>Sort order rules will be applied top to bottom.",
-          {SortingRuleType::DexNo, SortingRuleType::Shiny, SortingRuleType::Alpha}
+          {SortingRuleType::DexNo, SortingRuleType::Shiny, SortingRuleType::Alpha, SortingRuleType::Gender}
           )
     , OUTPUT_FILE(
           false,
@@ -148,7 +147,7 @@ std::string create_overlay_info(const CollectedPokemonInfo& pokemon, const BoxDe
     char dex_str[6];
     snprintf(dex_str, sizeof(dex_str), "%03d", dex_number_detector.dex_number());
     overlay_log += std::string(dex_str) + " " + display_name;
-    if(pokemon.gender == StatsHuntGenderFilter::Male){
+    if (pokemon.gender == StatsHuntGenderFilter::Male){
         overlay_log += " " + UNICODE_MALE;
     }else if (pokemon.gender == StatsHuntGenderFilter::Female){
         overlay_log += " " + UNICODE_FEMALE;
@@ -248,12 +247,14 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     // SomethingInBoxCellWatcher non_empty_watcher(COLOR_BLUE, &env.console.overlay());
     BoxShinyDetector shiny_detector(COLOR_RED, &env.console.overlay());
     BoxAlphaDetector alpha_detector(COLOR_RED, &env.console.overlay());
+    const BoxGenderReader gender_reader;
     SomethingInBoxCellDetector non_empty_detector(COLOR_BLUE, &env.console.overlay());
     BoxDexNumberDetector dex_number_detector(env.console);
 
     box_detector.make_overlays(video_overlay_set);
     shiny_detector.make_overlays(video_overlay_set);
     alpha_detector.make_overlays(video_overlay_set);
+    gender_reader.make_overlays(video_overlay_set);
     non_empty_detector.make_overlays(video_overlay_set);
     dex_number_detector.make_overlays(video_overlay_set);
 
@@ -288,11 +289,14 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
                 );
                 
                 pbf_wait(context, 100ms); // wait some time for the pokemon info to be updated
+                context.wait_for_all_requests();
                 VideoSnapshot screen = env.console.video().snapshot();
-                
-                if(non_empty_detector.detect(screen)){
+
+                if (non_empty_detector.detect(screen)){
                     stats.pkmn++;
                     env.update_stats();
+
+                    StatsHuntGenderFilter gender = gender_reader.read(screen);
 
                     bool dex_number_detected = dex_number_detector.detect(screen);
                     if (!dex_number_detected){
@@ -326,6 +330,7 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
                             .name_slug = name_slug,
                             .shiny = shiny_detector.detect(screen),
                             .alpha = alpha_detector.detect(screen),
+                            .gender = gender,
                             .primary_type = primary_type,
                             .secondary_type = secondary_type,
                         }
