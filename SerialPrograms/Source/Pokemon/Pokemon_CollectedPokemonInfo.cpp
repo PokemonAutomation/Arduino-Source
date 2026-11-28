@@ -35,7 +35,9 @@ bool operator==(const CollectedPokemonInfo& lhs, const CollectedPokemonInfo& rhs
            lhs.tera_type == rhs.tera_type &&
            lhs.origin_mark == rhs.origin_mark &&
            lhs.language_of_origin == rhs.language_of_origin &&
-           lhs.level == rhs.level;
+           lhs.level == rhs.level &&
+           lhs.regional_dex == rhs.regional_dex &&
+           lhs.national_dex_number == rhs.national_dex_number;
 }
 
 
@@ -134,6 +136,12 @@ std::ostream& operator<<(std::ostream& os, const std::optional<CollectedPokemonI
         // NOTE edit when adding new struct members
         os << "(";
         os << "dex: " << pokemon->dex_number << " " << pokemon->name_slug << " ";
+        if (pokemon->regional_dex){
+            os << pokemon->regional_dex->region << ":" << pokemon->regional_dex->number << " ";
+        }
+        if (pokemon->national_dex_number){
+            os << "national:" << *pokemon->national_dex_number << " ";
+        }
         os << "level:" << (unsigned)pokemon->level << " ";
         os << "shiny:" << (pokemon->shiny ? "true" : "false") << " ";
         os << "gmax:" << (pokemon->gmax ? "true" : "false") << " ";
@@ -193,6 +201,13 @@ void save_boxes_data_to_json(const std::vector<std::optional<CollectedPokemonInf
             // NOTE edit when adding new struct members
             pokemon["name"] = current_pokemon->name_slug;
             pokemon["dex"] = current_pokemon->dex_number;
+            if (current_pokemon->regional_dex){
+                pokemon["dex_region"] = current_pokemon->regional_dex->region;
+                pokemon["regional_dex_number"] = current_pokemon->regional_dex->number;
+            }
+            if (current_pokemon->national_dex_number){
+                pokemon["national_dex_number"] = *current_pokemon->national_dex_number;
+            }
             pokemon["level"] = current_pokemon->level;
             pokemon["shiny"] = current_pokemon->shiny;
             pokemon["gmax"] = current_pokemon->gmax;

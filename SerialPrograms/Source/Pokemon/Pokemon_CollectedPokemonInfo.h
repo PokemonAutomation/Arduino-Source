@@ -21,6 +21,13 @@ namespace PokemonAutomation{
 namespace Pokemon{
 
 
+struct RegionalDexNumber{
+    std::string region;
+    uint16_t number;
+
+    bool operator==(const RegionalDexNumber&) const = default;
+};
+
 struct CollectedPokemonInfo{
     const std::vector<SortingRule>* preferences;
 
@@ -42,6 +49,8 @@ struct CollectedPokemonInfo{
     OriginMark origin_mark = OriginMark::NONE;
     std::string language_of_origin = "";
     uint8_t level = 0; // 0 when not read by the program.
+    std::optional<RegionalDexNumber> regional_dex;
+    std::optional<uint16_t> national_dex_number;
 };
 
 bool operator==(const CollectedPokemonInfo& lhs, const CollectedPokemonInfo& rhs);

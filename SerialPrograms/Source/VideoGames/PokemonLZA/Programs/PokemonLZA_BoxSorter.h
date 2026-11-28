@@ -16,8 +16,11 @@
 
 
 namespace PokemonAutomation{
+    class UnitTestDatabase;
 namespace NintendoSwitch{
 namespace PokemonLZA{
+
+void add_tests_BoxSorterDexIdentity(UnitTestDatabase& database);
 
 class BoxSorter_Descriptor : public SingleSwitchProgramDescriptor{
 public:

@@ -7,6 +7,7 @@
 #include <optional>
 #include <sstream>
 #include <algorithm>
+#include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Json/JsonArray.h"
 #include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
@@ -19,6 +20,7 @@
 #include "Pokemon/Inference/Pokemon_TypeReader.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "Pokemon/Resources/Pokemon_PokemonNames.h"
+#include "Pokemon/Resources/Pokemon_PokemonSlugs.h"
 #include "Pokemon/Pokemon_BoxCursor.h"
 #include "Pokemon/Pokemon_CollectedPokemonInfo.h"
 #include "VideoGames/PokemonLZA/Inference/Boxes/PokemonLZA_BoxDetection.h"
@@ -221,6 +223,51 @@ void sort(
     }
 }
 
+// regional_number has already been validated against its dex by BoxDexNumberDetector.
+static bool set_box_dex_info(CollectedPokemonInfo& pokemon, DexType dex, uint16_t regional_number){
+    const bool hyperspace = dex == DexType::HYPERSPACE;
+    const auto& regional_slugs = hyperspace ? HYPERSPACE_DEX_SLUGS() : LUMIOSE_DEX_SLUGS();
+    const auto& species = regional_slugs[regional_number - 1];
+    const auto& national = SLUGS_TO_NATIONAL_DEX();
+    const auto match = national.find(species);
+    if (match == national.end()){
+        return false;
+    }
+
+    pokemon.name_slug = species;
+    pokemon.dex_number = static_cast<uint16_t>(regional_number + (hyperspace ? LUMIOSE_DEX_SLUGS().size() : 0));
+    pokemon.regional_dex = RegionalDexNumber{hyperspace ? "hyperspace" : "lumiose", regional_number};
+    pokemon.national_dex_number = static_cast<uint16_t>(match->second);
+    return true;
+}
+
+class Test_BoxSorterDexIdentity : public UnitTest{
+public:
+    Test_BoxSorterDexIdentity() : UnitTest("PokemonLZA::BoxSorterDexIdentity") {}
+
+    virtual UnitTestResult run(Logger&, CancellableScope&) const override{
+        CollectedPokemonInfo lumiose{};
+        CollectedPokemonInfo hyperspace{};
+        if (!set_box_dex_info(lumiose, DexType::LUMIOSE, 1) ||
+            lumiose.name_slug != "chikorita" || lumiose.dex_number != 1 ||
+            lumiose.regional_dex != RegionalDexNumber{"lumiose", 1} || lumiose.national_dex_number != 152
+        ){
+            return "L001 must map to Chikorita, regional sort key 1 and National Dex number 152.";
+        }
+        if (!set_box_dex_info(hyperspace, DexType::HYPERSPACE, 1) ||
+            hyperspace.name_slug != "mankey" || hyperspace.dex_number != 233 ||
+            hyperspace.regional_dex != RegionalDexNumber{"hyperspace", 1} || hyperspace.national_dex_number != 56
+        ){
+            return "H001 must map to Mankey, regional sort key 233 and National Dex number 56.";
+        }
+        return true;
+    }
+};
+
+void add_tests_BoxSorterDexIdentity(UnitTestDatabase& database){
+    database.add<Test_BoxSorterDexIdentity>();
+}
+
 void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     StartProgramChecks::check_performance_class_wired_or_wireless(context);
 
@@ -311,30 +358,26 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
                         );
                     }
 
-                    // XXX TODO: change code to use regional dex, both Lumiose and Hyperspace
-                    uint16_t dex_number = dex_number_detector.dex_number();
-                    std::string name_slug;
-                    // env.log_to_ui(std::to_string(dex_number_detector.dex_type_color_ratio()));
-                    if (dex_number_detector.dex_type() == DexType::HYPERSPACE){
-                        name_slug = HYPERSPACE_DEX_SLUGS()[dex_number-1];
-                        dex_number += (uint16_t)LUMIOSE_DEX_SLUGS().size();
-                    }else{
-                        name_slug = LUMIOSE_DEX_SLUGS()[dex_number-1];
-                    }
-                    
                     auto [primary_type, secondary_type] = read_pokemon_types(screen, ImageFloatBox(0.467, 0.256, 0.110, 0.041), PokemonTypeGeneration::GEN9);
-                    boxes_data.push_back(
-                        CollectedPokemonInfo{
-                            .preferences = &sort_preferences,
-                            .dex_number = static_cast<uint16_t>(dex_number),
-                            .name_slug = name_slug,
-                            .shiny = shiny_detector.detect(screen),
-                            .alpha = alpha_detector.detect(screen),
-                            .gender = gender,
-                            .primary_type = primary_type,
-                            .secondary_type = secondary_type,
-                        }
+                    CollectedPokemonInfo pokemon{
+                        .preferences = &sort_preferences,
+                        .shiny = shiny_detector.detect(screen),
+                        .alpha = alpha_detector.detect(screen),
+                        .gender = gender,
+                        .primary_type = primary_type,
+                        .secondary_type = secondary_type,
+                    };
+                    if (!set_box_dex_info(pokemon, dex_number_detector.dex_type(), dex_number_detector.dex_number())){
+                        std::ostringstream error;
+                        error << "Box Sorter: No National Dex mapping for "
+                              << (dex_number_detector.dex_type() == DexType::HYPERSPACE ? "H" : "L")
+                              << dex_number_detector.dex_number() << " at box " << box_idx + 1
+                              << " of the scan, row " << row + 1 << ", column " << column + 1 << ".";
+                        OperationFailedExceptionWithScreenshot::fire(
+                            ErrorReportMode::SEND_ERROR_REPORT, error.str(), env.console
                         );
+                    }
+                    boxes_data.emplace_back(std::move(pokemon));
                     ss << "\u2705 " ;    //  checkbox
                     env.log_to_ui(create_overlay_info(*boxes_data.back(), dex_number_detector));
                 }else{
