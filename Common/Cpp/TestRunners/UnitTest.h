@@ -9,6 +9,7 @@
 
 #include <memory>
 #include <string>
+#include <type_traits>
 #include "Common/Cpp/Logging/AbstractLogger.h"
 
 namespace PokemonAutomation{
@@ -43,6 +44,12 @@ struct UnitTestResult{
         : result(p_result)
         , message(std::move(p_message))
     {}
+    //  Stop numbers from turning into a result. Without this, `UnitTestResult(1)` becomes into
+    //  `UnitTestResult(true)` and passes the test, even when the 1 was meant as an error code.
+    //  `UnitTestResult(0)` can also become `UnitTestResult(nullptr)` to crash the code.
+    template <typename Number>
+        requires (std::is_arithmetic_v<Number> && !std::is_same_v<Number, bool>)
+    UnitTestResult(Number) = delete;
 };
 
 

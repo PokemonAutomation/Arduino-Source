@@ -1108,8 +1108,7 @@ public:
             }
         }
         if (region == MapRegion::NONE){
-            cout << "Error: filename should contain a region name (e.g. \"Fieldlands\")." << endl;
-            return 1;
+            return "Error: the file name should contain a region name (e.g. \"Fieldlands\"): " + image_paths()[0];
         }
 
         const std::string mmo_revealed_txt_path = (parent_dir / Filesystem::Path("_" + base_name + ".txt")).string();
