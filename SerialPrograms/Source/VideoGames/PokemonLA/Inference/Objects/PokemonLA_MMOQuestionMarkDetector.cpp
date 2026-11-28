@@ -330,6 +330,7 @@ public:
         }else{ // Region keyword found
             if (target_region_index < 0 || target_num_MMOs_on_region_map < 0){
                 cerr << "Error: need a region name and a number of MMOs in the filename (e.g. image-Fieldlands_5.png)." << endl;
+                return "Error: need a region name and a number of MMOs in the filename (e.g. image-Fieldlands_5.png).";
             }
             const auto results = detector.detect_MMOs_on_region_map(image);
             TEST_RESULT_EQUAL_STR((int)results.size(), target_num_MMOs_on_region_map);
