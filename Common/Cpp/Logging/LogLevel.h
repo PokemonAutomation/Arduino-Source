@@ -20,11 +20,11 @@ namespace PokemonAutomation{
 // The names are PascalCase: an all-caps `ERROR` would clash with the `ERROR` macro of
 // the Windows headers.
 enum class LogLevel{
-    // Details of each step, logged on every call, e.g. the result of every OCR read
-    // or image match. Useful to debug, but they flood the log.
+    // Finer details than Debug, logged on every small step. They flood the log even
+    // when debugging, so only turn them on to follow one step closely.
     Verbose,
-    // Details to debug a problem that are not logged on every call, e.g. which asset
-    // file is loaded.
+    // Details useful to debug a problem, e.g. the result of every OCR read or image
+    // match, or which asset file is loaded.
     Debug,
     // What the program is doing, e.g. which program starts and what high level steps
     // it takes.
