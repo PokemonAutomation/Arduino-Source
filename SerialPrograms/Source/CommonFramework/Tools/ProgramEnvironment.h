@@ -9,6 +9,7 @@
 
 #include "Common/Compiler.h"
 #include "Common/Cpp/Logging/AbstractLogger.h"
+#include "Common/Cpp/Logging/LogWrapper.h"
 
 namespace PokemonAutomation{
 
@@ -20,7 +21,7 @@ struct ProgramInfo;
 
 struct ProgramEnvironmentData;
 
-class ProgramEnvironment{
+class ProgramEnvironment : public LogWrapper{
 public:
     virtual ~ProgramEnvironment() = default;
     ProgramEnvironment(
@@ -34,13 +35,7 @@ public:
 
 
 public:
-    //  Logging
-    Logger& logger(){ return m_logger; }
-    void log(const char* msg, Color color = Color()){ m_logger.log(msg, color); }
-    void log(const std::string& msg, Color color = Color()){ m_logger.log(msg, color); }
-
     virtual void log_to_ui(const std::string& msg, Color color = Color()){}
-
 
 public:
     //  Stats Management
@@ -58,7 +53,6 @@ public:
 private:
     const ProgramInfo& m_program_info;
     ProgramSession& m_session;
-    Logger& m_logger;
 
     StatsTracker* m_current_stats;
     const StatsTracker* m_historical_stats;

@@ -22,9 +22,9 @@ ProgramEnvironment::ProgramEnvironment(
     StatsTracker* current_stats,
     const StatsTracker* historical_stats
 )
-    : m_program_info(program_info)
+    : LogWrapper(session.logger())
+    , m_program_info(program_info)
     , m_session(session)
-    , m_logger(session.logger())
     , m_current_stats(current_stats)
     , m_historical_stats(historical_stats)
 {}
@@ -37,7 +37,7 @@ const ProgramInfo& ProgramEnvironment::program_info() const{
 void ProgramEnvironment::update_stats(){
     m_session.report_stats_changed();
     if (m_current_stats){
-        m_logger.log("Current Stats: " + m_current_stats->to_str(StatsTracker::PrintMode::DUMP));
+        log("Current Stats: " + m_current_stats->to_str(StatsTracker::PrintMode::DUMP));
     }
 }
 

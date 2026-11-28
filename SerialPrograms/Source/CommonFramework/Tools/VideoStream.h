@@ -19,6 +19,7 @@
 
 #include <string>
 #include "Common/Cpp/Logging/AbstractLogger.h"
+#include "Common/Cpp/Logging/LogWrapper.h"
 #include "Common/Cpp/Containers/Pimpl.h"
 
 namespace PokemonAutomation{
@@ -33,7 +34,7 @@ class VisualInferencePivot;
 class AudioInferencePivot;
 
 
-class VideoStream{
+class VideoStream : public LogWrapper{
 public:
     VideoStream(VideoStream&& x);
     void operator=(VideoStream&& x) = delete;
@@ -49,15 +50,6 @@ public:
         const StreamHistorySession& history,
         VideoOverlay& overlay
     );
-
-    //  log(string-like msg, Color color = Color())
-    //  string-like can be const char* or std::string
-    template <class... Args>
-    void log(Args&&... args){
-        m_logger.log(std::forward<Args>(args)...);
-    }
-
-    Logger& logger(){ return m_logger; }
 
     AudioFeed& audio(){ return m_audio; }
     VideoFeed& video(){ return m_video; }
@@ -76,8 +68,6 @@ public:
 
 
 private:
-    Logger& m_logger;
-
     AudioFeed& m_audio;
     VideoFeed& m_video;
     const StreamHistorySession& m_history;
