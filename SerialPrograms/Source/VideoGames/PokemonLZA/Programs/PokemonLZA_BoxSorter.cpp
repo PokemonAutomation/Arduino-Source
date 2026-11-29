@@ -296,10 +296,14 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
 
                     bool dex_number_detected = dex_number_detector.detect(screen);
                     if (!dex_number_detected){
+                        std::ostringstream error;
+                        error << "Box Sorter: Invalid "
+                              << (dex_number_detector.dex_type() == DexType::HYPERSPACE ? "Hyperspace" : "Lumiose")
+                              << " dex number " << dex_number_detector.dex_number_when_error()
+                              << " at box " << box_idx + 1 << " of the scan, row " << row + 1
+                              << ", column " << column + 1 << ".";
                         OperationFailedExceptionWithScreenshot::fire(
-                            ErrorReportMode::SEND_ERROR_REPORT,
-                            "BoxSorting Check Summary: Unable to read a correct dex number, found: " + std::to_string(dex_number_detector.dex_number_when_error()),
-                            env.console
+                            ErrorReportMode::SEND_ERROR_REPORT, error.str(), env.console
                         );
                     }
 

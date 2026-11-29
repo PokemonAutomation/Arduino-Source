@@ -16,6 +16,7 @@
 
 namespace PokemonAutomation{
     class Logger;
+    class UnitTestDatabase;
 namespace NintendoSwitch{
 namespace PokemonLZA{
 
@@ -157,6 +158,8 @@ private:
     double m_dex_type_color_ratio = 0.0;
     int m_dex_number_when_error = 0;
 };
+
+void add_tests_BoxDexNumberBounds(UnitTestDatabase& database);
 
 
 }
