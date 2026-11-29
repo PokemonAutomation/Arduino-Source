@@ -8,6 +8,7 @@
 #define PokemonAutomation_GlobalSettingsPanel_H
 
 #include "Common/Cpp/Containers/Pimpl.h"
+#include "Common/Cpp/Logging/LogLevel.h"
 #include "Common/Cpp/Options/EnumDropdownOption.h"
 #include "Common/Cpp/Options/ConfigOption.h"
 #include "Common/Cpp/Options/StaticTextOption.h"
@@ -92,6 +93,7 @@ public:
     Pimpl<ResolutionOption> WINDOW_SIZE;
     Pimpl<ResolutionOption> LOG_WINDOW_SIZE;
     BooleanCheckBoxOption LOG_WINDOW_STARTUP;
+    EnumDropdownOption<LogLevel> LOG_WINDOW_LEVEL;
 
     Pimpl<KeyboardLayoutOption> KEYBOARD_CONTROLS_LAYOUT;
 
