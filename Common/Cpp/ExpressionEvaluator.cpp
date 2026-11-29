@@ -280,7 +280,6 @@ int64_t parse_expression(
     for (const auto& item : num){
         if (item.first == 0){
             stack.push_back(item.second);
-            num.pop_back();
             continue;
         }
         switch (item.first){
