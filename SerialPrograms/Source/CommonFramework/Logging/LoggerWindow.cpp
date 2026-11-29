@@ -19,7 +19,7 @@
 namespace PokemonAutomation{
 
 
-void LoggerWindow::log(const std::string& msg, Color color){
+void LoggerWindow::log(const std::string& msg, Color color, LogLevel){
     QString new_lines = to_window_str(msg, color);
 
     bool pending_update = false;
@@ -121,7 +121,7 @@ LoggerWindow::LoggerWindow(QWidget* parent)
     GlobalSettings::instance().LOG_WINDOW_SIZE->Y_POS.add_listener(*this);
 
     for (const LogLine& item : global_last_log_history().get_recent(MAX_LINES)){
-        log(item.text, item.color);
+        log(item.text, item.color, item.level);
     }
 
     log("================================================================================");

@@ -2,9 +2,8 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  A Qt-free file logger that writes log messages to a file with optional
- *  log rotation. Supports listeners for UI integration (e.g., displaying
- *  logs in a Qt window without coupling the core logger to Qt).
+ *  A file logger that writes log messages to a file with optional
+ *  log rotation. Supports listeners for UI integration.
  */
 
 #ifndef PokemonAutomation_Logging_FileLogger_H
@@ -36,8 +35,8 @@ struct FileLoggerConfig{
 // 3. Notifies registered listeners when a log message is written (for UI integration)
 // 4. Keeps track of recent log lines for retrieval via get_last()
 //
-// The Listener interface allows Qt GUI components to receive log messages
-// without the core logger depending on Qt.
+// The Listener interface allows GUI components to receive log messages
+// without the core logger depending on GUI.
 class FileLogger : public Logger{
 public:
     // Construct a FileLogger with the given configuration.
@@ -48,9 +47,22 @@ public:
     ~FileLogger();
     void stop() noexcept;
 
-    // Logger interface implementation
-    virtual void log(const std::string& msg, Color color = Color()) override;
-    virtual void log(std::string&& msg, Color color = Color()) override;
+    // Log one line to file.
+    // Implemented Logger interface.
+    // The file keeps lines of every level, ignoring param `level`.
+    virtual void log(
+        const std::string& msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override;
+    // Log one line to file.
+    // Implemented Logger interface.
+    // The file keeps lines of every level, ignoring param `level`.
+    virtual void log(
+        std::string&& msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override;
 
 private:
     // Normalize newlines: convert \r\n to \n, remove trailing newline.

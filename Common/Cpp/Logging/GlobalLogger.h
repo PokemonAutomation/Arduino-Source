@@ -13,25 +13,33 @@
 
 namespace PokemonAutomation{
 
-
 class LastLogTracker;
+class MultiOutputLogger;
 
 
-// Return a global raw `FileLogger`. `FileLogger` is defined in FileLogger.h.
-// "raw" here means the logger does not add any timestamp or tags to the incoming log lines.
+// Return the global logger whose actual class is `MultiOutputLogger` defined in MultiOutputLogger.h.
+// "raw" here means the returned logger prints the log messages directly, with no tag support
+// or copying the log to stdout.
 //
-// To initialize the global logger, implement `FileLoggerConfig make_global_config()` at
-// Main.cpp to return the config for the global logger. If this function is not implemented,
-// the program will not compile.
+// For additional tag support or copying the log to stdout, see:
+// SerialPrograms/Source/CommonFramework/Logging/Logger.h.
+//
+// The global logger will be initialized in Main.cpp at program startup to add listener
+// `global_last_log_history()`, `global_file_logger()` and the main log GUI window if
+// applicable to receive log lines from the global logger.
 Logger& global_logger_raw();
 
 
+// Return the global `LastLogTracker` defined in LastLogTracker.h.
+// This LastLogTracker will be hooked up to `global_logger_raw()` in Main.cpp at program startup
+// so you can get last log lines from the global logger from this `LastLogTracker`.
 LastLogTracker& global_last_log_history();
 
 
-//  This is the same as above, but is pre-casted to the actual type.
-//  Use this during setup to add all the logger listeners.
-class MultiOutputLogger;
+// Return the global `MultiOutputLogger` defined in MultiOutputLogger.h.
+// Unlike `global_logger_raw()`, this returns the actual class type
+// so you can call `MultiOutputLogger.add_listener()` in Main.cpp at program startup
+// to setup multiple log destinations.
 MultiOutputLogger& global_multi_logger();
 
 

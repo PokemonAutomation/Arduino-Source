@@ -22,13 +22,13 @@ TaggedLogger::TaggedLogger(TaggedLogger& logger, std::string tag)
     m_tags.emplace_back(std::move(tag));
 }
 
-void TaggedLogger::log(const std::string& msg, Color color){
+void TaggedLogger::log(const std::string& msg, Color color, LogLevel level){
     std::string str = current_time_to_str() + " - ";
     for (const std::string& tag : m_tags){
         str += "[" + tag + "]";
     }
     str += ": " + msg;
-    m_logger.log(std::move(str), color);
+    m_logger.log(std::move(str), color, level);
 }
 
 

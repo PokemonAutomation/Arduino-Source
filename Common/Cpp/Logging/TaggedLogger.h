@@ -36,8 +36,17 @@ public:
     //  Get the underlying base logger.
     Logger& base_logger(){ return m_logger; }
 
-    //  Logger interface: prepends timestamp and tag, then forwards to base logger.
-    virtual void log(const std::string& msg, Color color = Color()) override;
+    //  Keep the other `Logger::log()` overloads callable on a `TaggedLogger`,
+    //  e.g. `log(msg, LogLevel::Debug)`. Declaring `log()` below would hide them.
+    using Logger::log;
+
+    //  Logger interface: prepends timestamp and tag, then forwards the line, with its
+    //  color and level, to the base logger.
+    virtual void log(
+        const std::string& msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override;
 
 private:
     Logger& m_logger;

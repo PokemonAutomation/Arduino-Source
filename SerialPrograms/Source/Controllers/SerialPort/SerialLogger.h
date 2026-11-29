@@ -20,8 +20,16 @@ class SerialLogger : public Logger{
 public:
     SerialLogger(Logger& logger, bool log_everything);
 
-    virtual void log(const char* msg, Color color = COLOR_DARKGREEN) override;
-    virtual void log(const std::string& msg, Color color = COLOR_DARKGREEN) override;
+    virtual void log(
+        const char* msg,
+        Color color = COLOR_DARKGREEN,
+        LogLevel level = LogLevel::Info
+    ) override;
+    virtual void log(
+        const std::string& msg,
+        Color color = COLOR_DARKGREEN,
+        LogLevel level = LogLevel::Info
+    ) override;
 
 private:
     bool ok_to_log();
