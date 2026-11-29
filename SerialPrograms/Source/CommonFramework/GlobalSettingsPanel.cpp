@@ -119,6 +119,19 @@ GlobalSettings::GlobalSettings()
         LockMode::UNLOCK_WHILE_RUNNING,
         false
     )
+    , LOG_WINDOW_LEVEL(
+        "<b>Output Window log level:</b>",
+        {
+            {LogLevel::Verbose,     "verbose",      "Verbose: show every possible log line"},
+            {LogLevel::Debug,       "debug",        "Debug: show debug and other logs below"},
+            {LogLevel::Info,        "info",         "Info: (default) show info and other logs below"},
+            {LogLevel::Warning,     "warning",      "Warning: show warning and other logs below"},
+            {LogLevel::Error,       "error",        "Error: show error and critical logs"},
+            {LogLevel::Critical,    "critical",     "Critical: show only critical logs"},
+        },
+        LockMode::UNLOCK_WHILE_RUNNING,
+        LogLevel::Verbose
+    )
     , KEYBOARD_CONTROLS_LAYOUT(
         CONSTRUCT_TOKEN,
         "<b>System Keyboard Layout:</b><br>"
@@ -205,6 +218,7 @@ GlobalSettings::GlobalSettings()
     PA_ADD_OPTION(WINDOW_SIZE);
     PA_ADD_OPTION(LOG_WINDOW_SIZE);
     PA_ADD_OPTION(LOG_WINDOW_STARTUP);
+    PA_ADD_OPTION(LOG_WINDOW_LEVEL);
 
     PA_ADD_OPTION(KEYBOARD_CONTROLS_LAYOUT);
     PA_ADD_OPTION(DEVICE_ALIASES);
