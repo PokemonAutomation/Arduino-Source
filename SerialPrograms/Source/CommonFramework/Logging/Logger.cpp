@@ -24,7 +24,7 @@ Logger& global_logger_tagged(){
 // Useful for command-line tests.
 // To keep the console output short, it prints to stdout only lines at or above a
 // minimum level (Info by default, see `set_command_line_log_level()`). Every line,
-// e.g. each Verbose OCR read result, still goes to the original logger it is
+// e.g. each Debug OCR read result, still goes to the original logger it is
 // initialized with.
 class CommandLineLogger : public Logger{
 public:

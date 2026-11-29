@@ -134,7 +134,7 @@ UnitTestResult ImageUnitTest::run(Logger& logger, CancellableScope& scope) const
         }();
 
         if (distorted_result.result == UnitTestResult::PASSED){
-            logger.log(run_name + ": passed", COLOR_BLUE);
+            logger.log(run_name + ": passed", COLOR_BLUE, LogLevel::Debug);
             continue;
         }
         // The test failed with distortion augmentation:
