@@ -1685,7 +1685,7 @@ std::string AutoStory_Checkpoint_0905::start_text() const {
 }
 
 std::string AutoStory_Checkpoint_0905::end_text() const {
-    return "Assisted route: rival defeated, healed, starter shopping completed, inside the first lift vestibule. Unassisted preparation is pending.";
+    return "Inside the first lift vestibule. Rival defeated, healed, and shopping complete.";
 }
 
 void AutoStory_Checkpoint_0905::run_checkpoint(SingleSwitchProgramEnvironment& env,

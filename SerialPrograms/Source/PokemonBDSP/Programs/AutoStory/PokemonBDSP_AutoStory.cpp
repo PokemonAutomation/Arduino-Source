@@ -301,9 +301,8 @@ BDSPAutoStory::BDSPAutoStory()
         LockMode::LOCK_WHILE_RUNNING,
         true)
     , SETUP_NOTE(
-        "NOTE: With Advanced mode off, the program runs every checkpoint in each selected segment, "
-        "including the Start Segment and End Segment. Begin at the location shown under Start, "
-        "with the stated facing direction and menus and dialogue closed.")
+        "Basic mode runs every checkpoint in the selected segments.<br>"
+        "Use the position and facing shown under Start. Close menus and dialogue.")
     // DIAGNOSTIC ONLY: Remove before pushing to production.
     , DIAGNOSTIC_FAKE_CHECKPOINT_SAVE(
         "<b>Diagnostic only: Fake checkpoint saves</b><br>"
@@ -319,10 +318,10 @@ BDSPAutoStory::BDSPAutoStory()
         LockMode::LOCK_WHILE_RUNNING,
         StorySection::TUTORIAL)
     , MAINSTORY_NOTE(
-        "For Outside Help, return the same starter from Pokemon HOME fully evolved at level 100, "
-        "with the wiki IV/EV spread and moves in the listed slot order. Put it in party slot 1 with full HP. "
-        "Box the other Pokemon in Box 1, slot 1, not fainted, and leave Box 1 selected. "
-        "Start at the position shown below; later segments require their own starting positions.")
+        "<b>Assisted team setup</b><br>"
+        "Return the same starter from HOME fully evolved at level 100.<br>"
+        "Use the wiki IV/EV spread and move order. Put the starter in party slot 1 at full HP.<br>"
+        "The other Pokemon must be conscious. Put it in Box 1, slot 1, and leave Box 1 selected.")
     , ENABLE_ADVANCED_MODE("<b>Advanced mode:</b><br>"
         "Select individual start and end checkpoints instead of whole segments. Both selected checkpoints are included.",
         LockMode::LOCK_WHILE_RUNNING,
@@ -336,11 +335,11 @@ BDSPAutoStory::BDSPAutoStory()
         LockMode::LOCK_WHILE_RUNNING,
         "00.06")
 
-    , START_DESCRIPTION_SEGMENT("<b>Start:</b><br>", "")
-    , END_DESCRIPTION_SEGMENT("<b>End:</b><br>", "")
+    , START_DESCRIPTION_SEGMENT("")
+    , END_DESCRIPTION_SEGMENT("")
 
-    , START_DESCRIPTION_CHECKPOINT("<b>Start:</b><br>", "")
-    , END_DESCRIPTION_CHECKPOINT("<b>End:</b><br>", "")
+    , START_DESCRIPTION_CHECKPOINT("")
+    , END_DESCRIPTION_CHECKPOINT("")
 
     , START_CHECKPOINT_MAINSTORY("<b>Start Checkpoint:</b>",
         section_database(true, false),
@@ -404,7 +403,6 @@ BDSPAutoStory::BDSPAutoStory()
 
     // Segment start/end controls, followed by the finer checkpoint controls.
     PA_ADD_OPTION(START_SEGMENT);
-    PA_ADD_OPTION(MAINSTORY_NOTE);
     PA_ADD_OPTION(START_SEGMENT_MAINSTORY);
     PA_ADD_OPTION(START_DESCRIPTION_SEGMENT);
     PA_ADD_OPTION(END_SEGMENT);
@@ -417,6 +415,8 @@ BDSPAutoStory::BDSPAutoStory()
     PA_ADD_OPTION(END_CHECKPOINT_TUTORIAL);
     PA_ADD_OPTION(END_CHECKPOINT_MAINSTORY);
     PA_ADD_OPTION(END_DESCRIPTION_CHECKPOINT);
+
+    PA_ADD_OPTION(MAINSTORY_NOTE);
 
     PA_ADD_OPTION(STARTERCHOICE);
     PA_ADD_OPTION(STARTER_SHINY);
@@ -625,12 +625,12 @@ void BDSPAutoStory::on_config_value_changed(void*){
             : END_CHECKPOINT_MAINSTORY.index() + TUTORIAL_CHECKPOINT_COUNT;
 
         if (start < (tutorial ? TUTORIAL_CHECKPOINT_COUNT : checkpoints.size())){
-            START_DESCRIPTION_CHECKPOINT.set_text("Start: " + checkpoints[start]->start_text());
+            START_DESCRIPTION_CHECKPOINT.set_text("<b>Start</b><br>" + checkpoints[start]->start_text());
         }else{
             START_DESCRIPTION_CHECKPOINT.set_text("Select a revised checkpoint matching your in-game save.");
         }
         if (end < (tutorial ? TUTORIAL_CHECKPOINT_COUNT : checkpoints.size())){
-            END_DESCRIPTION_CHECKPOINT.set_text("End: " + checkpoints[end]->end_text());
+            END_DESCRIPTION_CHECKPOINT.set_text("<b>End</b><br>" + checkpoints[end]->end_text());
         }else{
             END_DESCRIPTION_CHECKPOINT.set_text("Select a revised ending checkpoint.");
         }
@@ -642,12 +642,12 @@ void BDSPAutoStory::on_config_value_changed(void*){
         size_t end = (tutorial ? END_SEGMENT.index() : END_SEGMENT_MAINSTORY.index() + 1);
 
         if (start < (tutorial ? size_t(1) : segments.size())){
-            START_DESCRIPTION_SEGMENT.set_text("Start: " + segments[start]->start_text());
+            START_DESCRIPTION_SEGMENT.set_text("<b>Start</b><br>" + segments[start]->start_text());
         }else{
             START_DESCRIPTION_SEGMENT.set_text("Select a starting segment matching your in-game save.");
         }
         if (end < (tutorial ? size_t(1) : segments.size())){
-            END_DESCRIPTION_SEGMENT.set_text("End: " + segments[end]->end_text());
+            END_DESCRIPTION_SEGMENT.set_text("<b>End</b><br>" + segments[end]->end_text());
         }else{
             END_DESCRIPTION_SEGMENT.set_text("Select an ending segment.");
         }
