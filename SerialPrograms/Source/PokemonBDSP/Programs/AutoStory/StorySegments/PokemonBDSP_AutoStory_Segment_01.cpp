@@ -1821,10 +1821,10 @@ void AutoStory_Segment_01::run_segment(SingleSwitchProgramEnvironment& env,
 
 
 std::string AutoStory_checkpoint_0101::name() const {
-    return "01.01 - Maxed Starter from Home";
+    return "01.01 - Jubilife Pokemon Center";
 }
 std::string AutoStory_checkpoint_0101::start_text() const {
-    return "Standing in front of the Jubilife Pokemon Center PC, facing north with menus closed, where the tutorial ended. Complete the team preparation for your selected Help Mode before starting.";
+    return "In front of the Jubilife Pokemon Center PC. Face north with menus closed.";
 }
 std::string AutoStory_checkpoint_0101::end_text() const {
     return "Outside Oreburgh Gate on the Oreburgh City side, facing east, after receiving Rock Smash.";

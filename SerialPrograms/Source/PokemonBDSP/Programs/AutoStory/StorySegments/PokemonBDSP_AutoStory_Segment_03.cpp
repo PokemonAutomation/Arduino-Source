@@ -2536,7 +2536,8 @@ std::string AutoStory_Checkpoint_0303::start_text() const {
     return "Inside Mount Coronet at the west entrance after defeating Hiker Justin, facing east.";
 }
 std::string AutoStory_Checkpoint_0303::end_text() const {
-    return "Inside Mount Coronet near the east exit, after the first Cyrus meeting.";
+    return "Route 208 cave-exit landing, between the sign and the west end of the bridge. "
+        "Face east with Repel active. Close menus and dialogue.";
 }
 
 void AutoStory_Checkpoint_0303::run_checkpoint(SingleSwitchProgramEnvironment& env,
@@ -2566,7 +2567,7 @@ std::string AutoStory_Checkpoint_0304::name() const {
     return "03.04 - Coronet to Hearthome";
 }
 std::string AutoStory_Checkpoint_0304::start_text() const {
-    return "Inside Mount Coronet near the east exit, after the first Cyrus meeting.";
+    return AutoStory_Checkpoint_0303().end_text();
 }
 std::string AutoStory_Checkpoint_0304::end_text() const {
     return "Just outside the Hearthome Contest Hall doorway, facing south with Repel inactive, after the Keira/Johanna introduction.";
