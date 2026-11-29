@@ -80,6 +80,8 @@ file(GLOB CORE_LIBRARY_SOURCES
     ../Common/Cpp/Exceptions.h
     ../Common/Cpp/ExpressionEvaluator.cpp
     ../Common/Cpp/ExpressionEvaluator.h
+    ../Common/Cpp/ExpressionEvaluator_Tests.cpp
+    ../Common/Cpp/ExpressionEvaluator_Tests.h
     ../Common/Cpp/Filesystem/FileIO.cpp
     ../Common/Cpp/Filesystem/FileIO.h
     ../Common/Cpp/Filesystem/FilePath.cpp
