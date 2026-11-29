@@ -22,7 +22,11 @@ namespace PokemonAutomation{
 
 // A Qt window that displays log output from a FileWindowLogger.
 // Uses Qt signals/slots for thread-safe updates from the logger's background thread.
-class LoggerWindow final : public QMainWindow, public ConfigOption::Listener, public Logger{
+class LoggerWindow final
+    : public QMainWindow
+    , public ConfigOption::Listener
+    , public Logger
+{
     Q_OBJECT
 
 public:
@@ -44,7 +48,11 @@ public:
     // The global logger's background thread call it to display a log to the window.
     // Thread-safe: emits a signal that is handled on the UI thread.
     // The window shows lines of every level, ignoring arg `level`.
-    void log(const std::string& msg, Color color = Color(), LogLevel level = LogLevel::Info) override;
+    void log(
+        const std::string& msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override;
 
     virtual void resizeEvent(QResizeEvent* event) override;
     virtual void moveEvent(QMoveEvent* event) override;

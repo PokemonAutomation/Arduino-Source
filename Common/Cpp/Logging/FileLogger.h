@@ -50,11 +50,19 @@ public:
     // Log one line to file.
     // Implemented Logger interface.
     // The file keeps lines of every level, ignoring param `level`.
-    virtual void log(const std::string& msg, Color color = Color(), LogLevel level = LogLevel::Info) override;
+    virtual void log(
+        const std::string& msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override;
     // Log one line to file.
     // Implemented Logger interface.
     // The file keeps lines of every level, ignoring param `level`.
-    virtual void log(std::string&& msg, Color color = Color(), LogLevel level = LogLevel::Info) override;
+    virtual void log(
+        std::string&& msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override;
 
 private:
     // Normalize newlines: convert \r\n to \n, remove trailing newline.

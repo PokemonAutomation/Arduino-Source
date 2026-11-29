@@ -28,12 +28,25 @@ public:
 
     // Add a log line, with its color and level, to the tracker. If the tracker
     // exceeds max_lines, the oldest lines are removed.
-    virtual void log(const std::string& msg, Color color = Color(), LogLevel level = LogLevel::Info) override;
-    virtual void log(std::string&& msg, Color color = Color(), LogLevel level = LogLevel::Info) override;
-    virtual void log(const char* msg, Color color = Color(), LogLevel level = LogLevel::Info) override;
+    virtual void log(
+        const std::string& msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override;
+    virtual void log(
+        std::string&& msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override;
+    virtual void log(
+        const char* msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override;
 
     // Return a copy of all stored log lines, oldest first.
     std::vector<LogLine> get_recent(size_t lines) const;
+
 
 private:
     const size_t m_max_lines;

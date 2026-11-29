@@ -36,15 +36,27 @@ public:
         m_min_level.store(level, std::memory_order_relaxed);
     }
 
-    virtual void log(const std::string& msg, Color color = Color(), LogLevel level = LogLevel::Info) override{
+    virtual void log(
+        const std::string& msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override{
         print(msg.c_str(), level);
         m_logger.log(msg, color, level);
     }
-    virtual void log(std::string&& msg, Color color = Color(), LogLevel level = LogLevel::Info) override{
+    virtual void log(
+        std::string&& msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override{
         print(msg.c_str(), level);
         m_logger.log(std::move(msg), color, level);
     }
-    virtual void log(const char* msg, Color color = Color(), LogLevel level = LogLevel::Info) override{
+    virtual void log(
+        const char* msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override{
         print(msg, level);
         m_logger.log(msg, color, level);
     }
