@@ -220,6 +220,8 @@ int run_program(int argc, char *argv[]){
     GlobalThreadPools::qt_worker_threadpool();
     GlobalThreadPools::qt_event_threadpool();
 
+    // Parse command line args:
+
     bool augment_test_color_distortions = false;
     std::string test_substring;
     bool test_substring_missing_value = false;

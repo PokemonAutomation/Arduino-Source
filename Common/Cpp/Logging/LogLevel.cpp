@@ -27,6 +27,24 @@ const char* log_level_to_str(LogLevel level){
     return "unknown";
 }
 
+char log_level_to_letter(LogLevel level){
+    switch (level){
+    case LogLevel::Verbose:
+        return 'V';
+    case LogLevel::Debug:
+        return 'D';
+    case LogLevel::Info:
+        return 'I';
+    case LogLevel::Warning:
+        return 'W';
+    case LogLevel::Error:
+        return 'E';
+    case LogLevel::Critical:
+        return 'C';
+    }
+    return '?';
+}
+
 std::string all_log_level_names(){
     std::string names;
     for (int i = (int)LogLevel::Verbose; i <= (int)LogLevel::Critical; i++){

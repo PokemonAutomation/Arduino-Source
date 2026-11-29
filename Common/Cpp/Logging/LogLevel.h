@@ -45,6 +45,10 @@ enum class LogLevel{
 // The command-line option `--log-level` takes these names.
 const char* log_level_to_str(LogLevel level);
 
+// Return the one-letter code of `level`: 'V', 'D', 'I', 'W', 'E' or 'C', e.g. 'W' for
+// `LogLevel::Warning`.
+char log_level_to_letter(LogLevel level);
+
 // Return all level names from least to most important, e.g.
 // "verbose, debug, info, warning, error, critical". For help and error messages.
 std::string all_log_level_names();
