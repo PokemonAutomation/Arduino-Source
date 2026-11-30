@@ -92,6 +92,8 @@ bool BoothDetector::detect(const ImageViewRGB32& screen){
             continue;
         }
         size_t dark = 0;
+        size_t dark_top = 0;
+        const size_t wall_top_end = wall.min_y + wall.height() / 3;
         for (size_t y = wall.min_y; y < wall.max_y; y++){
             for (size_t x = wall.min_x; x < wall.max_x; x++){
                 const uint32_t pixel = screen.pixel(x, y);
@@ -100,10 +102,16 @@ bool BoothDetector::detect(const ImageViewRGB32& screen){
                 const uint32_t b = pixel & 0xff;
                 if (r <= 110 && g <= 145 && b <= 145){
                     dark++;
+                    if (y < wall_top_end){
+                        dark_top++;
+                    }
                 }
             }
         }
-        if (dark < wall.area() * 0.4){
+        // A cyan reflection on the gray roof can resemble a second strip. Require
+        // the dark wall to start below the strip, rather than below another roof.
+        const size_t wall_top_area = wall.width() * (wall_top_end - wall.min_y);
+        if (dark < wall.area() * 0.4 || dark_top < wall_top_area * 0.4){
             continue;
         }
         // Ambiguous views must not steer toward an arbitrary candidate.

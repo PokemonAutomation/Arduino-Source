@@ -63,7 +63,8 @@ AutoStory_Descriptor::AutoStory_Descriptor()
         PanelQualityStanding::OFFICIAL_BETA,
         ProgramControllerClass::StandardController_NoRestrictions,
         FeedbackType::REQUIRED,
-        AllowCommandsWhenRunning::DISABLE_COMMANDS
+        AllowCommandsWhenRunning::DISABLE_COMMANDS,
+        {"PokemonLZA/WildZone1"}
     )
 {}
 

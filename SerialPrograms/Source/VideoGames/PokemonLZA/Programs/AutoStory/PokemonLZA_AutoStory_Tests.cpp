@@ -24,6 +24,58 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonLZA{
 
+class Test_AutoStoryPokemonFocus : public UnitTest{
+public:
+    Test_AutoStoryPokemonFocus()
+        : UnitTest("PokemonLZA::AutoStoryPokemonFocus")
+    {}
+
+    virtual UnitTestResult run(Logger&, CancellableScope&) const override{
+        const ImageFloatBox weedle{0.45, 0.45, 0.10, 0.15};
+        const ImageFloatBox left{0.42, 0.43, 0.02, 0.19};
+        const ImageFloatBox right{0.56, 0.43, 0.02, 0.19};
+        struct Case{
+            const char* name;
+            std::vector<ImageFloatBox> brackets;
+            bool expected;
+        };
+        const Case cases[] = {
+            {"no brackets", {}, false},
+            {"enclosing pair", {{0.42, 0.43, 0.16, 0.19}}, true},
+            {"do not combine separate strokes", {left, right}, false},
+            {"do not combine reversed strokes", {right, left}, false},
+            {"left bracket alone", {left}, false},
+            {"right bracket alone", {right}, false},
+            {"another Pokemon", {{0.65, 0.43, 0.16, 0.19}}, false},
+            {"brackets above Weedle", {{0.42, 0.1, 0.16, 0.19}}, false},
+            {"unrelated strokes", {left, {0.56, 0.1, 0.02, 0.19}}, false},
+            {"distant enclosing strokes", {{0.1, 0.43, 0.02, 0.19}, {0.9, 0.43, 0.02, 0.19}}, false},
+            {"small overlap", {{0.53, 0.43, 0.16, 0.19}}, false},
+            {"ignore unrelated detections", {{0.65, 0.43, 0.16, 0.19}, {0.42, 0.43, 0.16, 0.19}}, true},
+        };
+        for (const Case& item : cases){
+            const bool focused = pokemon_is_in_focus(weedle, item.brackets);
+            TEST_RESULT_COMPONENT_EQUAL_STR(focused, item.expected, item.name);
+        }
+        // Measured ONNX detections at 18 s in the developer's recording. The previous
+        // focus-to-Weedle size-ratio cap rejected this valid enclosing bracket box.
+        const bool recorded_focus = pokemon_is_in_focus(
+            {0.500782, 0.377850, 0.0172144, 0.0521173},
+            {{0.458529, 0.371336, 0.103286, 0.0944625}}
+        );
+        TEST_RESULT_COMPONENT_EQUAL_STR(recorded_focus, true, "developer video Weedle focus");
+        // The same association check applies to Scatterbug at 22 s in the recording.
+        const bool scatterbug_focus = pokemon_is_in_focus(
+            {0.557121, 0.433225, 0.0203443, 0.0586319},
+            {{0.521127, 0.423453, 0.0970266, 0.0944625}}
+        );
+        TEST_RESULT_COMPONENT_EQUAL_STR(scatterbug_focus, true, "developer video Scatterbug focus");
+        const bool missing_weedle = pokemon_is_in_focus({0, 0, 0, 0}, {{0.42, 0.43, 0.16, 0.19}});
+        TEST_RESULT_COMPONENT_EQUAL_STR(missing_weedle, false, "missing Weedle");
+        return true;
+    }
+};
+
 class Test_AutoStoryOptions : public UnitTest{
 public:
     Test_AutoStoryOptions()
@@ -31,6 +83,9 @@ public:
     {}
 
     virtual UnitTestResult run(Logger&, CancellableScope&) const override{
+        SingleSwitchProgramWrapper<AutoStory> descriptor;
+        TEST_RESULT_COMPONENT_EQUAL_STR(descriptor.required_resources().size(), size_t(1), "one model resource");
+        TEST_RESULT_COMPONENT_EQUAL_STR(descriptor.required_resources()[0], std::string("PokemonLZA/WildZone1"), "Wild Zone 1 model required");
         AutoStory program;
         StringSelectOption* segment = nullptr;
         StringSelectOption* start = nullptr;
@@ -354,6 +409,49 @@ public:
 
 private:
     bool m_expected;
+};
+
+class Test_AutoStoryBoothRoofReflection : public ImageUnitTest{
+public:
+    Test_AutoStoryBoothRoofReflection()
+        : ImageUnitTest("PokemonLZA::AutoStoryBoothRoofReflection", {
+            "PokemonLZA/AutoStory/wild_zone_1_booth_roof_reflection.png"
+        })
+    {
+        m_memory += 3 * MAX_TEST_IMAGE_RGB32_BYTES;
+    }
+
+    virtual UnitTestResult run_on_images(
+        Logger&, CancellableScope&, const std::vector<ImageRGB32>& images
+    ) const override{
+        for (size_t height : {720, 1080, 2160}){
+            ImageRGB32 scaled = images[0].scale_to(height * 16 / 9, height);
+            BoothWatcher watcher;
+            const bool detected = watcher.detect(scaled);
+            TEST_RESULT_COMPONENT_EQUAL_STR(detected, true, "roof reflection at height " + std::to_string(height));
+            const ImageFloatBox roof = watcher.roof_box();
+            const bool correct_strip = roof.x > 0.58 && roof.x < 0.60 && roof.y > 0.23 && roof.y < 0.25
+                && roof.width > 0.10 && roof.width < 0.13;
+            TEST_RESULT_COMPONENT_EQUAL_STR(correct_strip, true, "main roof strip, not the reflection");
+            const WallClock start = current_time();
+            const bool first = watcher.process_frame(scaled, start);
+            const bool held = watcher.process_frame(scaled, start + Milliseconds(250));
+            TEST_RESULT_COMPONENT_EQUAL_STR(first, false, "initial reflection frame");
+            TEST_RESULT_COMPONENT_EQUAL_STR(held, true, "sustained detection with roof reflection");
+
+            // Leave the smaller roof reflection intact while removing the real strip.
+            const ImagePixelBox strip = floatbox_to_pixelbox(scaled,
+                {roof.x - 0.002, roof.y - 0.002, roof.width + 0.004, roof.height + 0.004});
+            for (size_t y = strip.min_y; y < strip.max_y; y++){
+                for (size_t x = strip.min_x; x < strip.max_x; x++){
+                    scaled.pixel(x, y) = 0xff806040;
+                }
+            }
+            const bool reflection_only = watcher.detect(scaled);
+            TEST_RESULT_COMPONENT_EQUAL_STR(reflection_only, false, "roof reflection alone");
+        }
+        return true;
+    }
 };
 
 class Test_AutoStoryBeginArrow : public ImageUnitTest{
@@ -688,6 +786,8 @@ private:
 };
 
 void add_tests_AutoStory(UnitTestDatabase& database){
+    database.add<Test_AutoStoryBoothRoofReflection>();
+    database.add<Test_AutoStoryPokemonFocus>();
     database.add<Test_AutoStoryOptions>();
     database.add<Test_AutoStoryEventMarkerTransition>();
     database.add<Test_AutoStoryEventMarkerTransition>("PokemonLZA/AutoStory/wild_zone_1_event_high_062357.png");

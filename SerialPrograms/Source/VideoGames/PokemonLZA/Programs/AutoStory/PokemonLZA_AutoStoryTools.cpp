@@ -7,10 +7,13 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
+#include "Common/Cpp/PrettyPrint.h"
 #include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
 #include "CommonFramework/GlobalAutoPaths.h"
+#include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonTools/Async/InferenceRoutines.h"
 #include "CommonTools/VisualDetectors/BlackScreenDetector.h"
+#include "ML/Inference/ML_YOLODetector.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_Superscalar.h"
 #include "VideoGames/PokemonLZA/Inference/Map/PokemonLZA_MapDetector.h"
@@ -610,6 +613,134 @@ bool party_has_at_least(ConsoleHandle& console, ProControllerContext& context, u
         ErrorReportMode::SEND_ERROR_REPORT,
         "party_has_at_least(): Party selection did not return to its starting slot.",
         console
+    );
+}
+
+bool pokemon_is_in_focus(const ImageFloatBox& pokemon, const std::vector<ImageFloatBox>& brackets){
+    if (pokemon.width <= 0 || pokemon.height <= 0){
+        return false;
+    }
+    const double center_x = pokemon.x + pokemon.width / 2;
+    const double center_y = pokemon.y + pokemon.height / 2;
+    // The model's focus_bracket box spans both white brackets around the target.
+    for (const ImageFloatBox& bracket : brackets){
+        if (bracket.x < center_x && center_x < bracket.x + bracket.width
+            && bracket.y < center_y && center_y < bracket.y + bracket.height){
+            return true;
+        }
+    }
+    return false;
+}
+
+bool turn_camera_until_pokemon_focused(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    ML::YOLODetector& detector, const std::string& target_label, Milliseconds timeout
+){
+    if (timeout <= 0ms){
+        throw InternalProgramError(&env.console.logger(), PA_CURRENT_FUNCTION, "Pokemon search timeout must be positive.");
+    }
+    const size_t pokemon_label = detector.label_index(target_label);
+    const size_t shiny_label = detector.label_index(target_label + "_shiny");
+    const size_t focus_label = detector.label_index("focus_bracket");
+    if (pokemon_label == SIZE_MAX || focus_label == SIZE_MAX){
+        throw InternalProgramError(&env.console.logger(), PA_CURRENT_FUNCTION, "Wild Zone 1 model is missing " + target_label + " or focus-bracket labels.");
+    }
+    context.wait_for_all_requests();
+    const WallClock deadline = current_time() + timeout;
+    WallClock focus_start = WallClock::min();
+    ImageFloatBox previous_focus;
+    VideoOverlaySet overlays(env.console.overlay());
+    while (current_time() < deadline){
+        context.throw_if_cancelled();
+        detector.detect(env.console.video().snapshot());
+        overlays.clear();
+        std::vector<ImageFloatBox> brackets;
+        for (const auto& detection : detector.detected_boxes()){
+            if (detection.label_idx == focus_label){
+                brackets.emplace_back(detection.box);
+                overlays.add(COLOR_CYAN, detection.box, "Focus bracket: " + tostr_fixed(detection.score, 2));
+            }
+        }
+        const ML::YOLODetector::DetectionBox* target = nullptr;
+        const ML::YOLODetector::DetectionBox* focused = nullptr;
+        for (const auto& detection : detector.detected_boxes()){
+            if (detection.label_idx != pokemon_label && detection.label_idx != shiny_label){
+                continue;
+            }
+            // Ignore any detection in the minimap and party HUD.
+            const ImageFloatBox& box = detection.box;
+            if ((box.x < 0.18 && box.y < 0.30) || box.y + box.height / 2 > 0.85){
+                continue;
+            }
+            overlays.add(COLOR_RED, box, detector.label_name(detection.label_idx) + ": " + tostr_fixed(detection.score, 2));
+            if (!target || detection.score > target->score){
+                target = &detection;
+            }
+            if (pokemon_is_in_focus(box, brackets) && (!focused || detection.score > focused->score)){
+                focused = &detection;
+            }
+        }
+        if (focused){
+            const ImageFloatBox& box = focused->box;
+            if (focus_start == WallClock::min()
+                || std::abs(box.x + box.width / 2 - previous_focus.x - previous_focus.width / 2) > 0.05
+                || std::abs(box.y + box.height / 2 - previous_focus.y - previous_focus.height / 2) > 0.05){
+                focus_start = current_time();
+            }else if (current_time() - focus_start >= 200ms){
+                env.console.log(target_label + " visible with focus brackets.", COLOR_GREEN);
+                return true;
+            }
+            previous_focus = box;
+            pbf_wait(context, 200ms);
+        }else{
+            focus_start = WallClock::min();
+            if (!target){
+                // Search in small steps, checking a settled frame after every turn as in SV AutoStory.
+                pbf_move_right_joystick(context, {0.65, 0}, 160ms, 250ms);
+            }else{
+                const ImageFloatBox& box = target->box;
+                const double x_error = box.x + box.width / 2 - 0.5;
+                const double y_error = box.y + box.height / 2 - 0.5;
+                if (std::abs(x_error) > 0.04){
+                    pbf_move_right_joystick(context, {x_error > 0 ? 0.35 : -0.35, 0},
+                        std::abs(x_error) > 0.2 ? 180ms : 60ms, 250ms);
+                }else if (std::abs(y_error) > 0.06){
+                    pbf_move_right_joystick(context, {0, y_error > 0 ? -0.3 : 0.3}, 60ms, 250ms);
+                }else{
+                    pbf_wait(context, 200ms);
+                }
+            }
+        }
+        context.wait_for_all_requests();
+    }
+    env.console.log(target_label + " search timed out without confirmed focus brackets.", COLOR_ORANGE);
+    return false;
+}
+
+void catch_pokemon_with_retries(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    ML::YOLODetector& detector, const std::string& target_label,
+    uint8_t expected_party_count, size_t max_attempts, Milliseconds post_throw_wait
+){
+    if (expected_party_count < 1 || expected_party_count > 6 || max_attempts == 0 || post_throw_wait < 0ms){
+        throw InternalProgramError(&env.console.logger(), PA_CURRENT_FUNCTION, "Invalid catch retry parameters.");
+    }
+    for (size_t attempt = 0; attempt < max_attempts; attempt++){
+        context.throw_if_cancelled();
+        env.log(target_label + " catch attempt " + std::to_string(attempt + 1) + " of " + std::to_string(max_attempts) + ".");
+        if (!turn_camera_until_pokemon_focused(env, context, detector, target_label)){
+            continue;
+        }
+        run_catch(context, post_throw_wait);
+        if (party_has_at_least(env.console, context, expected_party_count)){
+            return;
+        }
+    }
+    OperationFailedExceptionWithScreenshot::fire(
+        ErrorReportMode::SEND_ERROR_REPORT,
+        "Fewer than " + std::to_string(expected_party_count) + " party Pokemon after "
+            + std::to_string(max_attempts) + " " + target_label + " catch attempts.",
+        env.console
     );
 }
 

@@ -6,7 +6,9 @@
 
 #include <algorithm>
 #include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
+#include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonTools/Async/InferenceRoutines.h"
+#include "ML/Inference/ML_YOLODetector.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_Superscalar.h"
 #include "VideoGames/PokemonLZA/Inference/PokemonLZA_ButtonDetector.h"
@@ -93,11 +95,10 @@ void checkpoint_01(
     // Small pause to avoid colliding with the starters
     pbf_wait(context, 800ms);
     pbf_move_left_joystick(context, {0.07, 1}, 4000ms, 100ms);
-    pbf_move_left_joystick(context, {-1, 0.2}, 2000ms, 100ms);
     overworld_navigation(
         env.console, context,
         NavigationStopCondition::STOP_DIALOG, NavigationMovementMode::DIRECTIONAL_ONLY,
-        -0.9, 0.5, 60s
+        -1, 0.1, 60s, true
     );
     clear_dialog(env.console, context, ClearDialogMode::STOP_BLACK_SCREEN);
     pbf_wait(context, 2000ms);
@@ -294,7 +295,7 @@ void checkpoint_04(
     overworld_navigation(
         env.console, context,
         NavigationStopCondition::STOP_BUTTON, NavigationMovementMode::DIRECTIONAL_ONLY,
-        0, 1, 60s, true, ButtonType::ButtonA
+        0, 1, 60s, false, ButtonType::ButtonA
     );
     pbf_mash_button(context, BUTTON_A, 2s);
     clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD);
@@ -316,41 +317,25 @@ void checkpoint_04(
     run_catch(context);
     clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD);
 
-    // Catch Scatterbug
+    // Share the Wild Zone 1 model across the Scatterbug and Weedle catch attempts.
+    ML::YOLODetector catch_detector(DOWNLOADED_RESOURCE_PATH() +
+        "PokemonLZA/WildZone1/plza_zone1_v26_s_v7b_nmsfree_640x384.onnx");
+
+    // Approach Scatterbug, then find it and confirm the fourth party member.
     pbf_move_left_joystick(context, {-1, 0}, 1000ms, 100ms);
     pbf_move_left_joystick(context, {0, 1}, 5500ms, 100ms);
     ssf_press_right_joystick(context, {1, 0}, 0ms, 300ms, 0ms);
     pbf_move_left_joystick(context, {0, 1}, 300ms, 100ms);
     pbf_move_left_joystick(context, {0, 1}, 400ms, 100ms);
-    run_catch(context, 9000ms);
+    catch_pokemon_with_retries(env, context, catch_detector, "scatterbug", 4, 5, 9000ms);
 
     // Use the news booth as a camera landmark, then pass it on the left toward Weedle
     pbf_move_left_joystick(context, {0, 1}, 500ms, 100ms);
     align_camera_left_of_booth(env.console, context);
-    pbf_move_left_joystick(context, {0, 1}, 5000ms, 100ms);
+    pbf_move_left_joystick(context, {0, 1}, 4500ms, 100ms);
 
-    // Attempt 5 Weedle catches, rotating camera angle and checking party count
-    bool caught = false;
-    for (size_t attempt = 0; attempt < 5; attempt++){
-        context.throw_if_cancelled();
-        env.log("Weedle catch attempt " + std::to_string(attempt + 1) + " of 5.");
-        if (attempt > 0){
-            // Each retry adds another small rightward camera turn, without moving.
-            pbf_move_right_joystick(context, {0.35, 0}, 1000ms, 200ms);
-        }
-        run_catch(context);
-        if (party_has_at_least(env.console, context, 5)){
-            caught = true;
-            break;
-        }
-    }
-    if (!caught){
-        OperationFailedExceptionWithScreenshot::fire(
-            ErrorReportMode::SEND_ERROR_REPORT,
-            "Fewer than five party Pokemon after five Weedle catch attempts.",
-            env.console
-        );
-    }
+    // Find Weedle and confirm the fifth party member, using the same five-attempt loop.
+    catch_pokemon_with_retries(env, context, catch_detector, "weedle", 5);
 
     // Adjust direction based on the event marker and exit Wild Zone 1
     center_event_marker(env.console, context);

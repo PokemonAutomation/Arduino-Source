@@ -10,6 +10,7 @@
 #include <array>
 #include <chrono>
 #include <string>
+#include <vector>
 #include "Common/Cpp/Time.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
@@ -18,6 +19,9 @@
 #include "VideoGames/PokemonLZA/Inference/PokemonLZA_ButtonDetector.h"
 
 namespace PokemonAutomation{
+namespace ML{
+class YOLODetector;
+}
 namespace NintendoSwitch{
 namespace PokemonLZA{
 
@@ -188,6 +192,28 @@ void center_event_marker(ConsoleHandle& console, ProControllerContext& context);
 // Returns whether slot count (1-6) is selectable, restoring the starting selection
 // Throws if party selection cannot be read
 bool party_has_at_least(ConsoleHandle& console, ProControllerContext& context, uint8_t count);
+
+// Match the target Pokemon's center inside a focus_bracket detection spanning both white brackets.
+bool pokemon_is_in_focus(const ImageFloatBox& pokemon, const std::vector<ImageFloatBox>& brackets);
+
+// Search and align the camera using the Wild Zone 1 YOLO model, without moving the player.
+// Use the native YOLO confidence filtering and require associated focus for 200 ms.
+// Return false on timeout, so the caller can retry without throwing at another Pokemon.
+bool turn_camera_until_pokemon_focused(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    ML::YOLODetector& detector, const std::string& target_label,
+    Milliseconds timeout = std::chrono::seconds(30)
+);
+
+// Find the requested model label (or its _shiny variant), confirm focus, then throw.
+// Retry up to max_attempts, checking the expected party count after each throw.
+// A search timeout consumes an attempt without throwing; exhaustion throws with a screenshot.
+void catch_pokemon_with_retries(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    ML::YOLODetector& detector, const std::string& target_label,
+    uint8_t expected_party_count, size_t max_attempts = 5,
+    Milliseconds post_throw_wait = std::chrono::seconds(6)
+);
 
 // Throw the currently selected ball using Stats Reset's ZL + ZR sequence
 void run_catch(
