@@ -23,6 +23,37 @@ namespace NintendoSwitch{
 namespace PokemonLZA{
 
 
+namespace{
+
+const ImageFloatBox GENDER_BADGE{0.923, 0.113, 0.023, 0.031};
+
+}
+
+void BoxGenderReader::make_overlays(VideoOverlaySet& items) const{
+    items.add(COLOR_CYAN, GENDER_BADGE);
+}
+
+Pokemon::StatsHuntGenderFilter BoxGenderReader::read(const ImageViewRGB32& screen) const{
+    using Pokemon::StatsHuntGenderFilter;
+
+    const ImageViewRGB32 badge = extract_box_reference(screen, GENDER_BADGE);
+    const size_t threshold = badge.total_pixels() / 4;
+
+    size_t red_pixels;
+    filter_rgb32_range(red_pixels, badge, combine_rgb(150, 0, 0), combine_rgb(255, 165, 145), Color(0), false);
+    if (red_pixels > threshold){
+        return StatsHuntGenderFilter::Female;
+    }
+
+    size_t blue_pixels;
+    filter_rgb32_range(blue_pixels, badge, combine_rgb(0, 0, 160), combine_rgb(150, 185, 255), Color(0), false);
+    if (blue_pixels > threshold){
+        return StatsHuntGenderFilter::Male;
+    }
+
+    return StatsHuntGenderFilter::Genderless;
+}
+
 class BoxShinySymbolMatcher : public ImageMatch::WaterfillTemplateMatcher{
 public:
     BoxShinySymbolMatcher(const char* path)
