@@ -51,14 +51,14 @@ void FileLogger::stop() noexcept{
 
 
 
-void FileLogger::log(const std::string& msg, Color color){
+void FileLogger::log(const std::string& msg, Color color, LogLevel){
     std::unique_lock<Mutex> lg(m_lock);
     m_cv.wait(lg, [this]{ return m_queue.size() < m_config.max_queue_size; });
     m_queue.emplace_back(msg, color);
     m_cv.notify_all();
 }
 
-void FileLogger::log(std::string&& msg, Color color){
+void FileLogger::log(std::string&& msg, Color color, LogLevel){
     std::unique_lock<Mutex> lg(m_lock);
     m_cv.wait(lg, [this]{ return m_queue.size() < m_config.max_queue_size; });
     m_queue.emplace_back(std::move(msg), color);

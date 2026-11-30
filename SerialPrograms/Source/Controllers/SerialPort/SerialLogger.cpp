@@ -15,14 +15,14 @@ SerialLogger::SerialLogger(Logger& logger, bool log_everything)
     : m_logger(logger)
     , m_history(200)
 {}
-void SerialLogger::log(const char* msg, Color color){
+void SerialLogger::log(const char* msg, Color color, LogLevel level){
     if (ok_to_log()){
-        m_logger.log(msg, color);
+        m_logger.log(msg, color, level);
     }
 }
-void SerialLogger::log(const std::string& msg, Color color){
+void SerialLogger::log(const std::string& msg, Color color, LogLevel level){
     if (ok_to_log()){
-        m_logger.log(msg, color);
+        m_logger.log(msg, color, level);
     }
 }
 
@@ -41,7 +41,10 @@ bool SerialLogger::ok_to_log(){
     }
 
     if (m_messages_dropped != 0){
-        m_logger.log("Dropped " + tostr_u_commas(m_messages_dropped) + " message(s) due to logging rate limit.", COLOR_RED);
+        m_logger.log(
+            "Dropped " + tostr_u_commas(m_messages_dropped) + " message(s) due to logging rate limit.",
+            COLOR_RED
+        );
         m_messages_dropped = 0;
     }
 

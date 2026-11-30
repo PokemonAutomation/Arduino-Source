@@ -57,6 +57,14 @@ public:
     }
     std::vector<ControllerType> available_controllers() const;
 
+    //  Filters the connection's controller list for display: the
+    //  released controllers are always shown; anything else (the S2
+    //  targets and future additions) is shown only when the program
+    //  is running with a developer token.
+    static std::vector<ControllerType> filter_controllers_for_display(
+        const std::vector<ControllerType>& controllers
+    );
+
     void save(ControllerOption& option) const;
     void load(const ControllerOption& option);
 

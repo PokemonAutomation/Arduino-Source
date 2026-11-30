@@ -4,7 +4,9 @@
  *
  */
 
+#include <set>
 //#include "Common/Cpp/Exceptions.h"
+#include "CommonFramework/StaticGlobals.h"
 //#include "ControllerTypeStrings.h"
 #include "ControllerSession.h"
 
@@ -72,12 +74,45 @@ ControllerSession::ControllerSession(
 }
 
 
+std::vector<ControllerType> ControllerSession::filter_controllers_for_display(
+    const std::vector<ControllerType>& controllers
+){
+    //  The controllers shipped in the production builds, in enum
+    //  order: always shown. Anything else - the S2 targets and future
+    //  additions - is shown only in developer mode, until it is added
+    //  here.
+    static const std::set<ControllerType> k_released_controllers{
+        ControllerType::None,
+        ControllerType::HID_Keyboard,
+        ControllerType::NintendoSwitch_WiredController,
+        ControllerType::NintendoSwitch_WiredProController,
+        ControllerType::NintendoSwitch_WiredLeftJoycon,
+        ControllerType::NintendoSwitch_WiredRightJoycon,
+        ControllerType::NintendoSwitch_WirelessProController,
+        ControllerType::NintendoSwitch_WirelessLeftJoycon,
+        ControllerType::NintendoSwitch_WirelessRightJoycon,
+    };
+
+    std::vector<ControllerType> ret;
+    for (ControllerType controller_type : controllers){
+        //  Released controllers are shown unconditionally; new
+        //  controller types only in developer mode.
+        if (k_released_controllers.find(controller_type) == k_released_controllers.end()
+            && !STATIC_GLOBALS.DEVELOPER_MODE
+        ){
+            continue;
+        }
+        ret.push_back(controller_type);
+    }
+    return ret;
+}
+
 std::vector<ControllerType> ControllerSession::available_controllers() const{
     ReadSpinLock lg(m_state_lock);
     if (!m_connection || !m_connection->is_ready()){
         return {};
     }
-    return m_connection->controller_list();
+    return filter_controllers_for_display(m_connection->controller_list());
 }
 
 void ControllerSession::save(ControllerOption& option) const{
@@ -416,7 +451,7 @@ void ControllerSession::post_connection_ready(ControllerConnection& connection){
             controller_type = m_connection->current_controller();
         }
 
-        supported_controllers = m_connection->controller_list();
+        supported_controllers = filter_controllers_for_display(m_connection->controller_list());
         current_controller = m_connection->current_controller();
     }
     signal_controller_changed(current_controller, supported_controllers);
@@ -441,7 +476,7 @@ void ControllerSession::post_connection_ready(ControllerConnection& connection){
         m_controller = std::move(controller);
         m_change_controller_on_ready.reset();
 
-        supported_controllers = m_connection->controller_list();
+        supported_controllers = filter_controllers_for_display(m_connection->controller_list());
         current_controller = m_connection->current_controller();
 
         //  Commit all changes.

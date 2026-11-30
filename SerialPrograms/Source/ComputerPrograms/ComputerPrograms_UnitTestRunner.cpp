@@ -5,6 +5,7 @@
  */
 
 #include "Common/Cpp/Exceptions.h"
+#include "Common/Cpp/ExpressionEvaluator_Tests.h"
 #include "Common/Cpp/HttpServer/HttpServer_Tests.h"
 #include "Common/Cpp/ListenerSet.h"
 #include "Common/Cpp/MoveOnlyFunction_Tests.h"
@@ -28,6 +29,7 @@
 #include "CommonFramework/Tools/GlobalThreadPools.h"
 #include "CommonTools/VisualDetectors/BlackBorderDetector.h"
 #include "CommonTools/OCR/OCR_Tests.h"
+#include "Controllers/JoystickTools_Tests.h"
 
 #include "NintendoSwitch/Inference/NintendoSwitch_CheckOnlineDetector.h"
 #include "NintendoSwitch/Inference/NintendoSwitch_FailedToConnectDetector.h"
@@ -63,6 +65,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_ServerSocket(ret, GlobalThreadPools::unlimited_normal());
     add_tests_HttpServer(ret, GlobalThreadPools::unlimited_normal());
     add_tests_BlackBorderDetector(ret);
+    add_tests_ExpressionEvaluator(ret);
     add_tests_ListenerSet(ret);
     add_tests_MoveOnlyFunction(ret);
     SysbotBase::add_tests_SysbotBasePing(ret);
@@ -74,6 +77,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_SinkPipeline(ret);
     add_tests_AudioFileLoader(ret);
     add_tests_ImageStats(ret);
+    add_tests_JoystickTools(ret);
     OCR::add_tests(ret);
     Kernels::add_tests(ret);
     Pokemon::add_tests_AutoStorySelect(ret);
@@ -378,9 +382,6 @@ void UnitTestRunner::on_test_finished(
     UnitTestRunner_Descriptor::Stats& stats = m_env->current_stats<UnitTestRunner_Descriptor::Stats>();
     stats.tests++;
     switch (result.result){
-    case UnitTestResult::NOT_RUN:
-        stats.skipped++;
-        break;
     case UnitTestResult::PASSED:{
         uint64_t passed = stats.passed.fetch_add(1) + 1;
         if (passed <= MAX_NUM_TESTS_TO_SHOWN){
@@ -453,37 +454,31 @@ bool CommandLineUnitTestRunner::run(bool augment_color_distortions, const std::s
     }
     runner.run();
 
+    const bool any_failed = m_failed_tests.load(std::memory_order_acquire) > 0;
+    //  At Error when a test failed, so `--log-level error` still prints this summary.
     m_logger.log(
         "Tests Finished:"
         "\n    Passed:  " + tostr_u_commas(m_passed_tests.load(std::memory_order_acquire)) +
         "\n    Failed:  " + tostr_u_commas(m_failed_tests.load(std::memory_order_acquire)) +
-        "\n    Skipped: " + tostr_u_commas(m_skipped_tests.load(std::memory_order_acquire))
+        "\n    Skipped: " + tostr_u_commas(m_skipped_tests.load(std::memory_order_acquire)),
+        any_failed ? LogLevel::Error : LogLevel::Info
     );
-    return m_failed_tests.load(std::memory_order_acquire) > 0;
+    return any_failed;
 }
 void CommandLineUnitTestRunner::on_test_finished(
-    std::shared_ptr<const UnitTest> test,
+    std::shared_ptr<const UnitTest>,
     UnitTestResult result
 ){
+    //  Only count the results here: `PokemonAutomation::UnitTestRunner` already logs each one.
     switch (result.result){
-    case UnitTestResult::NOT_RUN:
-        m_logger.log("NOT RUN: " + test->name(), COLOR_ORANGE);
+    case UnitTestResult::SKIPPED:
         m_skipped_tests++;
         break;
     case UnitTestResult::PASSED:
-        m_logger.log("PASSED: " + test->name(), COLOR_BLUE);
         m_passed_tests++;
         break;
     case UnitTestResult::FAILED:
-        m_logger.log("FAILED: " + test->name() + ": " + result.message, COLOR_RED);
-        m_failed_tests++;
-        break;
-    case UnitTestResult::SKIPPED:
-        m_logger.log("SKIPPED: " + test->name(), COLOR_ORANGE);
-        m_skipped_tests++;
-        break;
     case UnitTestResult::OOM:
-        m_logger.log("OOM: " + test->name(), COLOR_RED);
         m_failed_tests++;
         break;
     }

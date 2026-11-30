@@ -22,7 +22,11 @@ namespace PokemonAutomation{
 
 // A Qt window that displays log output from a FileWindowLogger.
 // Uses Qt signals/slots for thread-safe updates from the logger's background thread.
-class LoggerWindow final : public QMainWindow, public ConfigOption::Listener, public Logger{
+class LoggerWindow final
+    : public QMainWindow
+    , public ConfigOption::Listener
+    , public Logger
+{
     Q_OBJECT
 
 public:
@@ -43,7 +47,12 @@ public:
     // Callback function registered to the global logger.
     // The global logger's background thread call it to display a log to the window.
     // Thread-safe: emits a signal that is handled on the UI thread.
-    void log(const std::string& msg, Color color = Color()) override;
+    // Lines below the level chosen by `GlobalSettings::LOG_WINDOW_LEVEL`.
+    void log(
+        const std::string& msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override;
 
     virtual void resizeEvent(QResizeEvent* event) override;
     virtual void moveEvent(QMoveEvent* event) override;
@@ -54,16 +63,19 @@ signals:
 private:
     virtual void on_config_value_changed(void* object) override;
     void update();
+    //  Show the recent lines that `global_last_log_history()` keeps, at or above
+    //  the level chosen by `GlobalSettings::LOG_WINDOW_LEVEL`.
+    //  Called when the window opens or when the log level changes.
+    //  Must be called on the UI thread.
+    void replay_history();
     QString to_window_str(const std::string& msg, Color color);
 
-    QMenuBar* m_menubar;
     QTextEdit* m_text;
     bool m_pending_resize = false;
     bool m_pending_move = false;
 
     SpinLock m_lock;
     bool m_pending_update = false;
-    CircularBuffer<WallClock> m_timestamps;
 
     CircularBuffer<QString> m_pending;
 };

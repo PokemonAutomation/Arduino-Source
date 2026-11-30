@@ -213,7 +213,12 @@ public:
         if (parse_bool(m_keywords[m_keywords.size()-2], target_has_focus) == true){
             TEST_RESULT_EQUAL_STR(result_has_focus, target_has_focus);
 
-            return check_can_change_focus(m_keywords[m_keywords.size()-1]);
+            //  `check_can_change_focus()` returns "" on success, but "" as a `UnitTestResult` is a failure.
+            const std::string error = check_can_change_focus(m_keywords[m_keywords.size()-1]);
+            if (!error.empty()){
+                return error;
+            }
+            return true;
         }
 
         // Or seven keywords:
@@ -245,7 +250,10 @@ public:
 
             const auto info = read_focused_wild_pokemon_info(logger, overlay, image, language);
 
-            return test_pokemon_details(info, target_info);
+            ret = test_pokemon_details(info, target_info);
+            if (!ret.empty()){
+                return ret;
+            }
         }
 
         return true;

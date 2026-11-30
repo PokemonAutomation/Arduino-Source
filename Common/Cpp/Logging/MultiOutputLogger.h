@@ -27,16 +27,26 @@ public:
     }
 
 public:
-    virtual void log(const std::string& msg, Color color = Color()){
+    //  Send the line, with its color and level, to every listener.
+    //  The casts pick which `Logger::log()` overload to call.
+    virtual void log(
+        const std::string& msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override{
         m_listeners.run_method(
-            (void (Logger::*)(const std::string&, Color))&Logger::log,
-            msg, color
+            (void (Logger::*)(const std::string&, Color, LogLevel))&Logger::log,
+            msg, color, level
         );
     }
-    virtual void log(const char* msg, Color color = Color()){
+    virtual void log(
+        const char* msg,
+        Color color = Color(),
+        LogLevel level = LogLevel::Info
+    ) override{
         m_listeners.run_method(
-            (void (Logger::*)(const char* msg, Color))&Logger::log,
-            msg, color
+            (void (Logger::*)(const char* msg, Color, LogLevel))&Logger::log,
+            msg, color, level
         );
     }
 

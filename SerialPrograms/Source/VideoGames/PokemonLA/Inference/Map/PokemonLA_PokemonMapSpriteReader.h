@@ -48,6 +48,12 @@ struct MapSpriteMatchResult{
     std::string second_slug;
 };
 
+// Read which pokemon sprite is at `box` on the region map `screen` of `region`:
+// 1. Pick the top 10 sprites whose rough color features are closest to the box.
+// 2. Match their colors via template. Stop if the best color match leads the second by enough.
+// 3. Otherwise match their color gradients, and fall back on color when gradients are close.
+// `debug_mode`: also save the sprite image with `dump_debug_image()`, in a folder named
+//               after the matched slug.
 MapSpriteMatchResult match_sprite_on_map(
     Logger& logger,
     const ImageViewRGB32& screen,

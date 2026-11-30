@@ -9,23 +9,23 @@
 namespace PokemonAutomation{
 
 
-void LastLogTracker::log(const std::string& msg, Color color){
+void LastLogTracker::log(const std::string& msg, Color color, LogLevel level){
     WriteSpinLock lg(m_lock);
-    m_lines.emplace_back(color, msg);
+    m_lines.emplace_back(color, msg, level);
     while (m_lines.size() > m_max_lines){
         m_lines.pop_front();
     }
 }
-void LastLogTracker::log(std::string&& msg, Color color){
+void LastLogTracker::log(std::string&& msg, Color color, LogLevel level){
     WriteSpinLock lg(m_lock);
-    m_lines.emplace_back(color, std::move(msg));
+    m_lines.emplace_back(color, std::move(msg), level);
     while (m_lines.size() > m_max_lines){
         m_lines.pop_front();
     }
 }
-void LastLogTracker::log(const char* msg, Color color){
+void LastLogTracker::log(const char* msg, Color color, LogLevel level){
     WriteSpinLock lg(m_lock);
-    m_lines.emplace_back(color, msg);
+    m_lines.emplace_back(color, msg, level);
     while (m_lines.size() > m_max_lines){
         m_lines.pop_front();
     }
