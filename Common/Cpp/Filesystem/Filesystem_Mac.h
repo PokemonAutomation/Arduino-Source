@@ -5,6 +5,7 @@
  */
 
 #include <limits.h>
+#include <locale>
 #include <vector>
 #include <unistd.h>
 #include <libproc.h>
@@ -25,8 +26,16 @@ void set_startup_profile(int& argc, char* argv[]){
     for (int i = 1; i + 1 < argc; i++){
         if (strcmp(argv[i], "--profile") == 0){
             std::string profile = argv[i + 1];
-            for (char c : profile){
-                if (!(std::isalpha(c) || std::isdigit(c)) && c != u'_' && c != u'-') c = u'_';
+            //  The profile name becomes a folder name under "Profiles/", so replace
+            //  every character other than ASCII letters, digits, '_' and '-' with '_'.
+            //  e.g. "../x" becomes "___x".
+            //  Use `std::locale::classic()` to let `std::isalnum()` return false on
+            //  all the non-ASCII characters.
+            const std::locale& ascii = std::locale::classic();
+            for (char& c : profile){
+                if (!std::isalnum(c, ascii) && c != '_' && c != '-'){
+                    c = '_';
+                }
             }
             g_startup_profile = std::move(profile);
             // Shift everything after --profile <name> down by 2.

@@ -63,8 +63,9 @@ SerialPrograms/CMakeLists.txt.user
 opencv_world4120.dll
 opencv_world4120d.dll
 
-# Python cache
+# Python
 __pycache__
+.venv
 
 # Jupyter Notebooks
 *.ipynb

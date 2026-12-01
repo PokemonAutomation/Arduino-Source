@@ -133,7 +133,7 @@ std::tuple<int, int, double, double> resize_image_with_border(
 
 
 YOLOSession::YOLOSession(const std::string& model_path, bool use_gpu)
-    : m_session{create_session(model_path, ML_MODEL_CACHE_PATH() + "YOLOv5", use_gpu)}
+    : m_session{create_session(model_path, use_gpu)}
     , m_memory_info{Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeCPU)}
     , m_input_names{m_session.GetInputNames()}
     , m_output_names{m_session.GetOutputNames()}

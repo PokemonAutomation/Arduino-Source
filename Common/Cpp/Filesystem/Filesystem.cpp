@@ -58,8 +58,18 @@ bool create_directories(const Path& path){
 bool remove(const Path& path){
     return std::filesystem::remove(path);
 }
+bool remove(const Path& path, std::error_code& ec) noexcept{
+    return std::filesystem::remove(path.stdpath(), ec);
+}
+bool remove_no_throw(const Path& path) noexcept{
+    std::error_code ec;
+    return std::filesystem::remove(path.stdpath(), ec);
+}
 std::uintmax_t remove_all(const Path& path){
     return std::filesystem::remove_all(path.stdpath());
+}
+std::uintmax_t remove_all(const Path& path, std::error_code& ec) noexcept{
+    return std::filesystem::remove_all(path.stdpath(), ec);
 }
 
 bool copy_file(const Path& from, const Path& to){
@@ -72,6 +82,21 @@ std::uintmax_t file_size(const Path& path){
 
 std::uintmax_t file_size(const Path& path, std::error_code& ec){
     return std::filesystem::file_size(path.stdpath(), ec);
+}
+
+std::uintmax_t folder_size(const Filesystem::Path& folder_path){
+    std::uintmax_t total = 0;
+    for (const Filesystem::Path& entry : Filesystem::list_directory(folder_path, true)){
+        if (!Filesystem::is_regular_file(entry)){
+            continue;
+        }
+        std::error_code ec;
+        std::uintmax_t size = Filesystem::file_size(entry, ec);
+        if (!ec){
+            total += size;
+        }
+    }
+    return total;
 }
 
 void rename(const Path& old_path, const Path& new_path){
@@ -197,7 +222,6 @@ bool is_writable(const Path& path){
     return ::access(path.string().c_str(), W_OK) == 0;
 }
 #endif
-
 
 Path unique_temp_path(const Path& path){
     std::string suffix = ".tmp-";

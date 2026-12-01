@@ -17,25 +17,11 @@ namespace PokemonAutomation{
 namespace ML{
 
 
-// Create an ONNX SessionOptions
-// If on macOS, will use CoreML as the backend.
-// If on Windows, will try CUDA first (NVIDIA GPUs), then DirectML (all GPU vendors).
-// Otherwise, use CPU to run the model.
-//
-// model_cache_path: the path to store model caches. This path is better
-//   to be unique for each model for easier file management.
-Ort::SessionOptions create_session_options(const std::string& model_cache_path, bool use_gpu);
-
-
-// Create an ONNX Session. It will also update the model cache on macOS if necessary.
-// model_cache_path: the path to store model caches. This path must be the same path
-//   used in `create_session_options()` to construct the passed-in session options so.
+// Create an ONNX Session. 
+// try_gpu: if true, trying the GPU first before falling back to CPU.
+// On macOS with GPU session, it will cache the compiled model in a cache folder.
 // NOTE: it may throw `MLModelSessionCreationError` if failed to create session.
-Ort::Session create_session(
-    const std::string& model_path, 
-    const std::string& model_cache_path,
-    bool try_gpu
-);
+Ort::Session create_session(const std::string& model_path, bool try_gpu);
 
 // Handy function to create an ONNX Runtime tensor view class from a vector-like `buffer` object holding
 // the tensor data and an array-like `shape` object that represents the dimension of the tensor.
