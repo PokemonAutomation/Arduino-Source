@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <charconv>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -163,15 +164,15 @@ void write_text_file(const std::string& file_path, const std::string& text){
 
 //  Read when a cache folder was last used. Return 0 (i.e. the oldest possible
 //  time) if LAST_USED.txt is missing or does not hold a number.
+//  A missing LAST_USED.txt is a normal case (e.g. a folder made by an older version
+//  of this program), so parse with `std::from_chars()`, which reports a bad number
+//  through its return value, instead of `std::stoll()`, which throws.
 int64_t read_last_used(const std::string& folder_path){
     const std::string word = read_first_word(folder_path + "/" + LAST_USED_FILE_NAME);
-    try{
-        size_t parsed = 0;
-        int64_t seconds = std::stoll(word, &parsed);
-        return parsed == word.size() ? seconds : 0;
-    }catch (const std::exception&){
-        return 0;
-    }
+    const char* end = word.data() + word.size();
+    int64_t seconds = 0;
+    const std::from_chars_result result = std::from_chars(word.data(), end, seconds);
+    return result.ec == std::errc() && result.ptr == end ? seconds : 0;
 }
 //  Throws std::runtime_error if the write fails.
 void write_last_used(const std::string& folder_path, int64_t now_seconds){
