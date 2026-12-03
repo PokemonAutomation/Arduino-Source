@@ -73,19 +73,25 @@ bool DialogYellowArrowDetector::process_frame(const ImageViewRGB32& frame, WallC
         {combine_rgb(160, 160, 0), combine_rgb(255, 255, 255)},
         {combine_rgb(200, 200, 0), combine_rgb(255, 255, 255)},
         {combine_rgb(200, 200, 0), combine_rgb(255, 255, 180)},
+        {combine_rgb(170, 170, 0), combine_rgb(255, 255, 110)},
     };
 
     // We found 200 to be a good minimal yellow arrow pixel count on a 1920x1080 resolution screenshot.
     const double screen_scale = frame.height() / 1080.0;
     const size_t min_size = size_t(200 * screen_scale * screen_scale);
-    
+
+    // The max RMSD to accept a candidate as the yellow arrow. A real arrow seen through a high-contrast
+    // capture card scores up to about 81 (Mac-Mirabox-HighContrast in the unit tests). The closest other
+    // object in all the unit test images, with color distortions applied, scores about 100.
+    const double max_rmsd = 85;
+
     const bool detected = match_template_by_waterfill(
         frame.size(),
         extract_box_reference(frame, YELLOW_ARROW_BOX), 
         DialogueYellowArrowMatcher::instance(),
         filters,
         {min_size, SIZE_MAX},
-        80,
+        max_rmsd,
         [](Kernels::Waterfill::WaterfillObject& object) -> bool { return true; }
     );
 
