@@ -517,27 +517,16 @@ public:
         Logger& logger, CancellableScope& scope,
         const std::vector<ImageRGB32>& images
     ) const override{
-        // Expected filename format: <...>_<row>_<col>_<status>_<dex_info>.png
-    // Where status is one of: Empty, Shiny, Alpha, ShinyAlpha and can be followed by "Held"
-    // Where dex_info is one of: "None", "L<number>" (Lumiose dex), or "H<number>" (Hyperspace dex)
-    // Examples:
-    //   test_2_3_Empty_None.png -> row 2, col 3, empty cell, no dex number
-    //   test_2_3_Regular_L25.png -> row 2, col 3, non-shiny, non-alpha pokemon, Lumiose dex #25
-    //   test_2_3_Shiny_H100.png -> row 2, col 3, shiny (non-alpha), Hyperspace dex #100
-    //   test_2_3_Alpha_L50.png -> row 2, col 3, alpha (non-shiny), Lumiose dex #50
-    //   test_2_3_ShinyAlphaHeld_H75.png -> row 2, col 3, shiny alpha and holding a pokemon, Hyperspace dex #75
-
-        if (m_words.size() < 4){
-            std::stringstream ss;
-            ss << "Error: filename must have at least 4 words (row, col, status, dex_info)." << endl;
-            return ss.str();
+        // Expected values: row, col, status, dex info, and gender ("None" for empty slots).
+        if (m_words.size() != 5){
+            return "Expected row, col, status, dex info, and gender.";
         }
 
-        // Parse row from fourth-to-last word
+        // Parse row
         int expected_row;
-        if (parse_int(m_words[m_words.size() - 4], expected_row) == false){
+        if (parse_int(m_words[0], expected_row) == false){
             std::stringstream ss;
-            ss << "Error: fourth-to-last word in filename should be row number (0-5)." << endl;
+            ss << "Error: expected a row number (0-5)." << endl;
             return ss.str();
         }
         if (expected_row < 0 || expected_row > 5){
@@ -546,11 +535,11 @@ public:
             return ss.str();
         }
 
-        // Parse col from third-to-last word
+        // Parse col
         int expected_col;
-        if (parse_int(m_words[m_words.size() - 3], expected_col) == false){
+        if (parse_int(m_words[1], expected_col) == false){
             std::stringstream ss;
-            ss << "Error: third-to-last word in filename should be col number (0-5)." << endl;
+            ss << "Error: expected a col number (0-5)." << endl;
             return ss.str();
         }
         if (expected_col < 0 || expected_col > 5){
@@ -559,8 +548,8 @@ public:
             return ss.str();
         }
 
-        // Parse status from second-to-last word
-        std::string status_word = m_words[m_words.size() - 2];
+        // Parse status
+        std::string status_word = m_words[2];
         bool holding_pokemon = false;
         if (status_word.ends_with("Held")){
             holding_pokemon = true;
@@ -592,12 +581,12 @@ public:
             expected_alpha = true;
         }else{
             std::stringstream ss;
-            ss << "Error: second-to-last word must be 'Empty', 'Shiny', 'Alpha', or 'ShinyAlpha', got '" << status_word << "'." << endl;
+            ss << "Error: status must be 'Empty', 'Regular', 'Shiny', 'Alpha', or 'ShinyAlpha', got '" << status_word << "'." << endl;
             return ss.str();
         }
 
-        // Parse dex info from last word
-        std::string dex_info_word = m_words[m_words.size() - 1];
+        // Parse dex info
+        std::string dex_info_word = m_words[3];
         bool expect_dex_detection = false;
         DexType expected_dex_type = DexType::LUMIOSE;
         uint16_t expected_dex_number = 0;
@@ -618,7 +607,7 @@ public:
             expected_dex_number = static_cast<uint16_t>(dex_num_int);
         }else{
             std::stringstream ss;
-            ss << "Error: last word must be 'None', 'L<number>', or 'H<number>', got '" << dex_info_word << "'." << endl;
+            ss << "Error: dex info must be 'None', 'L<number>', or 'H<number>', got '" << dex_info_word << "'." << endl;
             return ss.str();
         }
 
@@ -675,6 +664,11 @@ public:
         bool detected_something = something_detector.detect(image);
         TEST_RESULT_COMPONENT_EQUAL_STR(detected_something, expected_something_in_cell, "something_in_cell");
 
+        const std::string detected_gender = detected_something
+            ? Pokemon::gender_to_string(BoxGenderReader().read(image))
+            : "None";
+        TEST_RESULT_COMPONENT_EQUAL_STR(detected_gender, m_words[4], "gender");
+
         // Test BoxShinyDetector
         BoxShinyDetector shiny_detector(COLOR_RED, &overlay);
         bool detected_shiny = shiny_detector.detect(image);
@@ -722,49 +716,49 @@ private:
 
 
 void add_tests_BoxCellInfoDetector(UnitTestDatabase& database){
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/french_box_gyarados_2_1_Regular_L033.jpg", std::vector<std::string>{"2", "1", "Regular", "L033"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/french_box_haunter_1_4_Shiny_L066.jpg", std::vector<std::string>{"1", "4", "Shiny", "L066"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/french_box_lopunny_1_1_Alpha_L110.jpg", std::vector<std::string>{"1", "1", "Alpha", "L110"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/french_box_ralts_1_0_ShinyAlpha_L087.jpg", std::vector<std::string>{"1", "0", "ShinyAlpha", "L087"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_0_0_Empty_None.jpg", std::vector<std::string>{"0", "0", "Empty", "None"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_0_4_Empty_None.jpg", std::vector<std::string>{"0", "4", "Empty", "None"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_1_0_Empty_None.jpg", std::vector<std::string>{"1", "0", "Empty", "None"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_1_0_Regular_H014.jpg", std::vector<std::string>{"1", "0", "Regular", "H014"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_2_5_Empty_None.jpg", std::vector<std::string>{"2", "5", "Empty", "None"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_4_4_Empty_None.jpg", std::vector<std::string>{"4", "4", "Empty", "None"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_clauncher_3_2_Shiny_L163.jpg", std::vector<std::string>{"3", "2", "Shiny", "L163"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_dragonite_0_5_Regular_L147.jpg", std::vector<std::string>{"0", "5", "Regular", "L147"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_flabebe_1_0_Alpha_L038.jpg", std::vector<std::string>{"1", "0", "Alpha", "L038"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_fletchling_1_5_ShinyAlpha_L010.jpg", std::vector<std::string>{"1", "5", "ShinyAlpha", "L010"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_florges_5_5_Regular_L040.jpg", std::vector<std::string>{"5", "5", "Regular", "L040"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_furfrou_4_2_Regular_L158.jpg", std::vector<std::string>{"4", "2", "Regular", "L158"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_gardevoir_0_0_Regular_L089.jpg", std::vector<std::string>{"0", "0", "Regular", "L089"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_greninja_1_5_ShinyAlpha_L211.jpg", std::vector<std::string>{"1", "5", "ShinyAlpha", "L211"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_hippopotas_3_3_Alpha_L118.jpg", std::vector<std::string>{"3", "3", "Alpha", "L118"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_igglybuff_2_3_Regular_H076.jpg", std::vector<std::string>{"2", "3", "Regular", "H076"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_magikarp_2_0_Regular_L032.jpg", std::vector<std::string>{"2", "0", "Regular", "L032"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_mareep_3_4_Shiny_L024.jpg", std::vector<std::string>{"3", "4", "Shiny", "L024"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_pyroar_0_5_ShinyAlpha_L046.jpg", std::vector<std::string>{"0", "5", "ShinyAlpha", "L046"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_pyroar_1_0_ShinyAlpha_L046.jpg", std::vector<std::string>{"1", "0", "ShinyAlpha", "L046"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_tyrunt_1_0_Regular_L193.jpg", std::vector<std::string>{"1", "0", "Regular", "L193"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_victreebel_1_3_Alpha_L076.jpg", std::vector<std::string>{"1", "3", "Alpha", "L076"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/Bug/box_dragalge_0_5_Alpha_L162.jpg", std::vector<std::string>{"0", "5", "Alpha", "L162"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/Bug/box_greninja_0_4_ShinyAlpha_L211.jpg", std::vector<std::string>{"0", "4", "ShinyAlpha", "L211"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/Bug/box_scolipede_0_3_Shiny_L070.jpg", std::vector<std::string>{"0", "3", "Shiny", "L070"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/dhruv/box_2_2_ShinyHeld_H067.jpg", std::vector<std::string>{"2", "2", "ShinyHeld", "H067"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/dhruv/box_tinkatonAbove_2_2_ShinyHeld_H067.jpg", std::vector<std::string>{"2", "2", "ShinyHeld", "H067"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/dolphincurry/box_tyrunt_no1_1_0_Regular_L193.jpg", std::vector<std::string>{"1", "0", "Regular", "L193"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/dolphincurry/box_tyrunt_no2_1_0_Regular_L193.jpg", std::vector<std::string>{"1", "0", "Regular", "L193"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/dolphincurry/box_tyrunt_no3_1_0_Regular_L193.jpg", std::vector<std::string>{"1", "0", "Regular", "L193"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/held/mac_box_0_0_AlphaHeld_L227.jpg", std::vector<std::string>{"0", "0", "AlphaHeld", "L227"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/held/mac_box_1_5_RegularHeld_H050.jpg", std::vector<std::string>{"1", "5", "RegularHeld", "H050"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/held/mac_box_2_1_ShinyHeld_L111.jpg", std::vector<std::string>{"2", "1", "ShinyHeld", "L111"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/held/mac_box_2_4_EmptyHeld_None.jpg", std::vector<std::string>{"2", "4", "EmptyHeld", "None"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/held/mac_box_5_5_EmptyHeld_None.jpg", std::vector<std::string>{"5", "5", "EmptyHeld", "None"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/k3lpoke/bright_box_gourgeist_4_2_ShinyAlpha_L205.jpg", std::vector<std::string>{"4", "2", "ShinyAlpha", "L205"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/k3lpoke/bright_box_pangoro_1_2_Alpha_L048.jpg", std::vector<std::string>{"1", "2", "Alpha", "L048"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/k3lpoke/bright_box_pumpkaboo_4_3_Shiny_L204.jpg", std::vector<std::string>{"4", "3", "Shiny", "L204"});
-    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/Quantum/box_2_3_ShinyHeld_L172.jpg", std::vector<std::string>{"2", "3", "ShinyHeld", "L172"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/french_box_gyarados_2_1_Regular_L033.jpg", std::vector<std::string>{"2", "1", "Regular", "L033", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/french_box_haunter_1_4_Shiny_L066.jpg", std::vector<std::string>{"1", "4", "Shiny", "L066", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/french_box_lopunny_1_1_Alpha_L110.jpg", std::vector<std::string>{"1", "1", "Alpha", "L110", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/french_box_ralts_1_0_ShinyAlpha_L087.jpg", std::vector<std::string>{"1", "0", "ShinyAlpha", "L087", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_0_0_Empty_None.jpg", std::vector<std::string>{"0", "0", "Empty", "None", "None"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_0_4_Empty_None.jpg", std::vector<std::string>{"0", "4", "Empty", "None", "None"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_1_0_Empty_None.jpg", std::vector<std::string>{"1", "0", "Empty", "None", "None"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_1_0_Regular_H014.jpg", std::vector<std::string>{"1", "0", "Regular", "H014", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_2_5_Empty_None.jpg", std::vector<std::string>{"2", "5", "Empty", "None", "None"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_4_4_Empty_None.jpg", std::vector<std::string>{"4", "4", "Empty", "None", "None"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_clauncher_3_2_Shiny_L163.jpg", std::vector<std::string>{"3", "2", "Shiny", "L163", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_dragonite_0_5_Regular_L147.jpg", std::vector<std::string>{"0", "5", "Regular", "L147", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_flabebe_1_0_Alpha_L038.jpg", std::vector<std::string>{"1", "0", "Alpha", "L038", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_fletchling_1_5_ShinyAlpha_L010.jpg", std::vector<std::string>{"1", "5", "ShinyAlpha", "L010", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_florges_5_5_Regular_L040.jpg", std::vector<std::string>{"5", "5", "Regular", "L040", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_furfrou_4_2_Regular_L158.jpg", std::vector<std::string>{"4", "2", "Regular", "L158", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_gardevoir_0_0_Regular_L089.jpg", std::vector<std::string>{"0", "0", "Regular", "L089", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_greninja_1_5_ShinyAlpha_L211.jpg", std::vector<std::string>{"1", "5", "ShinyAlpha", "L211", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_hippopotas_3_3_Alpha_L118.jpg", std::vector<std::string>{"3", "3", "Alpha", "L118", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_igglybuff_2_3_Regular_H076.jpg", std::vector<std::string>{"2", "3", "Regular", "H076", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_magikarp_2_0_Regular_L032.jpg", std::vector<std::string>{"2", "0", "Regular", "L032", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_mareep_3_4_Shiny_L024.jpg", std::vector<std::string>{"3", "4", "Shiny", "L024", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_pyroar_0_5_ShinyAlpha_L046.jpg", std::vector<std::string>{"0", "5", "ShinyAlpha", "L046", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_pyroar_1_0_ShinyAlpha_L046.jpg", std::vector<std::string>{"1", "0", "ShinyAlpha", "L046", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_tyrunt_1_0_Regular_L193.jpg", std::vector<std::string>{"1", "0", "Regular", "L193", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/mac_box_victreebel_1_3_Alpha_L076.jpg", std::vector<std::string>{"1", "3", "Alpha", "L076", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/Bug/box_dragalge_0_5_Alpha_L162.jpg", std::vector<std::string>{"0", "5", "Alpha", "L162", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/Bug/box_greninja_0_4_ShinyAlpha_L211.jpg", std::vector<std::string>{"0", "4", "ShinyAlpha", "L211", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/Bug/box_scolipede_0_3_Shiny_L070.jpg", std::vector<std::string>{"0", "3", "Shiny", "L070", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/dhruv/box_2_2_ShinyHeld_H067.jpg", std::vector<std::string>{"2", "2", "ShinyHeld", "H067", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/dhruv/box_tinkatonAbove_2_2_ShinyHeld_H067.jpg", std::vector<std::string>{"2", "2", "ShinyHeld", "H067", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/dolphincurry/box_tyrunt_no1_1_0_Regular_L193.jpg", std::vector<std::string>{"1", "0", "Regular", "L193", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/dolphincurry/box_tyrunt_no2_1_0_Regular_L193.jpg", std::vector<std::string>{"1", "0", "Regular", "L193", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/dolphincurry/box_tyrunt_no3_1_0_Regular_L193.jpg", std::vector<std::string>{"1", "0", "Regular", "L193", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/held/mac_box_0_0_AlphaHeld_L227.jpg", std::vector<std::string>{"0", "0", "AlphaHeld", "L227", "Genderless"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/held/mac_box_1_5_RegularHeld_H050.jpg", std::vector<std::string>{"1", "5", "RegularHeld", "H050", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/held/mac_box_2_1_ShinyHeld_L111.jpg", std::vector<std::string>{"2", "1", "ShinyHeld", "L111", "Male"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/held/mac_box_2_4_EmptyHeld_None.jpg", std::vector<std::string>{"2", "4", "EmptyHeld", "None", "None"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/held/mac_box_5_5_EmptyHeld_None.jpg", std::vector<std::string>{"5", "5", "EmptyHeld", "None", "None"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/k3lpoke/bright_box_gourgeist_4_2_ShinyAlpha_L205.jpg", std::vector<std::string>{"4", "2", "ShinyAlpha", "L205", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/k3lpoke/bright_box_pangoro_1_2_Alpha_L048.jpg", std::vector<std::string>{"1", "2", "Alpha", "L048", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/k3lpoke/bright_box_pumpkaboo_4_3_Shiny_L204.jpg", std::vector<std::string>{"4", "3", "Shiny", "L204", "Female"});
+    database.add<Test_BoxCellInfoDetector>("PokemonLZA/BoxCellInfoDetector/Quantum/box_2_3_ShinyHeld_L172.jpg", std::vector<std::string>{"2", "3", "ShinyHeld", "L172", "Female"});
 }
 
 
