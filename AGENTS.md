@@ -130,6 +130,31 @@ migrate a file to the wrappers when you're already touching it and it's straight
   collected via per-module `add_tests(UnitTestDatabase&)` — see
   `SerialPrograms/Source/Tests/CommandLineTests.h`.
 
+### Working in multiple worktrees
+
+Multiple agents can work in different worktrees in parallel. To set up a parallel worktree:
+
+1. On macOS and Linux, configure the main checkout's build with `-DPA_USE_CCACHE=ON`, so all
+   worktrees can share one compile cache (see `SerialPrograms/cmake/Ccache.cmake`).
+2. Create the worktree next to the main checkout. From the main checkout:
+   `git worktree add --no-track -b <branch> ../Arduino-Source-<name> origin/main`.
+3. Link the main checkout's `Packages/` into the worktree root (`ln -s`, or `mklink /J` on
+   Windows) to share the resource files. Without it, CMake will clone the whole Packages
+   repo at configure time. If you link the Packages folder, don't switch its branch or
+   change its existing files from any worktree.
+4. Link any local agent files git ignores, such as `CLAUDE.md`.
+5. Create a build folder at the same path relative to the worktree root as the main
+   checkout's build folder, and configure it with the same generator, build type and flags.
+   Those same settings lets ccache reuse the compiled artifacts from the main checkout.
+6. Set up the tests. The program looks for `CommandLineTests/` in its own folder and up to 4
+   folders above it, so a worktree next to the main checkout finds the same test images;
+   otherwise, link `CommandLineTests` into the build folder.
+7. Unzip the downloaded resources in `Packages/DownloadedResources/` into the program's
+   downloaded-resources folder (see the test requirements above) if they aren't there yet.
+8. When you're done, run `git worktree remove ../Arduino-Source-<name>` from the main
+   checkout. It deletes the links and keeps what they point to. Delete the branch too if
+   nobody needs it.
+
 ## Conventions
 
 - `char*` / `std::string` are UTF-8. Use `Common/Cpp/Strings/` (`StringTools`, `Unicode`)
