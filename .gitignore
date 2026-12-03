@@ -57,7 +57,8 @@ SerialPrograms/*.lib
 
 .vs
 Resources/*
-Packages/
+# No trailing slash: also ignores a Packages symlink in a worktree.
+Packages
 UnitTestResources/
 SerialPrograms/CMakeLists.txt.user
 opencv_world4120.dll
