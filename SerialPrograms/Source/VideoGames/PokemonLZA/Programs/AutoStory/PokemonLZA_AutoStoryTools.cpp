@@ -296,10 +296,14 @@ bool TutorialPageWatcher::detect(const ImageViewRGB32& screen){
 
 void run_battle_until_condition(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    BattleAIOption& battle_ai, BattleStopCondition stop_condition, Milliseconds timeout
+    BattleAIOption& battle_ai, BattleStopCondition stop_condition,
+    BattleAttackMode attack_mode, Milliseconds timeout
 ){
     if (timeout <= 0ms){
         throw InternalProgramError(&env.console.logger(), PA_CURRENT_FUNCTION, "Battle timeout must be positive.");
+    }
+    if (attack_mode != BattleAttackMode::BATTLE_AI && attack_mode != BattleAttackMode::BLIND_MASH){
+        throw InternalProgramError(&env.console.logger(), PA_CURRENT_FUNCTION, "Unknown battle attack mode.");
     }
     const char* stop_description = nullptr;
     switch (stop_condition){
@@ -357,10 +361,28 @@ void run_battle_until_condition(
             light_blue_dialog,
             battle_dialog,
         });
+        const size_t battle_index = callbacks.size();
         for (auto& watcher : battle_watchers){
             callbacks.emplace_back(watcher);
         }
         int ret = wait_until(env.console, context, deadline, callbacks);
+        if (attack_mode == BattleAttackMode::BLIND_MASH && ret >= static_cast<int>(battle_index)){
+            env.log("run_battle_until_condition(): Holding ZL and mashing X/A.");
+            // The battle HUD stays present while attacking. Monitor only transitions
+            // so dialogue, maps, tutorials, and the stop condition interrupt the mash.
+            callbacks.resize(battle_index);
+            ret = run_until<ProControllerContext>(
+                env.console, context,
+                [deadline](ProControllerContext& context){
+                    const Milliseconds remaining = std::chrono::duration_cast<Milliseconds>(deadline - current_time());
+                    if (remaining > 0ms){
+                        ssf_press_button(context, BUTTON_ZL, 0ms, remaining, 0ms);
+                        ssf_mash2_button(context, BUTTON_X, BUTTON_A, remaining);
+                    }
+                },
+                callbacks
+            );
+        }
         switch (ret){
         case 0:
             env.log(std::string("run_battle_until_condition(): Detected ") + stop_description + ".");

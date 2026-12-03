@@ -131,7 +131,10 @@ void checkpoint_02(
         NavigationStopCondition::STOP_DIALOG, NavigationMovementMode::DIRECTIONAL_SPAM_A,
         0, -1, 60s
     );
-    run_battle_until_condition(env, context, battle_ai, BattleStopCondition::STOP_OVERWORLD);
+    run_battle_until_condition(
+        env, context, battle_ai, BattleStopCondition::STOP_OVERWORLD,
+        BattleAttackMode::BLIND_MASH
+    );
 
     // Floette cutscene and exiting the battle zone
     pbf_move_left_joystick(context, {-0.4, 0.95}, 3000ms, 100ms);

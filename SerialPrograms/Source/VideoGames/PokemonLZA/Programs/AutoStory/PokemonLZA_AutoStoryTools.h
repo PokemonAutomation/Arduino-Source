@@ -154,16 +154,23 @@ enum class BattleStopCondition{
     STOP_BLACK_SCREEN,
 };
 
-// Advance dialogue with A and use the existing battle AI until the selected condition
+enum class BattleAttackMode{
+    BATTLE_AI,
+    BLIND_MASH,
+};
+
+// Advance dialogue with A and attack until the selected condition
+// BATTLE_AI uses the configured battle AI, including lock recovery
+// BLIND_MASH holds ZL and alternates X/A without reading move-effectiveness symbols
 // STOP_BLACK_SCREEN stops when black appears, before it finishes
 // Advance tutorial windows with A, including pages without navigation arrows
 // Close normal/tutorial maps with B when detected
 // Confirm highlighted dialogue options with A when their selection arrow appears
-// Keep one battle state throughout the fight, including lock recovery
 // Throws if the entire sequence exceeds timeout
 void run_battle_until_condition(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     BattleAIOption& battle_ai, BattleStopCondition stop_condition,
+    BattleAttackMode attack_mode = BattleAttackMode::BATTLE_AI,
     Milliseconds timeout = std::chrono::minutes(5)
 );
 
