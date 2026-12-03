@@ -4,7 +4,7 @@
  *
  */
 
-#include "Kernels/Waterfill/Kernels_Waterfill_Types.h"
+#include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/ImageTools/ImageStats.h"
@@ -15,6 +15,7 @@
 #include "CommonTools/OCR/OCR_NumberReader.h"
 #include "CommonTools/ImageMatch/WaterfillTemplateMatcher.h"
 #include "CommonTools/Images/WaterfillUtilities.h"
+#include "Kernels/Waterfill/Kernels_Waterfill_Types.h"
 #include "VideoGames/PokemonLZA/Resources/PokemonLZA_AvailablePokemon.h"
 #include "PokemonLZA_BoxInfoDetector.h"
 
@@ -235,9 +236,12 @@ void BoxDexNumberDetector::make_overlays(VideoOverlaySet& items) const{
     items.add(COLOR_GRAY, m_dex_type_box);
 }
 
-bool BoxDexNumberDetector::detect(const ImageViewRGB32& screen){
-    const size_t max_dex_number = std::max(LUMIOSE_DEX_SLUGS().size(), HYPERSPACE_DEX_SLUGS().size());
+static bool valid_dex_number(DexType dex, int number){
+    const auto& slugs = dex == DexType::HYPERSPACE ? HYPERSPACE_DEX_SLUGS() : LUMIOSE_DEX_SLUGS();
+    return number > 0 && static_cast<size_t>(number) <= slugs.size();
+}
 
+bool BoxDexNumberDetector::detect(const ImageViewRGB32& screen){
     const int dex_number = [&](){
         const ImageViewRGB32 dex_image_crop = extract_box_reference(screen, m_dex_number_box);
 #if 0
@@ -263,14 +267,6 @@ bool BoxDexNumberDetector::detect(const ImageViewRGB32& screen){
         );
 #endif
     }();
-    if (dex_number <= 0 || dex_number > static_cast<int>(max_dex_number)){
-        m_dex_number = 0;
-        m_dex_number_when_error = dex_number;
-        return false;
-    }
-    m_dex_number = static_cast<uint16_t>(dex_number);
-    m_dex_number_when_error = 0;
-
     // Replacing white background with zero-alpha color so that they won't be counted in
     // the following image_stats()
     // The white background is defined as the color between 0xffa0a0a0 and 0xffffffff.
@@ -284,7 +280,36 @@ bool BoxDexNumberDetector::detect(const ImageViewRGB32& screen){
     m_dex_type_color_ratio = stats.count / ((double)region.width() * region.height());
     m_dex_type = (m_dex_type_color_ratio > 0.2) ? DexType::LUMIOSE : DexType::HYPERSPACE;
 
+    if (!valid_dex_number(m_dex_type, dex_number)){
+        m_dex_number = 0;
+        m_dex_number_when_error = dex_number;
+        return false;
+    }
+    m_dex_number = static_cast<uint16_t>(dex_number);
+    m_dex_number_when_error = 0;
     return true;
+}
+
+class Test_BoxDexNumberBounds : public UnitTest{
+public:
+    Test_BoxDexNumberBounds() : UnitTest("PokemonLZA::BoxDexNumberBounds") {}
+
+    virtual UnitTestResult run(Logger&, CancellableScope&) const override{
+        if (!valid_dex_number(DexType::LUMIOSE, 232) || valid_dex_number(DexType::LUMIOSE, 233)){
+            return "Expected L232 to be valid and L233 to be out of bounds.";
+        }
+        if (!valid_dex_number(DexType::HYPERSPACE, 132) || valid_dex_number(DexType::HYPERSPACE, 133)){
+            return "Expected H132 to be valid and H133 to be out of bounds.";
+        }
+        if (valid_dex_number(DexType::LUMIOSE, 0) || valid_dex_number(DexType::HYPERSPACE, 0)){
+            return "Expected zero to be invalid in both dexes.";
+        }
+        return true;
+    }
+};
+
+void add_tests_BoxDexNumberBounds(UnitTestDatabase& database){
+    database.add<Test_BoxDexNumberBounds>();
 }
 
 }
