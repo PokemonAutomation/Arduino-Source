@@ -53,23 +53,45 @@ public:
         log(msg, log_level_color(level), level);
     }
 
+    // Per-log-level methods below, e.g.
+    //   logger.warning("Did not find the stat box.");          // orange
+    //   logger.info("Found the stat box.", COLOR_BLUE);        // blue
+
     inline void verbose(const std::string& msg){
         log(msg, LogLevel::Verbose);
+    }
+    inline void verbose(const std::string& msg, Color color){
+        log(msg, color, LogLevel::Verbose);
     }
     inline void debug(const std::string& msg){
         log(msg, LogLevel::Debug);
     }
+    inline void debug(const std::string& msg, Color color){
+        log(msg, color, LogLevel::Debug);
+    }
     inline void info(const std::string& msg){
         log(msg, LogLevel::Info);
+    }
+    inline void info(const std::string& msg, Color color){
+        log(msg, color, LogLevel::Info);
     }
     inline void warning(const std::string& msg){
         log(msg, LogLevel::Warning);
     }
+    inline void warning(const std::string& msg, Color color){
+        log(msg, color, LogLevel::Warning);
+    }
     inline void error(const std::string& msg){
         log(msg, LogLevel::Error);
     }
+    inline void error(const std::string& msg, Color color){
+        log(msg, color, LogLevel::Error);
+    }
     inline void critical(const std::string& msg){
         log(msg, LogLevel::Critical);
+    }
+    inline void critical(const std::string& msg, Color color){
+        log(msg, color, LogLevel::Critical);
     }
 };
 
