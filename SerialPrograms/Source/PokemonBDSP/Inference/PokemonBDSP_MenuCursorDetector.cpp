@@ -45,15 +45,24 @@ MenuCursorDetector::MenuCursorDetector(Color color)
     : m_color(color)
 {
     for (int i = 0; i < 8; i++){
-        m_icons[i] = ImageFloatBox(0.180 + 0.1675 * (i % 4), 0.115 + 0.249 * (i / 4), 0.135, 0.195);
+        IconBoxes& boxes = m_icons[i];
+        boxes.icon = ImageFloatBox(0.180 + 0.1675 * (i % 4), 0.115 + 0.249 * (i / 4), 0.135, 0.195);
+        const double x = boxes.icon.x;
+        const double y = boxes.icon.y;
+        boxes.right = ImageFloatBox(x + 0.128, y + 0.050, 0.002, 0.090);
+        boxes.right_inside = ImageFloatBox(x + 0.115, y + 0.050, 0.002, 0.090);
+        boxes.bottom = ImageFloatBox(x + 0.040, y + 0.1805, 0.062, 0.003);
+        boxes.bottom_inside = ImageFloatBox(x + 0.040, y + 0.1635, 0.062, 0.003);
     }
 }
 
 void MenuCursorDetector::make_overlays(VideoOverlaySet& items) const{
-    for (const ImageFloatBox& icon : m_icons){
-        items.add(m_color, icon);
-        items.add(m_color, ImageFloatBox(icon.x + 0.128, icon.y + 0.050, 0.002, 0.090));
-        items.add(m_color, ImageFloatBox(icon.x + 0.040, icon.y + 0.1805, 0.062, 0.003));
+    for (const IconBoxes& boxes : m_icons){
+        items.add(m_color, boxes.icon);
+        items.add(m_color, boxes.right);
+        items.add(m_color, boxes.right_inside);
+        items.add(m_color, boxes.bottom);
+        items.add(m_color, boxes.bottom_inside);
     }
 }
 
@@ -70,8 +79,9 @@ MenuCursorPosition MenuCursorDetector::detect(const ImageViewRGB32& screen, int*
     int selected = -1;
     bool empty_seen = false;
     for (int i = 0; i < 8; i++){
-        const double x = m_icons[i].x;
-        const double y = m_icons[i].y;
+        const IconBoxes& boxes = m_icons[i];
+        const double x = boxes.icon.x;
+        const double y = boxes.icon.y;
         const ImageStats interior = image_stats(extract_box_reference(screen,
             ImageFloatBox(x + 0.020, y + 0.025, 0.095, 0.140)));
         if (interior.stddev.sum() < 25){
@@ -88,14 +98,16 @@ MenuCursorPosition MenuCursorDetector::detect(const ImageViewRGB32& screen, int*
         // grayscale brightness without requiring an absolute white or black value.
         // Use right and bottom edges to avoid the NEW tags and most icon artwork.
         const double right = image_stats(extract_box_reference(screen,
-            ImageFloatBox(x + 0.128, y + 0.050, 0.002, 0.090))).average.sum();
+            boxes.right)).average.sum();
         const double right_inside = image_stats(extract_box_reference(screen,
-            ImageFloatBox(x + 0.115, y + 0.050, 0.002, 0.090))).average.sum();
+            boxes.right_inside)).average.sum();
         const double bottom = image_stats(extract_box_reference(screen,
-            ImageFloatBox(x + 0.040, y + 0.1805, 0.062, 0.003))).average.sum();
+            boxes.bottom)).average.sum();
         const double bottom_inside = image_stats(extract_box_reference(screen,
-            ImageFloatBox(x + 0.040, y + 0.1635, 0.062, 0.003))).average.sum();
-        if (right - right_inside > 3 * 12 && bottom - bottom_inside > 3 * 12){
+            boxes.bottom_inside)).average.sum();
+        // 36 summed RGB units equals 12 units of average grayscale brightness.
+        constexpr double SELECTION_BORDER_DELTA = 3 * 12;
+        if (right - right_inside > SELECTION_BORDER_DELTA && bottom - bottom_inside > SELECTION_BORDER_DELTA){
             if (selected >= 0){
                 return MenuCursorPosition::UNKNOWN;
             }
@@ -107,6 +119,8 @@ MenuCursorPosition MenuCursorDetector::detect(const ImageViewRGB32& screen, int*
     }
 
     // Options moves as story features unlock. Mystery Gift follows Options.
+    // Row count - 2 has count valid entries; zero-filled trailing entries are unused.
+    // The gap check and selection checks above ensure 0 <= selected < count (2-8).
     static constexpr MenuCursorPosition LAYOUTS[7][8] = {
         {MenuCursorPosition::BAG, MenuCursorPosition::OPTIONS},
         {MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::OPTIONS},
