@@ -49,7 +49,14 @@ public:
 
 private:
     Color m_color;
-    ImageFloatBox m_icons[8];
+    struct IconBoxes{
+        ImageFloatBox icon;
+        ImageFloatBox right;
+        ImageFloatBox right_inside;
+        ImageFloatBox bottom;
+        ImageFloatBox bottom_inside;
+    };
+    IconBoxes m_icons[8];
 };
 
 void add_tests_MenuCursorDetector(UnitTestDatabase& database);
