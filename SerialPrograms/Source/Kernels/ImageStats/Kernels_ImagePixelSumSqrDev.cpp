@@ -43,6 +43,14 @@ void sum_sqr_deviation_x64_AVX512(
     const uint32_t* img, size_t img_bytes_per_line,
     uint32_t background
 );
+template <SumSquareMode mode>
+void sum_sqr_deviation_arm64_NEON(
+    uint64_t& count, uint64_t& sumsqrs,
+    size_t width, size_t height,
+    const uint32_t* ref, size_t ref_bytes_per_line,
+    const uint32_t* img, size_t img_bytes_per_line,
+    uint32_t background
+);
 
 
 
@@ -81,6 +89,18 @@ void sum_sqr_deviation(
 #ifdef PA_AutoDispatch_x64_08_Nehalem
     if (CPU_CAPABILITY_CURRENT.OK_08_Nehalem){
         sum_sqr_deviation_x64_SSE41<mode>(
+            count, sumsqrs,
+            width, height,
+            ref, ref_bytes_per_line,
+            img, img_bytes_per_line,
+            background
+        );
+        return;
+    }
+#endif
+#ifdef PA_AutoDispatch_arm64_20_M1
+    if (CPU_CAPABILITY_CURRENT.OK_M1){
+        sum_sqr_deviation_arm64_NEON<mode>(
             count, sumsqrs,
             width, height,
             ref, ref_bytes_per_line,

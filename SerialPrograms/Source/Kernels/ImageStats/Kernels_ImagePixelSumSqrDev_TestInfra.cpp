@@ -118,5 +118,55 @@ UnitTestResult Test_SumSqrDeviation::run(Logger& logger, CancellableScope& scope
 
 
 
+Test_SumSqrDeviation_MaxDifference::Test_SumSqrDeviation_MaxDifference(
+    const std::string& arch_str,
+    SumSquareMode mode,
+    size_t width, size_t height,
+    SumSqrDeviationConvert convert
+)
+    : UnitTest(
+        "Kernels::ImageStats::sum_sqr_deviation - " + arch_str + "/" + mode_str(mode) +
+        "/max difference(" + std::to_string(width) + "x" + std::to_string(height) + ")"
+    )
+    , m_width(width)
+    , m_height(height)
+    , m_convert(convert)
+{}
+
+UnitTestResult Test_SumSqrDeviation_MaxDifference::run(Logger& logger, CancellableScope& scope) const{
+    GuardPageBuffer<uint32_t> ref(m_width * m_height);
+    GuardPageBuffer<uint32_t> img(m_width * m_height);
+    for (size_t c = 0; c < m_width * m_height; c++){
+        ref[c] = 0xffffffff;
+        img[c] = 0xff000000;
+    }
+
+    //  All pixels are opaque in both images, so every mode counts every pixel.
+    uint64_t count = 0;
+    uint64_t sumsqrs = 0;
+    m_convert(
+        count, sumsqrs,
+        m_width, m_height,
+        ref.data(), m_width * sizeof(uint32_t),
+        img.data(), m_width * sizeof(uint32_t),
+        0
+    );
+
+    uint64_t expected_count = m_width * m_height;
+    uint64_t expected_sumsqrs = expected_count * (3 * 255 * 255);
+    if (expected_count != count){
+        return "Mismatch on count: " +
+            std::to_string(expected_count) + " != " + std::to_string(count);
+    }
+    if (expected_sumsqrs != sumsqrs){
+        return "Mismatch on sumsqrs: " +
+            std::to_string(expected_sumsqrs) + " != " + std::to_string(sumsqrs);
+    }
+
+    return true;
+}
+
+
+
 }
 }

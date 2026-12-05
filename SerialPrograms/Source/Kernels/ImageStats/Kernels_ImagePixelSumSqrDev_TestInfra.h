@@ -84,6 +84,30 @@ private:
 };
 
 
+//
+//  The random pixels of `Test_SumSqrDeviation` never come near the limits of the kernels'
+//  accumulators. This test compares opaque white against opaque black, so every pixel adds
+//  the largest possible difference, 3 * 255^2. Use it with an image large enough to
+//  overflow any accumulator that a kernel does not empty in time.
+//
+class Test_SumSqrDeviation_MaxDifference : public UnitTest{
+public:
+    Test_SumSqrDeviation_MaxDifference(
+        const std::string& arch_str,
+        SumSquareMode mode,
+        size_t width, size_t height,
+        SumSqrDeviationConvert convert
+    );
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override;
+
+private:
+    size_t m_width;
+    size_t m_height;
+    SumSqrDeviationConvert m_convert;
+};
+
+
 
 }
 }
