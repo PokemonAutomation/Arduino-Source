@@ -17,6 +17,7 @@
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "CommonTools/Async/InferenceRoutines.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
+#include "Pokemon/Pokemon_BoxCursor.h"
 #include "Pokemon/Resources/Pokemon_PokemonSlugs.h"
 #include "Pokemon/Inference/Pokemon_TypeReader.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_AlphaDetector.h"
@@ -35,130 +36,6 @@ namespace NintendoSwitch{
 namespace PokemonHome{
 using namespace Pokemon;
 
-
-// Move the red cursor to the first slot of the box
-// If the cursor is not at the first slot, move the cursor to the left and up one row at a time until it is at the first slot. 
-bool go_to_first_slot(
-    SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
-    Milliseconds VIDEO_DELAY
-){
-    ImageFloatBox first_slot_cursor_box(0.07, 0.15, 0.01, 0.01); //cursor position of the first slot of the box
-    VideoSnapshot screen = env.console.video().snapshot();
-    FloatPixel first_slot_cursor_color = image_stats(extract_box_reference(screen, first_slot_cursor_box)).average;
-    env.console.log("BoxCursor color detection: " + first_slot_cursor_color.to_string());
-    VideoOverlaySet BoxRender(env.console);
-    BoxRender.add(COLOR_BLUE, first_slot_cursor_box);
-
-    // If the cursor is not at the first slot
-    if (first_slot_cursor_color.r <= first_slot_cursor_color.g + first_slot_cursor_color.b){
-        bool cursor_found = false;
-        for (uint8_t rows = 0; rows < 7; rows++){
-            for (uint8_t column = 0; column < 5; column++){
-                pbf_press_dpad(context, DPAD_LEFT, 80ms, VIDEO_DELAY);
-                context.wait_for_all_requests();
-                screen = env.console.video().snapshot();
-                first_slot_cursor_color = image_stats(extract_box_reference(screen, first_slot_cursor_box)).average;
-                env.console.log("BoxCursor color detection: " + first_slot_cursor_color.to_string());
-
-                if (first_slot_cursor_color.r > first_slot_cursor_color.g + first_slot_cursor_color.b){
-                    cursor_found = true;
-                    break;
-                }
-            }
-            if (!cursor_found){
-                pbf_press_dpad(context, DPAD_UP, 80ms, VIDEO_DELAY);
-                context.wait_for_all_requests();
-                screen = env.console.video().snapshot();
-                first_slot_cursor_color = image_stats(extract_box_reference(screen, first_slot_cursor_box)).average;
-                env.console.log("BoxCursor color detection: " + first_slot_cursor_color.to_string());
-
-                if (first_slot_cursor_color.r > first_slot_cursor_color.g + first_slot_cursor_color.b){
-                    cursor_found = true;
-                    break;
-                }
-            }
-            else {
-                break;
-            }
-        }
-        if (!cursor_found){
-            return false;
-        }
-    }
-    BoxRender.clear();
-    return true;
-}
-
-//Move the cursor to the given coordinates, knowing current pos via the cursor struct
-[[nodiscard]] BoxCursor move_cursor_to(
-    SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
-    const BoxCursor& cur_cursor,
-    const BoxCursor& dest_cursor,
-    Milliseconds GAME_DELAY
-){
-
-    std::ostringstream ss;
-    ss << "Moving cursor from " << cur_cursor << " to " << dest_cursor;
-    env.console.log(ss.str());
-
-    // TODO: shortest path movement through pages, boxes
-    for (size_t i = cur_cursor.box; i < dest_cursor.box; ++i){
-        pbf_press_button(context, BUTTON_R, 80ms, GAME_DELAY + 240ms);
-    }
-    for (size_t i = dest_cursor.box; i < cur_cursor.box; ++i){
-        pbf_press_button(context, BUTTON_L, 80ms, GAME_DELAY + 240ms);
-    }
-
-
-    // direct nav up or down through rows
-    if (!(cur_cursor.row == 0 && dest_cursor.row == 4) && !(dest_cursor.row == 0 && cur_cursor.row == 4)){
-        for (size_t i = cur_cursor.row; i < dest_cursor.row; ++i){
-            pbf_press_dpad(context, DPAD_DOWN, 80ms, GAME_DELAY);
-        }
-        for (size_t i = dest_cursor.row; i < cur_cursor.row; ++i){
-            pbf_press_dpad(context, DPAD_UP, 80ms, GAME_DELAY);
-        }
-    }
-    else { // wrap around is faster to move between first or last row
-        if (cur_cursor.row == 0 && dest_cursor.row == 4){
-            for (size_t i = 0; i <= 2; ++i){
-                pbf_press_dpad(context, DPAD_UP, 80ms, GAME_DELAY);
-            }
-        }
-        else {
-            for (size_t i = 0; i <= 2; ++i){
-                pbf_press_dpad(context, DPAD_DOWN, 80ms, GAME_DELAY);
-            }
-        }
-    }
-
-    // direct nav forward or backward through columns
-    if ((dest_cursor.column > cur_cursor.column && dest_cursor.column - cur_cursor.column <= 3) || (cur_cursor.column > dest_cursor.column && cur_cursor.column - dest_cursor.column <= 3)){
-        for (size_t i = cur_cursor.column; i < dest_cursor.column; ++i){
-            pbf_press_dpad(context, DPAD_RIGHT, 80ms, GAME_DELAY);
-        }
-        for (size_t i = dest_cursor.column; i < cur_cursor.column; ++i){
-            pbf_press_dpad(context, DPAD_LEFT, 80ms, GAME_DELAY);
-        }
-    }
-    else { // wrap around is faster if direct movement is more than 3 away
-        if (dest_cursor.column > cur_cursor.column){
-            for (size_t i = 0; i < BOX_COLS - (dest_cursor.column - cur_cursor.column); ++i){
-                pbf_press_dpad(context, DPAD_LEFT, 80ms, GAME_DELAY);
-            }
-        }
-        if (cur_cursor.column > dest_cursor.column){
-            for (size_t i = 0; i < BOX_COLS - (cur_cursor.column - dest_cursor.column); ++i){
-                pbf_press_dpad(context, DPAD_RIGHT, 80ms, GAME_DELAY);
-            }
-        }
-    }
-
-    context.wait_for_all_requests();
-    return dest_cursor;
-}
 
 // Read current screen to find occupied and empty slots in the box.
 // Add a placeholder value for each slot in order into `boxes_data`. For empty slot the value is just std::nullopt, while

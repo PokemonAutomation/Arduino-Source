@@ -10,9 +10,7 @@
 #include <array>
 #include <optional>
 #include <vector>
-#include "Common/Cpp/Time.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
-#include "Pokemon/Pokemon_BoxCursor.h"
 #include "Pokemon/Pokemon_CollectedPokemonInfo.h"
 #include "Pokemon/Options/Pokemon_BoxSortingTable.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_SelectionArrowDetector.h"
@@ -22,22 +20,6 @@ namespace NintendoSwitch{
 namespace PokemonHome{
 
 inline constexpr size_t MAX_HOME_BOXES = 300;
-
-// Move the red cursor to the first slot of the box
-bool go_to_first_slot(
-    SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
-    Milliseconds VIDEO_DELAY
-);
-
-// Move the cursor to the given coordinates, knowing current pos via the cursor struct
-[[nodiscard]] Pokemon::BoxCursor move_cursor_to(
-    SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
-    const Pokemon::BoxCursor& cur_cursor,
-    const Pokemon::BoxCursor& dest_cursor,
-    Milliseconds GAME_DELAY
-);
 
 // Read current screen to find occupied and empty slots in the box.
 // Returns the (row, col) index of the first pokemon (aka non-empty) slot in the box.
