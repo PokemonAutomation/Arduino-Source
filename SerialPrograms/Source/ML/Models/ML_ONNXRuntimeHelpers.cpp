@@ -12,10 +12,12 @@
 #include <onnxruntime_cxx_api.h>
 #include "3rdParty/ONNX/OnnxToolsPA.h"
 #include "Common/Cpp/Exceptions.h"
+#include "Common/Cpp/Filesystem/FileIO.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
 #include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/Logging/Logger.h"
 #include "ML_ModelCache.h"
+#include "ML_ONNXModelEditing.h"
 #include "ML_OrtEnv.h"
 #include "ML_ONNXRuntimeHelpers.h"
 
@@ -143,7 +145,17 @@ Ort::Session create_session(const SessionOptions& options){
             logger.log("Attempting to create Ort::Session with GPU acceleration...");
             Ort::SessionOptions gpu_options = create_gpu_session_options(model_cache_path);
             gpu_options.DisablePerSessionThreads();
-            Ort::Session session{global_ort_env(), onnx_path.c_str(), gpu_options};
+
+            // The bytes of the model if we need to edit it before ONNX Runtime loads it:
+            std::string edited_model;
+#if __APPLE__
+            if (options.coreml_replace_hard_activations){
+                edited_model = replace_hard_activations(file_to_string(model_path));
+            }
+#endif
+            Ort::Session session = edited_model.empty()
+                ? Ort::Session(global_ort_env(), onnx_path.c_str(), gpu_options)
+                : Ort::Session(global_ort_env(), edited_model.data(), edited_model.size(), gpu_options);
             logger.log("Ort::Session created");
             // When Ort::Session is created, CoreML has written its model cache.
 #if __APPLE__
@@ -153,10 +165,14 @@ Ort::Session create_session(const SessionOptions& options){
             return session;
         }catch (const Ort::Exception& e){
             logger.log("GPU Session creation failed: " + std::string(e.what()));
-            logger.log("Falling back cleanly to CPU execution...");
+            logger.log("Falling back to CPU execution...");
             // Do not throw yet. Fall through to the CPU execution block below
+        }catch (const Exception& e){
+            // e.g. the model file could not be read or parsed for `replace_hard_activations()`.
+            logger.log("GPU Session creation failed: " + e.to_str());
+            logger.log("Falling back to CPU execution...");
         } catch (...){
-            logger.log("Unknown GPU initialization failure. Falling back cleanly to CPU...");
+            logger.log("Unknown GPU initialization failure. Falling back to CPU...");
         }
 #if __APPLE__
         // The model cache may be broken (e.g. the app errored while writing it).

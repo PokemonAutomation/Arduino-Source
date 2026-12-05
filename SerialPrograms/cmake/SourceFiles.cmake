@@ -190,6 +190,8 @@ file(GLOB CORE_LIBRARY_SOURCES
     ../Common/Cpp/Strings/StringTools.h
     ../Common/Cpp/Strings/Unicode.cpp
     ../Common/Cpp/Strings/Unicode.h
+    ../Common/Cpp/Strings/UniqueNames.cpp
+    ../Common/Cpp/Strings/UniqueNames.h
     ../Common/Cpp/Time.cpp
     ../Common/Cpp/Time.h
     ../Common/Cpp/UiWrapper.h
@@ -1323,6 +1325,8 @@ file(GLOB LIBRARY_SOURCES
     Source/ML/ML_Panels.h
     Source/ML/Models/ML_ModelCache.cpp
     Source/ML/Models/ML_ModelCache.h
+    Source/ML/Models/ML_ONNXModelEditing.cpp
+    Source/ML/Models/ML_ONNXModelEditing.h
     Source/ML/Models/ML_ONNXRuntimeHelpers.cpp
     Source/ML/Models/ML_ONNXRuntimeHelpers.h
     Source/ML/Models/ML_OrtEnv.cpp

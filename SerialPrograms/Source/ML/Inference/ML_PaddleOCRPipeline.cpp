@@ -2,7 +2,14 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  
+ *  This OCR pipeline has two ML models:
+ *  - PaddleOCR Detector: looks at a whole image and returns a box
+ *    for the location of each piece of text, with a score for how
+ *    sure it is.
+ *  - PaddleOCR Recognizer: it takes an image of one line of text
+ *    and returns the text as a string.
+ *  For most our OCR scenarios we can skip running the expensive
+ *  detector as we know in game where the text will appear.
  */
 
 #include <array>
@@ -27,6 +34,28 @@ using std::endl;
 
 namespace PokemonAutomation{
 namespace ML{
+
+
+namespace{
+
+// Create ONNX Runtime session options for the recognition model
+SessionOptions create_recognizer_session_options(const std::string& rec_path){
+    SessionOptions options{
+        .model_path = rec_path,
+        .try_gpu = PerformanceOptions::instance().ONNX_OPTIONS.USE_GPU,
+#if __APPLE__
+        // On macOS the GPU ML backend, CoreML does not work with HardSwish and 
+        // HardSigmoid operations in the English, Latin and Korean recognition
+        // model. To fix this, we will replace those ops with the one CoreML
+        // can run with no change to the math.
+        .coreml_replace_hard_activations = true,
+#endif
+    };
+
+    return options;
+}
+
+}   //  anonymous namespace
 
 
 std::pair<std::string, std::string> PaddleOCRPipeline::get_paths(Language language){
@@ -74,12 +103,7 @@ PaddleOCRPipeline::PaddleOCRPipeline(
     std::string rec_path,
     std::string dict_path
 )
-    : m_rec_session(
-        create_session({
-            .model_path = rec_path,
-            .try_gpu = PerformanceOptions::instance().ONNX_OPTIONS.USE_GPU,
-        })
-    )
+    : m_rec_session(create_session(create_recognizer_session_options(rec_path)))
     , m_language(language)
     , m_input_name(m_rec_session.GetInputNameAllocated(0, Ort::AllocatorWithDefaultOptions{}).get())
     , m_output_name(m_rec_session.GetOutputNameAllocated(0, Ort::AllocatorWithDefaultOptions{}).get())
