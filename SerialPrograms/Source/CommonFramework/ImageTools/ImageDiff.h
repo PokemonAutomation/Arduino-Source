@@ -52,9 +52,11 @@ double pixel_RMSD(const ImageViewRGB32& reference, const ImageViewRGB32& image, 
 //
 //      If (reference.alpha == 255 && image.alpha == 255)  Count the pixel.
 //      If (reference.alpha == 255 && image.alpha ==   0)  Count the pixel as maximum possible distance. (255 for all RGB)
-//      If (reference.alpha == 0   && image.alpha == 255)  Count the pixel as maximum possible distance. (255 for all RGB)
+//      If (reference.alpha == 0   && image.alpha == 255)  Add maximum possible distance (255 for all RGB) to the sum,
+//                                                         but exclude the pixel from pixel count.
 //      If (reference.alpha == 0   && image.alpha ==   0)  Ignore the pixel and exclude from pixel count.
 //
+//  The divisor for the mean is therefore the number of opaque reference pixels.
 double pixel_RMSD_masked(const ImageViewRGB32& reference, const ImageViewRGB32& image);
 
 
