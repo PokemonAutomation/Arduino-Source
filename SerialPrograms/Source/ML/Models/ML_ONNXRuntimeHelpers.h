@@ -9,6 +9,7 @@
 #define PokemonAutomation_ML_ONNXRuntimeHelpers_H
 
 
+#include <string>
 #include <vector>
 #include <sstream>
 #include <onnxruntime_cxx_api.h>
@@ -17,11 +18,20 @@ namespace PokemonAutomation{
 namespace ML{
 
 
-// Create an ONNX Session. 
-// try_gpu: if true, trying the GPU first before falling back to CPU.
+// Options for creating an ONNX Runtime session (`Ort::Session`).
+// Used by `create_session()`.
+struct SessionOptions{
+    // Path to the .onnx model file.
+    std::string model_path;
+
+    // If true, try GPU first before falling back to CPU.
+    bool try_gpu = true;
+};
+
+// Create an ONNX Session with `options`, see `SessionOptions`.
 // On macOS with GPU session, it will cache the compiled model in a cache folder.
 // NOTE: it may throw `MLModelSessionCreationError` if failed to create session.
-Ort::Session create_session(const std::string& model_path, bool try_gpu);
+Ort::Session create_session(const SessionOptions& options);
 
 // Handy function to create an ONNX Runtime tensor view class from a vector-like `buffer` object holding
 // the tensor data and an array-like `shape` object that represents the dimension of the tensor.

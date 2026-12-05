@@ -75,10 +75,10 @@ PaddleOCRPipeline::PaddleOCRPipeline(
     std::string dict_path
 )
     : m_rec_session(
-        create_session(
-            rec_path,
-            PerformanceOptions::instance().ONNX_OPTIONS.USE_GPU
-        )
+        create_session({
+            .model_path = rec_path,
+            .try_gpu = PerformanceOptions::instance().ONNX_OPTIONS.USE_GPU,
+        })
     )
     , m_language(language)
     , m_input_name(m_rec_session.GetInputNameAllocated(0, Ort::AllocatorWithDefaultOptions{}).get())
