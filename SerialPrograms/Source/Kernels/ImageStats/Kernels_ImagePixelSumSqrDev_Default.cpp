@@ -38,11 +38,11 @@ PA_FORCE_INLINE void sum_sqr_deviation_Default(
         }
         if (mode == SumSquareMode::ARBITRATE_ALPHAS){
             uint32_t alphaI = (int32_t)i >> 31;
-            r &= alphaR;
-            i &= alphaI;
-            alphaI ^= alphaR;
-            r |= alphaI;
-            i &= ~alphaI;
+            r &= alphaR;  // if ref pixel is transparent, r = 0
+            i &= alphaI;  // if img pixel is transparent, i = 0
+            alphaI ^= alphaR;  // alphaI records if only one of the two pixels is opaque
+            r |= alphaI;  // if only one of the two pixels is opaque, r = 255
+            i &= ~alphaI; // if only one of the two pixels is opaque, i = 0
         }
 
         uint32_t r0 = r & 0x000000ff;
