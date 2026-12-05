@@ -25,8 +25,9 @@ public:
     void make_overlays(VideoOverlaySet& items) const;
 
     // Read the one-based page number from the Box Space title.
-    // Returns no value when the page number is unavailable.
-    std::optional<size_t> read_page_number(const ImageViewRGB32& screen) const;
+    // The caller must ensure the title is clear of the box-name popup.
+    // Returns no value when the page number is unavailable or the held state differs.
+    std::optional<size_t> read_page_number(const ImageViewRGB32& screen, bool holding_pokemon = false) const;
 
 private:
     Color m_color;
