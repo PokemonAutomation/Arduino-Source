@@ -510,12 +510,133 @@ private:
     BinaryMatrixType m_type;
 };
 
+
+//  Check `compress_rgb32_to_binary_range()` of one binary matrix type at every image width
+//  from 1 to 200, and at 1000. Each row ends in a partial 64-pixel word of 0 to 63 pixels,
+//  so every partial length goes through the compressor's code for the last pixels of a
+//  row. Bit (x, y) must be 1 if pixel (x, y) is in range, checked with `in_range()` and
+//  `find_wrong_bit()`, for each of `RANGES`, one at a time and all in one pass.
+//  The pixels are made for each range: each channel is a bound, one past a bound, or a
+//  random value within the bounds, so about a third of the pixels are in range and many
+//  are one step out. The images are guard-page images, so the test also crashes if the
+//  compressor reads past the last pixel.
+class Test_CompressRgb32RangeWidths : public UnitTest{
+public:
+    Test_CompressRgb32RangeWidths(const std::string& type_name, BinaryMatrixType type)
+        : UnitTest("Kernels::BinaryMatrix - compress range widths - " + type_name)
+        , m_type(type)
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        //  9 rows: one more than a 64x8 tile, two more than a 64x4 tile.
+        const size_t height = 9;
+        std::vector<size_t> widths;
+        for (size_t width = 1; width <= 200; width++){
+            widths.push_back(width);
+        }
+        widths.push_back(1000);
+
+        std::mt19937 generator(12345);
+        for (size_t width : widths){
+            scope.throw_if_cancelled();
+
+            //  One image for each range.
+            std::vector<GuardPageImageRGB32> images;
+            for (const ColorRange& range : RANGES){
+                images.emplace_back(make_image(generator, range, width, height));
+            }
+
+            //  One range at a time.
+            for (size_t c = 0; c < std::size(RANGES); c++){
+                const GuardPageImageRGB32& image = images[c];
+                std::unique_ptr<PackedBinaryMatrix_IB> matrix = make_PackedBinaryMatrix(m_type, width, height);
+                compress_rgb32_to_binary_range(
+                    image.data(), image.bytes_per_row(), *matrix,
+                    RANGES[c].mins, RANGES[c].maxs
+                );
+                const std::string error = find_wrong_bit(*matrix, width, height, [&](size_t x, size_t y){
+                    return in_range(image.pixel(x, y), RANGES[c]);
+                });
+                if (!error.empty()){
+                    return std::format(
+                        "Error: width {}, compress range [{:08x}, {:08x}]: {}.",
+                        width, RANGES[c].mins, RANGES[c].maxs, error
+                    );
+                }
+            }
+
+            //  All ranges in one pass, on the image of the first range.
+            const GuardPageImageRGB32& image = images[0];
+            std::vector<std::unique_ptr<PackedBinaryMatrix_IB>> matrices;
+            std::vector<CompressRgb32ToBinaryRangeFilter> filters;
+            for (const ColorRange& range : RANGES){
+                matrices.emplace_back(make_PackedBinaryMatrix(m_type, width, height));
+                filters.emplace_back(*matrices.back(), range.mins, range.maxs);
+            }
+            compress_rgb32_to_binary_range(image.data(), image.bytes_per_row(), filters.data(), filters.size());
+            for (size_t c = 0; c < std::size(RANGES); c++){
+                const std::string error = find_wrong_bit(*matrices[c], width, height, [&](size_t x, size_t y){
+                    return in_range(image.pixel(x, y), RANGES[c]);
+                });
+                if (!error.empty()){
+                    return std::format(
+                        "Error: width {}, compress all ranges at once, range [{:08x}, {:08x}]: {}.",
+                        width, RANGES[c].mins, RANGES[c].maxs, error
+                    );
+                }
+            }
+        }
+        return true;
+    }
+
+private:
+    //  A channel value near the bounds `low` and `high` (0 to 255): `low`, `high`, one
+    //  below `low`, one above `high` (both clamped to 0 to 255), or, half of the time, a
+    //  random value from `low` to `high`.
+    static uint32_t make_channel(std::mt19937& generator, uint32_t low, uint32_t high){
+        switch (generator() % 8){
+        case 0:
+            return low;
+        case 1:
+            return high;
+        case 2:
+            return low == 0 ? 0 : low - 1;
+        case 3:
+            return high == 255 ? 255 : high + 1;
+        default:
+            return low + (uint32_t)(generator() % (high - low + 1));
+        }
+    }
+
+    //  A `width` x `height` image whose A, R, G and B channels come from `make_channel()`
+    //  with the bounds of `range`.
+    static GuardPageImageRGB32 make_image(
+        std::mt19937& generator, const ColorRange& range, size_t width, size_t height
+    ){
+        GuardPageImageRGB32 image(width, height);
+        for (size_t c = 0; c < width * height; c++){
+            uint32_t pixel = 0;
+            for (int shift = 0; shift < 32; shift += 8){
+                const uint32_t low = (range.mins >> shift) & 0xff;
+                const uint32_t high = (range.maxs >> shift) & 0xff;
+                pixel |= make_channel(generator, low, high) << shift;
+            }
+            image.data()[c] = pixel;
+        }
+        return image;
+    }
+
+private:
+    BinaryMatrixType m_type;
+};
+
 }
 
 
 
-//  Add the tile tests, and a matrix test for each image and each binary matrix type that
-//  this build has and this CPU supports, including Default.
+//  Add the tile tests, and for each binary matrix type that this build has and this CPU
+//  supports, including Default: the compress test over many widths, and a matrix test for
+//  each image.
 void add_tests_BinaryMatrix(UnitTestDatabase& database){
     database.add<Test_BinaryTile<BinaryTile_64x4_Default>>("64x4_Default");
 
@@ -560,6 +681,7 @@ void add_tests_BinaryMatrix(UnitTestDatabase& database){
     };
 
     for (const MatrixType& type : types){
+        database.add<Test_CompressRgb32RangeWidths>(type.name, type.type);
         for (const std::string& image : images){
             database.add<Test_BinaryMatrix>(type.name, type.type, image);
         }
