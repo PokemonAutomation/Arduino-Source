@@ -288,6 +288,23 @@ private:
 };
 
 void add_tests_SelectionArrowDetector(UnitTestDatabase& database){
+    database.add<Test_SelectionArrowDetector>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row0_Column0_01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 0, 0});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row2_Column5_01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 2, 5});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row3_Column0_01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 3, 0});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row4_Column1_01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 4, 1});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page01_Box013_Normal_Grid_R2C0_Frame01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 2, 0});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page02_Box055_Normal_Grid_R4C0_Frame01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 4, 0});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page03_Box080_Normal_Grid_R3C1_Frame01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 3, 1});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page04_Box098_Normal_Grid_R1C1_Frame01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 1, 1});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page05_Box122_Normal_Grid_R0C1_Frame01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 0, 1});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page05_Box128_Normal_Grid_R1C1_Frame01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 1, 1});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page06_Box151_Normal_Grid_R0C0_Frame01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 0, 0});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page06_Box157_Normal_Grid_R1C0_Frame01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 1, 0});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page07_Box205_Normal_Grid_R4C0_Frame01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 4, 0});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page08_Box240_Normal_Grid_R4C5_Frame02.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 4, 5});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page09_Box263_Normal_Grid_R3C4_Frame01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 3, 4});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page10_Box273_Normal_Grid_R0C2_Frame01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 0, 2});
+    database.add<Test_SelectionArrowDetector>("PokemonHome/PageView/Page10_Box279_Normal_Grid_R1C2_Frame01.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 1, 2});
     database.add<Test_SelectionArrowDetector>("PokemonHome/BoxView/BoxView-1.png", BoxSelection{BoxSelectionMode::Normal, BoxSelectionLocation::Grid, 0, 3});
     database.add<Test_SelectionArrowDetector>("PokemonHome/BoxView/SelectionArrow_Multi_BoxName_01.png", BoxSelection{BoxSelectionMode::Multi, BoxSelectionLocation::BoxName, 0, 0});
     database.add<Test_SelectionArrowDetector>("PokemonHome/BoxView/SelectionArrow_Multi_BoxSpaces_01.png", BoxSelection{BoxSelectionMode::Multi, BoxSelectionLocation::BoxSpaces, 0, 0});

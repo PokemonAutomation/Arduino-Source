@@ -9,7 +9,9 @@
 #include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
+#include "CommonFramework/ImageTools/ImageStats.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
+#include "CommonTools/Images/ImageFilter.h"
 #include "CommonTools/OCR/OCR_Routines.h"
 #include "Tests/ImageUnitTest.h"
 #include "PokemonHome_PageViewDetector.h"
@@ -21,28 +23,11 @@ namespace PokemonHome{
 namespace{
 
 const ImageFloatBox PAGE_TITLE(0.177, 0.102, 0.158, 0.042);
+constexpr size_t OCR_HEIGHT = 64;
 
-}
-
-void BoxSpacesReader::make_overlays(VideoOverlaySet& items) const{
-    PageViewDetector(m_color).make_overlays(items);
-    items.add(m_color, PAGE_TITLE);
-}
-
-std::optional<size_t> BoxSpacesReader::read_page_number(const ImageViewRGB32& screen) const{
-    if (!PageViewDetector().detect(screen)){
-        return std::nullopt;
-    }
-    const ImageViewRGB32 title = extract_box_reference(screen, PAGE_TITLE);
-    if (!title){
-        return std::nullopt;
-    }
-
-    constexpr size_t OCR_HEIGHT = 64;
-    const ImageRGB32 scaled = title.scale_to(title.width() * OCR_HEIGHT / title.height(), OCR_HEIGHT);
-    const std::string text = StringTools::strip(OCR::ocr_read(Language::English, scaled));
-
+std::optional<size_t> parse_page_number(const std::string& input){
     // Read the trailing fraction. The label before it depends on the game language.
+    const std::string text = StringTools::strip(input);
     const size_t slash = text.rfind('/');
     if (slash == std::string::npos || slash == 0){
         return std::nullopt;
@@ -64,11 +49,40 @@ std::optional<size_t> BoxSpacesReader::read_page_number(const ImageViewRGB32& sc
     return page;
 }
 
+
+}
+
+void BoxSpacesReader::make_overlays(VideoOverlaySet& items) const{
+    PageViewDetector(m_color).make_overlays(items);
+    items.add(m_color, PAGE_TITLE);
+}
+
+std::optional<size_t> BoxSpacesReader::read_page_number(const ImageViewRGB32& screen, bool holding_pokemon) const{
+    if (!PageViewDetector().detect(screen, holding_pokemon)){
+        return std::nullopt;
+    }
+    const ImageViewRGB32 title = extract_box_reference(screen, PAGE_TITLE);
+    if (!title){
+        return std::nullopt;
+    }
+
+    const ImageRGB32 scaled = title.scale_to(title.width() * OCR_HEIGHT / title.height(), OCR_HEIGHT);
+    if (!holding_pokemon){
+        return parse_page_number(OCR::ocr_read(Language::English, scaled));
+    }
+
+    // HOME dims the entire title while holding a Pokemon.
+    const uint32_t max_red = (uint32_t)(image_average(title).r * 0.90);
+    const ImageRGB32 contrasted = to_blackwhite_rgb32_range(scaled, true, 0xff000000, 0xff00ffff | (max_red << 16));
+    return parse_page_number(OCR::ocr_read(Language::English, contrasted));
+}
+
 class Test_BoxSpacesReader : public ImageUnitTest{
 public:
-    Test_BoxSpacesReader(const std::string& image, std::optional<size_t> expected)
+    Test_BoxSpacesReader(const std::string& image, std::optional<size_t> expected, bool holding_pokemon = false)
         : ImageUnitTest("PokemonHome::BoxSpacesReader - " + image, {image})
         , m_expected(expected)
+        , m_holding_pokemon(holding_pokemon)
     {
         m_memory += PADDLE_OCR_SINGLE_LINE_MEMORY_ESTIMATE;
     }
@@ -77,7 +91,7 @@ public:
         Logger& logger, CancellableScope& scope,
         const std::vector<ImageRGB32>& images
     ) const override{
-        const auto result = BoxSpacesReader().read_page_number(images[0]);
+        const auto result = BoxSpacesReader().read_page_number(images[0], m_holding_pokemon);
         if (result == m_expected){
             return true;
         }
@@ -87,9 +101,26 @@ public:
 
 private:
     std::optional<size_t> m_expected;
+    bool m_holding_pokemon;
 };
 
 void add_tests_BoxSpacesReader(UnitTestDatabase& database){
+    // A top-row highlight can cover the title. The navigator tests cover those captures.
+    database.add<Test_BoxSpacesReader>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row0_Column0_01.png", std::nullopt, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row2_Column5_01.png", std::nullopt, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row3_Column0_01.png", std::nullopt, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row4_Column1_01.png", std::nullopt, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page01_Box013_Normal_Grid_R2C0_Frame01.png", 1, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page02_Box055_Normal_Grid_R4C0_Frame01.png", 2, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page03_Box080_Normal_Grid_R3C1_Frame01.png", 3, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page04_Box098_Normal_Grid_R1C1_Frame01.png", 4, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page05_Box128_Normal_Grid_R1C1_Frame01.png", 5, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page06_Box157_Normal_Grid_R1C0_Frame01.png", 6, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page07_Box205_Normal_Grid_R4C0_Frame01.png", 7, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page08_Box240_Normal_Grid_R4C5_Frame02.png", 8, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page09_Box263_Normal_Grid_R3C4_Frame01.png", 9, true);
+    database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page10_Box279_Normal_Grid_R1C2_Frame01.png", 10, true);
+
     database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page01_Box011_Multi_Grid_R1C4_Frame01.png", 1);
     database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page02_Box037_Multi_Grid_R1C0_Frame01.png", 2);
     database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page02_Box040_Multi_Grid_R1C3_Frame01.png", 2);
