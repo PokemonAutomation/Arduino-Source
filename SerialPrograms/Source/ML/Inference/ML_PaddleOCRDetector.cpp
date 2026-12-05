@@ -159,10 +159,10 @@ int round_to_32(double x){
 PaddleOCRDetector::PaddleOCRDetector(const std::string& model_path, PaddleOCRDetectorParams params)
     : m_params(params)
     , m_session(
-        create_session(
-            model_path,
-            PerformanceOptions::instance().ONNX_OPTIONS.USE_GPU
-        )
+        create_session({
+            .model_path = model_path,
+            .try_gpu = PerformanceOptions::instance().ONNX_OPTIONS.USE_GPU,
+        })
     )
     , m_input_name(m_session.GetInputNameAllocated(0, Ort::AllocatorWithDefaultOptions{}).get())
     , m_output_name(m_session.GetOutputNameAllocated(0, Ort::AllocatorWithDefaultOptions{}).get())

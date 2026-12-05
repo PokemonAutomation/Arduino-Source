@@ -122,13 +122,14 @@ Ort::SessionOptions create_gpu_session_options(const std::string& model_cache_pa
     return so;
 }
 
-Ort::Session create_session(const std::string& model_path, bool try_gpu){
+Ort::Session create_session(const SessionOptions& options){
+    const std::string& model_path = options.model_path;
     auto onnx_path = str_to_onnx_str(model_path);
     auto& logger = global_logger_tagged();
     logger.log("Creating Ort::session from model " + model_path);
 
     // Attempt 1. using GPU.
-    if (try_gpu){
+    if (options.try_gpu){
         // Only CoreML (macOS) saves compiled models into a cache folder. Other execution
         // providers ignore it, so skip hashing the model and touching the cache there.
 #if __APPLE__
