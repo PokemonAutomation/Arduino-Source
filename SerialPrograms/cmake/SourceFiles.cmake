@@ -1917,6 +1917,8 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonHome/PokemonHome_Tests.h
     Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxNavigation.cpp
     Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxNavigation.h
+    Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxNavigator.cpp
+    Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxNavigator.h
     Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxSorter.cpp
     Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxSorter.h
     Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxSorterLivingDex.cpp
@@ -1929,6 +1931,8 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonHome/Programs/PokemonHome_PageSwap.h
     Source/VideoGames/PokemonHome/Programs/TestPrograms/PokemonHome_ReadSummaryScreen.cpp
     Source/VideoGames/PokemonHome/Programs/TestPrograms/PokemonHome_ReadSummaryScreen.h
+    Source/VideoGames/PokemonHome/Programs/TestPrograms/PokemonHome_TestBoxNavigation.cpp
+    Source/VideoGames/PokemonHome/Programs/TestPrograms/PokemonHome_TestBoxNavigation.h
     Source/VideoGames/PokemonHome/Programs/TestPrograms/PokemonHome_TestDatabaseGenerator.cpp
     Source/VideoGames/PokemonHome/Programs/TestPrograms/PokemonHome_TestDatabaseGenerator.h
     Source/VideoGames/PokemonHome/Resources/PokemonHome_PokeballSprites.cpp
