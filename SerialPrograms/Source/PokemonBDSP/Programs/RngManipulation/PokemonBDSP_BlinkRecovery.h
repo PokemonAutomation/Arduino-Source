@@ -41,6 +41,8 @@ struct BlinkRecoveryConfig{
     Seconds poll_interval = std::chrono::seconds(1);
     Seconds reanchor_interval = std::chrono::seconds(30);
     Seconds keep_awake_interval = std::chrono::seconds(180);
+    //  What to press to keep the player from idling. Empty = flick the camera stick.
+    std::function<void(ProControllerContext&)> nudge;
     Seconds blink_retention = std::chrono::seconds(180);
     size_t reanchor_blinks = 6;
     uint64_t reanchor_search_radius = 600;
@@ -107,6 +109,10 @@ std::vector<std::vector<BlinkEvent>> build_blink_streams(
 
 
 void keep_awake_if_due(ProControllerContext& context, WallClock& next, Seconds interval);
+void keep_awake_if_due(
+    ProControllerContext& context, WallClock& next, Seconds interval,
+    const std::function<void(ProControllerContext&)>& nudge
+);
 
 
 BlinkRecovery recover_state_from_blinks(
