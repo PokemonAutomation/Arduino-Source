@@ -20,6 +20,7 @@
 #include "Inference/PokemonHome_SummaryReader.h"
 #include "Inference/PokemonHome_SummaryScreenDetector.h"
 #include "Inference/PokemonHome_TeraTypeReader.h"
+#include "Programs/PokemonHome_BoxNavigator.h"
 #include "Programs/PokemonHome_BoxSorterLivingDex_Tests.h"
 #include "PokemonHome_Tests.h"
 
@@ -33,6 +34,7 @@ void add_tests(UnitTestDatabase& database){
     add_tests_BallReader(database);
     add_tests_BoxGenderDetector(database);
     add_tests_BoxNumberReader(database);
+    add_tests_BoxNavigator(database);
     add_tests_BoxSpacesReader(database);
     add_tests_BoxViewDetector(database);
     add_tests_ButtonDetector(database);
