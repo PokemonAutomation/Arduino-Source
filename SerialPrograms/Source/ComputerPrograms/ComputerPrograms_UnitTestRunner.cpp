@@ -31,6 +31,9 @@
 #include "CommonTools/OCR/OCR_Tests.h"
 #include "Controllers/JoystickTools_Tests.h"
 #include "ML/Models/ML_ModelCache.h"
+#if __APPLE__
+#include "ML/Models/ML_ONNXModelEditing.h"
+#endif
 
 #include "NintendoSwitch/Inference/NintendoSwitch_CheckOnlineDetector.h"
 #include "NintendoSwitch/Inference/NintendoSwitch_FailedToConnectDetector.h"
@@ -80,6 +83,10 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_ImageStats(ret);
     add_tests_JoystickTools(ret);
     ML::add_tests_ModelCache(ret);
+#if __APPLE__
+    //  Only macOS uses it, to work around CoreML.
+    ML::add_tests_ONNXModelEditing(ret);
+#endif
     OCR::add_tests(ret);
     Kernels::add_tests(ret);
     Pokemon::add_tests_AutoStorySelect(ret);

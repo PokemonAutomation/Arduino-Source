@@ -26,6 +26,17 @@ struct SessionOptions{
 
     // If true, try GPU first before falling back to CPU.
     bool try_gpu = true;
+
+#if __APPLE__
+    // (GPU session only) replace ML nodes HardSwish and HardSigmoid to bypass
+    // CoreML limitation.
+    // ONNX Runtime 1.23's CoreML execution provider cannot run the two Hard
+    // operators on GPU. It would run them on the CPU and split the model into
+    // many small CoreML pieces around them, making the model run slower than
+    // running entirely on the CPU. After replacing the ops, CoreML can run the
+    // whole model, regaining GPU speed boost.
+    bool coreml_replace_hard_activations = false;
+#endif
 };
 
 // Create an ONNX Session with `options`, see `SessionOptions`.
