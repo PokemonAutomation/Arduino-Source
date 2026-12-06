@@ -1572,6 +1572,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_MapDetector.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_MapDetector.h
+    Source/PokemonBDSP/Inference/PokemonBDSP_UndergroundTemplates.cpp
+    Source/PokemonBDSP/Inference/PokemonBDSP_UndergroundTemplates.h
     Source/PokemonBDSP/Inference/PokemonBDSP_MarkFinder.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_MarkFinder.h
     Source/PokemonBDSP/Inference/PokemonBDSP_MenuDetector.cpp
@@ -1648,6 +1650,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Programs/Farming/PokemonBDSP_MoneyFarmerRoute210.h
     Source/PokemonBDSP/Programs/Farming/PokemonBDSP_MoneyFarmerRoute212.cpp
     Source/PokemonBDSP/Programs/Farming/PokemonBDSP_MoneyFarmerRoute212.h
+    Source/PokemonBDSP/Programs/Farming/PokemonBDSP_MysteriousShardFarmer.cpp
+    Source/PokemonBDSP/Programs/Farming/PokemonBDSP_MysteriousShardFarmer.h
     Source/PokemonBDSP/Programs/Farming/PokemonBDSP_PoffinCooker.cpp
     Source/PokemonBDSP/Programs/Farming/PokemonBDSP_PoffinCooker.h
     Source/PokemonBDSP/Programs/General/PokemonBDSP_AutonomousBallThrower.cpp
@@ -1686,14 +1690,26 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkModel.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkRecovery.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkRecovery.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkSeedFinder.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkSeedFinder.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_FossilRevivalRng.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_FossilRevivalRng.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngDisplays.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngDisplays.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngScripts.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngScripts.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RouteTester.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RouteTester.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateReidentifier.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateReidentifier.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateSolver.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateSolver.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticEncounterRng.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticEncounterRng.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterRng.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterRng.h
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_LegendaryReset.cpp
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_LegendaryReset.h
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_ShinyHunt-Fishing.cpp

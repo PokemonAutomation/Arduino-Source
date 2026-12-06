@@ -161,6 +161,12 @@ std::vector<Blink> extract_blinks(
         if (weight <= 0){
             continue;
         }
+        double shut_seconds = std::chrono::duration_cast<std::chrono::duration<double>>(
+            samples[std::min(c, samples.size() - 1)].timestamp - samples[start].timestamp
+        ).count();
+        if (shut_seconds > 1.0){
+            continue;   //  Something covered the eye (a menu, a fidget), not a blink.
+        }
         Blink blink;
         blink.seconds = weighted_time / weight;
         blink.depth = peak;
@@ -174,15 +180,29 @@ std::vector<Blink> extract_blinks(
 std::vector<BlinkEvent> group_blinks(
     const std::vector<Blink>& blinks, double double_blink_seconds
 ){
+    //  Two dips this close together are one blink that the match read twice
+    //  (likely on a small, compressed eye), not a double blink.
+    const double SAME_BLINK_SECONDS = 0.25;
+    std::vector<Blink> merged;
+    for (const Blink& blink : blinks){
+        if (!merged.empty() && blink.seconds - merged.back().seconds < SAME_BLINK_SECONDS){
+            merged.back().depth = std::max(merged.back().depth, blink.depth);
+            merged.back().frames += blink.frames;
+            continue;
+        }
+        merged.emplace_back(blink);
+    }
+
     std::vector<BlinkEvent> events;
     size_t c = 0;
-    while (c < blinks.size()){
+    while (c < merged.size()){
         BlinkEvent event;
-        event.seconds = blinks[c].seconds;
-        if (c + 1 < blinks.size()
-            && blinks[c + 1].seconds - blinks[c].seconds < double_blink_seconds
+        event.seconds = merged[c].seconds;
+        if (c + 1 < merged.size()
+            && merged[c + 1].seconds - merged[c].seconds < double_blink_seconds
         ){
             event.type = BlinkType::Double;
+            event.gap_seconds = merged[c + 1].seconds - merged[c].seconds;
             c += 2;
         }else{
             event.type = BlinkType::Single;
