@@ -28,6 +28,14 @@ void BoxNumberReader::make_overlays(VideoOverlaySet& items) const{
 }
 
 std::optional<size_t> BoxNumberReader::read_box_number(const ImageViewRGB32& screen) const{
+    const auto position = read_box_position(screen);
+    if (!position){
+        return std::nullopt;
+    }
+    return position->number;
+}
+
+std::optional<BoxNumber> BoxNumberReader::read_box_position(const ImageViewRGB32& screen) const{
     const ImageViewRGB32 crop = extract_box_reference(screen, BOX_NUMBER);
     if (!crop){
         return std::nullopt;
@@ -48,7 +56,7 @@ std::optional<size_t> BoxNumberReader::read_box_number(const ImageViewRGB32& scr
     if (capacity_error != std::errc{} || capacity_end != end || box == 0 || box > capacity || capacity > 300){
         return std::nullopt;
     }
-    return box;
+    return BoxNumber{box, capacity};
 }
 
 class Test_BoxNumberReader : public ImageUnitTest{
@@ -77,6 +85,10 @@ private:
 };
 
 void add_tests_BoxNumberReader(UnitTestDatabase& database){
+    database.add<Test_BoxNumberReader>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row0_Column0_01.png", 74);
+    database.add<Test_BoxNumberReader>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row2_Column5_01.png", 65);
+    database.add<Test_BoxNumberReader>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row3_Column0_01.png", 70);
+    database.add<Test_BoxNumberReader>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row4_Column1_01.png", 67);
     database.add<Test_BoxNumberReader>("PokemonHome/BoxView/BoxView-1.png", 21);
     database.add<Test_BoxNumberReader>("PokemonHome/BoxView/SelectionArrow_Multi_BoxName_01.png", 36);
     database.add<Test_BoxNumberReader>("PokemonHome/BoxView/SelectionArrow_Multi_BoxSpaces_01.png", 33);
