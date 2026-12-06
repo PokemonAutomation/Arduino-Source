@@ -34,15 +34,6 @@ struct ModelCachePruneLimits{
 };
 
 
-//  Generate a model cache folder name for a given ML model's path.
-//  It is the model's filename followed by a hash of its absolute path, so it is
-//  readable when browsing the cache and won't collide with another model of the
-//  same name.
-//  e.g. ".../DownloadedResources/PokemonSV/AreaZero/A0-station-1.onnx"
-//    -> "A0-station-1-3f9c0a7d12e45b68"
-std::string model_cache_folder_name(const std::string& model_path);
-
-
 // Create the path to the model cache folder.
 //
 // It also uses a lock file to lock the cache folder path so other processes
@@ -53,6 +44,11 @@ std::string model_cache_folder_name(const std::string& model_path);
 // cache folders in the cache root to control total cache size.
 // While checking tag files and pruning, it also uses another lock file
 // to briefly lock the entire cache root folder.
+//
+// Some models may require multiple variants of the model after loaded (e.g. with
+// different input dimensions). In this case, give each variant its own model name
+// suffix (see the constructor). Each variant then has its own cache folder, as
+// independent from the other variants as from any other model.
 //
 // Cache root folder structre:
 // ModelCache/
@@ -66,9 +62,13 @@ class ModelCacheFolder{
 public:
     // - model_path: this is the path to the ML model. Must be a path
     //   that can lead to the actual ML model file to read its data.
+    // - model_name_suffix: if not empty, name the cache folder as if the model file
+    //   were named <stem><model_name_suffix><extension>. Useful for saving different
+    //   variants of the same model.
     ModelCacheFolder(
         const std::string& cache_root,
         const std::string& model_path,
+        const std::string& model_name_suffix = "",
         const ModelCachePruneLimits& limits = ModelCachePruneLimits()
     );
     // Release the lock file.
@@ -92,10 +92,15 @@ public:
     void discard() const;
 
 private:
+    //  Name of the model's cache folder in the cache root
     std::string m_folder_name;
+    //  Path of the model's cache folder. See `path()`.
     std::string m_path;
+    //  SHA-256 hash of the model file, written to HASH.txt by `mark_complete()`.
     std::string m_model_hash;
+    //  Whether HASH.txt already held `m_model_hash` when this object was created.
     bool m_hash_matched = false;
+    //  Lock on the model's cache folder, held until this object is destroyed.
     std::unique_ptr<QLockFile> m_folder_lock;
 };
 

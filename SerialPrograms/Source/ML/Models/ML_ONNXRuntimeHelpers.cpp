@@ -31,7 +31,11 @@ namespace ML{
 // model_cache_path: (macOS only) the folder CoreML saves the compiled model into.
 //   Use `ModelCacheFolder` in ML_ModelCache.h to provide a different folder for each model.
 //   Pass an empty string to not cache the compiled model.
-Ort::SessionOptions create_gpu_session_options(const std::string& model_cache_path){
+// options: only `SessionOptions::coreml_ml_program` is used here, on macOS.
+Ort::SessionOptions create_gpu_session_options(
+    const std::string& model_cache_path,
+    [[maybe_unused]] const SessionOptions& options
+){
     Ort::SessionOptions so;
 
     if (!model_cache_path.empty()){
@@ -43,8 +47,10 @@ Ort::SessionOptions create_gpu_session_options(const std::string& model_cache_pa
     // create session using Apple ML acceleration library CoreML
     std::unordered_map<std::string, std::string> provider_options;
     // See for provider options: https://onnxruntime.ai/docs/execution-providers/CoreML-ExecutionProvider.html
-    // "NeuralNetwork" is a faster ModelFormat than "MLProgram".
-    provider_options["ModelFormat"] = std::string("NeuralNetwork");
+    // "NeuralNetwork" is the default model format because, unlike "MLProgram", ONNX Runtime
+    // 1.23 can build it for models with dynamic input sizes. See `SessionOptions`.
+    provider_options["ModelFormat"] =
+        std::string(options.coreml_ml_program ? "MLProgram" : "NeuralNetwork");
     if (!model_cache_path.empty()){
         provider_options["ModelCacheDirectory"] = model_cache_path;
     }
@@ -122,18 +128,59 @@ Ort::SessionOptions create_gpu_session_options(const std::string& model_cache_pa
     return so;
 }
 
+namespace{
+
+// Load the model from `options.model_bytes` if that is not empty, otherwise from the
+// file `options.model_path`.
+Ort::Session load_session(
+    const SessionOptions& options,
+    const Ort::SessionOptions& ort_options
+){
+    if (!options.model_bytes.empty()){
+        return Ort::Session(
+            global_ort_env(),
+            options.model_bytes.data(), options.model_bytes.size(),
+            ort_options
+        );
+    }
+    return Ort::Session(
+        global_ort_env(), str_to_onnx_str(options.model_path).c_str(), ort_options
+    );
+}
+
+// Add the dimension sizes in `options.fixed_dimensions` to ONNX Runtime's `ort_options`.
+// Throws `Ort::Exception` if ONNX Runtime rejects one.
+void add_fixed_dimensions(
+    const SessionOptions& options,
+    Ort::SessionOptions& ort_options
+){
+    for (const auto& [dimension_name, dimension_size] : options.fixed_dimensions){
+        Ort::ThrowOnError(Ort::GetApi().AddFreeDimensionOverrideByName(
+            ort_options, dimension_name.c_str(), dimension_size
+        ));
+    }
+}
+
+
+}   //  anonymous namespace
+
+
 Ort::Session create_session(const SessionOptions& options){
     const std::string& model_path = options.model_path;
-    auto onnx_path = str_to_onnx_str(model_path);
     auto& logger = global_logger_tagged();
-    logger.log("Creating Ort::session from model " + model_path);
+    logger.log(
+        "Creating Ort::session from model " + model_path +
+        (options.model_bytes.empty() ? "" : " (loaded from its bytes in memory)")
+    );
 
     // Attempt 1. using GPU.
     if (options.try_gpu){
         // Only CoreML (macOS) saves compiled models into a cache folder. Other execution
         // providers ignore it, so skip hashing the model and touching the cache there.
 #if __APPLE__
-        ModelCacheFolder cache(ML_MODEL_CACHE_PATH(), model_path);
+        ModelCacheFolder cache(
+            ML_MODEL_CACHE_PATH(), model_path, options.model_name_suffix
+        );
         const std::string model_cache_path = cache.path();
 #else
         const std::string model_cache_path;
@@ -141,9 +188,12 @@ Ort::Session create_session(const SessionOptions& options){
 
         try{
             logger.log("Attempting to create Ort::Session with GPU acceleration...");
-            Ort::SessionOptions gpu_options = create_gpu_session_options(model_cache_path);
+            Ort::SessionOptions gpu_options =
+                create_gpu_session_options(model_cache_path, options);
             gpu_options.DisablePerSessionThreads();
-            Ort::Session session{global_ort_env(), onnx_path.c_str(), gpu_options};
+            add_fixed_dimensions(options, gpu_options);
+
+            Ort::Session session = load_session(options, gpu_options);
             logger.log("Ort::Session created");
             // When Ort::Session is created, CoreML has written its model cache.
 #if __APPLE__
@@ -153,10 +203,10 @@ Ort::Session create_session(const SessionOptions& options){
             return session;
         }catch (const Ort::Exception& e){
             logger.log("GPU Session creation failed: " + std::string(e.what()));
-            logger.log("Falling back cleanly to CPU execution...");
+            logger.log("Falling back to CPU execution...");
             // Do not throw yet. Fall through to the CPU execution block below
         } catch (...){
-            logger.log("Unknown GPU initialization failure. Falling back cleanly to CPU...");
+            logger.log("Unknown GPU initialization failure. Falling back to CPU...");
         }
 #if __APPLE__
         // The model cache may be broken (e.g. the app errored while writing it).
@@ -171,8 +221,9 @@ Ort::Session create_session(const SessionOptions& options){
         
         Ort::SessionOptions cpu_options;
         cpu_options.DisablePerSessionThreads();
+        add_fixed_dimensions(options, cpu_options);
         
-        Ort::Session session{global_ort_env(), onnx_path.c_str(), cpu_options};
+        Ort::Session session = load_session(options, cpu_options);
         logger.log("Ort::Session created");
         return session;
     }
