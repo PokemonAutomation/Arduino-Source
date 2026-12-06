@@ -39,7 +39,6 @@ public:
 private:
     SimpleIntegerOption<uint16_t> BOX_NUMBER;
     OCR::LanguageOCROption HOME_LANGUAGE;
-    MillisecondsOption VIDEO_DELAY;
     MillisecondsOption GAME_DELAY;
     Pokemon::BoxSortingTable SORT_TABLE;
     StringOption OUTPUT_FILE;
