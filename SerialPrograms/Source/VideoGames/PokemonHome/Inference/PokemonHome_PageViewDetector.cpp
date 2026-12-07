@@ -17,6 +17,7 @@ namespace PokemonHome{
 PageViewDetector::PageViewDetector(Color color, VideoOverlay* overlay)
     : m_color(color)
     , m_button_plus_detector(COLOR_BLACK, ButtonType::ButtonPlus, STORAGE_PLUS_BUTTON, overlay)
+    , m_button_cancel_detector(COLOR_BLACK, ButtonType::ButtonB, STORAGE_CANCEL_BUTTON, overlay)
 {}
 
 void PageViewDetector::make_overlays(VideoOverlaySet& items) const{
@@ -24,26 +25,27 @@ void PageViewDetector::make_overlays(VideoOverlaySet& items) const{
     m_button_plus_detector.make_overlays(items);
 }
 
-bool PageViewDetector::detect(const ImageViewRGB32& screen){
+bool PageViewDetector::detect(const ImageViewRGB32& screen, bool holding_pokemon){
     if (classify_storage_header(screen) != StorageViewHeader::PageView){
-        m_button_plus_detector.reset_state();
+        reset_state();
         return false;
     }
-    return m_button_plus_detector.detect(screen);
+    return holding_pokemon ? m_button_cancel_detector.detect(screen) : m_button_plus_detector.detect(screen);
 }
 
 class Test_PageViewDetector : public ImageUnitTest{
 public:
-    Test_PageViewDetector(const std::string& image, bool expected)
-        : ImageUnitTest("PokemonHome::PageViewDetector - " + image, {image})
+    Test_PageViewDetector(const std::string& image, bool expected, bool holding_pokemon = false)
+        : ImageUnitTest("PokemonHome::PageViewDetector - " + image + (holding_pokemon ? " (holding)" : ""), {image})
         , m_expected(expected)
+        , m_holding_pokemon(holding_pokemon)
     {}
 
     virtual UnitTestResult run_on_images(
         Logger& logger, CancellableScope& scope,
         const std::vector<ImageRGB32>& images
     ) const override{
-        if (PageViewDetector().detect(images[0]) != m_expected){
+        if (PageViewDetector().detect(images[0], m_holding_pokemon) != m_expected){
             return m_expected ? "Expected Page View." : "Unexpected Page View detection.";
         }
         return true;
@@ -51,9 +53,29 @@ public:
 
 private:
     bool m_expected;
+    bool m_holding_pokemon;
 };
 
 void add_tests_PageViewDetector(UnitTestDatabase& database){
+    database.add<Test_PageViewDetector>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row0_Column0_01.png", false, true);
+    database.add<Test_PageViewDetector>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row2_Column5_01.png", false, true);
+    database.add<Test_PageViewDetector>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row3_Column0_01.png", false, true);
+    database.add<Test_PageViewDetector>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row4_Column1_01.png", false, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page01_Box013_Normal_Grid_R2C0_Frame01.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page02_Box055_Normal_Grid_R4C0_Frame01.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page03_Box080_Normal_Grid_R3C1_Frame01.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page04_Box098_Normal_Grid_R1C1_Frame01.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page05_Box122_Normal_Grid_R0C1_Frame01.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page05_Box128_Normal_Grid_R1C1_Frame01.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page06_Box151_Normal_Grid_R0C0_Frame01.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page06_Box157_Normal_Grid_R1C0_Frame01.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page07_Box205_Normal_Grid_R4C0_Frame01.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page08_Box240_Normal_Grid_R4C5_Frame02.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page09_Box263_Normal_Grid_R3C4_Frame01.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page10_Box273_Normal_Grid_R0C2_Frame01.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page10_Box279_Normal_Grid_R1C2_Frame01.png", true, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page10_Box293_Normal_Grid_R3C4_Frame01.png", false, true);
+    database.add<Test_PageViewDetector>("PokemonHome/PageView/Page01_Box022_Relocate_Grid_R3C3_Frame01.png", true, true);
     database.add<Test_PageViewDetector>("PokemonHome/BoxView/BoxView-1.png", false);
     database.add<Test_PageViewDetector>("PokemonHome/BoxView/SelectionArrow_Multi_BoxName_01.png", false);
     database.add<Test_PageViewDetector>("PokemonHome/BoxView/SelectionArrow_Multi_BoxSpaces_01.png", false);

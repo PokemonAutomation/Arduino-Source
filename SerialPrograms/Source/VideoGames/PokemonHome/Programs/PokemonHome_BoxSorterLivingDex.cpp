@@ -4,7 +4,6 @@
  *
  */
 
-#include <array>
 #include <cmath>
 #include <limits>
 #include <optional>
@@ -16,21 +15,16 @@
 #include "Common/Cpp/Json/JsonArray.h"
 #include "Common/Cpp/Json/JsonObject.h"
 #include "CommonFramework/GlobalAutoPaths.h"
-#include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
-#include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
-#include "CommonTools/Async/InferenceRoutines.h"
+#include "CommonFramework/StaticGlobals.h"
 #include "CommonTools/StartupChecks/StartProgramChecks.h"
 #include "CommonTools/OCR/OCR_StringNormalization.h"
-#include "CommonTools/VisualDetectors/FrozenImageDetector.h"
-#include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "Pokemon/Pokemon_BoxCursor.h"
 #include "Pokemon/Pokemon_CollectedPokemonInfo.h"
-#include "VideoGames/PokemonHome/Inference/PokemonHome_BoxViewDetector.h"
-#include "VideoGames/PokemonHome/Inference/PokemonHome_SummaryScreenDetector.h"
 #include "PokemonHome_BoxNavigation.h"
+#include "PokemonHome_BoxNavigator.h"
 #include "PokemonHome_BoxSorterLivingDex.h"
 
 namespace PokemonAutomation{
@@ -151,13 +145,8 @@ BoxSorterLivingDex::BoxSorterLivingDex()
         "",
         "Enter OT name here..."
     )
-    , VIDEO_DELAY(
-          "<b>Capture Card Delay:</b>",
-          LockMode::LOCK_WHILE_RUNNING,
-          "400 ms"
-    )
     , GAME_DELAY(
-          "<b>" + STRING_POKEMON + " Home App Delay:</b>",
+          "<b>" + STRING_POKEMON + " Home App Delay:</b><br>Timing for summary menus and picking up or placing Pokémon.",
           LockMode::LOCK_WHILE_RUNNING,
           "240 ms"
     )
@@ -173,6 +162,11 @@ BoxSorterLivingDex::BoxSorterLivingDex()
           LockMode::LOCK_WHILE_RUNNING,
           false
     )
+    , VERIFY_SORT(
+        "<b>Verify Sort:</b><br>Rescan the sorted boxes and report any misplaced Pokémon.",
+        LockMode::LOCK_WHILE_RUNNING,
+        false
+    )
     , NOTIFICATIONS({
           &NOTIFICATION_PROGRAM_FINISH
     })
@@ -185,10 +179,12 @@ BoxSorterLivingDex::BoxSorterLivingDex()
     PA_ADD_OPTION(SHINY_DEX);
     PA_ADD_OPTION(OT_NAME_LANGUAGE);
     PA_ADD_OPTION(OT_NAME);
-    PA_ADD_OPTION(VIDEO_DELAY);
     PA_ADD_OPTION(GAME_DELAY);
     PA_ADD_OPTION(OUTPUT_FILE);
     PA_ADD_OPTION(DRY_RUN);
+    if (STATIC_GLOBALS.DEVELOPER_MODE){
+        PA_ADD_OPTION(VERIFY_SORT);
+    }
     PA_ADD_OPTION(NOTIFICATIONS);
 
     BoxSorterLivingDex::on_config_value_changed(this);
@@ -314,113 +310,6 @@ bool BoxSorterLivingDex::is_viable_for_dex(
     return true;
 }
 
-[[nodiscard]] BoxCursor BoxSorterLivingDex::populate_box_data(
-    SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
-    std::vector<SortingRule> sort_preferences,
-    std::vector<std::optional<CollectedPokemonInfo>>& boxes_data,
-    size_t box_count,
-    BoxCursor& nav_cursor,
-    Language ot_name_language
-){
-    BoxCursor dest_cursor;
-    size_t starting_box(nav_cursor.box);
-    VideoOverlaySet video_overlay_set(env.console);
-    BoxViewWatcher box_view_watcher(&env.console.overlay());
-    SummaryScreenWatcher summary_screen_watcher(&env.console.overlay());
-
-    for (size_t box_idx = 0; box_idx < box_count; box_idx++){
-        if (box_idx != 0){
-            dest_cursor = BoxCursor(starting_box + box_idx, 0, 0);
-            nav_cursor = move_cursor_to(env, context, nav_cursor, dest_cursor, GAME_DELAY);
-        }else{
-            env.log("Moving the cursor to the first slot on the page.");
-            if (!go_to_first_slot(env, context, VIDEO_DELAY)){
-                throw UserSetupError(
-                    env.logger(),
-                    "ERROR: Could not move cursor to the first slot, please consider adjusting delay."
-                );
-            }
-        }
-
-        context.wait_for_all_requests();
-        const std::string log_msg = "Checking box " + std::to_string(box_idx + 1) + "/" + std::to_string(box_count);
-        env.log(log_msg);
-        env.console.overlay().add_log(log_msg);
-
-        // Check box grid color stddev to find occupied slots and fill boxes_data with placeholder pokemon info.
-        const std::array<size_t, 2> first_pokemon_slot = find_occupied_slots_in_box(env, context, boxes_data, sort_preferences);
-
-        //enter the summary screen to read pokemon info
-        if (first_pokemon_slot[0] != SIZE_MAX){
-            // moving cursor to the first pokemon slot
-            dest_cursor = { starting_box + box_idx, first_pokemon_slot[0], first_pokemon_slot[1] };
-            nav_cursor = move_cursor_to(env, context, nav_cursor, dest_cursor, GAME_DELAY);
-
-            env.log_to_ui("Checking Summary...");
-
-            pbf_press_button(context, BUTTON_A, 80ms, GAME_DELAY);
-            context.wait_for_all_requests();
-            video_overlay_set.clear();
-            pbf_press_dpad(context, DPAD_DOWN, 80ms, GAME_DELAY);
-            pbf_press_button(context, BUTTON_A, 80ms, 100ms);
-            context.wait_for_all_requests();
-            int ret = wait_until(env.console, context, Seconds(5), { summary_screen_watcher });
-            if (ret != 0){
-                OperationFailedExceptionWithScreenshot::fire(
-                    ErrorReportMode::SEND_ERROR_REPORT, "HomeBoxSorter(): does not find summary screen after 5 sec", env.console
-                );
-            }
-
-            // cycle through each summary of the current box and fill pokemon information
-            for (size_t row = 0; row < BOX_ROWS; row++){
-                for (size_t column = 0; column < BOX_COLS; column++){
-                    const size_t global_idx = to_global_index(box_idx, row, column);
-                    if (!boxes_data[global_idx].has_value()){
-                        continue;
-                    }
-
-                    // Read the summary screen and assign data to boxes_data[global_idx]
-                    read_summary_screen(env, boxes_data[global_idx].value(), ot_name_language, Language::None);
-
-                    // Press button R to go to next summary screen
-                    pbf_press_button(context, BUTTON_R, 80ms, 300ms);
-                    context.wait_for_all_requests();
-
-                    // Wait for the summary screen transition to end
-                    FrozenImageDetector frozen_image_detector(COLOR_GREEN, { 0.388, 0.238, 0.109, 0.062 }, Milliseconds(80), 20);
-                    frozen_image_detector.make_overlays(video_overlay_set);
-                    wait_until(env.console, context, 5s, { frozen_image_detector });
-                }
-            }
-
-            // log detailed pokemon infomation of this box
-            std::ostringstream ss;
-            ss << std::endl;
-            for (size_t row = 0; row < BOX_ROWS; row++){
-                for (size_t column = 0; column < BOX_COLS; column++){
-                    ss << "[" << row << ", " << column << "]: " << boxes_data[to_global_index(box_idx, row, column)] << std::endl;
-                }
-            }
-            env.log(ss.str());
-
-            //get out of summary with a lot of delay because it's slow for some reasons
-            pbf_press_button(context, BUTTON_B, 80ms, 100ms);
-            context.wait_for_all_requests();
-            ret = wait_until(env.console, context, Seconds(5), { box_view_watcher });
-            if (ret != 0){
-                OperationFailedExceptionWithScreenshot::fire(
-                    ErrorReportMode::SEND_ERROR_REPORT, "BoxSorterLivingDex(): does not find box view after 5 sec", env.console
-                );
-            }
-            video_overlay_set.clear();
-        }
-        video_overlay_set.clear();
-    }
-
-    return nav_cursor;
-}
-
 void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     StartProgramChecks::check_performance_class_wired_or_wireless(context);
 
@@ -522,12 +411,6 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
 
     BoxSorterLivingDex_Descriptor::Stats& stats = env.current_stats<BoxSorterLivingDex_Descriptor::Stats>();
 
-    // vector that will store data for each slot
-    std::vector<std::optional<CollectedPokemonInfo>> living_dex_boxes_data;
-
-    BoxCursor dest_cursor;
-    BoxCursor nav_cursor((LIVING_DEX_START_BOX - 1), 0, 0);
-
     size_t living_dex_box_count = (size_t)std::ceil((double)living_dex_order.size() / 30);
     size_t living_dex_end = LIVING_DEX_START_BOX + living_dex_box_count - 1;
 
@@ -555,16 +438,26 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
     exit_menus(env, context);
     switch_selection_mode(env, context, BoxSelectionMode::Normal);
 
-    nav_cursor = populate_box_data(env, context, sort_preferences, living_dex_boxes_data, living_dex_box_count, nav_cursor, OT_NAME_LANGUAGE);
+    const BoxNumber start = read_current_box(env, context);
+    if (start.number != LIVING_DEX_START_BOX){
+        throw UserSetupError(env.logger(), "Open HOME box " + std::to_string(LIVING_DEX_START_BOX.current_value())
+            + " before starting the Living Dex sorter. The current box is " + std::to_string(start.number) + ".");
+    }
+    if (living_dex_end > start.capacity || REJECT_BOX_END > start.capacity){
+        throw UserSetupError(env.logger(), "The living dex and reject ranges must fit in the available HOME boxes.");
+    }
 
-    dest_cursor = BoxCursor((REJECT_BOX_START - 1), 0, 0);
-    nav_cursor = move_cursor_to(env, context, nav_cursor, dest_cursor, GAME_DELAY);
-    context.wait_for_all_requests();
-
-    std::vector<std::optional<CollectedPokemonInfo>> reject_boxes_data;
-    size_t reject_box_count = REJECT_BOX_END - REJECT_BOX_START + 1;
-
-    nav_cursor = populate_box_data(env, context, sort_preferences, reject_boxes_data, reject_box_count, nav_cursor, OT_NAME_LANGUAGE);
+    const size_t first_living_box = LIVING_DEX_START_BOX - 1;
+    const size_t first_reject_box = REJECT_BOX_START - 1;
+    const size_t reject_box_count = REJECT_BOX_END - REJECT_BOX_START + 1;
+    auto living_dex_boxes_data = scan_box_range(
+        env, context, first_living_box, living_dex_box_count, GAME_DELAY,
+        sort_preferences, OT_NAME_LANGUAGE, Language::None
+    );
+    auto reject_boxes_data = scan_box_range(
+        env, context, first_reject_box, reject_box_count, GAME_DELAY,
+        sort_preferences, OT_NAME_LANGUAGE, Language::None
+    );
 
     if (DRY_RUN){
         save_boxes_data_to_json(living_dex_boxes_data, "living_boxes_unsorted.json");
@@ -601,13 +494,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
                     env.console.log(ss.str());
                     ss.str("");
 
-                    nav_cursor = move_cursor_to(env, context, nav_cursor, pokemon_cursor, GAME_DELAY);
-                    pbf_press_button(context, BUTTON_Y, 80ms, GAME_DELAY.get() + 240ms);
-
-                    nav_cursor = move_cursor_to(env, context, nav_cursor, destination_cursor, GAME_DELAY);
-                    pbf_press_button(context, BUTTON_Y, 80ms, GAME_DELAY.get() + 240ms);
-
-                    context.wait_for_all_requests();
+                    move_box_pokemon(env, context, pokemon_cursor, destination_cursor, GAME_DELAY);
 
                     stats.swaps++;
                     env.update_stats();
@@ -643,11 +530,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
                 ss << "Swapping " << reject_boxes_data[j] << " at " << pokemon_cursor << " and " << living_dex_boxes_data[i] << " at " << destination_cursor;
                 env.console.log(ss.str());
                 ss.str("");
-                nav_cursor = move_cursor_to(env, context, nav_cursor, pokemon_cursor, GAME_DELAY);
-                pbf_press_button(context, BUTTON_Y, 80ms, GAME_DELAY.get() + 240ms);
-                nav_cursor = move_cursor_to(env, context, nav_cursor, destination_cursor, GAME_DELAY);
-                pbf_press_button(context, BUTTON_Y, 80ms, GAME_DELAY.get() + 240ms);
-                context.wait_for_all_requests();
+                move_box_pokemon(env, context, pokemon_cursor, destination_cursor, GAME_DELAY);
                 stats.swaps++;
                 env.update_stats();
             }
@@ -704,11 +587,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
             ss << "Moving " << living_dex_boxes_data[i] << " at " << pokemon_cursor << " to " << destination_cursor;
             env.console.log(ss.str());
             ss.str("");
-            nav_cursor = move_cursor_to(env, context, nav_cursor, pokemon_cursor, GAME_DELAY);
-            pbf_press_button(context, BUTTON_Y, 80ms, GAME_DELAY.get() + 240ms);
-            nav_cursor = move_cursor_to(env, context, nav_cursor, destination_cursor, GAME_DELAY);
-            pbf_press_button(context, BUTTON_Y, 80ms, GAME_DELAY.get() + 240ms);
-            context.wait_for_all_requests();
+            move_box_pokemon(env, context, pokemon_cursor, destination_cursor, GAME_DELAY);
             stats.swaps++;
             env.update_stats();
         }
@@ -745,11 +624,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
             ss << "Moving " << living_dex_boxes_data[i] << " at " << pokemon_cursor << " to " << destination_cursor;
             env.console.log(ss.str());
             ss.str("");
-            nav_cursor = move_cursor_to(env, context, nav_cursor, pokemon_cursor, GAME_DELAY);
-            pbf_press_button(context, BUTTON_Y, 80ms, GAME_DELAY.get() + 240ms);
-            nav_cursor = move_cursor_to(env, context, nav_cursor, destination_cursor, GAME_DELAY);
-            pbf_press_button(context, BUTTON_Y, 80ms, GAME_DELAY.get() + 240ms);
-            context.wait_for_all_requests();
+            move_box_pokemon(env, context, pokemon_cursor, destination_cursor, GAME_DELAY);
             stats.swaps++;
             env.update_stats();
         }
@@ -761,6 +636,11 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
     if (DRY_RUN){
         save_boxes_data_to_json(living_dex_boxes_data, "living_boxes_sorted.json");
         save_boxes_data_to_json(reject_boxes_data, "reject_boxes_sorted.json");
+    }else if (STATIC_GLOBALS.DEVELOPER_MODE && VERIFY_SORT){
+        verify_box_sort(
+            env, context, {{first_living_box, living_dex_boxes_data}, {first_reject_box, reject_boxes_data}}, GAME_DELAY,
+            sort_preferences, OT_NAME_LANGUAGE, Language::None
+        );
     }
 
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);

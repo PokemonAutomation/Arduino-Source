@@ -8,6 +8,8 @@
 #include <optional>
 #include <sstream>
 #include <vector>
+#include "Common/Cpp/Exceptions.h"
+#include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonFramework/ImageTools/ImageStats.h"
@@ -16,7 +18,9 @@
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "CommonTools/Async/InferenceRoutines.h"
+#include "CommonTools/VisualDetectors/FrozenImageDetector.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
+#include "Pokemon/Pokemon_BoxCursor.h"
 #include "Pokemon/Resources/Pokemon_PokemonSlugs.h"
 #include "Pokemon/Inference/Pokemon_TypeReader.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_AlphaDetector.h"
@@ -27,7 +31,9 @@
 #include "VideoGames/PokemonHome/Inference/PokemonHome_OriginMarkReader.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_ShinyDetector.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_SummaryReader.h"
+#include "VideoGames/PokemonHome/Inference/PokemonHome_SummaryScreenDetector.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_TeraTypeReader.h"
+#include "PokemonHome_BoxNavigator.h"
 #include "PokemonHome_BoxNavigation.h"
 
 namespace PokemonAutomation{
@@ -36,142 +42,15 @@ namespace PokemonHome{
 using namespace Pokemon;
 
 
-// Move the red cursor to the first slot of the box
-// If the cursor is not at the first slot, move the cursor to the left and up one row at a time until it is at the first slot. 
-bool go_to_first_slot(
-    SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
-    Milliseconds VIDEO_DELAY
-){
-    ImageFloatBox first_slot_cursor_box(0.07, 0.15, 0.01, 0.01); //cursor position of the first slot of the box
-    VideoSnapshot screen = env.console.video().snapshot();
-    FloatPixel first_slot_cursor_color = image_stats(extract_box_reference(screen, first_slot_cursor_box)).average;
-    env.console.log("BoxCursor color detection: " + first_slot_cursor_color.to_string());
-    VideoOverlaySet BoxRender(env.console);
-    BoxRender.add(COLOR_BLUE, first_slot_cursor_box);
-
-    // If the cursor is not at the first slot
-    if (first_slot_cursor_color.r <= first_slot_cursor_color.g + first_slot_cursor_color.b){
-        bool cursor_found = false;
-        for (uint8_t rows = 0; rows < 7; rows++){
-            for (uint8_t column = 0; column < 5; column++){
-                pbf_press_dpad(context, DPAD_LEFT, 80ms, VIDEO_DELAY);
-                context.wait_for_all_requests();
-                screen = env.console.video().snapshot();
-                first_slot_cursor_color = image_stats(extract_box_reference(screen, first_slot_cursor_box)).average;
-                env.console.log("BoxCursor color detection: " + first_slot_cursor_color.to_string());
-
-                if (first_slot_cursor_color.r > first_slot_cursor_color.g + first_slot_cursor_color.b){
-                    cursor_found = true;
-                    break;
-                }
-            }
-            if (!cursor_found){
-                pbf_press_dpad(context, DPAD_UP, 80ms, VIDEO_DELAY);
-                context.wait_for_all_requests();
-                screen = env.console.video().snapshot();
-                first_slot_cursor_color = image_stats(extract_box_reference(screen, first_slot_cursor_box)).average;
-                env.console.log("BoxCursor color detection: " + first_slot_cursor_color.to_string());
-
-                if (first_slot_cursor_color.r > first_slot_cursor_color.g + first_slot_cursor_color.b){
-                    cursor_found = true;
-                    break;
-                }
-            }
-            else {
-                break;
-            }
-        }
-        if (!cursor_found){
-            return false;
-        }
-    }
-    BoxRender.clear();
-    return true;
-}
-
-//Move the cursor to the given coordinates, knowing current pos via the cursor struct
-[[nodiscard]] BoxCursor move_cursor_to(
-    SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
-    const BoxCursor& cur_cursor,
-    const BoxCursor& dest_cursor,
-    Milliseconds GAME_DELAY
-){
-
-    std::ostringstream ss;
-    ss << "Moving cursor from " << cur_cursor << " to " << dest_cursor;
-    env.console.log(ss.str());
-
-    // TODO: shortest path movement through pages, boxes
-    for (size_t i = cur_cursor.box; i < dest_cursor.box; ++i){
-        pbf_press_button(context, BUTTON_R, 80ms, GAME_DELAY + 240ms);
-    }
-    for (size_t i = dest_cursor.box; i < cur_cursor.box; ++i){
-        pbf_press_button(context, BUTTON_L, 80ms, GAME_DELAY + 240ms);
-    }
-
-
-    // direct nav up or down through rows
-    if (!(cur_cursor.row == 0 && dest_cursor.row == 4) && !(dest_cursor.row == 0 && cur_cursor.row == 4)){
-        for (size_t i = cur_cursor.row; i < dest_cursor.row; ++i){
-            pbf_press_dpad(context, DPAD_DOWN, 80ms, GAME_DELAY);
-        }
-        for (size_t i = dest_cursor.row; i < cur_cursor.row; ++i){
-            pbf_press_dpad(context, DPAD_UP, 80ms, GAME_DELAY);
-        }
-    }
-    else { // wrap around is faster to move between first or last row
-        if (cur_cursor.row == 0 && dest_cursor.row == 4){
-            for (size_t i = 0; i <= 2; ++i){
-                pbf_press_dpad(context, DPAD_UP, 80ms, GAME_DELAY);
-            }
-        }
-        else {
-            for (size_t i = 0; i <= 2; ++i){
-                pbf_press_dpad(context, DPAD_DOWN, 80ms, GAME_DELAY);
-            }
-        }
-    }
-
-    // direct nav forward or backward through columns
-    if ((dest_cursor.column > cur_cursor.column && dest_cursor.column - cur_cursor.column <= 3) || (cur_cursor.column > dest_cursor.column && cur_cursor.column - dest_cursor.column <= 3)){
-        for (size_t i = cur_cursor.column; i < dest_cursor.column; ++i){
-            pbf_press_dpad(context, DPAD_RIGHT, 80ms, GAME_DELAY);
-        }
-        for (size_t i = dest_cursor.column; i < cur_cursor.column; ++i){
-            pbf_press_dpad(context, DPAD_LEFT, 80ms, GAME_DELAY);
-        }
-    }
-    else { // wrap around is faster if direct movement is more than 3 away
-        if (dest_cursor.column > cur_cursor.column){
-            for (size_t i = 0; i < BOX_COLS - (dest_cursor.column - cur_cursor.column); ++i){
-                pbf_press_dpad(context, DPAD_LEFT, 80ms, GAME_DELAY);
-            }
-        }
-        if (cur_cursor.column > dest_cursor.column){
-            for (size_t i = 0; i < BOX_COLS - (cur_cursor.column - dest_cursor.column); ++i){
-                pbf_press_dpad(context, DPAD_RIGHT, 80ms, GAME_DELAY);
-            }
-        }
-    }
-
-    context.wait_for_all_requests();
-    return dest_cursor;
-}
-
 // Read current screen to find occupied and empty slots in the box.
 // Add a placeholder value for each slot in order into `boxes_data`. For empty slot the value is just std::nullopt, while
 // for the occupied slot it is an empty pokemon struct `CollectedPokemonInfo`.
 // Return the (row, col) index of the first pokemon (aka non-empty) slot in the box.
-std::array<size_t, 2> find_occupied_slots_in_box(
+static std::array<size_t, 2> find_occupied_slots_in_box(
     SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
     std::vector<std::optional<CollectedPokemonInfo>>& boxes_data,
     const std::vector<SortingRule>& sort_preferences)
 {
-    //BoxSorter_Descriptor::Stats& stats = env.current_stats< BoxSorter_Descriptor::Stats>();
-
     VideoSnapshot screen = env.console.video().snapshot();
 
     std::ostringstream ss;
@@ -189,7 +68,6 @@ std::array<size_t, 2> find_occupied_slots_in_box(
 
             //checking color to know if a pokemon is on the slot or not
             if (current_box_value < 10){
-                //stats.empty++;
                 num_empty_slots++;
                 boxes_data.push_back(std::nullopt); //empty optional to make sorting easier later
                 ss << "\u274c ";    //  "X"
@@ -198,7 +76,6 @@ std::array<size_t, 2> find_occupied_slots_in_box(
                 if (first_pokemon_slot[0] == SIZE_MAX){
                     first_pokemon_slot = { row, col };
                 }
-                //stats.pkmn++;
                 boxes_data.push_back(
                     CollectedPokemonInfo{
                         .preferences = &sort_preferences
@@ -210,7 +87,6 @@ std::array<size_t, 2> find_occupied_slots_in_box(
         ss << "\n";
     }
 
-    //env.update_stats();
     env.log(ss.str());
     env.log_to_ui("Empty: " + std::to_string(num_empty_slots) + "/30");
 
@@ -314,6 +190,131 @@ void read_summary_screen(
     video_overlay_set.clear();
 
     // NOTE edit when adding new struct members (detections go here likely)
+}
+
+std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    size_t first_box, size_t box_count, Milliseconds game_delay,
+    const std::vector<SortingRule>& sort_preferences, Language ot_name_language, Language home_language
+){
+    std::vector<std::optional<CollectedPokemonInfo>> boxes_data;
+    boxes_data.reserve(box_count * BOX_ROWS * BOX_COLS);
+
+    VideoOverlaySet video_overlay_set(env.console);
+    BoxViewWatcher box_view_watcher(&env.console.overlay());
+    SummaryScreenWatcher summary_screen_watcher(&env.console.overlay());
+
+    for (size_t box_idx = 0; box_idx < box_count; box_idx++){
+        const size_t box = first_box + box_idx;
+        navigate_to_box_slot(env, context, {box, 0, 0});
+        const std::string message = "Checking box " + std::to_string(box_idx + 1) + "/" + std::to_string(box_count);
+        env.log(message);
+        env.console.overlay().add_log(message);
+
+        const auto first_pokemon_slot = find_occupied_slots_in_box(env, boxes_data, sort_preferences);
+        if (first_pokemon_slot[0] == SIZE_MAX){
+            continue;
+        }
+
+        navigate_to_box_slot(env, context, {box, first_pokemon_slot[0], first_pokemon_slot[1]});
+        env.log_to_ui("Checking Summary...");
+
+        pbf_press_button(context, BUTTON_A, 80ms, game_delay);
+        context.wait_for_all_requests();
+        pbf_press_dpad(context, DPAD_DOWN, 80ms, game_delay);
+        pbf_press_button(context, BUTTON_A, 80ms, 100ms);
+        context.wait_for_all_requests();
+        if (wait_until(env.console, context, 5s, {summary_screen_watcher}) != 0){
+            OperationFailedExceptionWithScreenshot::fire(
+                ErrorReportMode::SEND_ERROR_REPORT, "Could not open the HOME summary screen.", env.console
+            );
+        }
+
+        for (size_t row = 0; row < BOX_ROWS; row++){
+            for (size_t column = 0; column < BOX_COLS; column++){
+                auto& pokemon = boxes_data[to_global_index(box_idx, row, column)];
+                if (!pokemon){
+                    continue;
+                }
+
+                read_summary_screen(env, *pokemon, ot_name_language, home_language);
+
+                pbf_press_button(context, BUTTON_R, 80ms, 300ms);
+                context.wait_for_all_requests();
+                FrozenImageDetector frozen(COLOR_GREEN, {0.388, 0.238, 0.109, 0.062}, 80ms, 20);
+                frozen.make_overlays(video_overlay_set);
+                wait_until(env.console, context, 5s, {frozen});
+            }
+        }
+
+        std::ostringstream log;
+        for (size_t row = 0; row < BOX_ROWS; row++){
+            for (size_t column = 0; column < BOX_COLS; column++){
+                log << "[" << row << ", " << column << "]: " << boxes_data[to_global_index(box_idx, row, column)] << "\n";
+            }
+        }
+        env.log(log.str());
+
+        pbf_press_button(context, BUTTON_B, 80ms, 100ms);
+        context.wait_for_all_requests();
+        if (wait_until(env.console, context, 5s, {box_view_watcher}) != 0){
+            OperationFailedExceptionWithScreenshot::fire(
+                ErrorReportMode::SEND_ERROR_REPORT, "Could not return to HOME Box View from the summary screen.", env.console
+            );
+        }
+        video_overlay_set.clear();
+    }
+
+    return boxes_data;
+}
+
+static size_t append_box_sort_mismatches(
+    std::ostream& report, const BoxSortRange& range, const std::vector<std::optional<CollectedPokemonInfo>>& observed
+){
+    size_t mismatches = 0;
+    for (size_t slot = 0; slot < range.expected.size(); slot++){
+        if (range.expected[slot] == observed[slot]){
+            continue;
+        }
+        const BoxCursor cursor(slot);
+        report << "Box " << range.first_box + cursor.box + 1
+            << ", row " << cursor.row + 1 << ", column " << cursor.column + 1
+            << ": expected " << range.expected[slot] << ", found " << observed[slot] << "\n";
+        mismatches++;
+    }
+    return mismatches;
+}
+
+void verify_box_sort(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    std::initializer_list<BoxSortRange> ranges, Milliseconds game_delay,
+    const std::vector<SortingRule>& sort_preferences, Language ot_name_language, Language home_language
+){
+    env.log("Verifying the sorted HOME boxes...");
+    env.log_to_ui("Verifying sorted boxes...");
+    size_t mismatches = 0;
+    std::ostringstream report;
+    for (const BoxSortRange& range : ranges){
+        const auto observed = scan_box_range(
+            env, context, range.first_box, range.expected.size() / (BOX_ROWS * BOX_COLS), game_delay,
+            sort_preferences, ot_name_language, home_language
+        );
+        if (observed.size() != range.expected.size()){
+            throw InternalProgramError(&env.logger(), PA_CURRENT_FUNCTION, "Expected a complete box range for verification.");
+        }
+        mismatches += append_box_sort_mismatches(report, range, observed);
+    }
+
+    if (mismatches != 0){
+        env.log(report.str(), COLOR_RED);
+        OperationFailedExceptionWithScreenshot::fire(
+            ErrorReportMode::NO_ERROR_REPORT,
+            "HOME sort verification found " + std::to_string(mismatches)
+                + " mismatched slot(s). See the program log for their locations and contents.",
+            env.console
+        );
+    }
+    env.log("HOME sort verification passed.", COLOR_GREEN);
 }
 
 void print_boxes_data(const std::vector<std::optional<CollectedPokemonInfo>>& boxes_data, SingleSwitchProgramEnvironment& env){

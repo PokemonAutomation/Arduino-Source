@@ -7,45 +7,43 @@
 #ifndef PokemonAutomation_PokemonHome_BoxNavigation_H
 #define PokemonAutomation_PokemonHome_BoxNavigation_H
 
-#include <array>
+#include <initializer_list>
 #include <optional>
 #include <vector>
 #include "Common/Cpp/Time.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
-#include "Pokemon/Pokemon_BoxCursor.h"
 #include "Pokemon/Pokemon_CollectedPokemonInfo.h"
 #include "Pokemon/Options/Pokemon_BoxSortingTable.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_SelectionArrowDetector.h"
 
 namespace PokemonAutomation{
+
+class UnitTestDatabase;
+
 namespace NintendoSwitch{
 namespace PokemonHome{
 
 inline constexpr size_t MAX_HOME_BOXES = 300;
 
-// Move the red cursor to the first slot of the box
-bool go_to_first_slot(
-    SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
-    Milliseconds VIDEO_DELAY
+// Scan a consecutive range of HOME boxes. The starting box index is zero-based.
+std::vector<std::optional<Pokemon::CollectedPokemonInfo>> scan_box_range(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    size_t first_box, size_t box_count, Milliseconds game_delay,
+    const std::vector<Pokemon::SortingRule>& sort_preferences,
+    Language ot_name_language, Language home_language
 );
 
-// Move the cursor to the given coordinates, knowing current pos via the cursor struct
-[[nodiscard]] Pokemon::BoxCursor move_cursor_to(
-    SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
-    const Pokemon::BoxCursor& cur_cursor,
-    const Pokemon::BoxCursor& dest_cursor,
-    Milliseconds GAME_DELAY
-);
+struct BoxSortRange{
+    size_t first_box;
+    const std::vector<std::optional<Pokemon::CollectedPokemonInfo>>& expected;
+};
 
-// Read current screen to find occupied and empty slots in the box.
-// Returns the (row, col) index of the first pokemon (aka non-empty) slot in the box.
-std::array<size_t, 2> find_occupied_slots_in_box(
-    SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
-    std::vector<std::optional<Pokemon::CollectedPokemonInfo>>& boxes_data,
-    const std::vector<Pokemon::SortingRule>& sort_preferences
+// Rescan all ranges and report every mismatched slot before throwing.
+void verify_box_sort(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    std::initializer_list<BoxSortRange> ranges, Milliseconds game_delay,
+    const std::vector<Pokemon::SortingRule>& sort_preferences,
+    Language ot_name_language, Language home_language
 );
 
 // Read the current summary screen and assign various pokemon info into cur_pokemon_info
@@ -65,6 +63,8 @@ void print_boxes_data(
 void exit_menus(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
 void switch_selection_mode(SingleSwitchProgramEnvironment& env, ProControllerContext& context, BoxSelectionMode desired_mode);
+
+void add_tests_BoxSortVerification(UnitTestDatabase& database);
 
 }
 }

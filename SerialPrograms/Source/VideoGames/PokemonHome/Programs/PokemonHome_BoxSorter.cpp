@@ -23,25 +23,19 @@ language
 "stamps"
 */
 
-#include <array>
 #include <optional>
 #include <sstream>
 #include <algorithm>
 #include "Common/Cpp/Exceptions.h"
-#include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
-#include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
-#include "CommonTools/Async/InferenceRoutines.h"
+#include "CommonFramework/StaticGlobals.h"
 #include "CommonTools/StartupChecks/StartProgramChecks.h"
-#include "CommonTools/VisualDetectors/FrozenImageDetector.h"
-#include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "Pokemon/Pokemon_BoxCursor.h"
 #include "Pokemon/Pokemon_CollectedPokemonInfo.h"
-#include "VideoGames/PokemonHome/Inference/PokemonHome_BoxViewDetector.h"
-#include "VideoGames/PokemonHome/Inference/PokemonHome_SummaryScreenDetector.h"
 #include "PokemonHome_BoxNavigation.h"
+#include "PokemonHome_BoxNavigator.h"
 #include "PokemonHome_BoxSorter.h"
 
 namespace PokemonAutomation{
@@ -104,13 +98,8 @@ BoxSorter::BoxSorter()
         },
         LockMode::LOCK_WHILE_RUNNING
     )
-    , VIDEO_DELAY(
-          "<b>Capture Card Delay:</b>",
-          LockMode::LOCK_WHILE_RUNNING,
-          "400 ms"
-    )
     , GAME_DELAY(
-          "<b>" + STRING_POKEMON + " Home App Delay:</b>",
+          "<b>" + STRING_POKEMON + " Home App Delay:</b><br>Timing for summary menus and picking up or placing Pokémon.",
           LockMode::LOCK_WHILE_RUNNING,
           "240 ms"
     )
@@ -129,17 +118,24 @@ BoxSorter::BoxSorter()
           LockMode::LOCK_WHILE_RUNNING,
           false
     )
+    , VERIFY_SORT(
+        "<b>Verify Sort:</b><br>Rescan the sorted boxes and report any misplaced Pokémon.",
+        LockMode::LOCK_WHILE_RUNNING,
+        false
+    )
     , NOTIFICATIONS({
           &NOTIFICATION_PROGRAM_FINISH
     })
 {
     PA_ADD_OPTION(BOX_NUMBER); //number of box to check and sort
     PA_ADD_OPTION(HOME_LANGUAGE);
-    PA_ADD_OPTION(VIDEO_DELAY); //delay for every input that need video feedback, user will be able to modify this to enhance capture card delay compatibility
-    PA_ADD_OPTION(GAME_DELAY);  //delay for non video feedback, this way I can go as fast as pokemon home can handle movement when needed
+    PA_ADD_OPTION(GAME_DELAY);
     PA_ADD_OPTION(SORT_TABLE);
     PA_ADD_OPTION(OUTPUT_FILE);
     PA_ADD_OPTION(DRY_RUN);
+    if (STATIC_GLOBALS.DEVELOPER_MODE){
+        PA_ADD_OPTION(VERIFY_SORT);
+    }
     PA_ADD_OPTION(NOTIFICATIONS);
 }
 
@@ -149,7 +145,7 @@ void sort(
     std::vector<std::optional<CollectedPokemonInfo>> boxes_data,
     std::vector<std::optional<CollectedPokemonInfo>> boxes_sorted,
     BoxSorter_Descriptor::Stats& stats,
-    BoxCursor& cur_cursor,
+    size_t first_box,
     Milliseconds GAME_DELAY
 ){
     env.log("Start sorting...");
@@ -166,6 +162,8 @@ void sort(
         for (size_t poke_nb = poke_nb_s; poke_nb < boxes_data.size(); poke_nb++){
             BoxCursor cursor_s(poke_nb_s);
             BoxCursor cursor(poke_nb);
+            cursor_s.box += first_box;
+            cursor.box += first_box;
 
             // ss << "Comparing " << boxes_data[poke_nb] << " at " << cursor << " to " << boxes_sorted[poke_nb_s] << " at " << cursor_s;
             // env.console.log(ss.str());
@@ -182,15 +180,7 @@ void sort(
                 env.console.log(ss.str());
                 ss.str("");
 
-                //moving cursor to the pokemon to pick it up
-                cur_cursor = move_cursor_to(env, context, cur_cursor, cursor, GAME_DELAY);
-                pbf_press_button(context, BUTTON_Y, 80ms, GAME_DELAY + 240ms);
-
-                //moving to destination to place it or swap it
-                cur_cursor = move_cursor_to(env, context, cur_cursor, cursor_s, GAME_DELAY);
-                pbf_press_button(context, BUTTON_Y, 80ms, GAME_DELAY + 240ms);
-
-                context.wait_for_all_requests();
+                move_box_pokemon(env, context, cursor, cursor_s, GAME_DELAY);
 
                 std::swap(boxes_data[poke_nb_s], boxes_data[poke_nb]);
                 stats.swaps++;
@@ -212,117 +202,20 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
 
     BoxSorter_Descriptor::Stats& stats = env.current_stats< BoxSorter_Descriptor::Stats>();
 
-    // vector that will store data for each slot
-    std::vector<std::optional<CollectedPokemonInfo>> boxes_data;
-
-    BoxCursor cur_cursor{static_cast<uint16_t>(BOX_NUMBER-1), 0, 0};
-
-    VideoOverlaySet video_overlay_set(env.console);
-
-    BoxCursor dest_cursor;
-    BoxCursor nav_cursor = {0, 0, 0};
-
     exit_menus(env, context);
     switch_selection_mode(env, context, BoxSelectionMode::Normal);
 
-    BoxViewWatcher box_view_watcher(&env.console.overlay());
-    SummaryScreenWatcher summary_screen_watcher(&env.console.overlay());
+    const BoxNumber start = read_current_box(env, context);
+    const size_t first_box = start.number - 1;
+    const size_t box_count = BOX_NUMBER;
+    if (box_count > start.capacity - first_box){
+        throw UserSetupError(env.logger(), "The selected range extends beyond the last available HOME box.");
+    }
 
-    //cycle through each box
-    for (size_t box_idx = 0; box_idx < BOX_NUMBER; box_idx++){
-        if(box_idx != 0){
-            // Press button R to move to next box
-            pbf_press_button(context, BUTTON_R, 80ms, VIDEO_DELAY.get() + 800ms);
-        }else{
-            // Moving the cursor until it goes to the first slot
-            if(!go_to_first_slot(env, context, VIDEO_DELAY)){
-                throw UserSetupError(
-                    env.logger(),
-                    "ERROR: Could not move cursor to the first slot, please consider adjusting delay."
-                );
-            }
-        }
-
-        context.wait_for_all_requests();
-        const std::string log_msg = "Checking box " + std::to_string(box_idx+1) + "/" + std::to_string(BOX_NUMBER);
-        env.log(log_msg);
-        env.console.overlay().add_log(log_msg);
-
-
-        // Check box grid color stddev to find occupied slots and fill boxes_data with placeholder pokemon info.
-        const std::array<size_t, 2> first_pokemon_slot = find_occupied_slots_in_box(env, context, boxes_data, sort_preferences);
-
-        //enter the summary screen to read pokemon info
-        if (first_pokemon_slot[0] != SIZE_MAX){
-            // moving cursor to the first pokemon slot
-            dest_cursor = {0, first_pokemon_slot[0], first_pokemon_slot[1]};
-            nav_cursor = move_cursor_to(env, context, nav_cursor, dest_cursor, GAME_DELAY);
-
-            env.log_to_ui("Checking Summary...");
-
-            pbf_press_button(context, BUTTON_A, 80ms, GAME_DELAY);
-            context.wait_for_all_requests();
-            video_overlay_set.clear();
-            pbf_press_dpad(context, DPAD_DOWN, 80ms, GAME_DELAY);
-            pbf_press_button(context, BUTTON_A, 80ms, 100ms);
-            context.wait_for_all_requests();
-            int ret = wait_until(env.console, context, Seconds(5), {summary_screen_watcher});
-            if (ret != 0){
-                OperationFailedExceptionWithScreenshot::fire(
-                    ErrorReportMode::SEND_ERROR_REPORT, "HomeBoxSorter(): does not find summary screen after 5 sec", env.console
-                );
-            }
-
-            // cycle through each summary of the current box and fill pokemon information
-            for (size_t row = 0; row < BOX_ROWS; row++){
-                for (size_t column = 0; column < BOX_COLS; column++){
-                    const size_t global_idx = to_global_index(box_idx, row, column);
-                    if (!boxes_data[global_idx].has_value()){
-                        continue;
-                    }
-
-                    // Read the summary screen and assign data to boxes_data[global_idx]
-                    read_summary_screen(env, boxes_data[global_idx].value(), Language::None, HOME_LANGUAGE);
-
-                    // Press button R to go to next summary screen
-                    pbf_press_button(context, BUTTON_R, 80ms, 300ms);
-                    context.wait_for_all_requests();
-
-                    // Wait for the summary screen transition to end
-                    FrozenImageDetector frozen_image_detector(COLOR_GREEN, { 0.388, 0.238, 0.109, 0.062 }, Milliseconds(80), 20);
-                    frozen_image_detector.make_overlays(video_overlay_set);
-                    wait_until(env.console, context, 5s, { frozen_image_detector });
-                }
-            }
-
-            // log detailed pokemon infomation of this box
-            std::ostringstream ss;
-            ss << std::endl;
-            for (size_t row = 0; row < BOX_ROWS; row++){
-                for (size_t column = 0; column < BOX_COLS; column++){
-                    ss << "[" << row << ", " << column << "]: " << boxes_data[to_global_index(box_idx, row, column)] << std::endl;
-                }
-            }
-            env.log(ss.str());
-
-            //get out of summary with a lot of delay because it's slow for some reasons
-            pbf_press_button(context, BUTTON_B, 80ms, 100ms);
-            context.wait_for_all_requests();
-            ret = wait_until(env.console, context, Seconds(5), {box_view_watcher});
-            if (ret != 0){
-                OperationFailedExceptionWithScreenshot::fire(
-                    ErrorReportMode::SEND_ERROR_REPORT, "HomeBoxSorter(): does not find box view after 5 sec", env.console
-                );
-            }
-            video_overlay_set.clear();
-        }
-
-        video_overlay_set.clear();
-
-        dest_cursor = {0, 0, 0};
-        nav_cursor = move_cursor_to(env, context, nav_cursor, dest_cursor, GAME_DELAY);
-        context.wait_for_all_requests();
-    } // end if (find_first_poke){
+    const auto boxes_data = scan_box_range(
+        env, context, first_box, box_count, GAME_DELAY,
+        sort_preferences, Language::None, HOME_LANGUAGE
+    );
 
     // copy boxes data to sort
     std::vector<std::optional<CollectedPokemonInfo>> boxes_sorted = boxes_data;
@@ -340,7 +233,13 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     save_boxes_data_to_json(boxes_sorted, json_path_basename + "-sorted.json");
 
     if (!DRY_RUN){
-        sort(env, context, boxes_data, boxes_sorted, stats, cur_cursor, GAME_DELAY);
+        sort(env, context, boxes_data, boxes_sorted, stats, first_box, GAME_DELAY);
+        if (STATIC_GLOBALS.DEVELOPER_MODE && VERIFY_SORT){
+            verify_box_sort(
+                env, context, {{first_box, boxes_sorted}}, GAME_DELAY,
+                sort_preferences, Language::None, HOME_LANGUAGE
+            );
+        }
     }
 
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);

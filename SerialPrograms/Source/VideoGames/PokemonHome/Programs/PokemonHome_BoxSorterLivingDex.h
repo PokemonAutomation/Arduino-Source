@@ -79,18 +79,6 @@ private:
     // Shiny (if the user has selected to only include shinies in the living dex).
     bool is_viable_for_dex(const LivingDexEntry& entry, const CollectedPokemonInfo& pokemonInfo, const std::string& normalized_ot_name);
 
-    // Goes through the summary screen of each pokemon in the range of boxes. 
-    // Populates the boxes_data vector with the pokemon info. Returns the final cursor position after reading the boxes.
-    [[nodiscard]] BoxCursor populate_box_data(
-        SingleSwitchProgramEnvironment& env,
-        ProControllerContext& context,
-        std::vector<SortingRule> sort_preferences,
-        std::vector<std::optional<CollectedPokemonInfo>>& boxes_data,
-        size_t box_count,
-        BoxCursor& nav_cursor,
-        Language ot_name_language
-    );
-
     virtual void on_config_value_changed(void* object) override;
 
     // Working boxes
@@ -108,10 +96,10 @@ private:
     StringOption OT_NAME;
 
     // Setup options
-    MillisecondsOption VIDEO_DELAY;
     MillisecondsOption GAME_DELAY;
     StringOption OUTPUT_FILE;
     BooleanCheckBoxOption DRY_RUN;
+    BooleanCheckBoxOption VERIFY_SORT;
     EventNotificationsOption NOTIFICATIONS;
 };
 
