@@ -11,7 +11,6 @@
 #include "Common/Cpp/Options/PathOption.h"
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "Common/Cpp/Options/StringOption.h"
-#include "Common/Cpp/Options/TimeDurationOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
 #include "CommonTools/Options/LanguageOCROption.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
@@ -96,7 +95,6 @@ private:
     StringOption OT_NAME;
 
     // Setup options
-    MillisecondsOption GAME_DELAY;
     StringOption OUTPUT_FILE;
     BooleanCheckBoxOption DRY_RUN;
     BooleanCheckBoxOption VERIFY_SORT;

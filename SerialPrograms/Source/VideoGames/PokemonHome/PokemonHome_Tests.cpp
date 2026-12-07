@@ -13,6 +13,7 @@
 #include "Inference/PokemonHome_BoxViewDetector.h"
 #include "Inference/PokemonHome_ButtonDetector.h"
 #include "Inference/PokemonHome_GigantamaxDetector.h"
+#include "Inference/PokemonHome_MenuSelectionArrowDetector.h"
 #include "Inference/PokemonHome_OriginMarkReader.h"
 #include "Inference/PokemonHome_PageViewDetector.h"
 #include "Inference/PokemonHome_SelectionArrowDetector.h"
@@ -40,6 +41,7 @@ void add_tests(UnitTestDatabase& database){
     add_tests_ButtonDetector(database);
     add_tests_GigantamaxDetector(database);
     add_tests_LivingDexTemplate(database);
+    add_tests_MenuSelectionArrowDetector(database);
     add_tests_OriginMarkReader(database);
     add_tests_PageViewDetector(database);
     add_tests_SelectionArrowDetector(database);
