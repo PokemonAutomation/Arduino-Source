@@ -103,6 +103,15 @@ file(GLOB CORE_LIBRARY_SOURCES
     ../Common/Cpp/HttpServer/HttpServer.h
     ../Common/Cpp/HttpServer/HttpServer_Tests.cpp
     ../Common/Cpp/HttpServer/HttpServer_Tests.h
+    ../Common/Cpp/Mcp/JsonRpc.cpp
+    ../Common/Cpp/Mcp/JsonRpc.h
+    ../Common/Cpp/Mcp/McpServer.cpp
+    ../Common/Cpp/Mcp/McpServer.h
+    ../Common/Cpp/Mcp/McpServer_Tests.cpp
+    ../Common/Cpp/Mcp/McpServer_Tests.h
+    ../Common/Cpp/Mcp/McpTypes.h
+    ../Common/Cpp/Mcp/ToolRegistry.cpp
+    ../Common/Cpp/Mcp/ToolRegistry.h
     ../Common/Cpp/ImageResolution.cpp
     ../Common/Cpp/ImageResolution.h
     ../Common/Cpp/Json/JsonArray.cpp
