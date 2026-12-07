@@ -738,6 +738,13 @@ else() # macOS and Linux
         # Arm CPU (arm64 on macOS, aarch64 on Linux)
         #   Run-time ISA dispatching
         target_compile_definitions(SerialProgramsLib PRIVATE PA_AutoDispatch_arm64_13_NEON)
+        target_compile_definitions(SerialProgramsLib PRIVATE PA_AutoDispatch_arm64_18_DotProd)
+        if(NOT APPLE)
+            # macOS compilers turn UDOT on for every file, since every Apple Silicon CPU has
+            # it. Linux compilers don't, and ARMv8.0 CPUs (e.g. Raspberry Pi 4) lack it. So
+            # Linux builds turn UDOT on only for the DotProd files.
+            set(ARCH_FLAGS_arm64_18_DotProd -march=armv8-a+dotprod)
+        endif()
     else()
         # Intel CPU
         target_compile_options(SerialProgramsLib PRIVATE -march=nehalem)
@@ -831,6 +838,16 @@ SET_SOURCE_FILES_PROPERTIES(
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x32_x64_AVX512-GF.cpp
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x64_x64_AVX512-GF.cpp
     PROPERTIES COMPILE_FLAGS ${ARCH_FLAGS_19_IceLake}
+)
+endif()
+if (ARCH_FLAGS_arm64_18_DotProd)
+SET_SOURCE_FILES_PROPERTIES(
+    Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Core_64x8_arm64_NEON_DotProd.cpp
+    Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_ARM64_NEON_DotProd.cpp
+    Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr_arm64_NEON_DotProd.cpp
+    Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_arm64_NEON_DotProd.cpp
+    Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x8_arm64_NEON_DotProd.cpp
+    PROPERTIES COMPILE_FLAGS ${ARCH_FLAGS_arm64_18_DotProd}
 )
 endif()
 

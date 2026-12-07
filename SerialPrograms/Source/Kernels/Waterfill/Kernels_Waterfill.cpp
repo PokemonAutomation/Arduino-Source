@@ -28,6 +28,7 @@ std::vector<WaterfillObject> find_objects_inplace_64x64_x64_AVX512  (PackedBinar
 std::vector<WaterfillObject> find_objects_inplace_64x32_x64_AVX512GF(PackedBinaryMatrix_IB& matrix, size_t min_area);
 std::vector<WaterfillObject> find_objects_inplace_64x64_x64_AVX512GF(PackedBinaryMatrix_IB& matrix, size_t min_area);
 std::vector<WaterfillObject> find_objects_inplace_64x8_arm64_NEON   (PackedBinaryMatrix_IB& matrix, size_t min_area);
+std::vector<WaterfillObject> find_objects_inplace_64x8_arm64_NEON_DotProd(PackedBinaryMatrix_IB& matrix, size_t min_area);
 
 std::vector<WaterfillObject> find_objects_inplace(PackedBinaryMatrix_IB& matrix, size_t min_area){
 //    cout << "find_objects_inplace" << endl;
@@ -60,6 +61,11 @@ std::vector<WaterfillObject> find_objects_inplace(PackedBinaryMatrix_IB& matrix,
 #elif PA_ARCH_arm64
 #ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
+#ifdef PA_AutoDispatch_arm64_18_DotProd
+        if (CPU_CAPABILITY_CURRENT.OK_18_DotProd){
+            return find_objects_inplace_64x8_arm64_NEON_DotProd(matrix, min_area);
+        }
+#endif
         return find_objects_inplace_64x8_arm64_NEON(matrix, min_area);
 #endif
 #endif

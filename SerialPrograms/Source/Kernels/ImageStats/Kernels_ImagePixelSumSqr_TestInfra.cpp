@@ -97,5 +97,64 @@ UnitTestResult Test_PixelSumSqr::run(Logger& logger, CancellableScope& scope) co
 
 
 
+Test_PixelSumSqr_MaxValue::Test_PixelSumSqr_MaxValue(
+    const std::string& arch_str,
+    size_t width, size_t height,
+    PixelSumSqrConvert convert
+)
+    : UnitTest(
+        "Kernels::ImageStats::pixel_sum_sqr - " + arch_str +
+        "/max value(" + std::to_string(width) + "x" + std::to_string(height) + ")"
+    )
+    , m_width(width)
+    , m_height(height)
+    , m_convert(convert)
+{
+    //  The image and the alpha image.
+    m_memory = (uint64_t)width * height * sizeof(uint32_t) * 2;
+}
+
+UnitTestResult Test_PixelSumSqr_MaxValue::run(Logger& logger, CancellableScope& scope) const{
+    GuardPageBuffer<uint32_t> image(m_width * m_height);
+    GuardPageBuffer<uint32_t> alpha(m_width * m_height);
+    for (size_t c = 0; c < m_width * m_height; c++){
+        image[c] = 0xffffffff;
+        alpha[c] = 0xff000000;
+    }
+
+    PixelSums actual;
+    m_convert(
+        actual,
+        m_width, m_height,
+        image.data(), m_width * sizeof(uint32_t),
+        alpha.data(), m_width * sizeof(uint32_t)
+    );
+
+    const uint64_t pixels = m_width * m_height;
+    struct{
+        const char* name;
+        uint64_t expected;
+        uint64_t actual;
+    } fields[] = {
+        { "count", pixels,             actual.count },
+        { "sumR",  pixels * 255,       actual.sumR  },
+        { "sumG",  pixels * 255,       actual.sumG  },
+        { "sumB",  pixels * 255,       actual.sumB  },
+        { "sqrR",  pixels * 255 * 255, actual.sqrR  },
+        { "sqrG",  pixels * 255 * 255, actual.sqrG  },
+        { "sqrB",  pixels * 255 * 255, actual.sqrB  },
+    };
+    for (auto& f : fields){
+        if (f.expected != f.actual){
+            return "Mismatch on " + std::string(f.name) + ": " +
+                std::to_string(f.expected) + " != " + std::to_string(f.actual);
+        }
+    }
+
+    return true;
+}
+
+
+
 }
 }
