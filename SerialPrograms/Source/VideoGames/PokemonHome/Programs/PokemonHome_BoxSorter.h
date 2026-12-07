@@ -43,6 +43,7 @@ private:
     Pokemon::BoxSortingTable SORT_TABLE;
     StringOption OUTPUT_FILE;
     BooleanCheckBoxOption DRY_RUN;
+    BooleanCheckBoxOption VERIFY_SORT;
     EventNotificationsOption NOTIFICATIONS;
 
 };

@@ -79,18 +79,6 @@ private:
     // Shiny (if the user has selected to only include shinies in the living dex).
     bool is_viable_for_dex(const LivingDexEntry& entry, const CollectedPokemonInfo& pokemonInfo, const std::string& normalized_ot_name);
 
-    // Goes through the summary screen of each pokemon in the range of boxes. 
-    // Populates the boxes_data vector with the pokemon info.
-    void populate_box_data(
-        SingleSwitchProgramEnvironment& env,
-        ProControllerContext& context,
-        const std::vector<SortingRule>& sort_preferences,
-        std::vector<std::optional<CollectedPokemonInfo>>& boxes_data,
-        size_t first_box,
-        size_t box_count,
-        Language ot_name_language
-    );
-
     virtual void on_config_value_changed(void* object) override;
 
     // Working boxes
@@ -111,6 +99,7 @@ private:
     MillisecondsOption GAME_DELAY;
     StringOption OUTPUT_FILE;
     BooleanCheckBoxOption DRY_RUN;
+    BooleanCheckBoxOption VERIFY_SORT;
     EventNotificationsOption NOTIFICATIONS;
 };
 
