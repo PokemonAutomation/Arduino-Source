@@ -37,6 +37,7 @@ struct BoxSelection{
     // Zero-based coordinates in the 5-row, 6-column grid. Only valid for Grid.
     size_t row = 0;
     size_t column = 0;
+    bool is_hand = false;
 };
 
 class SelectionArrowDetector{
@@ -44,7 +45,7 @@ public:
     SelectionArrowDetector(Color color = COLOR_RED) : m_color(color) {}
 
     void make_overlays(VideoOverlaySet& items) const;
-    // Returns no value when no arrow matches a supported box selection position.
+    // Return the arrow or hand at a supported box selection position.
     std::optional<BoxSelection> detect(const ImageViewRGB32& screen) const;
 
 private:

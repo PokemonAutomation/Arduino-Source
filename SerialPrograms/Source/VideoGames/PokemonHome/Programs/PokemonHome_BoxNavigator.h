@@ -7,7 +7,6 @@
 #ifndef PokemonAutomation_PokemonHome_BoxNavigator_H
 #define PokemonAutomation_PokemonHome_BoxNavigator_H
 
-#include "Common/Cpp/Time.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "Pokemon/Pokemon_BoxCursor.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_BoxNumberReader.h"
@@ -33,7 +32,7 @@ void navigate_to_box_slot(
 // In Normal selection mode, pick up and place a Pokemon, verifying the hand state.
 void move_box_pokemon(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const Pokemon::BoxCursor& source, const Pokemon::BoxCursor& destination, Milliseconds game_delay
+    const Pokemon::BoxCursor& source, const Pokemon::BoxCursor& destination
 );
 
 void add_tests_BoxNavigator(UnitTestDatabase& database);

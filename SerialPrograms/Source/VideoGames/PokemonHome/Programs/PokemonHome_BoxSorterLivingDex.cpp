@@ -146,7 +146,7 @@ BoxSorterLivingDex::BoxSorterLivingDex()
         "Enter OT name here..."
     )
     , GAME_DELAY(
-          "<b>" + STRING_POKEMON + " Home App Delay:</b><br>Timing for summary menus and picking up or placing Pokémon.",
+          "<b>" + STRING_POKEMON + " Home App Delay:</b><br>Timing for opening the summary menu.",
           LockMode::LOCK_WHILE_RUNNING,
           "240 ms"
     )
@@ -494,7 +494,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
                     env.console.log(ss.str());
                     ss.str("");
 
-                    move_box_pokemon(env, context, pokemon_cursor, destination_cursor, GAME_DELAY);
+                    move_box_pokemon(env, context, pokemon_cursor, destination_cursor);
 
                     stats.swaps++;
                     env.update_stats();
@@ -530,7 +530,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
                 ss << "Swapping " << reject_boxes_data[j] << " at " << pokemon_cursor << " and " << living_dex_boxes_data[i] << " at " << destination_cursor;
                 env.console.log(ss.str());
                 ss.str("");
-                move_box_pokemon(env, context, pokemon_cursor, destination_cursor, GAME_DELAY);
+                move_box_pokemon(env, context, pokemon_cursor, destination_cursor);
                 stats.swaps++;
                 env.update_stats();
             }
@@ -587,7 +587,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
             ss << "Moving " << living_dex_boxes_data[i] << " at " << pokemon_cursor << " to " << destination_cursor;
             env.console.log(ss.str());
             ss.str("");
-            move_box_pokemon(env, context, pokemon_cursor, destination_cursor, GAME_DELAY);
+            move_box_pokemon(env, context, pokemon_cursor, destination_cursor);
             stats.swaps++;
             env.update_stats();
         }
@@ -624,7 +624,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
             ss << "Moving " << living_dex_boxes_data[i] << " at " << pokemon_cursor << " to " << destination_cursor;
             env.console.log(ss.str());
             ss.str("");
-            move_box_pokemon(env, context, pokemon_cursor, destination_cursor, GAME_DELAY);
+            move_box_pokemon(env, context, pokemon_cursor, destination_cursor);
             stats.swaps++;
             env.update_stats();
         }

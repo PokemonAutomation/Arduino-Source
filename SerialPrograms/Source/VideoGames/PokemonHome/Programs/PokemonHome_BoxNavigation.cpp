@@ -9,7 +9,6 @@
 #include <sstream>
 #include <vector>
 #include "Common/Cpp/Exceptions.h"
-#include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonFramework/ImageTools/ImageStats.h"

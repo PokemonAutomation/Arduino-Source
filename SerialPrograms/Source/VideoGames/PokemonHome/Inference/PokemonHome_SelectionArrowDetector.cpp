@@ -212,6 +212,7 @@ std::optional<BoxSelection> SelectionArrowDetector::detect(const ImageViewRGB32&
     const ImageViewRGB32 region = extract_box_reference(screen, SELECTION_SEARCH_BOX);
     const double screen_rel_size = screen.height() / 1080.0;
     if (auto hand = detect_hand(screen, region, screen_rel_size)){
+        hand->is_hand = true;
         return hand;
     }
 
