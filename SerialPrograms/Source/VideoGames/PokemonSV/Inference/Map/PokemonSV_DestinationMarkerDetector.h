@@ -8,6 +8,7 @@
 
 #include <vector>
 #include "Common/Cpp/Color.h"
+#include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "CommonTools/InferenceCallbacks/VisualInferenceCallback.h"
@@ -41,6 +42,10 @@ protected:
     ImageFloatBox m_box;
     bool m_check_yellow;
 };
+
+
+
+void add_tests_DestinationMarkerDetector(UnitTestDatabase& database);
 
 
 
