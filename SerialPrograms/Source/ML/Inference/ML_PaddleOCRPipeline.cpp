@@ -2,7 +2,14 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  
+ *  This OCR pipeline has two ML models:
+ *  - PaddleOCR Detector: looks at a whole image and returns a box
+ *    for the location of each piece of text, with a score for how
+ *    sure it is.
+ *  - PaddleOCR Recognizer: it takes an image of one line of text
+ *    and returns the text as a string.
+ *  For most our OCR scenarios we can skip running the expensive
+ *  detector as we know in game where the text will appear.
  */
 
 #include <array>
@@ -74,15 +81,12 @@ PaddleOCRPipeline::PaddleOCRPipeline(
     std::string rec_path,
     std::string dict_path
 )
-    : m_rec_session(
-        create_session({
-            .model_path = rec_path,
-            .try_gpu = PerformanceOptions::instance().ONNX_OPTIONS.USE_GPU,
-        })
+    : m_recognizers(
+        std::move(rec_path),
+        PerformanceOptions::instance().ONNX_OPTIONS.USE_GPU,
+        language
     )
     , m_language(language)
-    , m_input_name(m_rec_session.GetInputNameAllocated(0, Ort::AllocatorWithDefaultOptions{}).get())
-    , m_output_name(m_rec_session.GetOutputNameAllocated(0, Ort::AllocatorWithDefaultOptions{}).get())
     , m_logger(global_logger_raw(), "OCR")
     , m_det_path(std::move(det_path))
 {
@@ -339,8 +343,15 @@ std::string PaddleOCRPipeline::recognize_line(const cv::Mat& cropped_image){
     //      `OCRReisizeNormImg` does the same resize, normalization and padding:
     //      https://github.com/PaddlePaddle/PaddleX/blob/c50f5da858020db473a2285f089bb8c7bbd6afdc/paddlex/inference/models/text_recognition/predictor.py#L142-L209
     //      https://github.com/PaddlePaddle/PaddleX/blob/c50f5da858020db473a2285f089bb8c7bbd6afdc/paddlex/inference/models/text_recognition/processors.py#L47-L98
+    //
+    //    With fixed-width recognizers (CoreML, see `PaddleOCRRecognizerVariants`), the
+    //    padding goes on to the recognizer's width.
     constexpr int MIN_TARGET_W = 320;
-    const int tensor_w = std::max(target_w, MIN_TARGET_W);
+    int tensor_w = std::max(target_w, MIN_TARGET_W);
+    const PaddleOCRRecognizer& recognizer = m_recognizers.get_recognizer(tensor_w);
+    if (recognizer.input_width() != PaddleOCRRecognizer::ANY_INPUT_WIDTH){
+        tensor_w = recognizer.input_width();
+    }
     const std::array<int64_t, 4> input_shape = {1, 3, target_h, tensor_w};
 
     // Zero-filled, and zero is the padding value.
@@ -378,28 +389,18 @@ std::string PaddleOCRPipeline::recognize_line(const cv::Mat& cropped_image){
         input_shape.data(), input_shape.size()
     );
 
-    const char* input_names[] = {m_input_name.c_str()};
-    const char* output_names[] = {m_output_name.c_str()};  
-
     try{
         if (debugging){
-            m_logger.log("[OCR-DEBUG] Calling m_rec_session.Run() now...");
+            m_logger.log("[OCR-DEBUG] Calling recognizer.run() now...");
         }
 
         // 5. Run the recognition session. The large recognition models produce denormal
         //    floats, which are very slow on Intel CPUs (see FloatingPointMode.h).
         FlushDenormalsToZeroScope flush_denormals;
-        auto outputs = m_rec_session.Run(
-            Ort::RunOptions{nullptr}, 
-            input_names,   // char** 
-            &input_tensor, // Ort::Value* (array of 1)
-            1,             // input_count
-            output_names,  // char**
-            1              // output_count
-        );
+        Ort::Value output = recognizer.run(input_tensor);
         return decode_CTC(
-            outputs[0].GetTensorMutableData<float>(),
-            outputs[0].GetTensorTypeAndShapeInfo().GetShape(),
+            output.GetTensorMutableData<float>(),
+            output.GetTensorTypeAndShapeInfo().GetShape(),
             m_dictionary
         );
     }catch (Ort::Exception& e){

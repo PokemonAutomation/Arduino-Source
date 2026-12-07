@@ -180,6 +180,23 @@ void write_last_used(const std::string& folder_path, int64_t now_seconds){
 }
 
 
+//  Given a file path, return the path of a file next to it named
+//  <stem><name_suffix><extension>,
+//  e.g. "Models/rec.onnx" with suffix "_width480" -> "Models/rec_width480.onnx".
+//  Return `file_path` unchanged if `name_suffix` is empty.
+Filesystem::Path add_file_name_suffix(
+    const Filesystem::Path& file_path,
+    const std::string& name_suffix
+){
+    if (name_suffix.empty()){
+        return file_path;
+    }
+    return file_path.parent_path() / Filesystem::Path(
+        file_path.stem().string() + name_suffix + file_path.extension().string()
+    );
+}
+
+
 //  Delete some model cache folders inside `cache_root` to control total cache size.
 //  This function must be called inside the cache root lock.
 void prune_model_cache_locked(
@@ -261,9 +278,15 @@ void prune_model_cache_locked(
 }   //  anonymous namespace
 
 
-
-std::string model_cache_folder_name(const std::string& model_path){
-    const Filesystem::Path absolute_path = Filesystem::absolute(model_path).lexically_normal();
+std::string model_cache_folder_name(
+    const std::string& model_path,
+    const std::string& model_name_suffix = ""
+){
+    //  A variant of the model is named as if its file had the suffix, so both the
+    //  readable stem and the path hash below differ between variants.
+    const Filesystem::Path absolute_path = add_file_name_suffix(
+        Filesystem::absolute(model_path).lexically_normal(), model_name_suffix
+    );
 
     //  Keep only characters that are safe in a folder name on every platform:
     //  ASCII letters and digits, '-', '_' and '.'.
@@ -317,9 +340,10 @@ void prune_model_cache(
 ModelCacheFolder::ModelCacheFolder(
     const std::string& cache_root,
     const std::string& model_path,
+    const std::string& model_name_suffix,
     const ModelCachePruneLimits& limits
 )
-    : m_folder_name(model_cache_folder_name(model_path))
+    : m_folder_name(model_cache_folder_name(model_path, model_name_suffix))
     , m_model_hash(hash_file(model_path))
 {
     Logger& logger = global_logger_tagged();
@@ -531,6 +555,10 @@ public:
         //  "café.onnx": the two UTF-8 bytes of "é" (C3 A9) become one '_', whatever
         //  the app's locale is.
         const std::string accented = model_cache_folder_name("Models/caf\xC3\xA9.onnx");
+        const std::string a_width480 =
+            model_cache_folder_name("Models/GameA/detector.onnx", "_width480");
+        const std::string a_width480_file =
+            model_cache_folder_name("Models/GameA/detector_width480.onnx");
         if (a != a_again){
             return "Same model path gave different folder names: " + a + " vs " + a_again;
         }
@@ -545,6 +573,14 @@ public:
         }
         if (!accented.starts_with("caf_-")){
             return "Non-ASCII characters were not replaced: " + accented;
+        }
+        if (a_width480 != a_width480_file){
+            return "A model name suffix did not name the folder as if the model file "
+                "had the suffix: " + a_width480 + " vs " + a_width480_file;
+        }
+        if (!a_width480.starts_with("detector_width480-")){
+            return "Folder name does not start with the model name and suffix: " +
+                a_width480;
         }
         return true;
     }
@@ -647,6 +683,45 @@ public:
     }
 };
 
+//  Variants of one model, named by different suffixes, have independent cache
+//  folders: both can be locked at the same time, and `discard()` of one keeps the
+//  other's cache.
+class Test_ModelCache_ModelNameSuffix : public UnitTest{
+public:
+    Test_ModelCache_ModelNameSuffix()
+        : UnitTest("ML::ModelCache::ModelNameSuffix")
+    {}
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        const std::string root = make_test_root("ModelNameSuffix");
+        const std::string cache_root = root + "/Cache";
+        const std::string model = root + "/model.onnx";
+        write_text_file(model, "weights");
+
+        //  Check the names first: with the same name, the second `ModelCacheFolder`
+        //  below would wait minutes for the first one's lock.
+        if (model_cache_folder_name(model, "_width320") ==
+            model_cache_folder_name(model, "_width480")
+        ){
+            return "Two variants got the same cache folder name.";
+        }
+        ModelCacheFolder cache_320(cache_root, model, "_width320");
+        ModelCacheFolder cache_480(cache_root, model, "_width480");
+        if (cache_320.path().empty() || cache_480.path().empty()){
+            return "Could not lock the cache folders of two variants at the same time.";
+        }
+        write_text_file(cache_320.path() + "/compiled", "320");
+        write_text_file(cache_480.path() + "/compiled", "480");
+        cache_480.discard();
+        if (Filesystem::exists(cache_480.path())){
+            return "discard() did not delete the variant's cache folder.";
+        }
+        if (!Filesystem::exists(cache_320.path() + "/compiled")){
+            return "discard() of one variant deleted another variant's cache.";
+        }
+        return true;
+    }
+};
+
 //  A live `ModelCacheFolder` holds its folder's lock file, so another instance cannot
 //  take it, and destroying it releases the lock.
 class Test_ModelCache_FolderLock : public UnitTest{
@@ -690,6 +765,7 @@ void add_tests_ModelCache(UnitTestDatabase& database){
     database.add<Test_ModelCache_ModelUpdate>();
     database.add<Test_ModelCache_Discard>();
     database.add<Test_ModelCache_FolderLock>();
+    database.add<Test_ModelCache_ModelNameSuffix>();
 }
 
 

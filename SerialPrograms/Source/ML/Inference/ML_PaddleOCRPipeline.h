@@ -21,6 +21,7 @@
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "ML_PaddleOCRDetector.h"
+#include "ML_PaddleOCRRecognizer.h"
 
 namespace PokemonAutomation{
 namespace ML{
@@ -51,7 +52,12 @@ struct PaddleOCRTextResult{
 //   the recognition model on each region.
 //
 // The detection model file is the same for all languages. It is loaded lazily on first
-// use, so single-line only users never pay for it.
+// use.
+// The recognition model reads text given the image crop of a text line.
+// On macOS its backend does not support dynamic size input well, so it would create
+// multiple recognition model instances based on different input image widths for most
+// languages.
+//
 // All public methods are thread-safe.
 class PaddleOCRPipeline{
 public:
@@ -96,10 +102,9 @@ private:
     // the input tensor, runs the model and CTC-decodes the output.
     std::string recognize_line(const cv::Mat& line_bgr);
 
-    Ort::Session m_rec_session;
+    // The recognition model group.
+    PaddleOCRRecognizerVariants m_recognizers;
     Language m_language;
-    std::string m_input_name;
-    std::string m_output_name;
     std::vector<std::string> m_dictionary;
     TaggedLogger m_logger;
 

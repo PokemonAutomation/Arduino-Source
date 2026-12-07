@@ -1317,6 +1317,8 @@ file(GLOB LIBRARY_SOURCES
     Source/ML/Inference/ML_PaddleOCRDetector.h
     Source/ML/Inference/ML_PaddleOCRPipeline.cpp
     Source/ML/Inference/ML_PaddleOCRPipeline.h
+    Source/ML/Inference/ML_PaddleOCRRecognizer.cpp
+    Source/ML/Inference/ML_PaddleOCRRecognizer.h
     Source/ML/Inference/ML_YOLONavigation.cpp
     Source/ML/Inference/ML_YOLONavigation.h
     Source/ML/Inference/ML_YOLODetector.cpp
