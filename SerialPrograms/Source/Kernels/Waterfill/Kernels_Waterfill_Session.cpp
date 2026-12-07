@@ -55,7 +55,7 @@ std::unique_ptr<WaterfillSession> make_WaterfillSession(){
     case BinaryMatrixType::i64x8_x64_SSE42:
         return make_WaterfillSession_64x8_x64_SSE42(nullptr);
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
         return make_WaterfillSession_64x8_arm64_NEON(nullptr);
 #endif
@@ -93,7 +93,7 @@ std::unique_ptr<WaterfillSession> make_WaterfillSession(PackedBinaryMatrix_IB& m
     case BinaryMatrixType::i64x8_x64_SSE42:
         return make_WaterfillSession_64x8_x64_SSE42(&matrix);
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
         return make_WaterfillSession_64x8_arm64_NEON(&matrix);
 #endif

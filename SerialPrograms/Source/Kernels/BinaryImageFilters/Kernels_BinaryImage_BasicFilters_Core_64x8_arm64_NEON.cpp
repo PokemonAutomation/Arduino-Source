@@ -4,7 +4,7 @@
  *
  */
 
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
 
 #include "Kernels/BinaryMatrix/Kernels_BinaryMatrix_Arch_64x8_arm64_NEON.h"
 #include "Kernels_BinaryImage_BasicFilters_Routines.h"

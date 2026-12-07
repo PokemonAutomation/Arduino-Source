@@ -26,7 +26,7 @@ void add_tests_sum_sqr_deviation_x64_AVX2(UnitTestDatabase& database);
 void add_tests_pixel_sum_sqr_x64_AVX512(UnitTestDatabase& database);
 void add_tests_sum_sqr_deviation_x64_AVX512(UnitTestDatabase& database);
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
 void add_tests_pixel_sum_sqr_arm64_NEON(UnitTestDatabase& database);
 void add_tests_sum_sqr_deviation_arm64_NEON(UnitTestDatabase& database);
 #endif
@@ -58,8 +58,8 @@ void add_tests_ImageStats(UnitTestDatabase& database){
         add_tests_sum_sqr_deviation_x64_AVX512(database);
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         add_tests_pixel_sum_sqr_arm64_NEON(database);
         add_tests_sum_sqr_deviation_arm64_NEON(database);
     }

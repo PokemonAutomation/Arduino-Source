@@ -47,8 +47,8 @@ void compute_spike_kernel(
         return compute_spike_kernel_x86_SSE41(out, in, lengthI, kernel, lengthK);
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         return compute_spike_kernel_arm64_NEON(out, in, lengthI, kernel, lengthK);
     }
 #endif
@@ -72,8 +72,8 @@ void add_tests(UnitTestDatabase& database){
         add_tests_x86_AVX512(database);
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         add_tests_arm64_NEON(database);
     }
 #endif

@@ -45,8 +45,8 @@ float compute_scale(
         return compute_scale_min4_x86_SSE(width, height, A, T);
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (width >= 4 && CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (width >= 4 && CPU_CAPABILITY_CURRENT.OK_13_NEON){
         return compute_scale_min4_arm64_NEON(width, height, A, T);
     }
 #endif
@@ -73,8 +73,8 @@ float compute_scale(
         return compute_scale_min4_x86_SSE(width, height, A, TW, W);
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (width >= 4 && CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (width >= 4 && CPU_CAPABILITY_CURRENT.OK_13_NEON){
         return compute_scale_min4_arm64_NEON(width, height, A, TW, W);
     }
 #endif
@@ -121,8 +121,8 @@ float compute_error(
         return compute_error_min4_x86_SSE(width, height, scale, A, T);
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (width >= 4 && CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (width >= 4 && CPU_CAPABILITY_CURRENT.OK_13_NEON){
         return compute_error_min4_arm64_NEON(width, height, scale, A, T);
     }
 #endif
@@ -150,8 +150,8 @@ float compute_error(
         return compute_error_min4_x86_SSE(width, height, scale, A, TW, W);
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (width >= 4 && CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (width >= 4 && CPU_CAPABILITY_CURRENT.OK_13_NEON){
         return compute_error_min4_arm64_NEON(width, height, scale, A, TW, W);
     }
 #endif
@@ -181,8 +181,8 @@ void add_tests(UnitTestDatabase& database){
     }
 #endif
 
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         add_tests_arm64_NEON(database);
     }
 #endif

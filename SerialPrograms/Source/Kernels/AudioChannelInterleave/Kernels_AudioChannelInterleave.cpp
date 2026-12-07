@@ -92,8 +92,8 @@ void channel_deinterleave(
         return;
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         channel_deinterleave_ARM64_NEON(channels, samples, stride, strided_stream, interleaved_stream);
         return;
     }
@@ -125,8 +125,8 @@ void channel_interleave(
         return;
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         channel_interleave_ARM64_NEON(channels, samples, stride, strided_stream, interleaved_stream);
         return;
     }
@@ -155,8 +155,8 @@ void add_tests(UnitTestDatabase& database){
         add_tests_x64_AVX512(database);
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         add_tests_ARM64_NEON(database);
     }
 #endif

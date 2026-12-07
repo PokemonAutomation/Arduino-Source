@@ -98,8 +98,8 @@ void sum_sqr_deviation(
         return;
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         sum_sqr_deviation_arm64_NEON<mode>(
             count, sumsqrs,
             width, height,

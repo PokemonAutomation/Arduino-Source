@@ -56,8 +56,8 @@ void fft_abs(int k, float* abs, float* real, const float* weights){
         return;
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         fft_abs_arm64_NEON(k, abs, real, weights);
         return;
     }
@@ -88,8 +88,8 @@ void add_tests(UnitTestDatabase& database){
         add_tests_x86_AVX512(database);
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         add_tests_arm64_NEON(database);
     }
 #endif

@@ -18,7 +18,7 @@
  *
  */
 
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
 
 #include <arm_neon.h>
 #include "Common/Cpp/Exceptions.h"

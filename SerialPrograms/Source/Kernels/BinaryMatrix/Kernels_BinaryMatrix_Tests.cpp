@@ -15,7 +15,7 @@
 #include "Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "Kernels_BinaryMatrixTile_64x4_Default.h"
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
 #include "Kernels/PartialWordAccess/Kernels_PartialWordAccess_arm64_NEON.h"
 #include "Kernels_BinaryMatrixTile_64x8_arm64_NEON.h"
 #endif
@@ -240,7 +240,7 @@ public:
 
 
 
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
 //  Check `PartialWordAccess_arm64_NEON`, which loads and stores only the first 0 to 16
 //  bytes of a 16-byte NEON vector. NEON kernels use it for the leftover pixels at the end
 //  of a row. The test data sits in the middle of a buffer filled with `UNTOUCHED`:
@@ -663,8 +663,8 @@ void add_tests_BinaryMatrix(UnitTestDatabase& database){
         types.push_back({"64x64_x64_AVX512", BinaryMatrixType::i64x64_x64_AVX512});
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         database.add<Test_BinaryTile<BinaryTile_64x8_arm64_NEON>>("64x8_arm64_NEON");
         database.add<Test_PartialWordAccess_arm64_NEON>();
         types.push_back({"64x8_arm64_NEON", BinaryMatrixType::arm64x8_x64_NEON});
