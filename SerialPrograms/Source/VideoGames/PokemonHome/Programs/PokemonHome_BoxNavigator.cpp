@@ -34,6 +34,8 @@ using Pokemon::BoxCursor;
 using Pokemon::BOX_COLS;
 using Pokemon::BOX_ROWS;
 
+constexpr size_t BOX_SPACES_COLUMNS = 4;
+
 enum class Input{
     Left, Right, Up, Down, L, R, A,
 };
@@ -67,7 +69,7 @@ struct Position{
         if (page_view){
             return BoxSelectionLocation::Back;
         }
-        return column < BOX_COLS / 2 ? BoxSelectionLocation::BoxSpaces : BoxSelectionLocation::Newest30;
+        return column < BOX_SPACES_COLUMNS ? BoxSelectionLocation::BoxSpaces : BoxSelectionLocation::Newest30;
     }
 
     size_t id(size_t capacity) const{
@@ -94,10 +96,10 @@ std::optional<Position> move(Position position, Input input, size_t capacity){
     case Input::Right:{
         const bool right = input == Input::Right;
         const auto location = position.location();
-        if (right && location == BoxSelectionLocation::BoxSpaces){
-            position.column = BOX_COLS / 2;
-        }else if (!right && location == BoxSelectionLocation::Newest30){
-            position.column = BOX_COLS / 2 - 1;
+        if (location == BoxSelectionLocation::BoxSpaces){
+            position.column = right ? BOX_SPACES_COLUMNS : BOX_COLS - 1;
+        }else if (location == BoxSelectionLocation::Newest30){
+            position.column = right ? 0 : BOX_SPACES_COLUMNS - 1;
         }else if (location == BoxSelectionLocation::Grid){
             if (position.page_view && (right ? position.column + 1 == BOX_COLS : position.column == 0)){
                 return std::nullopt;
@@ -277,9 +279,9 @@ struct Observation{
         case BoxSelectionLocation::BoxName:
             return {page_view, known_index, BOX_ROWS + 1, previous_column};
         case BoxSelectionLocation::BoxSpaces:
-            return {page_view, known_index, BOX_ROWS, std::min(previous_column, BOX_COLS / 2 - 1)};
+            return {page_view, known_index, BOX_ROWS, std::min(previous_column, BOX_SPACES_COLUMNS - 1)};
         case BoxSelectionLocation::Newest30:
-            return {page_view, known_index, BOX_ROWS, std::max(previous_column, BOX_COLS / 2)};
+            return {page_view, known_index, BOX_ROWS, std::max(previous_column, BOX_SPACES_COLUMNS)};
         case BoxSelectionLocation::Back:
             return {page_view, known_index, BOX_ROWS, previous_column};
         }
@@ -311,11 +313,9 @@ RecoveryAction choose_recovery(
         return observed.location == BoxSelectionLocation::Grid
             ? RecoveryAction::ReadPageNumber : RecoveryAction::Fail;
     }
-    if (!expected.page_view && !switched_view && read_number && observed.index != expected.index){
+    if (!expected.page_view && read_number
+        && (!observed.index || (!switched_view && observed.index != expected.index))){
         return RecoveryAction::RecheckBoxNumber;
-    }
-    if (read_number && !observed.index){
-        return RecoveryAction::Fail;
     }
     return RecoveryAction::UseObservation;
 }
@@ -327,10 +327,18 @@ std::string describe(const Position& position){
     case BoxSelectionLocation::Grid:
         out << ", row " << position.row + 1 << ", column " << position.column + 1;
         break;
-    case BoxSelectionLocation::BoxName: out << ", Box Name"; break;
-    case BoxSelectionLocation::BoxSpaces: out << ", Box Spaces"; break;
-    case BoxSelectionLocation::Newest30: out << ", Newest 30"; break;
-    case BoxSelectionLocation::Back: out << ", Back"; break;
+    case BoxSelectionLocation::BoxName: 
+        out << ", Box Name"; 
+        break;
+    case BoxSelectionLocation::BoxSpaces: 
+        out << ", Box Spaces"; 
+        break;
+    case BoxSelectionLocation::Newest30: 
+        out << ", Newest 30"; 
+        break;
+    case BoxSelectionLocation::Back: 
+        out << ", Back"; 
+        break;
     }
     return out.str();
 }
@@ -473,13 +481,27 @@ void Navigator::press(Input input){
     // Blind inputs need a release interval between presses, especially when
     // bumpers animate a box or page change. A is followed by a screen check.
     switch (input){
-    case Input::Left:  pbf_press_dpad(m_context, DPAD_LEFT, 80ms, 80ms); break;
-    case Input::Right: pbf_press_dpad(m_context, DPAD_RIGHT, 80ms, 80ms); break;
-    case Input::Up:    pbf_press_dpad(m_context, DPAD_UP, 80ms, 80ms); break;
-    case Input::Down:  pbf_press_dpad(m_context, DPAD_DOWN, 80ms, 80ms); break;
-    case Input::L:     pbf_press_button(m_context, BUTTON_L, 80ms, 240ms); break;
-    case Input::R:     pbf_press_button(m_context, BUTTON_R, 80ms, 240ms); break;
-    case Input::A:     pbf_press_button(m_context, BUTTON_A, 80ms, 0ms); break;
+    case Input::Left:  
+        pbf_press_dpad(m_context, DPAD_LEFT, 80ms, 80ms); 
+        break;
+    case Input::Right: 
+        pbf_press_dpad(m_context, DPAD_RIGHT, 80ms, 80ms); 
+        break;
+    case Input::Up:    
+        pbf_press_dpad(m_context, DPAD_UP, 80ms, 80ms); 
+        break;
+    case Input::Down:  
+        pbf_press_dpad(m_context, DPAD_DOWN, 80ms, 80ms); 
+        break;
+    case Input::L:     
+        pbf_press_button(m_context, BUTTON_L, 80ms, 240ms); 
+        break;
+    case Input::R:     
+        pbf_press_button(m_context, BUTTON_R, 80ms, 240ms);
+        break;
+    case Input::A:     
+        pbf_press_button(m_context, BUTTON_A, 80ms, 0ms); 
+        break;
     }
     m_presses++;
 }
@@ -730,6 +752,57 @@ private:
     std::vector<size_t> m_checkpoints;
 };
 
+// The box spaces and newest 30 buttons are mapped to the first four columns and last two columns.
+class Test_BoxNavigationFooter : public UnitTest{
+public:
+    Test_BoxNavigationFooter() : UnitTest("PokemonHome::BoxNavigator - Remember the column at the Box View footer") {}
+
+    virtual UnitTestResult run(Logger&, CancellableScope&) const override{
+        constexpr std::array footer_locations{
+            BoxSelectionLocation::BoxSpaces, BoxSelectionLocation::BoxSpaces,
+            BoxSelectionLocation::BoxSpaces, BoxSelectionLocation::BoxSpaces,
+            BoxSelectionLocation::Newest30, BoxSelectionLocation::Newest30,
+        };
+        constexpr std::array<size_t, 6> left_columns{5, 5, 5, 5, 3, 3};
+        constexpr std::array<size_t, 6> right_columns{4, 4, 4, 4, 0, 0};
+        for (size_t column = 0; column < footer_locations.size(); column++){
+            const Position bottom{false, 10, BOX_ROWS - 1, column};
+            const Position top{false, 10, 0, column};
+            const Position footer{false, 10, BOX_ROWS, column};
+            const Position title{false, 10, BOX_ROWS + 1, column};
+            const auto location = footer_locations[column];
+            const Observation observed{false, location, 0, 0, bottom.index};
+            if (footer.location() != location || observed.position(bottom.index, column) != footer){
+                return "Incorrect footer button or remembered column for column " + std::to_string(column + 1) + ".";
+            }
+            if (move(bottom, Input::Down, MAX_HOME_BOXES) != footer
+                || move(footer, Input::Down, MAX_HOME_BOXES) != title
+                || move(title, Input::Down, MAX_HOME_BOXES) != top
+                || move(top, Input::Up, MAX_HOME_BOXES) != title
+                || move(title, Input::Up, MAX_HOME_BOXES) != footer
+                || move(footer, Input::Up, MAX_HOME_BOXES) != bottom){
+                return "Vertical movement through the footer and title should preserve the column.";
+            }
+            if (move(title, Input::Left, MAX_HOME_BOXES) != title || move(title, Input::Right, MAX_HOME_BOXES) != title){
+                return "Horizontal movement at the title should preserve the column.";
+            }
+            for (Input direction : {Input::Left, Input::Right}){
+                const size_t reset_column = direction == Input::Left ? left_columns[column] : right_columns[column];
+                const Position other_footer{false, 10, BOX_ROWS, reset_column};
+                const Position new_title{false, 10, BOX_ROWS + 1, reset_column};
+                if (move(footer, direction, MAX_HOME_BOXES) != other_footer
+                    || move(other_footer, Input::Up, MAX_HOME_BOXES) != Position{false, 10, BOX_ROWS - 1, reset_column}
+                    || move(other_footer, Input::Down, MAX_HOME_BOXES) != new_title
+                    || move(new_title, Input::Down, MAX_HOME_BOXES) != Position{false, 10, 0, reset_column}){
+                    return std::string(INPUT_NAMES[static_cast<size_t>(direction)])
+                        + " at the footer used the wrong return column from column " + std::to_string(column + 1) + ".";
+                }
+            }
+        }
+        return true;
+    }
+};
+
 class Test_BoxNavigationRecovery : public UnitTest{
 public:
     Test_BoxNavigationRecovery() : UnitTest("PokemonHome::BoxNavigator - Recover from unexpected observations") {}
@@ -758,6 +831,11 @@ public:
         const Position numbered_page{true, 4, 1, 0};
         if (choose_recovery(numbered_page, destination_box, wrong_page, true) != RecoveryAction::Fail){
             return "The same cell on a different page does not confirm the source position.";
+        }
+
+        const Observation unnumbered_box{false, BoxSelectionLocation::Grid, 0, 0, std::nullopt};
+        if (choose_recovery(top_row_page, destination_box, unnumbered_box, true) != RecoveryAction::RecheckBoxNumber){
+            return "An unreadable box number after leaving Box Spaces should trigger an independent box reading.";
         }
         return true;
     }
@@ -818,47 +896,27 @@ void move_box_pokemon(
 }
 
 void add_tests_BoxNavigator(UnitTestDatabase& database){
+    database.add<Test_BoxNavigationFooter>();
     database.add<Test_BoxNavigationRecovery>();
-    database.add<Test_BoxNavigationObservation>("PokemonHome/PageView/Page05_Box122_Normal_Grid_R0C1_Frame01.png",
-        Position{true, 4, 0, 1}, false);
-    database.add<Test_BoxNavigationObservation>("PokemonHome/PageView/Page06_Box151_Normal_Grid_R0C0_Frame01.png",
-        Position{true, 5, 0, 0}, false);
-    database.add<Test_BoxNavigationObservation>("PokemonHome/PageView/Page10_Box273_Normal_Grid_R0C2_Frame01.png",
-        Position{true, 9, 0, 2}, false);
-
-    database.add<Test_BoxNavigationObservation>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row0_Column4_02.png",
-        Position{false, 0, 0, 4}, true, HandState::Holding);
-    database.add<Test_BoxNavigationObservation>("PokemonHome/BoxView/SelectionArrow_Normal_BoxSpaces_01.png",
-        Position{false, 7, BOX_ROWS, 0}, true, HandState::Holding);
-    database.add<Test_BoxNavigationObservation>("PokemonHome/BoxView/BoxView-1.png",
-        Position{false, 20, 0, 3}, true, HandState::Empty);
-    database.add<Test_BoxNavigationObservation>("PokemonHome/PageView/Page01_Box022_Relocate_Grid_R3C3_Frame01.png",
-        Position{true, 0, 3, 3});
-    database.add<Test_BoxNavigationObservation>("PokemonHome/PageView/Page10_Box293_Normal_Grid_R3C4_Frame01.png",
-        Position{true, 9, 3, 4});
-    database.add<Test_BoxNavigationObservation>("PokemonHome/PageView/Page05_Box126_Relocate_Grid_R0C5_Frame01.png",
-        Position{true, 4, 0, 5}, false);
-    database.add<Test_BoxNavigator>("Already at destination", Position{false, 4, 2, 0}, Position{false, 4, 2, 0},
-        std::vector<Input>{}, std::vector<size_t>{});
-    database.add<Test_BoxNavigator>("Batch movement within Box View", Position{false, 4, 2, 1}, Position{false, 6, 3, 3},
-        std::vector<Input>{Input::Right, Input::Right, Input::Down, Input::R, Input::R}, std::vector<size_t>{5});
-    database.add<Test_BoxNavigator>("Wrap from box 300", Position{false, 299, 2, 0}, Position{false, 0, 2, 0},
-        std::vector<Input>{Input::R}, std::vector<size_t>{1});
-    database.add<Test_BoxNavigator>("Wrap from box 1", Position{false, 0, 2, 0}, Position{false, 299, 2, 0},
-        std::vector<Input>{Input::L}, std::vector<size_t>{1});
-    database.add<Test_BoxNavigator>("Wrap to page 10", Position{false, 10, 4, 0}, Position{false, 280, 0, 0},
-        std::vector<Input>{Input::Down, Input::A, Input::L, Input::A}, std::vector<size_t>{1, 2, 3, 4});
-    database.add<Test_BoxNavigator>("Wrap to page 1", Position{false, 280, 4, 0}, Position{false, 10, 0, 0},
-        std::vector<Input>{Input::Down, Input::A, Input::R, Input::A}, std::vector<size_t>{1, 2, 3, 4});
-    database.add<Test_BoxNavigator>("Clear the title after opening Box Spaces on the top row",
-        Position{true, 0, 0, 0, false}, Position{false, 270, 0, 0},
-        std::vector<Input>{Input::Down, Input::L, Input::Up, Input::A}, std::vector<size_t>{1, 2, 3, 4});
-    database.add<Test_BoxNavigator>("Turn pages before returning to an obscured top-row cell",
-        Position{true, 1, 1, 0}, Position{false, 0, 0, 0},
-        std::vector<Input>{Input::L, Input::Up, Input::A}, std::vector<size_t>{1, 2, 3});
-    database.add<Test_BoxNavigator>("Combine page and box movement",
-        Position{false, 5, 4, 0}, Position{false, 66, 0, 0},
-        std::vector<Input>{Input::Down, Input::R, Input::A, Input::R, Input::R, Input::A}, std::vector<size_t>{2, 3, 5, 6});
+    database.add<Test_BoxNavigationObservation>("PokemonHome/PageView/Page05_Box122_Normal_Grid_R0C1_Frame01.png", Position{true, 4, 0, 1}, false);
+    database.add<Test_BoxNavigationObservation>("PokemonHome/PageView/Page06_Box151_Normal_Grid_R0C0_Frame01.png", Position{true, 5, 0, 0}, false);
+    database.add<Test_BoxNavigationObservation>("PokemonHome/PageView/Page10_Box273_Normal_Grid_R0C2_Frame01.png", Position{true, 9, 0, 2}, false);
+    database.add<Test_BoxNavigationObservation>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row0_Column4_02.png", Position{false, 0, 0, 4}, true, HandState::Holding);
+    database.add<Test_BoxNavigationObservation>("PokemonHome/BoxView/SelectionArrow_Normal_BoxSpaces_01.png", Position{false, 7, BOX_ROWS, 0}, true, HandState::Holding);
+    database.add<Test_BoxNavigationObservation>("PokemonHome/BoxView/BoxView-1.png", Position{false, 20, 0, 3}, true, HandState::Empty);
+    database.add<Test_BoxNavigationObservation>("PokemonHome/PageView/Page01_Box022_Relocate_Grid_R3C3_Frame01.png", Position{true, 0, 3, 3});
+    database.add<Test_BoxNavigationObservation>("PokemonHome/PageView/Page10_Box293_Normal_Grid_R3C4_Frame01.png", Position{true, 9, 3, 4});
+    database.add<Test_BoxNavigationObservation>("PokemonHome/PageView/Page05_Box126_Relocate_Grid_R0C5_Frame01.png", Position{true, 4, 0, 5}, false);
+    database.add<Test_BoxNavigator>("Already at destination", Position{false, 4, 2, 0}, Position{false, 4, 2, 0}, std::vector<Input>{}, std::vector<size_t>{});
+    database.add<Test_BoxNavigator>("Batch movement within Box View", Position{false, 4, 2, 1}, Position{false, 6, 3, 3}, std::vector<Input>{Input::Right, Input::Right, Input::Down, Input::R, Input::R}, std::vector<size_t>{5});
+    database.add<Test_BoxNavigator>("Wrap from box 300", Position{false, 299, 2, 0}, Position{false, 0, 2, 0}, std::vector<Input>{Input::R}, std::vector<size_t>{1});
+    database.add<Test_BoxNavigator>("Wrap from box 1", Position{false, 0, 2, 0}, Position{false, 299, 2, 0}, std::vector<Input>{Input::L}, std::vector<size_t>{1});
+    database.add<Test_BoxNavigator>("Wrap to page 10", Position{false, 10, 4, 0}, Position{false, 280, 0, 0}, std::vector<Input>{Input::Down, Input::A, Input::L, Input::A}, std::vector<size_t>{1, 2, 3, 4});
+    database.add<Test_BoxNavigator>("Open Box Spaces from the fourth column", Position{false, 10, 4, 3}, Position{false, 280, 0, 0}, std::vector<Input>{Input::Down, Input::A, Input::L, Input::A}, std::vector<size_t>{1, 2, 3, 4});
+    database.add<Test_BoxNavigator>("Wrap to page 1", Position{false, 280, 4, 0}, Position{false, 10, 0, 0}, std::vector<Input>{Input::Down, Input::A, Input::R, Input::A}, std::vector<size_t>{1, 2, 3, 4});
+    database.add<Test_BoxNavigator>("Clear the title after opening Box Spaces on the top row", Position{true, 0, 0, 0, false}, Position{false, 270, 0, 0}, std::vector<Input>{Input::Down, Input::L, Input::Up, Input::A}, std::vector<size_t>{1, 2, 3, 4});
+    database.add<Test_BoxNavigator>("Turn pages before returning to an obscured top-row cell", Position{true, 1, 1, 0}, Position{false, 0, 0, 0}, std::vector<Input>{Input::L, Input::Up, Input::A}, std::vector<size_t>{1, 2, 3});
+    database.add<Test_BoxNavigator>("Combine page and box movement", Position{false, 5, 4, 0}, Position{false, 66, 0, 0}, std::vector<Input>{Input::Down, Input::R, Input::A, Input::R, Input::R, Input::A}, std::vector<size_t>{2, 3, 5, 6});
 }
 
 }
