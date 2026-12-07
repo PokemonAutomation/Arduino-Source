@@ -168,8 +168,8 @@ void add_tests_Waterfill(UnitTestDatabase& database){
         implementations.push_back({"64x64_x64_AVX512GF", BinaryMatrixType::i64x64_x64_AVX512, find_objects_inplace_64x64_x64_AVX512GF});
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         implementations.push_back({"64x8_arm64_NEON", BinaryMatrixType::arm64x8_x64_NEON, find_objects_inplace_64x8_arm64_NEON});
     }
 #endif

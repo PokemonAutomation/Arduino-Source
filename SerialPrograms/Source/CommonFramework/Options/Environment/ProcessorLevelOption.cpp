@@ -4,6 +4,8 @@
  *
  */
 
+#include <string>
+#include <unordered_map>
 #include "Common/Cpp/Json/JsonValue.h"
 #include "Common/Cpp/Json/JsonObject.h"
 #include "Common/Cpp/CpuId/CpuId.h"
@@ -24,6 +26,14 @@ size_t get_default_ProcessorLevel_index(){
         }
     }
     return best;
+}
+
+std::string convert_legacy_slug(const std::string& saved_slug){
+    static const std::unordered_map<std::string, std::string> LEGACY_SLUG_TO_CURRENT_SLUG{
+        {"m1-neon", "arm64-neon"},
+    };
+    auto iter = LEGACY_SLUG_TO_CURRENT_SLUG.find(saved_slug);
+    return iter == LEGACY_SLUG_TO_CURRENT_SLUG.end() ? saved_slug : iter->second;
 }
 
 
@@ -69,8 +79,9 @@ void ProcessorLevelOption::load_json(const JsonValue& json){
     if (processor_string == *saved_string){
         global_logger_tagged().log("Processor string matches. Using stored processor level.", COLOR_BLUE);
         const JsonValue* value = obj->get_value("Level");
-        if (value){
-            IntegerEnumDropdownOption::load_json(*value);
+        const std::string* saved_slug = (value == nullptr ? nullptr : value->to_string());
+        if (saved_slug != nullptr){
+            IntegerEnumDropdownOption::load_json(convert_legacy_slug(*saved_slug));
         }
         set_global();
     }else{

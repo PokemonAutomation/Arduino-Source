@@ -49,7 +49,7 @@ void filter_by_mask(
         filter_by_mask_64x8_x64_SSE42(matrix, image, bytes_per_row, replace_with, replace_if_zero);
         return;
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
         filter_by_mask_64x8_arm64_NEON(matrix, image, bytes_per_row, replace_with, replace_if_zero);
         return;
@@ -147,7 +147,7 @@ void compress_rgb32_to_binary_range(
         compress_rgb32_to_binary_range_64x8_x64_SSE42(image, bytes_per_row, matrix, mins, maxs);
         return;
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
         compress_rgb32_to_binary_range_64x8_arm64_NEON(image, bytes_per_row, matrix, mins, maxs);
         return;
@@ -191,7 +191,7 @@ void compress_rgb32_to_binary_range(
         compress_rgb32_to_binary_range_64x8_x64_SSE42(image, bytes_per_row, filters, filter_count);
         return;
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
         compress_rgb32_to_binary_range_64x8_arm64_NEON(image, bytes_per_row, filters, filter_count);
         return;
@@ -259,7 +259,7 @@ void compress_rgb32_to_binary_euclidean(
         compress_rgb32_to_binary_euclidean_64x8_x64_SSE42(image, bytes_per_row, matrix, expected, max_euclidean_distance);
         return;
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
         compress_rgb32_to_binary_euclidean_64x8_arm64_NEON(image, bytes_per_row, matrix, expected, max_euclidean_distance);
         return;

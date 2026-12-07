@@ -87,8 +87,8 @@ size_t filter_rgb32_range(
         );
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         return filter_rgb32_range_arm64_NEON(
             in, in_bytes_per_row, width, height,
             out, out_bytes_per_row,
@@ -152,8 +152,8 @@ void filter_rgb32_range(
         return;
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         filter_rgb32_range_arm64_NEON(image, bytes_per_row, width, height, filter, filter_count);
         return;
     }
@@ -252,8 +252,8 @@ size_t to_blackwhite_rgb32_range(
         );
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         return to_blackwhite_rgb32_range_arm64_NEON(
             in, in_bytes_per_row, width, height,
             out, out_bytes_per_row,
@@ -312,8 +312,8 @@ void to_blackwhite_rgb32_range(
         return to_blackwhite_rgb32_range_x64_SSE42(image, bytes_per_row, width, height, filter, filter_count);
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         return to_blackwhite_rgb32_range_arm64_NEON(image, bytes_per_row, width, height, filter, filter_count);
     }
 #endif

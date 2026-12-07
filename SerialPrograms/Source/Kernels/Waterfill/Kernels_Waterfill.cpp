@@ -58,7 +58,7 @@ std::vector<WaterfillObject> find_objects_inplace(PackedBinaryMatrix_IB& matrix,
         return find_objects_inplace_64x8_x64_SSE42(matrix, min_area);
 #endif
 #elif PA_ARCH_arm64
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
         return find_objects_inplace_64x8_arm64_NEON(matrix, min_area);
 #endif

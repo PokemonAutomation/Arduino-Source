@@ -4,7 +4,7 @@
  *
  */
 
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
 
 #include <stddef.h>
 #include <stdint.h>

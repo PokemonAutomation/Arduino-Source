@@ -43,8 +43,8 @@ BlockKernel get_block_kernel(
         return {run_block8_tap2_x64_SSE2, 8, 2};
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         //  The byte-permute kernels handle any tap count. The index delta
         //  within a 4-output group bounds how many input lanes each load
         //  must span: 3 for upsampling (in <= out) and 7 for downsampling

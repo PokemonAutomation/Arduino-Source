@@ -31,7 +31,7 @@ BinaryMatrixType get_BinaryMatrixType(){
         return BinaryMatrixType::i64x8_x64_SSE42;
     }
 #elif PA_ARCH_arm64
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         return BinaryMatrixType::arm64x8_x64_NEON;
     }
 #endif
@@ -79,7 +79,7 @@ std::unique_ptr<PackedBinaryMatrix_IB> make_PackedBinaryMatrix(BinaryMatrixType 
         return make_PackedBinaryMatrix_64x8_x64_SSE42();
 #endif
 #elif PA_ARCH_arm64
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
         return make_PackedBinaryMatrix_64x8_arm64_NEON();
 #endif
@@ -114,7 +114,7 @@ std::unique_ptr<PackedBinaryMatrix_IB> make_PackedBinaryMatrix(BinaryMatrixType 
         return make_PackedBinaryMatrix_64x8_x64_SSE42(width, height);
 #endif
 #elif PA_ARCH_arm64
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
         return make_PackedBinaryMatrix_64x8_arm64_NEON(width, height);
 #endif
@@ -164,7 +164,7 @@ std::unique_ptr<SparseBinaryMatrix_IB> make_SparseBinaryMatrix(BinaryMatrixType 
         return make_SparseBinaryMatrix_64x8_x64_SSE42();
 #endif
 #elif PA_ARCH_arm64
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
         return make_SparseBinaryMatrix_64x8_arm64_NEON();
 #endif
@@ -195,7 +195,7 @@ std::unique_ptr<SparseBinaryMatrix_IB> make_SparseBinaryMatrix(BinaryMatrixType 
         return make_SparseBinaryMatrix_64x8_x64_SSE42(width, height);
 #endif
 #elif PA_ARCH_arm64
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
         return make_SparseBinaryMatrix_64x8_arm64_NEON(width, height);
 #endif

@@ -81,8 +81,8 @@ size_t filter_rgb32_euclidean(
         );
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         return filter_rgb32_euclidean_ARM64_NEON(
             in, in_bytes_per_row, width, height,
             out, out_bytes_per_row,

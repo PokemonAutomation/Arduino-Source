@@ -100,7 +100,7 @@ size_t to_blackwhite_rgb32_euclidean_x64_AVX512(
     uint32_t expected, double max_euclidean_distance
 );
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
 size_t filter_rgb32_euclidean_ARM64_NEON(
     const uint32_t* in, size_t in_bytes_per_row, size_t width, size_t height,
     uint32_t* out, size_t out_bytes_per_row,
@@ -384,8 +384,8 @@ void add_tests_ImageFilter_RGB32_Euclidean(UnitTestDatabase& database){
         database.add<Test_CompressRgb32Euclidean>("64x64_x64_AVX512", BinaryMatrixType::i64x64_x64_AVX512);
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         database.add<Test_FilterRgb32Euclidean>(
             "arm64_NEON", filter_rgb32_euclidean_ARM64_NEON, to_blackwhite_rgb32_euclidean_ARM64_NEON
         );

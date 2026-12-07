@@ -737,7 +737,7 @@ else() # macOS and Linux
     if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "^(arm|arm64|aarch64)")
         # Arm CPU (arm64 on macOS, aarch64 on Linux)
         #   Run-time ISA dispatching
-        target_compile_definitions(SerialProgramsLib PRIVATE PA_AutoDispatch_arm64_20_M1)
+        target_compile_definitions(SerialProgramsLib PRIVATE PA_AutoDispatch_arm64_13_NEON)
     else()
         # Intel CPU
         target_compile_options(SerialProgramsLib PRIVATE -march=nehalem)

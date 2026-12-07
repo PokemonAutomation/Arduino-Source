@@ -151,8 +151,8 @@ void add_tests_ImageScaleBrightness(UnitTestDatabase& database){
         implementations.push_back({"x64_AVX512", scale_brightness_x64_AVX512});
     }
 #endif
-#ifdef PA_AutoDispatch_arm64_20_M1
-    if (CPU_CAPABILITY_CURRENT.OK_M1){
+#ifdef PA_AutoDispatch_arm64_13_NEON
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         implementations.push_back({"arm64_NEON", scale_brightness_arm64_NEON});
     }
 #endif

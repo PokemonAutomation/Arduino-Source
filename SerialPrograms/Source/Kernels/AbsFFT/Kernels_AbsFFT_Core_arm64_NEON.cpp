@@ -4,7 +4,7 @@
  *
  */
 
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
 
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "Kernels_AbsFFT_Arch_arm64_NEON.h"
