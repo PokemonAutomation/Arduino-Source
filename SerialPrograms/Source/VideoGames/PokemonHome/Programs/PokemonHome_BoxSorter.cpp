@@ -10,16 +10,9 @@ Optimise the swapping algo
 Add enum for ball ? Also, BDSP is reading from swsh data. Worth refactoring ?
 
 ideas for more checks :
-ability
-nature
-type
-original game
-OT
 moves
 stats
-level
 surname
-language
 "stamps"
 */
 
@@ -98,11 +91,6 @@ BoxSorter::BoxSorter()
         },
         LockMode::LOCK_WHILE_RUNNING
     )
-    , GAME_DELAY(
-          "<b>" + STRING_POKEMON + " Home App Delay:</b><br>Timing for summary menus and picking up or placing Pokémon.",
-          LockMode::LOCK_WHILE_RUNNING,
-          "240 ms"
-    )
     , SORT_TABLE(
           "<b>Sort Order Rules:</b><br>Sort order rules will be applied top to bottom."
     )
@@ -129,7 +117,6 @@ BoxSorter::BoxSorter()
 {
     PA_ADD_OPTION(BOX_NUMBER); //number of box to check and sort
     PA_ADD_OPTION(HOME_LANGUAGE);
-    PA_ADD_OPTION(GAME_DELAY);
     PA_ADD_OPTION(SORT_TABLE);
     PA_ADD_OPTION(OUTPUT_FILE);
     PA_ADD_OPTION(DRY_RUN);
@@ -145,8 +132,7 @@ void sort(
     std::vector<std::optional<CollectedPokemonInfo>> boxes_data,
     std::vector<std::optional<CollectedPokemonInfo>> boxes_sorted,
     BoxSorter_Descriptor::Stats& stats,
-    size_t first_box,
-    Milliseconds GAME_DELAY
+    size_t first_box
 ){
     env.log("Start sorting...");
     env.log_to_ui("Start Sorting...");
@@ -180,7 +166,7 @@ void sort(
                 env.console.log(ss.str());
                 ss.str("");
 
-                move_box_pokemon(env, context, cursor, cursor_s, GAME_DELAY);
+                move_box_pokemon(env, context, cursor, cursor_s);
 
                 std::swap(boxes_data[poke_nb_s], boxes_data[poke_nb]);
                 stats.swaps++;
@@ -213,7 +199,7 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     }
 
     const auto boxes_data = scan_box_range(
-        env, context, first_box, box_count, GAME_DELAY,
+        env, context, first_box, box_count,
         sort_preferences, Language::None, HOME_LANGUAGE
     );
 
@@ -233,10 +219,10 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     save_boxes_data_to_json(boxes_sorted, json_path_basename + "-sorted.json");
 
     if (!DRY_RUN){
-        sort(env, context, boxes_data, boxes_sorted, stats, first_box, GAME_DELAY);
+        sort(env, context, boxes_data, boxes_sorted, stats, first_box);
         if (STATIC_GLOBALS.DEVELOPER_MODE && VERIFY_SORT){
             verify_box_sort(
-                env, context, {{first_box, boxes_sorted}}, GAME_DELAY,
+                env, context, {{first_box, boxes_sorted}},
                 sort_preferences, Language::None, HOME_LANGUAGE
             );
         }

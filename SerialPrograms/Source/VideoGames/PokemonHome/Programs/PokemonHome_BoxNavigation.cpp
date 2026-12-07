@@ -9,7 +9,6 @@
 #include <sstream>
 #include <vector>
 #include "Common/Cpp/Exceptions.h"
-#include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonFramework/ImageTools/ImageStats.h"
@@ -28,6 +27,7 @@
 #include "VideoGames/PokemonHome/Inference/PokemonHome_BoxGenderDetector.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_BoxViewDetector.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_GigantamaxDetector.h"
+#include "VideoGames/PokemonHome/Inference/PokemonHome_MenuSelectionArrowDetector.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_OriginMarkReader.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_ShinyDetector.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_SummaryReader.h"
@@ -194,7 +194,7 @@ void read_summary_screen(
 
 std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    size_t first_box, size_t box_count, Milliseconds game_delay,
+    size_t first_box, size_t box_count,
     const std::vector<SortingRule>& sort_preferences, Language ot_name_language, Language home_language
 ){
     std::vector<std::optional<CollectedPokemonInfo>> boxes_data;
@@ -219,10 +219,26 @@ std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
         navigate_to_box_slot(env, context, {box, first_pokemon_slot[0], first_pokemon_slot[1]});
         env.log_to_ui("Checking Summary...");
 
-        pbf_press_button(context, BUTTON_A, 80ms, game_delay);
+        MenuSelectionArrowWatcher menu_arrow_watcher(COLOR_RED);
+        pbf_press_button(context, BUTTON_A, 80ms, 0ms);
         context.wait_for_all_requests();
-        pbf_press_dpad(context, DPAD_DOWN, 80ms, game_delay);
-        pbf_press_button(context, BUTTON_A, 80ms, 100ms);
+        if (wait_until(env.console, context, 5s, {menu_arrow_watcher}) != 0){
+            OperationFailedExceptionWithScreenshot::fire(
+                ErrorReportMode::SEND_ERROR_REPORT, "Could not detect the selection arrow in the HOME Pokémon menu.", env.console
+            );
+        }
+
+        MenuSelectionArrowWatcher summary_arrow_watcher(COLOR_RED, menu_arrow_watcher.last_detected());
+        pbf_press_dpad(context, DPAD_DOWN, 80ms, 0ms);
+        context.wait_for_all_requests();
+        if (wait_until(env.console, context, 5s, {summary_arrow_watcher}) != 0){
+            OperationFailedExceptionWithScreenshot::fire(
+                ErrorReportMode::SEND_ERROR_REPORT, "Could not confirm that the HOME menu selection moved down to Check Summary.",
+                env.console
+            );
+        }
+
+        pbf_press_button(context, BUTTON_A, 80ms, 0ms);
         context.wait_for_all_requests();
         if (wait_until(env.console, context, 5s, {summary_screen_watcher}) != 0){
             OperationFailedExceptionWithScreenshot::fire(
@@ -287,7 +303,7 @@ static size_t append_box_sort_mismatches(
 
 void verify_box_sort(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    std::initializer_list<BoxSortRange> ranges, Milliseconds game_delay,
+    std::initializer_list<BoxSortRange> ranges,
     const std::vector<SortingRule>& sort_preferences, Language ot_name_language, Language home_language
 ){
     env.log("Verifying the sorted HOME boxes...");
@@ -296,7 +312,7 @@ void verify_box_sort(
     std::ostringstream report;
     for (const BoxSortRange& range : ranges){
         const auto observed = scan_box_range(
-            env, context, range.first_box, range.expected.size() / (BOX_ROWS * BOX_COLS), game_delay,
+            env, context, range.first_box, range.expected.size() / (BOX_ROWS * BOX_COLS),
             sort_preferences, ot_name_language, home_language
         );
         if (observed.size() != range.expected.size()){

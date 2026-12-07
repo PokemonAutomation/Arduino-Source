@@ -10,7 +10,6 @@
 #include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "Common/Cpp/Options/StringOption.h"
-#include "Common/Cpp/Options/TimeDurationOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
 #include "CommonTools/Options/LanguageOCROption.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
@@ -39,7 +38,6 @@ public:
 private:
     SimpleIntegerOption<uint16_t> BOX_NUMBER;
     OCR::LanguageOCROption HOME_LANGUAGE;
-    MillisecondsOption GAME_DELAY;
     Pokemon::BoxSortingTable SORT_TABLE;
     StringOption OUTPUT_FILE;
     BooleanCheckBoxOption DRY_RUN;

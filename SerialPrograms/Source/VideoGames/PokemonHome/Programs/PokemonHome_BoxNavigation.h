@@ -10,7 +10,6 @@
 #include <initializer_list>
 #include <optional>
 #include <vector>
-#include "Common/Cpp/Time.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "Pokemon/Pokemon_CollectedPokemonInfo.h"
 #include "Pokemon/Options/Pokemon_BoxSortingTable.h"
@@ -28,7 +27,7 @@ inline constexpr size_t MAX_HOME_BOXES = 300;
 // Scan a consecutive range of HOME boxes. The starting box index is zero-based.
 std::vector<std::optional<Pokemon::CollectedPokemonInfo>> scan_box_range(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    size_t first_box, size_t box_count, Milliseconds game_delay,
+    size_t first_box, size_t box_count,
     const std::vector<Pokemon::SortingRule>& sort_preferences,
     Language ot_name_language, Language home_language
 );
@@ -41,7 +40,7 @@ struct BoxSortRange{
 // Rescan all ranges and report every mismatched slot before throwing.
 void verify_box_sort(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    std::initializer_list<BoxSortRange> ranges, Milliseconds game_delay,
+    std::initializer_list<BoxSortRange> ranges,
     const std::vector<Pokemon::SortingRule>& sort_preferences,
     Language ot_name_language, Language home_language
 );

@@ -145,11 +145,6 @@ BoxSorterLivingDex::BoxSorterLivingDex()
         "",
         "Enter OT name here..."
     )
-    , GAME_DELAY(
-          "<b>" + STRING_POKEMON + " Home App Delay:</b><br>Timing for summary menus and picking up or placing Pokémon.",
-          LockMode::LOCK_WHILE_RUNNING,
-          "240 ms"
-    )
     , OUTPUT_FILE(
           false,
           "<b>Output File:</b><br>JSON file basename to catalogue box info found by the program.",
@@ -179,7 +174,6 @@ BoxSorterLivingDex::BoxSorterLivingDex()
     PA_ADD_OPTION(SHINY_DEX);
     PA_ADD_OPTION(OT_NAME_LANGUAGE);
     PA_ADD_OPTION(OT_NAME);
-    PA_ADD_OPTION(GAME_DELAY);
     PA_ADD_OPTION(OUTPUT_FILE);
     PA_ADD_OPTION(DRY_RUN);
     if (STATIC_GLOBALS.DEVELOPER_MODE){
@@ -451,11 +445,11 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
     const size_t first_reject_box = REJECT_BOX_START - 1;
     const size_t reject_box_count = REJECT_BOX_END - REJECT_BOX_START + 1;
     auto living_dex_boxes_data = scan_box_range(
-        env, context, first_living_box, living_dex_box_count, GAME_DELAY,
+        env, context, first_living_box, living_dex_box_count,
         sort_preferences, OT_NAME_LANGUAGE, Language::None
     );
     auto reject_boxes_data = scan_box_range(
-        env, context, first_reject_box, reject_box_count, GAME_DELAY,
+        env, context, first_reject_box, reject_box_count,
         sort_preferences, OT_NAME_LANGUAGE, Language::None
     );
 
@@ -494,7 +488,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
                     env.console.log(ss.str());
                     ss.str("");
 
-                    move_box_pokemon(env, context, pokemon_cursor, destination_cursor, GAME_DELAY);
+                    move_box_pokemon(env, context, pokemon_cursor, destination_cursor);
 
                     stats.swaps++;
                     env.update_stats();
@@ -530,7 +524,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
                 ss << "Swapping " << reject_boxes_data[j] << " at " << pokemon_cursor << " and " << living_dex_boxes_data[i] << " at " << destination_cursor;
                 env.console.log(ss.str());
                 ss.str("");
-                move_box_pokemon(env, context, pokemon_cursor, destination_cursor, GAME_DELAY);
+                move_box_pokemon(env, context, pokemon_cursor, destination_cursor);
                 stats.swaps++;
                 env.update_stats();
             }
@@ -587,7 +581,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
             ss << "Moving " << living_dex_boxes_data[i] << " at " << pokemon_cursor << " to " << destination_cursor;
             env.console.log(ss.str());
             ss.str("");
-            move_box_pokemon(env, context, pokemon_cursor, destination_cursor, GAME_DELAY);
+            move_box_pokemon(env, context, pokemon_cursor, destination_cursor);
             stats.swaps++;
             env.update_stats();
         }
@@ -624,7 +618,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
             ss << "Moving " << living_dex_boxes_data[i] << " at " << pokemon_cursor << " to " << destination_cursor;
             env.console.log(ss.str());
             ss.str("");
-            move_box_pokemon(env, context, pokemon_cursor, destination_cursor, GAME_DELAY);
+            move_box_pokemon(env, context, pokemon_cursor, destination_cursor);
             stats.swaps++;
             env.update_stats();
         }
@@ -638,7 +632,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
         save_boxes_data_to_json(reject_boxes_data, "reject_boxes_sorted.json");
     }else if (STATIC_GLOBALS.DEVELOPER_MODE && VERIFY_SORT){
         verify_box_sort(
-            env, context, {{first_living_box, living_dex_boxes_data}, {first_reject_box, reject_boxes_data}}, GAME_DELAY,
+            env, context, {{first_living_box, living_dex_boxes_data}, {first_reject_box, reject_boxes_data}},
             sort_preferences, OT_NAME_LANGUAGE, Language::None
         );
     }

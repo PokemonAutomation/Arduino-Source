@@ -403,6 +403,11 @@ public:
         if (!selection){
             return std::nullopt;
         }
+        // Outside the Box View grid, HOME can show an arrow while holding a Pokemon.
+        if (m_expected_hand && box_view && selection->location == BoxSelectionLocation::Grid
+            && selection->is_hand != holding_pokemon){
+            return std::nullopt;
+        }
         Observation result{
             !box_view, selection->location, selection->row, selection->column, std::nullopt, 0,
             holding_pokemon ? HandState::Holding : HandState::Empty
@@ -445,8 +450,8 @@ public:
     {}
 
     BoxNumber read_current_box();
-    void navigate(const BoxCursor& destination, std::optional<HandState> expected_hand = std::nullopt);
-    void move_pokemon(const BoxCursor& source, const BoxCursor& destination, Milliseconds game_delay);
+    void navigate(const BoxCursor& destination);
+    void move_pokemon(const BoxCursor& source, const BoxCursor& destination);
 
 private:
     std::optional<Observation> observe(
@@ -459,6 +464,8 @@ private:
         return watcher.stable();
     }
     Observation read_box_view(std::optional<HandState> expected_hand = std::nullopt);
+    void navigate_from(Position current, const Position& target, size_t capacity, std::optional<HandState> expected_hand);
+    void press_y_and_verify(const Position& slot, HandState expected_hand);
     void press(Input input);
     Position read_page_position(Observation observed, size_t capacity);
     Position verify_in_box_spaces(Position current, size_t capacity);
@@ -582,16 +589,18 @@ BoxNumber Navigator::read_current_box(){
     return {*box.index + 1, box.capacity};
 }
 
-void Navigator::navigate(const BoxCursor& destination, std::optional<HandState> expected_hand){
+void Navigator::navigate(const BoxCursor& destination){
+    const Observation start = read_box_view();
+    const Position target{false, destination.box, destination.row, destination.column};
+    navigate_from(start.position(*start.index, 0), target, start.capacity, std::nullopt);
+}
+
+void Navigator::navigate_from(Position current, const Position& target, size_t capacity, std::optional<HandState> expected_hand){
     m_presses = 0;
-    const Observation start = read_box_view(expected_hand);
-    const size_t capacity = start.capacity;
-    if (destination.box >= capacity || destination.row >= BOX_ROWS || destination.column >= BOX_COLS){
+    if (target.index >= capacity || target.row >= BOX_ROWS || target.column >= BOX_COLS){
         throw UserSetupError(m_env.logger(), "The HOME navigation destination is outside the available boxes or slots.");
     }
 
-    Position current = start.position(*start.index, 0);
-    const Position target{false, destination.box, destination.row, destination.column};
     const auto goal = [&](const Position& position){ return position == target; };
     size_t planned_presses = 0;
     std::optional<size_t> presses_at_mismatch;
@@ -692,18 +701,25 @@ void Navigator::navigate(const BoxCursor& destination, std::optional<HandState> 
     fail("Could not reach " + describe(target) + ". Last observed " + describe(current) + ".");
 }
 
-void Navigator::move_pokemon(const BoxCursor& source, const BoxCursor& destination, Milliseconds game_delay){
-    navigate(source, HandState::Empty);
-    pbf_press_button(m_context, BUTTON_Y, 80ms, game_delay + 240ms);
-
-    navigate(destination, HandState::Holding);
-    pbf_press_button(m_context, BUTTON_Y, 80ms, game_delay + 240ms);
-
-    const Position target{false, destination.box, destination.row, destination.column};
-    const auto placed = observe(target, false, false, HandState::Empty);
-    if (!placed || !placed->matches(target, false) || placed->hand != HandState::Empty){
-        fail("Could not verify an empty hand after placing a Pokemon at " + describe(target) + ".");
+void Navigator::press_y_and_verify(const Position& slot, HandState expected_hand){
+    pbf_press_button(m_context, BUTTON_Y, 80ms, 0ms);
+    const auto observed = observe(slot, false, false, expected_hand);
+    if (!observed || !observed->matches(slot, false) || observed->hand != expected_hand){
+        const std::string message = expected_hand == HandState::Holding
+            ? "Could not verify the hand after pickup at " : "Could not verify the arrow after placement at ";
+        fail(message + describe(slot) + ".");
     }
+}
+
+void Navigator::move_pokemon(const BoxCursor& source, const BoxCursor& destination){
+    const Observation start = read_box_view(HandState::Empty);
+    const Position pickup{false, source.box, source.row, source.column};
+    const Position placement{false, destination.box, destination.row, destination.column};
+
+    navigate_from(start.position(*start.index, 0), pickup, start.capacity, HandState::Empty);
+    press_y_and_verify(pickup, HandState::Holding);
+    navigate_from(pickup, placement, start.capacity, HandState::Holding);
+    press_y_and_verify(placement, HandState::Empty);
 }
 
 class Test_BoxNavigator : public UnitTest{
@@ -890,9 +906,9 @@ void navigate_to_box_slot(
 
 void move_box_pokemon(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const BoxCursor& source, const BoxCursor& destination, Milliseconds game_delay
+    const BoxCursor& source, const BoxCursor& destination
 ){
-    Navigator(env, context).move_pokemon(source, destination, game_delay);
+    Navigator(env, context).move_pokemon(source, destination);
 }
 
 void add_tests_BoxNavigator(UnitTestDatabase& database){
