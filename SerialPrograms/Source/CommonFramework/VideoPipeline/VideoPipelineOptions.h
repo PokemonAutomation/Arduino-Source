@@ -12,6 +12,16 @@
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "Backends/CameraImplementations.h"
 
+//  On Linux and macOS, the video pipeline converts YUV camera frames to RGB with our own
+//  kernels in place of Qt's QVideoFrame::toImage(). See `frame_to_ImageRGB32()`.
+//  - On Linux, Qt can convert on the CPU, and that code ignores the color range the frame
+//    declares. Full range sources then come out over-saturated.
+//  - On macOS, Qt converts on the GPU. Our NEON kernel is faster.
+//  Windows uses Qt's conversion.
+#if defined(__linux__) || defined(__APPLE__)
+#define PA_USE_YUV_CONVERSION_KERNELS
+#endif
+
 namespace PokemonAutomation{
 
 
@@ -42,6 +52,7 @@ public:
             5
 #endif
         )
+#ifdef PA_USE_YUV_CONVERSION_KERNELS
         , FORCE_FULL_COLOR_RANGE(
             "<b>Force Full Color Range:</b><br>"
             "Treat YUV frames as full range (0-255) instead of whatever the capture device "
@@ -54,20 +65,24 @@ public:
         )
         , USE_QT_YUV_CONVERSION(
             "<b>Use Qt's YUV Conversion:</b><br>"
-            "Fall back to Qt for converting captured frames to RGB. Qt ignores the color "
-            "range the frame declares and always assumes limited range, which over-saturates "
-            "full range sources and breaks color-based detection. It is also much slower. "
+            "Use Qt to convert captured frames to RGB, in place of our own conversion. "
+            "On Linux, Qt can ignore the color range the frame declares and assume limited "
+            "range, which over-saturates full range sources and breaks color-based detection. "
+            "Qt's conversion is also slower. "
             "Only turn this on if our conversion misbehaves on your hardware.",
             LockMode::UNLOCK_WHILE_RUNNING,
             false
         )
+#endif
     {
         PA_ADD_OPTION(SHOW_ALL_FPS);
         PA_ADD_OPTION(VIDEO_BACKEND0);
 
         PA_ADD_OPTION(AUTO_RESET_SECONDS);
+#ifdef PA_USE_YUV_CONVERSION_KERNELS
         PA_ADD_OPTION(FORCE_FULL_COLOR_RANGE);
         PA_ADD_OPTION(USE_QT_YUV_CONVERSION);
+#endif
     }
 
 public:
@@ -75,8 +90,10 @@ public:
     VideoBackendOption VIDEO_BACKEND0;
 
     SimpleIntegerOption<uint8_t> AUTO_RESET_SECONDS;
+#ifdef PA_USE_YUV_CONVERSION_KERNELS
     BooleanCheckBoxOption FORCE_FULL_COLOR_RANGE;
     BooleanCheckBoxOption USE_QT_YUV_CONVERSION;
+#endif
 };
 
 

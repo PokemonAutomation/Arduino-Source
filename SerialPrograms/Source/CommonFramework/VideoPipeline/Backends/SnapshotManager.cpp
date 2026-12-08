@@ -50,13 +50,15 @@ VideoSnapshot SnapshotManager::convert(QVideoFrame frame, WallClock timestamp) n
     try{
         WallClock time0 = current_time();
 
-        //  Qt's conversion ignores the frame's color range. Ours returns an empty
-        //  image for formats it doesn't handle.
-        const VideoPipelineOptions& options = *GlobalSettings::instance().VIDEO_PIPELINE;
         ImageRGB32 image;
+#ifdef PA_USE_YUV_CONVERSION_KERNELS
+        //  Our conversion returns an empty image for the formats it doesn't handle.
+        //  Qt converts those below.
+        const VideoPipelineOptions& options = *GlobalSettings::instance().VIDEO_PIPELINE;
         if (!options.USE_QT_YUV_CONVERSION){
             image = frame_to_ImageRGB32(frame, options.FORCE_FULL_COLOR_RANGE);
         }
+#endif
         if (!image){
             image = QImage_to_ImageRGB32(frame_to_image(frame));
         }

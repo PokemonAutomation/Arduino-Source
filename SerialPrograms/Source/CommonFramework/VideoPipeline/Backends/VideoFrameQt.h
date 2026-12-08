@@ -47,9 +47,12 @@ public:
 };
 
 
-//  Unlike QVideoFrame::toImage(), honors the frame's declared color space and
-//  range. "force_full_range" is for devices that mislabel full range as limited.
-//  Returns an empty image for unsupported formats.
+//  Given a YUYV, UYVY, YUV420P, YV12, NV12 or NV21 frame, return it in RGB, converted
+//  with the kernels in Kernels/YUVConversion/ and the color space and range the frame
+//  declares. "force_full_range" treats the frame as full range, for devices that mislabel
+//  full range as limited. Return an empty image for other formats.
+//  `SnapshotManager::convert()` calls it in place of QVideoFrame::toImage() on the
+//  platforms that define PA_USE_YUV_CONVERSION_KERNELS (see VideoPipelineOptions.h).
 ImageRGB32 frame_to_ImageRGB32(const QVideoFrame& frame, bool force_full_range);
 
 }
