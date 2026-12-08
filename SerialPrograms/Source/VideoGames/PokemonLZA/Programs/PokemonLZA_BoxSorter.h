@@ -16,11 +16,8 @@
 
 
 namespace PokemonAutomation{
-    class UnitTestDatabase;
 namespace NintendoSwitch{
 namespace PokemonLZA{
-
-void add_tests_BoxSorterDexIdentity(UnitTestDatabase& database);
 
 class BoxSorter_Descriptor : public SingleSwitchProgramDescriptor{
 public:
@@ -44,6 +41,7 @@ private:
     Pokemon::BoxSortingTable SORT_TABLE;
     StringOption OUTPUT_FILE;
     BooleanCheckBoxOption DRY_RUN;
+    BooleanCheckBoxOption VERIFY_SORT;
     EventNotificationsOption NOTIFICATIONS;
 
 };

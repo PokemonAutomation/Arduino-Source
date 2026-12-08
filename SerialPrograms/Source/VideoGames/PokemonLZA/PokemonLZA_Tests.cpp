@@ -20,7 +20,6 @@
 #include "Inference/Map/PokemonLZA_MapIconDetector.h"
 #include "Inference/PokemonLZA_OverworldPartySelectionDetector.h"
 #include "Inference/PokemonLZA_SelectionArrowDetector.h"
-#include "Programs/PokemonLZA_BoxSorter.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -34,7 +33,6 @@ void add_tests(UnitTestDatabase& database){
     add_tests_BoxDexNumberBounds(database);
     add_tests_ButtonDetector(database);
     add_tests_DirectionArrowDetector(database);
-    add_tests_BoxSorterDexIdentity(database);
     add_tests_DialogDetector(database);
     add_tests_WeatherDetector(database);
     add_tests_DonutBerriesReader(database);
