@@ -30,6 +30,10 @@ void add_tests_sum_sqr_deviation_x64_AVX512(UnitTestDatabase& database);
 void add_tests_pixel_sum_sqr_arm64_NEON(UnitTestDatabase& database);
 void add_tests_sum_sqr_deviation_arm64_NEON(UnitTestDatabase& database);
 #endif
+#ifdef PA_AutoDispatch_arm64_18_DotProd
+void add_tests_pixel_sum_sqr_arm64_NEON_DotProd(UnitTestDatabase& database);
+void add_tests_sum_sqr_deviation_arm64_NEON_DotProd(UnitTestDatabase& database);
+#endif
 
 
 
@@ -62,6 +66,12 @@ void add_tests_ImageStats(UnitTestDatabase& database){
     if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
         add_tests_pixel_sum_sqr_arm64_NEON(database);
         add_tests_sum_sqr_deviation_arm64_NEON(database);
+    }
+#endif
+#ifdef PA_AutoDispatch_arm64_18_DotProd
+    if (CPU_CAPABILITY_CURRENT.OK_18_DotProd){
+        add_tests_pixel_sum_sqr_arm64_NEON_DotProd(database);
+        add_tests_sum_sqr_deviation_arm64_NEON_DotProd(database);
     }
 #endif
 }

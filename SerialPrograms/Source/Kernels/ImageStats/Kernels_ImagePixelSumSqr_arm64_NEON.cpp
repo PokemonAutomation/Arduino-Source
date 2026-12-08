@@ -2,6 +2,11 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
+ *  There are two kernels:
+ *  - `pixel_sum_sqr_arm64_NEON_NoDotProd()` defined in this file.
+ *  - `pixel_sum_sqr_arm64_NEON_DotProd()`, defined in
+ *    Kernels_ImagePixelSumSqr_arm64_NEON_DotProd.cpp and is faster.
+ *
  */
 
 #ifdef PA_AutoDispatch_arm64_13_NEON
@@ -26,13 +31,13 @@ void pixel_sum_sqr_Default(
 );
 
 
-
 //  Accumulate 4 pixels stored as uint32 lanes (ARGB, B in the lowest byte) into the
 //  per-lane uint32 accumulators. This mirrors one iteration of the SSE4.1 kernel and is
-//  used for the pixels left over after the 16-pixel main loop in `pixel_sum_sqr_arm64_NEON()`.
+//  used for the pixels left over after the 16-pixel main loop in
+//  `pixel_sum_sqr_arm64_NEON_NoDotProd()`.
 //  `m` is the raw alpha-buffer pixels: a pixel is active if its alpha byte is >= 128,
 //  i.e. the sign bit of the uint32 is set.
-PA_FORCE_INLINE void pixel_sum_sqr_arm64_NEON_4px(
+PA_FORCE_INLINE void pixel_sum_sqr_arm64_NEON_NoDotProd_4px(
     uint32x4_t& sumB, uint32x4_t& sumG, uint32x4_t& sumR, uint32x4_t& sumA,
     uint32x4_t& sqrB, uint32x4_t& sqrG, uint32x4_t& sqrR,
     uint32x4_t p, uint32x4_t m
@@ -68,7 +73,7 @@ PA_FORCE_INLINE void pixel_sum_sqr_arm64_NEON_4px(
 //
 //  Overflow: width <= 65535, so each of the four uint32 lanes receives at most
 //  ~16384 pixels, and 16384 * 255^2 < 2^32.
-PA_FORCE_INLINE void pixel_sum_sqr_arm64_NEON(
+PA_FORCE_INLINE void pixel_sum_sqr_arm64_NEON_NoDotProd(
     PixelSums& sums,
     uint16_t width,
     const uint32_t* image,
@@ -113,7 +118,7 @@ PA_FORCE_INLINE void pixel_sum_sqr_arm64_NEON(
     //  Remaining 0-15 pixels: full groups of 4 first.
     lc = (width % 16) / 4;
     while (lc--){
-        pixel_sum_sqr_arm64_NEON_4px(
+        pixel_sum_sqr_arm64_NEON_NoDotProd_4px(
             sumB, sumG, sumR, sumA, sqrB, sqrG, sqrR,
             vld1q_u32(image), vld1q_u32(alpha)
         );
@@ -125,7 +130,7 @@ PA_FORCE_INLINE void pixel_sum_sqr_arm64_NEON(
     //  lane is inactive, so those lanes contribute nothing.
     if (width % 4){
         PartialWordAccess_arm64_NEON loader(width * sizeof(uint32_t) % 16);
-        pixel_sum_sqr_arm64_NEON_4px(
+        pixel_sum_sqr_arm64_NEON_NoDotProd_4px(
             sumB, sumG, sumR, sumA, sqrB, sqrG, sqrR,
             vreinterpretq_u32_u8(loader.load_int_no_read_past_end(image)),
             vreinterpretq_u32_u8(loader.load_int_no_read_past_end(alpha))
@@ -140,7 +145,7 @@ PA_FORCE_INLINE void pixel_sum_sqr_arm64_NEON(
     sums.sqrG += reduce32_arm64_NEON(sqrG);
     sums.sqrB += reduce32_arm64_NEON(sqrB);
 }
-void pixel_sum_sqr_arm64_NEON(
+void pixel_sum_sqr_arm64_NEON_NoDotProd(
     PixelSums& sums,
     size_t width, size_t height,
     const uint32_t* image, size_t image_bytes_per_row,
@@ -159,32 +164,82 @@ void pixel_sum_sqr_arm64_NEON(
         throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Width limit exceeded: " + std::to_string(width));
     }
     for (size_t r = 0; r < height; r++){
-        pixel_sum_sqr_arm64_NEON(sums, (uint16_t)width, image, alpha);
+        pixel_sum_sqr_arm64_NEON_NoDotProd(sums, (uint16_t)width, image, alpha);
         image = (const uint32_t*)((const char*)image + image_bytes_per_row);
         alpha = (const uint32_t*)((const char*)alpha + alpha_bytes_per_row);
     }
 }
 
 
+
+
+
+//  The version that `pixel_sum_sqr()` dispatches to.
+void pixel_sum_sqr_arm64_NEON(
+    PixelSums& sums,
+    size_t width, size_t height,
+    const uint32_t* image, size_t image_bytes_per_row,
+    const uint32_t* alpha, size_t alpha_bytes_per_row
+){
+    pixel_sum_sqr_arm64_NEON_NoDotProd(
+        sums,
+        width, height,
+        image, image_bytes_per_row,
+        alpha, alpha_bytes_per_row
+    );
+}
+
+
+
 class Test_PixelSumSqr_arm64_NEON : public Test_PixelSumSqr{
 public:
     Test_PixelSumSqr_arm64_NEON(
-        size_t width, size_t height
+        const std::string& arch_str,
+        size_t width, size_t height,
+        PixelSumSqrConvert convert
     )
         : Test_PixelSumSqr(
-            "arm64_NEON",
+            arch_str,
             width, height,
-            pixel_sum_sqr_arm64_NEON
+            convert
         )
     {}
 };
-void add_tests_pixel_sum_sqr_arm64_NEON(UnitTestDatabase& database){
+void add_tests_pixel_sum_sqr_arm64_NEON(
+    UnitTestDatabase& database,
+    const std::string& arch_str,
+    PixelSumSqrConvert convert
+){
     for (size_t width : kTestWidths){
-        database.add<Test_PixelSumSqr_arm64_NEON>(width, (width % 5) + 1);
+        database.add<Test_PixelSumSqr_arm64_NEON>(arch_str, width, (width % 5) + 1, convert);
     }
-    database.add<Test_PixelSumSqr_arm64_NEON>(0, 0);
-    database.add<Test_PixelSumSqr_arm64_NEON>(64, 0);
+    database.add<Test_PixelSumSqr_arm64_NEON>(arch_str, 0, 0, convert);
+    database.add<Test_PixelSumSqr_arm64_NEON>(arch_str, 64, 0, convert);
+
+    //  The UDOT kernel adds its running sums to the outputs every 16512 blocks of 16
+    //  pixels. 1000 pixels per row is 63 blocks, so 600 rows are 37800 blocks: two
+    //  flushes in the image. The widest row, 65535 pixels, is 4096 blocks, so 5 rows also
+    //  flush once. In the kernel without UDOT, each lane sums 1/4 of a row.
+    database.add<Test_PixelSumSqr_MaxValue>(arch_str, 1000, 600, convert);
+    database.add<Test_PixelSumSqr_MaxValue>(arch_str, 65535, 5, convert);
 }
+void add_tests_pixel_sum_sqr_arm64_NEON(UnitTestDatabase& database){
+    add_tests_pixel_sum_sqr_arm64_NEON(database, "arm64_NEON", pixel_sum_sqr_arm64_NEON);
+}
+#ifdef PA_AutoDispatch_arm64_18_DotProd
+//  The DotProd level. The kernel is in Kernels_ImagePixelSumSqr_arm64_NEON_DotProd.cpp,
+//  built with UDOT on. The tests are here, because that file must build nothing but the
+//  kernel.
+void pixel_sum_sqr_arm64_NEON_DotProd(
+    PixelSums& sums,
+    size_t width, size_t height,
+    const uint32_t* image, size_t image_bytes_per_row,
+    const uint32_t* alpha, size_t alpha_bytes_per_row
+);
+void add_tests_pixel_sum_sqr_arm64_NEON_DotProd(UnitTestDatabase& database){
+    add_tests_pixel_sum_sqr_arm64_NEON(database, "arm64_NEON_DotProd", pixel_sum_sqr_arm64_NEON_DotProd);
+}
+#endif
 
 
 

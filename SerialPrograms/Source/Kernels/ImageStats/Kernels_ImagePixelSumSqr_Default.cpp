@@ -98,6 +98,10 @@ void add_tests_pixel_sum_sqr_Default(UnitTestDatabase& database){
     }
     database.add<Test_PixelSumSqr_Default>(0, 0);
     database.add<Test_PixelSumSqr_Default>(64, 0);
+
+    //  Each row's sums are 32-bit, and the widest row (65535 pixels) adds up to
+    //  65535 * 255^2 < 2^32 to the sums of squares.
+    database.add<Test_PixelSumSqr_MaxValue>("Default", 65535, 2, (PixelSumSqrConvert)pixel_sum_sqr_Default);
 }
 
 

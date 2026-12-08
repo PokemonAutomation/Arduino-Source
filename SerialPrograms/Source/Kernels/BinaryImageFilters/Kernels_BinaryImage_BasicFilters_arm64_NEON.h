@@ -8,6 +8,7 @@
 #define PokemonAutomation_Kernels_BinaryImage_BasicFilters_arm64_NEON_H
 
 #include <cstring>
+#include "Kernels/Kernels_arm64_NEON.h"
 #include "Kernels/PartialWordAccess/Kernels_PartialWordAccess_arm64_NEON.h"
 
 // #include <iostream>
@@ -306,8 +307,13 @@ private:
 
 
 // Compress given pixels buffer (of up to 64-pixel long) into bit map and store in one uint64_t.
-// Bit i is 1 if the RGB of pixel i is within `max_euclidean_distance` of `expected_color`.
+// Bit i is 1 if the RGB of pixel i is within `max_euclidean_distance` of `expected_color`:
+// `rgb32_distance_squared_arm64_NEON()` <= the squared distance, rounded down to an integer.
 // Alpha is ignored.
+// With UDOT (`DOTPROD`), the squared distance takes 3 instructions instead of 7. This makes
+// `compress_rgb32_to_binary_euclidean()` 1.5x to 1.7x faster on an M1 Max, and 1.5x to 1.8x
+// faster on a Cortex-X925 with GCC.
+template <bool DOTPROD>
 class Compressor_RgbEuclidean_arm64_NEON{
 public:
     Compressor_RgbEuclidean_arm64_NEON(uint32_t expected_color, double max_euclidean_distance)
@@ -354,23 +360,7 @@ private:
     // Return one uint32_t lane per pixel: all 1 bits if the pixel is within the distance,
     // otherwise all 0 bits.
     PA_FORCE_INLINE uint32x4_t in_range4(const uint32x4_t& in_u32) const{
-        // subtract the expected values
-        uint32x4_t in_dif_u32 = vreinterpretq_u32_u8(vabdq_u8(vreinterpretq_u8_u32(in_u32), m_expected_color_rgb_u8));
-
-        // Get green channel
-        uint32x4_t in_g_u32 = vandq_u32(in_dif_u32, vdupq_n_u32(0x0000ff00));
-        // Move green channel to the lower end of the 16-bit regions
-        uint16x8_t in_g_u16 = vshrq_n_u16(vreinterpretq_u16_u32(in_g_u32), 8);
-        // in_rb_u16 contains the red and blue channels. Each channel occupies a 16-bit region
-        uint16x8_t in_rb_u16 = vandq_u16(vreinterpretq_u16_u32(in_dif_u32), vdupq_n_u16(0x00ff));
-
-        // Square operation
-        uint16x8_t in_g2_u16 = vmulq_u16(in_g_u16, in_g_u16);
-        uint16x8_t in_r2b2_u16 = vmulq_u16(in_rb_u16, in_rb_u16);
-
-        uint32x4_t in_g2_u32 = vreinterpretq_u32_u16(in_g2_u16);
-        // Use pairwise addition and accumulate to add r2, g2, and b2 together
-        uint32x4_t sum_sqr_u32 = vpadalq_u16(in_g2_u32, in_r2b2_u16);
+        uint32x4_t sum_sqr_u32 = rgb32_distance_squared_arm64_NEON<DOTPROD>(in_u32, m_expected_color_rgb_u8);
 
         // If each pixel is within range (sum_sqr <= max_distance_squared), its uint32_t is all 1 bits,
         // otherwise, all 0 bits
