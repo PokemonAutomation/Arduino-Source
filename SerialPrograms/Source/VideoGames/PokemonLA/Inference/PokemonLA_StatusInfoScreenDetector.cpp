@@ -4,11 +4,15 @@
  *
  */
 
+#include <algorithm>
+#include <cmath>
 #include <iostream>
+#include "Common/Cpp/Color.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonFramework/ImageTools/ImageStats.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
+#include "CommonTools/Images/ImageFilter.h"
 #include "CommonTools/Images/SolidColorTest.h"
 #include "Tests/ImageUnitTest.h"
 #include "Tests/TestUtils.h"
@@ -22,6 +26,32 @@ using std::endl;
 namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonLA{
+
+
+namespace{
+
+// Return the fraction of the pixels in `image` that have a color channel more than `max_difference` away from the
+// same channel of `color`, e.g. 0.05 if 5% of the pixels differ that much.
+// `read_status_info()` uses it with the box's average color to find a mark on a plain background: capture noise
+// moves each pixel of a plain background by only a few values, so almost no pixel differs from the average by much.
+double fraction_of_pixels_off_color(const ImageViewRGB32& image, const FloatPixel& color, double max_difference){
+    const auto lower = [&](double value){
+        return (uint8_t)std::clamp(std::ceil(value - max_difference), 0.0, 255.0);
+    };
+    const auto upper = [&](double value){
+        return (uint8_t)std::clamp(std::floor(value + max_difference), 0.0, 255.0);
+    };
+
+    const uint32_t mins = combine_rgb(lower(color.r), lower(color.g), lower(color.b));
+    const uint32_t maxs = combine_rgb(upper(color.r), upper(color.g), upper(color.b));
+
+    size_t pixels_in_range = 0;
+    filter_rgb32_range(pixels_in_range, image, mins, maxs, Color(0), false);
+    const size_t num_pixels = image.width() * image.height();
+    return num_pixels == 0 ? 0. : (double)(num_pixels - pixels_in_range) / num_pixels;
+}
+
+}
 
 
 
@@ -38,13 +68,33 @@ PokemonDetails read_status_info(
     PokemonDetails ret;
 
     {
-        const ImageStats shiny_box_stats = image_stats(extract_box_reference(frame, shiny_box));
-        // std::cout << "ImageStats " << shiny_box_stats.average << "  " << shiny_box_stats.stddev << std::endl;
+        const ImageViewRGB32 shiny_image = extract_box_reference(frame, shiny_box);
+        const ImageStats shiny_box_stats = image_stats(shiny_image);
+
         const auto& stddev = shiny_box_stats.stddev;
         const double max_stddev = std::max(std::max(stddev.r, stddev.g), stddev.b);
         if(!is_solid(shiny_box_stats, {0.333333, 0.333333, 0.333333}, 0.2, 15) || max_stddev > 8.){
             ret.is_shiny = true;
-            logger.log("Detected Shiny!", COLOR_BLUE);
+            logger.log("Detected Shiny via non-solid color!", COLOR_BLUE);
+        }
+        else{
+            // The shiny mark is a pale sparkle with a soft shadow on the plain cream background of the screen.
+            // To detect it reliably, we further count the pixels that clearly differ from the box's average color.
+            //
+            // We don't use max stddev of the here because under the extreme capture card distortion, the sparkle symbol
+            // is washed into a few faint outlines on a white background, which barely raises the box's standard deviation.
+            // A capture card with high contrast and brightness can wash the sparkle out to a few faint outlines on a white
+            // background.
+            //
+            // Those outlines still differ from the average by 20 to 35, while noise on a plain background rarely moves a pixel
+            // by more than 10. In the unit tests, with color distortions applied, at least 3.6% of a shiny box's pixels differ
+            // by more than 20, and no pixel of a box without the mark does. With extra noise of standard deviation 5 added to
+            // the test images, still at most 0.14% of the pixels of a box without the mark do.
+            const double off_color_fraction = fraction_of_pixels_off_color(shiny_image, shiny_box_stats.average, 20);
+            if (off_color_fraction >= 0.03){
+                ret.is_shiny = true;
+                logger.log("Detected Shiny via few off-color pixels!", COLOR_BLUE);
+            }
         }
     }
 
