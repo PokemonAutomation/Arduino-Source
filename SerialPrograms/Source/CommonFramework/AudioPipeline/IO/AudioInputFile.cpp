@@ -177,7 +177,9 @@ AudioInputFile::AudioInputFile(
             on_buffer_ready(data, len);
         }
     );
-    m_source->start();
+    if (!m_source->start()){
+        logger.log("AudioInputFile(): Unable to read audio file: " + file, COLOR_RED);
+    }
 }
 AudioInputFile::~AudioInputFile(){}
 

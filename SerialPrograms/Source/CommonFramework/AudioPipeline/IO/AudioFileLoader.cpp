@@ -13,6 +13,7 @@
 #include <QThread>
 #include <QEventLoop>
 #include "3rdParty/QtWavFile/WavFile.h"
+#include "Common/Cpp/Filesystem/Filesystem.h"
 #include "Common/Qt/StringToolsQt.h"
 #include "Common/Qt/GlobalThreadPoolsQt.h"
 #include "CommonFramework/AudioPipeline/Tools/AudioFormatUtils.h"
@@ -71,6 +72,13 @@ bool AudioFileLoader::start(){
         connect(m_timer, &QTimer::timeout, this, &AudioFileLoader::send_buffer_from_wav_file_on_timer);
         
         return true;
+    }
+
+    //  Reject a missing or unreadable file up front. Some Qt Multimedia backends
+    //  (GStreamer) report it asynchronously, after start() has already returned.
+    if (!Filesystem::is_readable(Filesystem::Path(m_filename))){
+        std::cout << "Error: cannot read audio file " << m_filename << std::endl;
+        return false;
     }
 
     // Use QAudioDecoder to decode compressed audio file:
