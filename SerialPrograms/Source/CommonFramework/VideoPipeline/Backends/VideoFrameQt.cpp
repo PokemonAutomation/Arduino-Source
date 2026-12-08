@@ -53,22 +53,33 @@ ImageRGB32 frame_to_ImageRGB32(const QVideoFrame& frame, bool force_full_range){
     const QVideoFrameFormat format = frame.surfaceFormat();
     const QVideoFrameFormat::PixelFormat pixel_format = format.pixelFormat();
 
+    //  Whether the format is 4:2:0, where 2 rows also share one Cb and Cr.
+    bool shares_chroma_between_rows;
     switch (pixel_format){
     case QVideoFrameFormat::Format_YUYV:
     case QVideoFrameFormat::Format_UYVY:
+        shares_chroma_between_rows = false;
+        break;
     case QVideoFrameFormat::Format_YUV420P:
     case QVideoFrameFormat::Format_YV12:
     case QVideoFrameFormat::Format_NV12:
     case QVideoFrameFormat::Format_NV21:
+        shares_chroma_between_rows = true;
         break;
     default:
         return ImageRGB32();
     }
 
+    //  These formats share one Cb and Cr between 2 pixels side by side, and the 4:2:0
+    //  ones also between 2 rows. The kernels convert each pixel pair, and each row pair,
+    //  together. With an odd width, or an odd height in 4:2:0, they would leave the last
+    //  column or row unconverted, so let Qt convert those frames.
     const int width = frame.width();
     const int height = frame.height();
-    //  All of these subsample chroma 2:1 horizontally.
-    if (width <= 0 || height <= 0 || (width & 1) != 0){
+    if (width <= 0 || height <= 0 || width % 2 != 0){
+        return ImageRGB32();
+    }
+    if (shares_chroma_between_rows && height % 2 != 0){
         return ImageRGB32();
     }
 
