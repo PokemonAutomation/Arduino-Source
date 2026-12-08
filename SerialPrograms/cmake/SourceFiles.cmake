@@ -786,6 +786,10 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt.h
     Source/CommonFramework/VideoPipeline/CameraInfo.cpp
     Source/CommonFramework/VideoPipeline/CameraInfo.h
+    Source/CommonFramework/VideoPipeline/CameraMatching.cpp
+    Source/CommonFramework/VideoPipeline/CameraMatching.h
+    Source/CommonFramework/VideoPipeline/CameraMatching_Tests.cpp
+    Source/CommonFramework/VideoPipeline/CameraMatching_Tests.h
     Source/CommonFramework/VideoPipeline/Stats/CpuUtilizationStats.cpp
     Source/CommonFramework/VideoPipeline/Stats/CpuUtilizationStats.h
     Source/CommonFramework/VideoPipeline/Stats/MemoryUtilizationStats.cpp

@@ -30,6 +30,7 @@
 #include "CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache_Tests.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonFramework/Tools/GlobalThreadPools.h"
+#include "CommonFramework/VideoPipeline/CameraMatching_Tests.h"
 #include "CommonTools/VisualDetectors/BlackBorderDetector.h"
 #include "CommonTools/OCR/OCR_Tests.h"
 #include "Controllers/JoystickTools_Tests.h"
@@ -81,6 +82,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     SysbotBase::add_tests_SysbotBaseReceiveLine(ret);
     SysbotBase::add_tests_SysbotBaseShutdown(ret);
     add_tests_AudioInfo(ret);
+    add_tests_CameraMatching(ret);
     add_tests_ChannelMixerMatrix(ret);
     add_tests_FFTStreamer(ret);
     add_tests_SinkPipeline(ret);
