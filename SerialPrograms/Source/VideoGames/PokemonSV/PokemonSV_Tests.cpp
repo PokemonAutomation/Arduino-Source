@@ -20,6 +20,7 @@
 #include "Inference/Map/PokemonSV_FastTravelDetector.h"
 #include "Inference/Map/PokemonSV_MapMenuDetector.h"
 #include "Inference/Map/PokemonSV_MapPokeCenterIconDetector.h"
+#include "Inference/Map/PokemonSV_DestinationMarkerDetector.h"
 #include "Inference/PokemonSV_ESPEmotionDetector.h"
 #include "Inference/Picnics/PokemonSV_SandwichIngredientDetector.h"
 #include "Inference/Picnics/PokemonSV_SandwichPlateDetector.h"
@@ -45,6 +46,7 @@ void add_tests(UnitTestDatabase& database){
     add_tests_MapDetector(database);
     add_tests_MapMenuDetector(database);
     add_tests_MapPokeCenterIconDetector(database);
+    add_tests_DestinationMarkerDetector(database);
     add_tests_OverworldDetector(database);
     add_tests_PicnicDetector(database);
     add_tests_SandwichIngredientDetector(database);
