@@ -58,7 +58,7 @@ inline void convert8(
     const __m128i r8 = _mm_packus_epi16(r, r);
     const __m128i g8 = _mm_packus_epi16(g, g);
     const __m128i b8 = _mm_packus_epi16(b, b);
-    const __m128i a8 = _mm_set1_epi8((char)0xff);
+    const __m128i a8 = _mm_set1_epi8(-1);    //  Alpha 0xff: all bits set.
 
     //  Interleave into 0xAARRGGBB (little endian: B G R A).
     const __m128i bg = _mm_unpacklo_epi8(b8, g8);

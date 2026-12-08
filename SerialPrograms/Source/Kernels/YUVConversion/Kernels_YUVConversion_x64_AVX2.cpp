@@ -59,7 +59,7 @@ inline void convert16(
     const __m256i r8 = _mm256_packus_epi16(r, r);
     const __m256i g8 = _mm256_packus_epi16(g, g);
     const __m256i b8 = _mm256_packus_epi16(b, b);
-    const __m256i a8 = _mm256_set1_epi8((char)0xff);
+    const __m256i a8 = _mm256_set1_epi8(-1);     //  Alpha 0xff: all bits set.
 
     const __m256i bg = _mm256_unpacklo_epi8(b8, g8);
     const __m256i ra = _mm256_unpacklo_epi8(r8, a8);
