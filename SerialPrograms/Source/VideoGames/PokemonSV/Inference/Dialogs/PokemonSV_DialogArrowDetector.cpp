@@ -171,7 +171,13 @@ std::pair<double, double> DialogArrowDetector::locate_dialog_arrow(const ImageVi
 
 
 DialogArrowWatcher::~DialogArrowWatcher() = default;
-DialogArrowWatcher::DialogArrowWatcher(Color color, VideoOverlay& overlay, const ImageFloatBox& box, const double top_line, const double bottom_line)
+DialogArrowWatcher::DialogArrowWatcher(
+    Color color,
+    VideoOverlay& overlay,
+    const ImageFloatBox& box,
+    const double top_line,
+    const double bottom_line
+)
     : VisualInferenceCallback("GradientArrowFinder")
     , m_overlay(overlay)
     , m_detector(color, box)
