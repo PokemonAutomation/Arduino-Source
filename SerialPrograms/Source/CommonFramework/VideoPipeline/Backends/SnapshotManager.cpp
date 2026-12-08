@@ -50,15 +50,16 @@ VideoSnapshot SnapshotManager::convert(QVideoFrame frame, WallClock timestamp) n
     try{
         WallClock time0 = current_time();
 
+        //  Convert YUV frames with our own kernels in place of Qt's QVideoFrame::toImage().
+        //  They are several times faster. They also use the color range the frame declares,
+        //  which Qt's CPU conversion on Linux ignores, and the right matrix for BT.601 full
+        //  range, which Qt's GPU conversion gets wrong. Our conversion returns an empty image
+        //  for the formats it doesn't handle. Qt converts those below.
         ImageRGB32 image;
-#ifdef PA_USE_YUV_CONVERSION_KERNELS
-        //  Our conversion returns an empty image for the formats it doesn't handle.
-        //  Qt converts those below.
         const VideoPipelineOptions& options = *GlobalSettings::instance().VIDEO_PIPELINE;
         if (!options.USE_QT_YUV_CONVERSION){
             image = frame_to_ImageRGB32(frame, options.FORCE_FULL_COLOR_RANGE);
         }
-#endif
         if (!image){
             image = QImage_to_ImageRGB32(frame_to_image(frame));
         }
