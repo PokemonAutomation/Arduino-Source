@@ -364,9 +364,10 @@ std::string rpc(int id, const std::string& method, const std::string& params = "
 
 
 struct NoOpLogger : Logger{
-    virtual void log(const std::string& message, Color color = Color()) override{
+    virtual void log(const std::string& message, Color color = Color(), LogLevel level = LogLevel::Info) override{
         (void)message;
         (void)color;
+        (void)level;
     }
 };
 
