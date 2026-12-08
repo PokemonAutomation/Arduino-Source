@@ -85,7 +85,7 @@ bool DestinationMarkerDetector::detect(const ImageViewRGB32& screen){
 std::vector<ImageFloatBox> DestinationMarkerDetector::detect_all(const ImageViewRGB32& screen) const{
     const std::vector<std::pair<uint32_t, uint32_t>> filters = {
         {combine_rgb(180, 80, 0), combine_rgb(255, 130, 70)},
-        {combine_rgb(120, 30, 0), combine_rgb(255, 130, 120)},
+        {combine_rgb(150, 30, 0), combine_rgb(255, 110, 80)},
 
     };
 
