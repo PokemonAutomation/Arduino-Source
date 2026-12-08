@@ -484,7 +484,8 @@ BattleResult spam_first_move(ConsoleHandle& console, ProControllerContext& conte
             context.wait_for_all_requests();
             return BattleResult::unknown;
         default:
-            console.log("Failed to detect move use.");
+            errors++;
+            console.log("spam_first_move(): Failed to detect move use. Attempt " + std::to_string(errors) + "/5", COLOR_RED);
             pbf_mash_button(context, BUTTON_B, 2000ms); // get back to the top-level battle menu
             context.wait_for_all_requests();
             continue;
