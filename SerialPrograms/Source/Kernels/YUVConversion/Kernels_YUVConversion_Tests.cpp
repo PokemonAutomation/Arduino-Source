@@ -430,15 +430,27 @@ const std::vector<GoldenColorTable> GOLDEN_COLOR_TABLES{
 //  Cb and Cr each put some golden color off by 19 or more.
 constexpr int GOLDEN_TOLERANCE = 3;
 
-//  The widest SIMD loop converts 32 pixels at a time (NEON). The others convert 16 (AVX2)
-//  or 8 (SSE4.1). Each leaves the rest of the row to a scalar tail. Every even width up
-//  to 3 NEON loops tests each loop with no full step, one step and several steps, and
-//  with every tail length.
+//  The widest SIMD loops convert 32 pixels at a time (NEON, AVX2). SSE4.1 converts 16.
+//  Each leaves the rest of the row to a scalar tail. Every even width up to 3 of the
+//  widest loops tests each loop with no full step, one step and several steps, and with
+//  every tail length.
 constexpr size_t WIDEST_SIMD_PIXELS = 32;
 constexpr size_t MAX_TEST_WIDTH = 3 * WIDEST_SIMD_PIXELS;
 
 //  The 4:2:0 kernels convert 2 rows at a time. Test 1 and 3 pairs of rows.
 const size_t TEST_HEIGHTS[] = {2, 6};
+
+//  Coefficients that `yuv_kernels_are_exact()` rejects: y_mult and cr_r don't fit a
+//  signed byte. The SIMD kernels must hand these to the Default implementation.
+//  `yuv_coefficients()` never returns coefficients like these.
+const YUVCoefficients COEFFICIENTS_OUTSIDE_BYTE_MATH{
+    .y_offset = 16,
+    .y_mult = 200,
+    .cr_r = 150,
+    .cb_g = 25,
+    .cr_g = 52,
+    .cb_b = 129,
+};
 
 
 
@@ -536,17 +548,16 @@ std::string check_golden_colors(
     return "";
 }
 
-//  Given an implementation, a layout, a frame size and a golden table, convert a frame of
-//  random bytes with the coefficients of the table's color standard. Return an error
-//  message for the first pixel that differs from `yuv_to_rgb32()` of its own Y, Cb and Cr
-//  or for padding the kernel wrote, or "" if there is neither.
+//  Given an implementation, a layout, a frame size and coefficients named
+//  "coefficients_name" in errors, convert a frame of random bytes with the coefficients.
+//  Return an error message for the first pixel that differs from `yuv_to_rgb32()` of its
+//  own Y, Cb and Cr or for padding the kernel wrote, or "" if there is neither.
 std::string check_random_frame(
     const YUVConversionImplementation& implementation, YUVLayout layout,
-    size_t width, size_t height, const GoldenColorTable& table,
+    size_t width, size_t height,
+    const YUVCoefficients& coefficients, const std::string& coefficients_name,
     std::mt19937& generator
 ){
-    const YUVCoefficients coefficients = yuv_coefficients(table.color_space, table.color_range);
-
     YUVFrame frame(layout, width, height);
     frame.fill_random(generator);
 
@@ -563,7 +574,7 @@ std::string check_random_frame(
             if (pixel != expected){
                 return std::format(
                     "{} random frame, {}x{}, pixel ({}, {}): YCbCr ({}, {}, {}) gave {:08x}, expected {:08x}.",
-                    table.name, width, height, x, y, (int)Y, (int)Cb, (int)Cr, pixel, expected
+                    coefficients_name, width, height, x, y, (int)Y, (int)Cb, (int)Cr, pixel, expected
                 );
             }
         }
@@ -571,7 +582,7 @@ std::string check_random_frame(
 
     const std::string padding_error = output.find_written_padding();
     if (!padding_error.empty()){
-        return std::format("{} random frame, {}x{}: {}", table.name, width, height, padding_error);
+        return std::format("{} random frame, {}x{}: {}", coefficients_name, width, height, padding_error);
     }
     return "";
 }
@@ -579,7 +590,9 @@ std::string check_random_frame(
 
 
 //  Check one implementation of the YUV kernels on one layout: for every test frame size
-//  and every golden table, run `check_golden_colors()` and `check_random_frame()`.
+//  and every golden table, run `check_golden_colors()` and `check_random_frame()`. Also
+//  run `check_random_frame()` with `COEFFICIENTS_OUTSIDE_BYTE_MATH`, and check that the
+//  SIMD kernels can use their fast math with the coefficients of every golden table.
 class Test_YUVConversion : public UnitTest{
 public:
     Test_YUVConversion(const YUVConversionImplementation& implementation, YUVLayout layout)
@@ -589,17 +602,38 @@ public:
     {}
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        //  Check that the SIMD kernels use their fast math with every standard. If they
+        //  didn't, they would hand every frame to the Default implementation and still
+        //  pass the tests below.
+        for (const GoldenColorTable& table : GOLDEN_COLOR_TABLES){
+            if (!yuv_kernels_are_exact(yuv_coefficients(table.color_space, table.color_range))){
+                return "Error: the SIMD kernels can't use their fast math with the " + table.name + " coefficients.";
+            }
+        }
+
         std::mt19937 generator(42);
         for (size_t height : TEST_HEIGHTS){
             for (size_t width = CHROMA_SUBSAMPLING; width <= MAX_TEST_WIDTH; width += CHROMA_SUBSAMPLING){
                 for (const GoldenColorTable& table : GOLDEN_COLOR_TABLES){
                     std::string error = check_golden_colors(m_implementation, m_layout, width, height, table);
                     if (error.empty()){
-                        error = check_random_frame(m_implementation, m_layout, width, height, table, generator);
+                        error = check_random_frame(
+                            m_implementation, m_layout, width, height,
+                            yuv_coefficients(table.color_space, table.color_range), table.name,
+                            generator
+                        );
                     }
                     if (!error.empty()){
                         return "Error: " + error;
                     }
+                }
+                const std::string error = check_random_frame(
+                    m_implementation, m_layout, width, height,
+                    COEFFICIENTS_OUTSIDE_BYTE_MATH, "Outside byte math",
+                    generator
+                );
+                if (!error.empty()){
+                    return "Error: " + error;
                 }
             }
         }
