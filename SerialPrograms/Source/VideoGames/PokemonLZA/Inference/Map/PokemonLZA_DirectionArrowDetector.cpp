@@ -7,6 +7,10 @@
 #include <cmath>
 #include <sstream>
 #include <opencv2/opencv.hpp>
+#if CV_VERSION_MAJOR >= 5
+//  OpenCV 5 moved the 2D geometry functions out of imgproc.
+#include <opencv2/geometry.hpp>
+#endif
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 //#include "Tests/TestUtils.h"
 #include "CommonFramework/ImageTypes/ImageRGB32_OpenCV.h"
