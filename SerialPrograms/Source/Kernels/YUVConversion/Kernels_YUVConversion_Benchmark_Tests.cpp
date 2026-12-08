@@ -368,8 +368,8 @@ public:
         });
 
         logger.log(std::format(
-            "Benchmark: {}x{} {} -> RGB32, one thread: {}",
-            BENCHMARK_WIDTH, BENCHMARK_HEIGHT, get_format_name(m_format),
+            "{}: 3840x2160 {} -> RGB32, one thread: {}",
+            name(), get_format_name(m_format),
             timing_to_string(timing)
         ), COLOR_CYAN);
         return true;
@@ -405,8 +405,8 @@ public:
         });
 
         logger.log(std::format(
-            "Benchmark: {}x{} {} -> QImage via QVideoFrame::toImage(), one thread: {}",
-            BENCHMARK_WIDTH, BENCHMARK_HEIGHT, get_format_name(m_format),
+            "{}: 3840x2160 {} -> QImage via QVideoFrame::toImage(), one thread: {}",
+            name(), get_format_name(m_format),
             timing_to_string(timing)
         ), COLOR_CYAN);
         return true;
