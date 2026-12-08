@@ -1225,6 +1225,7 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/YUVConversion/Kernels_YUVConversion_Tests.cpp
     Source/Kernels/YUVConversion/Kernels_YUVConversion_Tests.h
     Source/Kernels/YUVConversion/Kernels_YUVConversion_x64_AVX2.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_x64_AVX512-VBMI.cpp
     Source/Kernels/YUVConversion/Kernels_YUVConversion_x64_SSE41.cpp
     Source/Kernels/ImageScaleBrightness/Kernels_ImageScaleBrightness.cpp
     Source/Kernels/ImageScaleBrightness/Kernels_ImageScaleBrightness.h

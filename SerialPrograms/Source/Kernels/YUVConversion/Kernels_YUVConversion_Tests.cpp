@@ -430,11 +430,11 @@ const std::vector<GoldenColorTable> GOLDEN_COLOR_TABLES{
 //  Cb and Cr each put some golden color off by 19 or more.
 constexpr int GOLDEN_TOLERANCE = 3;
 
-//  The widest SIMD loops convert 32 pixels at a time (NEON, AVX2). SSE4.1 converts 16.
-//  Each leaves the rest of the row to a scalar tail. Every even width up to 3 of the
-//  widest loops tests each loop with no full step, one step and several steps, and with
-//  every tail length.
-constexpr size_t WIDEST_SIMD_PIXELS = 32;
+//  The widest SIMD loop converts 64 pixels at a time (AVX512-VBMI). NEON and AVX2 convert
+//  32, and SSE4.1 16. Each leaves the rest of the row to a scalar tail. Every even width
+//  up to 3 of the widest loops tests each loop with no full step, one step and several
+//  steps, and with every tail length.
+constexpr size_t WIDEST_SIMD_PIXELS = 64;
 constexpr size_t MAX_TEST_WIDTH = 3 * WIDEST_SIMD_PIXELS;
 
 //  The 4:2:0 kernels convert 2 rows at a time. Test 1 and 3 pairs of rows.
@@ -674,6 +674,11 @@ void add_tests_YUVConversion(UnitTestDatabase& database){
 #ifdef PA_AutoDispatch_x64_13_Haswell
     if (CPU_CAPABILITY_CURRENT.OK_13_Haswell){
         implementations.push_back(PA_MAKE_YUV_IMPLEMENTATION(x64_AVX2));
+    }
+#endif
+#ifdef PA_AutoDispatch_x64_19_IceLake
+    if (CPU_CAPABILITY_CURRENT.OK_19_IceLake){
+        implementations.push_back(PA_MAKE_YUV_IMPLEMENTATION(x64_AVX512VBMI));
     }
 #endif
 #ifdef PA_AutoDispatch_arm64_13_NEON

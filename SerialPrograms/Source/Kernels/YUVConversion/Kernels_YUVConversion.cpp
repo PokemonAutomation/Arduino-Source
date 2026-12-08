@@ -44,6 +44,12 @@ void convert_YUY2_to_RGB32(
     uint32_t* dst, size_t dst_bytes_per_row,
     const YUVCoefficients& coefficients
 ){
+#if defined(PA_AutoDispatch_x64_19_IceLake)
+    if (CPU_CAPABILITY_CURRENT.OK_19_IceLake){
+        convert_YUY2_to_RGB32_x64_AVX512VBMI(width, height, src, src_bytes_per_row, dst, dst_bytes_per_row, coefficients);
+        return;
+    }
+#endif
 #if defined(PA_AutoDispatch_x64_13_Haswell)
     if (CPU_CAPABILITY_CURRENT.OK_13_Haswell){
         convert_YUY2_to_RGB32_x64_AVX2(width, height, src, src_bytes_per_row, dst, dst_bytes_per_row, coefficients);
@@ -71,6 +77,12 @@ void convert_UYVY_to_RGB32(
     uint32_t* dst, size_t dst_bytes_per_row,
     const YUVCoefficients& coefficients
 ){
+#if defined(PA_AutoDispatch_x64_19_IceLake)
+    if (CPU_CAPABILITY_CURRENT.OK_19_IceLake){
+        convert_UYVY_to_RGB32_x64_AVX512VBMI(width, height, src, src_bytes_per_row, dst, dst_bytes_per_row, coefficients);
+        return;
+    }
+#endif
 #if defined(PA_AutoDispatch_x64_13_Haswell)
     if (CPU_CAPABILITY_CURRENT.OK_13_Haswell){
         convert_UYVY_to_RGB32_x64_AVX2(width, height, src, src_bytes_per_row, dst, dst_bytes_per_row, coefficients);
@@ -100,6 +112,15 @@ void convert_YUV420P_to_RGB32(
     uint32_t* dst, size_t dst_bytes_per_row,
     const YUVCoefficients& coefficients
 ){
+#if defined(PA_AutoDispatch_x64_19_IceLake)
+    if (CPU_CAPABILITY_CURRENT.OK_19_IceLake){
+        convert_YUV420P_to_RGB32_x64_AVX512VBMI(
+            width, height, plane_Y, Y_bytes_per_row, plane_U, U_bytes_per_row,
+            plane_V, V_bytes_per_row, dst, dst_bytes_per_row, coefficients
+        );
+        return;
+    }
+#endif
 #if defined(PA_AutoDispatch_x64_13_Haswell)
     if (CPU_CAPABILITY_CURRENT.OK_13_Haswell){
         convert_YUV420P_to_RGB32_x64_AVX2(
@@ -141,6 +162,15 @@ void convert_NV12_to_RGB32(
     uint32_t* dst, size_t dst_bytes_per_row,
     const YUVCoefficients& coefficients
 ){
+#if defined(PA_AutoDispatch_x64_19_IceLake)
+    if (CPU_CAPABILITY_CURRENT.OK_19_IceLake){
+        convert_NV12_to_RGB32_x64_AVX512VBMI(
+            width, height, plane_Y, Y_bytes_per_row, plane_UV, UV_bytes_per_row,
+            swap_chroma, dst, dst_bytes_per_row, coefficients
+        );
+        return;
+    }
+#endif
 #if defined(PA_AutoDispatch_x64_13_Haswell)
     if (CPU_CAPABILITY_CURRENT.OK_13_Haswell){
         convert_NV12_to_RGB32_x64_AVX2(
