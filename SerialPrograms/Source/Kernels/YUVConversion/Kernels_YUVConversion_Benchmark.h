@@ -4,8 +4,8 @@
  *
  */
 
-#ifndef PokemonAutomation_Kernels_YUVConversion_Benchmark_Tests_H
-#define PokemonAutomation_Kernels_YUVConversion_Benchmark_Tests_H
+#ifndef PokemonAutomation_Kernels_YUVConversion_Benchmark_H
+#define PokemonAutomation_Kernels_YUVConversion_Benchmark_H
 
 #include "Common/Cpp/TestRunners/UnitTest.h"
 

@@ -18,7 +18,7 @@
 #include "ScaleInvariantMatrixMatch/Kernels_ScaleInvariantMatrixMatch.h"
 #include "SpikeConvolution/Kernels_SpikeConvolution.h"
 #include "Waterfill/Kernels_Waterfill_Tests.h"
-#include "YUVConversion/Kernels_YUVConversion_Benchmark_Tests.h"
+#include "YUVConversion/Kernels_YUVConversion_Benchmark.h"
 #include "YUVConversion/Kernels_YUVConversion_Tests.h"
 #include "Kernels_Tests.h"
 

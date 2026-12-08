@@ -29,7 +29,7 @@
 #include "Common/Cpp/CpuId/CpuId.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "Kernels_YUVConversion_Core.h"
-#include "Kernels_YUVConversion_Benchmark_Tests.h"
+#include "Kernels_YUVConversion_Benchmark.h"
 
 namespace PokemonAutomation{
 namespace Kernels{
