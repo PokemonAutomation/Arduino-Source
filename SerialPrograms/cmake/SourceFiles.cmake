@@ -813,6 +813,10 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiWidget.h
     Source/CommonFramework/VideoPipeline/CameraInfo.cpp
     Source/CommonFramework/VideoPipeline/CameraInfo.h
+    Source/CommonFramework/VideoPipeline/CameraMatching.cpp
+    Source/CommonFramework/VideoPipeline/CameraMatching.h
+    Source/CommonFramework/VideoPipeline/CameraMatching_Tests.cpp
+    Source/CommonFramework/VideoPipeline/CameraMatching_Tests.h
     Source/CommonFramework/VideoPipeline/CopiedYUVFrame.cpp
     Source/CommonFramework/VideoPipeline/CopiedYUVFrame.h
     Source/CommonFramework/VideoPipeline/CopiedYUVFrame_Tests.cpp
