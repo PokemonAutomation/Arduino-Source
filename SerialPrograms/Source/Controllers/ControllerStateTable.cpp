@@ -211,15 +211,15 @@ void ControllerCommandTable::load_json_NS_TurboMacro(const JsonValue& json){
 
 
         JsonObject cooldown;
-        value = obj.get_value("Release");
-        if (value != nullptr && value->is_integer()){
-            cooldown["ms"] = std::to_string(value->to_integer_default() * 8) + " ms";
+        const JsonValue* release = obj.get_value("Release");
+        const JsonValue* release_ms = obj.get_value("ReleaseMs");
+        if (release != nullptr && release->is_integer()){
+            cooldown["ms"] = std::to_string(release->to_integer_default() * 8) + " ms";
         }
-        value = obj.get_value("ReleaseMs");
-        if (value != nullptr){
-            cooldown["ms"] = value->to_string_throw();
+        if (release_ms != nullptr){
+            cooldown["ms"] = release_ms->to_string_throw();
         }
-        if (value != nullptr){
+        if (release != nullptr || release_ms != nullptr){
             history.push_back(std::move(cooldown));
         }
     }
