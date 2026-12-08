@@ -8,9 +8,12 @@
 #include <vector>
 #include "Common/Cpp/Logging/AbstractLogger.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
+#include "Kernels/Waterfill/Kernels_Waterfill_Session.h"
 #include "Kernels/Waterfill/Kernels_Waterfill_Types.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
+#include "CommonTools/Images/BinaryImage_FilterRgb32.h"
 #include "CommonTools/Images/WaterfillUtilities.h"
+#include "CommonTools/ImageMatch/ExactImageMatcher.h"
 #include "CommonTools/ImageMatch/WaterfillTemplateMatcher.h"
 #include "Tests/ImageUnitTest.h"
 #include "Tests/TestUtils.h"
@@ -27,6 +30,10 @@ namespace PokemonLA{
 namespace{
     // This box covers all possible locations of the yellow arrow
     ImageFloatBox YELLOW_ARROW_BOX{0.720, 0.759, 0.049, 0.128};
+
+    // The color range of the arrow in the template image, PokemonLA/YellowArrow-Template.png.
+    constexpr Color TEMPLATE_MIN_COLOR(0xff808008);
+    constexpr Color TEMPLATE_MAX_COLOR(0xffffffff);
 }
 
 class DialogueYellowArrowMatcher : public ImageMatch::WaterfillTemplateMatcher{
@@ -39,7 +46,7 @@ public:
 DialogueYellowArrowMatcher::DialogueYellowArrowMatcher()
     : WaterfillTemplateMatcher(
         "PokemonLA/YellowArrow-Template.png",
-        Color(0xff808008), Color(0xffffffff), 200
+        TEMPLATE_MIN_COLOR, TEMPLATE_MAX_COLOR, 200
     )
 {
     m_aspect_ratio_lower = 0.9;
@@ -51,6 +58,32 @@ DialogueYellowArrowMatcher::DialogueYellowArrowMatcher()
 const DialogueYellowArrowMatcher& DialogueYellowArrowMatcher::instance(){
     static DialogueYellowArrowMatcher matcher;
     return matcher;
+}
+
+namespace{
+const ImageMatch::ExactImageMatcher& masked_arrow_matcher(){
+    static const ImageMatch::ExactImageMatcher matcher = [](){
+        const ImageRGB32& arrow_box = DialogueYellowArrowMatcher::instance().image_template();
+        PackedBinaryMatrix matrix = compress_rgb32_to_binary_range(
+            arrow_box, (uint32_t)TEMPLATE_MIN_COLOR, (uint32_t)TEMPLATE_MAX_COLOR
+        );
+        std::unique_ptr<Kernels::Waterfill::WaterfillSession> session = 
+            Kernels::Waterfill::make_WaterfillSession(matrix);
+        std::unique_ptr<Kernels::Waterfill::WaterfillIterator> finder = 
+            session->make_iterator(1);
+        Kernels::Waterfill::WaterfillObject object;
+        Kernels::Waterfill::WaterfillObject arrow;
+        while (finder->find_next(object, true)){
+            if (object.area > arrow.area){
+                arrow = std::move(object);
+            }
+        }
+        ImageRGB32 masked_arrow = extract_box_reference(arrow_box, arrow).copy();
+        filter_by_mask(arrow.packed_matrix(), masked_arrow, Color(0), true);
+        return ImageMatch::ExactImageMatcher(std::move(masked_arrow));
+    }();
+    return matcher;
+}
 }
 
 
@@ -73,19 +106,29 @@ bool DialogYellowArrowDetector::process_frame(const ImageViewRGB32& frame, WallC
         {combine_rgb(160, 160, 0), combine_rgb(255, 255, 255)},
         {combine_rgb(200, 200, 0), combine_rgb(255, 255, 255)},
         {combine_rgb(200, 200, 0), combine_rgb(255, 255, 180)},
+        {combine_rgb(170, 170, 0), combine_rgb(255, 255, 110)},
+        {combine_rgb(170, 180, 0), combine_rgb(255, 255, 160)},
     };
 
-    // We found 200 to be a good minimal yellow arrow pixel count on a 1920x1080 resolution screenshot.
+    // The arrow is always the same size on screen: about 260 pixels on a 1920x1080 screenshot.
     const double screen_scale = frame.height() / 1080.0;
     const size_t min_size = size_t(200 * screen_scale * screen_scale);
-    
-    const bool detected = match_template_by_waterfill(
+    const size_t max_size = size_t(350 * screen_scale * screen_scale);
+
+    const double max_rmsd = 85;
+
+    // rmsd_masked() comparison is like a shape/contour comparison.
+    const double max_rmsd_masked = 320;
+
+    const bool detected = match_template_masked_by_waterfill(
         frame.size(),
-        extract_box_reference(frame, YELLOW_ARROW_BOX), 
+        extract_box_reference(frame, YELLOW_ARROW_BOX),
         DialogueYellowArrowMatcher::instance(),
+        masked_arrow_matcher(),
         filters,
-        {min_size, SIZE_MAX},
-        80,
+        {min_size, max_size},
+        max_rmsd,
+        max_rmsd_masked,
         [](Kernels::Waterfill::WaterfillObject& object) -> bool { return true; }
     );
 

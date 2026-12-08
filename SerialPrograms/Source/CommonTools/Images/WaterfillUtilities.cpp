@@ -12,8 +12,10 @@
 #include "CommonFramework/Logging/Logger.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
+#include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonFramework/Tools/DebugDumper.h"
 #include "CommonTools/Images/BinaryImage_FilterRgb32.h"
+#include "CommonTools/ImageMatch/ExactImageMatcher.h"
 #include "CommonTools/ImageMatch/WaterfillTemplateMatcher.h"
 #include "WaterfillUtilities.h"
 
@@ -118,21 +120,27 @@ void dump_object(
     dump_debug_image(global_logger_command_line(), "CommonFramework/match_template_by_waterfill",
         "waterfillobject", filtered_image);
 }
-}
 
-bool match_template_by_waterfill(
+//  The code of both `match_template_by_waterfill()` and `match_template_masked_by_waterfill()`.
+//  If `masked_matcher` is null, it skips the masked RMSD check and ignores `rmsd_masked_threshold`.
+bool match_template_by_waterfill_impl(
     Resolution input_resolution,
     const ImageViewRGB32& image,
     const ImageMatch::WaterfillTemplateMatcher& matcher,
+    const ImageMatch::ExactImageMatcher* masked_matcher,
     const std::vector<std::pair<uint32_t, uint32_t>>& filters,
     const std::pair<size_t, size_t>& area_thresholds,
     double rmsd_threshold,
+    double rmsd_masked_threshold,
     std::function<bool(WaterfillObject& object)> check_matched_object)
 {
     const bool debug_mode = STATIC_GLOBALS.IMAGE_TEMPLATE_MATCHING;
     if (debug_mode){
         cout << "============ match_template_by_waterfill ============" << endl;
         dump_inputs(image, filters, area_thresholds, rmsd_threshold);
+        if (masked_matcher){
+            cout << "Masked rmsd threshold " << rmsd_masked_threshold << endl;
+        }
     }
 
     std::vector<PokemonAutomation::PackedBinaryMatrix> matrices = compress_rgb32_to_binary_range(image, filters);
@@ -156,7 +164,8 @@ bool match_template_by_waterfill(
         const size_t min_area = area_thresholds.first;
         session->set_source(matrix);
         auto finder = session->make_iterator(min_area);
-        const bool keep_object_matrix = debug_mode;
+        //  The masked RMSD check reads each object's own pixels.
+        const bool keep_object_matrix = debug_mode || masked_matcher != nullptr;
         while (finder->find_next(object, keep_object_matrix)){
             num_waterfill_objects_found++;
             if (debug_mode){
@@ -169,12 +178,28 @@ bool match_template_by_waterfill(
             }
 
             const  double rmsd = matcher.rmsd_original(input_resolution, image, object);
+            bool matched = rmsd < rmsd_threshold;
             if (debug_mode){
                 cout << "Final rmsd: " << rmsd << " vs threshold " << rmsd_threshold << endl;
+            }
+            if (matched && masked_matcher){
+                //  Crop the object's bounding box and make the pixels that are not the object's own transparent, so
+                //  the masked RMSD compares the object's shape too.
+                ImageRGB32 object_image = extract_box_reference(image, object).copy();
+                filter_by_mask(object.packed_matrix(), object_image, Color(0), true);
+                const double rmsd_masked = masked_matcher->rmsd_masked(object_image);
+                matched = rmsd_masked < rmsd_masked_threshold;
+                if (debug_mode){
+                    dump_debug_image(global_logger_command_line(), "CommonFramework/match_template_by_waterfill",
+                        "rmsd_masked_input", object_image);
+                    cout << "Masked rmsd: " << rmsd_masked << " vs threshold " << rmsd_masked_threshold << endl;
+                }
+            }
+            if (debug_mode){
                 cout << "------------ End of Matching one WaterfillObject ------------" << endl;
             }
 
-            if (rmsd < rmsd_threshold){
+            if (matched){
                 detected = true; 
                 if (check_matched_object(object)){
                     stop_match = true;
@@ -195,6 +220,43 @@ bool match_template_by_waterfill(
         cout << "============ End of match_template_by_waterfill ============" << endl;
     }
     return detected;
+}
+
+}
+
+
+bool match_template_by_waterfill(
+    Resolution input_resolution,
+    const ImageViewRGB32& image,
+    const ImageMatch::WaterfillTemplateMatcher& matcher,
+    const std::vector<std::pair<uint32_t, uint32_t>>& filters,
+    const std::pair<size_t, size_t>& area_thresholds,
+    double rmsd_threshold,
+    std::function<bool(WaterfillObject& object)> check_matched_object
+){
+    return match_template_by_waterfill_impl(
+        input_resolution, image, matcher, nullptr,
+        filters, area_thresholds, rmsd_threshold, 0,
+        std::move(check_matched_object)
+    );
+}
+
+bool match_template_masked_by_waterfill(
+    Resolution input_resolution,
+    const ImageViewRGB32& image,
+    const ImageMatch::WaterfillTemplateMatcher& matcher,
+    const ImageMatch::ExactImageMatcher& masked_matcher,
+    const std::vector<std::pair<uint32_t, uint32_t>>& filters,
+    const std::pair<size_t, size_t>& area_thresholds,
+    double rmsd_threshold,
+    double rmsd_masked_threshold,
+    std::function<bool(WaterfillObject& object)> check_matched_object
+){
+    return match_template_by_waterfill_impl(
+        input_resolution, image, matcher, &masked_matcher,
+        filters, area_thresholds, rmsd_threshold, rmsd_masked_threshold,
+        std::move(check_matched_object)
+    );
 }
 
 
