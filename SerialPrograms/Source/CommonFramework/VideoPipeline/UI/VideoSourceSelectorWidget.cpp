@@ -13,6 +13,7 @@
 #include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
 #include "CommonFramework/Panels/ConsoleSettingsStretch.h"
 #include "CommonFramework/VideoPipeline/Backends/CameraImplementations.h"
+#include "CommonFramework/VideoPipeline/CameraMatching.h"
 
 #include "CommonFramework/VideoPipeline/Sources/VideoSource_Null.h"
 #include "CommonFramework/VideoPipeline/Sources/VideoSource_Camera.h"
@@ -141,7 +142,9 @@ void VideoSourceSelectorWidget::update_source_list(){
     }
 
     //  Now add all the cameras.
-    for (const CameraInfo& info : get_all_cameras()){
+    const size_t camera_offset = m_sources.size();
+    std::vector<CameraInfo> cameras = get_all_cameras();
+    for (const CameraInfo& info : cameras){
         m_sources.emplace_back(std::make_unique<VideoSourceDescriptor_Camera>(info));
     }
 
@@ -152,6 +155,15 @@ void VideoSourceSelectorWidget::update_source_list(){
         if (*current_descriptor == descriptor){
             index = c;
         }
+    }
+
+    //  A camera's ID can change, so find it the way it is started.
+    const VideoSourceDescriptor_Camera* current_camera =
+        dynamic_cast<const VideoSourceDescriptor_Camera*>(current_descriptor.get());
+    if (current_camera != nullptr){
+        CameraMatch match = match_camera(cameras, current_camera->camera());
+        bool found = match.type == CameraMatchType::ID || match.type == CameraMatchType::DESCRIPTION;
+        index = found ? (int)(camera_offset + match.index) : -1;
     }
     if (index >= 0){
         m_sources_box->setCurrentIndex((int)index);

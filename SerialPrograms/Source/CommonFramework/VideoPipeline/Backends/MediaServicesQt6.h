@@ -13,6 +13,8 @@
 #include "Common/Cpp/Concurrency/Mutex.h"
 #include "Common/Cpp/Concurrency/ConditionVariable.h"
 #include "Common/Cpp/Concurrency/AsyncTask.h"
+#include "Common/Cpp/Logging/AbstractLogger.h"
+#include "CommonFramework/VideoPipeline/CameraInfo.h"
 
 namespace PokemonAutomation{
 
@@ -120,6 +122,17 @@ private:
     // Background persistent worker thread that waits for camera refresh requests
     AsyncTask m_thread;
 };
+
+
+CameraInfo to_camera_info(const QCameraDevice& device);
+
+// Find the saved camera in `cameras`, or nullptr if there is none to start.
+// Logs when the camera is not the one with the saved ID (see resolve_camera()).
+const QCameraDevice* find_camera_device(
+    Logger& logger,
+    const CameraInfo& saved,
+    const QList<QCameraDevice>& cameras
+);
 
 
 
