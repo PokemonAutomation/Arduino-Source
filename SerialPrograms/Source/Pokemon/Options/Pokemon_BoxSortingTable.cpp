@@ -4,6 +4,7 @@
  *
  */
 
+#include <algorithm>
 #include "Pokemon_BoxSortingTable.h"
 
 namespace PokemonAutomation{
@@ -12,7 +13,8 @@ namespace Pokemon{
 
 const EnumDropdownDatabase<SortingRuleType>& SortingRuleType_Database(){
     static const EnumDropdownDatabase<SortingRuleType> database({
-        {SortingRuleType::DexNo,     "dex",     "Dex Number"},
+        {SortingRuleType::NationalDexNo, "national_dex", "National Dex Number"},
+        {SortingRuleType::RegionalDexNo, "regional_dex", "Regional Dex Number"},
         {SortingRuleType::Level,     "level",   "Level"},
         {SortingRuleType::Shiny,    "shiny",    "Shiny"},
         {SortingRuleType::Gigantamax,    "gigantamax",    "Gigantamax"},
@@ -35,7 +37,7 @@ BoxSortingRow::BoxSortingRow(EditableTableOption& parent_table)
     , sort_type(
         static_cast<BoxSortingTable&>(parent_table).database(),
         LockMode::LOCK_WHILE_RUNNING,
-        SortingRuleType::DexNo
+        static_cast<BoxSortingTable&>(parent_table).default_dex_rule()
     )
     , reverse(LockMode::LOCK_WHILE_RUNNING, false)
 {
@@ -50,17 +52,12 @@ std::unique_ptr<EditableTableRow> BoxSortingRow::clone() const{
 }
 
 
-BoxSortingTable::BoxSortingTable(std::string label)
-    : BoxSortingTableDatabaseHelper(nullptr)
-    , EditableTableOption_t<BoxSortingRow>(
-        std::move(label),
-        LockMode::LOCK_WHILE_RUNNING,
-        make_defaults()
-    )
-{}
-
-BoxSortingTable::BoxSortingTable(std::string label, const std::vector<SortingRuleType>& allowed_rules)
-    : BoxSortingTableDatabaseHelper([&allowed_rules](){
+BoxSortingTable::BoxSortingTable(
+    std::string label,
+    const std::vector<SortingRuleType>& allowed_rules,
+    SortingRuleType default_dex_rule
+)
+    : BoxSortingTableDatabaseHelper([&allowed_rules, default_dex_rule](){
         // Build custom database from allowed rules
         const EnumDropdownDatabase<SortingRuleType>& full_db = SortingRuleType_Database();
         auto custom_db = std::make_shared<EnumDropdownDatabase<SortingRuleType>>();
@@ -68,12 +65,13 @@ BoxSortingTable::BoxSortingTable(std::string label, const std::vector<SortingRul
         for (SortingRuleType rule : allowed_rules){
             const EnumEntry* entry = full_db.find(rule);
             if (entry != nullptr){
-                custom_db->add(rule, entry->slug, entry->display, entry->enabled);
+                // Keep the client's existing "dex" setting on its default dex rule.
+                custom_db->add(rule, rule == default_dex_rule ? "dex" : entry->slug, entry->display, entry->enabled);
             }
         }
 
         return custom_db;
-    }())
+    }(), default_dex_rule)
     , EditableTableOption_t<BoxSortingRow>(
         std::move(label),
         LockMode::LOCK_WHILE_RUNNING,
@@ -91,6 +89,11 @@ std::vector<SortingRule> BoxSortingTable::preferences() const{
         selection.reverse = row->reverse.current_value();
 
         selections.emplace_back(selection);
+    }
+    if (!selections.empty() && std::none_of(selections.begin(), selections.end(), [](const SortingRule& rule){
+        return rule.sort_type == SortingRuleType::NationalDexNo || rule.sort_type == SortingRuleType::RegionalDexNo;
+    })){
+        selections.push_back({m_default_dex_rule, false});
     }
     return selections;
 }
@@ -111,10 +114,7 @@ std::vector<std::unique_ptr<EditableTableRow>> BoxSortingTable::make_defaults(){
 }
 
 const EnumDropdownDatabase<SortingRuleType>& BoxSortingTable::database() const{
-    if (m_database){
-        return *m_database;
-    }
-    return SortingRuleType_Database();
+    return *m_database;
 }
 
 

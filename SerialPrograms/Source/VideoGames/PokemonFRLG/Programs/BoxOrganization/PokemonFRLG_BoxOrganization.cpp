@@ -398,7 +398,7 @@ bool is_viable_for_dex(
     const LivingDexEntry& entry, const CollectedPokemonInfo& pokemon,
     bool obey_gender_differences, bool shiny_dex
 ){
-    if (entry.nat_id != pokemon.dex_number || (shiny_dex && !pokemon.shiny)){
+    if (entry.nat_id != pokemon.national_dex_number || (shiny_dex && !pokemon.shiny)){
         return false;
     }
     if (obey_gender_differences && entry.has_gender_difference){
@@ -605,7 +605,7 @@ BoxOrganizationScan scan_box_data(
 
             CollectedPokemonInfo pokemon;
             pokemon.preferences = &preferences;
-            pokemon.dex_number = (uint16_t)dex->second;
+            pokemon.national_dex_number = (uint16_t)dex->second;
             pokemon.name_slug = name;
             pokemon.level = (uint8_t)level;
             pokemon.gender = gender_reader.read(screen);

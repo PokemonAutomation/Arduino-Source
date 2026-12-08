@@ -78,8 +78,14 @@ BoxSorter::BoxSorter()
         )
     , SORT_TABLE(
           "<b>Sort Order Rules:</b><br>Sort order rules will be applied top to bottom.",
-          {SortingRuleType::DexNo, SortingRuleType::Shiny, SortingRuleType::Alpha, SortingRuleType::Gender}
-          )
+          {
+            SortingRuleType::RegionalDexNo, 
+            SortingRuleType::Shiny, 
+            SortingRuleType::Alpha, 
+            SortingRuleType::Gender
+          },
+          SortingRuleType::RegionalDexNo
+    )
     , OUTPUT_FILE(
           false,
           "<b>Output File:</b><br>JSON file basename to catalogue box info found by the program.",
@@ -235,10 +241,15 @@ static bool set_box_dex_info(CollectedPokemonInfo& pokemon, DexType dex, uint16_
     }
 
     pokemon.name_slug = species;
-    pokemon.dex_number = static_cast<uint16_t>(regional_number + (hyperspace ? LUMIOSE_DEX_SLUGS().size() : 0));
-    pokemon.regional_dex = RegionalDexNumber{hyperspace ? "hyperspace" : "lumiose", regional_number};
     pokemon.national_dex_number = static_cast<uint16_t>(match->second);
+    pokemon.regional_dex = hyperspace ? RegionalDex::HYPERSPACE : RegionalDex::LUMIOSE;
+    pokemon.regional_dex_number = regional_number;
     return true;
+}
+
+static size_t legacy_dex_number(const CollectedPokemonInfo& pokemon){
+    return pokemon.regional_dex_number
+        + (pokemon.regional_dex == RegionalDex::HYPERSPACE ? LUMIOSE_DEX_SLUGS().size() : 0);
 }
 
 class Test_BoxSorterDexIdentity : public UnitTest{
@@ -246,19 +257,46 @@ public:
     Test_BoxSorterDexIdentity() : UnitTest("PokemonLZA::BoxSorterDexIdentity") {}
 
     virtual UnitTestResult run(Logger&, CancellableScope&) const override{
-        CollectedPokemonInfo lumiose{};
-        CollectedPokemonInfo hyperspace{};
-        if (!set_box_dex_info(lumiose, DexType::LUMIOSE, 1) ||
-            lumiose.name_slug != "chikorita" || lumiose.dex_number != 1 ||
-            lumiose.regional_dex != RegionalDexNumber{"lumiose", 1} || lumiose.national_dex_number != 152
+        std::vector<SortingRule> preferences{{SortingRuleType::RegionalDexNo, false}};
+        std::optional<CollectedPokemonInfo> lumiose{CollectedPokemonInfo{.preferences = &preferences}};
+        std::optional<CollectedPokemonInfo> hyperspace{CollectedPokemonInfo{.preferences = &preferences}};
+        if (!set_box_dex_info(*lumiose, DexType::LUMIOSE, 1) ||
+            lumiose->name_slug != "chikorita" || lumiose->national_dex_number != 152 ||
+            lumiose->regional_dex != RegionalDex::LUMIOSE || lumiose->regional_dex_number != 1 ||
+            legacy_dex_number(*lumiose) != 1
         ){
-            return "L001 must map to Chikorita, regional sort key 1 and National Dex number 152.";
+            return "L001 must map to Chikorita with National Dex number 152 and export dex 1.";
         }
-        if (!set_box_dex_info(hyperspace, DexType::HYPERSPACE, 1) ||
-            hyperspace.name_slug != "mankey" || hyperspace.dex_number != 233 ||
-            hyperspace.regional_dex != RegionalDexNumber{"hyperspace", 1} || hyperspace.national_dex_number != 56
+        if (!set_box_dex_info(*hyperspace, DexType::HYPERSPACE, 1) ||
+            hyperspace->name_slug != "mankey" || hyperspace->national_dex_number != 56 ||
+            hyperspace->regional_dex != RegionalDex::HYPERSPACE || hyperspace->regional_dex_number != 1 ||
+            legacy_dex_number(*hyperspace) != LUMIOSE_DEX_SLUGS().size() + 1
         ){
-            return "H001 must map to Mankey, regional sort key 233 and National Dex number 56.";
+            return "H001 must map to Mankey with National Dex number 56 and an offset export dex.";
+        }
+        if (!(lumiose < hyperspace) || hyperspace < lumiose){
+            return "Regional Dex must place Lumiose before Hyperspace.";
+        }
+        preferences.front().reverse = true;
+        if (!(hyperspace < lumiose) || lumiose < hyperspace){
+            return "Reversing Regional Dex must place Hyperspace before Lumiose.";
+        }
+        preferences.front() = {SortingRuleType::NationalDexNo, false};
+        if (!(hyperspace < lumiose) || lumiose < hyperspace){
+            return "National Dex must place Mankey before Chikorita.";
+        }
+        preferences.front().reverse = true;
+        if (!(lumiose < hyperspace) || hyperspace < lumiose){
+            return "Reversing National Dex must place Chikorita before Mankey.";
+        }
+
+        hyperspace->national_dex_number = lumiose->national_dex_number;
+        if (lumiose < hyperspace || hyperspace < lumiose){
+            return "National Dex must leave equal National numbers tied.";
+        }
+        preferences.push_back({SortingRuleType::RegionalDexNo, false});
+        if (!(lumiose < hyperspace) || hyperspace < lumiose){
+            return "A following Regional Dex rule must break a National Dex tie.";
         }
         return true;
     }

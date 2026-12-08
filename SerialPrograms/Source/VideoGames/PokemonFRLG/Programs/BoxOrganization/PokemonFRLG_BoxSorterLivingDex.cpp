@@ -106,7 +106,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
         );
     }
 
-    const std::vector<SortingRule> preferences{{SortingRuleType::DexNo, false}};
+    const std::vector<SortingRule> preferences{{SortingRuleType::NationalDexNo, false}};
     auto& stats = env.current_stats<BoxSorterLivingDex_Descriptor::Stats>();
     const bool shiny_dex = SHINY_DEX;
     BoxOrganizationScan scan = scan_box_data(env, context, LANGUAGE, preferences, (uint16_t)NUM_BOXES, shiny_dex);

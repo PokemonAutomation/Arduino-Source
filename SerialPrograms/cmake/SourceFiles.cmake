@@ -1531,6 +1531,8 @@ file(GLOB LIBRARY_SOURCES
     Source/Pokemon/Pokemon_Notification.h
     Source/Pokemon/Pokemon_OriginMarks.cpp
     Source/Pokemon/Pokemon_OriginMarks.h
+    Source/Pokemon/Pokemon_RegionalDex.cpp
+    Source/Pokemon/Pokemon_RegionalDex.h
     Source/Pokemon/Pokemon_ShinySparkleSet.cpp
     Source/Pokemon/Pokemon_ShinySparkleSet.h
     Source/Pokemon/Pokemon_StatsCalculation.cpp

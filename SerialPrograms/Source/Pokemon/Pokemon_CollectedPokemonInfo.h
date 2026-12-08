@@ -15,24 +15,20 @@
 #include "Pokemon/Options/Pokemon_StatsHuntFilter.h"
 #include "Pokemon/Options/Pokemon_BoxSortingTable.h"
 #include "Pokemon_OriginMarks.h"
+#include "Pokemon_RegionalDex.h"
 #include "Pokemon_Types.h"
 
 namespace PokemonAutomation{
 namespace Pokemon{
 
 
-struct RegionalDexNumber{
-    std::string region;
-    uint16_t number;
-
-    bool operator==(const RegionalDexNumber&) const = default;
-};
-
 struct CollectedPokemonInfo{
     const std::vector<SortingRule>* preferences;
 
     // When adding any new member here, do not forget to modify the functions below (ctrl-f "new struct members")
-    uint16_t dex_number = 0;
+    uint16_t national_dex_number = 0;
+    RegionalDex regional_dex = RegionalDex::NONE;
+    uint16_t regional_dex_number = 0;
     std::string name_slug = "";
     std::string nature = "";
     std::string ability = "";
@@ -49,8 +45,6 @@ struct CollectedPokemonInfo{
     OriginMark origin_mark = OriginMark::NONE;
     std::string language_of_origin = "";
     uint8_t level = 0; // 0 when not read by the program.
-    std::optional<RegionalDexNumber> regional_dex;
-    std::optional<uint16_t> national_dex_number;
 };
 
 bool operator==(const CollectedPokemonInfo& lhs, const CollectedPokemonInfo& rhs);
@@ -60,7 +54,8 @@ bool operator==(const CollectedPokemonInfo& lhs, const CollectedPokemonInfo& rhs
 // For two pokemon, check each preference rule. If we cannot determine the order based on the first rule, go
 // to the second rule, and so on.
 // Available rules:
-// - Dex number: smaller ID should be at front.
+// - National Dex number: smaller number should be at front.
+// - Regional Dex number: compare the regional dex first, then the number within that dex.
 // - Level: lower level should be at front.
 // - Shiny: shiny pokemon should be at front.
 // - Gigantamax: Gigantamax pokemon should be at front.
@@ -79,7 +74,10 @@ std::ostream& operator<<(std::ostream& os, const std::optional<CollectedPokemonI
 std::string create_overlay_info(const CollectedPokemonInfo& pokemon);
 
 // save boxes of pokemon info to a JSON file
-void save_boxes_data_to_json(const std::vector<std::optional<CollectedPokemonInfo>>& boxes_data, const std::string& json_path);
+void save_boxes_data_to_json(
+    const std::vector<std::optional<CollectedPokemonInfo>>& boxes_data,
+    const std::string& json_path
+);
 
 
 }
