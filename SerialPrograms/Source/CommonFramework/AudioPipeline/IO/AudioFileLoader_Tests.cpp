@@ -340,6 +340,36 @@ public:
 
 
 
+//  A wav file with zero channels is not valid: it is rejected up front
+//  (before, it would divide by zero in the format conversion).
+//
+class LoadFullZeroChannelsTest : public UnitTest{
+public:
+    LoadFullZeroChannelsTest()
+        : UnitTest("AudioFile - LoadFull_ZeroChannels")
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        const std::vector<int16_t> samples = {0, 1, 0, 1};
+        const std::string path = temp_wav_path("s16_0ch_rejected");
+        write_wav_file(path, 1, 0, 48000, 16, to_bytes(samples));
+
+        QAudioFormat target;
+        target.setSampleFormat(QAudioFormat::SampleFormat::Float);
+        target.setSampleRate(48000);
+        target.setChannelCount(2);
+
+        AudioFileLoader loader(nullptr, path, target);
+        const auto ret = loader.load_full_audio();
+        if (std::get<0>(ret) != nullptr){
+            return "load_full_audio() should reject a zero-channel wav.";
+        }
+        return true;
+    }
+};
+
+
+
 //  The mp3 fixture for the decoded-native tests (two sines, 440 Hz left /
 //  660 Hz right, 44100 Hz stereo, 2 s, 64 kbps), in the CommandLineTests
 //  repo next to the program (like the test images).
@@ -580,6 +610,7 @@ void add_tests_AudioFileLoader(UnitTestDatabase& database){
     database.add<LoadFullNativePassthroughTest>();
     database.add<LoadFullS16ToFloatTest>();
     database.add<LoadFullRateMismatchTest>();
+    database.add<LoadFullZeroChannelsTest>();
     database.add<DecodedNativeProbeTest>();
     database.add<DecodedNativePlaybackTest>();
     database.add<LoadFullMp3Test>();
