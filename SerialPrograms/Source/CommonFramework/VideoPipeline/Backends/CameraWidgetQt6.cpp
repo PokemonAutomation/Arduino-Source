@@ -31,7 +31,7 @@ std::vector<CameraInfo> CameraBackend::get_all_cameras() const{
     const auto cameras = GlobalMediaServices::instance().get_all_cameras();
     std::vector<CameraInfo> ret;
     for (const auto& info : cameras){
-        ret.emplace_back(info.id().toStdString());
+        ret.emplace_back(to_camera_info(info));
     }
     return ret;
 }
@@ -108,15 +108,8 @@ void CameraVideoSource::init(
     FramesPerSecond desired_fps
 ){
     auto cameras = QMediaDevices::videoInputs();
-    const QCameraDevice* device = nullptr;
-    for (const auto& camera : cameras){
-        if (camera.id().toStdString() == info.device_name()){
-            device = &camera;
-            break;
-        }
-    }
+    const QCameraDevice* device = find_camera_device(m_logger, info, cameras);
     if (device == nullptr){
-        m_logger.log("Camera not found: " + info.device_name(), COLOR_RED);
         return;
     }
 
