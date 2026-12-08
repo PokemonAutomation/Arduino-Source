@@ -18,6 +18,7 @@
 #include "ScaleInvariantMatrixMatch/Kernels_ScaleInvariantMatrixMatch.h"
 #include "SpikeConvolution/Kernels_SpikeConvolution.h"
 #include "Waterfill/Kernels_Waterfill_Tests.h"
+#include "YUVConversion/Kernels_YUVConversion_Tests.h"
 #include "Kernels_Tests.h"
 
 namespace PokemonAutomation{
@@ -40,6 +41,7 @@ void add_tests(UnitTestDatabase& database){
     ScaleInvariantMatrixMatch::add_tests(database);
     SpikeConvolution::add_tests(database);
     add_tests_Waterfill(database);
+    add_tests_YUVConversion(database);
 }
 
 
