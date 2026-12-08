@@ -168,6 +168,11 @@ public slots:
     // Read decoded buffer sent from m_audio_decoder and store it into m_decoded_buffer.
     void read_audio_decoder_buffer();
 
+    // Runs when QAudioDecoder::finished() arrives: drains the decoder's
+    // queued buffers (finished() can fire before every bufferReady), then
+    // re-emits finished().
+    void audio_decoder_finished();
+
 private:
     // Handle error from m_audio_decoder.
     void handle_audio_decoder_error();

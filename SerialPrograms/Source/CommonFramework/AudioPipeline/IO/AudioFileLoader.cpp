@@ -90,6 +90,9 @@ bool AudioFileLoader::start(){
         if (m_raw_buffer.empty()){
             std::cout << "Error: audio decoder produced no audio data for " << m_filename
                 << " (the decoder could not find usable audio in the file; nothing to play)." << std::endl;
+            //  End the stream instead of leaving the listeners waiting for a
+            //  finished() that never comes.
+            emit finished();
             return;
         }
         build_timer();
@@ -337,7 +340,7 @@ void AudioDecoderWorker::internal_start(){
     // Note: here we save all the decoded raw samples to memory before sending them out.
     // For a large audio file this is problematic, will consume lots of memory. But for small audio
     // files this is OK.
-    connect(m_audio_decoder, &QAudioDecoder::finished, this, &AudioDecoderWorker::finished);
+    connect(m_audio_decoder, &QAudioDecoder::finished, this, &AudioDecoderWorker::audio_decoder_finished);
 
     m_audio_decoder->setAudioFormat(m_audio_format);
     if (m_audio_decoder->error() != QAudioDecoder::NoError){
@@ -388,6 +391,10 @@ void AudioDecoderWorker::read_audio_decoder_buffer(){
     }
 
     const QAudioBuffer& buffer = m_audio_decoder->read();
+    if (buffer.byteCount() == 0){
+        //  The finished handler already drained this buffer.
+        return;
+    }
     size_t old_size = m_decoded_buffer.size();
     m_decoded_buffer.resize(old_size + buffer.byteCount());
     memcpy(m_decoded_buffer.data() + old_size, buffer.data<char>(), buffer.byteCount());
@@ -397,6 +404,26 @@ void AudioDecoderWorker::read_audio_decoder_buffer(){
         m_audio_decoder->position() << " ms, total length " << m_audio_decoder->duration() << " ms, " << 
         "buffer length now " << m_decoded_buffer.size() << std::endl;
 #endif
+}
+
+
+void AudioDecoderWorker::audio_decoder_finished(){
+    //  QAudioDecoder::finished() can arrive while bufferReady events are
+    //  still queued (Qt 6.10.2), so the last frames would be lost before the
+    //  pacing timer starts: drain whatever the decoder queued into
+    //  m_decoded_buffer before re-emitting finished().
+    if (m_audio_decoder){
+        while (m_audio_decoder->bufferAvailable()){
+            const QAudioBuffer buffer = m_audio_decoder->read();
+            if (!buffer.isValid() || buffer.byteCount() == 0){
+                break;
+            }
+            const size_t old_size = m_decoded_buffer.size();
+            m_decoded_buffer.resize(old_size + buffer.byteCount());
+            memcpy(m_decoded_buffer.data() + old_size, buffer.data<char>(), buffer.byteCount());
+        }
+    }
+    emit finished();
 }
 
 
