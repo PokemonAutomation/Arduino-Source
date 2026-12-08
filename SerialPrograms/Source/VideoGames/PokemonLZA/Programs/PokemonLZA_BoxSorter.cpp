@@ -82,7 +82,8 @@ BoxSorter::BoxSorter()
             SortingRuleType::RegionalDexNo, 
             SortingRuleType::Shiny, 
             SortingRuleType::Alpha, 
-            SortingRuleType::Gender
+            SortingRuleType::Gender,
+            SortingRuleType::NationalDexNo
           },
           SortingRuleType::RegionalDexNo
     )
@@ -253,11 +254,6 @@ static bool set_box_dex_info(CollectedPokemonInfo& pokemon, DexType dex, uint16_
     pokemon.regional_dex = hyperspace ? RegionalDex::HYPERSPACE : RegionalDex::LUMIOSE;
     pokemon.regional_dex_number = regional_number;
     return true;
-}
-
-static size_t legacy_dex_number(const CollectedPokemonInfo& pokemon){
-    return pokemon.regional_dex_number
-        + (pokemon.regional_dex == RegionalDex::HYPERSPACE ? LUMIOSE_DEX_SLUGS().size() : 0);
 }
 
 static std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
