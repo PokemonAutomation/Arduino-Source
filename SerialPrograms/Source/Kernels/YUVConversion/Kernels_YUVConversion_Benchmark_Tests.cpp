@@ -123,7 +123,6 @@ const YUVCoefficients BENCHMARK_COEFFICIENTS = yuv_coefficients(YUVColorSpace::B
 class BenchmarkYUVFrame{
 public:
     BenchmarkYUVFrame(BenchmarkFormat format)
-        : m_format(format)
     {
         const size_t width = BENCHMARK_WIDTH;
         const size_t height = BENCHMARK_HEIGHT;
@@ -177,7 +176,6 @@ private:
         size_t bytes_per_row() const{ return m_bytes_per_row; }
     };
 
-    BenchmarkFormat m_format;
     std::vector<BenchmarkPlane> m_planes;
 };
 
