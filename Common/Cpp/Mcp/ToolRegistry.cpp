@@ -5,6 +5,8 @@
  */
 
 #include <cmath>
+#include <iomanip>
+#include <limits>
 #include <sstream>
 #include "Common/Cpp/Json/JsonArray.h"
 #include "Common/Cpp/Json/JsonObject.h"
@@ -51,6 +53,9 @@ bool matches_type(const std::string& type, const JsonValue& value){
 
 std::string number_text(double x){
     std::ostringstream ss;
+    //  Full precision, so large values in messages round-trip exactly instead
+    //  of showing up as 1.23457e+08.
+    ss << std::setprecision(std::numeric_limits<double>::max_digits10);
     ss << x;
     return ss.str();
 }

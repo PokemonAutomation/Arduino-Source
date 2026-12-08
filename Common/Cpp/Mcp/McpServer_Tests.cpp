@@ -1053,6 +1053,19 @@ public:
                         error = "The batch was not answered with an array of two responses:\n" + response.body;
                     }
                 }
+
+                //  Two initializes in one batch are ambiguous: one HTTP response
+                //  can carry only one Mcp-Session-Id header. The response above
+                //  is keep-alive, so this rides the same connection.
+                if (error.empty()){
+                    if (!client.request("POST", "/mcp", {{"Content-Type", "application/json"}},
+                        "[" + rpc(1, "initialize") + "," + rpc(2, "initialize") + "]", response, error
+                    )){
+                        //  error already set
+                    }else if (response.status != 400){
+                        error = "A batch with two initializations was answered with " + std::to_string(response.status);
+                    }
+                }
             }
         }
 

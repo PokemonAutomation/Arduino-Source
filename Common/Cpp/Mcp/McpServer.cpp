@@ -199,12 +199,26 @@ void McpServer::handle(const AbstractHttpServer::Request& request, AbstractHttpS
         return;
     }
 
-    const std::string content_type = to_lower(std::string(request.header("content-type")));
-    if (!content_type.empty() && !content_type.starts_with("application/json")){
+    //  Compare the media type only; ignore parameters like "; charset=utf-8".
+    std::string media_type = to_lower(std::string(request.header("content-type")));
+    size_t semicolon = media_type.find(';');
+    if (semicolon != std::string::npos){
+        media_type.erase(semicolon);
+    }
+    size_t type_begin = media_type.find_first_not_of(" \t");
+    size_t type_end = media_type.find_last_not_of(" \t");
+    media_type = type_begin == std::string::npos
+        ? std::string() : media_type.substr(type_begin, type_end - type_begin + 1);
+    if (!media_type.empty() && media_type != "application/json"){
         text_response(response, 415, "Content-Type must be application/json.\n");
         return;
     }
 
+    //  A request with a session id must have a live session. Requests without
+    //  one are served sessionless on purpose: strict servers reject them (the
+    //  spec wants that for non-initialize requests), but staying lenient keeps
+    //  simple clients and the tests working, and the endpoint is localhost-
+    //  only and token-gated, so there's nothing to gain from strictness here.
     if (!session_id.empty()){
         std::lock_guard<std::mutex> lg(m_lock);
         if (m_sessions.find(session_id) == m_sessions.end()){
@@ -236,6 +250,25 @@ void McpServer::handle(const AbstractHttpServer::Request& request, AbstractHttpS
             ));
             return;
         }
+        //  "initialize" establishes a session, and one HTTP response can carry
+        //  only one Mcp-Session-Id header, so a batch with several of them is
+        //  ambiguous. (The spec's clients send initialize on its own anyway.)
+        size_t initialize_count = 0;
+        for (const JsonValue& message : batch){
+            if (message.is_object()
+                && message.to_object_throw().get_string_default("method") == "initialize"
+            ){
+                ++initialize_count;
+            }
+        }
+        if (initialize_count > 1){
+            json_response(response, 400, JsonRpc::error_response(
+                JsonValue(), int(JsonRpcError::INVALID_REQUEST),
+                "A batch may contain only one \"initialize\"."
+            ));
+            return;
+        }
+
         std::string joined;
         for (const JsonValue& message : batch){
             std::string single = handle_message(message, new_session_id);
