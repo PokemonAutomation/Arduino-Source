@@ -70,6 +70,7 @@ YUVCoefficients yuv_coefficients(YUVColorSpace color_space, YUVColorRange range)
 PA_DECLARE_YUV_KERNELS(Default)
 PA_DECLARE_YUV_KERNELS(x64_SSE41)
 PA_DECLARE_YUV_KERNELS(x64_AVX2)
+PA_DECLARE_YUV_KERNELS(arm64_NEON)
 
 #undef PA_DECLARE_YUV_KERNELS
 
@@ -92,6 +93,12 @@ void convert_YUY2_to_RGB32(
         return;
     }
 #endif
+#if defined(PA_AutoDispatch_arm64_13_NEON)
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
+        convert_YUY2_to_RGB32_arm64_NEON(width, height, src, src_bytes_per_row, dst, dst_bytes_per_row, coefficients);
+        return;
+    }
+#endif
     convert_YUY2_to_RGB32_Default(width, height, src, src_bytes_per_row, dst, dst_bytes_per_row, coefficients);
 }
 
@@ -110,6 +117,12 @@ void convert_UYVY_to_RGB32(
 #if defined(PA_AutoDispatch_x64_08_Nehalem)
     if (CPU_CAPABILITY_CURRENT.OK_08_Nehalem){
         convert_UYVY_to_RGB32_x64_SSE41(width, height, src, src_bytes_per_row, dst, dst_bytes_per_row, coefficients);
+        return;
+    }
+#endif
+#if defined(PA_AutoDispatch_arm64_13_NEON)
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
+        convert_UYVY_to_RGB32_arm64_NEON(width, height, src, src_bytes_per_row, dst, dst_bytes_per_row, coefficients);
         return;
     }
 #endif
@@ -142,6 +155,15 @@ void convert_YUV420P_to_RGB32(
         return;
     }
 #endif
+#if defined(PA_AutoDispatch_arm64_13_NEON)
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
+        convert_YUV420P_to_RGB32_arm64_NEON(
+            width, height, plane_Y, Y_bytes_per_row, plane_U, U_bytes_per_row,
+            plane_V, V_bytes_per_row, dst, dst_bytes_per_row, coefficients
+        );
+        return;
+    }
+#endif
     convert_YUV420P_to_RGB32_Default(
         width, height, plane_Y, Y_bytes_per_row, plane_U, U_bytes_per_row,
         plane_V, V_bytes_per_row, dst, dst_bytes_per_row, coefficients
@@ -168,6 +190,15 @@ void convert_NV12_to_RGB32(
 #if defined(PA_AutoDispatch_x64_08_Nehalem)
     if (CPU_CAPABILITY_CURRENT.OK_08_Nehalem){
         convert_NV12_to_RGB32_x64_SSE41(
+            width, height, plane_Y, Y_bytes_per_row, plane_UV, UV_bytes_per_row,
+            swap_chroma, dst, dst_bytes_per_row, coefficients
+        );
+        return;
+    }
+#endif
+#if defined(PA_AutoDispatch_arm64_13_NEON)
+    if (CPU_CAPABILITY_CURRENT.OK_13_NEON){
+        convert_NV12_to_RGB32_arm64_NEON(
             width, height, plane_Y, Y_bytes_per_row, plane_UV, UV_bytes_per_row,
             swap_chroma, dst, dst_bytes_per_row, coefficients
         );
