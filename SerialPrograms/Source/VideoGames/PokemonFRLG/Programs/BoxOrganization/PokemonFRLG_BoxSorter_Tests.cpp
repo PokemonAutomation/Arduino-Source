@@ -27,11 +27,11 @@ public:
 
     virtual UnitTestResult run(Logger&, CancellableScope&) const override{
         using namespace Pokemon;
-        std::vector<SortingRule> rules{{SortingRuleType::DexNo, false}, {SortingRuleType::Level, false}, {SortingRuleType::Gender, false}};
+        std::vector<SortingRule> rules{{SortingRuleType::NationalDexNo, false}, {SortingRuleType::Level, false}, {SortingRuleType::Gender, false}};
         auto make_pokemon = [&](uint16_t dex, uint8_t level, StatsHuntGenderFilter gender){
             CollectedPokemonInfo pokemon;
             pokemon.preferences = &rules;
-            pokemon.dex_number = dex;
+            pokemon.national_dex_number = dex;
             pokemon.level = level;
             pokemon.gender = gender;
             return std::optional<CollectedPokemonInfo>(pokemon);
@@ -144,11 +144,11 @@ public:
 
     virtual UnitTestResult run(Logger&, CancellableScope&) const override{
         using namespace Pokemon;
-        std::vector<SortingRule> rules{{SortingRuleType::DexNo, false}, {SortingRuleType::Level, false}, {SortingRuleType::Shiny, false}};
+        std::vector<SortingRule> rules{{SortingRuleType::NationalDexNo, false}, {SortingRuleType::Level, false}, {SortingRuleType::Shiny, false}};
         auto pokemon = [&](uint16_t dex, uint8_t level){
             CollectedPokemonInfo info;
             info.preferences = &rules;
-            info.dex_number = dex;
+            info.national_dex_number = dex;
             info.level = level;
             return std::optional<CollectedPokemonInfo>(info);
         };
@@ -249,11 +249,11 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope&) const override{
         using namespace Pokemon;
-        const std::vector<SortingRule> rules{{SortingRuleType::DexNo, false}};
+        const std::vector<SortingRule> rules{{SortingRuleType::NationalDexNo, false}};
         auto pokemon = [&](uint16_t dex, uint8_t level, StatsHuntGenderFilter gender = StatsHuntGenderFilter::Male){
             CollectedPokemonInfo info;
             info.preferences = &rules;
-            info.dex_number = dex;
+            info.national_dex_number = dex;
             info.level = level;
             info.gender = gender;
             return std::optional<CollectedPokemonInfo>(info);

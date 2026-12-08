@@ -9,6 +9,7 @@
 #include <algorithm>
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Json/JsonArray.h"
+#include "CommonFramework/StaticGlobals.h"
 #include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
@@ -19,6 +20,7 @@
 #include "Pokemon/Inference/Pokemon_TypeReader.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "Pokemon/Resources/Pokemon_PokemonNames.h"
+#include "Pokemon/Resources/Pokemon_PokemonSlugs.h"
 #include "Pokemon/Pokemon_BoxCursor.h"
 #include "Pokemon/Pokemon_CollectedPokemonInfo.h"
 #include "VideoGames/PokemonLZA/Inference/Boxes/PokemonLZA_BoxDetection.h"
@@ -76,8 +78,14 @@ BoxSorter::BoxSorter()
         )
     , SORT_TABLE(
           "<b>Sort Order Rules:</b><br>Sort order rules will be applied top to bottom.",
-          {SortingRuleType::DexNo, SortingRuleType::Shiny, SortingRuleType::Alpha, SortingRuleType::Gender}
-          )
+          {
+            SortingRuleType::RegionalDexNo, 
+            SortingRuleType::Shiny, 
+            SortingRuleType::Alpha, 
+            SortingRuleType::Gender
+          },
+          SortingRuleType::RegionalDexNo
+    )
     , OUTPUT_FILE(
           false,
           "<b>Output File:</b><br>JSON file basename to catalogue box info found by the program.",
@@ -90,6 +98,11 @@ BoxSorter::BoxSorter()
           LockMode::LOCK_WHILE_RUNNING,
           false
           )
+    , VERIFY_SORT(
+          "<b>Verify Sort:</b><br>Rescan the sorted boxes and report any misplaced Pokémon.",
+          LockMode::LOCK_WHILE_RUNNING,
+          false
+    )
     , NOTIFICATIONS({
           &NOTIFICATION_PROGRAM_FINISH
       })
@@ -98,6 +111,9 @@ BoxSorter::BoxSorter()
     PA_ADD_OPTION(SORT_TABLE);
     PA_ADD_OPTION(OUTPUT_FILE);
     PA_ADD_OPTION(DRY_RUN);
+    if (STATIC_GLOBALS.DEVELOPER_MODE){
+        PA_ADD_OPTION(VERIFY_SORT);
+    }
     PA_ADD_OPTION(NOTIFICATIONS);
 }
 
@@ -221,20 +237,38 @@ void sort(
     }
 }
 
-void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    StartProgramChecks::check_performance_class_wired_or_wireless(context);
-
-    std::vector<SortingRule> sort_preferences = SORT_TABLE.preferences();
-    if (sort_preferences.empty()){
-        throw UserSetupError(env.console, "At least one sorting method selection needs to be made!");
+// regional_number has already been validated against its dex by BoxDexNumberDetector.
+static bool set_box_dex_info(CollectedPokemonInfo& pokemon, DexType dex, uint16_t regional_number){
+    const bool hyperspace = dex == DexType::HYPERSPACE;
+    const auto& regional_slugs = hyperspace ? HYPERSPACE_DEX_SLUGS() : LUMIOSE_DEX_SLUGS();
+    const auto& species = regional_slugs[regional_number - 1];
+    const auto& national = SLUGS_TO_NATIONAL_DEX();
+    const auto match = national.find(species);
+    if (match == national.end()){
+        return false;
     }
 
-    BoxSorter_Descriptor::Stats& stats = env.current_stats<BoxSorter_Descriptor::Stats>();
+    pokemon.name_slug = species;
+    pokemon.national_dex_number = static_cast<uint16_t>(match->second);
+    pokemon.regional_dex = hyperspace ? RegionalDex::HYPERSPACE : RegionalDex::LUMIOSE;
+    pokemon.regional_dex_number = regional_number;
+    return true;
+}
 
-    // vector that will store data for each slot
+static size_t legacy_dex_number(const CollectedPokemonInfo& pokemon){
+    return pokemon.regional_dex_number
+        + (pokemon.regional_dex == RegionalDex::HYPERSPACE ? LUMIOSE_DEX_SLUGS().size() : 0);
+}
+
+static std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
+    SingleSwitchProgramEnvironment& env,
+    ProControllerContext& context,
+    size_t box_count,
+    const std::vector<SortingRule>& sort_preferences,
+    BoxSorter_Descriptor::Stats* stats
+){
     std::vector<std::optional<CollectedPokemonInfo>> boxes_data;
-
-    BoxCursor cur_cursor{static_cast<uint16_t>(NUM_BOXES-1), 0, 0};
+    boxes_data.reserve(box_count * BOX_ROWS * BOX_COLS);
 
     VideoOverlaySet video_overlay_set(env.console);
 
@@ -258,18 +292,13 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     non_empty_detector.make_overlays(video_overlay_set);
     dex_number_detector.make_overlays(video_overlay_set);
 
-    //cycle through each box
-    for (size_t box_idx = 0; box_idx < NUM_BOXES; box_idx++){
-        if(box_idx != 0){
-            // Press button R to move to next box
+    for (size_t box_idx = 0; box_idx < box_count; box_idx++){
+        if (box_idx != 0){
             pbf_press_button(context, BUTTON_R, 80ms, VIDEO_DELAY + 800ms);
-        }else{
-            // Moving the cursor to the first slot in the box
-            box_detector.move_cursor(env.program_info(), env.console, context, 1, 0);
         }
 
         context.wait_for_all_requests();
-        const std::string log_msg = "Checking box " + std::to_string(box_idx+1) + "/" + std::to_string(NUM_BOXES);
+        const std::string log_msg = "Checking box " + std::to_string(box_idx + 1) + "/" + std::to_string(box_count);
         env.log(log_msg);
         env.console.overlay().add_log(log_msg);
 
@@ -293,8 +322,10 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
                 VideoSnapshot screen = env.console.video().snapshot();
 
                 if (non_empty_detector.detect(screen)){
-                    stats.pkmn++;
-                    env.update_stats();
+                    if (stats){
+                        stats->pkmn++;
+                        env.update_stats();
+                    }
 
                     StatsHuntGenderFilter gender = gender_reader.read(screen);
 
@@ -311,37 +342,35 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
                         );
                     }
 
-                    // XXX TODO: change code to use regional dex, both Lumiose and Hyperspace
-                    uint16_t dex_number = dex_number_detector.dex_number();
-                    std::string name_slug;
-                    // env.log_to_ui(std::to_string(dex_number_detector.dex_type_color_ratio()));
-                    if (dex_number_detector.dex_type() == DexType::HYPERSPACE){
-                        name_slug = HYPERSPACE_DEX_SLUGS()[dex_number-1];
-                        dex_number += (uint16_t)LUMIOSE_DEX_SLUGS().size();
-                    }else{
-                        name_slug = LUMIOSE_DEX_SLUGS()[dex_number-1];
-                    }
-                    
                     auto [primary_type, secondary_type] = read_pokemon_types(screen, ImageFloatBox(0.467, 0.256, 0.110, 0.041), PokemonTypeGeneration::GEN9);
-                    boxes_data.push_back(
-                        CollectedPokemonInfo{
-                            .preferences = &sort_preferences,
-                            .dex_number = static_cast<uint16_t>(dex_number),
-                            .name_slug = name_slug,
-                            .shiny = shiny_detector.detect(screen),
-                            .alpha = alpha_detector.detect(screen),
-                            .gender = gender,
-                            .primary_type = primary_type,
-                            .secondary_type = secondary_type,
-                        }
+                    CollectedPokemonInfo pokemon{
+                        .preferences = &sort_preferences,
+                        .shiny = shiny_detector.detect(screen),
+                        .alpha = alpha_detector.detect(screen),
+                        .gender = gender,
+                        .primary_type = primary_type,
+                        .secondary_type = secondary_type,
+                    };
+                    if (!set_box_dex_info(pokemon, dex_number_detector.dex_type(), dex_number_detector.dex_number())){
+                        std::ostringstream error;
+                        error << "Box Sorter: No National Dex mapping for "
+                              << (dex_number_detector.dex_type() == DexType::HYPERSPACE ? "H" : "L")
+                              << dex_number_detector.dex_number() << " at box " << box_idx + 1
+                              << " of the scan, row " << row + 1 << ", column " << column + 1 << ".";
+                        OperationFailedExceptionWithScreenshot::fire(
+                            ErrorReportMode::SEND_ERROR_REPORT, error.str(), env.console
                         );
+                    }
+                    boxes_data.emplace_back(std::move(pokemon));
                     ss << "\u2705 " ;    //  checkbox
                     env.log_to_ui(create_overlay_info(*boxes_data.back(), dex_number_detector));
                 }else{
-                    stats.empty++;
+                    if (stats){
+                        stats->empty++;
+                        env.update_stats();
+                    }
                     num_empty_slots++;
                     env.log_to_ui("Empty Slot");
-                    env.update_stats();
                     boxes_data.push_back(std::nullopt); //empty optional to make sorting easier later
                     ss << "\u274c " ;    //  "X"
                 }
@@ -351,8 +380,71 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         env.console.log(ss.str());
         env.log_to_ui("Empty: " + std::to_string(num_empty_slots) + "/30");
         ss.str("");
-    } // end box_idx
-        
+    }
+    return boxes_data;
+}
+
+static size_t append_box_sort_mismatches(
+    std::ostream& report,
+    const std::vector<std::optional<CollectedPokemonInfo>>& expected,
+    const std::vector<std::optional<CollectedPokemonInfo>>& observed
+){
+    size_t mismatches = 0;
+    for (size_t slot = 0; slot < expected.size(); slot++){
+        if (expected[slot] == observed[slot]){
+            continue;
+        }
+        const BoxCursor cursor(slot);
+        report << "Box " << cursor.box + 1 << " of the scan, row " << cursor.row + 1
+            << ", column " << cursor.column + 1
+            << ": expected " << expected[slot] << ", found " << observed[slot] << "\n";
+        mismatches++;
+    }
+    return mismatches;
+}
+
+static void verify_box_sort(
+    SingleSwitchProgramEnvironment& env,
+    ProControllerContext& context,
+    const BoxCursor& cur_cursor,
+    size_t box_count,
+    const std::vector<SortingRule>& sort_preferences,
+    const std::vector<std::optional<CollectedPokemonInfo>>& expected
+){
+    env.log("Verifying the sorted Z-A boxes...");
+    env.log_to_ui("Verifying sorted boxes...");
+    static_cast<void>(move_cursor_to(env, context, cur_cursor, BoxCursor{}));
+    const auto observed = scan_box_range(env, context, box_count, sort_preferences, nullptr);
+    if (observed.size() != expected.size()){
+        throw InternalProgramError(&env.logger(), PA_CURRENT_FUNCTION, "Expected a complete box range for verification.");
+    }
+
+    std::ostringstream report;
+    const size_t mismatches = append_box_sort_mismatches(report, expected, observed);
+    if (mismatches != 0){
+        env.log(report.str(), COLOR_RED);
+        OperationFailedExceptionWithScreenshot::fire(
+            ErrorReportMode::NO_ERROR_REPORT,
+            "Z-A sort verification found " + std::to_string(mismatches)
+                + " mismatched slot(s). See the program log for their locations and contents.",
+            env.console
+        );
+    }
+    env.log("Z-A sort verification passed.", COLOR_GREEN);
+}
+
+void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
+    StartProgramChecks::check_performance_class_wired_or_wireless(context);
+
+    const std::vector<SortingRule> sort_preferences = SORT_TABLE.preferences();
+    if (sort_preferences.empty()){
+        throw UserSetupError(env.console, "At least one sorting method selection needs to be made!");
+    }
+
+    BoxSorter_Descriptor::Stats& stats = env.current_stats<BoxSorter_Descriptor::Stats>();
+    const size_t box_count = NUM_BOXES;
+    const auto boxes_data = scan_box_range(env, context, box_count, sort_preferences, &stats);
+
     // copy boxes data to sort
     std::vector<std::optional<CollectedPokemonInfo>> boxes_sorted = boxes_data;
 
@@ -368,7 +460,11 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     save_boxes_data_to_json(boxes_sorted, json_path_basename + "-sorted.json");
 
     if (!DRY_RUN){
+        BoxCursor cur_cursor(boxes_data.size() - 1);
         sort(env, context, boxes_data, boxes_sorted, stats, cur_cursor);
+        if (VERIFY_SORT){
+            verify_box_sort(env, context, cur_cursor, box_count, sort_preferences, boxes_sorted);
+        }
     }
 
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);

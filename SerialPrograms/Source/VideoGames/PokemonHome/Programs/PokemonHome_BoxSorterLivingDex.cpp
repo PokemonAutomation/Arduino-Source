@@ -279,7 +279,7 @@ bool BoxSorterLivingDex::is_viable_for_dex(
         return false;
     }
 
-    if (entry.nat_id != pokemonInfo.dex_number){
+    if (entry.nat_id != pokemonInfo.national_dex_number){
         return false;
     }
 
@@ -400,7 +400,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
     // Sort preferences isn't really used as the json/options dictate the exact pokemon to be placed in each slot.
     const std::vector<SortingRule> sort_preferences(
         {
-            { SortingRuleType::DexNo, false } 
+            { SortingRuleType::NationalDexNo, false }
         });
 
     BoxSorterLivingDex_Descriptor::Stats& stats = env.current_stats<BoxSorterLivingDex_Descriptor::Stats>();

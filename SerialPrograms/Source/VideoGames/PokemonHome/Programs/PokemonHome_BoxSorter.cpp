@@ -92,7 +92,20 @@ BoxSorter::BoxSorter()
         LockMode::LOCK_WHILE_RUNNING
     )
     , SORT_TABLE(
-          "<b>Sort Order Rules:</b><br>Sort order rules will be applied top to bottom."
+          "<b>Sort Order Rules:</b><br>Sort order rules will be applied top to bottom.",
+          {
+              SortingRuleType::NationalDexNo,
+              SortingRuleType::Level,
+              SortingRuleType::Shiny,
+              SortingRuleType::Gigantamax,
+              SortingRuleType::Alpha,
+              SortingRuleType::Ball_Slug,
+              SortingRuleType::Gender,
+              SortingRuleType::Nature,
+              SortingRuleType::Ability,
+              SortingRuleType::Origin_Mark,
+              SortingRuleType::Language_of_Origin,
+          }
     )
     , OUTPUT_FILE(
           false,

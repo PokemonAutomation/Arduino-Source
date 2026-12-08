@@ -130,7 +130,7 @@ void read_summary_screen(
             env.console
         );
     }
-    cur_pokemon_info.dex_number = static_cast<uint16_t>(dex_number);
+    cur_pokemon_info.national_dex_number = static_cast<uint16_t>(dex_number);
     cur_pokemon_info.name_slug = NATIONAL_DEX_SLUGS()[dex_number - 1];
 
     const bool is_shiny = shiny_detector.detect(screen);
