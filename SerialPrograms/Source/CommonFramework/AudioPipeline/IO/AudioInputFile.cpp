@@ -39,7 +39,8 @@ bool probe_wav_native_format(const std::string& filename, QAudioFormat& out_form
 
 bool probe_decoded_native_format_once(
     const std::string& filename, QAudioFormat& out_format,
-    bool& finished_without_audio, bool& timed_out, QAudioDecoder::Error& error, std::string& error_string
+    bool& finished_without_audio, bool& timed_out,
+    QAudioDecoder::Error& error, std::string& error_string
 ){
     //  A QAudioDecoder started without a target format decodes in the
     //  source's native format, and the first decoded buffer carries that
