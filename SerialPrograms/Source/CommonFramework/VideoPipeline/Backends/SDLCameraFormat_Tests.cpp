@@ -13,6 +13,7 @@
 #include <string>
 #include <SDL3/SDL_surface.h>
 #include "SDLCameraFormat.h"
+#include "SDLCameraRegistry.h"
 
 namespace PokemonAutomation{
 namespace{
@@ -100,7 +101,7 @@ std::string check_surface(SDL_PixelFormat format, int width){
 
 class Test_SDLCameraFormat : public UnitTest{
 public:
-    enum class Case{ PixelFormats, ColorSpaces, Unsupported, Surfaces };
+    enum class Case{ PixelFormats, ColorSpaces, Unsupported, Surfaces, DeviceNames, Reopening, LostCameras };
 
     Test_SDLCameraFormat(const char* name, Case test_case)
         : UnitTest(std::string("VideoPipeline::SDLCameraFormat - ") + name)
@@ -145,12 +146,67 @@ public:
                 }
             }
             break;
+        case Case::Reopening:{
+            const std::vector<std::string> same{"Cap", "Cap"};
+            //  Two identical cards, and the first one is unplugged: the second is left
+            //  in the list, and is not the one to take.
+            if (find_camera_to_reopen({"Cap"}, {true}, "Cap")){
+                error += "Took a camera another source has. ";
+            }
+            //  The first returns, after the other: the free one is the one to take.
+            if (find_camera_to_reopen(same, {true, false}, "Cap") != std::optional<size_t>(1)){
+                error += "Missed the camera that came back. ";
+            }
+            if (find_camera_to_reopen(same, {false, false}, "Cap") != std::optional<size_t>(0)){
+                error += "Not the first free camera. ";
+            }
+            if (find_camera_to_reopen(same, {true, true}, "Cap")){
+                error += "Took a camera when all are taken. ";
+            }
+            if (find_camera_to_reopen({"Cam", "Cap"}, {false, false}, "Cap") != std::optional<size_t>(1)){
+                error += "Missed a camera by name. ";
+            }
+            if (find_camera_to_reopen({"Cam"}, {false}, "Cap") || find_camera_to_reopen({}, {}, "Cap")){
+                error += "Found a camera that isn't there. ";
+            }
+            break;
+        }
+        case Case::LostCameras:{
+            //  Only a REMOVED event marks a camera lost.
+            SDL_Event event;
+            SDL_zero(event);
+            event.type = SDL_EVENT_CAMERA_DEVICE_ADDED;
+            event.cdevice.which = 9001;
+            note_lost_SDL_camera(nullptr, &event);
+            event.type = SDL_EVENT_CAMERA_DEVICE_APPROVED;
+            event.cdevice.which = 9002;
+            note_lost_SDL_camera(nullptr, &event);
+            event.type = SDL_EVENT_CAMERA_DEVICE_REMOVED;
+            event.cdevice.which = 9003;
+            note_lost_SDL_camera(nullptr, &event);
+            if (lost_SDL_cameras().contains(9001) || lost_SDL_cameras().contains(9002)){
+                error += "A camera that wasn't removed is lost. ";
+            }
+            if (!lost_SDL_cameras().contains(9003)){
+                error += "A removed camera isn't lost. ";
+            }
+            break;
+        }
         case Case::Surfaces:
             //  Width 22 has an odd IYUV chroma pitch of 11. Width 20 has an even one.
             for (SDL_PixelFormat format : {SDL_PIXELFORMAT_YUY2, SDL_PIXELFORMAT_IYUV, SDL_PIXELFORMAT_NV12}){
                 for (int width : {20, 22}){
                     error += check_surface(format, width);
                 }
+            }
+            break;
+        case Case::DeviceNames:
+            //  The ordinal counts the cameras of the same name, in order.
+            if (make_device_names({"Cap", "Cam", "Cap", "Cap"}) != std::vector<std::string>{"Cap#0", "Cam#0", "Cap#1", "Cap#2"}){
+                error += "Wrong device names. ";
+            }
+            if (!make_device_names({}).empty()){
+                error += "Names from no cameras. ";
             }
             break;
         }
@@ -174,6 +230,9 @@ void add_tests_SDLCameraFormat(UnitTestDatabase& database){
     database.add<Test_SDLCameraFormat>("Color spaces", Case::ColorSpaces);
     database.add<Test_SDLCameraFormat>("Unsupported", Case::Unsupported);
     database.add<Test_SDLCameraFormat>("SDL surfaces", Case::Surfaces);
+    database.add<Test_SDLCameraFormat>("Device names", Case::DeviceNames);
+    database.add<Test_SDLCameraFormat>("Reopening", Case::Reopening);
+    database.add<Test_SDLCameraFormat>("Lost cameras", Case::LostCameras);
 }
 
 
