@@ -71,6 +71,9 @@ CameraVideoSource::~CameraVideoSource(){
 //    cout << "Stopping Camera..." << endl;
 
     run_on_main_thread_and_wait([&]{
+        //  Clear before anything else: queued GUI lambdas run on this same
+        //  thread, so this happens before (or after, never during) any of them.
+        m_frame_state->report_rendered = nullptr;
         m_metaobject.reset();
 //        m_camera->stop();
         m_capture.reset();
@@ -207,6 +210,9 @@ QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
     //  up. The hop to the QML sink below must stay queued because the QML sink
     //  belongs to the GUI thread.
     std::shared_ptr<FrameState> frame_state = m_frame_state;
+    frame_state->report_rendered = [this](WallClock timestamp){
+        report_rendered_frame(timestamp);
+    };
     m_metaobject->connect(
         m_video_sink.get(), &QVideoSink::videoFrameChanged,
         qml_sink, [this, qml_sink, frame_state](const QVideoFrame& frame){
@@ -227,11 +233,19 @@ QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
                 WallClock timestamp;
                 uint64_t latest_seqnum = frame_state->cache.get_latest(latest, timestamp);
                 frame_state->gui_frame_seqnum.store(latest_seqnum, std::memory_order_release);
-                qml_sink->setVideoFrame(latest);
-            }, Qt::QueuedConnection);
 
-            WallClock now = current_time();
-            report_rendered_frame(now);
+                //  While catching up, several queued events may carry the same
+                //  newest frame; only render and report when it changed.
+                if (latest_seqnum == frame_state->last_rendered_seqnum){
+                    return;
+                }
+                frame_state->last_rendered_seqnum = latest_seqnum;
+
+                qml_sink->setVideoFrame(latest);
+                if (frame_state->report_rendered){
+                    frame_state->report_rendered(current_time());
+                }
+            }, Qt::QueuedConnection);
         },
         Qt::DirectConnection
     );
