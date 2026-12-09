@@ -3,16 +3,19 @@
  *  From: https://github.com/PokemonAutomation/
  *
  *      A singleton class that keeps track of all live programs and handles.
- *  This allows Discord integration to safely interface with programs.
+ *  This allows the Discord integration and the MCP server to safely
+ *  interface with programs.
  *
  */
 
 #ifndef PokemonAutomation_ProgramTracker_H
 #define PokemonAutomation_ProgramTracker_H
 
+#include <functional>
 #include <vector>
 #include <map>
 #include <memory>
+#include <optional>
 #include "Common/Cpp/Concurrency/Mutex.h"
 #include "CommonFramework/Globals.h"
 #include "Controllers/Joystick.h"
@@ -43,6 +46,21 @@ public:
     static ProgramTracker& instance();
 
     std::map<uint64_t, ProgramTrackingState> all_programs();
+
+    //  Return each live console's ID mapped to the ID of the program that owns
+    //  it. A console of a panel without a program, e.g. the Virtual Console,
+    //  maps to no program.
+    std::map<uint64_t, std::optional<uint64_t>> all_consoles();
+
+    //  Run "function" on the console with ID "console_id" while holding the
+    //  tracker's lock, so the console stays alive until "function" returns.
+    //  "function" must not call the tracker: the lock is not recursive.
+    //  Return an empty string if the console was found, otherwise the error
+    //  message. Exceptions from "function" pass through to the caller.
+    std::string run_on_console(
+        uint64_t console_id,
+        const std::function<void(TrackableConsole& console)>& function
+    );
 
     std::string grab_screenshot     (uint64_t console_id, std::shared_ptr<const ImageRGB32>& image);
     std::string reset_camera        (uint64_t console_id);
@@ -86,10 +104,10 @@ public:
     uint64_t add_program(TrackableProgram& program);
     void remove_program(uint64_t program_id);
 
-    uint64_t add_console(uint64_t program_id, TrackableConsole& console);
+    //  Track "console" and return its new console ID. "program_id" is the
+    //  program that owns it; leave it empty for a panel without a program.
+    uint64_t add_console(std::optional<uint64_t> program_id, TrackableConsole& console);
     void remove_console(uint64_t console_id);
-    std::optional<uint64_t> add_console(std::optional<uint64_t> program_id, TrackableConsole& console);
-    void remove_console(std::optional<uint64_t> console_id);
 
 
 private:
@@ -119,7 +137,8 @@ private:
     uint64_t m_program_instance_counter = 0;
     uint64_t m_console_instance_counter = 0;
     std::map<uint64_t, std::unique_ptr<ProgramData>> m_programs;
-    std::map<uint64_t, std::pair<TrackableConsole*, uint64_t>> m_consoles;
+    //  Console ID -> (console, ID of the program that owns it, if any)
+    std::map<uint64_t, std::pair<TrackableConsole*, std::optional<uint64_t>>> m_consoles;
 };
 
 
