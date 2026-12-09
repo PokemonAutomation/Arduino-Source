@@ -4,8 +4,8 @@
  *
  *  Checks that blocks are usable and reused, that the live and peak counts are
  *  right, that the pool grows past `max_allocations` to match the live count and
- *  trims back to it, that `prune_unused()` frees the unused blocks, and that
- *  moves take over the pool.
+ *  trims back to it, that `prune_unused()` frees unused blocks down to a target
+ *  total, that the peak tracker can be cleared, and that moves take over the pool.
  *
  *  The pool is not synchronized, so there is no multi-threaded test: the caller
  *  synchronizes a shared pool.
@@ -221,6 +221,68 @@ public:
 };
 
 
+class Test_MemoryPool_PruneTo : public UnitTest{
+public:
+    Test_MemoryPool_PruneTo()
+        : UnitTest("Common::MemoryPool - prune_unused(target) and clearing the peak")
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        constexpr size_t BLOCK_SIZE = 64;
+        MemoryPool pool(BLOCK_SIZE, 16);
+
+        std::vector<std::string> errors;
+
+        //  Take 4 blocks and keep 2 live, so 2 are unused.
+        std::vector<void*> blocks;
+        for (size_t i = 0; i < 4; i++){
+            blocks.push_back(pool.allocate());
+        }
+        pool.free(blocks[0]);
+        pool.free(blocks[1]);
+        errors.push_back(check(pool.current_allocations() == 2, "Two blocks should be live."));
+        errors.push_back(check(pool.total_allocations() == 4, "total_allocations() should count live + unused."));
+
+        //  A target above the total is a no-op.
+        errors.push_back(check(pool.prune_unused(10) == 0, "A target above the total should free nothing."));
+        errors.push_back(check(pool.total_allocations() == 4, "The pool should be unchanged after a no-op prune."));
+
+        //  A target between the live count and the total frees only the excess:
+        //  down to 3 blocks in total means freeing 1 of the 2 unused.
+        errors.push_back(check(pool.prune_unused(3) == 1, "A target of 3 should free 1 unused block."));
+        errors.push_back(check(pool.total_allocations() == 3, "The pool should hold 3 blocks after pruning to 3."));
+        errors.push_back(check(pool.current_allocations() == 2, "Live blocks should be untouched."));
+
+        //  A target at the live count frees the last unused block; at or below
+        //  it, every unused block goes and nothing live can be freed.
+        errors.push_back(check(pool.prune_unused(2) == 1, "A target at the live count should free the last unused block."));
+        errors.push_back(check(pool.total_allocations() == 2, "Only the live blocks should remain."));
+        errors.push_back(check(pool.prune_unused(0) == 0, "With nothing unused, a target of 0 frees nothing."));
+
+        //  The live blocks are still usable.
+        fill_and_check((uint8_t*)blocks[2], BLOCK_SIZE, 5);
+        fill_and_check((uint8_t*)blocks[3], BLOCK_SIZE, 6);
+        pool.free(blocks[2]);
+        pool.free(blocks[3]);
+
+        //  The peak tracker can be cleared to start a fresh window.
+        errors.push_back(check(pool.peak_allocations() == 4, "The peak should still be 4 before clearing."));
+        pool.clear_peak_allocations();
+        errors.push_back(check(pool.peak_allocations() == 0, "clear_peak_allocations() should reset the peak."));
+        void* block = pool.allocate();
+        errors.push_back(check(pool.peak_allocations() == 1, "The peak should count again after clearing."));
+        pool.free(block);
+
+        for (const std::string& error : errors){
+            if (!error.empty()){
+                return UnitTestResult(error);
+            }
+        }
+        return true;
+    }
+};
+
+
 }
 
 
@@ -230,6 +292,7 @@ void add_tests_MemoryPool(UnitTestDatabase& database){
     database.add<Test_MemoryPool_GrowAndTrim>();
     database.add<Test_MemoryPool_Move>();
     database.add<Test_MemoryPool_TooSmall>();
+    database.add<Test_MemoryPool_PruneTo>();
 }
 
 

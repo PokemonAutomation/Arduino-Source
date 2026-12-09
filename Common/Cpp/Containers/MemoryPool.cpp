@@ -79,13 +79,37 @@ size_t MemoryPool::current_allocations() const{
     return m_current_allocations;
 }
 
+size_t MemoryPool::total_allocations() const{
+    return m_current_allocations + m_unused_allocations;
+}
+
 size_t MemoryPool::peak_allocations() const{
     return m_peak_allocations;
 }
 
-size_t MemoryPool::prune_unused(){
-    const size_t ret = m_unused_allocations;
-    release_unused();
+void MemoryPool::clear_peak_allocations(){
+    m_peak_allocations = 0;
+}
+
+size_t MemoryPool::prune_unused(size_t target_size){
+    //  Free unused blocks until the pool holds at most `target_size` blocks in
+    //  total, but never below the # of live blocks, which belong to the caller.
+    //  A target at or below the live count frees every unused block; one at or
+    //  above the current total is a no-op.
+    const size_t total = m_current_allocations + m_unused_allocations;
+    if (total <= target_size){
+        return 0;
+    }
+    size_t ret = total - target_size;
+    if (ret > m_unused_allocations){
+        ret = m_unused_allocations;
+    }
+    for (size_t i = 0; i < ret; i++){
+        void* next = *(void**)m_free;
+        aligned_free(m_free);
+        m_free = next;
+        m_unused_allocations--;
+    }
     return ret;
 }
 
