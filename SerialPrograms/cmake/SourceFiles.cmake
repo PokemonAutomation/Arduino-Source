@@ -1222,6 +1222,8 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/YUVConversion/Kernels_YUVConversion_arm64_NEON.cpp
     Source/Kernels/YUVConversion/Kernels_YUVConversion_Core.h
     Source/Kernels/YUVConversion/Kernels_YUVConversion_Default.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Benchmark.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Benchmark.h
     Source/Kernels/YUVConversion/Kernels_YUVConversion_Tests.cpp
     Source/Kernels/YUVConversion/Kernels_YUVConversion_Tests.h
     Source/Kernels/YUVConversion/Kernels_YUVConversion_x64_AVX2.cpp
