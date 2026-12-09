@@ -349,9 +349,45 @@ std::vector<InputPiece> split_into_pieces(Milliseconds hold, Milliseconds releas
 }
 
 
+//  While alive, keep console "console_id" in external-input mode, so the
+//  keyboard and the window losing focus leave the queued MCP inputs alone. See
+//  `TrackableConsole::begin_external_input()`.
+//  The constructor throws `std::runtime_error` if the console is not found. If
+//  the console closes first, the destructor does nothing.
+class ExternalInputScope{
+public:
+    explicit ExternalInputScope(uint64_t console_id)
+        : m_console_id(console_id)
+    {
+        const std::string error = ProgramTracker::instance().run_on_console(
+            console_id,
+            [](TrackableConsole& console){ console.begin_external_input(); }
+        );
+        if (!error.empty()){
+            throw std::runtime_error(error);
+        }
+    }
+    ~ExternalInputScope(){
+        ProgramTracker::instance().run_on_console(
+            m_console_id,
+            [](TrackableConsole& console){ console.end_external_input(); }
+        );
+    }
+    ExternalInputScope(const ExternalInputScope&) = delete;
+    void operator=(const ExternalInputScope&) = delete;
+
+private:
+    const uint64_t m_console_id;
+};
+
+
 //  Given a console ID, a controller input and the pieces of time to hold it
 //  (from `split_into_pieces()`), send them to the console's first controller
 //  and wait until they have played out.
+//
+//  The console stays in external-input mode (`ExternalInputScope`) for the
+//  whole call. Without it, the user switching to another window cancels the
+//  queued inputs, and the keyboard would replace them.
 //
 //  The pieces go out in batches that keep at most INPUT_LOOKAHEAD queued ahead
 //  of the Switch:
@@ -385,6 +421,7 @@ void play_controller_input(
     Milliseconds sent_duration(0);
     size_t next_piece = 0;
     try{
+        ExternalInputScope external_input(console_id);
         while (next_piece < pieces.size()){
             //  Send the next batch once less than half of INPUT_LOOKAHEAD is queued.
             canceller.wait_until(queued_until - INPUT_LOOKAHEAD / 2);
