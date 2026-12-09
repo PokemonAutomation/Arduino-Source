@@ -61,8 +61,10 @@ public:
     //  Set what the server does with a client that connects while another
     //  one is being served. The default, BusyPolicy::REJECT, closes the new
     //  client at once. BusyPolicy::QUEUE makes it wait its turn, for
-    //  clients that open several connections at a time. Safe to call from
-    //  any thread, before or after "start()".
+    //  clients that open several connections at a time. A connection that
+    //  sends nothing for 10 seconds is closed, so a silent client blocks
+    //  the others for at most that long. Safe to call from any thread,
+    //  before or after "start()".
     void set_busy_policy(AbstractServerSocket::BusyPolicy busy_policy);
 
 

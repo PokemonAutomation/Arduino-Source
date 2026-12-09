@@ -62,6 +62,14 @@ constexpr size_t MAX_BUFFER_BYTES = 2u << 20;
 //  finish in milliseconds, so this is very generous.
 constexpr std::chrono::milliseconds WRITE_TIMEOUT{30000};
 
+//  A connection that sends nothing for this long is closed: one that waits
+//  between requests is closed quietly, and one stuck in a partial request
+//  gets "408 Request Timeout". The server serves one connection at a time,
+//  so without this a silent client, e.g. a browser's spare preconnected
+//  socket, would keep every other client out (or, with BusyPolicy::QUEUE,
+//  waiting) for as long as it stays open.
+constexpr std::chrono::milliseconds IDLE_TIMEOUT{10000};
+
 
 bool is_token_char(char c){
     return std::isalnum((unsigned char)c) != 0
@@ -463,6 +471,10 @@ void HttpServer::connection_task(const std::shared_ptr<Connection>& conn){
     //  the body is still pending.
     bool sent_continue = false;
 
+    //  When the connection last made progress: it connected, data arrived,
+    //  or a response was written. Used for IDLE_TIMEOUT.
+    std::chrono::steady_clock::time_point last_progress = std::chrono::steady_clock::now();
+
     while (true){
         if (m_stop_requested.load(std::memory_order_acquire) ||
             conn->dead.load(std::memory_order_acquire)
@@ -502,12 +514,29 @@ void HttpServer::connection_task(const std::shared_ptr<Connection>& conn){
             //  what the parse just saw: with a partial request,
             //  "!buffer.empty()" alone is permanently true and would spin
             //  this loop at 100% CPU until the request completes.
-            std::unique_lock<Mutex> lg(conn->lock);
-            conn->cv.wait_for(lg, std::chrono::milliseconds(10), [this, &conn, buffer_size]{
-                return conn->buffer.size() != buffer_size
-                    || conn->dead.load(std::memory_order_relaxed)
-                    || m_stop_requested.load(std::memory_order_relaxed);
-            });
+            bool received_data;
+            {
+                std::unique_lock<Mutex> lg(conn->lock);
+                conn->cv.wait_for(lg, std::chrono::milliseconds(10), [this, &conn, buffer_size]{
+                    return conn->buffer.size() != buffer_size
+                        || conn->dead.load(std::memory_order_relaxed)
+                        || m_stop_requested.load(std::memory_order_relaxed);
+                });
+                received_data = conn->buffer.size() != buffer_size;
+            }
+            const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+            if (received_data){
+                last_progress = now;
+            }else if (now - last_progress >= IDLE_TIMEOUT){
+                if (buffer_size > 0){
+                    Response response;
+                    response.status = 408;
+                    response.body = "The request did not arrive in time.\n";
+                    write_response(conn, response, false);
+                }
+                end_connection(conn);
+                break;
+            }
             continue;
         }
 
@@ -561,7 +590,9 @@ void HttpServer::connection_task(const std::shared_ptr<Connection>& conn){
             break;
         }
         //  Keep-alive: the next request (possibly already buffered) is
-        //  picked up at the top of the loop.
+        //  picked up at the top of the loop. The idle time counts from now,
+        //  not from when the request arrived.
+        last_progress = std::chrono::steady_clock::now();
     }
 
     conn->dead.store(true, std::memory_order_release);
