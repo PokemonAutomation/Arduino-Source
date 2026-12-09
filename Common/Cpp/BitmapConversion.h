@@ -29,4 +29,7 @@ std::string pack_bit_vector_to_base64(const std::vector<bool> &vec);
 
 std::vector<bool> unpack_bit_vector_from_base64(const std::string &b64, size_t original_size);
 
+// Given any bytes in "in", write their base64 text to "out". Always returns true.
+bool base64_encode(std::string &out, const std::string &in);
+
 #endif
