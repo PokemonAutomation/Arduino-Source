@@ -390,15 +390,15 @@ int run_program(int argc, char *argv[]){
 
     //  The MCP server lets AI agents control the Switch. With "--mcp", it runs
     //  from launch; if it fails to start, the error is in the log and the app
-    //  runs on without it.
-    std::unique_ptr<Integration::McpServerHost> mcp_server;
-    
+    //  runs on without it. The main window's checkbox can start it later, so
+    //  the server always exists.
+    std::unique_ptr<Integration::McpServerHost> mcp_server =
+        std::make_unique<Integration::McpServerHost>(mcp_port, close_app_for_mcp_server);
     if (args.start_mcp_server){
-        mcp_server = std::make_unique<Integration::McpServerHost>(mcp_port, close_app_for_mcp_server);
         mcp_server->start();
     }
 
-    MainWindow w;
+    MainWindow w(*mcp_server);
     w.show();
     w.raise(); // bring the window to front on macOS
     set_permissions(w);
@@ -410,10 +410,8 @@ int run_program(int argc, char *argv[]){
     PERSISTENT_SETTINGS().write();
 
     //  Stop taking tool calls before the main window and its panel go away.
-    if (mcp_server){
-        mcp_server->stop();
-        mcp_server.reset();
-    }
+    //  The server itself stays until after the window, which refers to it.
+    mcp_server->stop();
 
     return ret;
 }
