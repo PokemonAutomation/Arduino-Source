@@ -26,3 +26,4 @@ void run_on_object_thread_and_wait(QObject* object, std::function<void()> lambda
 
 }
 #endif
+// CI baseline: no functional change; verifies the clang jobs on a no-op diff.
