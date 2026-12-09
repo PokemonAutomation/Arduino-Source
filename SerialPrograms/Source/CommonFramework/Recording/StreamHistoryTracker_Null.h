@@ -9,7 +9,7 @@
 #ifndef PokemonAutomation_StreamHistoryTracker_Null_H
 #define PokemonAutomation_StreamHistoryTracker_Null_H
 #include "Common/Cpp/Logging/AbstractLogger.h"
-#include "CommonFramework/VideoPipeline/Backends/VideoFrameQt.h"
+#include "CommonFramework/VideoPipeline/VideoFrame.h"
 
 namespace PokemonAutomation{
 

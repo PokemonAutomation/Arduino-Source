@@ -189,7 +189,7 @@ void CameraVideoSource::set_video_output(QGraphicsVideoItem& item){
             if (!m_last_frame.push_frame(frame, now)){
                 return;
             }
-            report_source_frame(std::make_shared<VideoFrame>(now, frame));
+            report_source_frame(std::make_shared<QtVideoFrame>(now, frame));
         },
         Qt::DirectConnection
     );
