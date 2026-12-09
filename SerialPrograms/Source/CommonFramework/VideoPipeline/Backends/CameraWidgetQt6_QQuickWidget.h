@@ -12,6 +12,7 @@
 
 #include <QWidget>
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <QVideoWidget>
 #include <QCameraDevice>
@@ -130,6 +131,15 @@ private:
         //  release semantics on the GUI thread; loaded with acquire semantics
         //  on the camera's frame delivery thread.
         std::atomic<uint64_t> gui_frame_seqnum{0};
+        //  Seqnum of the last frame rendered by the queued GUI lambda. Only
+        //  touched on the GUI thread. Used to skip redundant re-renders while
+        //  the GUI catches up (several queued events may carry the same frame).
+        uint64_t last_rendered_seqnum{0};
+        //  Reports a rendered frame to the source's listeners. Set while the
+        //  source is alive and cleared in its destructor (which runs on the
+        //  GUI thread, like the queued lambdas), so a pending event can't
+        //  outlive the source.
+        std::function<void(WallClock)> report_rendered;
     };
 
     std::shared_ptr<FrameState> m_frame_state;
