@@ -30,10 +30,11 @@
 #ifndef PokemonAutomation_Common_Mcp_McpServer_H
 #define PokemonAutomation_Common_Mcp_McpServer_H
 
+#include <cstdint>
 #include <map>
-#include <mutex>
 #include <string>
 #include <vector>
+#include "Common/Cpp/Concurrency/Mutex.h"
 #include "Common/Cpp/HttpServer/AbstractHttpServer.h"
 #include "Common/Cpp/Json/JsonValue.h"
 #include "Common/Cpp/Logging/AbstractLogger.h"
@@ -80,7 +81,7 @@ private:
     ToolRegistry& m_tools;
     const McpServerConfig m_config;
 
-    mutable std::mutex m_lock;
+    mutable Mutex m_lock;
     std::map<std::string, uint64_t> m_sessions;     //  session ID -> creation order
     uint64_t m_session_counter = 0;
 };

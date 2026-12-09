@@ -9,6 +9,7 @@
 #include <chrono>
 #include <random>
 #include "Common/Cpp/Color.h"
+#include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Json/JsonArray.h"
 #include "JsonRpc.h"
 #include "McpServer.h"
@@ -56,9 +57,9 @@ bool constant_time_equals(const std::string& a, const std::string& b){
 }
 
 std::string random_hex(size_t bytes){
-    static std::mutex lock;
+    static Mutex lock;
     static std::mt19937_64 rng(std::random_device{}());
-    std::lock_guard<std::mutex> lg(lock);
+    std::lock_guard<Mutex> lg(lock);
     const char* digits = "0123456789abcdef";
     std::string ret;
     for (size_t c = 0; c < bytes; c++){
@@ -126,7 +127,7 @@ McpServer::McpServer(Logger& logger, ToolRegistry& tools, McpServerConfig config
 {}
 
 size_t McpServer::active_sessions() const{
-    std::lock_guard<std::mutex> lg(m_lock);
+    std::lock_guard<Mutex> lg(m_lock);
     return m_sessions.size();
 }
 
@@ -160,8 +161,7 @@ bool McpServer::check_access(const AbstractHttpServer::Request& request, Abstrac
             m_logger.log("[McpServer] Rejected request without a valid access token", COLOR_RED);
             json_response(response, 401, JsonRpc::error_response(
                 JsonValue(), int(JsonRpcError::INVALID_REQUEST),
-                "Missing or wrong access token. Send \"Authorization: Bearer <token>\" "
-                "with the token shown in SerialPrograms' AI Agent Server program."
+                "Missing or wrong access token. Send \"Authorization: Bearer <token>\"."
             ));
             return true;
         }
@@ -182,7 +182,7 @@ void McpServer::handle(const AbstractHttpServer::Request& request, AbstractHttpS
     const std::string& session_id = request.header("mcp-session-id");
 
     if (request.method == "DELETE"){
-        std::lock_guard<std::mutex> lg(m_lock);
+        std::lock_guard<Mutex> lg(m_lock);
         if (session_id.empty() || m_sessions.erase(session_id) == 0){
             text_response(response, 404, "Session not found.\n");
             return;
@@ -217,10 +217,10 @@ void McpServer::handle(const AbstractHttpServer::Request& request, AbstractHttpS
     //  A request with a session id must have a live session. Requests without
     //  one are served sessionless on purpose: strict servers reject them (the
     //  spec wants that for non-initialize requests), but staying lenient keeps
-    //  simple clients and the tests working, and the endpoint is localhost-
-    //  only and token-gated, so there's nothing to gain from strictness here.
+    //  simple clients and the tests working. A session id grants no access:
+    //  the access checks above already ran.
     if (!session_id.empty()){
-        std::lock_guard<std::mutex> lg(m_lock);
+        std::lock_guard<Mutex> lg(m_lock);
         if (m_sessions.find(session_id) == m_sessions.end()){
             //  The spec's signal for "session expired; initialize again".
             json_response(response, 404, JsonRpc::error_response(
@@ -348,7 +348,8 @@ std::string McpServer::handle_message(const JsonValue& message, std::string& new
             if (tool == nullptr){
                 return JsonRpc::error_response(id, int(JsonRpcError::INVALID_PARAMS), "Unknown tool: " + name);
             }
-            JsonValue arguments;
+            //  Clients may leave out "arguments" for a tool that takes none.
+            JsonValue arguments = JsonObject();
             if (params.is_object()){
                 const JsonValue* args = params.to_object_throw().get_value("arguments");
                 if (args != nullptr && !args->is_null()){
@@ -373,6 +374,9 @@ std::string McpServer::handle_message(const JsonValue& message, std::string& new
                 }
             }catch (const std::exception& e){
                 result = McpToolResult::error(e.what());
+            }catch (const Exception& e){
+                //  The project's exceptions don't derive from std::exception.
+                result = McpToolResult::error(e.message());
             }
             auto millis = std::chrono::duration_cast<std::chrono::milliseconds>(
                 std::chrono::steady_clock::now() - start
@@ -386,6 +390,9 @@ std::string McpServer::handle_message(const JsonValue& message, std::string& new
     }catch (const std::exception& e){
         m_logger.log(std::string("[McpServer] Error handling ") + request.method + ": " + e.what(), COLOR_RED);
         return JsonRpc::error_response(id, int(JsonRpcError::INTERNAL_ERROR), std::string("Internal error: ") + e.what());
+    }catch (const Exception& e){
+        m_logger.log("[McpServer] Error handling " + request.method + ": " + e.message(), COLOR_RED);
+        return JsonRpc::error_response(id, int(JsonRpcError::INTERNAL_ERROR), "Internal error: " + e.message());
     }
 
     //  Includes "server/discover" (protocol 2026-07-28): "method not found"
@@ -419,7 +426,7 @@ JsonValue McpServer::handle_initialize(const JsonValue& params, std::string& new
 
     new_session_id = random_hex(16);
     {
-        std::lock_guard<std::mutex> lg(m_lock);
+        std::lock_guard<Mutex> lg(m_lock);
         m_sessions[new_session_id] = ++m_session_counter;
         //  Clients that vanish never send DELETE; drop the oldest sessions.
         while (m_sessions.size() > MAX_SESSIONS){
