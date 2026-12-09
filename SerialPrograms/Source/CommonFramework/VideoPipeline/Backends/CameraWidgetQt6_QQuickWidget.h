@@ -22,8 +22,9 @@
 #include "CommonFramework/Tools/StatAccumulator.h"
 #include "CommonFramework/VideoPipeline/VideoSource.h"
 #include "CommonFramework/VideoPipeline/CameraInfo.h"
-#include "QVideoFrameCache.h"
-#include "SnapshotManager.h"
+#include "CommonFramework/VideoPipeline/VideoFrameCache.h"
+#include "CommonFramework/VideoPipeline/SnapshotManager.h"
+#include "VideoFrameQt.h"
 #include "CameraImplementations.h"
 
 //#include <iostream>
@@ -126,7 +127,7 @@ private:
         explicit FrameState(Logger& logger)
             : cache(logger)
         {}
-        QVideoFrameCache cache;
+        VideoFrameCache cache;
         //  Single-slot flow control without a CAS: local event counters.
         //  The camera thread increments posted_count when it queues a delivery
         //  (release store); the GUI thread increments consumed_count when the
@@ -148,6 +149,7 @@ private:
     };
 
     std::shared_ptr<FrameState> m_frame_state;
+    QVideoFrameDuplicateFilter m_duplicate_filter;
     SnapshotManager m_snapshot_manager;
 };
 
