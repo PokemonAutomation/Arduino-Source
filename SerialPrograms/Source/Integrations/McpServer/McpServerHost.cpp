@@ -6,7 +6,12 @@
 
 #include <chrono>
 #include <format>
+#include <memory>
 #include <stdexcept>
+#include <QApplication>
+#include <QMetaObject>
+#include <QTimer>
+#include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Logging/GlobalLogger.h"
 #include "CommonFramework/Globals.h"
 #include "CommonFramework/Tools/GlobalThreadPools.h"
@@ -129,6 +134,48 @@ void McpServerHost::on_listen_finished(const std::string& error_message){
     m_listen_finished_count++;
     m_listen_error = error_message;
     m_listen_finished_cv.notify_all();
+}
+
+
+
+namespace{
+
+//  Close the entire app after a short delay. Called by the global server's
+//  "shutdown_app" tool from the server's thread. The delay lets the tool's
+//  reply reach the agent before the app stops the server.
+void close_app_for_mcp_server(){
+    QMetaObject::invokeMethod(
+        qApp,
+        []{
+            const std::chrono::milliseconds reply_delay(500);
+            QTimer::singleShot(reply_delay, qApp, []{ QApplication::closeAllWindows(); });
+        },
+        Qt::QueuedConnection
+    );
+}
+
+//  The server of "global_mcp_server()": empty until
+//  "set_up_global_mcp_server()" and after "shut_down_global_mcp_server()".
+std::unique_ptr<McpServerHost>& global_mcp_server_ptr(){
+    static std::unique_ptr<McpServerHost> server;
+    return server;
+}
+
+}
+
+void set_up_global_mcp_server(uint16_t port){
+    global_mcp_server_ptr() = std::make_unique<McpServerHost>(port, close_app_for_mcp_server);
+}
+void shut_down_global_mcp_server(){
+    //  The destructor stops the server.
+    global_mcp_server_ptr().reset();
+}
+McpServerHost& global_mcp_server(){
+    std::unique_ptr<McpServerHost>& server = global_mcp_server_ptr();
+    if (!server){
+        throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "The MCP server is not set up.");
+    }
+    return *server;
 }
 
 

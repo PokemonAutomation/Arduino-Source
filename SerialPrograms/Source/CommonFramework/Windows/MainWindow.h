@@ -64,16 +64,21 @@ private:
 
     void update_wallpaper();
 
+    //  Callback function when user uses UI to enable/disable MCP server.
+    void set_mcp_server_enabled(bool enabled);
+    //  Set up MCP server info text.
+    void update_mcp_server_text();
+
 private:
     WallpaperWidget* centralwidget = nullptr;
-    QMenuBar* menubar;
-//    QStatusBar* statusbar;
+    QMenuBar* menubar = nullptr;
+//    QStatusBar* statusbar = nullptr;
 
 //    ProgramTabs* m_program_list = nullptr;
     ProgramSelect* m_program_list = nullptr;
-    QVBoxLayout* m_right_panel_layout;
+    QVBoxLayout* m_right_panel_layout = nullptr;
 
-    QWidget* m_settings;
+    QWidget* m_settings = nullptr;
 
     //  Keep a reference to the panel descriptor since it is referenced by the
     //  panel instance and the original descriptor may destroyed at any time.
@@ -84,9 +89,13 @@ private:
     std::unique_ptr<ButtonDiagram> m_button_diagram;
     std::unique_ptr<LoggerWindow> m_output_window;
 
-    QLabel* m_sleep_text;
-    QCheckBox* m_sleep_box;
+    QLabel* m_sleep_text = nullptr;
+    QCheckBox* m_sleep_box = nullptr;
     std::unique_ptr<SleepSuppressScope> m_sleep_scope;
+
+    //  The MCP server's row. Both stay nullptr outside developer mode.
+    QLabel* m_mcp_server_text = nullptr;
+    QCheckBox* m_mcp_server_box = nullptr;
 
     bool m_pending_resize = false;
     bool m_pending_move = false;
