@@ -21,7 +21,8 @@
  *  pool is destroyed. A block still live at destruction belongs to the caller,
  *  and freeing it afterwards is undefined.
  *
- *  `allocate()` and `free()` are safe from any number of threads.
+ *  `allocate()` and `free()` are not synchronized: if threads share a pool,
+ *  the caller must synchronize them.
  *
  */
 
@@ -29,7 +30,6 @@
 #define PokemonAutomation_Containers_MemoryPool_H
 
 #include <stddef.h>
-#include "Common/Cpp/Concurrency/Mutex.h"
 
 namespace PokemonAutomation{
 
@@ -60,8 +60,7 @@ public:
 
     //  Deallocate all unused blocks.
     //  Returns the # of blocks freed.
-    //  Const because it only changes the pool's cache, not what it has handed out.
-    size_t prune_unused() const;
+    size_t prune_unused();
 
     //  Returns a new block of memory of size "allocation_size" with PA_ALIGNMENT.
     //  Throws `std::bad_alloc` if the memory allocation failed.
@@ -73,19 +72,17 @@ public:
 
 
 private:
-    //  Free every unused block. Call under the lock.
-    void release_unused() const;
+    //  Free every unused block.
+    void release_unused();
 
     size_t m_allocation_size;
     size_t m_max_allocations;
     //  Blocks handed out, and the most there have been.
     size_t m_current_allocations;
     size_t m_peak_allocations;
-    //  Blocks on the free list, and the front of it. Mutable because
-    //  `prune_unused()` is const: it only changes the pool's cache.
-    mutable size_t m_unused_allocations;
-    mutable void* m_free;
-    mutable Mutex m_lock;
+    //  Blocks on the free list, and the front of it.
+    size_t m_unused_allocations;
+    void* m_free;
 };
 
 

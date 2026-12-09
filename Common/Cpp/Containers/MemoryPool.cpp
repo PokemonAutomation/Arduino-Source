@@ -16,7 +16,6 @@ namespace PokemonAutomation{
 
 MemoryPool::~MemoryPool(){
     //  Blocks still handed out belong to the caller. See the class comment.
-    std::lock_guard<Mutex> lg(m_lock);
     release_unused();
 }
 
@@ -40,7 +39,6 @@ void MemoryPool::operator=(MemoryPool&& x){
     if (this == &x){
         return;
     }
-    std::lock_guard<Mutex> lg(m_lock);
     //  Free our own unused blocks before taking over. Blocks this pool has
     //  handed out belong to the caller, like in the destructor.
     release_unused();
@@ -78,25 +76,20 @@ MemoryPool::MemoryPool(size_t allocation_size, size_t max_allocations)
 }
 
 size_t MemoryPool::current_allocations() const{
-    std::lock_guard<Mutex> lg(m_lock);
     return m_current_allocations;
 }
 
 size_t MemoryPool::peak_allocations() const{
-    std::lock_guard<Mutex> lg(m_lock);
     return m_peak_allocations;
 }
 
-size_t MemoryPool::prune_unused() const{
-    std::lock_guard<Mutex> lg(m_lock);
+size_t MemoryPool::prune_unused(){
     const size_t ret = m_unused_allocations;
     release_unused();
     return ret;
 }
 
 void* MemoryPool::allocate(){
-    std::lock_guard<Mutex> lg(m_lock);
-
     void* ret = m_free;
     if (ret != nullptr){
         //  Pop the front of the free list. The first bytes of a free block are
@@ -120,8 +113,6 @@ void MemoryPool::free(void* ptr){
         return;
     }
 
-    std::lock_guard<Mutex> lg(m_lock);
-
     //  Push the block onto the front of the free list.
     *(void**)ptr = m_free;
     m_free = ptr;
@@ -143,7 +134,7 @@ void MemoryPool::free(void* ptr){
 }
 
 
-void MemoryPool::release_unused() const{
+void MemoryPool::release_unused(){
     void* ptr = m_free;
     while (ptr != nullptr){
         void* next = *(void**)ptr;

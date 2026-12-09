@@ -4,17 +4,17 @@
  *
  *  Checks that blocks are usable and reused, that the live and peak counts are
  *  right, that the pool grows past `max_allocations` to match the live count and
- *  trims back to it, that `prune_unused()` frees the unused blocks, that moves
- *  take over the pool, and that concurrent `allocate()`/`free()` from many
- *  threads neither crashes nor corrupts the free list.
+ *  trims back to it, that `prune_unused()` frees the unused blocks, and that
+ *  moves take over the pool.
+ *
+ *  The pool is not synchronized, so there is no multi-threaded test: the caller
+ *  synchronizes a shared pool.
  *
  */
 
 #include <stdint.h>
 #include <format>
-#include <random>
 #include <string>
-#include <thread>
 #include <vector>
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
@@ -221,74 +221,6 @@ public:
 };
 
 
-class Test_MemoryPool_Threads : public UnitTest{
-public:
-    Test_MemoryPool_Threads()
-        : UnitTest("Common::MemoryPool - allocate() and free() from many threads")
-    {}
-
-    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
-        constexpr size_t BLOCK_SIZE = 256;
-        constexpr size_t MAX = 8;
-        constexpr int THREADS = 4;
-        constexpr int ITERATIONS = 500;
-
-        MemoryPool pool(BLOCK_SIZE, MAX);
-
-        std::vector<std::thread> threads;
-        for (int t = 0; t < THREADS; t++){
-            threads.emplace_back([&pool, t]{
-                std::mt19937 generator(1000 + t);
-                std::uniform_int_distribution<size_t> count_distribution(1, 5);
-                for (int i = 0; i < ITERATIONS; i++){
-                    const size_t count = count_distribution(generator);
-                    std::vector<void*> blocks;
-                    for (size_t c = 0; c < count; c++){
-                        blocks.push_back(pool.allocate());
-                    }
-                    for (size_t c = 0; c < count; c++){
-                        fill_and_check((uint8_t*)blocks[c], BLOCK_SIZE, (uint8_t)(c * 7));
-                    }
-                    for (void* block : blocks){
-                        pool.free(block);
-                    }
-                }
-            });
-        }
-        for (std::thread& thread : threads){
-            thread.join();
-        }
-
-        std::vector<std::string> errors;
-        errors.push_back(check(pool.current_allocations() == 0, "current_allocations() should be back to 0."));
-        const size_t unused = pool.prune_unused();
-        errors.push_back(check(unused <= MAX, "The pool should keep at most max_allocations blocks."));
-        errors.push_back(check(pool.peak_allocations() >= 1, "peak_allocations() should be at least 1."));
-
-        //  The free list is still intact: MAX blocks can be had without a new
-        //  allocation, and every one of them is usable.
-        std::vector<void*> blocks;
-        for (size_t i = 0; i < unused; i++){
-            blocks.push_back(pool.allocate());
-        }
-        for (size_t i = 0; i < blocks.size(); i++){
-            fill_and_check((uint8_t*)blocks[i], BLOCK_SIZE, (uint8_t)(i * 13));
-        }
-        for (void* block : blocks){
-            pool.free(block);
-        }
-
-        for (const std::string& error : errors){
-            if (!error.empty()){
-                return UnitTestResult(error);
-            }
-        }
-        return true;
-    }
-};
-
-
-
 }
 
 
@@ -298,7 +230,6 @@ void add_tests_MemoryPool(UnitTestDatabase& database){
     database.add<Test_MemoryPool_GrowAndTrim>();
     database.add<Test_MemoryPool_Move>();
     database.add<Test_MemoryPool_TooSmall>();
-    database.add<Test_MemoryPool_Threads>();
 }
 
 
