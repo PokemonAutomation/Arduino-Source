@@ -300,6 +300,11 @@ void McpServer::handle(const AbstractHttpServer::Request& request, AbstractHttpS
     if (!new_session_id.empty()){
         response.headers.emplace_back("Mcp-Session-Id", new_session_id);
     }
+    //  The HTTP server serves one connection at a time and keeps an idle one
+    //  open, so a client that keeps its connection would lock out every other
+    //  client, including a second connection from the same client. Closing
+    //  after each reply frees the server for the next request.
+    response.connection_close = true;
 }
 
 

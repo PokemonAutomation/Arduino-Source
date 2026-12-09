@@ -91,7 +91,9 @@ struct TestMcpClient{
     Waiter waiter;
     std::string received;
     std::atomic<int> connected{0};
+    std::atomic<int> disconnected{0};
     std::string connect_error;
+    uint16_t port = 0;
 
     struct Listener : AbstractClientSocket::Listener{
         TestMcpClient* client;
@@ -112,6 +114,11 @@ struct TestMcpClient{
             }
             client->waiter.notify();
         }
+
+        virtual void on_disconnect(const std::string& error_message) override{
+            client->disconnected++;
+            client->waiter.notify();
+        }
     } listener_impl;
 
     ClientSocket socket;
@@ -123,11 +130,15 @@ struct TestMcpClient{
         socket.add_listener(listener_impl);
     }
 
-    bool connect(uint16_t port){
+    //  Given the server's port, connect to it and return whether that worked.
+    //  `request()` calls it again after the server closed the connection.
+    bool connect(uint16_t server_port){
+        port = server_port;
+        const int connected_before = connected.load();
         socket.connect("127.0.0.1", port);
         const bool finished = waiter.wait_for(
             MCP_TEST_WAIT,
-            [this]{ return connected.load() >= 1; }
+            [this, connected_before]{ return connected.load() > connected_before; }
         );
         if (!finished){
             return false;
@@ -153,7 +164,10 @@ struct TestMcpClient{
         received.clear();
     }
 
-    //  Sends one request and reads the response.
+    //  Sends one request and reads the response. Like a real HTTP client, it
+    //  reconnects first if the server closed the previous connection, and it
+    //  waits for that close after a "Connection: close" response, so the
+    //  server is free for the next connection when this returns.
     bool request(
         const std::string& method,
         const std::string& path,
@@ -162,6 +176,10 @@ struct TestMcpClient{
         RawResponse& out,
         std::string& error
     ){
+        if (disconnected.load() >= connected.load() && !connect(port)){
+            error = "The client did not reconnect";
+            return false;
+        }
         clear_received();
         std::string request = method + " " + path + " HTTP/1.1\r\n";
         for (const auto& [name, value] : headers){
@@ -228,6 +246,15 @@ struct TestMcpClient{
             const size_t needed = head_end + 4 + content_length;
             if (data.size() >= needed){
                 out.body = data.substr(head_end + 4, content_length);
+                const auto connection = out.headers.find("connection");
+                if (connection != out.headers.end() && connection->second == "close"
+                    && !waiter.wait_for(MCP_TEST_WAIT, [this]{
+                        return disconnected.load() >= connected.load();
+                    })
+                ){
+                    error = "The server did not close the connection after \"Connection: close\"";
+                    return false;
+                }
                 return true;
             }
             if (!waiter.wait_for(MCP_TEST_WAIT, [this, needed]{
@@ -420,6 +447,8 @@ public:
                 }else{
                     if (response.status != 200){
                         error = "initialize was answered with " + std::to_string(response.status);
+                    }else if (response.headers["connection"] != "close"){
+                        error = "initialize was not answered with \"Connection: close\"";
                     }else{
                         const std::string& session = response.headers.count("mcp-session-id")
                             ? response.headers.at("mcp-session-id") : "";
@@ -1055,8 +1084,9 @@ public:
                 }
 
                 //  Two initializes in one batch are ambiguous: one HTTP response
-                //  can carry only one Mcp-Session-Id header. The response above
-                //  is keep-alive, so this rides the same connection.
+                //  can carry only one Mcp-Session-Id header. The server closed
+                //  the connection after the response above, so the client
+                //  reconnects for this one.
                 if (error.empty()){
                     if (!client.request("POST", "/mcp", {{"Content-Type", "application/json"}},
                         "[" + rpc(1, "initialize") + "," + rpc(2, "initialize") + "]", response, error
