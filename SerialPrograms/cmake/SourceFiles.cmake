@@ -57,6 +57,10 @@ file(GLOB CORE_LIBRARY_SOURCES
     ../Common/Cpp/Containers/FixedLimitVector.tpp
     ../Common/Cpp/Containers/GuardPageBuffer.cpp
     ../Common/Cpp/Containers/GuardPageBuffer.h
+    ../Common/Cpp/Containers/MemoryPool.cpp
+    ../Common/Cpp/Containers/MemoryPool.h
+    ../Common/Cpp/Containers/MemoryPool_Tests.cpp
+    ../Common/Cpp/Containers/MemoryPool_Tests.h
     ../Common/Cpp/Containers/Pimpl.h
     ../Common/Cpp/Containers/Pimpl.tpp
     ../Common/Cpp/CpuId/CpuId.cpp
