@@ -87,7 +87,7 @@ static std::array<size_t, 2> find_occupied_slots_in_box(
         ss << "\n";
     }
 
-    env.log(ss.str());
+    env.log_info(ss.str());
     env.log_to_ui("Empty: " + std::to_string(num_empty_slots) + "/30");
 
     return first_pokemon_slot;
@@ -147,7 +147,7 @@ void read_summary_screen(
     cur_pokemon_info.ball_slug = ball_reader.read_ball(screen);
 
     const StatsHuntGenderFilter gender = BoxGenderDetector::detect(screen);
-    env.console.log("Gender: " + gender_to_string(gender), COLOR_GREEN);
+    env.console.log_info("Gender: " + gender_to_string(gender), COLOR_GREEN);
     cur_pokemon_info.gender = gender;
 
     const int ot_id = summary_reader.read_original_trainer_id(env.console, screen);
@@ -168,7 +168,7 @@ void read_summary_screen(
     const int level = summary_reader.read_level(env.console, screen);
     if (level < 0 || level > 100){
         dump_image(env.console, ProgramInfo(), "ReadSummary_Level", screen);
-        env.console.log("Failed to read level from summary screen.", COLOR_RED);
+        env.console.log_warning("Failed to read level from summary screen.");
     }else{
         cur_pokemon_info.level = static_cast<uint8_t>(level);
     }
@@ -208,7 +208,7 @@ std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
         const size_t box = first_box + box_idx;
         navigate_to_box_slot(env, context, {box, 0, 0});
         const std::string message = "Checking box " + std::to_string(box_idx + 1) + "/" + std::to_string(box_count);
-        env.log(message);
+        env.log_info(message);
         env.console.overlay().add_log(message);
 
         const auto first_pokemon_slot = find_occupied_slots_in_box(env, boxes_data, sort_preferences);
@@ -269,7 +269,7 @@ std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
                 log << "[" << row << ", " << column << "]: " << boxes_data[to_global_index(box_idx, row, column)] << "\n";
             }
         }
-        env.log(log.str());
+        env.log_debug(log.str());
 
         pbf_press_button(context, BUTTON_B, 80ms, 100ms);
         context.wait_for_all_requests();
@@ -306,7 +306,7 @@ void verify_box_sort(
     std::initializer_list<BoxSortRange> ranges,
     const std::vector<SortingRule>& sort_preferences, Language ot_name_language, Language home_language
 ){
-    env.log("Verifying the sorted HOME boxes...");
+    env.log_info("Verifying the sorted HOME boxes...");
     env.log_to_ui("Verifying sorted boxes...");
     size_t mismatches = 0;
     std::ostringstream report;
@@ -322,7 +322,7 @@ void verify_box_sort(
     }
 
     if (mismatches != 0){
-        env.log(report.str(), COLOR_RED);
+        env.log_error(report.str());
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::NO_ERROR_REPORT,
             "HOME sort verification found " + std::to_string(mismatches)
@@ -330,7 +330,7 @@ void verify_box_sort(
             env.console
         );
     }
-    env.log("HOME sort verification passed.", COLOR_GREEN);
+    env.log_info("HOME sort verification passed.", COLOR_GREEN);
 }
 
 void print_boxes_data(const std::vector<std::optional<CollectedPokemonInfo>>& boxes_data, SingleSwitchProgramEnvironment& env){
@@ -338,7 +338,7 @@ void print_boxes_data(const std::vector<std::optional<CollectedPokemonInfo>>& bo
     for (const std::optional<CollectedPokemonInfo>& pokemon : boxes_data){
         ss << pokemon << "\n";
     }
-    env.console.log(ss.str());
+    env.console.log_debug(ss.str());
 }
 
 void exit_menus(SingleSwitchProgramEnvironment& env, ProControllerContext& context){

@@ -92,11 +92,11 @@ void TestBoxNavigation::program(SingleSwitchProgramEnvironment& env, ProControll
         throw UserSetupError(env.logger(), "Add at least one HOME navigation destination.");
     }
     for (size_t index = 0; index < destinations.size(); index++){
-        env.log("Testing HOME navigation destination " + std::to_string(index + 1)
+        env.log_info("Testing HOME navigation destination " + std::to_string(index + 1)
             + " of " + std::to_string(destinations.size()) + ".");
         navigate_to_box_slot(env, context, destinations[index]);
     }
-    env.log("Verified all " + std::to_string(destinations.size()) + " HOME navigation destinations.", COLOR_GREEN);
+    env.log_info("Verified all " + std::to_string(destinations.size()) + " HOME navigation destinations.", COLOR_GREEN);
 }
 
 }

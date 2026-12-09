@@ -91,11 +91,11 @@ void ReadSummaryScreen::program(
     std::optional<CollectedPokemonInfo> logged_info = pokemon_info;
     std::ostringstream ss;
     ss << logged_info;
-    env.log("Summary screen result: " + ss.str());
-    env.log("Language of origin: " + language_of_origin);
-    env.log("Level: " + level_text);
-    env.log("Ability: " + ability);
-    env.log("Nature: " + nature);
+    env.log_info("Summary screen result: " + ss.str());
+    env.log_info("Language of origin: " + language_of_origin);
+    env.log_info("Level: " + level_text);
+    env.log_info("Ability: " + ability);
+    env.log_info("Nature: " + nature);
 }
 
 }

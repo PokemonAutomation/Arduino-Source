@@ -147,7 +147,7 @@ void sort(
     BoxSorter_Descriptor::Stats& stats,
     size_t first_box
 ){
-    env.log("Start sorting...");
+    env.log_info("Start sorting...");
     env.log_to_ui("Start Sorting...");
 
     std::ostringstream ss;
@@ -176,7 +176,7 @@ void sort(
             }
             if(boxes_sorted[poke_nb_s] == boxes_data[poke_nb]){
                 ss << "Swapping " << boxes_data[poke_nb] << " at " << cursor << " and " << boxes_sorted[poke_nb_s] << " at " << cursor_s;
-                env.console.log(ss.str());
+                env.console.log_info(ss.str());
                 ss.str("");
 
                 move_box_pokemon(env, context, cursor, cursor_s);
@@ -222,12 +222,12 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     // sorting copy of boxes_data
     std::sort(boxes_sorted.begin(), boxes_sorted.end());
 
-    env.log("Current boxes data :");
+    env.log_debug("Current boxes data :");
     print_boxes_data(boxes_data, env);
     const std::string json_path_basename = OUTPUT_FILE;
     save_boxes_data_to_json(boxes_data, json_path_basename + ".json");
 
-    env.log("Sorted boxes data :");
+    env.log_debug("Sorted boxes data :");
     print_boxes_data(boxes_sorted, env);
     save_boxes_data_to_json(boxes_sorted, json_path_basename + "-sorted.json");
 
