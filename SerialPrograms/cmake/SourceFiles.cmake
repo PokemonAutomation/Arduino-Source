@@ -789,6 +789,10 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/MediaServicesQt6.h
     Source/CommonFramework/VideoPipeline/Backends/QFormatAggregator.cpp
     Source/CommonFramework/VideoPipeline/Backends/QFormatAggregator.h
+    Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat.cpp
+    Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat.h
+    Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat_Tests.cpp
+    Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat_Tests.h
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.cpp
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.h
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache_Tests.cpp
@@ -799,6 +803,10 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.h
     Source/CommonFramework/VideoPipeline/CameraInfo.cpp
     Source/CommonFramework/VideoPipeline/CameraInfo.h
+    Source/CommonFramework/VideoPipeline/CopiedYUVFrame.cpp
+    Source/CommonFramework/VideoPipeline/CopiedYUVFrame.h
+    Source/CommonFramework/VideoPipeline/CopiedYUVFrame_Tests.cpp
+    Source/CommonFramework/VideoPipeline/CopiedYUVFrame_Tests.h
     Source/CommonFramework/VideoPipeline/SnapshotManager.cpp
     Source/CommonFramework/VideoPipeline/SnapshotManager.h
     Source/CommonFramework/VideoPipeline/SnapshotManager_Tests.cpp
