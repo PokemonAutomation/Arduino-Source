@@ -122,8 +122,7 @@ const YUVCoefficients BENCHMARK_COEFFICIENTS = yuv_coefficients(YUVColorSpace::B
 //  give it, with no padding.
 class BenchmarkYUVFrame{
 public:
-    BenchmarkYUVFrame(BenchmarkFormat format)
-    {
+    BenchmarkYUVFrame(BenchmarkFormat format){
         const size_t width = BENCHMARK_WIDTH;
         const size_t height = BENCHMARK_HEIGHT;
         switch (format){
