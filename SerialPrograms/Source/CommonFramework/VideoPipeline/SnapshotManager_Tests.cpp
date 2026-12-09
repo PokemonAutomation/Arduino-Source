@@ -89,6 +89,9 @@ public:
         image.fill(m_color);
         return image;
     }
+    virtual std::unique_ptr<MappedYUVFrame> map_YUV() const override{
+        return nullptr;
+    }
 
 private:
     uint32_t m_color;
