@@ -49,6 +49,17 @@ struct YUVFrameView{
     Kernels::YUVColorRange color_range = Kernels::YUVColorRange::Limited;
 };
 
+//  A frame's YUV planes, mapped for reading. The planes of `view()` stay valid
+//  until this is destroyed. A backend derives from it to own what it mapped.
+class MappedYUVFrame{
+public:
+    virtual ~MappedYUVFrame() = default;
+    const YUVFrameView& view() const{ return m_view; }
+
+protected:
+    YUVFrameView m_view;
+};
+
 
 //  Whether the kernels can convert a frame of this size: not an odd width, and
 //  not an odd height in a 4:2:0 layout.
