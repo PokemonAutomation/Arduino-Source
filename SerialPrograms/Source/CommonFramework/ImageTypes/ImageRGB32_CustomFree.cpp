@@ -35,6 +35,9 @@ ImageRGB32_CustomFree::ImageRGB32_CustomFree(ImageRGB32_CustomFree&& x)
     x.m_buffer = nullptr;
     x.m_width = 0;
     x.m_height = 0;
+    //  A moved-from `std::function` is valid but unspecified: libc++ leaves the
+    //  source callable, which would free the buffer twice. Clear it.
+    x.m_freer = std::function<void()>();
 }
 
 void ImageRGB32_CustomFree::operator=(ImageRGB32_CustomFree&& x){
@@ -54,6 +57,8 @@ void ImageRGB32_CustomFree::operator=(ImageRGB32_CustomFree&& x){
     x.m_buffer = nullptr;
     x.m_width = 0;
     x.m_height = 0;
+    //  Clear the source, like in the move constructor.
+    x.m_freer = std::function<void()>();
 }
 
 
