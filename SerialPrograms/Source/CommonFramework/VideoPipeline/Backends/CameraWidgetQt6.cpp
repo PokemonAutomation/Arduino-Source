@@ -181,7 +181,9 @@ void CameraVideoSource::init(
 QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
 #if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
     if (m_display == Display::GPU){
-        return new CameraVideoRhiDisplay(parent, *this);
+        return new VideoSourceRhiDisplay(parent, *this, [this]{
+            report_rendered_frame(current_time());
+        });
     }
 #else
     (void)m_display;    //  The GPU display needs Qt 6.7.
@@ -253,23 +255,6 @@ void CameraVideoDisplay::paintEvent(QPaintEvent* event){
 }
 
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
-CameraVideoRhiDisplay::~CameraVideoRhiDisplay(){
-    m_source.remove_source_frame_listener(*this);
-}
-CameraVideoRhiDisplay::CameraVideoRhiDisplay(QWidget* parent, CameraVideoSource& source)
-    : VideoFrameRhiWidget(parent)
-    , m_source(source)
-{
-    source.add_source_frame_listener(*this);
-}
-void CameraVideoRhiDisplay::on_frame(std::shared_ptr<const VideoFrame> frame){
-    this->set_frame(std::move(frame));
-}
-void CameraVideoRhiDisplay::on_frame_rendered(){
-    m_source.report_rendered_frame(current_time());
-}
-#endif
 
 
 

@@ -21,7 +21,7 @@
 #include "CommonFramework/VideoPipeline/VideoFrameCache.h"
 #include "CommonFramework/VideoPipeline/SnapshotManager.h"
 #include "VideoFrameQt.h"
-#include "VideoFrameRhiWidget.h"
+#include "VideoSourceRhiDisplay.h"
 #include "CameraImplementations.h"
 
 class QCamera;
@@ -111,7 +111,6 @@ private:
 
 private:
     friend class CameraVideoDisplay;
-    friend class CameraVideoRhiDisplay;
 
     std::unique_ptr<QObject> m_metaobject;
 
@@ -161,20 +160,6 @@ private:
     LifetimeSanitizer m_sanitizer;
 };
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
-class CameraVideoRhiDisplay : public VideoFrameRhiWidget, private VideoFrameListener{
-public:
-    ~CameraVideoRhiDisplay();
-    CameraVideoRhiDisplay(QWidget* parent, CameraVideoSource& source);
-
-private:
-    virtual void on_frame(std::shared_ptr<const VideoFrame> frame) override;
-    virtual void on_frame_rendered() override;
-
-private:
-    CameraVideoSource& m_source;
-};
-#endif
 
 
 
