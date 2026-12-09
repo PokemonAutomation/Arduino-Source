@@ -4,10 +4,23 @@
  *
  */
 
+#include "Common/Cpp/Json/JsonTools.h"
 #include "JsonRpc.h"
 
 namespace PokemonAutomation{
 namespace Mcp{
+
+namespace{
+
+//  Given a JSON-RPC message, return it as one line of JSON text. A byte that
+//  is not valid UTF-8, e.g. in a log line that a tool returns, becomes the
+//  replacement character U+FFFD. By default nlohmann throws on such a byte,
+//  which would fail the whole reply.
+std::string to_json_text(const JsonValue& message){
+    return to_nlohmann(message).dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+}
+
+}
 
 
 bool JsonRpc::parse_request(
@@ -66,7 +79,7 @@ std::string JsonRpc::result_response(const JsonValue& id, const JsonValue& resul
     obj["jsonrpc"] = JsonValue(std::string("2.0"));
     obj["id"] = id.clone();
     obj["result"] = result.clone();
-    return JsonValue(std::move(obj)).dump(-1);
+    return to_json_text(JsonValue(std::move(obj)));
 }
 
 
@@ -78,7 +91,7 @@ std::string JsonRpc::error_response(const JsonValue& id, int code, const std::st
     obj["jsonrpc"] = JsonValue(std::string("2.0"));
     obj["id"] = id.clone();
     obj["error"] = JsonValue(std::move(error));
-    return JsonValue(std::move(obj)).dump(-1);
+    return to_json_text(JsonValue(std::move(obj)));
 }
 
 
