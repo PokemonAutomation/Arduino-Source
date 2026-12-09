@@ -760,7 +760,7 @@ void register_mcp_tools(
                 "description": "How long to hold the buttons in each press."
             },
             "release_ms": {
-                "type": "integer", "minimum": 0, "maximum": 10000, "default": 120,
+                "type": "integer", "minimum": 0, "maximum": 10000, "default": 300,
                 "description": "How long to wait after each press before the next one. At least 50 when repeat is above 1."
             },
             "repeat": {
