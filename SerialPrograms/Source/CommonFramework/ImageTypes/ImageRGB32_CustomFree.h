@@ -9,8 +9,10 @@
  *  Movable, not copyable. Moving takes over the buffer and the freer; the
  *  moved-from owner has no buffer, and its destructor does not call the freer.
  *
- *  The buffer must hold `width * height` pixels of `width * sizeof(uint32_t)`
- *  bytes per row, packed.
+ *  The caller passes the buffer's `bytes_per_row`, and the view reports it as
+ *  given; the owner makes no assumption about how it was derived. The buffer
+ *  must hold `height` rows of that many bytes, with the image's `width` pixels
+ *  at the start of each row.
  *
  */
 
@@ -27,7 +29,7 @@ namespace PokemonAutomation{
 
 class ImageRGB32_CustomFree : public CustomImageRGB32Owner{
 public:
-    ImageRGB32_CustomFree(void* buffer, size_t width, size_t height, std::function<void()> freer);
+    ImageRGB32_CustomFree(void* buffer, size_t bytes_per_row, size_t width, size_t height, std::function<void()> freer);
     ~ImageRGB32_CustomFree();
     ImageRGB32_CustomFree(ImageRGB32_CustomFree&& x);
     void operator=(ImageRGB32_CustomFree&& x);
@@ -39,6 +41,7 @@ public:
 
 private:
     void* m_buffer;
+    size_t m_bytes_per_row;
     size_t m_width;
     size_t m_height;
     std::function<void()> m_freer;

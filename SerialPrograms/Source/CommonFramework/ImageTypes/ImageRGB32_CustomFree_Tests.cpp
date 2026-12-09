@@ -40,22 +40,35 @@ public:
 
         std::vector<std::string> errors;
         int freed = 0;
-        void* buffer = aligned_malloc(WIDTH * HEIGHT * sizeof(uint32_t), PA_ALIGNMENT);
+        //  A padded stride, like the cache uses: rows rounded up to PA_ALIGNMENT.
+        const size_t bytes_per_row = ImageViewPlanar32(WIDTH, HEIGHT).bytes_per_row();
+        const size_t pixels_per_row = bytes_per_row / sizeof(uint32_t);
+        const size_t last = (HEIGHT - 1) * pixels_per_row + (WIDTH - 1);
+        void* buffer = aligned_malloc(bytes_per_row * HEIGHT, PA_ALIGNMENT);
         {
             ImageRGB32 image(std::make_unique<ImageRGB32_CustomFree>(
-                buffer, WIDTH, HEIGHT, [&freed]{ freed++; }
+                buffer, bytes_per_row, WIDTH, HEIGHT, [&freed]{ freed++; }
             ));
             errors.push_back(check(image.width() == WIDTH, "width() should be the buffer's width."));
             errors.push_back(check(image.height() == HEIGHT, "height() should be the buffer's height."));
-            errors.push_back(check(image.bytes_per_row() == WIDTH * sizeof(uint32_t), "bytes_per_row() should be packed."));
+            errors.push_back(check(image.bytes_per_row() == bytes_per_row, "bytes_per_row() should be the one the constructor was given."));
 
             image.data()[0] = 0xff112233;
-            image.data()[WIDTH * HEIGHT - 1] = 0xff445566;
+            image.data()[last] = 0xff445566;
             errors.push_back(check(image.data()[0] == 0xff112233, "The first pixel did not come back."));
-            errors.push_back(check(image.data()[WIDTH * HEIGHT - 1] == 0xff445566, "The last pixel did not come back."));
+            errors.push_back(check(image.data()[last] == 0xff445566, "The last pixel did not come back."));
         }
         //  The ImageRGB32 is gone, so the owner is gone, and its freer ran.
         errors.push_back(check(freed == 1, "The destructor should call the freer once."));
+
+        //  The owner reports the bytes_per_row it was given as-is: a packed stride
+        //  is not rounded up to PA_ALIGNMENT.
+        {
+            const size_t packed = WIDTH * sizeof(uint32_t);
+            void* buffer2 = aligned_malloc(packed * HEIGHT, PA_ALIGNMENT);
+            ImageRGB32_CustomFree owner(buffer2, packed, WIDTH, HEIGHT, []{});
+            errors.push_back(check(owner.get_view().bytes_per_row() == packed, "get_view() should report the bytes_per_row it was given, unrounded."));
+        }
 
         for (const std::string& error : errors){
             if (!error.empty()){
@@ -75,6 +88,7 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         constexpr size_t SIZE = 2 * 2;
+        constexpr size_t BYTES_PER_ROW = 2 * sizeof(uint32_t);
         std::vector<std::string> errors;
 
         int freed_a = 0;
@@ -85,15 +99,15 @@ public:
         void* buffer_d = aligned_malloc(SIZE * sizeof(uint32_t), PA_ALIGNMENT);
         {
             //  Move construction: `b` takes `a`'s buffer, and `a` is left empty.
-            ImageRGB32_CustomFree a(buffer_a, 2, 2, [&freed_a]{ freed_a++; });
+            ImageRGB32_CustomFree a(buffer_a, BYTES_PER_ROW, 2, 2, [&freed_a]{ freed_a++; });
             ImageRGB32_CustomFree b(std::move(a));
             errors.push_back(check(b.get_view().data() == buffer_a, "The moved-to owner should have the buffer."));
             errors.push_back(check(!a.get_view(), "The moved-from owner should have no buffer."));
 
             //  Move assignment into an owner that holds a buffer: the assignment
             //  frees the target's own buffer first, then takes over.
-            ImageRGB32_CustomFree c(buffer_c, 2, 2, [&freed_c]{ freed_c++; });
-            ImageRGB32_CustomFree d(buffer_d, 2, 2, [&freed_d]{ freed_d++; });
+            ImageRGB32_CustomFree c(buffer_c, BYTES_PER_ROW, 2, 2, [&freed_c]{ freed_c++; });
+            ImageRGB32_CustomFree d(buffer_d, BYTES_PER_ROW, 2, 2, [&freed_d]{ freed_d++; });
             d = std::move(c);
             errors.push_back(check(freed_d == 1, "Move assignment should free the target's own buffer."));
             errors.push_back(check(d.get_view().data() == buffer_c, "The assigned owner should have the new buffer."));
