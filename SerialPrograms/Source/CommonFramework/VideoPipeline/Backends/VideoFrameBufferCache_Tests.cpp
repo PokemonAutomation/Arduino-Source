@@ -55,8 +55,10 @@ public:
             second = b.data();
             errors.push_back(check(second != first, "Two live images should not share a buffer."));
             errors.push_back(check(b.width() == WIDTH && b.height() == HEIGHT, "The second image should match the resolution."));
-            b.data()[WIDTH * HEIGHT - 1] = 0xff445566;
-            errors.push_back(check(b.data()[WIDTH * HEIGHT - 1] == 0xff445566, "The last pixel did not come back."));
+            const size_t pixels_per_row = b.bytes_per_row() / sizeof(uint32_t);
+            const size_t last = (HEIGHT - 1) * pixels_per_row + (WIDTH - 1);
+            b.data()[last] = 0xff445566;
+            errors.push_back(check(b.data()[last] == 0xff445566, "The last pixel did not come back."));
         }
         //  Both buffers are back in the pool, so the next `make()` reuses one.
         ImageRGB32 c = cache.make(resolution);

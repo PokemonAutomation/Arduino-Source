@@ -40,19 +40,25 @@ public:
 
         std::vector<std::string> errors;
         int freed = 0;
-        void* buffer = aligned_malloc(WIDTH * HEIGHT * sizeof(uint32_t), PA_ALIGNMENT);
+        //  The owner rounds each row up to PA_ALIGNMENT, so the buffer must be that
+        //  padded size, the same ImageRGB32(w, h) would use.
+        const size_t bytes_per_row = ImageViewPlanar32(WIDTH, HEIGHT).bytes_per_row();
+        const size_t pixels_per_row = bytes_per_row / sizeof(uint32_t);
+        const size_t last = (HEIGHT - 1) * pixels_per_row + (WIDTH - 1);
+        void* buffer = aligned_malloc(bytes_per_row * HEIGHT, PA_ALIGNMENT);
         {
             ImageRGB32 image(std::make_unique<ImageRGB32_CustomFree>(
                 buffer, WIDTH, HEIGHT, [&freed]{ freed++; }
             ));
             errors.push_back(check(image.width() == WIDTH, "width() should be the buffer's width."));
             errors.push_back(check(image.height() == HEIGHT, "height() should be the buffer's height."));
-            errors.push_back(check(image.bytes_per_row() == WIDTH * sizeof(uint32_t), "bytes_per_row() should be packed."));
+            errors.push_back(check(image.bytes_per_row() == bytes_per_row, "bytes_per_row() should be rounded up to PA_ALIGNMENT."));
+            errors.push_back(check(image.bytes_per_row() % PA_ALIGNMENT == 0, "Each row should start PA_ALIGNMENT-aligned."));
 
             image.data()[0] = 0xff112233;
-            image.data()[WIDTH * HEIGHT - 1] = 0xff445566;
+            image.data()[last] = 0xff445566;
             errors.push_back(check(image.data()[0] == 0xff112233, "The first pixel did not come back."));
-            errors.push_back(check(image.data()[WIDTH * HEIGHT - 1] == 0xff445566, "The last pixel did not come back."));
+            errors.push_back(check(image.data()[last] == 0xff445566, "The last pixel did not come back."));
         }
         //  The ImageRGB32 is gone, so the owner is gone, and its freer ran.
         errors.push_back(check(freed == 1, "The destructor should call the freer once."));

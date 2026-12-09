@@ -9,8 +9,10 @@
  *  Movable, not copyable. Moving takes over the buffer and the freer; the
  *  moved-from owner has no buffer, and its destructor does not call the freer.
  *
- *  The buffer must hold `width * height` pixels of `width * sizeof(uint32_t)`
- *  bytes per row, packed.
+ *  The buffer must hold `width * height` pixels, with each row's length rounded
+ *  up to a multiple of `PA_ALIGNMENT` bytes so every row starts aligned. That is
+ *  the same layout `ImageRGB32(width, height)` uses, so the owner reports that
+ *  padded `bytes_per_row` from `get_view()`.
  *
  */
 

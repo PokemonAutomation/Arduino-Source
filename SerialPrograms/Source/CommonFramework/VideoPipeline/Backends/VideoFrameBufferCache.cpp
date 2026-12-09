@@ -21,9 +21,12 @@ VideoFrameBufferCache& VideoFrameBufferCache::instance(){
 }
 
 ImageRGB32 VideoFrameBufferCache::make(Resolution resolution){
-    //  `ImageRGB32_CustomFree` packs the pixels, so a block holds `width * height`
-    //  pixels of `sizeof(uint32_t)` each.
-    const size_t allocation_size = resolution.width * resolution.height * sizeof(uint32_t);
+    //  Each row is rounded up to PA_ALIGNMENT, the layout ImageRGB32(w, h) uses, so
+    //  every row starts aligned. Match that stride so the block is big enough and
+    //  the view's bytes_per_row fits. ImageViewPlanar32's (width, height) ctor does
+    //  the rounding.
+    const size_t bytes_per_row = ImageViewPlanar32(resolution.width, resolution.height).bytes_per_row();
+    const size_t allocation_size = bytes_per_row * resolution.height;
 
     std::lock_guard<Mutex> lg(m_lock);
     MemoryPool& pool = m_buffer_cache

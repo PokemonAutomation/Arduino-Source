@@ -68,7 +68,10 @@ ImageViewRGB32 ImageRGB32_CustomFree::get_view() const{
     }
     return ImageViewRGB32(
         (uint32_t*)m_buffer,
-        m_width * sizeof(uint32_t),
+        //  Round the row up to PA_ALIGNMENT, the same layout ImageRGB32(w, h) uses,
+        //  so every row starts aligned. ImageViewPlanar32's (width, height) ctor
+        //  already does this rounding.
+        ImageViewPlanar32(m_width, m_height).bytes_per_row(),
         m_width,
         m_height
     );
