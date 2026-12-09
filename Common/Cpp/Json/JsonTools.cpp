@@ -84,7 +84,9 @@ nlohmann::json to_nlohmann(const JsonValue& json){
         return ret;
     }
     if (json.is_object()){
-        nlohmann::json ret;
+        //  Start from an empty object: a default nlohmann::json is null, so
+        //  an empty object would otherwise be written as "null".
+        nlohmann::json ret = nlohmann::json::object();
         for (const auto& item : *json.to_object()){
             ret[item.first] = to_nlohmann(item.second);
         }

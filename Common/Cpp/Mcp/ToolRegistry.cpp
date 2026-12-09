@@ -125,7 +125,7 @@ std::string validate_json_schema(const JsonValue& schema, const JsonValue& value
             found |= allowed == value;
         }
         if (!found){
-            return where(path) + " must be one of " + enum_values->dump(0);
+            return where(path) + " must be one of " + enum_values->dump(-1);
         }
     }
 

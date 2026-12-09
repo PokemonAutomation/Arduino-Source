@@ -66,7 +66,7 @@ std::string JsonRpc::result_response(const JsonValue& id, const JsonValue& resul
     obj["jsonrpc"] = JsonValue(std::string("2.0"));
     obj["id"] = id.clone();
     obj["result"] = result.clone();
-    return JsonValue(std::move(obj)).dump(0);
+    return JsonValue(std::move(obj)).dump(-1);
 }
 
 
@@ -78,7 +78,7 @@ std::string JsonRpc::error_response(const JsonValue& id, int code, const std::st
     obj["jsonrpc"] = JsonValue(std::string("2.0"));
     obj["id"] = id.clone();
     obj["error"] = JsonValue(std::move(error));
-    return JsonValue(std::move(obj)).dump(0);
+    return JsonValue(std::move(obj)).dump(-1);
 }
 
 
