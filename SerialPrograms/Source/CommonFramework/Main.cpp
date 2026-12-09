@@ -398,7 +398,7 @@ int run_program(int argc, char *argv[]){
         mcp_server.start();
     }
 
-    MainWindow w;
+    MainWindow w(mcp_server);
     w.show();
     w.raise(); // bring the window to front on macOS
     set_permissions(w);
