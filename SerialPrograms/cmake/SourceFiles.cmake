@@ -789,6 +789,7 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/MediaServicesQt6.h
     Source/CommonFramework/VideoPipeline/Backends/QFormatAggregator.cpp
     Source/CommonFramework/VideoPipeline/Backends/QFormatAggregator.h
+    Source/CommonFramework/VideoPipeline/Backends/Shaders/VideoShaders.qrc
     Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat.cpp
     Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat.h
     Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat_Tests.cpp
@@ -801,6 +802,12 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt.h
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.cpp
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiUniforms.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiUniforms.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiUniforms_Tests.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiUniforms_Tests.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiWidget.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiWidget.h
     Source/CommonFramework/VideoPipeline/CameraInfo.cpp
     Source/CommonFramework/VideoPipeline/CameraInfo.h
     Source/CommonFramework/VideoPipeline/CameraMatching.cpp

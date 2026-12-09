@@ -52,7 +52,7 @@ std::unique_ptr<VideoSource> CameraBackend::make_video_source(
     VideoFormat format,
     FramesPerSecond fps
 ) const{
-    return std::make_unique<CameraVideoSource>(logger, info, resolution, format, fps);
+    return std::make_unique<CameraVideoSource>(logger, m_display, info, resolution, format, fps);
 }
 
 
@@ -80,6 +80,7 @@ CameraVideoSource::~CameraVideoSource(){
 }
 CameraVideoSource::CameraVideoSource(
     Logger& logger,
+    Display display,
     const CameraInfo& info,
     Resolution desired_resolution,
     VideoFormat desired_format,
@@ -87,6 +88,7 @@ CameraVideoSource::CameraVideoSource(
 )
     : VideoSource(logger, true)
     , m_logger(logger)
+    , m_display(display)
     , m_last_frame(logger)
     , m_snapshot_manager(logger, m_last_frame, []() -> bool{
         return GlobalSettings::instance().VIDEO_PIPELINE->FORCE_FULL_COLOR_RANGE;
@@ -177,6 +179,13 @@ void CameraVideoSource::init(
 
 
 QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+    if (m_display == Display::GPU){
+        return new CameraVideoRhiDisplay(parent, *this);
+    }
+#else
+    (void)m_display;    //  The GPU display needs Qt 6.7.
+#endif
     return new CameraVideoDisplay(parent, *this);
 }
 
@@ -242,6 +251,25 @@ void CameraVideoDisplay::paintEvent(QPaintEvent* event){
     frame.paint(&painter, rect, options);
     m_source.report_rendered_frame(current_time());
 }
+
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+CameraVideoRhiDisplay::~CameraVideoRhiDisplay(){
+    m_source.remove_source_frame_listener(*this);
+}
+CameraVideoRhiDisplay::CameraVideoRhiDisplay(QWidget* parent, CameraVideoSource& source)
+    : VideoFrameRhiWidget(parent)
+    , m_source(source)
+{
+    source.add_source_frame_listener(*this);
+}
+void CameraVideoRhiDisplay::on_frame(std::shared_ptr<const VideoFrame> frame){
+    this->set_frame(std::move(frame));
+}
+void CameraVideoRhiDisplay::on_frame_rendered(){
+    m_source.report_rendered_frame(current_time());
+}
+#endif
 
 
 
