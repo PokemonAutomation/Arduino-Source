@@ -20,6 +20,7 @@
 #include "Common/Cpp/HttpServer/HttpServer.h"
 #include "Common/Cpp/Mcp/McpServer.h"
 #include "Common/Cpp/Mcp/ToolRegistry.h"
+#include "McpServerTools.h"
 
 namespace PokemonAutomation{
 namespace Integration{
@@ -62,6 +63,8 @@ private:
 
 private:
     const uint16_t m_port;
+    //  Ends the waits of a tool call in progress when "stop()" is called.
+    McpToolCanceller m_tool_canceller;
     Mcp::ToolRegistry m_tools;
     Mcp::McpServer m_mcp_server;
     HttpServer m_http_server;

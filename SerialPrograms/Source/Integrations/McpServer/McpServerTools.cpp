@@ -7,9 +7,9 @@
  *  panel like the Virtual Console. An agent usually has one console to work
  *  with, so "console_id" is optional in every tool.
  *
- *  Input tools queue their inputs on the console's controller, wait for the
- *  inputs to play out, and by default return a screenshot taken a moment
- *  later. So the agent sees the result of its inputs in one call.
+ *  Input tools send their inputs to the console's controller a little at a
+ *  time, wait for them to play out, and by default return a screenshot taken
+ *  a moment later. So the agent sees the result of its inputs in one call.
  *
  *  A tool reports a problem the agent should react to (no console, a program
  *  is running, ...) by throwing `std::runtime_error`. `McpServer` turns it
@@ -17,12 +17,12 @@
  *
  */
 
+#include <algorithm>
 #include <chrono>
 #include <format>
 #include <map>
 #include <optional>
 #include <stdexcept>
-#include <thread>
 #include <vector>
 #include <opencv2/core.hpp>
 #include <opencv2/imgcodecs.hpp>
@@ -81,6 +81,19 @@ const size_t INPUT_TOOL_SCREENSHOT_WIDTH = 1280;
 //  The longest input sequence that one press_buttons or move_stick call may send.
 const Milliseconds MAX_INPUT_DURATION = 60s;
 
+//  Input tools send their inputs in pieces at most this long. Pieces in a row
+//  with the same buttons and stick tilt stay one hold on the Switch.
+const Milliseconds MAX_INPUT_PIECE = 500ms;
+
+//  Input tools keep at most about this much input queued ahead of the Switch.
+//  See `play_controller_input()`.
+const Milliseconds INPUT_LOOKAHEAD = 1000ms;
+
+//  With repeat above 1, press_buttons needs at least this much release
+//  between presses: with none, the presses run together into one long press.
+//  Games read the controller once per frame (1/60 s), so this spans 3 frames.
+const Milliseconds MIN_RELEASE_BETWEEN_PRESSES = 50ms;
+
 //  start_program and stop_program wait this long for the program to change state.
 const Milliseconds PROGRAM_START_TIMEOUT = 5s;
 const Milliseconds PROGRAM_STOP_TIMEOUT = 10s;
@@ -122,6 +135,13 @@ struct ControllerInput{
     //  Each stick's tilt, from -1 to 1 on each axis. +x is right and +y is up.
     JoystickPosition left_joystick;
     JoystickPosition right_joystick;
+};
+
+//  One stretch of an input tool's inputs: the tool's controller input held
+//  ("pressed" is true), or nothing held between presses, for "duration".
+struct InputPiece{
+    bool pressed = false;
+    Milliseconds duration{0};
 };
 
 
@@ -227,8 +247,14 @@ void throw_if_program_running(uint64_t console_id){
 
 //  Given a program ID, wait up to "timeout" for the program to reach
 //  "target_state", and return the state it is in at the end.
-//  Throw `std::runtime_error` if the program closes meanwhile.
-ProgramState wait_for_program_state(uint64_t program_id, ProgramState target_state, Milliseconds timeout){
+//  Throw `std::runtime_error` if the program closes meanwhile, or if
+//  "canceller" cancels the wait.
+ProgramState wait_for_program_state(
+    uint64_t program_id,
+    ProgramState target_state,
+    Milliseconds timeout,
+    McpToolCanceller& canceller
+){
     const WallClock deadline = current_time() + timeout;
     while (true){
         std::map<uint64_t, ProgramTrackingState> programs = ProgramTracker::instance().all_programs();
@@ -240,7 +266,7 @@ ProgramState wait_for_program_state(uint64_t program_id, ProgramState target_sta
         if (state == target_state || current_time() >= deadline){
             return state;
         }
-        std::this_thread::sleep_for(PROGRAM_STATE_POLL_INTERVAL);
+        canceller.wait_for(PROGRAM_STATE_POLL_INTERVAL);
     }
 }
 
@@ -302,51 +328,132 @@ ControllerInput read_controller_input(const JsonObject& arguments){
 }
 
 
-//  Given a console ID and a controller input, queue "repeat" presses of the
-//  input on the console's first controller. Each press holds the input for
-//  "hold", then holds nothing for "release". The inputs play out after this
-//  returns.
-//  Throw `std::runtime_error` if the console is gone or its first controller
-//  is not a Pro Controller that is ready for input.
-void issue_controller_input(
+//  Given how long each press holds the input, how long to hold nothing after
+//  each press, and how many presses to make, return the presses as pieces at
+//  most MAX_INPUT_PIECE long, e.g. hold 1200 ms, release 0 ms, repeat 1 gives
+//  pressed pieces of 500, 500 and 200 ms.
+std::vector<InputPiece> split_into_pieces(Milliseconds hold, Milliseconds release, int64_t repeat){
+    std::vector<InputPiece> pieces;
+    auto add_pieces = [&pieces](bool pressed, Milliseconds duration){
+        while (duration > 0ms){
+            const Milliseconds piece_duration = std::min(duration, MAX_INPUT_PIECE);
+            pieces.emplace_back(InputPiece{pressed, piece_duration});
+            duration -= piece_duration;
+        }
+    };
+    for (int64_t press = 0; press < repeat; press++){
+        add_pieces(true, hold);
+        add_pieces(false, release);
+    }
+    return pieces;
+}
+
+
+//  Given a console ID, a controller input and the pieces of time to hold it
+//  (from `split_into_pieces()`), send them to the console's first controller
+//  and wait until they have played out.
+//
+//  The pieces go out in batches that keep at most INPUT_LOOKAHEAD queued ahead
+//  of the Switch:
+//  - Sending blocks while the controller's command queue is full, and it runs
+//    while the tracker's lock and the controller's lock are held. Short
+//    batches never fill the queue, so the main window, which also takes those
+//    locks, never waits on them for long.
+//  - Before each batch, the console is checked for a running program. A
+//    program the user starts meanwhile runs after at most INPUT_LOOKAHEAD of
+//    the agent's inputs: starting a program does not clear inputs that are
+//    already queued.
+//  - "canceller" can end the call between batches.
+//
+//  Throw `std::runtime_error` if the console closes, a program runs on it,
+//  its controller input is turned off, its first controller can't take the
+//  inputs, or "canceller" cancels the call. The message says how much of the
+//  inputs was sent if the error comes partway.
+void play_controller_input(
     uint64_t console_id,
     const ControllerInput& input,
-    Milliseconds hold,
-    Milliseconds release,
-    int64_t repeat
+    const std::vector<InputPiece>& pieces,
+    McpToolCanceller& canceller
 ){
-    std::string controller_error;
-    std::string console_error = ProgramTracker::instance().run_on_console(
-        console_id,
-        [&](TrackableConsole& console){
-            if (console.controllers() == 0){
-                controller_error = "This console has no controller.";
-                return;
-            }
-            controller_error = console.controller(0).try_run<NintendoSwitch::ProController>(
-                [&](NintendoSwitch::ProController& controller){
-                    for (int64_t press = 0; press < repeat; press++){
-                        controller.issue_full_controller_state(
-                            nullptr, true, hold,
-                            input.buttons, input.dpad,
-                            input.left_joystick, input.right_joystick
-                        );
-                        if (release > 0ms){
-                            controller.issue_nop(nullptr, release);
-                        }
+    Milliseconds total_duration(0);
+    for (const InputPiece& piece : pieces){
+        total_duration += piece.duration;
+    }
+
+    //  When the inputs sent so far will have played out.
+    WallClock queued_until = current_time();
+    Milliseconds sent_duration(0);
+    size_t next_piece = 0;
+    try{
+        while (next_piece < pieces.size()){
+            //  Send the next batch once less than half of INPUT_LOOKAHEAD is queued.
+            canceller.wait_until(queued_until - INPUT_LOOKAHEAD / 2);
+            throw_if_program_running(console_id);
+
+            //  "try_run()" skips the function, and reports no error, when the
+            //  user turned off the controller's input.
+            bool controller_took_inputs = false;
+            std::string controller_error;
+            std::string console_error = ProgramTracker::instance().run_on_console(
+                console_id,
+                [&](TrackableConsole& console){
+                    if (console.controllers() == 0){
+                        controller_error = "This console has no controller.";
+                        return;
                     }
+                    controller_error = console.controller(0).try_run<NintendoSwitch::ProController>(
+                        [&](NintendoSwitch::ProController& controller){
+                            controller_took_inputs = true;
+                            const WallClock now = current_time();
+                            queued_until = std::max(queued_until, now);
+                            do{
+                                const InputPiece& piece = pieces[next_piece];
+                                if (piece.pressed){
+                                    controller.issue_full_controller_state(
+                                        nullptr, true, piece.duration,
+                                        input.buttons, input.dpad,
+                                        input.left_joystick, input.right_joystick
+                                    );
+                                }else{
+                                    controller.issue_nop(nullptr, piece.duration);
+                                }
+                                queued_until += piece.duration;
+                                sent_duration += piece.duration;
+                                next_piece++;
+                            }while (next_piece < pieces.size() && queued_until - now < INPUT_LOOKAHEAD);
+                        }
+                    );
                 }
             );
+            if (!console_error.empty()){
+                throw std::runtime_error(console_error);
+            }
+            if (controller_error.find("Incompatible controller type") != std::string::npos){
+                throw std::runtime_error(
+                    "The console's first controller is not a Pro Controller. "
+                    "The MCP tools support only the Pro Controller."
+                );
+            }
+            if (!controller_error.empty()){
+                throw std::runtime_error("The controller can't take the inputs: " + controller_error);
+            }
+            if (!controller_took_inputs){
+                throw std::runtime_error(std::format(
+                    "Input is turned off for console {}'s controller. Ask the user to check the box "
+                    "next to the controller in SerialPrograms, then try again.",
+                    console_id
+                ));
+            }
         }
-    );
-    if (!console_error.empty()){
-        throw std::runtime_error(console_error);
-    }
-    if (!controller_error.empty()){
-        throw std::runtime_error(
-            "The controller can't take the inputs: " + controller_error +
-            " The MCP tools support only the Pro Controller."
-        );
+        canceller.wait_until(queued_until);
+    }catch (const std::runtime_error& error){
+        if (sent_duration == 0ms){
+            throw;
+        }
+        throw std::runtime_error(std::format(
+            "The inputs stopped partway: {} of {} ms were sent. {}",
+            sent_duration.count(), total_duration.count(), error.what()
+        ));
     }
 }
 
@@ -392,13 +499,15 @@ McpContent take_screenshot(uint64_t console_id, size_t max_width){
 //  Given the arguments of press_buttons or move_stick, send the input through
 //  the console, wait for it to play out, and return the tool's result:
 //  "summary", plus a screenshot if the "screenshot" argument asks for one.
-//  Throw `std::runtime_error` if the inputs can't be sent.
+//  Throw `std::runtime_error` if the inputs can't be sent, or if "canceller"
+//  cancels the call.
 McpToolResult run_input_tool(
     const JsonObject& arguments,
     Milliseconds hold,
     Milliseconds release,
     int64_t repeat,
-    std::string summary
+    std::string summary,
+    McpToolCanceller& canceller
 ){
     const Milliseconds input_duration = (hold + release) * repeat;
     if (input_duration > MAX_INPUT_DURATION){
@@ -409,17 +518,13 @@ McpToolResult run_input_tool(
     }
     const ControllerInput input = read_controller_input(arguments);
     const uint64_t console_id = resolve_console_id(arguments);
-    throw_if_program_running(console_id);
-    issue_controller_input(console_id, input, hold, release, repeat);
-
-    //  Wait for the queued inputs to play out on the console.
-    std::this_thread::sleep_for(input_duration);
+    play_controller_input(console_id, input, split_into_pieces(hold, release, repeat), canceller);
 
     McpToolResult result = McpToolResult::text(std::move(summary));
     if (!arguments.get_boolean_throw("screenshot")){
         return result;
     }
-    std::this_thread::sleep_for(Milliseconds(get_integer_argument(arguments, "settle_ms")));
+    canceller.wait_for(Milliseconds(get_integer_argument(arguments, "settle_ms")));
     result.content.emplace_back(take_screenshot(console_id, INPUT_TOOL_SCREENSHOT_WIDTH));
     return result;
 }
@@ -526,7 +631,35 @@ std::string join_button_names(const JsonArray& buttons){
 
 
 
-void register_mcp_tools(Mcp::ToolRegistry& tools, std::function<void()> close_app){
+void McpToolCanceller::reset(){
+    std::lock_guard<Mutex> lg(m_lock);
+    m_cancelled = false;
+}
+void McpToolCanceller::cancel(){
+    std::lock_guard<Mutex> lg(m_lock);
+    m_cancelled = true;
+    m_cv.notify_all();
+}
+void McpToolCanceller::wait_until(WallClock deadline){
+    std::unique_lock<Mutex> lg(m_lock);
+    const WallClock now = current_time();
+    if (deadline > now){
+        m_cv.wait_for(lg, deadline - now, [this]{ return m_cancelled; });
+    }
+    if (m_cancelled){
+        throw std::runtime_error("The MCP server is stopping, so this call ended early.");
+    }
+}
+void McpToolCanceller::wait_for(Milliseconds duration){
+    wait_until(current_time() + duration);
+}
+
+
+void register_mcp_tools(
+    Mcp::ToolRegistry& tools,
+    McpToolCanceller& canceller,
+    std::function<void()> close_app
+){
     //  Properties shared by several tools. Each is one "name": {schema} entry.
     const std::string console_id_property = R"("console_id": {
         "type": "integer", "minimum": 1,
@@ -591,7 +724,7 @@ void register_mcp_tools(Mcp::ToolRegistry& tools, std::function<void()> close_ap
             },
             "release_ms": {
                 "type": "integer", "minimum": 0, "maximum": 10000, "default": 120,
-                "description": "How long to wait after each press before the next one."
+                "description": "How long to wait after each press before the next one. At least 50 when repeat is above 1."
             },
             "repeat": {
                 "type": "integer", "minimum": 1, "maximum": 100, "default": 1,
@@ -599,17 +732,26 @@ void register_mcp_tools(Mcp::ToolRegistry& tools, std::function<void()> close_ap
             },
             )" + console_id_property + "," + screenshot_property + "," + settle_ms_property + R"(
         }, "required": ["buttons"], "additionalProperties": false})"),
-        [](const JsonValue& arguments_value){
+        [&canceller](const JsonValue& arguments_value){
             const JsonObject& arguments = arguments_value.to_object_throw();
             const int64_t repeat = get_integer_argument(arguments, "repeat");
+            const Milliseconds release(get_integer_argument(arguments, "release_ms"));
+            if (repeat > 1 && release < MIN_RELEASE_BETWEEN_PRESSES){
+                throw std::runtime_error(std::format(
+                    "release_ms must be at least {} when repeat is above 1. "
+                    "With less, the presses run together into one long press.",
+                    MIN_RELEASE_BETWEEN_PRESSES.count()
+                ));
+            }
             std::string summary = "Pressed " + join_button_names(arguments.get_array_throw("buttons"));
             summary += repeat == 1 ? std::string(".") : std::format(" {} times.", repeat);
             return run_input_tool(
                 arguments,
                 Milliseconds(get_integer_argument(arguments, "hold_ms")),
-                Milliseconds(get_integer_argument(arguments, "release_ms")),
+                release,
                 repeat,
-                std::move(summary)
+                std::move(summary),
+                canceller
             );
         }
     );
@@ -639,7 +781,7 @@ void register_mcp_tools(Mcp::ToolRegistry& tools, std::function<void()> close_ap
                 "Buttons to hold at the same time, e.g. [\"B\"] to run in many games."
             ) + ",\n" + console_id_property + "," + screenshot_property + "," + settle_ms_property + R"(
         }, "required": ["x", "y"], "additionalProperties": false})"),
-        [](const JsonValue& arguments_value){
+        [&canceller](const JsonValue& arguments_value){
             const JsonObject& arguments = arguments_value.to_object_throw();
             const Milliseconds duration(get_integer_argument(arguments, "duration_ms"));
             const JsonArray* held_buttons = arguments.get_array("buttons");
@@ -651,7 +793,7 @@ void register_mcp_tools(Mcp::ToolRegistry& tools, std::function<void()> close_ap
                 duration.count(),
                 held_buttons == nullptr ? "" : " while holding " + join_button_names(*held_buttons)
             );
-            return run_input_tool(arguments, duration, 0ms, 1, std::move(summary));
+            return run_input_tool(arguments, duration, 0ms, 1, std::move(summary), canceller);
         }
     );
 
@@ -660,13 +802,15 @@ void register_mcp_tools(Mcp::ToolRegistry& tools, std::function<void()> close_ap
         "Start the open program, as if the user clicked its Start button. "
         "It then controls the Switch until it finishes or stop_program is called.",
         parse_json(R"({"type": "object", "properties": {)" + program_id_property + R"(}, "additionalProperties": false})"),
-        [](const JsonValue& arguments_value){
+        [&canceller](const JsonValue& arguments_value){
             const uint64_t program_id = resolve_program_id(arguments_value.to_object_throw());
             std::string error = ProgramTracker::instance().start_program(program_id);
             if (!error.empty()){
                 throw std::runtime_error(error);
             }
-            const ProgramState state = wait_for_program_state(program_id, ProgramState::RUNNING, PROGRAM_START_TIMEOUT);
+            const ProgramState state = wait_for_program_state(
+                program_id, ProgramState::RUNNING, PROGRAM_START_TIMEOUT, canceller
+            );
             if (state != ProgramState::RUNNING){
                 return McpToolResult::error(std::format(
                     "Program {} is still {}. Call get_logs to see why it did not start.",
@@ -681,13 +825,15 @@ void register_mcp_tools(Mcp::ToolRegistry& tools, std::function<void()> close_ap
         "stop_program",
         "Stop the running program, as if the user clicked its Stop button.",
         parse_json(R"({"type": "object", "properties": {)" + program_id_property + R"(}, "additionalProperties": false})"),
-        [](const JsonValue& arguments_value){
+        [&canceller](const JsonValue& arguments_value){
             const uint64_t program_id = resolve_program_id(arguments_value.to_object_throw());
             std::string error = ProgramTracker::instance().stop_program(program_id);
             if (!error.empty()){
                 throw std::runtime_error(error);
             }
-            const ProgramState state = wait_for_program_state(program_id, ProgramState::STOPPED, PROGRAM_STOP_TIMEOUT);
+            const ProgramState state = wait_for_program_state(
+                program_id, ProgramState::STOPPED, PROGRAM_STOP_TIMEOUT, canceller
+            );
             return McpToolResult::text(std::format("Program {} is {}.", program_id, program_state_name(state)));
         }
     );

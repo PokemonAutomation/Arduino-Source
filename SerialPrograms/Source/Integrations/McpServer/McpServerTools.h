@@ -14,7 +14,10 @@
 
 #include <functional>
 #include <string>
+#include "Common/Cpp/Concurrency/ConditionVariable.h"
+#include "Common/Cpp/Concurrency/Mutex.h"
 #include "Common/Cpp/Mcp/ToolRegistry.h"
+#include "Common/Cpp/Time.h"
 
 namespace PokemonAutomation{
 namespace Integration{
@@ -25,6 +28,33 @@ namespace Integration{
 extern const std::string MCP_TOOL_INSTRUCTIONS;
 
 
+//  Lets "McpServerHost::stop()" end a tool call in progress at once. Tools
+//  wait through this class, e.g. while their inputs play out on the Switch,
+//  and every wait throws once "cancel()" is called. So stopping the server,
+//  which waits for the call in progress, never waits out a minute-long input.
+class McpToolCanceller{
+public:
+    //  Let waits run again, e.g. when the server starts.
+    void reset();
+
+    //  Make the wait in progress, and every later one until "reset()",
+    //  throw `std::runtime_error`.
+    void cancel();
+
+    //  Wait until "deadline". Return at once if it has passed.
+    //  Throw `std::runtime_error` if "cancel()" was called.
+    void wait_until(WallClock deadline);
+
+    //  Wait for "duration". Throw `std::runtime_error` if "cancel()" was called.
+    void wait_for(Milliseconds duration);
+
+private:
+    Mutex m_lock;
+    ConditionVariable m_cv;
+    bool m_cancelled = false;
+};
+
+
 //  Add SerialPrograms' tools to "tools".
 //
 //  The tools reach the consoles of the panel open in the main window through
@@ -32,9 +62,15 @@ extern const std::string MCP_TOOL_INSTRUCTIONS;
 //  console's first controller, which must be a Pro Controller, and refuse to
 //  run while a program runs on that console.
 //
+//  The tools wait through "canceller", which must outlive "tools".
+//
 //  "close_app" closes SerialPrograms. The "shutdown_app" tool calls it on the
 //  server's handler thread, so it must be safe to call from any thread.
-void register_mcp_tools(Mcp::ToolRegistry& tools, std::function<void()> close_app);
+void register_mcp_tools(
+    Mcp::ToolRegistry& tools,
+    McpToolCanceller& canceller,
+    std::function<void()> close_app
+);
 
 
 }

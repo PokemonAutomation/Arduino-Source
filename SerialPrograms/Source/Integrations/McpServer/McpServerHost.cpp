@@ -43,7 +43,7 @@ McpServerHost::McpServerHost(uint16_t port, std::function<void()> close_app)
     )
     , m_http_server(GlobalThreadPools::unlimited_normal())
 {
-    register_mcp_tools(m_tools, std::move(close_app));
+    register_mcp_tools(m_tools, m_tool_canceller, std::move(close_app));
     //  MCP clients open a second connection while their first is still
     //  open, e.g. to send a request next to an event stream they try to
     //  open, so a busy server makes the next client wait instead of
@@ -67,6 +67,7 @@ std::string McpServerHost::start(){
         finished_count_before = m_listen_finished_count;
     }
 
+    m_tool_canceller.reset();
     m_http_server.start(
         LOOPBACK_ADDRESS, m_port,
         [this](const HttpServer::Request& request, HttpServer::Response& response, HttpServer::HandlerContext&){
@@ -102,6 +103,9 @@ void McpServerHost::stop(){
         }
         m_running = false;
     }
+    //  The HTTP server waits for the tool call in progress. Cut the call's
+    //  waits short, so that is quick even during a long input.
+    m_tool_canceller.cancel();
     m_http_server.stop();
     global_logger_tagged().log("[McpServer] Stopped.", COLOR_BLUE);
 }
