@@ -11,6 +11,8 @@
 #define PokemonAutomation_VideoPipeline_Qt6_QQuickWidget_H
 
 #include <QWidget>
+#include <atomic>
+#include <memory>
 #include <QVideoWidget>
 #include <QCameraDevice>
 #include <QMediaCaptureSession>
@@ -116,7 +118,21 @@ private:
 
 
 private:
-    QVideoFrameCache m_last_frame;
+    //  The frame cache and the delivered-frame counter are shared with the
+    //  queued GUI lambdas via shared_ptr, so they stay alive if a queued
+    //  event is still pending when the source is destroyed.
+    struct FrameState {
+        explicit FrameState(Logger& logger)
+            : cache(logger)
+        {}
+        QVideoFrameCache cache;
+        //  Seqnum of the latest frame delivered to the QML sink. Stored with
+        //  release semantics on the GUI thread; loaded with acquire semantics
+        //  on the camera's frame delivery thread.
+        std::atomic<uint64_t> gui_frame_seqnum{0};
+    };
+
+    std::shared_ptr<FrameState> m_frame_state;
     SnapshotManager m_snapshot_manager;
 };
 
