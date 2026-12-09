@@ -86,7 +86,7 @@ ImageRGB32 OpenCV_load_image(const std::string& filename){
         }
     }
 
-    auto ret = ImageRGB32(std::make_unique<ImageRGB32OpenCV>(std::move(img)));
+    auto ret = ImageRGB32(std::make_unique<ImageRGB32_OpenCV>(std::move(img)));
 
     return ret;
 }
@@ -129,11 +129,11 @@ bool OpenCV_save_image(const ImageViewRGB32& image, const std::string& filename)
 
 
 
-ImageRGB32OpenCV::ImageRGB32OpenCV(cv::Mat image)
+ImageRGB32_OpenCV::ImageRGB32_OpenCV(cv::Mat image)
     : m_image(std::move(image))
 {}
 
-ImageViewRGB32 ImageRGB32OpenCV::get_view() const{
+ImageViewRGB32 ImageRGB32_OpenCV::get_view() const{
     return ImageViewRGB32(
         (uint32_t*)m_image.data,
         m_image.step,
