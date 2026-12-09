@@ -22,9 +22,9 @@ VideoFrameBufferCache& VideoFrameBufferCache::instance(){
 
 ImageRGB32 VideoFrameBufferCache::make(Resolution resolution){
     //  Each row is rounded up to PA_ALIGNMENT, the layout ImageRGB32(w, h) uses, so
-    //  every row starts aligned. Match that stride so the block is big enough and
-    //  the view's bytes_per_row fits. ImageViewPlanar32's (width, height) ctor does
-    //  the rounding.
+    //  every row starts aligned. ImageViewPlanar32's (width, height) ctor does the
+    //  rounding; the stride is handed to the owner explicitly rather than
+    //  re-derived there.
     const size_t bytes_per_row = ImageViewPlanar32(resolution.width, resolution.height).bytes_per_row();
     const size_t allocation_size = bytes_per_row * resolution.height;
 
@@ -45,7 +45,7 @@ ImageRGB32 VideoFrameBufferCache::make(Resolution resolution){
     };
 
     return ImageRGB32(std::make_unique<ImageRGB32_CustomFree>(
-        buffer, resolution.width, resolution.height, std::move(freer)
+        buffer, bytes_per_row, resolution.width, resolution.height, std::move(freer)
     ));
 }
 
