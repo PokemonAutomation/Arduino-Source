@@ -798,6 +798,8 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache_Tests.h
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt.cpp
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.h
     Source/CommonFramework/VideoPipeline/CameraInfo.cpp
     Source/CommonFramework/VideoPipeline/CameraInfo.h
     Source/CommonFramework/VideoPipeline/Stats/CpuUtilizationStats.cpp
@@ -844,6 +846,7 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Sources/VideoSource_Null.h
     Source/CommonFramework/VideoPipeline/Sources/VideoSource_StillImage.cpp
     Source/CommonFramework/VideoPipeline/Sources/VideoSource_StillImage.h
+    Source/CommonFramework/VideoPipeline/VideoFrame.h
     Source/CommonFramework/VideoPipeline/YUVFrameConversion.cpp
     Source/CommonFramework/VideoPipeline/YUVFrameConversion.h
     Source/CommonFramework/VideoPipeline/YUVFrameConversion_Tests.cpp

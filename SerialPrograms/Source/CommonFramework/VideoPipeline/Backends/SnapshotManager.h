@@ -29,7 +29,6 @@ public:
     VideoSnapshot snapshot_recent_nonblocking(WallClock min_time);
 
 private:
-    static QImage frame_to_image(const QVideoFrame& frame);
     VideoSnapshot convert(QVideoFrame frame, WallClock timestamp) noexcept;
     void convert(uint64_t seqnum, QVideoFrame frame, WallClock timestamp) noexcept;
     bool try_dispatch_conversion(uint64_t seqnum, QVideoFrame frame, WallClock timestamp) noexcept;

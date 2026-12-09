@@ -8,7 +8,7 @@
 #include "CommonFramework/GlobalSettingsPanel.h"
 #include "CommonFramework/GlobalServices.h"
 #include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
-#include "Backends/VideoFrameQt.h"
+#include "VideoFrame.h"
 #include "Sources/VideoSource_Null.h"
 #include "VideoSession.h"
 

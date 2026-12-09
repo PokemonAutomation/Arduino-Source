@@ -176,7 +176,7 @@ void CameraVideoSource::init(
             if (!m_frame_state->cache.push_frame(frame, now)){
                 return;
             }
-            report_source_frame(std::make_shared<VideoFrame>(now, frame));
+            report_source_frame(std::make_shared<QtVideoFrame>(now, frame));
         },
         Qt::DirectConnection
     );
