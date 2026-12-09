@@ -34,6 +34,7 @@
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonFramework/Tools/GlobalThreadPools.h"
 #include "CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.h"
+#include "CommonFramework/VideoPipeline/SnapshotManager_Tests.h"
 #include "CommonFramework/VideoPipeline/YUVFrameConversion_Tests.h"
 #include "CommonTools/VisualDetectors/BlackBorderDetector.h"
 #include "CommonTools/OCR/OCR_Tests.h"
@@ -97,6 +98,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_VideoOverlayDrawer(ret);
     add_tests_YUVFrameConversion(ret);
     add_tests_VideoFrameQt(ret);
+    add_tests_SnapshotManager(ret);
     add_tests_JoystickTools(ret);
     ML::add_tests_ModelCache(ret);
 #if __APPLE__
