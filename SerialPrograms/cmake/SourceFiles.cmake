@@ -230,6 +230,10 @@ file(GLOB CORE_LIBRARY_SOURCES
     Source/CommonFramework/GlobalServices.h
     Source/CommonFramework/ImageTypes/ImageRGB32.cpp
     Source/CommonFramework/ImageTypes/ImageRGB32.h
+    Source/CommonFramework/ImageTypes/ImageRGB32_CustomFree.cpp
+    Source/CommonFramework/ImageTypes/ImageRGB32_CustomFree.h
+    Source/CommonFramework/ImageTypes/ImageRGB32_CustomFree_Tests.cpp
+    Source/CommonFramework/ImageTypes/ImageRGB32_CustomFree_Tests.h
     Source/CommonFramework/ImageTypes/ImageViewPlanar32.cpp
     Source/CommonFramework/ImageTypes/ImageViewPlanar32.h
     Source/CommonFramework/ImageTypes/ImageViewRGB32.cpp
