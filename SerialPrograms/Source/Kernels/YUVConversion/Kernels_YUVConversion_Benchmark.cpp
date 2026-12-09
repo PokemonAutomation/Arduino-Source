@@ -8,9 +8,15 @@
  *
  *  The `QVideoFrame`s need no video feed: each one wraps plain memory through a
  *  `QAbstractVideoBuffer` of our own (see `BenchmarkVideoBuffer`), which is all
- *  `map()`, `bits()` and `toImage()` read. The Qt baseline builds a fresh
- *  `QVideoFrame` for every conversion, because `toImage()` caches its result in the
- *  `QVideoFrame` and would report ~0 ms for every conversion after the first.
+ *  `map()`, `bits()` and `toImage()` read. Nothing about the input is timed: the
+ *  benchmark builds every `QVideoFrame` and the YUV planes before the timing starts.
+ *  The output allocation is timed on both sides, the way production does it:
+ *  `frame_to_ImageRGB32()` and `QVideoFrame::toImage()` both allocate their output
+ *  for every frame.
+ *
+ *  `toImage()` caches its result in the `QVideoFrame` and would report ~0 ms for
+ *  every conversion of a frame it already converted, so the Qt baseline converts one
+ *  pre-built frame per iteration.
  *
  */
 
@@ -352,10 +358,13 @@ public:
         BenchmarkYUVFrame frame(m_format);
         frame.fill_random();
 
-        std::vector<uint32_t> dst(BENCHMARK_WIDTH * BENCHMARK_HEIGHT);
-        const size_t dst_bytes_per_row = BENCHMARK_WIDTH * sizeof(uint32_t);
-
         const BenchmarkTiming timing = time_conversions([&]{
+            //  Allocate the output every conversion, the way `frame_to_ImageRGB32()`
+            //  does: it builds an `ImageRGB32`, and so a zero-filled vector of the
+            //  same size, for every frame.
+            std::vector<uint32_t> dst(BENCHMARK_WIDTH * BENCHMARK_HEIGHT);
+            const size_t dst_bytes_per_row = BENCHMARK_WIDTH * sizeof(uint32_t);
+
             convert_benchmark_frame(
                 m_implementation, m_format, frame,
                 dst.data(), dst_bytes_per_row,
@@ -394,11 +403,21 @@ public:
         BenchmarkYUVFrame frame(m_format);
         frame.fill_random();
 
+        //  Build every frame before the timing starts, the way a capture feeds frames
+        //  in. The lambda must not build them itself even though each conversion needs
+        //  a frame that has not been converted before: `toImage()` caches its result
+        //  in the frame, and converting a frame it already converted takes ~0 ms.
+        std::vector<QVideoFrame> frames;
+        frames.reserve(BENCHMARK_WARMUP_ITERATIONS + BENCHMARK_ITERATIONS);
+        for (size_t i = 0; i < BENCHMARK_WARMUP_ITERATIONS + BENCHMARK_ITERATIONS; i++){
+            frames.push_back(make_benchmark_QVideoFrame(m_format, frame));
+        }
+
+        size_t next_frame = 0;
         const BenchmarkTiming timing = time_conversions([&]{
-            //  A fresh frame every conversion: `toImage()` caches its result in the
-            //  frame, and a conversion of a frame it already converted takes ~0 ms.
-            QVideoFrame qframe = make_benchmark_QVideoFrame(m_format, frame);
-            const QImage image = qframe.toImage();
+            //  `toImage()` allocates its QImage for every frame, the way
+            //  `frame_to_ImageRGB32()` allocates its output.
+            const QImage image = frames[next_frame++].toImage();
             //  Keep the conversion from being optimized away.
             m_sink += image.isNull();
         });
