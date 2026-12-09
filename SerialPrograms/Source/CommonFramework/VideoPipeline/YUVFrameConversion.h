@@ -65,6 +65,10 @@ protected:
 //  not an odd height in a 4:2:0 layout.
 bool can_convert_YUV_frame(FramePixelFormat pixel_format, size_t width, size_t height);
 
+//  The coefficients the kernels convert the frame with. "force_full_range" is as in
+//  `convert_YUV_frame_to_ImageRGB32()`.
+Kernels::YUVCoefficients yuv_frame_coefficients(const YUVFrameView& frame, bool force_full_range);
+
 //  Convert the frame with the kernels in Kernels/YUVConversion/. "force_full_range"
 //  treats the frame as full range, for devices that mislabel full range as limited.
 //  Return an empty image if `can_convert_YUV_frame()` is false.
