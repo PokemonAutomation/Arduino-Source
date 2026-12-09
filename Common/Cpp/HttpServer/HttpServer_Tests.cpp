@@ -740,8 +740,38 @@ public:
                     "Connection: close\r\n"
                     "\r\n"
                     "Malformed request.\n";
-                if (!client.wait_for_bytes(expected.size()) || client.received_snapshot() != expected){
-                    error = "Bad error response:\n" + client.received_snapshot();
+                //  The server rejects the request while the client is
+                //  still streaming it, and closes with the rest of the
+                //  request unread: on Windows that resets the connection
+                //  instead of closing it cleanly, and the reset makes the
+                //  peer discard the response written just before the
+                //  close (#1965/#1966's close contract: promptness and
+                //  integrity of delivered data, not delivery of pre-close
+                //  data - which no platform can guarantee). Wait for
+                //  either the response or the disconnect, and accept a
+                //  rejection that arrives as a reset with nothing (or a
+                //  prefix) delivered, as long as it is not a wrong
+                //  response.
+                const bool finished = client.waiter.wait_for(
+                    HTTP_TEST_WAIT,
+                    [&client, &expected]{
+                        return client.received.size() >= expected.size()
+                            || client.disconnected.load(std::memory_order_relaxed) >= 1;
+                    }
+                );
+                const std::string received = client.received_snapshot();
+                if (!finished){
+                    error = "The server neither responded nor closed the connection";
+                }else if (received == expected){
+                    //  The full response made it: the normal path.
+                }else if (received.empty() || expected.compare(0, received.size(), received) == 0){
+                    //  The connection was reset before (or partway
+                    //  through) the response was delivered. "finished"
+                    //  only ends on a disconnect or the full response,
+                    //  and a partial receipt implies a disconnect, so
+                    //  this is the reset path: an acceptable rejection.
+                }else{
+                    error = "Bad error response:\n" + received;
                 }
             }
         }
