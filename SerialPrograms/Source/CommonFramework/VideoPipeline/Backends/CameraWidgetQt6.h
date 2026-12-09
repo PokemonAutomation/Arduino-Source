@@ -128,8 +128,8 @@ private:
 private:
     CameraVideoSource& m_source;
     //  Single-slot flow control without a CAS: local event counters.
-    //  m_posted_count goes up by 1 each time a repaint is queued for the GUI
-    //  thread (camera thread, release store); m_consumed_count goes up by 1
+    //  m_posted_count goes up by 1 each time the sink's emit thread queues a
+    //  repaint for the GUI thread (release store); m_consumed_count goes up by 1
     //  each time the queued handler runs (GUI thread, release store). Both are
     //  read with acquire loads; each counter is advanced only by its owning
     //  thread, so posted != consumed means a repaint is pending and equality

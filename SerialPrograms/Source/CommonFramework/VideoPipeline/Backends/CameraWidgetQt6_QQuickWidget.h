@@ -128,7 +128,7 @@ private:
         {}
         QVideoFrameCache cache;
         //  Single-slot flow control without a CAS: local event counters.
-        //  The camera thread increments posted_count when it queues a delivery
+        //  The sink's emit thread increments posted_count when it queues a delivery
         //  (release store); the GUI thread increments consumed_count when the
         //  queued handler runs (release store). Both read with acquire loads.
         //  Each counter only ever goes up by 1 per event, so posted != consumed
