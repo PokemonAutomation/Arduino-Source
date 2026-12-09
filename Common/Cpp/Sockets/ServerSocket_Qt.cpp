@@ -263,6 +263,14 @@ void ServerSocket_Qt::on_new_connection(){
     }
 
     while (true){
+        if (m_busy_policy.load(std::memory_order_relaxed) == BusyPolicy::QUEUE){
+            std::lock_guard<Mutex> lg(m_lock);
+            if (m_state.load(std::memory_order_relaxed) == State::CONNECTED){
+                //  Leave new clients pending in the QTcpServer until the
+                //  active connection ends ("accept_queued_client()").
+                break;
+            }
+        }
         QTcpSocket* sock = server->nextPendingConnection();
         if (sock == nullptr){
             break;
@@ -309,41 +317,39 @@ void ServerSocket_Qt::on_new_connection(){
             continue;
         }
 
-        QObject::connect(
-            sock, &QAbstractSocket::readyRead,
-            sock, [this, conn, typed_conn]{
-                //  readyRead only fires once per delivery, and more than
-                //  one buffer's worth of data may be waiting, so read
-                //  until the socket has no more data available.
-                while (true){
-                    QTcpSocket* s = typed_conn->socket();
-                    qint64 available = s->bytesAvailable();
-                    if (available <= 0){
-                        break;
-                    }
-
-                    constexpr size_t BUFFER_SIZE = 4096;
-                    char buffer[BUFFER_SIZE];
-                    qint64 bytes = s->read(buffer, std::min<qint64>(BUFFER_SIZE, available));
-                    if (bytes <= 0){
-                        break;
-                    }
-
-                    //  The connection may have been closed while we were
-                    //  reading: only dispatch the data if we still are
-                    //  the active connection.
-                    bool still_active;
-                    {
-                        std::lock_guard<Mutex> lg(m_lock);
-                        still_active = (m_active.get() == conn.get());
-                    }
-                    if (!still_active){
-                        break;
-                    }
-                    m_listeners.run_method(&Listener::on_receive_data, conn, buffer, bytes);
+        //  readyRead only fires once per delivery, and more than one
+        //  buffer's worth of data may be waiting, so read until the socket
+        //  has no more data available.
+        auto read_available_data = [this, conn, typed_conn]{
+            while (true){
+                QTcpSocket* s = typed_conn->socket();
+                qint64 available = s->bytesAvailable();
+                if (available <= 0){
+                    break;
                 }
+
+                constexpr size_t BUFFER_SIZE = 4096;
+                char buffer[BUFFER_SIZE];
+                qint64 bytes = s->read(buffer, std::min<qint64>(BUFFER_SIZE, available));
+                if (bytes <= 0){
+                    break;
+                }
+
+                //  The connection may have been closed while we were
+                //  reading: only dispatch the data if we still are
+                //  the active connection.
+                bool still_active;
+                {
+                    std::lock_guard<Mutex> lg(m_lock);
+                    still_active = (m_active.get() == conn.get());
+                }
+                if (!still_active){
+                    break;
+                }
+                m_listeners.run_method(&Listener::on_receive_data, conn, buffer, bytes);
             }
-        );
+        };
+        QObject::connect(sock, &QAbstractSocket::readyRead, sock, read_available_data);
         QObject::connect(
             sock, &QAbstractSocket::disconnected,
             sock, [this, sock]{
@@ -358,7 +364,35 @@ void ServerSocket_Qt::on_new_connection(){
         );
 
         m_listeners.run_method(&Listener::on_connect, conn);
+
+        //  A client that waited in the pending queue (BusyPolicy::QUEUE) may
+        //  have sent data, or closed, before the signals above were
+        //  connected, so those signals will not fire for it. Catch up here.
+        if (sock->bytesAvailable() > 0){
+            read_available_data();
+        }
+        if (sock->state() == QAbstractSocket::UnconnectedState){
+            connection_lost(sock, "Connection closed by client.");
+        }
     }
+}
+
+void ServerSocket_Qt::accept_queued_client(){
+    if (m_busy_policy.load(std::memory_order_relaxed) != BusyPolicy::QUEUE){
+        return;
+    }
+    QTcpServer* server;
+    {
+        std::lock_guard<Mutex> lg(m_lock);
+        server = m_server;
+    }
+    if (server == nullptr){
+        return;
+    }
+    //  Queued, so the next client's "on_connect()" does not run inside the
+    //  previous connection's signal handler. Qt drops the call if the
+    //  server is destroyed first.
+    QMetaObject::invokeMethod(server, [this]{ on_new_connection(); }, Qt::QueuedConnection);
 }
 
 void ServerSocket_Qt::connection_lost(QTcpSocket* sock, const std::string& error_message){
@@ -398,6 +432,10 @@ void ServerSocket_Qt::connection_lost(QTcpSocket* sock, const std::string& error
     //  schedule a second deletion; deleteLater() is idempotent either
     //  way.
     sock->deleteLater();
+
+    if (conn){
+        accept_queued_client();
+    }
 }
 
 void ServerSocket_Qt::on_close_connection(){
@@ -438,6 +476,7 @@ void ServerSocket_Qt::on_close_connection(){
         //  while the readyRead dispatcher already stops dispatching,
         //  since m_active was nulled above.
         sock->disconnectFromHost();
+        accept_queued_client();
     }
 }
 

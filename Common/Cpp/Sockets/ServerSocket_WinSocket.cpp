@@ -20,6 +20,11 @@
 
 namespace PokemonAutomation{
 
+//  How long the accept loop waits for a new client, or with
+//  BusyPolicy::QUEUE for the active connection to end, before it checks
+//  the server's state again.
+constexpr std::chrono::microseconds ACCEPT_POLL_INTERVAL(10000);
+
 size_t ServerSocketConnection_WinSocket::send(
     const void* data,
     size_t bytes,
@@ -413,10 +418,11 @@ void ServerSocket_WinSocket::accept_thread_loop(std::string address, uint16_t po
 
     //  Accept loop. Runs for the whole lifetime of the server: it keeps
     //  polling while a connection is active, and rejects new clients in
-    //  the meantime.
+    //  the meantime (or, with BusyPolicy::QUEUE, leaves them waiting).
     while (true){
         SOCKET listen;
         ConnectionPtr old;
+        bool queue_new_clients = false;
         {
             std::lock_guard<Mutex> lg(m_lock);
             State state = m_state.load(std::memory_order_relaxed);
@@ -434,6 +440,8 @@ void ServerSocket_WinSocket::accept_thread_loop(std::string address, uint16_t po
             if (state == State::LISTENING && m_active){
                 old = m_active;
             }
+            queue_new_clients = state == State::CONNECTED
+                && m_busy_policy.load(std::memory_order_relaxed) == BusyPolicy::QUEUE;
         }
         if (old){
             std::static_pointer_cast<ServerSocketConnection_WinSocket>(old)->wait_thread();
@@ -445,13 +453,19 @@ void ServerSocket_WinSocket::accept_thread_loop(std::string address, uint16_t po
             }
             continue;
         }
+        if (queue_new_clients){
+            //  Leave new clients in the listen backlog until the active
+            //  connection ends.
+            std::this_thread::sleep_for(ACCEPT_POLL_INTERVAL);
+            continue;
+        }
 
         fd_set read_set;
         FD_ZERO(&read_set);
         FD_SET(listen, &read_set);
         timeval tv;
         tv.tv_sec = 0;
-        tv.tv_usec = 10000;
+        tv.tv_usec = (long)ACCEPT_POLL_INTERVAL.count();
         int ret = ::select(0, &read_set, nullptr, nullptr, &tv);
         if (ret == SOCKET_ERROR){
             if (WSAGetLastError() == WSAEINTR){

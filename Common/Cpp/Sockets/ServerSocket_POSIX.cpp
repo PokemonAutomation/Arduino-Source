@@ -22,6 +22,11 @@
 
 namespace PokemonAutomation{
 
+//  How long the accept loop waits for a new client, or with
+//  BusyPolicy::QUEUE for the active connection to end, before it checks
+//  the server's state again.
+constexpr std::chrono::milliseconds ACCEPT_POLL_INTERVAL(10);
+
 size_t ServerSocketConnection_POSIX::send(
     const void* data,
     size_t bytes,
@@ -385,10 +390,11 @@ void ServerSocket_POSIX::accept_thread_loop(std::string address, uint16_t port){
 
     //  Accept loop. Runs for the whole lifetime of the server: it keeps
     //  polling while a connection is active, and rejects new clients in
-    //  the meantime.
+    //  the meantime (or, with BusyPolicy::QUEUE, leaves them waiting).
     while (true){
         int listen;
         ConnectionPtr old;
+        bool queue_new_clients = false;
         {
             std::lock_guard<Mutex> lg(m_lock);
             State state = m_state.load(std::memory_order_relaxed);
@@ -406,6 +412,8 @@ void ServerSocket_POSIX::accept_thread_loop(std::string address, uint16_t port){
             if (state == State::LISTENING && m_active){
                 old = m_active;
             }
+            queue_new_clients = state == State::CONNECTED
+                && m_busy_policy.load(std::memory_order_relaxed) == BusyPolicy::QUEUE;
         }
         if (old){
             std::static_pointer_cast<ServerSocketConnection_POSIX>(old)->wait_thread();
@@ -417,12 +425,18 @@ void ServerSocket_POSIX::accept_thread_loop(std::string address, uint16_t port){
             }
             continue;
         }
+        if (queue_new_clients){
+            //  Leave new clients in the listen backlog until the active
+            //  connection ends.
+            std::this_thread::sleep_for(ACCEPT_POLL_INTERVAL);
+            continue;
+        }
 
         pollfd pf;
         pf.fd = listen;
         pf.events = POLLIN;
         pf.revents = 0;
-        int ret = ::poll(&pf, 1, 10);
+        int ret = ::poll(&pf, 1, (int)ACCEPT_POLL_INTERVAL.count());
         if (ret == -1){
             if (errno == EINTR){
                 continue;

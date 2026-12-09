@@ -953,6 +953,105 @@ public:
 };
 
 
+//  With BusyPolicy::QUEUE, a second client that connects (and sends data)
+//  while the first is connected must wait instead of being rejected, and be
+//  accepted, with its data, once the first client leaves.
+template <typename ClientSocketType, typename ServerSocketType>
+class Test_ServerSocket_QueueSecondClient : public TestServerSocket<ClientSocketType, ServerSocketType>{
+public:
+    using TestServerSocket<ClientSocketType, ServerSocketType>::TestServerSocket;
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        if (timing_unreliable()){
+            return UnitTestResult(
+                UnitTestResult::SKIPPED,
+                "Machine too starved for a timing-sensitive socket test (timing_unreliable())."
+            );
+        }
+        //  How long the second client is given to be (wrongly) accepted or
+        //  rejected while the first one is still connected.
+        constexpr std::chrono::milliseconds QUEUED_CHECK_TIME(200);
+
+        Server2Listener server_listener;
+        ServerSocketType server(this->m_thread_pool);
+        server.set_busy_policy(AbstractServerSocket::BusyPolicy::QUEUE);
+        server.add_listener(server_listener);
+
+        uint16_t port;
+        if (!this->start_server(server, server_listener, port)){
+            if (timing_unreliable()){
+                return UnitTestResult(
+                    UnitTestResult::SKIPPED,
+                    "The server did not start listening on a starved machine."
+                );
+            }
+            return "Failed to start the server";
+        }
+
+        std::string error;
+        {
+            ClientListener first_listener;
+            ClientSocketType first_client(this->m_thread_pool);
+            first_client.add_listener(first_listener);
+            ClientListener second_listener;
+            ClientSocketType second_client(this->m_thread_pool);
+            second_client.add_listener(second_listener);
+
+            if (!this->connect_client(first_client, first_listener, port, 1)){
+                error = "The first client did not finish connecting";
+            }else if (!server_listener.waiter.wait_for(
+                SOCKET_TEST_WAIT,
+                [&server_listener]{ return server_listener.connected.load() >= 1; }
+            )){
+                error = "The server did not call on_connect for the first client";
+            }else if (!this->connect_client(second_client, second_listener, port, 1)
+                || !second_listener.last_connect_error.empty()
+            ){
+                //  The operating system completes the connection while the
+                //  client waits for the server to take it.
+                error = "The second client did not finish connecting";
+            }else if (second_client.send("y", 1) != 1){
+                error = "The second client did not send while waiting";
+            }else{
+                std::this_thread::sleep_for(QUEUED_CHECK_TIME);
+                if (server_listener.rejected.load() != 0){
+                    error = "The server rejected the second client";
+                }else if (server_listener.connected.load() != 1){
+                    error = "The server accepted the second client while the first was connected";
+                }
+            }
+
+            //  Once the first client leaves, the second one is accepted and
+            //  its data, sent while it waited, is echoed back.
+            if (error.empty()){
+                first_client.close();
+                if (!server_listener.waiter.wait_for(
+                    SOCKET_TEST_WAIT,
+                    [&server_listener]{ return server_listener.connected.load() >= 2; }
+                )){
+                    error = "The server did not accept the second client after the first left";
+                }else if (!second_listener.waiter.wait_for(
+                    SOCKET_TEST_WAIT,
+                    [&second_listener]{ return second_listener.received.size() >= 1; }
+                )){
+                    error = "The second client did not receive the echo of the data it sent while waiting";
+                }else if (server_listener.rejected.load() != 0){
+                    error = "The server rejected a client";
+                }
+            }
+
+            second_client.close();
+            first_client.close();
+        }
+
+        if (!error.empty()){
+            return error;
+        }
+        return true;
+    }
+};
+
+
 //  Starting on a port that is already in use must fail cleanly, and the
 //  original server must keep working.
 template <typename ClientSocketType, typename ServerSocketType>
@@ -2002,6 +2101,9 @@ void add_server_socket2_tests(UnitTestDatabase& database, ThreadPool& thread_poo
     );
     database.add<Test_ServerSocket_RejectSecondClient<ClientSocketType, ServerSocketType>>(
         thread_pool, prefix + "Reject a second client"
+    );
+    database.add<Test_ServerSocket_QueueSecondClient<ClientSocketType, ServerSocketType>>(
+        thread_pool, prefix + "Queue a second client"
     );
     database.add<Test_ServerSocket_PortInUse<ClientSocketType, ServerSocketType>>(
         thread_pool, prefix + "Port in use"

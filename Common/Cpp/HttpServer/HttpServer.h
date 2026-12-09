@@ -58,6 +58,13 @@ public:
     virtual void stop() override;
     virtual bool is_running() const override;
 
+    //  Set what the server does with a client that connects while another
+    //  one is being served. The default, BusyPolicy::REJECT, closes the new
+    //  client at once. BusyPolicy::QUEUE makes it wait its turn, for
+    //  clients that open several connections at a time. Safe to call from
+    //  any thread, before or after "start()".
+    void set_busy_policy(AbstractServerSocket::BusyPolicy busy_policy);
+
 
 private:
     //  AbstractServerSocket::Listener.
@@ -149,12 +156,14 @@ private:
 private:
     ThreadPool& m_thread_pool;
 
-    //  Guards m_socket, m_connection, and m_handler. Never held across a
-    //  blocking wait, a task destruction, or a socket destruction.
+    //  Guards m_socket, m_connection, m_handler, and m_busy_policy. Never
+    //  held across a blocking wait, a task destruction, or a socket
+    //  destruction.
     mutable Mutex m_lock;
     std::unique_ptr<AbstractServerSocket> m_socket;
     std::shared_ptr<Connection> m_connection;
     Handler m_handler;
+    AbstractServerSocket::BusyPolicy m_busy_policy = AbstractServerSocket::BusyPolicy::REJECT;
 
     //  Guards m_tasks. Never held while an AsyncTask destructor runs:
     //  the destructor blocks until the task finishes, and the task's

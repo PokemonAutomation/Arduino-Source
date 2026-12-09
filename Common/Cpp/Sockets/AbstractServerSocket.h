@@ -11,7 +11,8 @@
  *  reach a later client's socket.
  *
  *  It handles one connection at a time: a client that connects while
- *  one is active is rejected.
+ *  one is active is rejected, or waits its turn if the server was set
+ *  to BusyPolicy::QUEUE (see "set_busy_policy()").
  *
  *  Lifecycle: destroying the server stops it and closes every live
  *  connection. The shared ownership only guarantees the connection
@@ -33,6 +34,7 @@
 #ifndef PokemonAutomation_Sockets_AbstractServerSocket_H
 #define PokemonAutomation_Sockets_AbstractServerSocket_H
 
+#include <atomic>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -47,6 +49,18 @@ class AbstractServerSocket{
 public:
     using ConnectionPtr = std::shared_ptr<AbstractServerSocketConnection>;
 
+    //  What the server does with a client that connects while another
+    //  connection is active.
+    enum class BusyPolicy{
+        //  Close the new client at once and call "on_connect_rejected()".
+        REJECT,
+        //  Leave the new client waiting, and accept it once the active
+        //  connection ends. Clients are accepted in the order they
+        //  connected. This suits HTTP, where a client may open a second
+        //  connection while its first one is still open.
+        QUEUE,
+    };
+
     struct Listener{
         //  Called when "start()" finishes.
         //  If successful, "error_message" is empty.
@@ -60,7 +74,7 @@ public:
         virtual void on_connect(ConnectionPtr connection){}
 
         //  A new client was rejected because a connection is already
-        //  active.
+        //  active. Never called with BusyPolicy::QUEUE.
         virtual void on_connect_rejected(){}
 
         //  Data arrived on "connection". "data" is only valid for the
@@ -100,9 +114,18 @@ public:
     //  is running.
     virtual ConnectionPtr active_connection() = 0;
 
+    //  Set what the server does with a client that connects while another
+    //  connection is active. The default is BusyPolicy::REJECT. Safe to
+    //  call from any thread; it applies to clients the server has not
+    //  handled yet.
+    void set_busy_policy(BusyPolicy policy){
+        m_busy_policy.store(policy, std::memory_order_relaxed);
+    }
+
 
 protected:
     ListenerSet<Listener> m_listeners;
+    std::atomic<BusyPolicy> m_busy_policy{BusyPolicy::REJECT};
 };
 
 

@@ -213,6 +213,7 @@ void HttpServer::start(const std::string& address, uint16_t port, Handler handle
         m_handler = std::move(handler);
         m_stop_requested.store(false, std::memory_order_release);
         m_socket = std::make_unique<ServerSocket>(m_thread_pool);
+        m_socket->set_busy_policy(m_busy_policy);
         //  Register before start(): the accept thread is dispatched by
         //  start() and may report on_listen_finished() as soon as it runs.
         m_socket->add_listener(*this);
@@ -221,6 +222,15 @@ void HttpServer::start(const std::string& address, uint16_t port, Handler handle
 
     //  Asynchronous: on_listen_finished() fires on a thread from the pool.
     socket->start(address, port);
+}
+
+
+void HttpServer::set_busy_policy(AbstractServerSocket::BusyPolicy busy_policy){
+    std::lock_guard<Mutex> lg(m_lock);
+    m_busy_policy = busy_policy;
+    if (m_socket != nullptr){
+        m_socket->set_busy_policy(busy_policy);
+    }
 }
 
 

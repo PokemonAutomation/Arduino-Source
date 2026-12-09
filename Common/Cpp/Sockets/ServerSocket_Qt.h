@@ -253,6 +253,13 @@ private:
     //  Runs on the QTcpServer's event thread.
     void on_new_connection();
 
+    //  With BusyPolicy::QUEUE, clients that connect while a connection is
+    //  active wait in the QTcpServer's pending queue. Called once the
+    //  active connection ends: schedules "on_new_connection()" to accept
+    //  the next one. Does nothing with BusyPolicy::REJECT.
+    //  Runs on the QTcpServer's event thread.
+    void accept_queued_client();
+
     //  The active connection ended, or was closed by "close()". Only the
     //  first of the (errorOccurred, disconnected) signals for a given
     //  connection fires a callback, and "on_disconnect" is not fired for
