@@ -778,6 +778,10 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/QVideoFrameCache.h
     Source/CommonFramework/VideoPipeline/Backends/SnapshotManager.cpp
     Source/CommonFramework/VideoPipeline/Backends/SnapshotManager.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache_Tests.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache_Tests.h
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt.cpp
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt.h
     Source/CommonFramework/VideoPipeline/CameraInfo.cpp
