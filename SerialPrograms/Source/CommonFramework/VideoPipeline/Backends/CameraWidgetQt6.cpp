@@ -195,18 +195,32 @@ CameraVideoDisplay::CameraVideoDisplay(QWidget* parent, CameraVideoSource& sourc
 {
     source.add_source_frame_listener(*this);
 }
+//  on_frame() runs on the camera's frame delivery thread (the sink emits there
+//  and the connection is direct), so it must not touch widget state. It only
+//  schedules at most one repaint on the GUI thread; paintEvent() then pulls the
+//  latest frame from the source's spinlock-protected cache.
 void CameraVideoDisplay::on_frame(std::shared_ptr<const VideoFrame> frame){
-    m_last_frame = frame;
-    this->update();
+    (void)frame;
+
+    bool expected = false;
+    if (!m_repaint_scheduled.compare_exchange_strong(expected, true)){
+        return; //  A repaint is already scheduled; it will pick up the newest frame.
+    }
+    //  Queued events posted to this object are dropped when it's destroyed, so
+    //  the callback can't outlive the widget.
+    if (!QMetaObject::invokeMethod(this, [this](){
+            m_repaint_scheduled.store(false, std::memory_order_relaxed);
+            this->update();
+        }, Qt::QueuedConnection)){
+        m_repaint_scheduled.store(false, std::memory_order_relaxed);
+    }
 }
 void CameraVideoDisplay::paintEvent(QPaintEvent* event){
     QWidget::paintEvent(event);
 
-    if (!m_last_frame){
-        return;
-    }
-
-    QVideoFrame frame = m_last_frame->frame;
+    QVideoFrame frame;
+    WallClock timestamp;
+    m_source.m_last_frame.get_latest(frame, timestamp);
     if (!frame.isValid()){
         return;
     }

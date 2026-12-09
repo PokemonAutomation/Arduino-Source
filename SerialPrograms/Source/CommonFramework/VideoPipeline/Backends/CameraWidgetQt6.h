@@ -11,6 +11,7 @@
 #define PokemonAutomation_VideoPipeline_Qt6VideoWidget_H
 
 #include <QWidget>
+#include <atomic>
 #include <QCameraDevice>
 #include <QMediaCaptureSession>
 #include <QVideoFrame>
@@ -126,7 +127,11 @@ private:
 
 private:
     CameraVideoSource& m_source;
-    std::shared_ptr<const VideoFrame> m_last_frame;
+    //  Set on the camera's frame delivery thread when a repaint is needed.
+    //  At most one repaint is queued on the GUI thread at a time; the handler
+    //  resets it. The frame itself is read from the source's cache (which is
+    //  thread-safe) in paintEvent(), so no frame state is shared across threads.
+    std::atomic<bool> m_repaint_scheduled{false};
 
     LifetimeSanitizer m_sanitizer;
 };
