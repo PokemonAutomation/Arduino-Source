@@ -6,6 +6,7 @@
 
 #include <QVideoFrameFormat>
 #include "Kernels/YUVConversion/Kernels_YUVConversion.h"
+#include "VideoFrameBufferCache.h"
 #include "VideoFrameQt.h"
 
 namespace PokemonAutomation{
@@ -107,7 +108,9 @@ ImageRGB32 frame_to_ImageRGB32(const QVideoFrame& frame, bool force_full_range){
         return ImageRGB32();
     }
 
-    ImageRGB32 image((size_t)width, (size_t)height);
+    //  Take the output buffer from the frame buffer cache, which reuses a block
+    //  across frames of the same resolution instead of allocating one per frame.
+    ImageRGB32 image = VideoFrameBufferCache::instance().make(Resolution((size_t)width, (size_t)height));
     uint32_t* dst = image.data();
     const size_t dst_bytes_per_row = image.bytes_per_row();
 

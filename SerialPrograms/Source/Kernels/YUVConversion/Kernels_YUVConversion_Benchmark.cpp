@@ -10,9 +10,10 @@
  *  `QAbstractVideoBuffer` of our own (see `BenchmarkVideoBuffer`), which is all
  *  `map()`, `bits()` and `toImage()` read. Nothing about the input is timed: the
  *  benchmark builds every `QVideoFrame` and the YUV planes before the timing starts.
- *  The output allocation is timed on both sides, the way production does it:
- *  `frame_to_ImageRGB32()` and `QVideoFrame::toImage()` both allocate their output
- *  for every frame.
+ *  The output is taken the way production takes it. `frame_to_ImageRGB32()` gets
+ *  its buffer from `VideoFrameBufferCache`, which reuses one block across frames of
+ *  the same resolution, so there is no per-frame allocation on our side. Qt's
+ *  `QVideoFrame::toImage()` still allocates its `QImage` for every frame.
  *
  *  `toImage()` caches its result in the `QVideoFrame` and would report ~0 ms for
  *  every conversion of a frame it already converted, so the Qt baseline converts one
@@ -34,6 +35,7 @@
 #include "Common/Cpp/CancellableScope.h"
 #include "Common/Cpp/CpuId/CpuId.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
+#include "CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.h"
 #include "Kernels_YUVConversion_Core.h"
 #include "Kernels_YUVConversion_Benchmark.h"
 
@@ -359,20 +361,22 @@ public:
         frame.fill_random();
 
         const BenchmarkTiming timing = time_conversions([&]{
-            //  Allocate the output every conversion, the way `frame_to_ImageRGB32()`
-            //  does: it builds an `ImageRGB32`, and so a zero-filled vector of the
-            //  same size, for every frame.
-            std::vector<uint32_t> dst(BENCHMARK_WIDTH * BENCHMARK_HEIGHT);
-            const size_t dst_bytes_per_row = BENCHMARK_WIDTH * sizeof(uint32_t);
+            //  Take the output the way `frame_to_ImageRGB32()` does: from the frame
+            //  buffer cache, which reuses one block across frames of the same
+            //  resolution. The image goes back to the pool when this lambda returns.
+            ImageRGB32 image = VideoFrameBufferCache::instance().make(
+                Resolution(BENCHMARK_WIDTH, BENCHMARK_HEIGHT)
+            );
+            const size_t dst_bytes_per_row = image.bytes_per_row();
 
             convert_benchmark_frame(
                 m_implementation, m_format, frame,
-                dst.data(), dst_bytes_per_row,
+                image.data(), dst_bytes_per_row,
                 BENCHMARK_COEFFICIENTS
             );
             //  Keep the conversion from being optimized away if a future build turns
             //  on link-time optimization.
-            m_sink += dst[BENCHMARK_WIDTH * BENCHMARK_HEIGHT / 2];
+            m_sink += image.data()[BENCHMARK_WIDTH * BENCHMARK_HEIGHT / 2];
         });
 
         logger.log(std::format(
