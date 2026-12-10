@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 #include "CommonFramework/ImageTools/ImageBoxes.h"
+#include "CommonFramework/Notifications/EventNotificationOption.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.h"
 #include "PokemonBDSP_BlinkRecovery.h"
@@ -94,7 +95,6 @@ bool start_eye_watcher(
     const std::vector<BdspEyeTemplate>& other_eyes = {}
 );
 
-
 //  The state found from blinks.
 
 //  Log the state, its seeds, and where the clock is.
@@ -104,6 +104,58 @@ void log_rng_state(Logger& logger, const BlinkRecovery& recovery);
 //  so that presses fall on multiples of the humanoid count. "player_slot" is where the
 //  player rolls within each tick.
 void number_from_tick_start(BlinkRecovery& recovery, uint8_t player_slot);
+
+
+//  Battles.
+
+struct BattleShinyCheck{
+    bool shiny = false;
+    bool known = false;     //  whether the check could tell either way
+};
+
+//  At the start of a battle, check whether the wild Pokemon ("wild" true) or the
+//  player's own is shiny. A shiny sends "shiny_notification" with "title" and "details",
+//  and records a video if "take_video" is set.
+BattleShinyCheck check_battle_shiny(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    bool wild, std::chrono::seconds timeout, bool use_sound,
+    EventNotificationOption& error_notification,
+    EventNotificationOption& shiny_notification,
+    const std::string& title,
+    std::vector<std::pair<std::string, std::string>> details,
+    bool take_video
+);
+
+//  After an attempt, log where it landed against the target.
+void log_landing(Logger& logger, uint64_t target_advance, uint64_t landed_advance);
+
+
+//  A correction to the number of advances between the last press and the Pokemon being
+//  made, learned from how far attempts land from their targets. This number changes from
+//  place to place, so it starts from the program's option and moves when several attempts
+//  in a row land early or late.
+class AdvancesCorrection{
+public:
+    explicit AdvancesCorrection(size_t minimum_samples = 3, double threshold = 1.0);
+
+    //  Start over from "value", the correction set in the options.
+    void reset(int64_t value);
+
+    int64_t value() const{ return m_value; }
+
+    //  Record how far an attempt landed from its target: positive when late. With more than
+    //  one humanoid, a press in the wrong tick lands whole ticks away, which is timing and
+    //  not this correction, so only the part within a tick counts. Returns true if the
+    //  correction changed.
+    bool record(Logger& logger, int64_t offset, uint8_t humanoids, bool enabled);
+
+private:
+    size_t m_minimum_samples;
+    double m_threshold;
+
+    int64_t m_value = 0;
+    std::vector<int64_t> m_offsets;
+};
 
 
 }

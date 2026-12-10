@@ -5,13 +5,17 @@
  */
 
 #include <chrono>
+#include <cmath>
 #include "Common/Cpp/PrettyPrint.h"
 #include "Common/Cpp/Logging/AbstractLogger.h"
+#include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
+#include "Pokemon/Pokemon_Notification.h"
 #include "Pokemon/Pokemon_Xorshift128.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.h"
+#include "PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinyEncounterDetector.h"
 #include "PokemonBDSP_RngTools.h"
 
 namespace PokemonAutomation{
@@ -173,7 +177,6 @@ bool start_eye_watcher(
 }
 
 
-
 void log_rng_state(Logger& logger, const BlinkRecovery& recovery){
     uint64_t seed0 = 0;
     uint64_t seed1 = 0;
@@ -199,6 +202,117 @@ void number_from_tick_start(BlinkRecovery& recovery, uint8_t player_slot){
     rng.advance(shift);
     recovery.state = rng.state();
     recovery.clock.anchor_advance -= shift;
+}
+
+
+
+BattleShinyCheck check_battle_shiny(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    bool wild, std::chrono::seconds timeout, bool use_sound,
+    EventNotificationOption& error_notification,
+    EventNotificationOption& shiny_notification,
+    const std::string& title,
+    std::vector<std::pair<std::string, std::string>> details,
+    bool take_video
+){
+    DoublesShinyDetection wild_result;
+    ShinyDetectionResult own_result;
+    detect_shiny_battle(
+        env, env.console, context,
+        wild_result, own_result,
+        error_notification,
+        wild ? WILD_POKEMON : YOUR_POKEMON,
+        timeout,
+        use_sound
+    );
+    const ShinyDetectionResult& result = wild
+        ? static_cast<const ShinyDetectionResult&>(wild_result)
+        : own_result;
+
+    BattleShinyCheck check;
+    check.known = result.shiny_type != ShinyType::UNKNOWN;
+    check.shiny = is_likely_shiny(result.shiny_type);
+    if (!check.shiny){
+        return check;
+    }
+    send_program_notification(
+        env, shiny_notification,
+        COLOR_STAR_SHINY, title,
+        std::move(details),
+        "", result.get_best_screenshot()
+    );
+    if (take_video){
+        pbf_wait(context, 5000ms);
+        pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 5000ms);
+        context.wait_for_all_requests();
+    }
+    return check;
+}
+
+
+void log_landing(Logger& logger, uint64_t target_advance, uint64_t landed_advance){
+    if (landed_advance == target_advance){
+        logger.log("Landed on advance " + std::to_string(target_advance) + ", as aimed.",
+            COLOR_BLUE);
+        return;
+    }
+    bool late = landed_advance > target_advance;
+    uint64_t off = late ? landed_advance - target_advance : target_advance - landed_advance;
+    logger.log(
+        "Landed on advance " + std::to_string(landed_advance) + " instead of "
+        + std::to_string(target_advance) + " — " + (late ? "late by " : "early by ")
+        + std::to_string(off) + " advance(s).",
+        COLOR_ORANGE
+    );
+}
+
+
+
+AdvancesCorrection::AdvancesCorrection(size_t minimum_samples, double threshold)
+    : m_minimum_samples(minimum_samples)
+    , m_threshold(threshold)
+{}
+
+void AdvancesCorrection::reset(int64_t value){
+    m_value = value;
+    m_offsets.clear();
+}
+
+bool AdvancesCorrection::record(Logger& logger, int64_t offset, uint8_t humanoids, bool enabled){
+    //  Keep only the part within a tick, from -(ticks/2 - 1) to ticks/2.
+    if (humanoids > 1){
+        int64_t ticks = humanoids;
+        offset = ((offset % ticks) + ticks) % ticks;
+        if (offset > ticks / 2){
+            offset -= ticks;
+        }
+    }
+    m_offsets.emplace_back(offset);
+    if (!enabled || m_offsets.size() < m_minimum_samples){
+        return false;
+    }
+    double mean = 0;
+    for (int64_t o : m_offsets){
+        mean += (double)o;
+    }
+    mean /= (double)m_offsets.size();
+    if (std::abs(mean) < m_threshold){
+        return false;
+    }
+    int64_t shift = (int64_t)std::llround(mean);
+    if (shift == 0){
+        return false;
+    }
+    m_value += shift;
+    logger.log(
+        std::to_string(m_offsets.size()) + " measured attempt(s) landed "
+        + tostr_fixed(mean, 2) + " advance(s) off on average, so the correction moves by "
+        + std::to_string(shift) + " to " + std::to_string(m_value) + ". Set \"Advances "
+        "Correction\" to " + std::to_string(m_value) + " to start from it next time.",
+        COLOR_BLUE
+    );
+    m_offsets.clear();
+    return true;
 }
 
 
