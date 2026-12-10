@@ -10,7 +10,12 @@ Install the following packages:
 sudo apt install cmake
 sudo apt install libglx-dev libgl1-mesa-dev
 sudo apt install libopencv-dev
+sudo apt install libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libswresample-dev
 ```
+
+The FFmpeg packages (`libav*`, `libsw*`) are needed for the stream history (the recent video kept in memory and saved as a video file).
+
+NOTE: The above command to install libavcodec-dev, libavformat-dev, etc. will not work on older distros (e.g. Ubuntu 22.04's ffmpeg 4.4). Ensure that you install ffmpeg >= 5.1.
 
 
 ## Install SDL 3
