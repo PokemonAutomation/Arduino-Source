@@ -44,13 +44,14 @@ struct StreamHistorySession::Data{
     mutable SpinLock m_lock;
     std::chrono::seconds m_window;
     //  The resolved input choice for the active device input (invalid
-    //  when there is no device input). Drives both the tracker's shape
-    //  and the working-stream attach shape.
+    //  when there is no device input). Only decides whether there is audio:
+    //  the working listener always attaches at 48 kHz stereo, the ring's
+    //  fixed shape (see attach_working_listener()).
     AudioInputChoice m_audio_choice;
     bool m_has_video;
-    //  The active input's physical working-stream shape (what the tree
-    //  delivers through the working listener, and what the tracker records
-    //  at). Set in initialize().
+    //  The active input's channel count, or 0 when there is no audio
+    //  input. Only used as a "there is audio" flag: push_samples() drops
+    //  pushes when it is 0. Set in initialize().
     size_t m_active_channels = 0;
     //  The audio session the working listener attaches to (set_audio_session).
     AudioSession* m_audio_session = nullptr;
