@@ -349,7 +349,9 @@ std::string McpServer::handle_message(const JsonValue& message, std::string& new
             if (name.empty()){
                 return JsonRpc::error_response(id, int(JsonRpcError::INVALID_PARAMS), "tools/call needs a \"name\".");
             }
-            const McpTool* tool = m_tools.find(name);
+            //  A shared pointer: the tool stays valid while its handler
+            //  runs, even if another thread adds tools meanwhile.
+            std::shared_ptr<const McpTool> tool = m_tools.find(name);
             if (tool == nullptr){
                 return JsonRpc::error_response(id, int(JsonRpcError::INVALID_PARAMS), "Unknown tool: " + name);
             }

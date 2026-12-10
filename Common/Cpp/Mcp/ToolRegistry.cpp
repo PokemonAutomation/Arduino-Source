@@ -209,34 +209,39 @@ void ToolRegistry::add_tool(
     JsonValue input_schema,
     std::function<McpToolResult(const JsonValue&)> handler
 ){
-    if (m_index.find(name) != m_index.end()){
-        throw std::runtime_error("Tool already registered: " + name);
+    auto tool = std::make_shared<McpTool>();
+    tool->name = std::move(name);
+    tool->description = std::move(description);
+    tool->input_schema = std::move(input_schema);
+    tool->handler = std::move(handler);
+
+    std::lock_guard<Mutex> lg(m_lock);
+    if (m_index.find(tool->name) != m_index.end()){
+        throw std::runtime_error("Tool already registered: " + tool->name);
     }
-    McpTool tool;
-    tool.name = std::move(name);
-    tool.description = std::move(description);
-    tool.input_schema = std::move(input_schema);
-    tool.handler = std::move(handler);
-    m_index[tool.name] = m_tools.size();
+    m_index[tool->name] = m_tools.size();
     m_tools.emplace_back(std::move(tool));
 }
 
-const McpTool* ToolRegistry::find(const std::string& name) const{
+std::shared_ptr<const McpTool> ToolRegistry::find(const std::string& name) const{
+    std::lock_guard<Mutex> lg(m_lock);
     auto iter = m_index.find(name);
-    return iter == m_index.end() ? nullptr : &m_tools[iter->second];
+    return iter == m_index.end() ? nullptr : m_tools[iter->second];
 }
 
 size_t ToolRegistry::size() const{
+    std::lock_guard<Mutex> lg(m_lock);
     return m_tools.size();
 }
 
 JsonValue ToolRegistry::tools_list() const{
+    std::lock_guard<Mutex> lg(m_lock);
     JsonArray ret;
-    for (const McpTool& tool : m_tools){
+    for (const std::shared_ptr<const McpTool>& tool : m_tools){
         JsonObject entry_json;
-        entry_json["name"] = JsonValue(tool.name);
-        entry_json["description"] = JsonValue(tool.description);
-        entry_json["inputSchema"] = tool.input_schema.clone();
+        entry_json["name"] = JsonValue(tool->name);
+        entry_json["description"] = JsonValue(tool->description);
+        entry_json["inputSchema"] = tool->input_schema.clone();
         ret.push_back(JsonValue(std::move(entry_json)));
     }
     return JsonValue(std::move(ret));

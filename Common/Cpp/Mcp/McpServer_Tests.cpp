@@ -337,10 +337,10 @@ protected:
 };
 
 
-//  "echo" takes {"text": ...} and returns it; "boom" always fails, to
-//  exercise the is_error flag. Both are stub tools: no internal wiring.
-ToolRegistry make_test_tools(){
-    ToolRegistry tools;
+//  Add two stub tools to "tools": "echo" takes {"text": ...} and returns
+//  it; "boom" always fails, to exercise the is_error flag. A registry owns a
+//  lock, so it can't be returned by value.
+void add_test_tools(ToolRegistry& tools){
     JsonObject text_schema;
     text_schema["type"] = JsonValue(std::string("string"));
     JsonObject properties;
@@ -367,7 +367,6 @@ ToolRegistry make_test_tools(){
             return McpToolResult::error("boom");
         }
     );
-    return tools;
 }
 
 
@@ -414,7 +413,8 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         NoOpLogger nop;
-        ToolRegistry tools = make_test_tools();
+        ToolRegistry tools;
+        add_test_tools(tools);
         McpServer mcp(nop, tools, make_test_config());
         HttpServer server(m_thread_pool);
         TestMcpServerListener listener;
@@ -491,7 +491,8 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         NoOpLogger nop;
-        ToolRegistry tools = make_test_tools();
+        ToolRegistry tools;
+        add_test_tools(tools);
         McpServer mcp(nop, tools, make_test_config());
         HttpServer server(m_thread_pool);
         TestMcpServerListener listener;
@@ -557,7 +558,8 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         NoOpLogger nop;
-        ToolRegistry tools = make_test_tools();
+        ToolRegistry tools;
+        add_test_tools(tools);
         McpServer mcp(nop, tools, make_test_config());
         HttpServer server(m_thread_pool);
         TestMcpServerListener listener;
@@ -662,7 +664,8 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         NoOpLogger nop;
-        ToolRegistry tools = make_test_tools();
+        ToolRegistry tools;
+        add_test_tools(tools);
         McpServer mcp(nop, tools, make_test_config());
         HttpServer server(m_thread_pool);
         TestMcpServerListener listener;
@@ -721,7 +724,8 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         NoOpLogger nop;
-        ToolRegistry tools = make_test_tools();
+        ToolRegistry tools;
+        add_test_tools(tools);
         McpServer mcp(nop, tools, make_test_config(/*with_token=*/true));
         HttpServer server(m_thread_pool);
         TestMcpServerListener listener;
@@ -807,7 +811,8 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         NoOpLogger nop;
-        ToolRegistry tools = make_test_tools();
+        ToolRegistry tools;
+        add_test_tools(tools);
         McpServer mcp(nop, tools, make_test_config());
         HttpServer server(m_thread_pool);
         TestMcpServerListener listener;
@@ -895,7 +900,8 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         NoOpLogger nop;
-        ToolRegistry tools = make_test_tools();
+        ToolRegistry tools;
+        add_test_tools(tools);
         McpServer mcp(nop, tools, make_test_config());
         HttpServer server(m_thread_pool);
         TestMcpServerListener listener;
@@ -991,7 +997,8 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         NoOpLogger nop;
-        ToolRegistry tools = make_test_tools();
+        ToolRegistry tools;
+        add_test_tools(tools);
         McpServer mcp(nop, tools, make_test_config());
         HttpServer server(m_thread_pool);
         TestMcpServerListener listener;
@@ -1039,7 +1046,8 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         NoOpLogger nop;
-        ToolRegistry tools = make_test_tools();
+        ToolRegistry tools;
+        add_test_tools(tools);
         McpServer mcp(nop, tools, make_test_config());
         HttpServer server(m_thread_pool);
         TestMcpServerListener listener;
@@ -1114,7 +1122,8 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         NoOpLogger nop;
-        ToolRegistry tools = make_test_tools();
+        ToolRegistry tools;
+        add_test_tools(tools);
         McpServer mcp(nop, tools, make_test_config());
         HttpServer server(m_thread_pool);
         TestMcpServerListener listener;
