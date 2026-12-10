@@ -102,10 +102,13 @@ void VideoFrameBufferCache::run() noexcept{
 
         bytes_after += pool.bytes_allocated();
     }
-    global_logger_tagged().log(
-        "Pruning video frame buffer... " +
-        tostr_bytes(bytes_before) + " -> " + tostr_bytes(bytes_after)
-    );
+
+    if (bytes_before != bytes_after){
+        global_logger_tagged().log(
+            "Pruning video frame buffer... " +
+            tostr_bytes(bytes_before) + " -> " + tostr_bytes(bytes_after)
+        );
+    }
 }
 
 
