@@ -128,7 +128,7 @@ void ShinyHuntMew::enter_mew(SingleSwitchProgramEnvironment& env, ProControllerC
     );
     context.wait_for_all_requests();
     if (ret != 0){
-        env.log("Failed to enter area.", COLOR_RED);
+        env.log_error("Failed to enter area.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -137,7 +137,7 @@ void ShinyHuntMew::enter_mew(SingleSwitchProgramEnvironment& env, ProControllerC
             env.console
         );
     }else{
-        env.log("Entered area.");
+        env.log_info("Entered area.");
     }
 
     //Wait for Mew ! animation to finish
@@ -181,7 +181,7 @@ void ShinyHuntMew::enter_mew(SingleSwitchProgramEnvironment& env, ProControllerC
     );
     context.wait_for_all_requests();
     if (ret3 != 0){
-        env.log("Failed to start battle after 5 attempts.", COLOR_RED);
+        env.log_error("Failed to start battle after 5 attempts.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -190,7 +190,7 @@ void ShinyHuntMew::enter_mew(SingleSwitchProgramEnvironment& env, ProControllerC
             env.console
         );
     }else{
-        env.log("Legendary battle started.");
+        env.log_info("Legendary battle started.");
     }
     context.wait_for_all_requests();
 }
@@ -219,7 +219,7 @@ void ShinyHuntMew::exit_mew(SingleSwitchProgramEnvironment& env, ProControllerCo
     );
     context.wait_for_all_requests();
     if (ret != 0){
-        env.log("Failed to exit area.", COLOR_RED);
+        env.log_error("Failed to exit area.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -228,7 +228,7 @@ void ShinyHuntMew::exit_mew(SingleSwitchProgramEnvironment& env, ProControllerCo
             env.console
         );
     }else{
-        env.log("Exited area.");
+        env.log_info("Exited area.");
     }
 }
 
@@ -267,7 +267,7 @@ void ShinyHuntMew::program(SingleSwitchProgramEnvironment& env, ProControllerCon
             );
             break;
         }
-        env.log("No shiny found.");
+        env.log_info("No shiny found.");
         flee_battle(env.console, context);
 
         //Close dialog

@@ -117,7 +117,7 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
         });
 
         //Pressing A opens the bag so the screen goes black
-        env.log("Opening bag and selecting starter.");
+        env.log_info("Opening bag and selecting starter.");
         BlackScreenOverWatcher bag_opened(COLOR_RED);
         int ret = run_until<ProControllerContext>(
             env.console, context,
@@ -132,7 +132,7 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
         );
         context.wait_for_all_requests();
         if (ret != 0){
-            env.log("Failed to open bag after 10 attempts.", COLOR_RED);
+            env.log_error("Failed to open bag after 10 attempts.");
             stats.errors++;
             env.update_stats();
             OperationFailedExceptionWithScreenshot::fire(
@@ -141,26 +141,26 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
                 env.console
             );
         }else{
-            env.log("Opened professor's bag.");
+            env.log_info("Opened professor's bag.");
         }
 
         switch (TARGET){
         case Target::treecko:
-            env.log("Treecko selected. Moving left.");
+            env.log_debug("Treecko selected. Moving left.");
             pbf_press_dpad(context, DPAD_LEFT, 120ms, 100ms); //Double up in case
             pbf_press_dpad(context, DPAD_LEFT, 120ms, 100ms); //of dropped press
             break;
         case Target::torchic:
             //Default cursor position, do nothing.
-            env.log("Torchic selected. Do not move cursor.");
+            env.log_debug("Torchic selected. Do not move cursor.");
             break;
         case Target::mudkip:
-            env.log("Mudkip selected. Moving right.");
+            env.log_debug("Mudkip selected. Moving right.");
             pbf_press_dpad(context, DPAD_RIGHT, 120ms, 100ms);
             pbf_press_dpad(context, DPAD_RIGHT, 120ms, 100ms);
             break;
         default:
-            env.log("Invalid target selected.");
+            env.log_error("Invalid target selected.");
             stats.errors++;
             env.update_stats();
             OperationFailedExceptionWithScreenshot::fire(
@@ -186,7 +186,7 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
         );
         context.wait_for_all_requests();
         if (ret3 != 0){
-            env.log("Failed to start battle after 10 attempts.", COLOR_RED);
+            env.log_error("Failed to start battle after 10 attempts.");
             stats.errors++;
             env.update_stats();
             OperationFailedExceptionWithScreenshot::fire(
@@ -195,11 +195,11 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
                 env.console
             );
         }else{
-            env.log("Pooch battle started.");
+            env.log_info("Pooch battle started.");
         }
         context.wait_for_all_requests();
 
-        env.log("Checking for shiny Poochyena.");
+        env.log_info("Checking for shiny Poochyena.");
         AdvanceBattleDialogWatcher pooch_appeared(COLOR_YELLOW);
 
         int res = run_until<ProControllerContext>(
@@ -211,9 +211,9 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
                     {{pooch_appeared}}
                 );
                 if (ret == 0){
-                    env.log("Advance arrow detected.");
+                    env.log_debug("Advance arrow detected.");
                 }else{
-                    env.log("Battle Advance arrow was not detected.");
+                    env.log_error("Battle Advance arrow was not detected.");
                     stats.errors++;
                     env.update_stats();
                     OperationFailedExceptionWithScreenshot::fire(
@@ -229,7 +229,7 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
         );
         pooch_detector.throw_if_no_sound(std::chrono::milliseconds(1000));
         if (res == 0){
-            env.log("Shiny Poochyena detected!");
+            env.log_info("Shiny Poochyena detected!");
             stats.poochyena++;
             env.update_stats();
             send_program_notification(env,
@@ -241,7 +241,7 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
                 true
             );
         }else{
-            env.log("Poochyena is not shiny.");
+            env.log_info("Poochyena is not shiny.");
         }
         context.wait_for_all_requests();
 
@@ -255,7 +255,7 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
         int res2 = run_until<ProControllerContext>(
             env.console, context,
             [&](ProControllerContext& context){
-                env.log("Sending out selected starter.");
+                env.log_info("Sending out selected starter.");
                 pbf_press_button(context, BUTTON_A, 320ms, 320ms);
 
                 int ret = wait_until(
@@ -264,9 +264,9 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
                     {{battle_menu}}
                 );
                 if (ret == 0){
-                    env.log("Battle menu detecteed!");
+                    env.log_info("Battle menu detecteed!");
                 }else{
-                    env.log("Battle menu was not detected.");
+                    env.log_error("Battle menu was not detected.");
                     stats.errors++;
                     env.update_stats();
                     OperationFailedExceptionWithScreenshot::fire(
@@ -283,7 +283,7 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
         starter_detector.throw_if_no_sound(std::chrono::milliseconds(1000));
         context.wait_for_all_requests();
         if (res2 == 0){
-            env.log("Shiny starter detected!");
+            env.log_info("Shiny starter detected!");
             stats.shinystarter++;
             env.update_stats();
             send_program_notification(
@@ -300,8 +300,8 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
                 pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 0ms);
             }
         }else{
-            env.log("Starter is not shiny.");
-            env.log("Soft resetting.");
+            env.log_info("Starter is not shiny.");
+            env.log_info("Soft resetting.");
             send_program_status_notification(
                 env, NOTIFICATION_STATUS_UPDATE,
                 "Soft resetting."

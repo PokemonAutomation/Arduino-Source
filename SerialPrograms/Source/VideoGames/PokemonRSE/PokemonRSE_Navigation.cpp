@@ -31,12 +31,12 @@ namespace PokemonRSE{
 
 void home_black_border_check(ConsoleHandle& console, ProControllerContext& context){
     if (GameSettings::instance().DEVICE == GameSettings::Device::switch_1_2){
-        console.log("Switch 1 or 2 selected in Settings.");
+        console.log_info("Switch 1 or 2 selected in Settings.");
 
-        console.log("Checking for min 720p and 16:9.");
+        console.log_info("Checking for min 720p and 16:9.");
         assert_16_9_720p_min(console, console);
 
-        console.log("Going to home to check for black border.");
+        console.log_info("Going to home to check for black border.");
 
         //  Connect the controller.
         require_player(console, context, BUTTON_ZL);
@@ -70,13 +70,13 @@ void home_black_border_check(ConsoleHandle& console, ProControllerContext& conte
 
 //        context.wait_for_all_requests();
         StartProgramChecks::check_border(console);
-        console.log("Returning to game.");
+        console.log_info("Returning to game.");
         resume_game_from_home(console, context);
         context.wait_for_all_requests();
-        console.log("Entered game.");
+        console.log_info("Entered game.");
     }else{
-        console.log("Non-Switch device selected in Settings.");
-        console.log("Skipping black border check.", COLOR_BLUE);
+        console.log_info("Non-Switch device selected in Settings.");
+        console.log_info("Skipping black border check.", COLOR_BLUE);
     }
 }
 
@@ -107,9 +107,9 @@ bool try_soft_reset(ConsoleHandle& console, ProControllerContext& context){
     context.wait_for_all_requests();
     if (ls == 0){
         //console.log("Entered load menu. (WhiteScreenOver)");
-        console.log("Entered load menu. (LoadMenu)");
+        console.log_info("Entered load menu. (LoadMenu)");
     }else{
-        console.log("soft_reset(): Unable to enter load menu.", COLOR_RED);
+        console.log_warning("soft_reset(): Unable to enter load menu.");
         return false;
     }
     //Let the animations finish
@@ -127,14 +127,14 @@ bool try_soft_reset(ConsoleHandle& console, ProControllerContext& context){
         {detector2}
     );
     if (ret == 0){
-        console.log("Entered game!");
+        console.log_info("Entered game!");
     }else{
-        console.log("soft_reset(): Timed out waiting to enter game.", COLOR_RED);
+        console.log_warning("soft_reset(): Timed out waiting to enter game.");
         return false;
     }
 
     //Random wait
-    console.log("Randomly waiting to avoid duplicate hits.");
+    console.log_info("Randomly waiting to avoid duplicate hits.");
     Milliseconds rng_wait2 = std::chrono::milliseconds(random_u32(0, 5000));
     pbf_wait(context, rng_wait2);
     context.wait_for_all_requests();
@@ -146,7 +146,7 @@ uint64_t soft_reset(ConsoleHandle& console, ProControllerContext& context){
     uint64_t errors = 0;
     for (; errors < 5; errors++){
         if (try_soft_reset(console, context)){
-            console.log("Soft reset completed.");
+            console.log_info("Soft reset completed.");
             return errors;
         }
     }
@@ -162,7 +162,7 @@ void flee_battle(VideoStream& stream, ProControllerContext& context){
     int ret2 = run_until<ProControllerContext>(
         stream, context,
         [&](ProControllerContext& context){
-            stream.log("Navigate to Run.");
+            stream.log_debug("Navigate to Run.");
             pbf_press_dpad(context, DPAD_RIGHT, 160ms, 160ms);
             pbf_press_dpad(context, DPAD_DOWN, 160ms, 160ms);
             pbf_press_button(context, BUTTON_A, 160ms, 320ms);
@@ -173,7 +173,7 @@ void flee_battle(VideoStream& stream, ProControllerContext& context){
     );
     context.wait_for_all_requests();
     if (ret2 == 0){
-        stream.log("Running away...");
+        stream.log_info("Running away...");
     }else{
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
@@ -194,7 +194,7 @@ void flee_battle(VideoStream& stream, ProControllerContext& context){
     );
     context.wait_for_all_requests();
     if (ret3 == 0){
-        stream.log("Successfully ran from battle.");
+        stream.log_info("Successfully ran from battle.");
     }else{
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
@@ -221,7 +221,7 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
                 {{legendary_appeared}}
             );
             if (ret == 0){
-                console.log("Advance arrow detected.");
+                console.log_debug("Advance arrow detected.");
             }else{
                 OperationFailedExceptionWithScreenshot::fire(
                     ErrorReportMode::SEND_ERROR_REPORT,
@@ -236,15 +236,15 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
     );
     shiny_detector.throw_if_no_sound(std::chrono::milliseconds(1000));
     if (res == 0){
-        console.log("Shiny detected!");
+        console.log_info("Shiny detected!");
         return true;
     }
-    console.log("Shiny not found.");
+    console.log_info("Shiny not found.");
 
     if (send_out_lead){
         //Send out lead, no shiny detection needed.
         BattleMenuWatcher battle_menu(COLOR_RED);
-        console.log("Sending out lead Pokemon.");
+        console.log_info("Sending out lead Pokemon.");
         pbf_press_button(context, BUTTON_A, 320ms, 320ms);
 
         int ret = wait_until(
@@ -253,7 +253,7 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
             { {battle_menu} }
         );
         if (ret == 0){
-            console.log("Battle menu detecteed!");
+            console.log_info("Battle menu detecteed!");
         }else{
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,

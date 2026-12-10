@@ -92,10 +92,10 @@ ShinyHuntDeoxys::ShinyHuntDeoxys()
 }
 
 void ShinyHuntDeoxys::solve_puzzle(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    env.log("Step 1: Press A from below.");
+    env.log_debug("Step 1: Press A from below.");
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);
 
-    env.log("Step 2: 5 Left, 1 Down.");
+    env.log_debug("Step 2: 5 Left, 1 Down.");
     pbf_press_dpad(context, DPAD_LEFT, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_LEFT, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_LEFT, 80ms, 400ms);
@@ -107,7 +107,7 @@ void ShinyHuntDeoxys::solve_puzzle(SingleSwitchProgramEnvironment& env, ProContr
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);
     context.wait_for_all_requests();
 
-    env.log("Step 3: 5 Right, 5 Up.");
+    env.log_debug("Step 3: 5 Right, 5 Up.");
     pbf_press_dpad(context, DPAD_RIGHT, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_RIGHT, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_RIGHT, 80ms, 400ms);
@@ -120,7 +120,7 @@ void ShinyHuntDeoxys::solve_puzzle(SingleSwitchProgramEnvironment& env, ProContr
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);
     context.wait_for_all_requests();
 
-    env.log("Step 4: 5 Right, 5 Down");
+    env.log_debug("Step 4: 5 Right, 5 Down");
     pbf_press_dpad(context, DPAD_RIGHT, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_RIGHT, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_RIGHT, 80ms, 400ms);
@@ -133,7 +133,7 @@ void ShinyHuntDeoxys::solve_puzzle(SingleSwitchProgramEnvironment& env, ProContr
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);
     context.wait_for_all_requests();
 
-    env.log("Step 5: 3 Up, 7 Left");
+    env.log_debug("Step 5: 3 Up, 7 Left");
     pbf_press_dpad(context, DPAD_UP, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_UP, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_UP, 80ms, 400ms);
@@ -144,14 +144,14 @@ void ShinyHuntDeoxys::solve_puzzle(SingleSwitchProgramEnvironment& env, ProContr
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);
     context.wait_for_all_requests();
 
-    env.log("Step 6: 5 Right.");
+    env.log_debug("Step 6: 5 Right.");
     ssf_press_button(context, BUTTON_B, 0ms, 800ms);
     pbf_press_dpad(context, DPAD_RIGHT, 800ms, 400ms);
 
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);
     context.wait_for_all_requests();
 
-    env.log("Step 7: 3 Left, 2 Down.");
+    env.log_debug("Step 7: 3 Left, 2 Down.");
     pbf_press_dpad(context, DPAD_LEFT, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_LEFT, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_LEFT, 80ms, 400ms);
@@ -162,7 +162,7 @@ void ShinyHuntDeoxys::solve_puzzle(SingleSwitchProgramEnvironment& env, ProContr
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);
     context.wait_for_all_requests();
 
-    env.log("Step 8: 1 Down, 4 Left.");
+    env.log_debug("Step 8: 1 Down, 4 Left.");
     pbf_press_dpad(context, DPAD_DOWN, 80ms, 400ms);
 
     ssf_press_button(context, BUTTON_B, 0ms, 640ms);
@@ -171,14 +171,14 @@ void ShinyHuntDeoxys::solve_puzzle(SingleSwitchProgramEnvironment& env, ProContr
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);
     context.wait_for_all_requests();
 
-    env.log("Step 8: 7 Right.");
+    env.log_debug("Step 8: 7 Right.");
     ssf_press_button(context, BUTTON_B, 0ms, 920ms);
     pbf_press_dpad(context, DPAD_RIGHT, 920ms, 400ms);
 
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);
     context.wait_for_all_requests();
 
-    env.log("Step 9: 4 Left, Down 1.");
+    env.log_debug("Step 9: 4 Left, Down 1.");
     pbf_press_dpad(context, DPAD_LEFT, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_LEFT, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_LEFT, 80ms, 400ms);
@@ -189,7 +189,7 @@ void ShinyHuntDeoxys::solve_puzzle(SingleSwitchProgramEnvironment& env, ProContr
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);
     context.wait_for_all_requests();
 
-    env.log("Step 10: 4 Up.");
+    env.log_debug("Step 10: 4 Up.");
     ssf_press_button(context, BUTTON_B, 0ms, 640ms);
     pbf_press_dpad(context, DPAD_UP, 640ms, 640ms);
     context.wait_for_all_requests();
@@ -223,16 +223,16 @@ void ShinyHuntDeoxys::program(SingleSwitchProgramEnvironment& env, ProController
         if (first_run){
             switch (STARTPOS){
             case StartPos::rock_solved:
-                env.log("StartPos: Already in position.");
+                env.log_info("StartPos: Already in position.");
                 break;
             case StartPos::boat:
-                env.log("StartPos: Walking up to Deoxys.");
+                env.log_info("StartPos: Walking up to Deoxys.");
                 //Walk up to the triangle rock from the ship. No bike allowed.
                 ssf_press_button(context, BUTTON_B, 0ms, WALK_UP_DOWN_TIME0);
                 pbf_press_dpad(context, DPAD_UP, WALK_UP_DOWN_TIME0, 160ms);
                 context.wait_for_all_requests();
             case StartPos::rock_unsolved:
-                env.log("StartPos: Solving puzzle.");
+                env.log_info("StartPos: Solving puzzle.");
                 solve_puzzle(env, context);
                 break;
             default:
@@ -263,7 +263,7 @@ void ShinyHuntDeoxys::program(SingleSwitchProgramEnvironment& env, ProController
         );
         context.wait_for_all_requests();
         if (ret3 != 0){
-            env.log("Failed to start battle after 5 attempts.", COLOR_RED);
+            env.log_error("Failed to start battle after 5 attempts.");
             stats.errors++;
             env.update_stats();
             OperationFailedExceptionWithScreenshot::fire(
@@ -272,7 +272,7 @@ void ShinyHuntDeoxys::program(SingleSwitchProgramEnvironment& env, ProController
                 env.console
             );
         }else{
-            env.log("Legendary battle started.");
+            env.log_info("Legendary battle started.");
         }
         context.wait_for_all_requests();
 
@@ -295,7 +295,7 @@ void ShinyHuntDeoxys::program(SingleSwitchProgramEnvironment& env, ProController
             );
             break;
         }
-        env.log("No shiny found.");
+        env.log_info("No shiny found.");
         flee_battle(env.console, context);
 
         //After pressing the flee button, additional dialog box pops up for Deoxys
@@ -303,18 +303,18 @@ void ShinyHuntDeoxys::program(SingleSwitchProgramEnvironment& env, ProController
         context.wait_for_all_requests();
         
         //Walk down from the triangle rock to the ship.
-        env.log("Walking down to ship.");
+        env.log_info("Walking down to ship.");
         ssf_press_button(context, BUTTON_B, 0ms, WALK_UP_DOWN_TIME0);
         pbf_press_dpad(context, DPAD_DOWN, WALK_UP_DOWN_TIME0, 160ms);
         context.wait_for_all_requests();
 
-        env.log("Walking up to Deoxys rock.");
+        env.log_info("Walking up to Deoxys rock.");
         //Walk up to the triangle rock from the ship. Bike is not allowed on Birth Island.
         ssf_press_button(context, BUTTON_B, 0ms, WALK_UP_DOWN_TIME0);
         pbf_press_dpad(context, DPAD_UP, WALK_UP_DOWN_TIME0, 160ms);
         context.wait_for_all_requests();
 
-        env.log("Solving puzzle.");
+        env.log_info("Solving puzzle.");
         solve_puzzle(env, context);
 
         stats.resets++;

@@ -168,7 +168,7 @@ void LegendaryRunAwayEmerald::reset_regi(SingleSwitchProgramEnvironment& env, Pr
     );
     context.wait_for_all_requests();
     if (ret != 0){
-        env.log("Failed to exit area.", COLOR_RED);
+        env.log_error("Failed to exit area.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -177,7 +177,7 @@ void LegendaryRunAwayEmerald::reset_regi(SingleSwitchProgramEnvironment& env, Pr
             env.console
         );
     }else{
-        env.log("Left area.");
+        env.log_info("Left area.");
     }
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
@@ -193,7 +193,7 @@ void LegendaryRunAwayEmerald::reset_regi(SingleSwitchProgramEnvironment& env, Pr
     );
     context.wait_for_all_requests();
     if (ret2 != 0){
-        env.log("Failed to enter area.", COLOR_RED);
+        env.log_error("Failed to enter area.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -202,7 +202,7 @@ void LegendaryRunAwayEmerald::reset_regi(SingleSwitchProgramEnvironment& env, Pr
             env.console
         );
     }else{
-        env.log("Entered area.");
+        env.log_info("Entered area.");
     }
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
@@ -255,7 +255,7 @@ void LegendaryRunAwayEmerald::reset_groudon(SingleSwitchProgramEnvironment& env,
     );
     context.wait_for_all_requests();
     if (ret != 0){
-        env.log("Failed to exit area.", COLOR_RED);
+        env.log_error("Failed to exit area.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -264,7 +264,7 @@ void LegendaryRunAwayEmerald::reset_groudon(SingleSwitchProgramEnvironment& env,
             env.console
         );
     }else{
-        env.log("Left area.");
+        env.log_info("Left area.");
     }
     pbf_wait(context, 1000ms);
     context.wait_for_all_requests();
@@ -284,14 +284,14 @@ void LegendaryRunAwayEmerald::reset_groudon(SingleSwitchProgramEnvironment& env,
     if (ret2 != 0){
         stats.errors++;
         env.update_stats();
-        env.log("Failed to enter area.", COLOR_RED);
+        env.log_error("Failed to enter area.");
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
             "Failed to enter area.",
             env.console
         );
     }else{
-        env.log("Entered area.");
+        env.log_info("Entered area.");
     }
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
@@ -363,7 +363,7 @@ void LegendaryRunAwayEmerald::reset_kyogre(SingleSwitchProgramEnvironment& env, 
     );
     context.wait_for_all_requests();
     if (ret != 0){
-        env.log("Failed to exit area.", COLOR_RED);
+        env.log_error("Failed to exit area.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -372,7 +372,7 @@ void LegendaryRunAwayEmerald::reset_kyogre(SingleSwitchProgramEnvironment& env, 
             env.console
         );
     }else{
-        env.log("Left area.");
+        env.log_info("Left area.");
     }
     pbf_wait(context, 1000ms);
     context.wait_for_all_requests();
@@ -390,7 +390,7 @@ void LegendaryRunAwayEmerald::reset_kyogre(SingleSwitchProgramEnvironment& env, 
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
     if (ret2 != 0){
-        env.log("Failed to enter area.", COLOR_RED);
+        env.log_error("Failed to enter area.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -399,7 +399,7 @@ void LegendaryRunAwayEmerald::reset_kyogre(SingleSwitchProgramEnvironment& env, 
             env.console
         );
     }else{
-        env.log("Entered area.");
+        env.log_info("Entered area.");
     }
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
@@ -450,7 +450,7 @@ void LegendaryRunAwayEmerald::reset_hooh(SingleSwitchProgramEnvironment& env, Pr
     );
     context.wait_for_all_requests();
     if (ret != 0){
-        env.log("Failed to exit area.", COLOR_RED);
+        env.log_error("Failed to exit area.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -459,7 +459,7 @@ void LegendaryRunAwayEmerald::reset_hooh(SingleSwitchProgramEnvironment& env, Pr
             env.console
         );
     }else{
-        env.log("Left area.");
+        env.log_info("Left area.");
     }
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
@@ -480,7 +480,7 @@ void LegendaryRunAwayEmerald::reset_hooh(SingleSwitchProgramEnvironment& env, Pr
     );
     context.wait_for_all_requests();
     if (ret2 != 0){
-        env.log("Failed to enter area.", COLOR_RED);
+        env.log_error("Failed to enter area.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -489,7 +489,7 @@ void LegendaryRunAwayEmerald::reset_hooh(SingleSwitchProgramEnvironment& env, Pr
             env.console
         );
     }else{
-        env.log("Entered area.");
+        env.log_info("Entered area.");
     }
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
@@ -525,7 +525,7 @@ void LegendaryRunAwayEmerald::reset_lugia(SingleSwitchProgramEnvironment& env, P
     );
     context.wait_for_all_requests();
     if (ret != 0){
-        env.log("Failed to exit area.", COLOR_RED);
+        env.log_error("Failed to exit area.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -534,7 +534,7 @@ void LegendaryRunAwayEmerald::reset_lugia(SingleSwitchProgramEnvironment& env, P
             env.console
         );
     }else{
-        env.log("Left area.");
+        env.log_info("Left area.");
     }
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
@@ -555,7 +555,7 @@ void LegendaryRunAwayEmerald::reset_lugia(SingleSwitchProgramEnvironment& env, P
     );
     context.wait_for_all_requests();
     if (ret2 != 0){
-        env.log("Failed to enter area.", COLOR_RED);
+        env.log_error("Failed to enter area.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -564,7 +564,7 @@ void LegendaryRunAwayEmerald::reset_lugia(SingleSwitchProgramEnvironment& env, P
             env.console
         );
     }else{
-        env.log("Entered area.");
+        env.log_info("Entered area.");
     }
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
@@ -626,7 +626,7 @@ void LegendaryRunAwayEmerald::program(SingleSwitchProgramEnvironment& env, ProCo
         );
         context.wait_for_all_requests();
         if (ret3 != 0){
-            env.log("Failed to start battle after 5 attempts.", COLOR_RED);
+            env.log_error("Failed to start battle after 5 attempts.");
             stats.errors++;
             env.update_stats();
             OperationFailedExceptionWithScreenshot::fire(
@@ -635,7 +635,7 @@ void LegendaryRunAwayEmerald::program(SingleSwitchProgramEnvironment& env, ProCo
                 env.console
             );
         }else{
-            env.log("Legendary battle started.");
+            env.log_info("Legendary battle started.");
         }
         context.wait_for_all_requests();
         
@@ -658,7 +658,7 @@ void LegendaryRunAwayEmerald::program(SingleSwitchProgramEnvironment& env, ProCo
             );
             break;
         }
-        env.log("No shiny found.");
+        env.log_info("No shiny found.");
         flee_battle(env.console, context);
         
         //Close out dialog box
