@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include "Common/Cpp/Time.h"
 #include "PokemonBDSP_BlinkExtraction.h"
 
 namespace PokemonAutomation{
@@ -13,105 +14,157 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
-const double THRESHOLD_LOWEST = 0.04;
-const double THRESHOLD_HIGHEST = 0.60;
-const size_t THRESHOLD_STEPS = 40;
-const size_t MINIMUM_PLATEAU_BLINKS = 20;
-const double MINIMUM_SECONDS_FOR_THRESHOLD = 180;
+double blink_resting_match(const std::vector<BlinkMatchSample>& samples){
+    if (samples.empty()){
+        return 0.0;
+    }
+    std::vector<double> sorted;
+    sorted.reserve(samples.size());
+    for (const BlinkMatchSample& sample : samples){
+        sorted.emplace_back(sample.match);
+    }
+    std::sort(sorted.begin(), sorted.end());
+    return sorted[sorted.size() / 2];
+}
 
+//  Resting level at each sample, linearly interpolated between blocks of samples
+static std::vector<double> local_resting_levels(const std::vector<BlinkMatchSample>& samples){
+    std::vector<double> levels(samples.size(), 0.0);
+    if (samples.empty()){
+        return levels;
+    }
+    auto seconds_of = [&](size_t i){
+        return std::chrono::duration_cast<std::chrono::duration<double>>(
+            samples[i].timestamp - samples[0].timestamp
+        ).count();
+    };
+    double span = seconds_of(samples.size() - 1);
+    //  Blocks of 10 seconds, so gradual lighting changes (e.g. sunset) do not ruin the
+    //  template.
+    size_t blocks = (size_t)(span / 10.0);
+    if (blocks < 2){
+        std::fill(levels.begin(), levels.end(), blink_resting_match(samples));
+        return levels;
+    }
+    double block_seconds = span / (double)blocks;
+
+    std::vector<double> centres;
+    std::vector<double> medians;
+    size_t start = 0;
+    for (size_t b = 0; b < blocks; b++){
+        double end_seconds = (double)(b + 1) * block_seconds;
+        size_t end = start;
+        std::vector<double> values;
+        while (end < samples.size() && (b + 1 == blocks || seconds_of(end) < end_seconds)){
+            values.emplace_back(samples[end].match);
+            end++;
+        }
+        if (!values.empty()){
+            std::sort(values.begin(), values.end());
+            centres.emplace_back(((double)b + 0.5) * block_seconds);
+            medians.emplace_back(values[values.size() / 2]);
+        }
+        start = end;
+    }
+    if (medians.empty()){
+        std::fill(levels.begin(), levels.end(), blink_resting_match(samples));
+        return levels;
+    }
+
+    size_t k = 0;
+    for (size_t i = 0; i < samples.size(); i++){
+        double t = seconds_of(i);
+        while (k + 1 < centres.size() && centres[k + 1] <= t){
+            k++;
+        }
+        if (t <= centres[0]){
+            levels[i] = medians[0];
+        }else if (k + 1 >= centres.size()){
+            levels[i] = medians.back();
+        }else{
+            double f = (t - centres[k]) / (centres[k + 1] - centres[k]);
+            levels[i] = medians[k] + (medians[k + 1] - medians[k]) * f;
+        }
+    }
+    return levels;
+}
 
 static std::vector<double> blink_depths(const std::vector<BlinkMatchSample>& samples){
-    std::vector<double> matches;
-    matches.reserve(samples.size());
-    for (const BlinkMatchSample& sample : samples){
-        matches.emplace_back(sample.match);
-    }
-    std::vector<double> sorted = matches;
-    std::sort(sorted.begin(), sorted.end());
-    double resting = sorted.empty() ? 0.0 : sorted[sorted.size() / 2];
-    if (resting <= 0){
-        return std::vector<double>(samples.size(), 0.0);
-    }
+    std::vector<double> resting = local_resting_levels(samples);
 
     std::vector<double> depths;
-    depths.reserve(matches.size());
-    for (double value : matches){
-        double depth = (resting - value) / resting;
+    depths.reserve(samples.size());
+    for (size_t i = 0; i < samples.size(); i++){
+        if (resting[i] <= 0){
+            depths.emplace_back(0.0);
+            continue;
+        }
+        double depth = (resting[i] - samples[i].match) / resting[i];
         depths.emplace_back(depth < 0 ? 0.0 : (depth > 1 ? 1.0 : depth));
     }
     return depths;
 }
 
-static size_t count_blinks(const std::vector<double>& depths, double threshold){
-    size_t count = 0;
-    bool shut = false;
-    for (double depth : depths){
-        if (depth > threshold){
-            if (!shut){
-                shut = true;
-                count++;
-            }
-        }else{
-            shut = false;
-        }
+double blink_threshold(
+    const std::vector<BlinkMatchSample>& samples,
+    BlinkThresholdStats* stats
+){
+    if (stats != nullptr){
+        *stats = BlinkThresholdStats();
     }
-    return count;
-}
-
-
-double auto_blink_threshold(const std::vector<BlinkMatchSample>& samples){
-    if (samples.empty()){
-        return -1;
-    }
-    double watched = std::chrono::duration_cast<std::chrono::duration<double>>(
-        samples.back().timestamp - samples.front().timestamp
-    ).count();
-    if (watched < MINIMUM_SECONDS_FOR_THRESHOLD){
+    if (samples.size() < 2){
         return -1;
     }
     std::vector<double> depths = blink_depths(samples);
 
-    std::vector<double> thresholds(THRESHOLD_STEPS);
-    std::vector<size_t> counts(THRESHOLD_STEPS);
-    double low = std::log(THRESHOLD_LOWEST);
-    double high = std::log(THRESHOLD_HIGHEST);
-    for (size_t c = 0; c < THRESHOLD_STEPS; c++){
-        thresholds[c] = std::exp(low + (high - low) * (double)c / (double)(THRESHOLD_STEPS - 1));
-        counts[c] = count_blinks(depths, thresholds[c]);
-    }
+    std::vector<double> sorted = depths;
+    std::sort(sorted.begin(), sorted.end());
+    //  Most frames show the open eye, so 90% of frames are still noise.
+    double noise = sorted[(size_t)((double)(sorted.size() - 1) * 0.90)];
+    //  Dips are first found with a low threshold: 4 times the noise, and at least 0.04.
+    double threshold = std::max(4.0 * noise, 0.04);
 
-    //  Widest band over which the blink count barely moves.
-    size_t best_span = 0;
-    size_t best_start = 0;
-    size_t best_end = 0;
-    bool found = false;
-    size_t c = 0;
-    while (c < THRESHOLD_STEPS){
-        if (counts[c] < MINIMUM_PLATEAU_BLINKS){
-            c++;
+    //  The deepest point of each dip below the threshold.
+    std::vector<double> peaks;
+    WallClock last_start = WallClock::min();
+    bool shut = false;
+    for (size_t i = 0; i < depths.size(); i++){
+        if (depths[i] <= threshold){
+            shut = false;
             continue;
         }
-        size_t end = c;
-        while (end + 1 < THRESHOLD_STEPS
-            && counts[end + 1] >= MINIMUM_PLATEAU_BLINKS
-            && (counts[end + 1] > counts[c] ? counts[end + 1] - counts[c] : counts[c] - counts[end + 1]) <= 1
-        ){
-            end++;
+        if (!shut){
+            shut = true;
+            //  Dips starting within 0.15s are one closure (a blink and its reopening).
+            bool same_dip = !peaks.empty()
+                && samples[i].timestamp - last_start
+                    < std::chrono::duration_cast<WallDuration>(std::chrono::duration<double>(0.15));
+            if (!same_dip){
+                last_start = samples[i].timestamp;
+                peaks.emplace_back(depths[i]);
+                continue;
+            }
         }
-        //  Strictly wider, so that a tie keeps the lower-threshold plateau.
-        if (!found || end - c > best_span){
-            best_span = end - c;
-            best_start = c;
-            best_end = end;
-            found = true;
-        }
-        c = end + 1;
+        peaks.back() = std::max(peaks.back(), depths[i]);
     }
-
-    if (!found){
+    if (stats != nullptr){
+        stats->noise = noise;
+        stats->threshold = threshold;
+        stats->deepest = sorted.back();
+        stats->dips = peaks.size();
+    }
+    //  5 dips are needed before the typical depth is trusted.
+    if (peaks.size() < 5){
         return -1;
     }
-    return std::exp((std::log(thresholds[best_start]) + std::log(thresholds[best_end])) / 2);
+
+    std::sort(peaks.begin(), peaks.end());
+    double typical = peaks[peaks.size() / 2];
+    if (stats != nullptr){
+        stats->typical_depth = typical;
+    }
+    //  Half the typical blink depth.
+    return 0.5 * typical;
 }
 
 
@@ -144,6 +197,13 @@ std::vector<Blink> extract_blinks(
         }
         shut = false;
 
+        //  An eye shut for this long was covered by something, not blinking.
+        double shut_seconds = std::chrono::duration_cast<std::chrono::duration<double>>(
+            samples[std::min(c, samples.size() - 1)].timestamp - samples[start].timestamp
+        ).count();
+        if (shut_seconds > 1.0){
+            continue;
+        }
 
         size_t from = start >= 2 ? start - 2 : 0;
         size_t to = std::min(c + 2, depths.size());
@@ -172,8 +232,21 @@ std::vector<Blink> extract_blinks(
 
 
 std::vector<BlinkEvent> group_blinks(
-    const std::vector<Blink>& blinks, double double_blink_seconds
+    const std::vector<Blink>& raw_blinks, double double_blink_seconds, double same_blink_seconds
 ){
+    //  Rejoin dips broken in two by noise before pairing doubles.
+    std::vector<Blink> blinks;
+    blinks.reserve(raw_blinks.size());
+    for (const Blink& blink : raw_blinks){
+        if (!blinks.empty() && blink.seconds - blinks.back().seconds < same_blink_seconds){
+            Blink& joined = blinks.back();
+            joined.depth = std::max(joined.depth, blink.depth);
+            joined.frames += blink.frames;
+            continue;
+        }
+        blinks.emplace_back(blink);
+    }
+
     std::vector<BlinkEvent> events;
     size_t c = 0;
     while (c < blinks.size()){
@@ -261,9 +334,102 @@ static std::vector<uint64_t> assign_tick_indices(
 }
 
 
+void blink_stream_phases(
+    const std::vector<std::vector<BlinkEvent>>& streams,
+    double period_seconds,
+    std::vector<double>& phases
+){
+    phases.assign(streams.size(), 0.0);
+    if (!(period_seconds > 0) || streams.empty()){
+        return;
+    }
+    double earliest = streams[0].empty() ? 0 : streams[0][0].seconds;
+    for (const std::vector<BlinkEvent>& stream : streams){
+        if (stream.empty()){
+            return;
+        }
+        earliest = std::min(earliest, stream[0].seconds);
+    }
+    for (size_t c = 0; c < streams.size(); c++){
+        double phase = 0;
+        assign_tick_indices(streams[c], period_seconds, earliest, phase);
+        phases[c] = phase;
+    }
+}
+
+
+bool blink_intervals(
+    const std::vector<BlinkEvent>& stream,
+    size_t first,
+    double period_seconds,
+    std::vector<uint32_t>& intervals
+){
+    intervals.clear();
+    if (first + 1 >= stream.size() || !(period_seconds > 0)){
+        return false;
+    }
+
+    std::vector<BlinkEvent> chain(stream.begin() + (ptrdiff_t)first, stream.end());
+    double phase = 0;
+    std::vector<uint64_t> ticks =
+        assign_tick_indices(chain, period_seconds, chain[0].seconds, phase);
+    if (ticks.size() != chain.size()){
+        return false;
+    }
+
+    intervals.reserve(ticks.size() - 1);
+    for (size_t c = 1; c < ticks.size(); c++){
+        if (ticks[c] <= ticks[c - 1]){
+            return false;
+        }
+        intervals.emplace_back((uint32_t)(ticks[c] - ticks[c - 1]));
+    }
+    return true;
+}
+
+
+static uint8_t lowest_slot(const std::vector<uint8_t>& slots){
+    uint8_t lowest = slots[0];
+    for (uint8_t slot : slots){
+        lowest = std::min(lowest, slot);
+    }
+    return lowest;
+}
+
+static bool check_slots(
+    const std::vector<uint8_t>& slots, uint8_t humanoids, std::string& failure_reason
+){
+    if (humanoids == 0){
+        failure_reason = "There must be at least one humanoid rolling per tick.";
+        return false;
+    }
+    if (slots.size() > (size_t)humanoids){
+        failure_reason = "More watchers (" + std::to_string(slots.size())
+            + ") than humanoids (" + std::to_string(humanoids) + ").";
+        return false;
+    }
+    for (size_t a = 0; a < slots.size(); a++){
+        if (slots[a] >= humanoids){
+            failure_reason = "A watcher was placed on slot " + std::to_string(slots[a])
+                + ", which is outside a humanoid count of " + std::to_string(humanoids) + ".";
+            return false;
+        }
+        for (size_t b = a + 1; b < slots.size(); b++){
+            if (slots[a] == slots[b]){
+                failure_reason = "Two watchers were placed on slot "
+                    + std::to_string(slots[a]) + ".";
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+
 bool build_samples(
     const std::vector<std::vector<BlinkEvent>>& streams,
     const std::vector<uint8_t>& slots,
+    uint8_t humanoids,
     double period_seconds,
     std::vector<BlinkSample>& samples,
     std::string& failure_reason
@@ -277,9 +443,11 @@ bool build_samples(
         failure_reason = "No tick period was fitted.";
         return false;
     }
-    uint8_t npcs = (uint8_t)streams.size();
+    if (!check_slots(slots, humanoids, failure_reason)){
+        return false;
+    }
 
-    //  Every stream is placed on one grid, anchored at whichever blinked first.
+    // Every stream is placed on one grid, anchored at whichever blinked first.
     double earliest = streams[0].empty() ? 0 : streams[0][0].seconds;
     for (const std::vector<BlinkEvent>& stream : streams){
         if (stream.empty()){
@@ -297,15 +465,13 @@ bool build_samples(
     uint64_t last_tick = 0;
 
     for (size_t s = 0; s < streams.size(); s++){
-        //  Every stream is measured from the one shared origin, so each one's
-        //  offset from the grid is removed in the same step that places it.
         double phase = 0;
         std::vector<uint64_t> ticks = assign_tick_indices(streams[s], period_seconds, earliest, phase);
         for (size_t c = 0; c < ticks.size(); c++){
             uint64_t tick = ticks[c];
+            //  A humanoid rolls once per tick, so two blinks on one tick means a misread.
             if (c != 0 && tick <= placed[s].back().tick){
-                failure_reason = "Two blinks from the same watcher landed on one tick, so the "
-                    "double-blink grouping is wrong.";
+                failure_reason = "Two blinks from one watcher landed on the same tick.";
                 return false;
             }
             placed[s].emplace_back(Placed{tick, streams[s][c].type});
@@ -313,12 +479,10 @@ bool build_samples(
         }
     }
 
-    //  Every roll from the first tick to the last was watched by every stream.
     for (uint64_t tick = 0; tick <= last_tick; tick++){
         for (size_t s = 0; s < streams.size(); s++){
             BlinkSample sample;
-            sample.advance = tick * npcs + slots[s];
-            //  Streams are short and in order, so a linear scan is cheap enough.
+            sample.advance = tick * humanoids + slots[s];
             for (const Placed& item : placed[s]){
                 if (item.tick == tick){
                     sample.blinked = true;
@@ -337,7 +501,8 @@ bool build_samples(
         samples.begin(), samples.end(),
         [](const BlinkSample& a, const BlinkSample& b){ return a.advance < b.advance; }
     );
-    uint64_t base = samples.front().advance; //  Always zero in practice
+  
+    uint64_t base = lowest_slot(slots);
     for (BlinkSample& sample : samples){
         sample.advance -= base;
     }
@@ -348,6 +513,7 @@ bool build_samples(
 bool last_blink_anchor(
     const std::vector<std::vector<BlinkEvent>>& streams,
     const std::vector<uint8_t>& slots,
+    uint8_t humanoids,
     double period_seconds,
     uint64_t& advance,
     double& seconds,
@@ -357,10 +523,13 @@ bool last_blink_anchor(
     if (streams.empty() || streams.size() != slots.size() || !(period_seconds > 0)){
         return false;
     }
-    uint8_t npcs = (uint8_t)streams.size();
+    std::string ignored;
+    if (!check_slots(slots, humanoids, ignored)){
+        return false;
+    }
 
-    //  The same shared origin build_samples() uses. Placing events against a
-    //  different one would shift every tick index.
+    // The same shared origin build_samples() uses. 
+    // Placing events against a different one would shift every tick index.
     double earliest = streams[0].empty() ? 0 : streams[0][0].seconds;
     for (const std::vector<BlinkEvent>& stream : streams){
         if (stream.empty()){
@@ -382,7 +551,8 @@ bool last_blink_anchor(
         }
 
         seconds = when;
-        advance = ticks.back() * npcs + slots[s];
+        // Numbered exactly as build_samples() numbers it.
+        advance = ticks.back() * humanoids + slots[s] - lowest_slot(slots);
         stream_index = s;
         found = true;
     }
@@ -393,19 +563,19 @@ bool last_blink_anchor(
 bool step_blink_anchor(
     double elapsed_seconds,
     double period_seconds,
-    uint8_t npcs,
+    uint8_t humanoids,
     uint64_t previous_advance,
     uint64_t& advance
 ){
     advance = previous_advance;
-    if (!(period_seconds > 0) || npcs == 0 || !(elapsed_seconds > 0)){
+    if (!(period_seconds > 0) || humanoids == 0 || !(elapsed_seconds > 0)){
         return false;
     }
     long long ticks = std::llround(elapsed_seconds / period_seconds);
     if (ticks <= 0){
         return false;
     }
-    advance = previous_advance + (uint64_t)ticks * npcs;
+    advance = previous_advance + (uint64_t)ticks * humanoids;
     return true;
 }
 

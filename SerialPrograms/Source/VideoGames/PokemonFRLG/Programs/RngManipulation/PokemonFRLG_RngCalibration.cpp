@@ -103,7 +103,7 @@ void log_target_pokemon(
     uint8_t level,
     bool normal_method_note
 ){
-    const RngStats* stats = RngStatsDatabase::instance().get_nothrow(species);
+    const RngStats* stats = frlg_rng_stats().get_nothrow(species);
     console.log("Target Species: " + species);
     if (level > 0){
         console.log("Target Level: " + std::to_string(level));

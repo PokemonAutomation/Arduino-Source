@@ -24,6 +24,12 @@ void withdraw_1st_column_from_overworld(ProControllerContext& context);
 void deposit_party_to_column(ProControllerContext& context, uint8_t column);
 void swap_party(ProControllerContext& context, uint8_t current_column);
 
+//  In the box, move the party member in "slot" to "row" and "column" of the current box.
+//  All three count from 0, and slot 0 is the lead, which cannot be moved.
+void deposit_party_slot_to_coordinate(
+    ProControllerContext& context, uint8_t slot, uint8_t row, uint8_t column
+);
+
 
 }
 }

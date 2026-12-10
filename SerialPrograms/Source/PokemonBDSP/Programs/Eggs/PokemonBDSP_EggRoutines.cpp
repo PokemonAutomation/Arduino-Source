@@ -92,6 +92,36 @@ void deposit_party_to_column(ProControllerContext& context, uint8_t column){
     party_to_column(context, column);
     pbf_press_button(context, BUTTON_ZL, 160ms, BOX_PICKUP_DROP_DELAY);
 }
+void deposit_party_slot_to_coordinate(
+    ProControllerContext& context, uint8_t slot, uint8_t row, uint8_t column
+){
+    const Milliseconds BOX_SCROLL_DELAY = GameSettings::instance().BOX_SCROLL_DELAY0;
+    const Milliseconds BOX_PICKUP_DROP_DELAY = GameSettings::instance().BOX_PICKUP_DROP_DELAY0;
+    pbf_press_button(context, BUTTON_Y, 160ms, 400ms);
+
+    pbf_move_right_joystick(context, {-1, 0}, 160ms, BOX_SCROLL_DELAY);
+    for (uint8_t c = 0; c < slot; c++){
+        pbf_move_right_joystick(context, {0, -1}, 160ms, BOX_SCROLL_DELAY);
+    }
+    pbf_press_button(context, BUTTON_A, 160ms, BOX_PICKUP_DROP_DELAY);
+
+    for (uint8_t c = 0; c < slot; c++){
+        pbf_move_right_joystick(context, {0, +1}, 160ms, BOX_SCROLL_DELAY);
+    }
+    if (column < 3){
+        for (uint8_t c = 0; c <= column; c++){
+            pbf_move_right_joystick(context, {+1, 0}, 160ms, BOX_SCROLL_DELAY);
+        }
+    }else{
+        for (uint8_t c = 6; c != column; c--){
+            pbf_move_right_joystick(context, {-1, 0}, 160ms, BOX_SCROLL_DELAY);
+        }
+    }
+    for (uint8_t c = 0; c < row; c++){
+        pbf_move_right_joystick(context, {0, -1}, 160ms, BOX_SCROLL_DELAY);
+    }
+    pbf_press_button(context, BUTTON_A, 160ms, BOX_PICKUP_DROP_DELAY);
+}
 void swap_party(ProControllerContext& context, uint8_t current_column){
     deposit_party_to_column(context, current_column);
 

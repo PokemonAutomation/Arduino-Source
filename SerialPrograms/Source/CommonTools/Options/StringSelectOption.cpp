@@ -5,9 +5,10 @@
  */
 
 #include <map>
-#include <atomic>
+#include <memory>
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Containers/Pimpl.tpp"
+#include "Common/Cpp/Concurrency/SpinLock.h"
 #include "Common/Cpp/Json/JsonValue.h"
 #include "Common/Cpp/Json/JsonArray.h"
 #include "StringSelectOption.h"
@@ -138,27 +139,54 @@ bool load_json_to_string_select_database(const JsonValue& json, StringSelectData
 
 
 struct StringSelectCell::Data{
-    const StringSelectDatabase& m_database;
-    const size_t m_default;
-    std::atomic<size_t> m_index;
+    mutable SpinLock m_lock;
+    const StringSelectDatabase* m_database;
+    std::vector<std::unique_ptr<const StringSelectDatabase>> m_owned;
+
+    std::string m_default_slug;
+    size_t m_default;
+    size_t m_index;
+
+    // Remember the last chosen slug, which can come back if a later list contains it
+    std::string m_chosen_slug;
 
     Data(const StringSelectDatabase& database, size_t default_index)
-        : m_database(database)
+        : m_database(&database)
         , m_default(default_index)
         , m_index(default_index)
     {
         if (default_index >= database.case_list().size()){
             throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Invalid Default Index: " + std::to_string(default_index));
         }
+        m_default_slug = database[default_index].slug;
+        m_chosen_slug = m_default_slug;
     }
     Data(const StringSelectDatabase& database, const std::string& default_slug)
-        : m_database(database)
+        : m_database(&database)
         , m_default(default_slug == "" ? 0 : database.search_index_by_slug(default_slug))
         , m_index(m_default)
     {
         if (m_default == (size_t)0 - 1){
             throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Invalid Default Slug: " + default_slug);
         }
+        if (m_default < database.size()){
+            m_default_slug = database[m_default].slug;
+            m_chosen_slug = m_default_slug;
+        }
+    }
+
+    //  Returns whether the choice changed.
+    bool set_index(size_t index){
+        WriteSpinLock lg(m_lock);
+        if (index >= m_database->case_list().size()){
+            index = m_default;
+        }
+        m_chosen_slug = (*m_database)[index].slug;
+        if (index == m_index){
+            return false;
+        }
+        m_index = index;
+        return true;
     }
 
     bool load_json(const JsonValue& json){
@@ -166,18 +194,47 @@ struct StringSelectCell::Data{
         if (str == nullptr){
             return false;
         }
-        size_t index = m_database.search_index_by_slug(*str);
+        size_t index;
+        {
+            ReadSpinLock lg(m_lock);
+            index = m_database->search_index_by_slug(*str);
+        }
         if (index == (size_t)0 - 1){
             return false;
         }
-        m_index.store(index, std::memory_order_relaxed);
+        set_index(index);
         return true;
     }
     JsonValue to_json() const{
-        return m_database.case_list()[m_index.load(std::memory_order_relaxed)].slug;
+        ReadSpinLock lg(m_lock);
+        return (*m_database)[m_index].slug;
     }
     void restore_defaults(){
-        m_index.store(m_default, std::memory_order_relaxed);
+        WriteSpinLock lg(m_lock);
+        m_index = m_default;
+        m_chosen_slug = m_default_slug;
+    }
+
+    void set_database(StringSelectDatabase database){
+        if (database.size() == 0){
+            throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "The list of choices cannot be empty.");
+        }
+        std::unique_ptr<const StringSelectDatabase> owned(new StringSelectDatabase(std::move(database)));
+
+        size_t default_index = owned->search_index_by_slug(m_default_slug);
+        if (default_index == (size_t)0 - 1){
+            default_index = 0;
+        }
+
+        WriteSpinLock lg(m_lock);
+        size_t index = owned->search_index_by_slug(m_chosen_slug);
+        if (index == (size_t)0 - 1){
+            index = default_index;
+        }
+        m_database = owned.get();
+        m_owned.emplace_back(std::move(owned));
+        m_default = default_index;
+        m_index = index;
     }
 };
 
@@ -207,47 +264,63 @@ StringSelectCell::StringSelectCell(
 
 
 size_t StringSelectCell::default_index() const{
+    ReadSpinLock lg(m_data->m_lock);
     return m_data->m_default;
 }
 const std::string& StringSelectCell::default_slug() const{
-    return m_data->m_database.case_list()[m_data->m_default].slug;
+    return m_data->m_default_slug;
 }
 
 size_t StringSelectCell::index() const{
-    return m_data->m_index.load(std::memory_order_relaxed);
+    ReadSpinLock lg(m_data->m_lock);
+    return m_data->m_index;
+}
+const StringSelectEntry& StringSelectCell::entry() const{
+    ReadSpinLock lg(m_data->m_lock);
+    return (*m_data->m_database)[m_data->m_index];
 }
 
 void StringSelectCell::set_by_index(size_t index){
-    if (index >= m_data->m_database.case_list().size()){
-        index = m_data->m_default;
-    }
-    if (index != m_data->m_index.exchange(index, std::memory_order_relaxed)){
+    if (m_data->set_index(index)){
         report_value_changed(this);
     }
 }
 std::string StringSelectCell::set_by_slug(const std::string& slug){
-    size_t index = m_data->m_database.search_index_by_slug(slug);
+    size_t index;
+    {
+        ReadSpinLock lg(m_data->m_lock);
+        index = m_data->m_database->search_index_by_slug(slug);
+    }
     if (index == (size_t)0 - 1){
         return "Invalid Slug: " + slug;
     }
-    if (index != m_data->m_index.exchange(index, std::memory_order_relaxed)){
+    if (m_data->set_index(index)){
         report_value_changed(this);
     }
     return "";
 }
 std::string StringSelectCell::set_by_name(const std::string& display_name){
-    size_t index = m_data->m_database.search_index_by_name(display_name);
+    size_t index;
+    {
+        ReadSpinLock lg(m_data->m_lock);
+        index = m_data->m_database->search_index_by_name(display_name);
+    }
     if (index == (size_t)0 - 1){
         return "Invalid Name: " + display_name;
     }
-    if (index != m_data->m_index.exchange(index, std::memory_order_relaxed)){
+    if (m_data->set_index(index)){
         report_value_changed(this);
     }
     return "";
 }
 
 const StringSelectDatabase& StringSelectCell::database() const{
-    return m_data->m_database;
+    ReadSpinLock lg(m_data->m_lock);
+    return *m_data->m_database;
+}
+void StringSelectCell::set_database(StringSelectDatabase database){
+    m_data->set_database(std::move(database));
+    report_value_changed(this);
 }
 
 void StringSelectCell::restore_defaults(){

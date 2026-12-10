@@ -63,7 +63,7 @@ void SidHelperDisplay::set(uint16_t trainerId, const std::vector<std::pair<std::
 }
 
 std::string RngTargetDisplay::result_to_string(const AdvPokemonResult& pokemon, const std::string& species, uint8_t level){
-    const RngStats* stats = RngStatsDatabase::instance().get_nothrow(species);
+    const RngStats* stats = frlg_rng_stats().get_nothrow(species);
     std::string out;
     out += species_display_name(species) + " ";
     if (level > 0){
@@ -125,7 +125,7 @@ void RngFilterDisplay::set(const AdvRngFilters& filter){
     species.set(species_display_name(filter.species));
     gender.set(gender_to_string(filter.gender));
     nature.set(nature_to_string(filter.nature));
-    ability.set(ability_name(RngStatsDatabase::instance().get_nothrow(filter.species), filter.ability));
+    ability.set(ability_name(frlg_rng_stats().get_nothrow(filter.species), filter.ability));
     level.set(std::to_string(filter.level));
     hp.set(get_range_string(filter.ivs.hp));
     atk.set(get_range_string(filter.ivs.attack));

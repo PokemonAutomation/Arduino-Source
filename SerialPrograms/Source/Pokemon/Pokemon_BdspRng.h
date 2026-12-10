@@ -150,6 +150,86 @@ private:
 };
 
 
+
+//  Wild encounters: grass (including Honey and caves), surfing and fishing.
+
+enum class BdspEncounterType : uint8_t{
+    Grass,      //  12 slots, each with one level. Also caves and Honey.
+    Surfing,    //  5 slots, each with a level range.
+    OldRod,
+    GoodRod,
+    SuperRod,
+};
+
+struct BdspWildSlot{
+    std::string species;
+    uint8_t min_level = 1;
+    uint8_t max_level = 1;
+    uint8_t gender_ratio = 255;     //  as BdspStaticTemplate::gender_ratio
+};
+
+struct BdspWildArea{
+    BdspEncounterType type = BdspEncounterType::Grass;
+    std::vector<BdspWildSlot> slots;    //  12 for grass, 5 for water
+};
+
+enum class BdspLeadKind : uint8_t{
+    None,
+    Synchronize,
+    CuteCharmFemale,    //  the lead is female, so it draws out males
+    CuteCharmMale,
+    Pressure,           //  and Hustle, Vital Spirit
+};
+
+struct BdspLead{
+    BdspLeadKind kind = BdspLeadKind::None;
+    uint8_t synchronize_nature = BDSP_NO_SYNCHRONIZE;   //  for Synchronize
+};
+
+struct BdspWildResult{
+    uint8_t slot = 0;
+    BdspPokemonResult pokemon;
+};
+
+//  Which slot a roll of 0-99 picks.
+uint8_t bdsp_wild_slot(BdspEncounterType type, uint32_t roll);
+
+BdspWildResult bdsp_generate_wild(
+    Xorshift128 rng, const BdspWildArea& area, uint16_t tsv, const BdspLead& lead = BdspLead()
+);
+
+struct BdspWildHit{
+    uint64_t advances = 0;
+    Xorshift128State state;
+    BdspWildResult result;
+};
+
+class BdspWildSearcher{
+public:
+    BdspWildSearcher(
+        const Xorshift128State& base_state, BdspWildArea area,
+        uint16_t tsv, BdspLead lead = BdspLead()
+    );
+
+    const BdspWildArea& area() const{ return m_area; }
+
+    BdspWildResult generate(uint64_t advances) const;
+
+    std::vector<BdspWildHit> scan(
+        uint64_t min_advances, uint64_t max_advances,
+        const std::function<bool(const BdspWildResult&)>& accept,
+        bool stop_at_first = false,
+        Cancellable* cancellable = nullptr
+    ) const;
+
+private:
+    Xorshift128State m_base_state;
+    BdspWildArea m_area;
+    uint16_t m_tsv;
+    BdspLead m_lead;
+};
+
+
 }
 }
 #endif

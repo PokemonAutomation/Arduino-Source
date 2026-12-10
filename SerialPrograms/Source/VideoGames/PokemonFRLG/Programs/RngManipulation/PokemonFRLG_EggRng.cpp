@@ -23,7 +23,7 @@
 #include "PokemonFRLG_HardReset.h"
 #include "PokemonFRLG_RngCalibration.h"
 #include "PokemonFRLG_RngLoopRoutines.h"
-#include "PokemonFRLG_EncountersDatabase.h"
+#include "Pokemon/Pokemon_EncountersDatabase.h"
 #include "PokemonFRLG_EggRng.h"
 
 namespace PokemonAutomation{
@@ -727,7 +727,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
     home_black_border_check(env.console, context);
     check_free_party_slots(env.console, context, STARTING_POINT == EggProgramState::pickup_calibration ? 2 : 3);
 
-    const RngStats* egg_stats = RngStatsDatabase::instance().get_nothrow(EGG_SPECIES.slug());
+    const RngStats* egg_stats = frlg_rng_stats().get_nothrow(EGG_SPECIES.slug());
     if (egg_stats == nullptr){
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
