@@ -16,6 +16,9 @@ namespace Pokemon{
 
 
 const size_t STATIC_SEARCH_WINDOW = 64;
+//  A wild encounter skips 84 values before the ones it uses, so it reads further.
+const size_t WILD_SEARCH_WINDOW = 128;
+const size_t WILD_SKIPPED_VALUES = 84;
 
 const uint64_t CANCEL_CHECK_INTERVAL = 65536;
 
@@ -137,17 +140,25 @@ bool bdsp_is_shiny(uint32_t pid, uint16_t tsv){
 
 namespace{
 
+//  next() gives a value as the game's generator does. raw() is the plain value, which
+//  the wild slot, level and lead rolls use.
 struct DirectSource{
     Xorshift128& rng;
     uint32_t next(){ return bdsp_gen_transform(rng.next()); }
     uint32_t next(uint32_t modulo){ return next() % modulo; }
+    uint32_t raw(uint32_t modulo){ return rng.next() % modulo; }
+    void skip(size_t count){ rng.advance(count); }
 };
 
-struct WindowSource{
-    Xorshift128List<STATIC_SEARCH_WINDOW>& list;
+template <size_t Size>
+struct ListSource{
+    Xorshift128List<Size>& list;
     uint32_t next(){ return list.next_gen(); }
     uint32_t next(uint32_t modulo){ return list.next_gen() % modulo; }
+    uint32_t raw(uint32_t modulo){ return list.next_raw_modulo(modulo); }
+    void skip(size_t count){ list.advance(count); }
 };
+using WindowSource = ListSource<STATIC_SEARCH_WINDOW>;
 
 }
 
@@ -185,7 +196,8 @@ static BdspShiny resolve_shiny(uint32_t& pid, uint32_t sidtid, uint16_t tsv, boo
 template <typename Source>
 static BdspPokemonResult generate_static_impl(
     Source&& source, const BdspStaticTemplate& tmpl,
-    uint16_t tsv, uint8_t synchronize_nature
+    uint16_t tsv, uint8_t synchronize_nature,
+    const BdspGender* forced_gender = nullptr   //  set by Cute Charm, with no roll
 ){
     BdspPokemonResult result;
     result.level = tmpl.level;
@@ -241,6 +253,10 @@ static BdspPokemonResult generate_static_impl(
         result.gender = BdspGender::Male;
         break;
     default:
+        if (forced_gender != nullptr){
+            result.gender = *forced_gender;
+            break;
+        }
         result.gender = source.next(253) + 1 < tmpl.gender_ratio
             ? BdspGender::Female
             : BdspGender::Male;
@@ -407,6 +423,159 @@ std::vector<BdspRngHit> BdspStaticSearcher::scan(
         );
         if (accept(result)){
             hits.emplace_back(BdspRngHit{advances, rng.state(), result});
+            if (stop_at_first){
+                return hits;
+            }
+        }
+        rng.next();
+    }
+    return hits;
+}
+
+
+
+uint8_t bdsp_wild_slot(BdspEncounterType type, uint32_t roll){
+    //  Upper bounds of each slot's share of 0-99.
+    static const uint8_t GRASS[] = {20, 40, 50, 60, 70, 80, 85, 90, 94, 98, 99, 100};
+    static const uint8_t SURF_OLD_ROD[] = {60, 90, 95, 99, 100};
+    static const uint8_t GOOD_SUPER_ROD[] = {40, 80, 95, 99, 100};
+
+    const uint8_t* bounds = GRASS;
+    size_t count = sizeof(GRASS);
+    switch (type){
+    case BdspEncounterType::Grass:
+        break;
+    case BdspEncounterType::Surfing:
+    case BdspEncounterType::OldRod:
+        bounds = SURF_OLD_ROD;
+        count = sizeof(SURF_OLD_ROD);
+        break;
+    case BdspEncounterType::GoodRod:
+    case BdspEncounterType::SuperRod:
+        bounds = GOOD_SUPER_ROD;
+        count = sizeof(GOOD_SUPER_ROD);
+        break;
+    }
+    for (size_t c = 0; c < count; c++){
+        if (roll < bounds[c]){
+            return (uint8_t)c;
+        }
+    }
+    return (uint8_t)(count - 1);
+}
+
+
+template <typename Source>
+static BdspWildResult generate_wild_impl(
+    Source&& source, const BdspWildArea& area, uint16_t tsv, const BdspLead& lead
+){
+    BdspWildResult ret;
+    ret.slot = bdsp_wild_slot(area.type, source.raw(100));
+    if (ret.slot >= area.slots.size()){
+        throw InternalProgramError(
+            nullptr, PA_CURRENT_FUNCTION,
+            "Wild area has " + std::to_string(area.slots.size()) + " slots, but slot "
+            + std::to_string(ret.slot) + " was rolled."
+        );
+    }
+    const BdspWildSlot& slot = area.slots[ret.slot];
+    bool pressure = lead.kind == BdspLeadKind::Pressure;
+
+    //  Grass slots have one level each. Pressure can raise it to the highest level
+    //  the same species has in this area.
+    uint8_t level = slot.max_level;
+    if (area.type == BdspEncounterType::Grass){
+        if (pressure && source.raw(2) != 0){
+            for (const BdspWildSlot& other : area.slots){
+                if (other.species == slot.species && other.max_level > level){
+                    level = other.max_level;
+                }
+            }
+        }
+    }else{
+        uint32_t range = (uint32_t)slot.max_level - slot.min_level + 1;
+        uint8_t offset = (uint8_t)source.raw(range);
+        level = pressure && source.raw(2) != 0
+            ? slot.max_level
+            : (uint8_t)(slot.min_level + offset);
+    }
+
+    bool gender_rolled = slot.gender_ratio != 0 && slot.gender_ratio != 254 && slot.gender_ratio != 255;
+    bool cute_charm = false;
+    BdspGender charmed = BdspGender::Male;
+    if (gender_rolled
+        && (lead.kind == BdspLeadKind::CuteCharmFemale || lead.kind == BdspLeadKind::CuteCharmMale)
+    ){
+        cute_charm = source.raw(3) != 0;
+        charmed = lead.kind == BdspLeadKind::CuteCharmFemale ? BdspGender::Male : BdspGender::Female;
+    }
+
+    //  Unown rolls its form.
+    if (slot.species == "unown"){
+        source.skip(1);
+    }
+
+    source.skip(WILD_SKIPPED_VALUES);
+
+    BdspStaticTemplate tmpl;
+    tmpl.species = slot.species;
+    tmpl.level = level;
+    tmpl.gender_ratio = slot.gender_ratio;
+    uint8_t nature = lead.kind == BdspLeadKind::Synchronize
+        ? lead.synchronize_nature
+        : BDSP_NO_SYNCHRONIZE;
+    ret.pokemon = generate_static_impl(source, tmpl, tsv, nature, cute_charm ? &charmed : nullptr);
+    return ret;
+}
+
+
+BdspWildResult bdsp_generate_wild(
+    Xorshift128 rng, const BdspWildArea& area, uint16_t tsv, const BdspLead& lead
+){
+    return generate_wild_impl(DirectSource{rng}, area, tsv, lead);
+}
+
+
+BdspWildSearcher::BdspWildSearcher(
+    const Xorshift128State& base_state, BdspWildArea area,
+    uint16_t tsv, BdspLead lead
+)
+    : m_base_state(base_state)
+    , m_area(std::move(area))
+    , m_tsv(tsv)
+    , m_lead(lead)
+{}
+
+BdspWildResult BdspWildSearcher::generate(uint64_t advances) const{
+    Xorshift128 rng(m_base_state);
+    rng.advance(advances);
+    return bdsp_generate_wild(rng, m_area, m_tsv, m_lead);
+}
+
+std::vector<BdspWildHit> BdspWildSearcher::scan(
+    uint64_t min_advances, uint64_t max_advances,
+    const std::function<bool(const BdspWildResult&)>& accept,
+    bool stop_at_first,
+    Cancellable* cancellable
+) const{
+    std::vector<BdspWildHit> hits;
+    if (min_advances > max_advances){
+        return hits;
+    }
+
+    Xorshift128 rng(m_base_state);
+    rng.advance(min_advances);
+
+    Xorshift128List<WILD_SEARCH_WINDOW> list(rng);
+    for (uint64_t advances = min_advances; advances <= max_advances; advances++, list.advance_state()){
+        if (cancellable != nullptr && (advances % CANCEL_CHECK_INTERVAL) == 0){
+            cancellable->throw_if_cancelled();
+        }
+        BdspWildResult result = generate_wild_impl(
+            ListSource<WILD_SEARCH_WINDOW>{list}, m_area, m_tsv, m_lead
+        );
+        if (accept(result)){
+            hits.emplace_back(BdspWildHit{advances, rng.state(), result});
             if (stop_at_first){
                 return hits;
             }
