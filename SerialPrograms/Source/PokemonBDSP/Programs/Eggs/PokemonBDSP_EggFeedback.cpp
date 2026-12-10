@@ -23,7 +23,7 @@ namespace PokemonBDSP{
 
 
 
-void hatch_egg(VideoStream& stream, ProControllerContext& context){
+void hatch_egg(VideoStream& stream, ProControllerContext& context, std::chrono::minutes timeout){
     //  Spin until egg starts hatching.
     do{
         ShortDialogWatcher dialog;
@@ -34,8 +34,8 @@ void hatch_egg(VideoStream& stream, ProControllerContext& context){
 
         int ret = run_until<ProControllerContext>(
             stream, context,
-            [](ProControllerContext& context){
-                egg_spin(context, false, 8min);
+            [timeout](ProControllerContext& context){
+                egg_spin(context, false, timeout);
             },
             {
                 {dialog},
@@ -55,7 +55,7 @@ void hatch_egg(VideoStream& stream, ProControllerContext& context){
         default:
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
-                "No hatch detected after 8 minutes of spinning.",
+                "No hatch detected after " + std::to_string(timeout.count()) + " minutes of spinning.",
                 stream
             );
         }
