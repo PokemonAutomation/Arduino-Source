@@ -41,6 +41,10 @@ public:
 
     Pokemon::StatReads read_stats(Logger& logger, const ImageViewRGB32& frame) const;
 
+    //  On the first page (Pokemon Info), whether the shiny sparkle is shown. Returns
+    //  false if the page could not be read.
+    bool read_shiny(Logger& logger, const ImageViewRGB32& frame, bool& shiny) const;
+
 private:
     int16_t read_stat(
         Logger& logger, const ImageViewRGB32& frame, const ImageFloatBox& box
@@ -57,6 +61,7 @@ private:
     ImageFloatBox m_box_spatk;
     ImageFloatBox m_box_spdef;
     ImageFloatBox m_box_speed;
+    ImageFloatBox m_box_shiny;
 };
 
 
