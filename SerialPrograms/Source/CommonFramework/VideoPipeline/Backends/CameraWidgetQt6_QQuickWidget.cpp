@@ -246,9 +246,7 @@ QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
                 frame_state->last_rendered_seqnum = static_cast<size_t>(latest_seqnum);
 
                 qml_sink->setVideoFrame(latest);
-                if (frame_state->report_rendered){
-                    frame_state->report_rendered(current_time());
-                }
+                frame_state->report_rendered(current_time());
             }, Qt::QueuedConnection);
             if (!posted_ok){
                 frame_state->posted_count.store(posted, std::memory_order_release);
