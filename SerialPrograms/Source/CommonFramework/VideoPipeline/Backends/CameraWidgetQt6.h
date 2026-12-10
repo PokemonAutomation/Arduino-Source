@@ -11,6 +11,7 @@
 #define PokemonAutomation_VideoPipeline_Qt6VideoWidget_H
 
 #include <QWidget>
+#include <atomic>
 #include <QCameraDevice>
 #include <QMediaCaptureSession>
 #include <QVideoFrame>
@@ -126,7 +127,17 @@ private:
 
 private:
     CameraVideoSource& m_source;
-    std::shared_ptr<const VideoFrame> m_last_frame;
+    //  Single-slot flow control without a CAS: local event counters.
+    //  m_posted_count goes up by 1 each time a repaint is queued for the GUI
+    //  thread (camera thread, release store); m_consumed_count goes up by 1
+    //  each time the queued handler runs (GUI thread, release store). Both are
+    //  read with acquire loads; each counter is advanced only by its owning
+    //  thread, so posted != consumed means a repaint is pending and equality
+    //  is wrap-safe at any counter width. At most one repaint is ever queued.
+    //  paintEvent() reads the frame from the source's cache (which is
+    //  thread-safe), so no frame state crosses threads.
+    std::atomic<size_t> m_posted_count{0};
+    std::atomic<size_t> m_consumed_count{0};
 
     LifetimeSanitizer m_sanitizer;
 };
