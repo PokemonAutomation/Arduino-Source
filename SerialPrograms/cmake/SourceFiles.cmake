@@ -1544,6 +1544,8 @@ file(GLOB LIBRARY_SOURCES
     Source/Pokemon/AutoStory/Pokemon_AutoStorySelect_Tests.h
     Source/Pokemon/Pokemon_AdvRng.cpp
     Source/Pokemon/Pokemon_AdvRng.h
+    Source/Pokemon/Pokemon_BdspEggRng.cpp
+    Source/Pokemon/Pokemon_BdspEggRng.h
     Source/Pokemon/Pokemon_BdspRng.cpp
     Source/Pokemon/Pokemon_BdspRng.h
     Source/Pokemon/Pokemon_BoxCursor.cpp
