@@ -31,6 +31,14 @@ class VideoOverlaySession;
 //  of allocating a new buffer each time. The returned image owns its buffer
 //  and can be kept or destroyed freely.
 //
+//  Intended for a fixed resolution, such as the video's. `VideoFrameBufferCache`
+//  keeps one pool of buffers per resolution and holds freed blocks for a minute
+//  or more, so calling this at many varying resolutions, like the window size
+//  during a resize drag, would park a pool of full-size buffers per resolution.
+//
+//  Safe to call off the GUI thread: painting onto a `QImage` needs no GUI, and
+//  the session getters and the buffer cache lock internally.
+//
 //  The rendering order and style match `VideoOverlayWidget::paintEvent()`:
 //  overlay images first, then boxes, then texts, then log lines, then
 //  stats, with the later ones on top of the earlier ones.
