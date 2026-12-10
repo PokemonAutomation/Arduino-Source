@@ -216,7 +216,7 @@ int SummaryReader::read_level(Logger& logger, const ImageViewRGB32& screen) cons
         return std::stoi(text.c_str());
     }
     catch (const std::exception&){
-        logger.log("Failed to read level from summary screen.", COLOR_RED);
+        logger.warning("Failed to read level from summary screen.");
         return -1;
     }
 }

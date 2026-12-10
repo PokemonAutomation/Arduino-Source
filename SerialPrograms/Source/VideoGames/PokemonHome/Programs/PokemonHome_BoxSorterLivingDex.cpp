@@ -391,9 +391,9 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
     }
 
     std::string ot_name = static_cast<std::string>(OT_NAME);
-    env.log("OT Name user input: " + ot_name);
+    env.log_info("OT Name user input: " + ot_name);
     std::string ot_name_normalized = utf32_to_str(OCR::normalize_utf32(ot_name));
-    env.log("OT Name normalized: " + ot_name_normalized);
+    env.log_info("OT Name normalized: " + ot_name_normalized);
 
     // TODO allow users to have rules for the "best" version of a pokemon to be kept in the living dex box
     // It would be nice to add OT as most users that care about living dex also like to have it with their OT
@@ -463,7 +463,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
     for (size_t i = 0; i < living_dex_order.size(); i++){
         bool found = false;
         LivingDexEntry entry = living_dex_order[i];
-        env.log("Looking for " + entry.slug + " in the living dex boxes.");
+        env.log_info("Looking for " + entry.slug + " in the living dex boxes.");
         for(size_t j = i; j < living_dex_boxes_data.size(); j++){
             if (!living_dex_boxes_data[j].has_value()){
                 continue;
@@ -485,7 +485,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
 
                 if (!DRY_RUN){
                     ss << "Swapping " << living_dex_boxes_data[j] << " at " << pokemon_cursor << " and " << living_dex_boxes_data[i] << " at " << destination_cursor;
-                    env.console.log(ss.str());
+                    env.console.log_info(ss.str());
                     ss.str("");
 
                     move_box_pokemon(env, context, pokemon_cursor, destination_cursor);
@@ -504,7 +504,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
             continue;
         }
 
-        env.log("Could not find a pokemon for " + entry.slug + " in the living dex boxes, looking in reject boxes for a valid match.");
+        env.log_info("Could not find a pokemon for " + entry.slug + " in the living dex boxes, looking in reject boxes for a valid match.");
 
         for (size_t j = 0; j < reject_boxes_data.size(); j++){
             if (!reject_boxes_data[j].has_value()){
@@ -522,7 +522,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
             
             if (!DRY_RUN){
                 ss << "Swapping " << reject_boxes_data[j] << " at " << pokemon_cursor << " and " << living_dex_boxes_data[i] << " at " << destination_cursor;
-                env.console.log(ss.str());
+                env.console.log_info(ss.str());
                 ss.str("");
                 move_box_pokemon(env, context, pokemon_cursor, destination_cursor);
                 stats.swaps++;
@@ -552,7 +552,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
             }
         }
         if (empty_reject_slot == SIZE_MAX){
-            env.log("No empty reject box slots available to move pokemon out of the way, placing in open slot in living dex for now.");
+            env.log_warning("No empty reject box slots available to move pokemon out of the way, placing in open slot in living dex for now.");
 
             for (size_t j = i + 1; j < living_dex_boxes_data.size(); j++){
                 if (!living_dex_boxes_data[j].has_value()){
@@ -579,7 +579,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
 
         if (!DRY_RUN){
             ss << "Moving " << living_dex_boxes_data[i] << " at " << pokemon_cursor << " to " << destination_cursor;
-            env.console.log(ss.str());
+            env.console.log_info(ss.str());
             ss.str("");
             move_box_pokemon(env, context, pokemon_cursor, destination_cursor);
             stats.swaps++;
@@ -616,7 +616,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
 
         if (!DRY_RUN){
             ss << "Moving " << living_dex_boxes_data[i] << " at " << pokemon_cursor << " to " << destination_cursor;
-            env.console.log(ss.str());
+            env.console.log_info(ss.str());
             ss.str("");
             move_box_pokemon(env, context, pokemon_cursor, destination_cursor);
             stats.swaps++;

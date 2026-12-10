@@ -566,7 +566,7 @@ Position Navigator::verify_in_box_spaces(Position current, size_t capacity){
     }
     const Position page = read_page_position(*observed, capacity);
     const size_t checked_box = page.index * boxes_per_page() + observed->row * BOX_COLS + observed->column;
-    m_env.log("HOME navigation rechecked the previously open box in Box Spaces as box "
+    m_env.log_debug("HOME navigation rechecked the previously open box in Box Spaces as box "
         + std::to_string(checked_box + 1) + ".");
     return page;
 }
@@ -626,7 +626,7 @@ void Navigator::navigate_from(Position current, const Position& target, size_t c
         for (const Step& step : route){
             log << ' ' << INPUT_NAMES[(size_t)step.input];
         }
-        m_env.log(log.str());
+        m_env.log_debug(log.str());
         if (attempt == 0){
             planned_presses = route.size();
         }
@@ -662,7 +662,7 @@ void Navigator::navigate_from(Position current, const Position& target, size_t c
             if (!observed){
                 fail("Expected " + describe(expected) + " but could not read a stable cursor.");
             }
-            m_env.log("HOME navigation did not verify checkpoint " + describe(expected) + ".");
+            m_env.log_warning("HOME navigation did not verify checkpoint " + describe(expected) + ".");
             switch (choose_recovery(current, expected, *observed, read_number)){
             case RecoveryAction::RetryInput:
                 break;
@@ -683,7 +683,7 @@ void Navigator::navigate_from(Position current, const Position& target, size_t c
                     fail("Observed a box or page outside the available storage.");
                 }
                 current = observed->position(index, expected.column);
-                m_env.log("HOME navigation replanning from " + describe(current) + ".");
+                m_env.log_info("HOME navigation replanning from " + describe(current) + ".");
                 break;
             }
             case RecoveryAction::Fail:
@@ -692,7 +692,7 @@ void Navigator::navigate_from(Position current, const Position& target, size_t c
             break;
         }
         if (verified_route){
-            m_env.log("Verified " + describe(target) + ". Controller presses planned: " + std::to_string(planned_presses)
+            m_env.log_debug("Verified " + describe(target) + ". Controller presses planned: " + std::to_string(planned_presses)
                 + ", sent: " + std::to_string(m_presses)
                 + ", after mismatch: " + std::to_string(m_presses - presses_at_mismatch.value_or(m_presses)) + ".");
             return;
