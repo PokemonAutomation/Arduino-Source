@@ -1625,6 +1625,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Inference/PokemonBDSP_DexListDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_DialogDetector.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h
+    Source/PokemonBDSP/Inference/PokemonBDSP_ItemWheelDetector.cpp
+    Source/PokemonBDSP/Inference/PokemonBDSP_ItemWheelDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_MapDetector.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_MapDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_MarkFinder.cpp
@@ -1743,6 +1745,10 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Programs/PokemonBDSP_RunFromBattle.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateRecovery.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateRecovery.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_DaycareNavigation.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_DaycareNavigation.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_EggRng.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_EggRng.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterNavigation.cpp
