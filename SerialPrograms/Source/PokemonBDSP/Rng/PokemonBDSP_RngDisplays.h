@@ -26,7 +26,6 @@ public:
 
     void set_state(const Pokemon::Xorshift128State& state, uint64_t advances);
     void set_advances(uint64_t advances);
-    void set_confidence_unique();
 
     void reset();
 
@@ -34,7 +33,6 @@ public:
     StringOption state;
     StringOption pokefinder_seeds;
     StringOption advances;
-    StringOption confidence;
 };
 
 
@@ -61,6 +59,7 @@ public:
     void set_note(const std::string& reason);
     void set_correction(int64_t advances);
 
+    //  Clears the target, but not the correction, which carries over between attempts.
     void reset();
 
 public:

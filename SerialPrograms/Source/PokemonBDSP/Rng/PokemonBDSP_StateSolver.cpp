@@ -18,7 +18,7 @@ namespace PokemonBDSP{
 using namespace Pokemon;
 
 
-//  Bits 3, 2, 1 and 0, which is what an NPC blink reveals.
+//  Bits 3, 2, 1 and 0, which is what a humanoid blink reveals.
 const size_t BLINK_BIT_ROW_FIRST = 124;
 
 //  Bits 22, 21, 20 and 19: the top of the fraction a Pokemon blink interval encodes.
@@ -55,12 +55,16 @@ static size_t count_verified_candidates(
 }
 
 
-//  Double check observations against a candidate state
+//  Double check observations against a candidate state.
+//  One blink that the state has but that was not seen is allowed. 
+//  The state is solved from the blinks that were seen, so a missed blink leaves it correct. 
 static bool verify_samples(
     const Xorshift128State& state,
     const std::vector<BlinkSample>& samples,
+    std::optional<uint64_t>& missed_blink_advance,
     std::string& failure_reason
 ){
+    missed_blink_advance.reset();
     Xorshift128 rng(state);
     uint64_t at = 0;
     for (const BlinkSample& sample : samples){
@@ -71,15 +75,19 @@ static bool verify_samples(
         uint32_t roll = rng.next();
         at++;
 
-        bool blinked = npc_blinks(roll);
+        bool blinked = humanoid_blinks(roll);
+        if (blinked && !sample.blinked && !missed_blink_advance.has_value()){
+            missed_blink_advance = sample.advance;
+            continue;
+        }
         if (blinked != sample.blinked){
             failure_reason = blinked
-                ? "Recovered state blinks at advance " + std::to_string(sample.advance)
-                    + ", where nothing was seen."
+                ? "Recovered state blinks at advances " + std::to_string(*missed_blink_advance)
+                    + " and " + std::to_string(sample.advance) + ", where nothing was seen."
                 : "Recovered state does not blink at advance " + std::to_string(sample.advance) + ".";
             return false;
         }
-        if (blinked && sample.type.has_value() && NPC_blink_type(roll) != *sample.type){
+        if (blinked && sample.type.has_value() && humanoid_blink_type(roll) != *sample.type){
             failure_reason = "Recovered state disagrees with the blink type at advance "
                 + std::to_string(sample.advance) + ".";
             return false;
@@ -167,8 +175,11 @@ BlinkSolveResult solve_state_from_samples(const std::vector<BlinkSample>& sample
         solved,
         [&](const Xorshift128State& candidate){
             std::string reason;
-            bool ok = verify_samples(candidate, samples, reason);
-            if (!ok && first_rejection.empty()){
+            std::optional<uint64_t> missed;
+            bool ok = verify_samples(candidate, samples, missed, reason);
+            if (ok){
+                result.missed_blink_advance = missed;
+            }else if (first_rejection.empty()){
                 first_rejection = std::move(reason);
             }
             return ok;
@@ -200,7 +211,11 @@ BlinkSolveResult solve_state_from_samples(const std::vector<BlinkSample>& sample
             "Recovered RNG state " + result.state.to_string()
             + " from " + std::to_string(blinks)
             + " blinks over " + std::to_string(samples.size())
-            + " watched rolls (" + std::to_string(result.equations_used) + " equations).",
+            + " watched rolls (" + std::to_string(result.equations_used) + " equations)."
+            + (result.missed_blink_advance.has_value()
+                ? " One blink at advance " + std::to_string(*result.missed_blink_advance)
+                    + " was not seen."
+                : ""),
             COLOR_BLUE
         );
     }
