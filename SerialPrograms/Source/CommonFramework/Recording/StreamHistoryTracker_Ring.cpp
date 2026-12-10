@@ -13,9 +13,6 @@
  *  pipeline's working stream and is encoded inline in push_samples() (AAC
  *  encoding of 1024 samples takes well under a millisecond).
  *
- *  Only compiled when PA_STREAM_HISTORY_FFMPEG is defined (CMake option
- *  -DPA_STREAM_HISTORY_FFMPEG=ON).
- *
  */
 
 #include <algorithm>

@@ -3,10 +3,9 @@
  *  From: https://github.com/PokemonAutomation/
  *
  *  Tests for the H.264 bitstream helpers (StreamHistory_H264.h), which check
- *  the exact output bytes, and (when PA_STREAM_HISTORY_FFMPEG is defined)
- *  end-to-end tests for StreamHistoryTracker_Ring: synthetic frames and
- *  audio on a simulated timeline, saved to MP4/MKV under DEBUG_PATH() and
- *  read back with ffmpeg. A passing test removes its file.
+ *  the exact output bytes, and end-to-end tests for
+ *  StreamHistoryTracker_Ring: synthetic frames and audio on a simulated
+ *  timeline, saved to MP4/MKV under DEBUG_PATH() and read back with ffmpeg. A passing test removes its file.
  *
  */
 
@@ -18,7 +17,6 @@
 #include "StreamHistory_H264.h"
 #include "StreamHistory_Tests.h"
 
-#if defined(PA_STREAM_HISTORY_FFMPEG)
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
@@ -42,7 +40,6 @@ extern "C" {
 #include "CommonFramework/Tools/GlobalThreadPools.h"
 #include "CommonFramework/VideoPipeline/Backends/VideoFrameQt.h"
 #include "StreamHistoryTracker_Ring.h"
-#endif
 
 namespace PokemonAutomation{
 
@@ -197,8 +194,6 @@ private:
 };
 
 
-
-#if defined(PA_STREAM_HISTORY_FFMPEG)
 
 //
 //  StreamHistoryTracker_Ring, end to end: synthetic frames and audio on a
@@ -1028,8 +1023,6 @@ private:
     std::function<std::string(Logger&)> m_body;
 };
 
-#endif
-
 
 
 }
@@ -1220,7 +1213,6 @@ void add_tests_StreamHistory(UnitTestDatabase& database){
         false, Bytes{}
     );
 
-#if defined(PA_STREAM_HISTORY_FFMPEG)
     //  StreamHistoryTracker_Ring, end to end.
     database.add<RingTest>("Save MP4", [](Logger& logger){
         return test_save(logger, "Save.mp4", FeedOptions());
@@ -1332,7 +1324,6 @@ void add_tests_StreamHistory(UnitTestDatabase& database){
     database.add<RingTest>("Unwritable path", [](Logger& logger){ return test_unwritable_path(logger); });
     database.add<RingTest>("Shutdown with queued frames", [](Logger& logger){ return test_shutdown(logger); });
     database.add<RingTest>("Save while recording", [](Logger& logger){ return test_save_while_recording(logger); });
-#endif
 }
 
 

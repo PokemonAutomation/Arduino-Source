@@ -7,8 +7,6 @@
  *  small owners for the two that need more (an output format context and an
  *  option dictionary).
  *
- *  Requires ffmpeg (PA_STREAM_HISTORY_FFMPEG).
- *
  */
 
 #ifndef PokemonAutomation_StreamHistory_FfmpegPtr_H

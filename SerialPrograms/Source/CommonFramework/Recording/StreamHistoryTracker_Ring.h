@@ -7,10 +7,6 @@
  *  and AAC audio packets. Nothing is written to storage until save() is
  *  called, at which point the ring is muxed into a single MP4/MKV file.
  *
- *  This tracker is only compiled when PA_STREAM_HISTORY_FFMPEG is defined
- *  (CMake option -DPA_STREAM_HISTORY_FFMPEG=ON), which requires the ffmpeg
- *  shared libraries.
- *
  */
 
 #ifndef PokemonAutomation_StreamHistoryTracker_Ring_H

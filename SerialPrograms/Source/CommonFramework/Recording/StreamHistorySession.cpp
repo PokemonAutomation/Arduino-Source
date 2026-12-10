@@ -4,7 +4,6 @@
  *
  */
 
-#include <vector>
 #include <QAudioFormat>
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Containers/Pimpl.tpp"   //  Pimpl<QAudioFormat> (AudioFormat) instantiations
@@ -14,17 +13,7 @@
 #include "CommonFramework/AudioPipeline/AudioInputChoice.h"
 #include "CommonFramework/VideoPipeline/Backends/VideoFrameQt.h"
 #include "CommonFramework/Recording/StreamHistoryOption.h"
-
-#if defined(PA_STREAM_HISTORY_FFMPEG)
 #include "StreamHistoryTracker_Ring.h"
-using StreamHistoryTracker = PokemonAutomation::StreamHistoryTracker_Ring;
-#elif (QT_VERSION_MAJOR == 6) && (QT_VERSION_MINOR >= 8)
-#include "StreamHistoryTracker_SaveFrames.h"
-//#include "StreamHistoryTracker_RecordOnTheFly.h"
-//#include "StreamHistoryTracker_ParallelStreams.h"
-#else
-#include "StreamHistoryTracker_Null.h"
-#endif
 
 
 #include "StreamHistorySession.h"
@@ -41,7 +30,7 @@ struct StreamHistorySession::Data{
     Logger& m_logger;
     //  Known issue, deliberately deferred: the tracker is used while holding
     //  this lock. push_samples() runs the tracker's audio work under it (with
-    //  PA_STREAM_HISTORY_FFMPEG, an inline AAC encode), and initialize() and
+    //  an inline AAC encode), and initialize() and
     //  clear() build and destroy the tracker under it. Destroying a tracker
     //  waits for its video worker thread, which may be busy encoding or
     //  opening a (hardware) encoder. Meanwhile the video and audio threads
@@ -63,11 +52,9 @@ struct StreamHistorySession::Data{
     //  delivers through the working listener, and what the tracker records
     //  at). Set in initialize().
     size_t m_active_channels = 0;
-    size_t m_active_rate = 0;
-    std::vector<float> m_interleaved;
     //  The audio session the working listener attaches to (set_audio_session).
     AudioSession* m_audio_session = nullptr;
-    std::shared_ptr<StreamHistoryTracker> m_current;
+    std::shared_ptr<StreamHistoryTracker_Ring> m_current;
 
     Data(Logger& logger)
         : m_logger(logger)
@@ -118,7 +105,7 @@ bool StreamHistorySession::save(const std::string& filename) const{
     //  Get an owning reference to the current tracker.
     //  This will allow us to promptly release the lock and unblock the UI from
     //  changing the streams (which will wipe the history).
-    std::shared_ptr<StreamHistoryTracker> tracker;
+    std::shared_ptr<StreamHistoryTracker_Ring> tracker;
     {
         WriteSpinLock lg(data.m_lock);
         if (!data.m_current){
@@ -140,26 +127,9 @@ void StreamHistorySession::push_samples(size_t samples, size_t stride, const flo
     if (!state.m_current || samples == 0 || state.m_active_channels == 0){
         return;
     }
-#if defined(PA_STREAM_HISTORY_FFMPEG)
     //  The ring takes the planar stream as is, at its fixed 48 kHz stereo
     //  attach shape.
     state.m_current->push_samples(samples, stride, data);
-#else
-    //  The working stream is split (planar) channels: channel "c" starts at
-    //  "data[c * stride]" and runs for "samples" samples. (stride may be 0
-    //  for the single-channel pass-through.) Re-interleave for the tracker.
-    //  The capture card's RL channel swap (INTERLEAVE_RL_96000) is already
-    //  applied by the pair's conversion node matrix, the same way as for
-    //  the sink branch.
-    const size_t channels = state.m_active_channels;
-    state.m_interleaved.resize(samples * channels);
-    for (size_t i = 0; i < samples; i++){
-        for (size_t c = 0; c < channels; c++){
-            state.m_interleaved[i * channels + c] = data[c * stride + i];
-        }
-    }
-    state.m_current->on_samples(state.m_interleaved.data(), samples);
-#endif
 }
 void StreamHistorySession::on_frame(std::shared_ptr<const VideoFrame> frame){
     Data& data = *m_data;
@@ -197,17 +167,11 @@ void StreamHistorySession::initialize(){
     //  at no shape.
     const AudioInputChoice& choice = data.m_audio_choice;
     const size_t channels = choice ? choice.format().channels() : 0;
-    const size_t rate = choice ? choice.format().sample_rate() : 0;
     data.m_active_channels = channels;
-    data.m_active_rate = rate;
-#if defined(PA_STREAM_HISTORY_FFMPEG)
     //  The ring records at a fixed 48 kHz stereo (see
     //  attach_working_listener()); the choice only decides whether there is
     //  audio at all.
-    data.m_current.reset(new StreamHistoryTracker(data.m_logger, data.m_window, channels != 0, data.m_has_video));
-#else
-    data.m_current.reset(new StreamHistoryTracker(data.m_logger, data.m_window, channels, rate, data.m_has_video));
-#endif
+    data.m_current.reset(new StreamHistoryTracker_Ring(data.m_logger, data.m_window, channels != 0, data.m_has_video));
 }
 void StreamHistorySession::pre_input_change(){
 //    cout << "pre_input_change()" << endl;
@@ -254,7 +218,6 @@ void StreamHistorySession::attach_working_listener(){
     //  The remove quiesces any in-flight pushes in the old shape (and is a
     //  no-op if not attached yet); the node is then built for the new one.
     audio_session->remove_working_stream_listener(*this);
-#if defined(PA_STREAM_HISTORY_FFMPEG)
     //  The ring encodes AAC at 48 kHz stereo; the per-listener node mixes and
     //  resamples every input preset into that shape.
     QAudioFormat ring_format;
@@ -262,11 +225,6 @@ void StreamHistorySession::attach_working_listener(){
     ring_format.setChannelCount(2);
     ring_format.setChannelConfig(QAudioFormat::ChannelConfigStereo);
     audio_session->add_working_stream_listener(AudioFormat(ring_format), *this);
-#else
-    audio_session->add_working_stream_listener(
-        AudioFormat(target.format().native_format()), *this
-    );
-#endif
 }
 void StreamHistorySession::pre_shutdown(){
 //    cout << "pre_shutdown()" << endl;
