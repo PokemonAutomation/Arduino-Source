@@ -954,7 +954,11 @@ if (WIN32)
     set(DPP_RELEASE_DLL "${REPO_ROOT_DIR}/3rdPartyBinaries/dpp_release/dpp.dll")
 
     set(FFMPEG_ZIP "${REPO_ROOT_DIR}/3rdPartyBinaries/ffmpeg/ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1-dll-subset.zip")
-    set(FFMPEG_DLL_DIR "${REPO_ROOT_DIR}/3rdPartyBinaries/ffmpeg")
+    #  Unpack into a folder named after the zip, so a new zip unpacks fresh
+    #  instead of being skipped because an older build's DLLs are present.
+    #  NAME_WLE, not NAME_WE: NAME_WE cuts at the first dot ("ffmpeg-n9").
+    get_filename_component(FFMPEG_ZIP_STEM "${FFMPEG_ZIP}" NAME_WLE)
+    set(FFMPEG_DLL_DIR "${REPO_ROOT_DIR}/3rdPartyBinaries/ffmpeg/${FFMPEG_ZIP_STEM}")
 
     # Copy QML library dependencies.
     get_target_property(_qt_widgets_location Qt6::Widgets LOCATION)
@@ -1036,10 +1040,12 @@ if (WIN32)
     endif()
 
     # Extract the ffmpeg shared DLLs if missing (only the .dll files start
-    # zipped; the .lib files are checked in unzipped)
+    # zipped; the .lib files are checked in unzipped). FFMPEG_DLL_DIR is
+    # specific to FFMPEG_ZIP, so updating the zip triggers a fresh extraction.
     file(GLOB FFMPEG_DLLS_EXTRACTED "${FFMPEG_DLL_DIR}/*.dll")
     if (NOT FFMPEG_DLLS_EXTRACTED)
         message(STATUS "ffmpeg shared DLLs not found, extracting from ${FFMPEG_ZIP}...")
+        file(MAKE_DIRECTORY "${FFMPEG_DLL_DIR}")
         execute_process(
             COMMAND ${CMAKE_COMMAND} -E tar xf "${FFMPEG_ZIP}"
             WORKING_DIRECTORY "${FFMPEG_DLL_DIR}"

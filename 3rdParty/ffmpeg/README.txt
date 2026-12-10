@@ -11,7 +11,6 @@ To update:
     - From the unzipped ffmpeg build, find the .dll files within `bin`. Make a new DLL zip containing only avcodec-*.dll,
     avformat-*.dll, avutil-*.dll, swscale-*.dll and swresample-*.dll.
     - From the unzipped ffmpeg build, find the .lib files within `lib`. Replace the five .lib files.
-    - Delete the old .dll files
     - NOTE: The .dll and .lib files should be updated together, taken from the same build.
 - Within `3rdParty/ffmpeg/`: replace the header folders. One folder for each of libavcodec, libavformat, libavutil, libswresample, libswscale.
 From the unzipped ffmpeg build, find the header folders within `include`. 
