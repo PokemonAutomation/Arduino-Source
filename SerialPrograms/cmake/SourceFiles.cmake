@@ -1777,14 +1777,24 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Rng/PokemonBDSP_BlinkRecoveryRecord.h
     Source/PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngCalibration.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h
     Source/PokemonBDSP/Rng/PokemonBDSP_RngDisplays.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngExecution.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngExecution.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngTargets.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngTargets.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngTimeline.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngTimeline.h
     Source/PokemonBDSP/Rng/PokemonBDSP_RngTools.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_RngTools.h
     Source/PokemonBDSP/Rng/PokemonBDSP_StateReidentifier.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_StateReidentifier.h
     Source/PokemonBDSP/Rng/PokemonBDSP_StateSolver.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_StateSolver.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_TargetSelection.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_TargetSelection.h
     Source/VideoGames/PokemonFRLG/Inference/Box/PokemonFRLG_BoxCellOccupiedDetector.cpp
     Source/VideoGames/PokemonFRLG/Inference/Box/PokemonFRLG_BoxCellOccupiedDetector.h
     Source/VideoGames/PokemonFRLG/Inference/Box/PokemonFRLG_BoxCellReader.cpp
