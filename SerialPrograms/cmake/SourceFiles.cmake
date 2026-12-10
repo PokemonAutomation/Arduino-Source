@@ -1785,6 +1785,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_DaycareNavigation.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_EggRng.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_EggRng.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_FossilRng.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_FossilRng.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterNavigation.cpp
