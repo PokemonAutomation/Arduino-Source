@@ -455,7 +455,7 @@ if (WIN32)
     #  The .lib files are checked in unzipped under
     #  3rdPartyBinaries/ffmpeg/ (LGPL shared build - see the README there), and
     #  the matching .dll files start zipped in
-    #  3rdPartyBinaries/ffmpeg/ffmpeg-n9.0-win64-lgpl-shared-9.0.zip and are
+    #  3rdPartyBinaries/ffmpeg/ffmpeg-nX.X-win64-lgpl-shared-X.X-dll-subset.zip and are
     #  extracted + deployed by the step at the bottom of this file.
     #  The ffmpeg >= 5.1 API-generation check and the include dir are applied
     #  in the shared block after the WIN32/else() split, via FFMPEG_INC_DIRS.
@@ -953,7 +953,7 @@ if (WIN32)
     set(DPP_DEBUG_DLL "${REPO_ROOT_DIR}/3rdPartyBinaries/dpp_debug/dpp.dll")
     set(DPP_RELEASE_DLL "${REPO_ROOT_DIR}/3rdPartyBinaries/dpp_release/dpp.dll")
 
-    set(FFMPEG_ZIP "${REPO_ROOT_DIR}/3rdPartyBinaries/ffmpeg/ffmpeg-n9.0-win64-lgpl-shared-9.0.zip")
+    set(FFMPEG_ZIP "${REPO_ROOT_DIR}/3rdPartyBinaries/ffmpeg/ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1-dll-subset.zip")
     set(FFMPEG_DLL_DIR "${REPO_ROOT_DIR}/3rdPartyBinaries/ffmpeg")
 
     # Copy QML library dependencies.
