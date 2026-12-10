@@ -11,6 +11,9 @@
 #define PokemonAutomation_VideoPipeline_Qt6_QQuickWidget_H
 
 #include <QWidget>
+#include <atomic>
+#include <functional>
+#include <memory>
 #include <QVideoWidget>
 #include <QCameraDevice>
 #include <QMediaCaptureSession>
@@ -116,7 +119,35 @@ private:
 
 
 private:
-    QVideoFrameCache m_last_frame;
+    //  The frame cache and the delivered-frame counter are shared with the
+    //  queued GUI lambdas via shared_ptr, so they stay alive if a queued
+    //  event is still pending when the source is destroyed.
+    struct FrameState {
+        explicit FrameState(Logger& logger)
+            : cache(logger)
+        {}
+        QVideoFrameCache cache;
+        //  Single-slot flow control without a CAS: local event counters.
+        //  The camera thread increments posted_count when it queues a delivery
+        //  (release store); the GUI thread increments consumed_count when the
+        //  queued handler runs (release store). Both read with acquire loads.
+        //  Each counter only ever goes up by 1 per event, so posted != consumed
+        //  means a delivery is pending and equality is wrap-safe at any width.
+        //  At most one event is ever in flight.
+        std::atomic<size_t> posted_count{0};
+        std::atomic<size_t> consumed_count{0};
+        //  Seqnum of the last frame rendered by the queued GUI lambda. Only
+        //  touched on the GUI thread. Used to skip redundant re-renders while
+        //  the GUI catches up (several queued events may carry the same frame).
+        size_t last_rendered_seqnum{0};
+        //  Reports a rendered frame to the source's listeners. Set while the
+        //  source is alive and cleared in its destructor (which runs on the
+        //  GUI thread, like the queued lambdas), so a pending event can't
+        //  outlive the source.
+        std::function<void(WallClock)> report_rendered;
+    };
+
+    std::shared_ptr<FrameState> m_frame_state;
     SnapshotManager m_snapshot_manager;
 };
 

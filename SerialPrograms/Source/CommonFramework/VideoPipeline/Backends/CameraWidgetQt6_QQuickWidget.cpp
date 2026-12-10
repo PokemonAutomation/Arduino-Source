@@ -71,6 +71,9 @@ CameraVideoSource::~CameraVideoSource(){
 //    cout << "Stopping Camera..." << endl;
 
     run_on_main_thread_and_wait([&]{
+        //  Clear before anything else: queued GUI lambdas run on this same
+        //  thread, so this happens before (or after, never during) any of them.
+        m_frame_state->report_rendered = nullptr;
         m_metaobject.reset();
 //        m_camera->stop();
         m_capture.reset();
@@ -87,8 +90,8 @@ CameraVideoSource::CameraVideoSource(
 )
     : VideoSource(logger, true)
     , m_logger(logger)
-    , m_last_frame(logger)
-    , m_snapshot_manager(logger, m_last_frame)
+    , m_frame_state(std::make_shared<FrameState>(logger))
+    , m_snapshot_manager(logger, m_frame_state->cache)
 {
     if (!info){
         return;
@@ -170,7 +173,7 @@ void CameraVideoSource::init(
         m_video_sink.get(), &QVideoSink::videoFrameChanged,
         m_camera.get(), [&](const QVideoFrame& frame){
             WallClock now = current_time();
-            if (!m_last_frame.push_frame(frame, now)){
+            if (!m_frame_state->cache.push_frame(frame, now)){
                 return;
             }
             report_source_frame(std::make_shared<VideoFrame>(now, frame));
@@ -206,16 +209,48 @@ QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
     //  aren't queued onto the GUI thread while waiting for the display to catch
     //  up. The hop to the QML sink below must stay queued because the QML sink
     //  belongs to the GUI thread.
+    std::shared_ptr<FrameState> frame_state = m_frame_state;
+    frame_state->report_rendered = [this](WallClock timestamp){
+        report_rendered_frame(timestamp);
+    };
     m_metaobject->connect(
         m_video_sink.get(), &QVideoSink::videoFrameChanged,
-        qml_sink, [this, qml_sink](const QVideoFrame& frame){
-            WallClock now = current_time();
+        qml_sink, [qml_sink, frame_state](const QVideoFrame& frame){
+            (void)frame; //  The queued handler renders the newest cached frame instead.
 
-            QMetaObject::invokeMethod(qml_sink, [qml_sink, frame](){
-                qml_sink->setVideoFrame(frame);
+            //  Single slot, no CAS: skip when a delivery is already pending
+            //  (posted != consumed). Both counters only ever go up by 1 per
+            //  event, so the comparison is wrap-safe. The queued handler pulls
+            //  the newest frame from the cache, so at most one event is in
+            //  flight and it holds no frame data; a GUI stall can't pile up
+            //  events or replay a backlog.
+            size_t posted = frame_state->posted_count.load(std::memory_order_acquire);
+            if (posted != frame_state->consumed_count.load(std::memory_order_acquire)){
+                return;
+            }
+            frame_state->posted_count.store(posted + 1, std::memory_order_release);
+
+            bool posted_ok = QMetaObject::invokeMethod(qml_sink, [qml_sink, frame_state](){
+                size_t consumed = frame_state->consumed_count.load(std::memory_order_acquire);
+                frame_state->consumed_count.store(consumed + 1, std::memory_order_release);
+
+                QVideoFrame latest;
+                WallClock timestamp;
+                uint64_t latest_seqnum = frame_state->cache.get_latest(latest, timestamp);
+
+                //  While catching up, several queued events may carry the same
+                //  newest frame; only render and report when it changed.
+                if (static_cast<size_t>(latest_seqnum) == frame_state->last_rendered_seqnum){
+                    return;
+                }
+                frame_state->last_rendered_seqnum = static_cast<size_t>(latest_seqnum);
+
+                qml_sink->setVideoFrame(latest);
+                frame_state->report_rendered(current_time());
             }, Qt::QueuedConnection);
-
-            report_rendered_frame(now);
+            if (!posted_ok){
+                frame_state->posted_count.store(posted, std::memory_order_release);
+            }
         },
         Qt::DirectConnection
     );
