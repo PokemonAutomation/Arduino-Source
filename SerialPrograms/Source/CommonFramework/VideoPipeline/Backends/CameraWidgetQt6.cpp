@@ -202,29 +202,25 @@ CameraVideoDisplay::CameraVideoDisplay(QWidget* parent, CameraVideoSource& sourc
 void CameraVideoDisplay::on_frame(std::shared_ptr<const VideoFrame> frame){
     (void)frame;
 
-    //  Single slot, no CAS: post only when the newest frame is newer than the
-    //  last rendered one and no repaint is pending (rendered >= posted means a
-    //  repaint is still queued). The camera thread only stores to the posted
-    //  counter and the GUI thread only to the rendered one, so release stores
-    //  and acquire loads are enough.
-    uint64_t seqnum = m_source.m_last_frame.seqnum();
-    size_t rendered = m_rendered_frame_seqnum.load(std::memory_order_acquire);
-    size_t posted = m_posted_frame_seqnum.load(std::memory_order_acquire);
-    if (static_cast<size_t>(seqnum) <= rendered || rendered < posted){
+    //  Single slot, no CAS: skip when a repaint is already pending
+    //  (posted != consumed). Both counters only ever go up by 1 per queued
+    //  repaint, each advanced only by its owning thread, so the comparison
+    //  is wrap-safe. At most one repaint is ever queued; the handler pulls
+    //  the newest frame from the source's cache, so a GUI stall can't pile
+    //  up events or replay a backlog.
+    size_t posted = m_posted_count.load(std::memory_order_acquire);
+    if (posted != m_consumed_count.load(std::memory_order_acquire)){
         return;
     }
-    size_t previous_posted = posted;
-    m_posted_frame_seqnum.store(static_cast<size_t>(seqnum), std::memory_order_release);
+    m_posted_count.store(posted + 1, std::memory_order_release);
     //  Queued events posted to this object are dropped when it's destroyed, so
     //  the callback can't outlive the widget.
     if (!QMetaObject::invokeMethod(this, [this](){
-            QVideoFrame latest;
-            WallClock timestamp;
-            uint64_t latest_seqnum = m_source.m_last_frame.get_latest(latest, timestamp);
-            m_rendered_frame_seqnum.store(static_cast<size_t>(latest_seqnum), std::memory_order_release);
+            size_t consumed = m_consumed_count.load(std::memory_order_acquire);
+            m_consumed_count.store(consumed + 1, std::memory_order_release);
             this->update();
         }, Qt::QueuedConnection)){
-        m_posted_frame_seqnum.store(previous_posted, std::memory_order_release);
+        m_posted_count.store(posted, std::memory_order_release);
     }
 }
 void CameraVideoDisplay::paintEvent(QPaintEvent* event){

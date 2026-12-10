@@ -127,15 +127,17 @@ private:
 
 private:
     CameraVideoSource& m_source;
-    //  Single-slot flow control without a CAS. The camera thread is the sole
-    //  writer of m_posted_frame_seqnum (release store) and the GUI thread the
-    //  sole writer of m_rendered_frame_seqnum (release store); both are read
-    //  with acquire loads. A repaint is queued only when the newest frame is
-    //  newer than the last rendered one and no repaint is pending, so at most
-    //  one event is ever in flight. paintEvent() reads the frame from the
-    //  source's cache (which is thread-safe), so no frame state crosses threads.
-    std::atomic<size_t> m_posted_frame_seqnum{0};
-    std::atomic<size_t> m_rendered_frame_seqnum{0};
+    //  Single-slot flow control without a CAS: local event counters.
+    //  m_posted_count goes up by 1 each time a repaint is queued for the GUI
+    //  thread (camera thread, release store); m_consumed_count goes up by 1
+    //  each time the queued handler runs (GUI thread, release store). Both are
+    //  read with acquire loads; each counter is advanced only by its owning
+    //  thread, so posted != consumed means a repaint is pending and equality
+    //  is wrap-safe at any counter width. At most one repaint is ever queued.
+    //  paintEvent() reads the frame from the source's cache (which is
+    //  thread-safe), so no frame state crosses threads.
+    std::atomic<size_t> m_posted_count{0};
+    std::atomic<size_t> m_consumed_count{0};
 
     LifetimeSanitizer m_sanitizer;
 };
