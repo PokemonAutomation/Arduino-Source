@@ -218,34 +218,43 @@ QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
         qml_sink, [qml_sink, frame_state](const QVideoFrame& frame){
             (void)frame; //  The queued handler renders the newest cached frame instead.
 
-            //  Drop frames while the GUI is more than a few frames behind. The
-            //  queued handler always renders the newest frame, so skipped frames
-            //  would be overwritten before they're shown anyway. This bounds the
-            //  number of queued events (and their memory) when the GUI stalls.
+            //  Single slot, no CAS: deliver only when the newest frame is newer
+            //  than the last delivered one and no delivery is pending
+            //  (rendered >= posted means one is still queued). The camera
+            //  thread only stores to the posted counter and the GUI thread
+            //  only to the rendered one, so release stores and acquire loads
+            //  are enough. This bounds the queued events (and their memory)
+            //  when the GUI stalls: at most one, holding no frame data.
             uint64_t seqnum = frame_state->cache.seqnum();
-            uint64_t delivered = frame_state->gui_frame_seqnum.load(std::memory_order_acquire);
-            if (seqnum - delivered > 3){
+            size_t rendered = frame_state->rendered_frame_seqnum.load(std::memory_order_acquire);
+            size_t posted = frame_state->posted_frame_seqnum.load(std::memory_order_acquire);
+            if (static_cast<size_t>(seqnum) <= rendered || rendered < posted){
                 return;
             }
+            size_t previous_posted = posted;
+            frame_state->posted_frame_seqnum.store(static_cast<size_t>(seqnum), std::memory_order_release);
 
-            QMetaObject::invokeMethod(qml_sink, [qml_sink, frame_state](){
+            bool posted_ok = QMetaObject::invokeMethod(qml_sink, [qml_sink, frame_state](){
                 QVideoFrame latest;
                 WallClock timestamp;
                 uint64_t latest_seqnum = frame_state->cache.get_latest(latest, timestamp);
-                frame_state->gui_frame_seqnum.store(latest_seqnum, std::memory_order_release);
+                frame_state->rendered_frame_seqnum.store(static_cast<size_t>(latest_seqnum), std::memory_order_release);
 
                 //  While catching up, several queued events may carry the same
                 //  newest frame; only render and report when it changed.
-                if (latest_seqnum == frame_state->last_rendered_seqnum){
+                if (static_cast<size_t>(latest_seqnum) == frame_state->last_rendered_seqnum){
                     return;
                 }
-                frame_state->last_rendered_seqnum = latest_seqnum;
+                frame_state->last_rendered_seqnum = static_cast<size_t>(latest_seqnum);
 
                 qml_sink->setVideoFrame(latest);
                 if (frame_state->report_rendered){
                     frame_state->report_rendered(current_time());
                 }
             }, Qt::QueuedConnection);
+            if (!posted_ok){
+                frame_state->posted_frame_seqnum.store(previous_posted, std::memory_order_release);
+            }
         },
         Qt::DirectConnection
     );

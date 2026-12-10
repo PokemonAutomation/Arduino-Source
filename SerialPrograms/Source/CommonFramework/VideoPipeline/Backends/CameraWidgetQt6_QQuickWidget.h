@@ -127,14 +127,18 @@ private:
             : cache(logger)
         {}
         QVideoFrameCache cache;
-        //  Seqnum of the latest frame delivered to the QML sink. Stored with
-        //  release semantics on the GUI thread; loaded with acquire semantics
-        //  on the camera's frame delivery thread.
-        std::atomic<uint64_t> gui_frame_seqnum{0};
+        //  Single-slot flow control without a CAS. The camera thread is the
+        //  sole writer of posted_frame_seqnum (release store) and the GUI
+        //  thread the sole writer of rendered_frame_seqnum (release store);
+        //  both are read with acquire loads. A delivery is queued only when
+        //  the newest frame is newer than the last delivered one and no
+        //  delivery is pending, so at most one event is ever in flight.
+        std::atomic<size_t> posted_frame_seqnum{0};
+        std::atomic<size_t> rendered_frame_seqnum{0};
         //  Seqnum of the last frame rendered by the queued GUI lambda. Only
         //  touched on the GUI thread. Used to skip redundant re-renders while
         //  the GUI catches up (several queued events may carry the same frame).
-        uint64_t last_rendered_seqnum{0};
+        size_t last_rendered_seqnum{0};
         //  Reports a rendered frame to the source's listeners. Set while the
         //  source is alive and cleared in its destructor (which runs on the
         //  GUI thread, like the queued lambdas), so a pending event can't
