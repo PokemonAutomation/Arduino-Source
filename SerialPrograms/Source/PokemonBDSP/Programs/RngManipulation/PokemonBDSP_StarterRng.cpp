@@ -530,7 +530,7 @@ bool StarterRng::run_timeline(
     attempt.callbacks.clear();
     attempt.watchers.clear();
 
-    navigate_to_pre_briefcase(env.logger(), context);
+    navigate_to_pre_briefcase(env, context);
 
     //  The first press. The rest of the timeline is timed from it.
     WallClock briefcase_time = attempt.recovery.clock.press_time(press_advance);
