@@ -128,9 +128,11 @@ bool AudioPerSpectrumDetectorBase::process_spectrums(
         const float matcher_score = m_matcher->match(single_spectrum);
         // std::cout << "error: " << matcherScore << std::endl;
 
+        //  Cap the error history so a silent or missing input doesn't grow
+        //  it without bound; once full, new entries are dropped.
         if (m_lowest_error < 1.0){
             m_errors.clear();
-        }else{
+        }else if (m_errors.size() < 1000){
             m_errors.emplace_back(matcher_score, now_to_filestring());
         }
 

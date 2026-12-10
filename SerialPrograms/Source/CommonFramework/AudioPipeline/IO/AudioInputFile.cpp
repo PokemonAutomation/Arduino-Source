@@ -37,7 +37,11 @@ bool probe_wav_native_format(const std::string& filename, QAudioFormat& out_form
 }
 
 
-bool probe_decoded_native_format(const std::string& filename, QAudioFormat& out_format){
+bool probe_decoded_native_format_once(
+    const std::string& filename, QAudioFormat& out_format,
+    bool& finished_without_audio, bool& timed_out,
+    QAudioDecoder::Error& error, std::string& error_string
+){
     //  A QAudioDecoder started without a target format decodes in the
     //  source's native format, and the first decoded buffer carries that
     //  format. The probe runs a nested event loop on the calling thread
@@ -52,7 +56,7 @@ bool probe_decoded_native_format(const std::string& filename, QAudioFormat& out_
     QEventLoop loop;
     bool answered = false;
     bool got_format = false;
-    bool finished_without_audio = false;
+    finished_without_audio = false;
     QObject::connect(
         &decoder, &QAudioDecoder::bufferReady,
         &decoder, [&decoder, &out_format, &got_format, &answered, &loop]{
@@ -74,8 +78,19 @@ bool probe_decoded_native_format(const std::string& filename, QAudioFormat& out_
     );
     QObject::connect(
         &decoder, &QAudioDecoder::finished,
-        &decoder, [&finished_without_audio, &answered, &loop]{
-            finished_without_audio = true;
+        &decoder, [&decoder, &out_format, &got_format, &finished_without_audio, &answered, &loop]{
+            //  finished() can arrive before every bufferReady (Qt 6.10.2):
+            //  drain the decoder's queued buffers so the native format is
+            //  captured from the first buffer, late or not.
+            while (decoder.bufferAvailable()){
+                const QAudioBuffer buffer = decoder.read();
+                if (!buffer.isValid() || !buffer.format().isValid()){
+                    break;
+                }
+                out_format = buffer.format();
+                got_format = true;
+            }
+            finished_without_audio = !got_format;
             answered = true;
             loop.quit();
         }
@@ -93,25 +108,56 @@ bool probe_decoded_native_format(const std::string& filename, QAudioFormat& out_
         loop.exec();
         timer.stop();
     }
+    error = decoder.error();
+    if (error != QAudioDecoder::NoError){
+        error_string = decoder.errorString().toStdString();
+    }
     decoder.stop();
     decoder.deleteLater();
 
     if (got_format){
         return true;
     }
-    if (decoder.error() != QAudioDecoder::NoError){
-        std::cout << "probe_decoded_native_format: decoder error for " << filename
-            << ": " << decoder.errorString().toStdString() << std::endl;
-    }else if (finished_without_audio){
-        std::cout << "probe_decoded_native_format: decoder finished without producing any audio for "
-            << filename << " (the decoder found no usable audio in the file)." << std::endl;
-    }else{
-        std::cout << "probe_decoded_native_format: no decoded buffer within 3 s for " << filename
-            << std::endl;
+    if (error == QAudioDecoder::NoError && !finished_without_audio){
+        timed_out = true;
     }
     return false;
 }
 
+
+
+bool probe_decoded_native_format(const std::string& filename, QAudioFormat& out_format){
+    //  The zero-buffer decode (Qt 6.10.2's finished-before-bufferReady race)
+    //  is per-instance, so retry once with a fresh decoder; a decoder error
+    //  or a timeout is deterministic for the file, so no point retrying.
+    bool finished_without_audio = false;
+    bool timed_out = false;
+    QAudioDecoder::Error error = QAudioDecoder::NoError;
+    std::string error_string;
+    for (int attempt = 1; attempt <= 2; ++attempt){
+        finished_without_audio = false;
+        timed_out = false;
+        error = QAudioDecoder::NoError;
+        error_string.clear();
+        if (probe_decoded_native_format_once(filename, out_format, finished_without_audio, timed_out, error, error_string)){
+            return true;
+        }
+        if (!finished_without_audio || attempt == 2){
+            break;
+        }
+    }
+    if (error != QAudioDecoder::NoError){
+        std::cout << "probe_decoded_native_format: decoder error for " << filename
+            << ": " << error_string << std::endl;
+    }else if (timed_out){
+        std::cout << "probe_decoded_native_format: no decoded buffer within 3 s for " << filename
+            << std::endl;
+    }else{
+        std::cout << "probe_decoded_native_format: decoder finished without producing any audio for "
+            << filename << " (the decoder found no usable audio in the file)." << std::endl;
+    }
+    return false;
+}
 
 
 AudioInputFile::AudioInputFile(

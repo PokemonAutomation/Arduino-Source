@@ -137,10 +137,21 @@ void CameraVideoSource::init(
         ", FPS: " + std::to_string(m_fps)
     );
 
-    m_camera.reset(new QCameraThread(m_logger, *device, format));
+    m_camera.reset(new QCamera(*device));
+    m_camera->setCameraFormat(format);
+    m_camera->connect(
+        m_camera.get(), &QCamera::errorOccurred,
+        m_camera.get(), [this](){
+            if (m_camera->error() == QCamera::NoError){
+                return;
+            }
+            m_logger.log("QCamera error: " + m_camera->errorString().toStdString(), COLOR_RED);
+        }
+    );
+    m_camera->start();
     m_video_sink.reset(new QVideoSink());
     m_capture.reset(new QMediaCaptureSession());
-    m_capture->setCamera(&m_camera->camera());
+    m_capture->setCamera(m_camera.get());
     m_capture->setVideoSink(m_video_sink.get());
 
 #if 0
@@ -150,17 +161,19 @@ void CameraVideoSource::init(
         }
     });
 #endif
+    //  Direct connection: the handler runs on the sink's emit thread (the
+    //  camera's streaming thread) and backpressures it. Keep it fast: while it
+    //  is running, frames older than the upstream ring are dropped.
     m_metaobject->connect(
         m_video_sink.get(), &QVideoSink::videoFrameChanged,
-        &m_camera->camera(), [&](const QVideoFrame& frame){
-            //  This runs on the QCamera's thread. So it is off the critical path.
-
+        m_camera.get(), [&](const QVideoFrame& frame){
             WallClock now = current_time();
             if (!m_last_frame.push_frame(frame, now)){
                 return;
             }
             report_source_frame(std::make_shared<VideoFrame>(now, frame));
-        }
+        },
+        Qt::DirectConnection
     );
 }
 
@@ -182,18 +195,42 @@ CameraVideoDisplay::CameraVideoDisplay(QWidget* parent, CameraVideoSource& sourc
 {
     source.add_source_frame_listener(*this);
 }
+//  on_frame() runs on the camera's frame delivery thread (the sink emits there
+//  and the connection is direct), so it must not touch widget state. It queues
+//  at most one repaint on the GUI thread; paintEvent() then pulls the latest
+//  frame from the source's spinlock-protected cache.
 void CameraVideoDisplay::on_frame(std::shared_ptr<const VideoFrame> frame){
-    m_last_frame = frame;
-    this->update();
+    (void)frame;
+
+    //  Single slot, no CAS: skip when a repaint is already pending
+    //  (posted != consumed). Both counters only ever go up by 1 per queued
+    //  repaint, each advanced only by its owning thread, so the comparison
+    //  is wrap-safe. At most one repaint is ever queued; the handler pulls
+    //  the newest frame from the source's cache, so a GUI stall can't pile
+    //  up events or replay a backlog.
+    size_t posted = m_posted_count.load(std::memory_order_acquire);
+    if (posted != m_consumed_count.load(std::memory_order_acquire)){
+        return;
+    }
+    m_posted_count.store(posted + 1, std::memory_order_release);
+    //  Queued events posted to this object are dropped when it's destroyed, so
+    //  the callback can't outlive the widget.
+    if (!QMetaObject::invokeMethod(this, [this](){
+            size_t consumed = m_consumed_count.load(std::memory_order_acquire);
+            m_consumed_count.store(consumed + 1, std::memory_order_release);
+            this->update();
+        }, Qt::QueuedConnection)){
+        m_posted_count.store(posted, std::memory_order_release);
+    }
 }
 void CameraVideoDisplay::paintEvent(QPaintEvent* event){
     QWidget::paintEvent(event);
 
-    if (!m_last_frame){
-        return;
-    }
-
-    QVideoFrame frame = m_last_frame->frame;
+    //  Qt drives this explicitly (expose, resize, the queued repaint above), so
+    //  always paint; the frame counter is updated by the queued handler.
+    QVideoFrame frame;
+    WallClock timestamp;
+    m_source.m_last_frame.get_latest(frame, timestamp);
     if (!frame.isValid()){
         return;
     }

@@ -51,6 +51,10 @@ struct VideoSnapshot{
 //  implementations. Unsupported implementations will never fire this callback.
 class VideoFrame;
 struct VideoFrameListener{
+    //  This callback runs on the video source's frame delivery thread via a
+    //  direct connection, so it backpressures the camera while it runs.
+    //  It must be fast: blocking here stalls frame delivery and frames are
+    //  dropped instead of queued.
     virtual void on_frame(std::shared_ptr<const VideoFrame> frame) = 0;
 };
 

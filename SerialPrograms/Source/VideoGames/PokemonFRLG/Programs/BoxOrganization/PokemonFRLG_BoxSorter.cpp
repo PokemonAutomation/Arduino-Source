@@ -67,7 +67,7 @@ BoxSorter::BoxSorter()
     , SORT_TABLE(
         "<b>Sort Order Rules:</b><br>Sort order rules will be applied top to bottom.",
         {
-            SortingRuleType::DexNo,
+            SortingRuleType::NationalDexNo,
             SortingRuleType::Level,
             SortingRuleType::Gender,
             SortingRuleType::Shiny,

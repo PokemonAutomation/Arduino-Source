@@ -340,6 +340,36 @@ public:
 
 
 
+//  A wav file with zero channels is not valid: it is rejected up front
+//  (before, it would divide by zero in the format conversion).
+//
+class LoadFullZeroChannelsTest : public UnitTest{
+public:
+    LoadFullZeroChannelsTest()
+        : UnitTest("AudioFile - LoadFull_ZeroChannels")
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        const std::vector<int16_t> samples = {0, 1, 0, 1};
+        const std::string path = temp_wav_path("s16_0ch_rejected");
+        write_wav_file(path, 1, 0, 48000, 16, to_bytes(samples));
+
+        QAudioFormat target;
+        target.setSampleFormat(QAudioFormat::SampleFormat::Float);
+        target.setSampleRate(48000);
+        target.setChannelCount(2);
+
+        AudioFileLoader loader(nullptr, path, target);
+        const auto ret = loader.load_full_audio();
+        if (std::get<0>(ret) != nullptr){
+            return "load_full_audio() should reject a zero-channel wav.";
+        }
+        return true;
+    }
+};
+
+
+
 //  The mp3 fixture for the decoded-native tests (two sines, 440 Hz left /
 //  660 Hz right, 44100 Hz stereo, 2 s, 64 kbps), in the CommandLineTests
 //  repo next to the program (like the test images).
@@ -347,6 +377,12 @@ std::string decoded_probe_fixture(){
     return UNIT_TEST_RESOURCE_PATH() + "CommonFramework/AudioPipeline/decoded_probe_44100_2ch.mp3";
 }
 
+
+//  The decoder picks its own native sample format: float on the backends this
+//  test was written against, Int16 with Qt 6.12's GStreamer backend.
+bool is_decoded_sample_format(QAudioFormat::SampleFormat format){
+    return format == QAudioFormat::SampleFormat::Float || format == QAudioFormat::SampleFormat::Int16;
+}
 
 class DecodedNativeProbeTest : public UnitTest{
 public:
@@ -356,7 +392,7 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope&) const override{
         //  The fixture (two 44100 Hz sines, one per channel):
-        //  the decoder's native output for it is 44100 Hz stereo float.
+        //  the decoder's native output for it is 44100 Hz stereo.
         const std::string fixture = decoded_probe_fixture();
         if (!std::filesystem::exists(std::filesystem::path(fixture))){
             return "Missing mp3 fixture: " + fixture + ".";
@@ -373,7 +409,7 @@ public:
             return "probe_decoded_native_format() failed on the mp3 fixture.";
         }
         if (format.sampleRate() != 44100 || format.channelCount() != 2
-            || format.sampleFormat() != QAudioFormat::SampleFormat::Float){
+            || !is_decoded_sample_format(format.sampleFormat())){
             return "Unexpected native decoded format: " + dump_audio_format(format) + ".";
         }
 
@@ -391,7 +427,7 @@ public:
 //
 //  Full decode path with the native target: AudioFileLoader given the probed
 //  format as its target (an identity conversion for QAudioDecoder) must
-//  stream the file at its native 44100 Hz pace: about 2 s of stereo float,
+//  stream the file at its native 44100 Hz pace: about 2 s of stereo,
 //  both channels carrying the fixture's tones, with the channel separation
 //  intact.
 //
@@ -418,7 +454,7 @@ public:
             return "probe_decoded_native_format() failed on the mp3 fixture.";
         }
         if (native.sampleRate() != 44100 || native.channelCount() != 2
-            || native.sampleFormat() != QAudioFormat::SampleFormat::Float){
+            || !is_decoded_sample_format(native.sampleFormat())){
             return "Unexpected native decoded format: " + dump_audio_format(native) + ".";
         }
 
@@ -430,10 +466,18 @@ public:
 
         QEventLoop loop;
         std::vector<float> interleaved;
+        const bool is_float = native.sampleFormat() == QAudioFormat::SampleFormat::Float;
         QObject::connect(&loader, &AudioFileLoader::buffer_ready, &loader,
             [&](const char* data, size_t len){
-                const auto* frames = reinterpret_cast<const float*>(data);
-                interleaved.insert(interleaved.end(), frames, frames + len / sizeof(float));
+                if (is_float){
+                    const auto* samples = reinterpret_cast<const float*>(data);
+                    interleaved.insert(interleaved.end(), samples, samples + len / sizeof(float));
+                    return;
+                }
+                const auto* samples = reinterpret_cast<const int16_t*>(data);
+                for (size_t i = 0; i < len / sizeof(int16_t); i++){
+                    interleaved.push_back((float)samples[i] / 32768.f);
+                }
             });
         QObject::connect(&loader, &AudioFileLoader::finished, &loader, [&loop]{
             loop.quit();
@@ -580,6 +624,7 @@ void add_tests_AudioFileLoader(UnitTestDatabase& database){
     database.add<LoadFullNativePassthroughTest>();
     database.add<LoadFullS16ToFloatTest>();
     database.add<LoadFullRateMismatchTest>();
+    database.add<LoadFullZeroChannelsTest>();
     database.add<DecodedNativeProbeTest>();
     database.add<DecodedNativePlaybackTest>();
     database.add<LoadFullMp3Test>();

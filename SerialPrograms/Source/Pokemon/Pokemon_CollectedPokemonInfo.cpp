@@ -19,7 +19,9 @@ namespace Pokemon{
 
 bool operator==(const CollectedPokemonInfo& lhs, const CollectedPokemonInfo& rhs){
     // NOTE edit when adding new struct members
-    return lhs.dex_number == rhs.dex_number &&
+    return lhs.national_dex_number == rhs.national_dex_number &&
+           lhs.regional_dex == rhs.regional_dex &&
+           lhs.regional_dex_number == rhs.regional_dex_number &&
            lhs.name_slug == rhs.name_slug &&
            lhs.nature == rhs.nature &&
            lhs.ability == rhs.ability &&
@@ -50,10 +52,17 @@ bool operator<(const std::optional<CollectedPokemonInfo>& lhs, const std::option
     for (const SortingRule& preference : *lhs->preferences){
         switch(preference.sort_type){
         // NOTE edit when adding new struct members
-        case SortingRuleType::DexNo:
-            if (lhs->dex_number != rhs->dex_number){
-                // we use (boolean != reverse) to apply the reverse effect
-                return (lhs->dex_number < rhs->dex_number) != preference.reverse;
+        case SortingRuleType::NationalDexNo:
+            if (lhs->national_dex_number != rhs->national_dex_number){
+                return (lhs->national_dex_number < rhs->national_dex_number) != preference.reverse;
+            }
+            break;
+        case SortingRuleType::RegionalDexNo:
+            if (lhs->regional_dex != rhs->regional_dex){
+                return (lhs->regional_dex < rhs->regional_dex) != preference.reverse;
+            }
+            if (lhs->regional_dex_number != rhs->regional_dex_number){
+                return (lhs->regional_dex_number < rhs->regional_dex_number) != preference.reverse;
             }
             break;
         case SortingRuleType::Level:
@@ -125,7 +134,7 @@ bool operator<(const std::optional<CollectedPokemonInfo>& lhs, const std::option
     } // end for preference
 
     // Default to sort by dex number
-    return lhs->dex_number < rhs->dex_number;
+    return lhs->national_dex_number < rhs->national_dex_number;
 }
 
 std::ostream& operator<<(std::ostream& os, const std::optional<CollectedPokemonInfo>& pokemon)
@@ -133,7 +142,10 @@ std::ostream& operator<<(std::ostream& os, const std::optional<CollectedPokemonI
     if (pokemon.has_value()){
         // NOTE edit when adding new struct members
         os << "(";
-        os << "dex: " << pokemon->dex_number << " " << pokemon->name_slug << " ";
+        os << "dex: " << pokemon->national_dex_number << " " << pokemon->name_slug << " ";
+        if (pokemon->regional_dex != RegionalDex::NONE){
+            os << REGIONAL_DEX_SLUGS().get_string(pokemon->regional_dex) << ":" << pokemon->regional_dex_number << " ";
+        }
         os << "level:" << (unsigned)pokemon->level << " ";
         os << "shiny:" << (pokemon->shiny ? "true" : "false") << " ";
         os << "gmax:" << (pokemon->gmax ? "true" : "false") << " ";
@@ -159,7 +171,7 @@ std::ostream& operator<<(std::ostream& os, const std::optional<CollectedPokemonI
 std::string create_overlay_info(const CollectedPokemonInfo& pokemon){
     const std::string& display_name = get_pokemon_name(pokemon.name_slug).display_name();
     char dex_str[7]; // leaving enough space to convert dex number uint16_t to string with "0" to fill up at least 4 characters, e.g. "0005"
-    snprintf(dex_str, sizeof(dex_str), "%04d", pokemon.dex_number);
+    snprintf(dex_str, sizeof(dex_str), "%04d", pokemon.national_dex_number);
     std::string overlay_log = std::string(dex_str) + " " + display_name;
     if(pokemon.gender == StatsHuntGenderFilter::Male){
         overlay_log += " " + UNICODE_MALE;
@@ -179,7 +191,10 @@ std::string create_overlay_info(const CollectedPokemonInfo& pokemon){
 }
 
 
-void save_boxes_data_to_json(const std::vector<std::optional<CollectedPokemonInfo>>& boxes_data, const std::string& json_path){
+void save_boxes_data_to_json(
+    const std::vector<std::optional<CollectedPokemonInfo>>& boxes_data,
+    const std::string& json_path
+){
     JsonArray pokemon_data;
     for (size_t slot_idx = 0; slot_idx < boxes_data.size(); slot_idx++){
         BoxCursor cursor(slot_idx);
@@ -192,7 +207,11 @@ void save_boxes_data_to_json(const std::vector<std::optional<CollectedPokemonInf
         if (current_pokemon != std::nullopt){
             // NOTE edit when adding new struct members
             pokemon["name"] = current_pokemon->name_slug;
-            pokemon["dex"] = current_pokemon->dex_number;
+            pokemon["national_dex_number"] = current_pokemon->national_dex_number;
+            if (current_pokemon->regional_dex != RegionalDex::NONE){
+                pokemon["dex_region"] = REGIONAL_DEX_SLUGS().get_string(current_pokemon->regional_dex);
+                pokemon["regional_dex_number"] = current_pokemon->regional_dex_number;
+            }
             pokemon["level"] = current_pokemon->level;
             pokemon["shiny"] = current_pokemon->shiny;
             pokemon["gmax"] = current_pokemon->gmax;

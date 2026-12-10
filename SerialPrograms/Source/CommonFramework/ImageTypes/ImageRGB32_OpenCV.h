@@ -21,9 +21,9 @@ bool OpenCV_save_image(const ImageViewRGB32& image, const std::string& filename)
 
 
 
-class ImageRGB32OpenCV : public CustomImageRGB32Owner{
+class ImageRGB32_OpenCV : public CustomImageRGB32Owner{
 public:
-    ImageRGB32OpenCV(cv::Mat image);
+    ImageRGB32_OpenCV(cv::Mat image);
 
     virtual ImageViewRGB32 get_view() const override;
 

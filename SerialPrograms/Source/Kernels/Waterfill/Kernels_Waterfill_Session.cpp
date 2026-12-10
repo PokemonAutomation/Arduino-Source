@@ -27,6 +27,7 @@ std::unique_ptr<WaterfillSession> make_WaterfillSession_64x32_x64_AVX512GF  (Pac
 std::unique_ptr<WaterfillSession> make_WaterfillSession_64x64_x64_AVX512    (PackedBinaryMatrix_IB* matrix);
 std::unique_ptr<WaterfillSession> make_WaterfillSession_64x64_x64_AVX512GF  (PackedBinaryMatrix_IB* matrix);
 std::unique_ptr<WaterfillSession> make_WaterfillSession_64x8_arm64_NEON      (PackedBinaryMatrix_IB* matrix);
+std::unique_ptr<WaterfillSession> make_WaterfillSession_64x8_arm64_NEON_DotProd   (PackedBinaryMatrix_IB* matrix);
 
 std::unique_ptr<WaterfillSession> make_WaterfillSession(){
 //    cout << "make_WaterfillSession()" << endl;
@@ -57,6 +58,11 @@ std::unique_ptr<WaterfillSession> make_WaterfillSession(){
 #endif
 #ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
+#ifdef PA_AutoDispatch_arm64_18_DotProd
+        if (CPU_CAPABILITY_CURRENT.OK_18_DotProd){
+            return make_WaterfillSession_64x8_arm64_NEON_DotProd(nullptr);
+        }
+#endif
         return make_WaterfillSession_64x8_arm64_NEON(nullptr);
 #endif
     case BinaryMatrixType::i64x8_Default:
@@ -95,6 +101,11 @@ std::unique_ptr<WaterfillSession> make_WaterfillSession(PackedBinaryMatrix_IB& m
 #endif
 #ifdef PA_AutoDispatch_arm64_13_NEON
     case BinaryMatrixType::arm64x8_x64_NEON:
+#ifdef PA_AutoDispatch_arm64_18_DotProd
+        if (CPU_CAPABILITY_CURRENT.OK_18_DotProd){
+            return make_WaterfillSession_64x8_arm64_NEON_DotProd(&matrix);
+        }
+#endif
         return make_WaterfillSession_64x8_arm64_NEON(&matrix);
 #endif
     case BinaryMatrixType::i64x8_Default:

@@ -179,7 +179,7 @@ void TestDatabaseGenerator::program(
                 screenshots.emplace_back(std::move(path));
         }
     }catch (const std::filesystem::filesystem_error& error){
-        env.log(std::string("Unable to read screenshot directory: ") + error.what(), COLOR_RED);
+        env.log_error(std::string("Unable to read screenshot directory: ") + error.what());
         return;
     }
 
@@ -230,7 +230,7 @@ void TestDatabaseGenerator::program(
             std::string renamed_path;
             if (RENAME_FILES){
                 if (dex_number <= 0 || dex_number > static_cast<int>(NATIONAL_DEX_SLUGS().size())){
-                    env.log(path.string() + " | unable to rename: invalid dex number " + std::to_string(dex_number), COLOR_RED);
+                    env.log_error(path.string() + " | unable to rename: invalid dex number " + std::to_string(dex_number));
                 }else{
                     const std::string new_name = NATIONAL_DEX_SLUGS()[dex_number - 1]
                         + "_" + (alpha ? "Alpha" : "Regular")
@@ -246,7 +246,7 @@ void TestDatabaseGenerator::program(
                     if (destination == path){
                         renamed_path = destination.string();
                     }else if (Filesystem::exists(destination)){
-                        env.log(path.string() + " | unable to rename: destination already exists " + destination.string(), COLOR_RED);
+                        env.log_error(path.string() + " | unable to rename: destination already exists " + destination.string());
                     }else{
                         Filesystem::rename(path, destination);
                         renamed_path = destination.string();
@@ -289,7 +289,7 @@ void TestDatabaseGenerator::program(
                    << ", ability=" << quote_string(ability)
                    << ", OT=" << quote_string(original_trainer_name)
                    << ", OT-ID=" << original_trainer_id;
-            env.log(output.str());
+            env.log_info(output.str());
 
             TestEntry entry;
             entry.summary_numbers = std::format(
@@ -365,7 +365,7 @@ void TestDatabaseGenerator::program(
 
             entries.push_back(std::move(entry));
         }catch (const std::exception& error){
-            env.log(path.string() + " | error: " + error.what(), COLOR_RED);
+            env.log_error(path.string() + " | error: " + error.what());
         }
     }
 
@@ -394,7 +394,7 @@ void TestDatabaseGenerator::program(
     const Filesystem::Path output_path = directory / "PokemonHome_TestDatabase.txt";
     std::ofstream output_file(output_path.string());
     if (!output_file){
-        env.log("Unable to write database output file: " + output_path.string(), COLOR_RED);
+        env.log_error("Unable to write database output file: " + output_path.string());
         return;
     }
 

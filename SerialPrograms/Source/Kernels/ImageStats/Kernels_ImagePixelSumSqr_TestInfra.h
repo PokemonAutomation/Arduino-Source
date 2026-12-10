@@ -81,6 +81,29 @@ private:
 };
 
 
+//
+//  The random pixels of `Test_PixelSumSqr` never come near the limits of the kernels'
+//  accumulators. In this test every pixel is white and active, so every pixel adds the
+//  largest possible values: 255 to each sum and 255^2 to each sum of squares. Use it with
+//  an image large enough to overflow any accumulator that a kernel does not empty in time.
+//
+class Test_PixelSumSqr_MaxValue : public UnitTest{
+public:
+    Test_PixelSumSqr_MaxValue(
+        const std::string& arch_str,
+        size_t width, size_t height,
+        PixelSumSqrConvert convert
+    );
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override;
+
+private:
+    size_t m_width;
+    size_t m_height;
+    PixelSumSqrConvert m_convert;
+};
+
+
 
 }
 }

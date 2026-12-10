@@ -4,6 +4,7 @@
  *
  */
 
+#include "Common/Cpp/Containers/MemoryPool_Tests.h"
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/ExpressionEvaluator_Tests.h"
 #include "Common/Cpp/HttpServer/HttpServer_Tests.h"
@@ -26,6 +27,8 @@
 #include "CommonFramework/AudioPipeline/Spectrum/FFTStreamer.h"
 #include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/ImageTools/ImageStats_Tests.h"
+#include "CommonFramework/ImageTypes/ImageRGB32_CustomFree_Tests.h"
+#include "CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache_Tests.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonFramework/Tools/GlobalThreadPools.h"
 #include "CommonTools/VisualDetectors/BlackBorderDetector.h"
@@ -75,6 +78,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_ExpressionEvaluator(ret);
     add_tests_ListenerSet(ret);
     add_tests_MoveOnlyFunction(ret);
+    add_tests_MemoryPool(ret);
     SysbotBase::add_tests_SysbotBasePing(ret);
     SysbotBase::add_tests_SysbotBaseReceiveLine(ret);
     SysbotBase::add_tests_SysbotBaseShutdown(ret);
@@ -84,6 +88,8 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_SinkPipeline(ret);
     add_tests_AudioFileLoader(ret);
     add_tests_ImageStats(ret);
+    add_tests_ImageRGB32_CustomFree(ret);
+    add_tests_VideoFrameBufferCache(ret);
     add_tests_JoystickTools(ret);
     ML::add_tests_ModelCache(ret);
 #if __APPLE__

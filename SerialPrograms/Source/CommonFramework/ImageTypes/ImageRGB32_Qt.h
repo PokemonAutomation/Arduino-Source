@@ -29,9 +29,9 @@ bool QImage_save_image(const ImageViewRGB32& image, const std::string& filename)
 
 
 
-class ImageRGB32Qt : public CustomImageRGB32Owner{
+class ImageRGB32_Qt : public CustomImageRGB32Owner{
 public:
-    ImageRGB32Qt(QImage image);
+    ImageRGB32_Qt(QImage image);
 
     virtual ImageViewRGB32 get_view() const override;
 

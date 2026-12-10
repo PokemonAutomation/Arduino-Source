@@ -41,7 +41,13 @@ protected:
 class DialogArrowWatcher : public VisualInferenceCallback{
 public:
     ~DialogArrowWatcher();
-    DialogArrowWatcher(Color color, VideoOverlay& overlay, const ImageFloatBox& box, const double top_line, const double bottom_line);
+    DialogArrowWatcher(
+        Color color,
+        VideoOverlay& overlay,
+        const ImageFloatBox& box,
+        const double top_line,
+        const double bottom_line
+    );
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;

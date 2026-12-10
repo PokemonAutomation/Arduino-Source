@@ -43,7 +43,7 @@ QImage scaled_to_QImage(const ImageViewRGB32& image, size_t width, size_t height
 
 
 ImageRGB32 QImage_to_ImageRGB32(QImage image){
-    return ImageRGB32(std::make_unique<ImageRGB32Qt>(std::move(image)));
+    return ImageRGB32(std::make_unique<ImageRGB32_Qt>(std::move(image)));
 }
 
 
@@ -60,7 +60,7 @@ ImageRGB32 QImage_load_image(const std::string& filename){
     if (image.format() != QImage::Format_RGB32 && image.format() != QImage::Format_ARGB32){
         image = image.convertToFormat(QImage::Format_ARGB32);
     }
-    return ImageRGB32(std::make_unique<ImageRGB32Qt>(std::move(image)));
+    return ImageRGB32(std::make_unique<ImageRGB32_Qt>(std::move(image)));
 }
 bool QImage_save_image(const ImageViewRGB32& image, const std::string& filename){
     const bool success = to_QImage_ref(image).save(QString::fromStdString(filename));
@@ -73,7 +73,7 @@ bool QImage_save_image(const ImageViewRGB32& image, const std::string& filename)
 
 
 
-ImageRGB32Qt::ImageRGB32Qt(QImage image)
+ImageRGB32_Qt::ImageRGB32_Qt(QImage image)
     : m_image(std::move(image))
 {
     if (m_image.isNull()){
@@ -89,7 +89,7 @@ ImageRGB32Qt::ImageRGB32Qt(QImage image)
     }
 }
 
-ImageViewRGB32 ImageRGB32Qt::get_view() const{
+ImageViewRGB32 ImageRGB32_Qt::get_view() const{
     if (m_image.isNull()){
         return ImageViewRGB32();
     }

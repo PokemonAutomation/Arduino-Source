@@ -57,6 +57,10 @@ file(GLOB CORE_LIBRARY_SOURCES
     ../Common/Cpp/Containers/FixedLimitVector.tpp
     ../Common/Cpp/Containers/GuardPageBuffer.cpp
     ../Common/Cpp/Containers/GuardPageBuffer.h
+    ../Common/Cpp/Containers/MemoryPool.cpp
+    ../Common/Cpp/Containers/MemoryPool.h
+    ../Common/Cpp/Containers/MemoryPool_Tests.cpp
+    ../Common/Cpp/Containers/MemoryPool_Tests.h
     ../Common/Cpp/Containers/Pimpl.h
     ../Common/Cpp/Containers/Pimpl.tpp
     ../Common/Cpp/CpuId/CpuId.cpp
@@ -239,6 +243,10 @@ file(GLOB CORE_LIBRARY_SOURCES
     Source/CommonFramework/GlobalServices.h
     Source/CommonFramework/ImageTypes/ImageRGB32.cpp
     Source/CommonFramework/ImageTypes/ImageRGB32.h
+    Source/CommonFramework/ImageTypes/ImageRGB32_CustomFree.cpp
+    Source/CommonFramework/ImageTypes/ImageRGB32_CustomFree.h
+    Source/CommonFramework/ImageTypes/ImageRGB32_CustomFree_Tests.cpp
+    Source/CommonFramework/ImageTypes/ImageRGB32_CustomFree_Tests.h
     Source/CommonFramework/ImageTypes/ImageViewPlanar32.cpp
     Source/CommonFramework/ImageTypes/ImageViewPlanar32.h
     Source/CommonFramework/ImageTypes/ImageViewRGB32.cpp
@@ -774,12 +782,15 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/CameraWidgetQt6_QQuickWidget.h
     Source/CommonFramework/VideoPipeline/Backends/MediaServicesQt6.cpp
     Source/CommonFramework/VideoPipeline/Backends/MediaServicesQt6.h
-    Source/CommonFramework/VideoPipeline/Backends/QCameraThread.h
     Source/CommonFramework/VideoPipeline/Backends/QFormatAggregator.cpp
     Source/CommonFramework/VideoPipeline/Backends/QFormatAggregator.h
     Source/CommonFramework/VideoPipeline/Backends/QVideoFrameCache.h
     Source/CommonFramework/VideoPipeline/Backends/SnapshotManager.cpp
     Source/CommonFramework/VideoPipeline/Backends/SnapshotManager.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache_Tests.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache_Tests.h
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt.cpp
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt.h
     Source/CommonFramework/VideoPipeline/CameraInfo.cpp
@@ -1154,6 +1165,7 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Core_64x4_Default.cpp
     Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Core_64x64_x64_AVX512.cpp
     Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Core_64x8_arm64_NEON.cpp
+    Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Core_64x8_arm64_NEON_DotProd.cpp
     Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Core_64x8_x64_SSE42.cpp
     Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Default.h
     Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Routines.h
@@ -1211,6 +1223,8 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean.cpp
     Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean.h
     Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_ARM64_NEON.cpp
+    Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_ARM64_NEON.h
+    Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_ARM64_NEON_DotProd.cpp
     Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_Default.cpp
     Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_Tests.cpp
     Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_Tests.h
@@ -1224,6 +1238,18 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/ImageFilters/RGB32_Range/Kernels_ImageFilter_RGB32_Range_x64_AVX2.cpp
     Source/Kernels/ImageFilters/RGB32_Range/Kernels_ImageFilter_RGB32_Range_x64_AVX512.cpp
     Source/Kernels/ImageFilters/RGB32_Range/Kernels_ImageFilter_RGB32_Range_x64_SSE42.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion.h
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_arm64_NEON.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Core.h
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Default.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Benchmark.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Benchmark.h
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Tests.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Tests.h
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_x64_AVX2.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_x64_AVX512-VBMI.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_x64_SSE41.cpp
     Source/Kernels/ImageScaleBrightness/Kernels_ImageScaleBrightness.cpp
     Source/Kernels/ImageScaleBrightness/Kernels_ImageScaleBrightness.h
     Source/Kernels/ImageScaleBrightness/Kernels_ImageScaleBrightness_arm64_NEON.cpp
@@ -1236,6 +1262,7 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr.h
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr_arm64_NEON.cpp
+    Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr_arm64_NEON_DotProd.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr_Default.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr_TestInfra.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr_TestInfra.h
@@ -1245,6 +1272,8 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev.h
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_arm64_NEON.cpp
+    Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_arm64_NEON.h
+    Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_arm64_NEON_DotProd.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_Default.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_TestInfra.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_TestInfra.h
@@ -1302,6 +1331,7 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x64_x64_AVX512.h
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x8_arm64_NEON.cpp
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x8_arm64_NEON.h
+    Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x8_arm64_NEON_DotProd.cpp
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x8_x64_SSE42.cpp
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x8_x64_SSE42.h
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64xH_Default.cpp
@@ -1540,6 +1570,8 @@ file(GLOB LIBRARY_SOURCES
     Source/Pokemon/Pokemon_Notification.h
     Source/Pokemon/Pokemon_OriginMarks.cpp
     Source/Pokemon/Pokemon_OriginMarks.h
+    Source/Pokemon/Pokemon_RegionalDex.cpp
+    Source/Pokemon/Pokemon_RegionalDex.h
     Source/Pokemon/Pokemon_ShinySparkleSet.cpp
     Source/Pokemon/Pokemon_ShinySparkleSet.h
     Source/Pokemon/Pokemon_StatsCalculation.cpp

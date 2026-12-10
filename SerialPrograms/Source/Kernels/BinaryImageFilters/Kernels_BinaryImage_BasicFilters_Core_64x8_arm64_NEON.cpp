@@ -47,12 +47,14 @@ void compress_rgb32_to_binary_range_64x8_arm64_NEON(
 }
 
 
+//  Without UDOT. The DotProd level is in
+//  Kernels_BinaryImage_BasicFilters_Core_64x8_arm64_NEON_DotProd.cpp.
 void compress_rgb32_to_binary_euclidean_64x8_arm64_NEON(
     const uint32_t* image, size_t bytes_per_row,
     PackedBinaryMatrix_IB& matrix,
     uint32_t expected, double max_euclidean_distance
 ){
-    Compressor_RgbEuclidean_arm64_NEON compressor(expected, max_euclidean_distance);
+    Compressor_RgbEuclidean_arm64_NEON<false> compressor(expected, max_euclidean_distance);
     compress_rgb32_to_binary(
         image, bytes_per_row,
         static_cast<PackedBinaryMatrix_64x8_arm64_NEON&>(matrix).get(), compressor
