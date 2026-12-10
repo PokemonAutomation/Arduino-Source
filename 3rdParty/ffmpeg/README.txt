@@ -4,7 +4,7 @@ build: ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1.zip
 
 To update:
 - Download the new build from https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases
-    - Get the win64-lgpl-shared. ensure lpgl, not gpl. ensure shared, not static.
+    - Get the win64-lgpl-shared. ensure lgpl, not gpl. ensure shared, not static.
     - Check the release retention policy. As of this writing, only the last build of each month is kept for 2 years. 
     So, try to choose the last build of a month.
 - Within `3rdPartyBinaries/ffmpeg/`:
