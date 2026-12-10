@@ -1494,6 +1494,8 @@ file(GLOB LIBRARY_SOURCES
     Source/NintendoSwitch/Programs/NintendoSwitch_TurboButton.h
     Source/NintendoSwitch/Programs/NintendoSwitch_TurboMacro.cpp
     Source/NintendoSwitch/Programs/NintendoSwitch_TurboMacro.h
+    Source/NintendoSwitch/Programs/NintendoSwitch_VideoLatencyBenchmark.cpp
+    Source/NintendoSwitch/Programs/NintendoSwitch_VideoLatencyBenchmark.h
     Source/NintendoSwitch/Programs/Typewriter/NintendoSwitch_Typewriter.cpp
     Source/NintendoSwitch/Programs/Typewriter/NintendoSwitch_Typewriter.h
     Source/NintendoSwitch/Programs/Typewriter/NintendoSwitch_Typewriter_Tests.cpp

@@ -27,6 +27,7 @@
 #include "Programs/Typewriter/NintendoSwitch_Typewriter.h"
 
 #include "Programs/NintendoSwitch_MenuStabilityTester.h"
+#include "Programs/NintendoSwitch_VideoLatencyBenchmark.h"
 #include "DevPrograms/TestProgramComputer.h"
 #include "DevPrograms/TestProgramSwitch.h"
 #include "DevPrograms/JoyconProgram.h"
@@ -78,6 +79,7 @@ std::vector<PanelEntry> PanelListFactory::make_panels() const{
     ret.emplace_back("---- Testing ----");
     ret.emplace_back(GameConsole::make_ConsolePanel<GameConsole::BoxDraw>());
     ret.emplace_back(GameConsole::make_ConsoleProgram<GameConsole::SnapshotDumper>());
+    ret.emplace_back(make_SingleSwitchProgram<VideoLatencyBenchmark>());
 
     if (STATIC_GLOBALS.DEVELOPER_MODE){
         ret.emplace_back("---- Developer Tools ----");
