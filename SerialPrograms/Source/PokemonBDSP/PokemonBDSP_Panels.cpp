@@ -22,6 +22,7 @@
 #include "Programs/Farming/PokemonBDSP_AmitySquarePickUpFarmer.h"
 #include "Programs/Farming/PokemonBDSP_PoffinCooker.h"
 #include "Programs/Farming/PokemonBDSP_GiftBerryReset.h"
+#include "Programs/Farming/PokemonBDSP_MysteriousShardFarmer.h"
 
 #include "Programs/ShinyHunting/PokemonBDSP_StarterReset.h"
 #include "Programs/ShinyHunting/PokemonBDSP_LegendaryReset.h"
@@ -39,6 +40,11 @@
 
 #include "Programs/RngManipulation/PokemonBDSP_BedroomSeedFinder.h"
 #include "Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.h"
+#include "Programs/RngManipulation/PokemonBDSP_StaticEncounterRng.h"
+#include "Programs/RngManipulation/PokemonBDSP_FossilRevivalRng.h"
+#include "Programs/RngManipulation/PokemonBDSP_BlinkSeedFinder.h"
+#include "Programs/RngManipulation/PokemonBDSP_RouteTester.h"
+#include "Programs/RngManipulation/PokemonBDSP_StarterRng.h"
 
 #include "Programs/TestPrograms/PokemonBDSP_ShinyEncounterTester.h"
 #include "Programs/TestPrograms/PokemonBDSP_SoundListener.h"
@@ -78,6 +84,7 @@ std::vector<PanelEntry> PanelListFactory::make_panels() const{
     ret.emplace_back(make_SingleSwitchProgram<AmitySquarePickUpFarmer>());
     ret.emplace_back(make_SingleSwitchProgram<GiftBerryReset>());
     ret.emplace_back(make_SingleSwitchProgram<PoffinCooker>());
+    ret.emplace_back(make_SingleSwitchProgram<MysteriousShardFarmer>());
 
     ret.emplace_back("---- Shiny Hunting ----");
     ret.emplace_back(make_SingleSwitchProgram<StarterReset>());
@@ -102,6 +109,11 @@ std::vector<PanelEntry> PanelListFactory::make_panels() const{
         ret.emplace_back("---- Untested/Beta/WIP ----");
         ret.emplace_back(make_SingleSwitchProgram<IntroSeedFinder>());
         ret.emplace_back(make_SingleSwitchProgram<BedroomSeedFinder>());
+        ret.emplace_back(make_SingleSwitchProgram<StaticEncounterRng>());
+        ret.emplace_back(make_SingleSwitchProgram<BlinkSeedFinder>());
+        ret.emplace_back(make_SingleSwitchProgram<FossilRevivalRng>());
+        ret.emplace_back(make_SingleSwitchProgram<StarterRng>());
+        ret.emplace_back(make_SingleSwitchProgram<RouteTester>());
     }
     if (STATIC_GLOBALS.DEVELOPER_MODE){
         ret.emplace_back("---- Developer Tools ----");

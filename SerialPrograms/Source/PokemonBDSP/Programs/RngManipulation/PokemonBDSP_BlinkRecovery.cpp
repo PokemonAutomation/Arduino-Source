@@ -181,6 +181,21 @@ void keep_awake_if_due(ProControllerContext& context, WallClock& next, Seconds i
     context.wait_for_all_requests();
     next = current_time() + interval;
 }
+void keep_awake_if_due(
+    ProControllerContext& context, WallClock& next, Seconds interval,
+    const std::function<void(ProControllerContext&)>& nudge
+){
+    if (!nudge){
+        keep_awake_if_due(context, next, interval);
+        return;
+    }
+    if (current_time() < next){
+        return;
+    }
+    nudge(context);
+    context.wait_for_all_requests();
+    next = current_time() + interval;
+}
 
 
 BlinkRecovery recover_state_from_blinks(
@@ -205,6 +220,8 @@ BlinkRecovery recover_state_from_blinks(
     Xorshift128State candidate;
     size_t candidate_events = 0;
     std::vector<WallClock> newest_blink(watchers.size(), WallClock::min());
+    std::vector<WallClock> logged_blink(watchers.size(), WallClock::min());
+    std::vector<size_t> logged_count(watchers.size(), 0);
 
     WallClock next_nudge = current_time() + config.keep_awake_interval;
 
@@ -228,7 +245,7 @@ BlinkRecovery recover_state_from_blinks(
         }
         subcontext.wait_until(current_time() + config.poll_interval);
 
-        keep_awake_if_due(context, next_nudge, config.keep_awake_interval);
+        keep_awake_if_due(context, next_nudge, config.keep_awake_interval, config.nudge);
 
         std::vector<std::vector<BlinkMatchSample>> matches;
         WallClock origin = WallClock::max();
@@ -262,6 +279,34 @@ BlinkRecovery recover_state_from_blinks(
         }
         std::vector<std::vector<BlinkEvent>> streams =
             build_blink_streams(matches, thresholds, origin);
+
+        //  Log each blink once it has settled (a single can still turn into a double
+        //  for a moment after it ends).
+        {
+            WallClock settled = current_time() - std::chrono::milliseconds(800);
+            for (size_t w = 0; w < streams.size(); w++){
+                for (const BlinkEvent& event : streams[w]){
+                    WallClock when = origin + std::chrono::duration_cast<WallDuration>(
+                        std::chrono::duration<double>(event.seconds)
+                    );
+                    if (when > settled || when <= logged_blink[w] + std::chrono::milliseconds(300)){
+                        continue;
+                    }
+                    logged_count[w]++;
+                    std::string text = watchers[w]->label() + " blink #" + std::to_string(logged_count[w])
+                        + " logged: " + (event.type == BlinkType::Double
+                            ? "double (" + tostr_fixed(event.gap_seconds, 2) + " s apart)"
+                            : std::string("single"));
+                    if (logged_blink[w] != WallClock::min()){
+                        double gap = std::chrono::duration<double>(when - logged_blink[w]).count();
+                        text += ", " + tostr_fixed(gap, 2) + " s after the last (about "
+                            + std::to_string((long long)std::llround(gap / 1.0197)) + " ticks)";
+                    }
+                    env.log(text + ".");
+                    logged_blink[w] = when;
+                }
+            }
+        }
 
         size_t events = 0;
         const std::vector<BlinkEvent>* longest = &streams[0];
@@ -507,7 +552,7 @@ void hold_and_reanchor(
             subcontext.wait_until(std::min({
                 leave_at, next_reanchor, current_time() + config.poll_interval
             }));
-            keep_awake_if_due(context, next_nudge, config.keep_awake_interval);
+            keep_awake_if_due(context, next_nudge, config.keep_awake_interval, config.nudge);
         }
 
         display.set_advances(clock.advance_at(current_time()));

@@ -28,6 +28,7 @@ struct Blink{
 struct BlinkEvent{
     double seconds = 0;
     BlinkType type = BlinkType::Single;
+    double gap_seconds = 0;     //  For a double: time between its two blinks.
 };
 
 struct TickFit{
@@ -49,7 +50,7 @@ std::vector<Blink> extract_blinks(
 //  A second blink arriving within "double_blink_seconds" is the same roll
 std::vector<BlinkEvent> group_blinks(
     const std::vector<Blink>& blinks,
-    double double_blink_seconds = 0.55
+    double double_blink_seconds = 0.7
 );
 
 //  The NPC tick is nominally 1.017 s but measures 1.0197 s on real hardware
