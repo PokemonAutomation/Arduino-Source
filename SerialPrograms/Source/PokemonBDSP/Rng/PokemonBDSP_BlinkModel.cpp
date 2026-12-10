@@ -99,16 +99,16 @@ bool bdsp_pokemon_blink_bucket_with_margin(
 std::vector<BlinkTick> generate_blink_ticks(
     Pokemon::Xorshift128 rng,
     size_t ticks,
-    uint8_t npcs,
+    uint8_t humanoids,
     uint8_t slot
 ){
-    if (npcs == 0){
+    if (humanoids == 0){
         throw InternalProgramError(
             nullptr, PA_CURRENT_FUNCTION,
-            "generate_blink_ticks(): There must be at least one NPC."
+            "generate_blink_ticks(): There must be at least one humanoid."
         );
     }
-    if (slot >= npcs){
+    if (slot >= humanoids){
         throw InternalProgramError(
             nullptr, PA_CURRENT_FUNCTION,
             "generate_blink_ticks(): Slot is outside the per-tick order."
@@ -118,17 +118,17 @@ std::vector<BlinkTick> generate_blink_ticks(
     std::vector<BlinkTick> ret;
     ret.reserve(ticks);
 
-    //  Skip forward to the observed NPC's place
+    //  Skip forward to the observed humanoid's place
     rng.advance(slot);
 
     for (size_t c = 0; c < ticks; c++){
         uint32_t roll = rng.next();
         BlinkTick tick;
-        tick.blinked = npc_blinks(roll);
-        tick.type = NPC_blink_type(roll);
+        tick.blinked = humanoid_blinks(roll);
+        tick.type = humanoid_blink_type(roll);
         ret.emplace_back(tick);
 
-        rng.advance((uint64_t)npcs - 1);
+        rng.advance((uint64_t)humanoids - 1);
     }
 
     return ret;

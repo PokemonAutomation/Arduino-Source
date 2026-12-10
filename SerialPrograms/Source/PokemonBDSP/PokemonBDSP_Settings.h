@@ -7,6 +7,7 @@
 #ifndef PokemonAutomation_PokemonBDSP_Settings_H
 #define PokemonAutomation_PokemonBDSP_Settings_H
 
+#include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "Common/Cpp/Options/StaticTextOption.h"
 #include "Common/Cpp/Options/FloatingPointOption.h"
 #include "Common/Cpp/Options/TimeDurationOption.h"
@@ -53,6 +54,22 @@ public:
     FloatingPointOption SHINY_SOUND_THRESHOLD;
     FloatingPointOption SHINY_SOUND_LOW_FREQUENCY;
     FloatingPointOption SHINY_SOUND_ALPHA;
+
+    SectionDividerOption m_rng;
+    FloatingPointOption BLINK_TICK_SECONDS;
+    MillisecondsOption PRESS_DELAY;
+
+    // Developer mode only: debug output for the blink-based RNG programs.
+    SectionDividerOption m_rng_debug;
+    BooleanCheckBoxOption SAVE_EYE_LOCATOR_CROPS;
+    BooleanCheckBoxOption SAVE_BLINK_RECORDS;
+    BooleanCheckBoxOption SAVE_BLINK_CROPS;
+
+    double press_delay_seconds() const;
+
+    bool save_eye_locator_crops() const;
+    bool save_blink_records() const;
+    bool save_blink_crops() const;
 };
 
 

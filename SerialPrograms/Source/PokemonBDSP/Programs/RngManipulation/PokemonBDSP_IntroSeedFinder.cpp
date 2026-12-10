@@ -9,7 +9,6 @@
 #include <chrono>
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/PrettyPrint.h"
-#include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonTools/Async/InferenceSession.h"
@@ -17,8 +16,9 @@
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeBlinkDetector.h"
-#include "PokemonBDSP_IntroSeedFinder.h"
+#include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_StateSolver.h"
+#include "PokemonBDSP_IntroSeedFinder.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -26,16 +26,16 @@ namespace PokemonBDSP{
     using namespace Pokemon;
 
 
-const Seconds KEEP_AWAKE_INTERVAL = 180s;
-
-//  Each usable gap pins four bits, so 128 bits needs 32 of them.
-const size_t MIN_USABLE_TO_TRY = 32;
-
 const size_t CONFIRMATION_BLINKS = 6;
 
-const uint16_t GIVE_UP_SECONDS = 1500;
-
 const double TOLERANCE_SECONDS = 0.10;
+
+//  Where Munchlax's eye sits in the intro.
+const BdspEyeTemplate MUNCHLAX_EYE{
+    "Munchlax",
+    {0.3880, 0.6398, 0.0104, 0.0296},
+    {0.3828, 0.6306, 0.0208, 0.0481},
+};
 
 
 IntroSeedFinder_Descriptor::IntroSeedFinder_Descriptor()
@@ -104,8 +104,21 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
         }
     }
 
-    ImageRGB32 eye(RESOURCE_PATH() + "PokemonBDSP/Rng/Munchlax.png");
-    EyeBlinkWatcher watcher("Munchlax", eye, {0.3828, 0.6306, 0.0208, 0.0481}, COLOR_CYAN);
+    BdspEyeTemplate munchlax = MUNCHLAX_EYE;
+
+    env.log("Recording Munchlax's open eye.");
+    EyeCaptureResult captured = record_eye_templates(
+        env.logger(), env.console.video(), static_cast<CancellableScope&>(context), {munchlax}
+    );
+    if (!captured.success){
+        throw UserSetupError(env.logger(),
+            "Could not record Munchlax's eye: " + captured.failure_reason + " Start the "
+            "program with Munchlax already on screen."
+        );
+    }
+    EyeBlinkWatcher watcher(
+        munchlax.label, captured.eyes[0], munchlax.search_box, env.console.overlay(), COLOR_CYAN
+    );
     std::vector<PeriodicInferenceCallback> callbacks;
     callbacks.emplace_back(watcher, 16ms);
 
@@ -119,16 +132,14 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
         "than at a fixed count.");
 
     //  how many blinks are needed comes down to luck
-    WallClock deadline = current_time() + std::chrono::seconds(GIVE_UP_SECONDS);
-    WallClock next_nudge = current_time() + KEEP_AWAKE_INTERVAL;
+    WallClock deadline = current_time() + 1500s;
+    //  Move the camera now and then, so the Switch does not dim.
+    WallClock next_nudge = current_time() + 180s;
 
     bool have_candidate = false;
     Xorshift128State candidate;
     size_t candidate_blinks = 0;
-    double frozen_threshold = -1;
-
-    double estimated_threshold = -1;
-    size_t estimated_from = 0;
+    double threshold = -1;    //  set once, as soon as enough blinks have been seen
 
     PokemonBlinkSolveResult confirmed;
     size_t confirmed_blinks = 0;
@@ -136,7 +147,7 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
     while (true){
         if (current_time() >= deadline){
             throw UserSetupError(env.logger(),
-                "Gave up after " + std::to_string((int)GIVE_UP_SECONDS) + " seconds without a "
+                "Gave up after 1500 seconds without a "
                 "confirmed seed. Check the overlay box is on Munchlax's eye and that the log "
                 "shows blinks arriving every few seconds."
             );
@@ -147,24 +158,20 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
         if (current_time() >= next_nudge){
             pbf_move_right_joystick(context, {1.0, 0.0}, 80ms, 0ms);
             context.wait_for_all_requests();
-            next_nudge = current_time() + KEEP_AWAKE_INTERVAL;
+            next_nudge = current_time() + 180s;
         }
 
         std::vector<BlinkMatchSample> samples = watcher.samples();
         if (samples.empty()){
             continue;
         }
-        double threshold = frozen_threshold;
         if (threshold <= 0){
-            if (estimated_threshold <= 0 || samples.size() >= estimated_from + estimated_from / 4){
-                estimated_threshold = auto_blink_threshold(samples);
-                estimated_from = samples.size();
+            threshold = blink_threshold(samples);
+            if (threshold <= 0){
+                COLLECTION_DISPLAY.set_note("Determining blink threshold...");
+                continue;
             }
-            threshold = estimated_threshold;
-        }
-        if (!(threshold > 0)){
-            COLLECTION_DISPLAY.set_note("Determining blink threshold...");
-            continue;
+            env.log("Blink threshold: " + tostr_fixed(threshold, 3) + ".");
         }
         std::vector<Blink> blinks = extract_blinks(samples, threshold);
         //  No need to go further until another blink is recorded
@@ -178,18 +185,13 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
 
         COLLECTION_DISPLAY.set_progress(blinks.size(), expected);
 
-        if (usable < MIN_USABLE_TO_TRY){
+        //  Each usable gap pins four bits, so 128 bits needs 32 of them.
+        if (usable < 32){
             env.log(std::to_string(blinks.size()) + " blinks, " + std::to_string(usable)
-                + " of " + std::to_string(MIN_USABLE_TO_TRY) + " confident gaps needed before "
+                + " of 32 confident gaps needed before "
                 "solving is worth trying.");
             continue;
         }
-        if (frozen_threshold <= 0){
-            frozen_threshold = threshold;
-            env.log("Threshold fixed at " + tostr_default(threshold)
-                + " for the rest of the run, so that blink numbering stops moving.");
-        }
-
         if (have_candidate && blinks.size() < candidate_blinks + CONFIRMATION_BLINKS){
             env.log(std::to_string(blinks.size()) + " blinks, " + std::to_string(usable)
                 + " usable. Waiting for "
@@ -247,7 +249,6 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
         + std::to_string(confirmed.mistimed_intervals) + " gaps disagreed.", COLOR_BLUE);
 
     STATE_DISPLAY.set_state(confirmed.state, confirmed_blinks);
-    STATE_DISPLAY.set_confidence_unique();
     COLLECTION_DISPLAY.set_progress(confirmed_blinks, confirmed_blinks);
 
     GO_HOME_WHEN_DONE.run_end_of_program(context);
