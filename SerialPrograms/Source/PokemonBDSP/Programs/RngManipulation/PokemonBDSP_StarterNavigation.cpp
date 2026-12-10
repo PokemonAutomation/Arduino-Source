@@ -8,6 +8,7 @@
 #include "Common/Cpp/Logging/AbstractLogger.h"
 #include "CommonTools/Async/InferenceRoutines.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
+#include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_MenuDetector.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_SelectionArrow.h"
 #include "PokemonBDSP/Inference/Battles/PokemonBDSP_EndBattleDetector.h"
@@ -20,7 +21,9 @@ namespace PokemonBDSP{
 
 
 const Milliseconds AFTER_BRIEFCASE = 4000ms;
-const Milliseconds PRE_BRIEFCASE_DURATION = 18200ms;
+//  About how long navigate_to_pre_briefcase() takes. It now waits on dialogue
+//  boxes, so this is a typical figure rather than an exact one.
+const Milliseconds PRE_BRIEFCASE_DURATION = 21000ms;
 const Milliseconds PROMPT_ANIMATION = 1000ms;
 
 
@@ -138,17 +141,48 @@ void navigate_to_lake_blinks(Logger& logger, ProControllerContext& context){
     context.wait_for_all_requests();
 }
 
-void navigate_to_pre_briefcase(Logger& logger, ProControllerContext& context){
-    logger.log("Advancing to the pre-briefcase position.");
+//  Press A through Barry's lines until both characters walk over to the tall grass
+static bool advance_to_grass_walk(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context
+){
+    for (size_t c = 0; c < 10; c++){
+        pbf_press_button(context, BUTTON_A, 100ms, 600ms);
+        context.wait_for_all_requests();
 
-    //  total duration equal to PRE_BRIEFCASE_DURATION (above)
+        ShortDialogWatcher dialog;
+        if (wait_until(env.console, context, 1500ms, {{dialog}}) < 0){
+            env.log("Walk into the grass seen after " + std::to_string(c + 1) + " press(es).");
+            return true;
+        }
+    }
+    return false;
+}
+
+void navigate_to_pre_briefcase(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
+    env.log("Advancing to the pre-briefcase position.");
+
+    //  Dismiss the first dialogue box after walking to the grass, 
+    //  then wait for the next one
     pbf_wait(context, 1500ms);
-    pbf_press_button(context, BUTTON_A, 100ms, 3500ms);
-    pbf_press_button(context, BUTTON_A, 100ms, 2000ms);
-    pbf_press_button(context, BUTTON_A, 100ms, 1500ms);
-    pbf_press_button(context, BUTTON_A, 100ms, 1500ms);
-    pbf_press_button(context, BUTTON_A, 100ms, 5500ms);
-    pbf_press_button(context, BUTTON_A, 100ms, 2000ms);
+    pbf_press_button(context, BUTTON_A, 100ms, 1000ms);
+    context.wait_for_all_requests();
+    {
+        ShortDialogWatcher dialog;
+        wait_until(env.console, context, 5000ms, {{dialog}});
+        pbf_wait(context, 500ms);
+        context.wait_for_all_requests();
+    }
+
+    if (advance_to_grass_walk(env, context)){
+        //  Wait for the first box after the walk.
+        ShortDialogWatcher dialog;
+        wait_until(env.console, context, 8000ms, {{dialog}});
+        pbf_wait(context, 500ms);
+    }else{
+        env.log("Did not see the walk into the grass. Waiting a fixed time instead.", COLOR_ORANGE);
+        pbf_wait(context, 4000ms);
+    }
+    pbf_press_button(context, BUTTON_A, 100ms, 1800ms);
     pbf_press_button(context, BUTTON_A, 100ms, 0ms);
     context.wait_for_all_requests();
 }
