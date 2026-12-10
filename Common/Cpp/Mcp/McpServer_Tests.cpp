@@ -604,34 +604,34 @@ public:
 
             if (error.empty()){
                 //  A failing tool: is_error must be true.
-                RawResponse response;
+                RawResponse failing_tool_response;
                 if (!client.request("POST", "/mcp", {{"Content-Type", "application/json"}},
-                    rpc(2, "tools/call", "{\"name\":\"boom\"}"), response, error
+                    rpc(2, "tools/call", "{\"name\":\"boom\"}"), failing_tool_response, error
                 )){
                     //  error already set
-                }else if (response.status != 200){
-                    error = "tools/call was answered with " + std::to_string(response.status);
+                }else if (failing_tool_response.status != 200){
+                    error = "tools/call was answered with " + std::to_string(failing_tool_response.status);
                 }else{
-                    JsonValue body = parse_json(response.body);
+                    JsonValue body = parse_json(failing_tool_response.body);
                     const JsonValue* result = body.is_object()
                         ? body.to_object_throw().get_value("result") : nullptr;
                     const bool is_error = result != nullptr
                         ? result->to_object_throw().get_boolean_default("isError") : false;
                     if (!is_error){
-                        error = "tools/call did not mark the failing tool as an error:\n" + response.body;
+                        error = "tools/call did not mark the failing tool as an error:\n" + failing_tool_response.body;
                     }
                 }
             }
 
             if (error.empty()){
                 //  A tool with missing required arguments: a tool error, not a crash.
-                RawResponse response;
+                RawResponse missing_arguments_response;
                 if (!client.request("POST", "/mcp", {{"Content-Type", "application/json"}},
-                    rpc(3, "tools/call", "{\"name\":\"echo\"}"), response, error
+                    rpc(3, "tools/call", "{\"name\":\"echo\"}"), missing_arguments_response, error
                 )){
                     //  error already set
                 }else{
-                    JsonValue body = parse_json(response.body);
+                    JsonValue body = parse_json(missing_arguments_response.body);
                     const JsonValue* result = body.is_object()
                         ? body.to_object_throw().get_value("result") : nullptr;
                     const JsonValue* content = result != nullptr
@@ -639,9 +639,9 @@ public:
                     const bool is_error = result != nullptr
                         ? result->to_object_throw().get_boolean_default("isError") : false;
                     if (!is_error || content == nullptr
-                        || response.body.find("Invalid arguments") == std::string::npos
+                        || missing_arguments_response.body.find("Invalid arguments") == std::string::npos
                     ){
-                        error = "tools/call did not report the invalid arguments:\n" + response.body;
+                        error = "tools/call did not report the invalid arguments:\n" + missing_arguments_response.body;
                     }
                 }
             }
