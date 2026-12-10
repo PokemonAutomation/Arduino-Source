@@ -85,9 +85,9 @@ static uint64_t safari_zone_entrance_duration(Language language){
 
 static uint64_t roamer_fixed_duration(Language language){
     uint64_t duration = 26700; // 5500ms + 4*1500ms + 3500ms + 5500ms + 4*1500 + 200
-    if (language == Language::Japanese){
-        duration += 1500; 
-    }else if (language == Language::Spanish || language == Language::Italian){
+    if (language == Language::Japanese || language == Language::Italian){
+        duration += 1500;
+    }else if (language == Language::Spanish){
         duration += 3000;
     }
     return duration;
@@ -523,8 +523,10 @@ void activate_roamer(ProControllerContext& context, Language language, uint64_t 
     if (language == Language::Italian){
         pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "potenzialita!" gets pushed to a new line
     }
-    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "<Player>, I owe it all to you!"
-    pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - offset)); 
+    if (language != Language::Italian){                 // Italian has no separate "Thanks to you..." box
+        pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "<Player>, I owe it all to you!"
+    }
+    pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - offset));
                                                         // "Thanks to you, my dream came true..."
     pbf_press_button(context, BUTTON_A, 200ms, 800ms);  // finalize roamer and exit dialogue
     context.wait_for_all_requests();
