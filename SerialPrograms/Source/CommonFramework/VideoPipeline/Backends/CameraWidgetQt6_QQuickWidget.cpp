@@ -215,7 +215,7 @@ QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
     };
     m_metaobject->connect(
         m_video_sink.get(), &QVideoSink::videoFrameChanged,
-        qml_sink, [this, qml_sink, frame_state](const QVideoFrame& frame){
+        qml_sink, [qml_sink, frame_state](const QVideoFrame& frame){
             (void)frame; //  The queued handler renders the newest cached frame instead.
 
             //  Drop frames while the GUI is more than a few frames behind. The
