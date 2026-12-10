@@ -75,18 +75,18 @@ MemoryPool::MemoryPool(size_t allocation_size, size_t max_allocations)
     }
 }
 
+size_t MemoryPool::bytes_allocated() const{
+    return m_allocation_size * total_allocations();
+}
 size_t MemoryPool::current_allocations() const{
     return m_current_allocations;
 }
-
 size_t MemoryPool::total_allocations() const{
     return m_current_allocations + m_unused_allocations;
 }
-
 size_t MemoryPool::peak_allocations() const{
     return m_peak_allocations;
 }
-
 void MemoryPool::clear_peak_allocations(){
     m_peak_allocations = 0;
 }

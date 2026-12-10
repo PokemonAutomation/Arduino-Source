@@ -7,14 +7,24 @@
 #include <algorithm>
 #include <memory>
 #include "Common/Cpp/Time.h"
+#include "Common/Cpp/PrettyPrint.h"
 #include "CommonFramework/GlobalServices.h"
+#include "CommonFramework/Logging/Logger.h"
 #include "CommonFramework/ImageTypes/ImageRGB32_CustomFree.h"
 #include "VideoFrameBufferCache.h"
+
+//#include <iostream>
+//using std::cout;
+//using std::endl;
 
 namespace PokemonAutomation{
 
 
 
+VideoFrameBufferCache::~VideoFrameBufferCache(){
+    //  Waits for any in-progress `run()` to finish, then it is not called again.
+    global_periodic_runner().remove_runnable(*this);
+}
 VideoFrameBufferCache::VideoFrameBufferCache()
     : m_last_prune(current_time())
 {
@@ -24,11 +34,6 @@ VideoFrameBufferCache::VideoFrameBufferCache()
     //  runner. The shutdown path stops the runner (Main.cpp) before any static
     //  is destructed, so `run()` will not fire after that point.
     global_periodic_runner().add_runnable(*this, PRUNE_PERIOD);
-}
-
-VideoFrameBufferCache::~VideoFrameBufferCache(){
-    //  Waits for any in-progress `run()` to finish, then it is not called again.
-    global_periodic_runner().remove_runnable(*this);
 }
 
 VideoFrameBufferCache& VideoFrameBufferCache::instance(){
@@ -43,6 +48,8 @@ ImageRGB32 VideoFrameBufferCache::make(Resolution resolution){
     //  re-derived there.
     const size_t bytes_per_row = ImageViewPlanar32(resolution.width, resolution.height).bytes_per_row();
     const size_t allocation_size = bytes_per_row * resolution.height;
+
+//    cout << "VideoFrameBufferCache::make(): " << tostr_bytes(allocation_size) << endl;
 
     std::lock_guard<Mutex> lg(m_lock);
     MemoryPool& pool = m_buffer_cache
@@ -73,16 +80,32 @@ void VideoFrameBufferCache::run() noexcept{
         //  immediately on registration, which this skips.
         return;
     }
+
+    size_t bytes_before = 0;
+    size_t bytes_after = 0;
+
     m_last_prune = now;
     for (auto& entry : m_buffer_cache){
         MemoryPool& pool = entry.second;
+        bytes_before += pool.bytes_allocated();
+
         //  Keep twice the peak of this window, but at least half the pool's
         //  current size, so unused blocks decay with a 60-second half-life.
         const size_t target = std::max(pool.peak_allocations() * 2, pool.total_allocations() / 2);
+
+//        cout << "pool.peak_allocations() = " << pool.peak_allocations() << endl;
+//        cout << "pool.total_allocations() = " << pool.total_allocations() << endl;
+
         pool.prune_unused(target);
         //  Start a fresh window for the next interval.
         pool.clear_peak_allocations();
+
+        bytes_after += pool.bytes_allocated();
     }
+    global_logger_tagged().log(
+        "Pruning video frame buffer... " +
+        tostr_bytes(bytes_before) + " -> " + tostr_bytes(bytes_after)
+    );
 }
 
 
