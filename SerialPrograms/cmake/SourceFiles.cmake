@@ -1743,6 +1743,10 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateRecovery.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterNavigation.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterNavigation.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterRng.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterRng.h
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_LegendaryReset.cpp
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_LegendaryReset.h
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_ShinyHunt-Fishing.cpp
