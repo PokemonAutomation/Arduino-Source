@@ -1806,6 +1806,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterNavigation.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterRng.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterRng.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_WildRng.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_WildRng.h
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_LegendaryReset.cpp
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_LegendaryReset.h
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_ShinyHunt-Fishing.cpp
@@ -1862,6 +1864,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Rng/PokemonBDSP_StateReidentifier.h
     Source/PokemonBDSP/Rng/PokemonBDSP_StateSolver.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_StateSolver.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_TargetChase.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_TargetChase.h
     Source/PokemonBDSP/Rng/PokemonBDSP_TargetSelection.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_TargetSelection.h
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleFormatReader.cpp
