@@ -4,6 +4,8 @@
  *
  *  Renders a `VideoOverlaySession` into an `ImageRGB32` with the same look
  *  as `VideoOverlayWidget`, but onto a raw pixel buffer instead of a widget.
+ *  It also holds the individual overlay rendering steps, which
+ *  `VideoOverlayWidget` calls from its `paintEvent()`.
  *
  */
 
@@ -17,12 +19,11 @@
 #include "VideoOverlayDrawer.h"
 
 namespace PokemonAutomation{
-namespace{
 
 
 
-//  Render overlay stats. Mirrors `VideoOverlayWidget::render_stats()`.
-void render_stats(
+//  Render overlay stats.
+void render_overlay_stats(
     QPainter& painter, const std::vector<OverlayStatSnapshot>& lines,
     const QFont& font, int width, int height
 ){
@@ -59,8 +60,8 @@ void render_stats(
     }
 }
 
-//  Render overlay boxes. Mirrors `VideoOverlayWidget::render_boxes()`.
-void render_boxes(
+//  Render overlay boxes.
+void render_overlay_boxes(
     QPainter& painter, const std::vector<OverlayBox>& boxes,
     const QFont& font, int width, int height
 ){
@@ -129,8 +130,8 @@ void render_boxes(
     }
 }
 
-//  Render overlay texts. Mirrors `VideoOverlayWidget::render_text()`.
-void render_text(
+//  Render overlay texts.
+void render_overlay_text(
     QPainter& painter, const std::vector<OverlayText>& texts,
     const QFont& font, int width, int height
 ){
@@ -147,8 +148,8 @@ void render_text(
     }
 }
 
-//  Render overlay images. Mirrors `VideoOverlayWidget::render_images()`.
-void render_images(
+//  Render overlay images.
+void render_overlay_images(
     QPainter& painter, const std::vector<OverlayImage>& images,
     int width, int height
 ){
@@ -170,8 +171,8 @@ void render_images(
     }
 }
 
-//  Render overlay log lines. Mirrors `VideoOverlayWidget::render_log()`.
-void render_log(
+//  Render overlay log lines.
+void render_overlay_log(
     QPainter& painter, const std::vector<OverlayLogLine>& log,
     const QFont& font, int width, int height
 ){
@@ -222,10 +223,6 @@ void render_log(
 
 
 
-} // anonymous namespace
-
-
-
 ImageRGB32 draw_overlay(
     VideoOverlaySession& session, Resolution resolution, const QFont& font
 ){
@@ -265,19 +262,19 @@ ImageRGB32 draw_overlay(
         //  The order here is important since the latter ones will go on top
         //  of the earlier ones.
         if (session.enabled_images()){
-            render_images(painter, images, width, height);
+            render_overlay_images(painter, images, width, height);
         }
         if (session.enabled_boxes()){
-            render_boxes(painter, boxes, font, width, height);
+            render_overlay_boxes(painter, boxes, font, width, height);
         }
         if (session.enabled_text()){
-            render_text(painter, texts, font, width, height);
+            render_overlay_text(painter, texts, font, width, height);
         }
         if (session.enabled_log()){
-            render_log(painter, log, font, width, height);
+            render_overlay_log(painter, log, font, width, height);
         }
         if (session.enabled_stats()){
-            render_stats(painter, stats, font, width, height);
+            render_overlay_stats(painter, stats, font, width, height);
         }
 
         painter.end();

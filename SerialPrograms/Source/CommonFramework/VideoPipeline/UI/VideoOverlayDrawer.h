@@ -14,9 +14,12 @@
 #ifndef PokemonAutomation_VideoPipeline_VideoOverlayDrawer_H
 #define PokemonAutomation_VideoPipeline_VideoOverlayDrawer_H
 
+#include <QPainter>
 #include <QFont>
+#include <vector>
 #include "Common/Cpp/ImageResolution.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
+#include "CommonFramework/VideoPipeline/VideoOverlayTypes.h"
 
 namespace PokemonAutomation{
 
@@ -40,6 +43,39 @@ ImageRGB32 draw_overlay(
     VideoOverlaySession& session,
     Resolution resolution,
     const QFont& font = QFont()
+);
+
+
+
+//  The individual overlay rendering steps, shared by `draw_overlay()` and
+//  `VideoOverlayWidget`. `draw_overlay()` calls them in the order below, and
+//  each one draws its part of the overlay onto `painter`, which must target
+//  the overlay's full `width` x `height` area.
+
+//  Render the overlay images, scaled to their relative boxes.
+void render_overlay_images(
+    QPainter& painter, const std::vector<OverlayImage>& images,
+    int width, int height
+);
+//  Render the overlay boxes and their labels.
+void render_overlay_boxes(
+    QPainter& painter, const std::vector<OverlayBox>& boxes,
+    const QFont& font, int width, int height
+);
+//  Render the overlay texts.
+void render_overlay_text(
+    QPainter& painter, const std::vector<OverlayText>& texts,
+    const QFont& font, int width, int height
+);
+//  Render the overlay log lines and their background.
+void render_overlay_log(
+    QPainter& painter, const std::vector<OverlayLogLine>& log,
+    const QFont& font, int width, int height
+);
+//  Render the overlay stats.
+void render_overlay_stats(
+    QPainter& painter, const std::vector<OverlayStatSnapshot>& stats,
+    const QFont& font, int width, int height
 );
 
 
