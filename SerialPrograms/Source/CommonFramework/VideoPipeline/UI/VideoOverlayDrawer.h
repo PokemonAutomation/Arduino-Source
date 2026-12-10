@@ -36,7 +36,7 @@ class VideoOverlaySession;
 //  pixel height, the same way the widget scales its own widget font. It
 //  defaults to a default-constructed `QFont`, which is the font a widget
 //  with no font set would use.
-ImageRGB32 VideoOverlayDrawer(
+ImageRGB32 draw_overlay(
     VideoOverlaySession& session,
     Resolution resolution,
     const QFont& font = QFont()

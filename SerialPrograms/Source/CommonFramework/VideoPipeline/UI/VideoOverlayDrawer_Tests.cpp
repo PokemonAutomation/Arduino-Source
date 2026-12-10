@@ -2,7 +2,7 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  Checks that `VideoOverlayDrawer()` renders a fully transparent image for
+ *  Checks that `draw_overlay()` renders a fully transparent image for
  *  an empty session, and that overlay content lands on the expected pixels
  *  with the overlay's alpha, so the image can be composited over a video.
  *
@@ -53,7 +53,7 @@ public:
         VideoOverlaySession session(logger, option);
 
         std::vector<std::string> errors;
-        ImageRGB32 image = VideoOverlayDrawer(session, resolution);
+        ImageRGB32 image = draw_overlay(session, resolution);
         errors.push_back(check((bool)image, "The drawer returned a null image."));
         if (!image){
             return UnitTestResult("The drawer returned a null image.");
@@ -91,10 +91,13 @@ public:
 
         VideoOverlayOption option;
         VideoOverlaySession session(logger, option);
-        session.add_box(OverlayBox(Color(BOX_COLOR), ImageFloatBox(0.25, 0.25, 0.5, 0.5), ""));
+        //  `add_box()` stores a pointer to the box, so the box must outlive
+        //  the session.
+        const OverlayBox box(Color(BOX_COLOR), ImageFloatBox(0.25, 0.25, 0.5, 0.5), "");
+        session.add_box(box);
 
         std::vector<std::string> errors;
-        ImageRGB32 image = VideoOverlayDrawer(session, resolution);
+        ImageRGB32 image = draw_overlay(session, resolution);
         errors.push_back(check((bool)image, "The drawer returned a null image."));
         if (!image){
             return UnitTestResult("The drawer returned a null image.");
@@ -137,7 +140,7 @@ public:
         session.add_log("hello");
 
         std::vector<std::string> errors;
-        ImageRGB32 image = VideoOverlayDrawer(session, resolution);
+        ImageRGB32 image = draw_overlay(session, resolution);
         errors.push_back(check((bool)image, "The drawer returned a null image."));
         if (!image){
             return UnitTestResult("The drawer returned a null image.");

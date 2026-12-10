@@ -226,7 +226,7 @@ void render_log(
 
 
 
-ImageRGB32 VideoOverlayDrawer(
+ImageRGB32 draw_overlay(
     VideoOverlaySession& session, Resolution resolution, const QFont& font
 ){
     //  Take the pixel buffer from the frame buffer cache, which reuses a
