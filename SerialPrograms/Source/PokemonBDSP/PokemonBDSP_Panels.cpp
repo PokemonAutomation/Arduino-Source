@@ -40,6 +40,7 @@
 #include "Programs/RngManipulation/PokemonBDSP_StateRecovery.h"
 #include "Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.h"
 #include "Programs/RngManipulation/PokemonBDSP_StarterRng.h"
+#include "Programs/RngManipulation/PokemonBDSP_WildRng.h"
 
 #include "Programs/TestPrograms/PokemonBDSP_ShinyEncounterTester.h"
 #include "Programs/TestPrograms/PokemonBDSP_SoundListener.h"
@@ -104,6 +105,7 @@ std::vector<PanelEntry> PanelListFactory::make_panels() const{
         ret.emplace_back(make_SingleSwitchProgram<IntroSeedFinder>());
         ret.emplace_back(make_SingleSwitchProgram<StateRecovery>());
         ret.emplace_back(make_SingleSwitchProgram<StarterRng>());
+        ret.emplace_back(make_SingleSwitchProgram<WildRng>());
     }
     if (STATIC_GLOBALS.DEVELOPER_MODE){
         ret.emplace_back("---- Developer Tools ----");
