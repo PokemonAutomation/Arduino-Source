@@ -202,6 +202,10 @@ QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
     }
 
     m_metaobject->disconnect();
+    //  Direct connection: runs on the camera's frame delivery thread, so frames
+    //  aren't queued onto the GUI thread while waiting for the display to catch
+    //  up. The hop to the QML sink below must stay queued because the QML sink
+    //  belongs to the GUI thread.
     m_metaobject->connect(
         m_video_sink.get(), &QVideoSink::videoFrameChanged,
         qml_sink, [this, qml_sink](const QVideoFrame& frame){
@@ -212,7 +216,8 @@ QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
             }, Qt::QueuedConnection);
 
             report_rendered_frame(now);
-        }
+        },
+        Qt::DirectConnection
     );
 
     return display;
