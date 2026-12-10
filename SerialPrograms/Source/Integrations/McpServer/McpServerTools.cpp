@@ -900,9 +900,9 @@ void register_mcp_tools(
         "Close SerialPrograms, as if the user closed its main window. "
         "This stops any running program and ends this MCP connection.",
         parse_json(no_arguments_schema),
-        [close_app = std::move(close_app)](const JsonValue&){
+        [close_serial_programs = std::move(close_app)](const JsonValue&){
             global_logger_tagged().log("[McpServer] An agent asked to close SerialPrograms.", COLOR_BLUE);
-            close_app();
+            close_serial_programs();
             return McpToolResult::text("SerialPrograms is closing.");
         }
     );
