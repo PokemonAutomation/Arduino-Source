@@ -53,6 +53,8 @@ public:
     //  Throws `InternalProgramError` if allocation_size is too small.
     MemoryPool(size_t allocation_size, size_t max_allocations);
 
+    size_t bytes_allocated() const;
+
     //  The # of blocks live, handed out by `allocate()` and not yet `free()`d.
     size_t current_allocations() const;
     //  The total # of blocks the pool holds: live + unused.

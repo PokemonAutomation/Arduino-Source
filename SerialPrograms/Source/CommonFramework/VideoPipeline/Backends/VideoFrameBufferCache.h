@@ -49,10 +49,11 @@ public:
     void run() noexcept override;
 
 private:
-    VideoFrameBufferCache();
     ~VideoFrameBufferCache();
     VideoFrameBufferCache(const VideoFrameBufferCache&) = delete;
     void operator=(const VideoFrameBufferCache&) = delete;
+
+    VideoFrameBufferCache();
 
     //  The most blocks a single pool holds while they are not live. Grows past
     //  this only while more blocks are live, and trims back down to it.
