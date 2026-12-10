@@ -127,14 +127,15 @@ private:
             : cache(logger)
         {}
         QVideoFrameCache cache;
-        //  Single-slot flow control without a CAS. The camera thread is the
-        //  sole writer of posted_frame_seqnum (release store) and the GUI
-        //  thread the sole writer of rendered_frame_seqnum (release store);
-        //  both are read with acquire loads. A delivery is queued only when
-        //  the newest frame is newer than the last delivered one and no
-        //  delivery is pending, so at most one event is ever in flight.
-        std::atomic<size_t> posted_frame_seqnum{0};
-        std::atomic<size_t> rendered_frame_seqnum{0};
+        //  Single-slot flow control without a CAS: local event counters.
+        //  The camera thread increments posted_count when it queues a delivery
+        //  (release store); the GUI thread increments consumed_count when the
+        //  queued handler runs (release store). Both read with acquire loads.
+        //  Each counter only ever goes up by 1 per event, so posted != consumed
+        //  means a delivery is pending and equality is wrap-safe at any width.
+        //  At most one event is ever in flight.
+        std::atomic<size_t> posted_count{0};
+        std::atomic<size_t> consumed_count{0};
         //  Seqnum of the last frame rendered by the queued GUI lambda. Only
         //  touched on the GUI thread. Used to skip redundant re-renders while
         //  the GUI catches up (several queued events may carry the same frame).
