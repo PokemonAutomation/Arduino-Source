@@ -16,6 +16,11 @@
 #include <fstream>
 #include <limits>
 #include <iostream>
+#include <opencv2/core/version.hpp>
+#if CV_VERSION_MAJOR >= 5
+//  OpenCV 5 moved the 2D geometry functions out of imgproc.
+#include <opencv2/geometry.hpp>
+#endif
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
 #include "Common/Cpp/Hardware/FloatingPointMode.h"
