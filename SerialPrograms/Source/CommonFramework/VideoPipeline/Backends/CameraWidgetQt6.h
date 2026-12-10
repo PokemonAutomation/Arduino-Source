@@ -127,11 +127,15 @@ private:
 
 private:
     CameraVideoSource& m_source;
-    //  Set on the camera's frame delivery thread when a repaint is needed.
-    //  At most one repaint is queued on the GUI thread at a time; the handler
-    //  resets it. The frame itself is read from the source's cache (which is
-    //  thread-safe) in paintEvent(), so no frame state is shared across threads.
-    std::atomic<bool> m_repaint_scheduled{false};
+    //  Single-slot flow control without a CAS. The camera thread is the sole
+    //  writer of m_posted_frame_seqnum (release store) and the GUI thread the
+    //  sole writer of m_rendered_frame_seqnum (release store); both are read
+    //  with acquire loads. A repaint is queued only when the newest frame is
+    //  newer than the last rendered one and no repaint is pending, so at most
+    //  one event is ever in flight. paintEvent() reads the frame from the
+    //  source's cache (which is thread-safe), so no frame state crosses threads.
+    std::atomic<size_t> m_posted_frame_seqnum{0};
+    std::atomic<size_t> m_rendered_frame_seqnum{0};
 
     LifetimeSanitizer m_sanitizer;
 };
