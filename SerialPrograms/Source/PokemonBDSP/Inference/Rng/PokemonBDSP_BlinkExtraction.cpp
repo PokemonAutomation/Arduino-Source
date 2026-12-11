@@ -14,7 +14,8 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
-double blink_resting_match(const std::vector<BlinkMatchSample>& samples){
+//  Where the watcher sits when the eye is open: the median match.
+static double blink_resting_match(const std::vector<BlinkMatchSample>& samples){
     if (samples.empty()){
         return 0.0;
     }

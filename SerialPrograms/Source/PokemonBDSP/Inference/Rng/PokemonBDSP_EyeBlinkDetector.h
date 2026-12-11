@@ -119,6 +119,9 @@ private:
 
     std::string m_crop_folder;
 
+    //  The newest frame scored. The watcher runs more often than new frames arrive.
+    WallClock m_last_frame = WallClock::min();
+
     mutable SpinLock m_lock;
     std::vector<BlinkMatchSample> m_samples;
     double m_last_match;

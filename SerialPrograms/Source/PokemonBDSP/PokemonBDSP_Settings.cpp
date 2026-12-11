@@ -155,7 +155,7 @@ GameSettings::GameSettings()
     )
     , m_rng_debug(
         "<font size=4><b>RNG Debugging:</b></font> (developer mode) Files go to the "
-        "user files folder and can be replayed with the scripts in test_data."
+        "user files folder and can be read with the scripts in SerialPrograms/Scripts/PokemonBDSP."
     )
     , SAVE_EYE_LOCATOR_CROPS(
         "<b>Save eye locator crops:</b><br>While an eye is being located from its blinks, "
