@@ -35,7 +35,7 @@ MemoryPool::MemoryPool(MemoryPool&& x) noexcept
     x.m_free = nullptr;
 }
 
-void MemoryPool::operator=(MemoryPool&& x){
+void MemoryPool::operator=(MemoryPool&& x) noexcept{
     if (this == &x){
         return;
     }
@@ -132,7 +132,7 @@ void* MemoryPool::allocate(){
     return ret;
 }
 
-void MemoryPool::free_and_release(void* ptr){
+void MemoryPool::free_and_release(void* ptr) noexcept{
     if (ptr == nullptr){
         return;
     }
@@ -144,7 +144,7 @@ void MemoryPool::free_and_release(void* ptr){
 }
 
 
-void MemoryPool::free(void* ptr){
+void MemoryPool::free(void* ptr) noexcept{
     if (ptr == nullptr){
         return;
     }
