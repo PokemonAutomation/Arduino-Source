@@ -4,7 +4,10 @@
  * 
  */
 
-#ifdef UNIX_LINK_TESSERACT
+// We hope to ship our own Tesseract build on Linux and macOS too.
+// For now their Tesseract backend compiles this wrapper against the system library.
+// On Windows the same implementation is built into tesseractPA.dll.
+#if defined(UNIX_LINK_TESSERACT) || defined(PA_BUILD_TESSERACT_DLL)
 
 #include "TesseractPA.h"
 
@@ -13,11 +16,6 @@
 #include <iostream>
 using std::cout;
 using std::endl;
-
-
-// We hope to use our own Tesseract build in future for Unix systems too.
-// But right now to run on Linux and Mac we need to use external Tesseract library API directly.
-// So the Tesseract API wrapper is defined here to match Windows.
 
 
 struct TesseractAPI_internal{
@@ -66,7 +64,7 @@ void Tesseract_delete(char* text){
 }
 
 
-#endif // UNIX_LINK_TESSERACT
+#endif
 
 
 

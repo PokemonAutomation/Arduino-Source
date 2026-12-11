@@ -18,7 +18,7 @@
 
 #ifdef _WIN32
 
-#ifdef _WINDLL
+#if defined(PA_BUILD_TESSERACT_DLL) || defined(_WINDLL)
 #define TESSERACT_EXPORT __declspec(dllexport)
 #else
 #define TESSERACT_EXPORT __declspec(dllimport)
@@ -45,11 +45,8 @@
 extern "C" {
 #endif
 
-// We build a custom Tesseract library,
-// https://github.com/PokemonAutomation/Tesseract-OCR_for_Windows
-// to ship with SerialProgram on Windows, in the form of tesseractPA.dll.
-// The following C API is a wrapper for the raw Tesseract API. The wrapper
-// along with Tesseract itself is implemented in tesseractPA.dll.
+// Windows ships this C interface and the OCR engine together in tesseractPA.dll.
+// Linux and macOS compile the same wrapper against the system Tesseract library.
 struct TesseractAPI_internal;
 TESSERACT_EXPORT TesseractAPI_internal* TesseractAPI_construct(
     const char* path, const char* language
