@@ -67,7 +67,7 @@ public:
             "<b>Video Buffer Cache Half-Life:</b><br>"
             "How quickly an unused video buffer cache should shrink in size.",
             LockMode::UNLOCK_WHILE_RUNNING,
-            "10 s"
+            std::chrono::seconds(1), "10 s"
         )
     {
         PA_ADD_OPTION(SHOW_ALL_FPS);
@@ -86,7 +86,7 @@ public:
     SimpleIntegerOption<uint8_t> AUTO_RESET_SECONDS;
     BooleanCheckBoxOption FORCE_FULL_COLOR_RANGE;
     BooleanCheckBoxOption USE_QT_YUV_CONVERSION;
-    MicrosecondsOption VIDEO_BUFFER_CACHE_HALF_LIFE;
+    MillisecondsOption VIDEO_BUFFER_CACHE_HALF_LIFE;
 };
 
 
