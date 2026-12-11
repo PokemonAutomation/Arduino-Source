@@ -37,9 +37,6 @@ struct TickFit{
 };
 
 
-// Where the watcher sits when the eye is open: the median match.
-double blink_resting_match(const std::vector<BlinkMatchSample>& samples);
-
 struct BlinkThresholdStats{
     double typical_depth = -1;
     double noise = 0;

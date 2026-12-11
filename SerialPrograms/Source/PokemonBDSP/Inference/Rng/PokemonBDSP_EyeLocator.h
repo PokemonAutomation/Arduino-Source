@@ -39,7 +39,7 @@ struct EyeLocateConfig{
     double minimum_difference = 20.0;
     size_t minimum_component_area = 10;
     double maximum_changed_fraction = 0.30;
-    int minimum_event_side = 0;         // changed areas touching the edge of the eye box are ignored
+    int minimum_event_side = 0;         // events narrower than this (in pixels) are ignored; 0 turns this off
 
     // group blink frames together
     Milliseconds event_gap = std::chrono::milliseconds(250);

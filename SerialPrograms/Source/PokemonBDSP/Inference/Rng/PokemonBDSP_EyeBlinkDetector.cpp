@@ -179,6 +179,12 @@ void EyeBlinkWatcher::hide_tracking_box(){
 }
 
 bool EyeBlinkWatcher::process_frame(const ImageViewRGB32& frame, WallClock timestamp){
+    //  Score each frame once, even if it is handed over again.
+    if (timestamp == m_last_frame){
+        return false;
+    }
+    m_last_frame = timestamp;
+
     if (!m_crop_folder.empty()){
         ImageRGB32 crop = crop_at_reference_scale(frame, m_detector.search_box());
         if (crop){
