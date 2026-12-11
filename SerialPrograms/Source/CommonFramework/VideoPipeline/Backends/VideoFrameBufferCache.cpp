@@ -84,19 +84,42 @@ ImageRGB32 VideoFrameBufferCache::make(Resolution resolution){
 
     std::lock_guard<Mutex> lg(m_lock);
     const WallClock now = current_time();
+    //  Adding the entry to the map is the first allocation. If it throws (a
+    //  too-small block size, or `bad_alloc`), `try_emplace` leaves the map
+    //  untouched and the exception propagates - strong safety.
     auto ret = m_buffer_cache.try_emplace(resolution, resolution, allocation_size, *this);
     Entry& entry = ret.first->second;
+
+    if (ret.second){
+        //  A fresh entry: register it with the runner, one period out. If the
+        //  registration's allocation throws, unwind the map node and pass the
+        //  exception up; `add_runnable()` has already undone its own side.
+        try{
+            global_periodic_runner().add_runnable(entry, MIN_PERIOD);
+        }catch (...){
+            m_buffer_cache.erase(ret.first);
+            throw;
+        }
+    }
     ++entry.allocations_this_window;
 
     //  The allocation is a qualifying event.
-    if (ret.second){
-        //  A fresh entry: its first run is scheduled one period out.
-        global_periodic_runner().add_runnable(entry, MIN_PERIOD);
-    }
     qualify_locked(entry, now);
 
     MemoryPool& pool = entry.pool;
-    void* buffer = pool.allocate();
+    void* buffer;
+    try{
+        buffer = pool.allocate();
+    }catch (...){
+        //  The block could not be had: put the entry back the way it was -
+        //  unregister and erase if this call created it - and pass the
+        //  exception up.
+        if (ret.second){
+            global_periodic_runner().remove_runnable(entry);
+            m_buffer_cache.erase(ret.first);
+        }
+        throw;
+    }
 
     //  Hand the block back when the image is destroyed. The entry lives in the
     //  map, and `std::map` keeps element addresses stable, so the pointer stays
@@ -122,9 +145,18 @@ ImageRGB32 VideoFrameBufferCache::make(Resolution resolution){
         }
     };
 
-    return ImageRGB32(std::make_unique<ImageRGB32_CustomFree>(
-        buffer, bytes_per_row, resolution.width, resolution.height, std::move(freer)
-    ));
+    try{
+        return ImageRGB32(std::make_unique<ImageRGB32_CustomFree>(
+            buffer, bytes_per_row, resolution.width, resolution.height, std::move(freer)
+        ));
+    }catch (...){
+        //  The owner could not be built: hand the block back to the pool and
+        //  pass the exception up. The entry keeps the allocation count and its
+        //  schedule; a block it holds with nothing live is released by the
+        //  next prune.
+        pool.free(buffer);
+        throw;
+    }
 }
 
 const VideoFrameBufferCache::Entry* VideoFrameBufferCache::find_entry(Resolution resolution){
@@ -240,10 +272,15 @@ void VideoFrameBufferCache::prune_entry_locked(Entry& entry){
 
     const size_t bytes_after = pool.bytes_allocated();
     if (bytes_before != bytes_after){
-        global_logger_tagged().log(
-            "Pruning video frame buffers for " + entry.resolution.to_string() + "... " +
-            tostr_bytes(bytes_before) + " -> " + tostr_bytes(bytes_after)
-        );
+        //  Logging can throw (the logger allocates); a failure to report a
+        //  prune must not undo or interrupt it.
+        try{
+            global_logger_tagged().log(
+                "Pruning video frame buffers for " + entry.resolution.to_string() + "... " +
+                tostr_bytes(bytes_before) + " -> " + tostr_bytes(bytes_after)
+            );
+        }catch (...){
+        }
     }
 
     if (pool.current_allocations() == 0 && pool.total_allocations() == 0 &&

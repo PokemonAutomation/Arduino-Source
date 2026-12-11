@@ -36,6 +36,13 @@
  *  `MemoryPool` is not synchronized, so the mutex guards `make()`, the freer
  *  that returns a buffer, and the entry prunes.
  *
+ *  The operations are strongly exception safe: `make()` unwinds its map node
+ *  (and the runner registration) and passes the exception up if the
+ *  registration or the block allocation throws; the free path only does
+ *  operations that cannot throw; retirement moves map nodes, which does not
+ *  allocate; and a logging failure on the prune path is swallowed rather than
+ *  undoing or interrupting the prune.
+ *
  */
 
 #ifndef PokemonAutomation_VideoPipeline_VideoFrameBufferCache_H
