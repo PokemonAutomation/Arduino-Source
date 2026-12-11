@@ -202,15 +202,15 @@ private:
 
 void add_tests_DestinationMarkerDetector(UnitTestDatabase& database){
     //  Minimap screenshot: the marker within the minimap (yellow while the radar beam is over it).
-    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/minimap-screenshot-20240915-145701027668.png", MINIMAP_BOX, true);
+    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/yellow-radar-minimap-destination.png", MINIMAP_BOX, true);
 
     //  "You arrived at your destination!" screenshots: the orange marker at the top right.
-    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/screenshot-20240911-162631648696.png", ARRIVED_BOX, false);
-    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/screenshot-20240911-162651659043.png", ARRIVED_BOX, false);
-    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/screenshot-20240911-162652407293.png", ARRIVED_BOX, false);
-    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/screenshot-20260306-170254148635.png", ARRIVED_BOX, false);
-    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/screenshot-20261207-165841701241.png", ARRIVED_BOX, false);
-    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/screenshot-20261207-172508006798.png", ARRIVED_BOX, false);
+    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/arrived-destination-1.png", ARRIVED_BOX, false);
+    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/arrived-destination-2.png", ARRIVED_BOX, false);
+    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/arrived-destination-3.png", ARRIVED_BOX, false);
+    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/arrived-destination-4.png", ARRIVED_BOX, false);
+    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/arrived-destination-lgpawn-dark-1.png", ARRIVED_BOX, false);
+    database.add<Test_DestinationMarkerDetector>("PokemonSV/DestinationMarkerDetector/arrived-destination-lgpawn-dark-2.png", ARRIVED_BOX, false);
 }
 
 
