@@ -178,7 +178,10 @@ void VideoFrameBufferCache::prune_locked(){
         MemoryPool& pool = it->second.pool;
         bytes_before += pool.bytes_allocated();
 
-        if (pool.current_allocations() == 0 && pool.peak_allocations() == 0){
+        if (pool.current_allocations() == 0 &&
+            pool.peak_allocations() == 0 &&
+            pool.total_allocations() == 0
+        ){
             //  Nothing live and nothing allocated in this window: the entry
             //  is idle, so drop it entirely. The pool's destructor frees the
             //  unused blocks it may still hold. Safe against the freer: a
@@ -189,7 +192,7 @@ void VideoFrameBufferCache::prune_locked(){
         }
 
         //  Keep twice the peak of this window, but at least half the pool's
-        //  current size, so unused blocks decay with a 60-second half-life.
+        //  current size, so unused blocks decay with a m_period half-life.
         const size_t target = std::max(pool.peak_allocations() * 2, pool.total_allocations() / 2);
 
 //        cout << "pool.peak_allocations() = " << pool.peak_allocations() << endl;
