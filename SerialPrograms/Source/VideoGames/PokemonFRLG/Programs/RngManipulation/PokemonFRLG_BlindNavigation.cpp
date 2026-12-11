@@ -520,12 +520,7 @@ void activate_roamer(ProControllerContext& context, Language language, uint64_t 
         pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "de HOENN!" / "di HOENN!" gets pushed to a new line
     }
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "Finally, the Network Machine..."
-    if (language == Language::Italian){
-        pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "potenzialita!" gets pushed to a new line
-    }
-    if (language != Language::Italian){                 // Italian has no separate "Thanks to you..." box
-        pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "<Player>, I owe it all to you!"
-    }
+    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "<Player>, I owe it all to you!"
     pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - offset));
                                                         // "Thanks to you, my dream came true..."
     pbf_press_button(context, BUTTON_A, 200ms, 800ms);  // finalize roamer and exit dialogue
