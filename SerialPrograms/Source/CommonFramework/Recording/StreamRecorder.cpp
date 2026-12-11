@@ -177,7 +177,11 @@ void StreamRecording::push_frame(std::shared_ptr<const VideoFrame> frame){
         return;
     }
 
-    qint64 frame_time = frame->frame.startTime();
+    const QVideoFrame* qt_frame = to_QVideoFrame(*frame);
+    if (qt_frame == nullptr){
+        return;
+    }
+    qint64 frame_time = qt_frame->startTime();
     do{
         if (m_buffered_frames.empty()){
             break;
@@ -376,8 +380,9 @@ void StreamRecording::internal_run(){
             }
         }
 //        cout << "Before: " << m_video_input << endl;
-        if (current_frame && m_video_input->sendVideoFrame(current_frame->frame)){
-//            cout << "push frame: " << current_frame->frame.startTime() << endl;
+        //  push_frame() buffers only frames that have a QVideoFrame.
+        if (current_frame && m_video_input->sendVideoFrame(*to_QVideoFrame(*current_frame))){
+//            cout << "push frame: " << to_QVideoFrame(*current_frame)->startTime() << endl;
             current_frame.reset();
             progress_made = true;
         }
@@ -686,7 +691,11 @@ void StreamRecording2::push_frame(std::shared_ptr<const VideoFrame> frame){
             return;
         }
 
-        qint64 frame_time = frame->frame.startTime();
+        const QVideoFrame* qt_frame = to_QVideoFrame(*frame);
+        if (qt_frame == nullptr){
+            return;
+        }
+        qint64 frame_time = qt_frame->startTime();
         do{
             if (m_buffered_frames.empty()){
                 break;
@@ -774,8 +783,9 @@ void StreamRecording2::process(){
             }
         }
 //        cout << "Before: " << m_video_input << endl;
-        if (m_current_frame && m_video_input->sendVideoFrame(m_current_frame->frame)){
-//            cout << "push frame: " << current_frame->frame.startTime() << endl;
+        //  push_frame() buffers only frames that have a QVideoFrame.
+        if (m_current_frame && m_video_input->sendVideoFrame(*to_QVideoFrame(*m_current_frame))){
+//            cout << "push frame: " << to_QVideoFrame(*m_current_frame)->startTime() << endl;
             m_current_frame.reset();
             progress_made = true;
         }

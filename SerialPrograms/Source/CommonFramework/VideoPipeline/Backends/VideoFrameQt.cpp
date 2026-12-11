@@ -5,6 +5,9 @@
  */
 
 #include <QVideoFrameFormat>
+#include "CommonFramework/ImageTypes/ImageRGB32_Qt.h"
+#include "CommonFramework/GlobalSettingsPanel.h"
+#include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
 #include "CommonFramework/VideoPipeline/YUVFrameConversion.h"
 #include "VideoFrameQt.h"
 
@@ -113,6 +116,38 @@ ImageRGB32 frame_to_ImageRGB32(const QVideoFrame& frame, bool force_full_range){
     ImageRGB32 image = convert_YUV_frame_to_ImageRGB32(view, force_full_range);
     source.unmap();
     return image;
+}
+
+ImageRGB32 QVideoFrame_to_ImageRGB32(const QVideoFrame& frame, bool force_full_range){
+    //  Convert YUV frames with our own kernels in place of Qt's QVideoFrame::toImage().
+    //  They are several times faster. They also use the color range the frame declares,
+    //  which Qt's CPU conversion on Linux ignores, and the right matrix for BT.601 full
+    //  range, which Qt's GPU conversion gets wrong. Our conversion returns an empty image
+    //  for the formats it doesn't handle. Qt converts those below.
+    ImageRGB32 image;
+    const VideoPipelineOptions& options = *GlobalSettings::instance().VIDEO_PIPELINE;
+    if (!options.USE_QT_YUV_CONVERSION){
+        image = frame_to_ImageRGB32(frame, force_full_range);
+    }
+    if (!image){
+        QImage qimage = frame.toImage();
+        QImage::Format format = qimage.format();
+        if (format != QImage::Format_ARGB32 && format != QImage::Format_RGB32){
+            qimage = qimage.convertToFormat(QImage::Format_ARGB32);
+        }
+        image = QImage_to_ImageRGB32(qimage);
+    }
+    return image;
+}
+
+
+ImageRGB32 QtVideoFrame::to_ImageRGB32(bool force_full_range) const{
+    return QVideoFrame_to_ImageRGB32(frame, force_full_range);
+}
+
+const QVideoFrame* to_QVideoFrame(const VideoFrame& frame){
+    const QtVideoFrame* qt_frame = dynamic_cast<const QtVideoFrame*>(&frame);
+    return qt_frame == nullptr ? nullptr : &qt_frame->frame;
 }
 
 
