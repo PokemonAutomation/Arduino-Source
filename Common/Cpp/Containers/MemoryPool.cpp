@@ -132,6 +132,18 @@ void* MemoryPool::allocate(){
     return ret;
 }
 
+void MemoryPool::free_and_release(void* ptr){
+    if (ptr == nullptr){
+        return;
+    }
+
+    //  Hand the block back to the allocator instead of parking it on the free
+    //  list. The block was never on the free list, so the list is untouched.
+    aligned_free(ptr);
+    m_current_allocations--;
+}
+
+
 void MemoryPool::free(void* ptr){
     if (ptr == nullptr){
         return;

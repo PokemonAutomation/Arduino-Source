@@ -283,7 +283,59 @@ public:
 };
 
 
-}
+//  `free_and_release()` hands a returned block back to the allocator instead of
+//  the free list: the pool's counters drop, and a later `allocate()` grows the
+//  pool again instead of handing the released block back out.
+class Test_MemoryPool_FreeAndRelease : public UnitTest{
+public:
+    Test_MemoryPool_FreeAndRelease()
+        : UnitTest("Common::MemoryPool - free_and_release() returns a block without caching it")
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        constexpr size_t BLOCK_SIZE = 64;
+        MemoryPool pool(BLOCK_SIZE, 16);
+
+        std::vector<std::string> errors;
+
+        void* released = pool.allocate();
+        void* kept = pool.allocate();
+        errors.push_back(check(pool.current_allocations() == 2, "Two blocks should be live."));
+
+        pool.free_and_release(released);
+        errors.push_back(check(pool.current_allocations() == 1, "A released block should not stay live."));
+        errors.push_back(check(pool.total_allocations() == 1, "A released block should not stay in the pool."));
+        errors.push_back(check(pool.peak_allocations() == 2, "free_and_release() should not touch the peak."));
+
+        //  The remaining block is untouched and still usable.
+        fill_and_check((uint8_t*)kept, BLOCK_SIZE, 7);
+        pool.free(kept);
+
+        //  The free list is intact: the next `allocate()` hands out the block
+        //  that was freed normally, not the released one (which left the pool
+        //  entirely: the total dropped to one above).
+        void* fresh = pool.allocate();
+        errors.push_back(check(fresh == kept, "allocate() should hand out the normally freed block."));
+        errors.push_back(check(pool.total_allocations() == 1, "The pool should be unchanged by the allocate()."));
+        fill_and_check((uint8_t*)fresh, BLOCK_SIZE, 8);
+        pool.free(fresh);
+
+        //  Releasing the last block leaves the pool empty.
+        void* only = pool.allocate();
+        pool.free_and_release(only);
+        errors.push_back(check(pool.total_allocations() == 0, "The pool should be empty after releasing its last block."));
+
+        for (const std::string& error : errors){
+            if (!error.empty()){
+                return UnitTestResult(error);
+            }
+        }
+        return true;
+    }
+};
+
+
+} // anonymous namespace
 
 
 
@@ -293,8 +345,8 @@ void add_tests_MemoryPool(UnitTestDatabase& database){
     database.add<Test_MemoryPool_Move>();
     database.add<Test_MemoryPool_TooSmall>();
     database.add<Test_MemoryPool_PruneTo>();
+    database.add<Test_MemoryPool_FreeAndRelease>();
 }
-
 
 
 }

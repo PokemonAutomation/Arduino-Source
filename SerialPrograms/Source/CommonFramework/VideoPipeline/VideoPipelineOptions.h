@@ -10,6 +10,7 @@
 #include "Common/Cpp/Options/GroupOption.h"
 #include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
+#include "Common/Cpp/Options/TimeDurationOption.h"
 #include "Backends/CameraImplementations.h"
 
 namespace PokemonAutomation{
@@ -62,6 +63,16 @@ public:
             LockMode::UNLOCK_WHILE_RUNNING,
             false
         )
+        , VIDEO_BUFFER_CACHE_HALF_LIFE(
+            "<b>Video Buffer Cache Half-Life:</b><br>"
+            "How often the video frame buffer cache prunes each resolution's pool of frame "
+            "buffers, keeping at most half of what it held (a 60-second half-life by "
+            "default), and resets its caching-gate measurement window. Lower values give "
+            "back the memory of resolutions that stopped being used sooner; higher values "
+            "keep frame buffers warm for longer.",
+            LockMode::UNLOCK_WHILE_RUNNING,
+            "60 s"
+        )
     {
         PA_ADD_OPTION(SHOW_ALL_FPS);
         PA_ADD_OPTION(VIDEO_BACKEND0);
@@ -69,6 +80,7 @@ public:
         PA_ADD_OPTION(AUTO_RESET_SECONDS);
         PA_ADD_OPTION(FORCE_FULL_COLOR_RANGE);
         PA_ADD_OPTION(USE_QT_YUV_CONVERSION);
+        PA_ADD_OPTION(VIDEO_BUFFER_CACHE_HALF_LIFE);
     }
 
 public:
@@ -78,6 +90,7 @@ public:
     SimpleIntegerOption<uint8_t> AUTO_RESET_SECONDS;
     BooleanCheckBoxOption FORCE_FULL_COLOR_RANGE;
     BooleanCheckBoxOption USE_QT_YUV_CONVERSION;
+    MicrosecondsOption VIDEO_BUFFER_CACHE_HALF_LIFE;
 };
 
 
