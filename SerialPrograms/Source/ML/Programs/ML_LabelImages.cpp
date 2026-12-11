@@ -860,13 +860,13 @@ std::string LabelImages::selected_label() const{
 }
 
 void LabelImages::set_selected_label(const std::string& slug){
-    size_t index = FORM_LABEL.database().search_index_by_slug(slug);
+    size_t index = FORM_LABEL.database()->search_index_by_slug(slug);
     if (index != SIZE_MAX){
         LABEL_TYPE.set_value(0);
         FORM_LABEL.set_by_index(index);
         return;
     }
-    index = CUSTOM_SET_LABEL.database().search_index_by_slug(slug);
+    index = CUSTOM_SET_LABEL.database()->search_index_by_slug(slug);
     if (index != SIZE_MAX){
         LABEL_TYPE.set_value(1);
         CUSTOM_SET_LABEL.set_by_index(index);
