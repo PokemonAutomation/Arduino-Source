@@ -32,8 +32,14 @@ public:
 
     void trigger_run_now(Runnable& runnable) noexcept;
 
+    //  Runs `runnable` every `period`. The first run is scheduled `period`
+    //  from now; registration does not run the runnable. A caller that wants
+    //  an immediate run can do it manually.
     void add_runnable(Runnable& runnable, WallDuration period);
     void remove_runnable(Runnable& runnable) noexcept;
+    //  Changes `period` and schedules the next run `period` from now, whether
+    //  or not the runnable is running right now. Safe to call from inside
+    //  `run()`.
     void edit_duration(Runnable& runnable, WallDuration period) noexcept;
 
     //  If the slot after the one being fired is already in the past, the

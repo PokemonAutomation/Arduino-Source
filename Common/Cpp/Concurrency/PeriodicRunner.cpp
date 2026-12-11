@@ -87,7 +87,10 @@ void PeriodicRunner::add_runnable(Runnable& runnable, WallDuration period){
     {
         std::lock_guard<Mutex> lg(m_lock);
 
-        WallClock next = current_time();
+        //  The first run is scheduled one period from now; registration does
+        //  not run the runnable. A caller that wants an immediate run can do
+        //  it manually.
+        WallClock next = current_time() + period;
 
         auto ret = m_runnables.emplace(
             std::piecewise_construct,
@@ -97,6 +100,9 @@ void PeriodicRunner::add_runnable(Runnable& runnable, WallDuration period){
         if (!ret.second){
             return;
         }
+        //  The entry's `next` must match the schedule key: the rest of the
+        //  runner finds schedule nodes by it.
+        ret.first->second.next = next;
 
         try{
             m_schedule.emplace(next, ret.first);
@@ -135,12 +141,9 @@ void PeriodicRunner::edit_duration(Runnable& runnable, WallDuration period) noex
 
         runnable_iter->second.period = period;
 
-        //  Already running right now!
-        if (!runnable_iter->second.busy){
-            return;
-        }
-
-        //  Find the corresponding schedule entry.
+        //  Find the corresponding schedule entry. This happens whether or not
+        //  the runnable is running right now: the next run is always
+        //  rescheduled to one period from now.
         auto schedule_iter = m_schedule.find(runnable_iter->second.next);
 //        cout << "Edit - Next = " << std::chrono::duration_cast<Milliseconds>(runnable_iter->second.next - current_time()).count() << endl;
         while (true){
