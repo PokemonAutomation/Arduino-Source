@@ -22,27 +22,27 @@ public:
         const StringSelectDatabase& database, const std::string& default_slug
     )
         : EditableTableRow(parent_table)
-        , m_database(database)
-        , m_default_slug(default_slug)
         , cell(database, LockMode::LOCK_WHILE_RUNNING, default_slug)
     {
         PA_ADD_OPTION(cell);
     }
+    StringSelectTableRow(
+        EditableTableOption& parent_table,
+        std::shared_ptr<const StringSelectDatabase> database, size_t default_index
+    )
+        : EditableTableRow(parent_table)
+        , cell(std::move(database), LockMode::LOCK_WHILE_RUNNING, default_index)
+    {
+        PA_ADD_OPTION(cell);
+    }
     virtual std::unique_ptr<EditableTableRow> clone() const{
-        std::unique_ptr<StringSelectTableRow> ret(new StringSelectTableRow(parent(), m_database, m_default_slug));
-        //  If the cell's list was replaced, that list belongs to this cell, so give the
-        //  copy its own copy of it.
-        const StringSelectDatabase& current = cell.database();
-        if (&current != &m_database){
-            ret->cell.set_database(current);
-        }
-        ret->cell.set_by_index(cell.index());
+        StringSelectCell::Snapshot current = cell.snapshot();
+        std::unique_ptr<StringSelectTableRow> ret(new StringSelectTableRow(
+            parent(), current.database, current.default_index
+        ));
+        ret->cell.set_by_index(current.index);
         return ret;
     }
-
-private:
-    const StringSelectDatabase& m_database;
-    const std::string m_default_slug;
 
 public:
     StringSelectCell cell;

@@ -7,7 +7,8 @@
 #ifndef PokemonAutomation_CommonTools_Options_StringSelectOption_H
 #define PokemonAutomation_CommonTools_Options_StringSelectOption_H
 
-#include <stdint.h>
+#include <memory>
+#include <string>
 #include <vector>
 #include "Common/Cpp/Color.h"
 #include "Common/Cpp/Containers/Pimpl.h"
@@ -88,6 +89,15 @@ public:
     void operator=(const StringSelectCell&) = delete;
 
 public:
+    //  The list of choices and the current choice at one moment.
+    //  This never changes, even if the cell does.
+    struct Snapshot{
+        std::shared_ptr<const StringSelectDatabase> database;
+        size_t default_index;
+        size_t index;
+    };
+
+public:
     StringSelectCell(
         const StringSelectDatabase& database,
         LockMode lock_while_running,
@@ -98,33 +108,37 @@ public:
         LockMode lock_while_running,
         const std::string& default_slug
     );
+    StringSelectCell(
+        std::shared_ptr<const StringSelectDatabase> database,
+        LockMode lock_while_running,
+        size_t default_index
+    );
+
+    Snapshot snapshot() const;
 
     size_t default_index() const;
-    const std::string& default_slug() const;
+    std::string default_slug() const;
 
     size_t index() const;
-    const std::string& slug() const{
-        return entry().slug;
-    }
-    const std::string& display_name() const{
-        return entry().display_name;
-    }
-    const StringSelectEntry& entry() const;
+    std::string slug() const;
+    std::string display_name() const;
+    StringSelectEntry entry() const;
 
     void set_by_index(size_t index);
     std::string set_by_slug(const std::string& slug);
     std::string set_by_name(const std::string& display_name);
 
-    const StringSelectDatabase& database() const;
-    // Also gives how many times the list was replaced, read together with the list.
-    // Compare it to tell whether the list changed, since a new list can reuse the address of a freed one.
-    const StringSelectDatabase& database(uint64_t& generation) const;
+    //  Returns the list at this moment. Replacing the cell's list does not affect it.
+    std::shared_ptr<const StringSelectDatabase> database() const;
 
-    // Replace the list of choices, for a list that depends on other options.
-    // The current choice is kept if the new list has it, and otherwise changes to a default or the first entry
-    // References from database(), entry(), slug(), display_name() and default_slug()
-    // stay valid through one replacement, but not two.
-    void set_database(StringSelectDatabase database);
+    //  Replace the list of choices and the default, for a list that depends on other options.
+    //  An empty "default_slug" means the first entry.
+    //  The user's last choice is kept if the new list has it. Otherwise, this changes to the default.
+    //  Throws if the list is empty or doesn't have the default.
+    void set_database(
+        std::shared_ptr<const StringSelectDatabase> database,
+        const std::string& default_slug
+    );
 
 
 public:

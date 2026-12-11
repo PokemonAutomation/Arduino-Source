@@ -7,6 +7,7 @@
 #ifndef PokemonAutomation_CommonTools_Options_StringSelectWidget_H
 #define PokemonAutomation_CommonTools_Options_StringSelectWidget_H
 
+#include <memory>
 #include <QWidget>
 #include "Common/Qt/NoWheelComboBox.h"
 #include "Common/Qt/Options/ConfigWidget.h"
@@ -36,9 +37,8 @@ private:
 
 private:
     StringSelectCell& m_value;
-    //  The cell's list count when the dropdown was last filled, to fill it again when the
-    //  cell's list is replaced.
-    uint64_t m_loaded_generation = (uint64_t)0 - 1;
+    //  The list that the dropdown was last filled from.
+    std::shared_ptr<const StringSelectDatabase> m_loaded_database;
 };
 
 
