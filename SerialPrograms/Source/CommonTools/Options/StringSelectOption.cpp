@@ -141,7 +141,9 @@ bool load_json_to_string_select_database(const JsonValue& json, StringSelectData
 struct StringSelectCell::Data{
     mutable SpinLock m_lock;
     const StringSelectDatabase* m_database;
-    std::vector<std::unique_ptr<const StringSelectDatabase>> m_owned;
+
+    std::unique_ptr<const StringSelectDatabase> m_owned_current;
+    std::unique_ptr<const StringSelectDatabase> m_owned_previous;
 
     std::string m_default_slug;
     size_t m_default;
@@ -178,6 +180,30 @@ struct StringSelectCell::Data{
     //  Returns whether the choice changed.
     bool set_index(size_t index){
         WriteSpinLock lg(m_lock);
+        return set_index_locked(index);
+    }
+
+    bool set_by_slug(const std::string& slug, bool& changed){
+        WriteSpinLock lg(m_lock);
+        size_t index = m_database->search_index_by_slug(slug);
+        if (index == (size_t)0 - 1){
+            return false;
+        }
+        changed = set_index_locked(index);
+        return true;
+    }
+
+    bool set_by_name(const std::string& display_name, bool& changed){
+        WriteSpinLock lg(m_lock);
+        size_t index = m_database->search_index_by_name(display_name);
+        if (index == (size_t)0 - 1){
+            return false;
+        }
+        changed = set_index_locked(index);
+        return true;
+    }
+
+    bool set_index_locked(size_t index){
         if (index >= m_database->case_list().size()){
             index = m_default;
         }
@@ -194,16 +220,8 @@ struct StringSelectCell::Data{
         if (str == nullptr){
             return false;
         }
-        size_t index;
-        {
-            ReadSpinLock lg(m_lock);
-            index = m_database->search_index_by_slug(*str);
-        }
-        if (index == (size_t)0 - 1){
-            return false;
-        }
-        set_index(index);
-        return true;
+        bool changed;
+        return set_by_slug(*str, changed);
     }
     JsonValue to_json() const{
         ReadSpinLock lg(m_lock);
@@ -232,7 +250,8 @@ struct StringSelectCell::Data{
             index = default_index;
         }
         m_database = owned.get();
-        m_owned.emplace_back(std::move(owned));
+        m_owned_previous = std::move(m_owned_current);
+        m_owned_current = std::move(owned);
         m_default = default_index;
         m_index = index;
     }
@@ -268,7 +287,8 @@ size_t StringSelectCell::default_index() const{
     return m_data->m_default;
 }
 const std::string& StringSelectCell::default_slug() const{
-    return m_data->m_default_slug;
+    ReadSpinLock lg(m_data->m_lock);
+    return (*m_data->m_database)[m_data->m_default].slug;
 }
 
 size_t StringSelectCell::index() const{
@@ -286,29 +306,21 @@ void StringSelectCell::set_by_index(size_t index){
     }
 }
 std::string StringSelectCell::set_by_slug(const std::string& slug){
-    size_t index;
-    {
-        ReadSpinLock lg(m_data->m_lock);
-        index = m_data->m_database->search_index_by_slug(slug);
-    }
-    if (index == (size_t)0 - 1){
+    bool changed = false;
+    if (!m_data->set_by_slug(slug, changed)){
         return "Invalid Slug: " + slug;
     }
-    if (m_data->set_index(index)){
+    if (changed){
         report_value_changed(this);
     }
     return "";
 }
 std::string StringSelectCell::set_by_name(const std::string& display_name){
-    size_t index;
-    {
-        ReadSpinLock lg(m_data->m_lock);
-        index = m_data->m_database->search_index_by_name(display_name);
-    }
-    if (index == (size_t)0 - 1){
+    bool changed = false;
+    if (!m_data->set_by_name(display_name, changed)){
         return "Invalid Name: " + display_name;
     }
-    if (m_data->set_index(index)){
+    if (changed){
         report_value_changed(this);
     }
     return "";

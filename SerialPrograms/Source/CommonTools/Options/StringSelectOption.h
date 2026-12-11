@@ -116,8 +116,10 @@ public:
 
     const StringSelectDatabase& database() const;
 
-    // Replace the list of choices, for a list that depends on other options. 
+    // Replace the list of choices, for a list that depends on other options.
     // The current choice is kept if the new list has it, and otherwise changes to a default or the first entry
+    // References from database(), entry(), slug(), display_name() and default_slug()
+    // stay valid through one replacement, but not two.
     void set_database(StringSelectDatabase database);
 
 
