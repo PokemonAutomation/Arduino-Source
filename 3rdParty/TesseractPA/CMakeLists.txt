@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.24)
+project(TesseractPA LANGUAGES C CXX RC)
+
+# Standalone build of the Windows artifacts shipped in 3rdPartyBinaries.
+set(TESSERACT_SOURCE_DIR "" CACHE PATH "Path to the upstream Tesseract source tree")
+if(NOT EXISTS "${TESSERACT_SOURCE_DIR}/src/api/baseapi.cpp")
+    message(FATAL_ERROR "Set TESSERACT_SOURCE_DIR to the extracted Tesseract release.")
+endif()
+
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+set(BUILD_SHARED_LIBS OFF)
+set(BUILD_TRAINING_TOOLS OFF)
+set(BUILD_TESTS OFF)
+set(OPENMP_BUILD OFF)
+set(GRAPHICS_DISABLED ON)
+set(DISABLE_CURL ON)
+set(DISABLE_ARCHIVE ON)
+add_subdirectory("${TESSERACT_SOURCE_DIR}" tesseract EXCLUDE_FROM_ALL)
+
+add_library(tesseractPA SHARED TesseractPA.cpp TesseractPA.rc)
+set_target_properties(tesseractPA PROPERTIES DEFINE_SYMBOL PA_BUILD_TESSERACT_DLL)
+set_property(SOURCE TesseractPA.rc PROPERTY OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/NOTICE.txt")
+target_compile_features(tesseractPA PRIVATE cxx_std_17)
+target_compile_definitions(tesseractPA PRIVATE PA_TESSERACT)
+target_include_directories(tesseractPA PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/tesseract/include")
+target_link_libraries(tesseractPA PRIVATE libtesseract)
