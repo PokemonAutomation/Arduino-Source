@@ -36,6 +36,14 @@ public:
     void remove_runnable(Runnable& runnable) noexcept;
     void edit_duration(Runnable& runnable, WallDuration period) noexcept;
 
+    //  If the slot after the one being fired is already in the past, the
+    //  runner has fallen behind (a suspend, or a runnable that overruns its
+    //  period), and the missed slots between here and now would otherwise be
+    //  replayed back-to-back to catch up. Returns the first slot after the
+    //  newest one in the past, so a stalled schedule resumes from the future
+    //  instead of playing out its backlog. `next` is only moved forward.
+    static WallClock skip_missed_slots(WallClock next, WallClock now, WallDuration period) noexcept;
+
 
 private:
     void thread_body();

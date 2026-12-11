@@ -160,6 +160,16 @@ void PeriodicRunner::edit_duration(Runnable& runnable, WallDuration period) noex
     m_cv.notify_all();
 }
 
+WallClock PeriodicRunner::skip_missed_slots(WallClock next, WallClock now, WallDuration period) noexcept{
+    if (next > now || period <= WallDuration::zero()){
+        return next;
+    }
+    //  Jump to the first slot after the newest one in the past.
+    const int64_t jumps = (now - next) / period + 1;
+    return next + period * jumps;
+}
+
+
 void PeriodicRunner::thread_body(){
     while (!m_stopping){
         std::unique_lock<Mutex> lg(m_lock);
@@ -178,7 +188,11 @@ void PeriodicRunner::thread_body(){
 
         auto runnable_iter = schedule_iter->second;
 
-        WallClock next = fire_time + runnable_iter->second.period;
+        WallClock next = skip_missed_slots(
+            fire_time + runnable_iter->second.period,
+            current_time(),
+            runnable_iter->second.period
+        );
 //        cout << "Period = " << std::chrono::duration_cast<Milliseconds>(runnable_iter->second.period).count() << endl;
 //        cout << "Next = " << std::chrono::duration_cast<Milliseconds>(next - current_time()).count() << endl;
         update_next(schedule_iter, next);
