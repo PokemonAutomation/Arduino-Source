@@ -52,24 +52,45 @@ ImageRGB32 VideoFrameBufferCache::make(Resolution resolution){
 //    cout << "VideoFrameBufferCache::make(): " << tostr_bytes(allocation_size) << endl;
 
     std::lock_guard<Mutex> lg(m_lock);
-    MemoryPool& pool = m_buffer_cache
-        .try_emplace(resolution, allocation_size, MAX_ALLOCATIONS)
+    Entry& entry = m_buffer_cache
+        .try_emplace(resolution, allocation_size)
         .first->second;
+    ++entry.allocations_this_window;
+    MemoryPool& pool = entry.pool;
 
     void* buffer = pool.allocate();
 
-    //  Hand the block back when the image is destroyed. The pool lives in the
+    //  Hand the block back when the image is destroyed. The entry lives in the
     //  map, and `std::map` keeps element addresses stable, so the pointer stays
-    //  valid. `MemoryPool::free()` is not synchronized, so lock here too.
-    MemoryPool* pool_ptr = &pool;
-    auto freer = [this, pool_ptr, buffer]{
+    //  valid - and an entry with a live block is never pruned away (the prune
+    //  only deletes entries with no live blocks), so the entry outlives the
+    //  freer too. `MemoryPool::free()` is not synchronized, so lock here too.
+    Entry* entry_ptr = &entry;
+    auto freer = [this, entry_ptr, buffer]{
         std::lock_guard<Mutex> lg(m_lock);
-        pool_ptr->free(buffer);
+        MemoryPool& pool = entry_ptr->pool;
+        if (entry_ptr->allocations_this_window < CACHE_MIN_ALLOCATIONS_PER_PEAK * pool.peak_allocations()){
+            //  The caching gate is closed: this resolution is not allocating
+            //  often enough relative to its peak concurrency for the pool to
+            //  pay for itself, so the block goes back to the allocator instead
+            //  of being cached. (A block returned right after a window reset,
+            //  with the peak back at zero, is kept: the gate only ever stops
+            //  the pool from growing.)
+            pool.free_and_release(buffer);
+        }else{
+            pool.free(buffer);
+        }
     };
 
     return ImageRGB32(std::make_unique<ImageRGB32_CustomFree>(
         buffer, bytes_per_row, resolution.width, resolution.height, std::move(freer)
     ));
+}
+
+const VideoFrameBufferCache::Entry* VideoFrameBufferCache::find_entry(Resolution resolution){
+    std::lock_guard<Mutex> lg(m_lock);
+    auto it = m_buffer_cache.find(resolution);
+    return it == m_buffer_cache.end() ? nullptr : &it->second;
 }
 
 void VideoFrameBufferCache::run() noexcept{
@@ -80,14 +101,36 @@ void VideoFrameBufferCache::run() noexcept{
         //  immediately on registration, which this skips.
         return;
     }
+    prune_locked();
+}
+
+void VideoFrameBufferCache::prune_now(){
+    std::lock_guard<Mutex> lg(m_lock);
+    prune_locked();
+}
+
+//  The lock must be held.
+void VideoFrameBufferCache::prune_locked(){
+    const WallClock now = current_time();
 
     size_t bytes_before = 0;
     size_t bytes_after = 0;
 
     m_last_prune = now;
-    for (auto& entry : m_buffer_cache){
-        MemoryPool& pool = entry.second;
+    for (auto it = m_buffer_cache.begin(); it != m_buffer_cache.end(); ){
+
+        MemoryPool& pool = it->second.pool;
         bytes_before += pool.bytes_allocated();
+
+        if (pool.current_allocations() == 0 && pool.peak_allocations() == 0){
+            //  Nothing live and nothing allocated in this window: the entry
+            //  is idle, so drop it entirely. The pool's destructor frees the
+            //  unused blocks it may still hold. Safe against the freer: a
+            //  block handed out keeps `current_allocations()` above zero until
+            //  it is returned, and the freer takes this same lock.
+            it = m_buffer_cache.erase(it);
+            continue;
+        }
 
         //  Keep twice the peak of this window, but at least half the pool's
         //  current size, so unused blocks decay with a 60-second half-life.
@@ -97,10 +140,13 @@ void VideoFrameBufferCache::run() noexcept{
 //        cout << "pool.total_allocations() = " << pool.total_allocations() << endl;
 
         pool.prune_unused(target);
-        //  Start a fresh window for the next interval.
+        //  Start a fresh window for the next interval: the caching gate's
+        //  allocation count starts over with the pool's peak.
+        it->second.allocations_this_window = 0;
         pool.clear_peak_allocations();
 
         bytes_after += pool.bytes_allocated();
+        ++it;
     }
 
     if (bytes_before != bytes_after){

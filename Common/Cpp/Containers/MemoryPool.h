@@ -15,7 +15,9 @@
  *  not live. When more blocks are live than `max_allocations`, the pool grows
  *  past the limit, exactly to match the live count, and frees the blocks over
  *  the limit as the live count drops back to it. `prune_unused()` frees unused
- *  blocks down to a target total.
+ *  blocks down to a target total. `free_and_release()` hands a single returned
+ *  block straight back to the allocator instead of caching it on the free list,
+ *  for callers that decide a block is not worth keeping.
  *
  *  Every block `allocate()` hands out must be given back to `free()` before the
  *  pool is destroyed. A block still live at destruction belongs to the caller,
@@ -78,6 +80,10 @@ public:
     //  Release the block of memory. The memory must be from this pool, and must
     //  not be used afterwards.
     void free(void* ptr);
+
+    //  Like `free()`, but the block goes back to the allocator instead of the
+    //  free list: the pool does not cache it for a later `allocate()`.
+    void free_and_release(void* ptr);
 
 
 private:
