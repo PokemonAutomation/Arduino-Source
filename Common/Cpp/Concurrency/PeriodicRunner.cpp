@@ -62,7 +62,7 @@ void PeriodicRunner::trigger_run_now(Runnable& runnable) noexcept{
         }
 
         //  Already running right now!
-        if (!runnable_iter->second.busy){
+        if (runnable_iter->second.busy){
             return;
         }
 

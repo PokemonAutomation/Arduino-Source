@@ -30,6 +30,8 @@ public:
 
     void stop();
 
+    //  Schedules `runnable` to run immediately. Does nothing if it is already
+    //  running: the run in progress finishes on its own shortly.
     void trigger_run_now(Runnable& runnable) noexcept;
 
     //  Runs `runnable` every `period`. The first run is scheduled `period`

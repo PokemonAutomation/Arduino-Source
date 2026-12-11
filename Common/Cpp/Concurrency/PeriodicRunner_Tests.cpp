@@ -148,10 +148,55 @@ public:
 
 
 
+class Test_PeriodicRunner_TriggerRunNow : public UnitTest{
+    //  trigger_run_now schedules an immediate run for an idle runnable; a
+    //  runnable that is already running is left alone.
+    class Counter : public PeriodicRunner::Runnable{
+    public:
+        Counter(std::atomic<int64_t>& counter)
+            : m_counter(counter)
+        {}
+        void run() noexcept override{
+            ++m_counter;
+        }
+    private:
+        std::atomic<int64_t>& m_counter;
+    };
+
+public:
+    Test_PeriodicRunner_TriggerRunNow()
+        : UnitTest("Common::PeriodicRunner - trigger_run_now runs an idle runnable now")
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        std::atomic<int64_t> count{0};
+        Counter runnable(count);
+        {
+            PeriodicRunner runner;
+            //  A period far out: the only way this runs soon is the trigger.
+            runner.add_runnable(runnable, std::chrono::hours(1));
+            std::this_thread::sleep_for(100ms);
+            if (count.load() != 0){
+                return UnitTestResult("The runnable ran before its period or the trigger.");
+            }
+            runner.trigger_run_now(runnable);
+            std::this_thread::sleep_for(300ms);
+            if (count.load() < 1){
+                return UnitTestResult("trigger_run_now did not run the idle runnable.");
+            }
+            runner.stop();
+        }
+        return true;
+    }
+};
+
+
+
 void add_tests_PeriodicRunner(UnitTestDatabase& database){
     database.add<Test_PeriodicRunner_SkipMissedSlots>();
     database.add<Test_PeriodicRunner_FiresOnSchedule>();
     database.add<Test_PeriodicRunner_FirstRunScheduled>();
+    database.add<Test_PeriodicRunner_TriggerRunNow>();
 }
 
 
