@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 #include <stdexcept>
+#include "Pokemon_EncountersDatabase.h"
 #include "Pokemon_StatsCalculation.h"
 
 namespace PokemonAutomation{
@@ -135,11 +136,7 @@ struct AdvRngState{
     }
 };
 
-struct AdvEncounterSlot{
-    std::string species;
-    uint8_t minlevel;
-    uint8_t maxlevel;
-};
+using AdvEncounterSlot = EncounterSlot;
 
 struct AdvPokemonResult{
     uint32_t pid;

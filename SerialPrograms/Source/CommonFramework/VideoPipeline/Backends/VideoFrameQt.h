@@ -4,13 +4,13 @@
  *
  */
 
-#ifndef PokemonAutomation_VideoFrame_H
-#define PokemonAutomation_VideoFrame_H
+#ifndef PokemonAutomation_VideoFrameQt_H
+#define PokemonAutomation_VideoFrameQt_H
 
+#include <atomic>
 #include <QVideoFrame>
-#include "Common/Cpp/Time.h"
-#include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/VideoPipeline/VideoFormats.h"
+#include "CommonFramework/VideoPipeline/VideoFrame.h"
 
 namespace PokemonAutomation{
 
@@ -20,30 +20,31 @@ QVideoFrameFormat::PixelFormat VideoFormat_to_QVideoFrameFormat(VideoFormat form
 
 
 
-class VideoFrame{
+class QtVideoFrame : public VideoFrame{
 public:
-    WallClock timestamp;
     QVideoFrame frame;
 
-    VideoFrame(VideoFrame&&) = default;
-    VideoFrame& operator=(VideoFrame&&) = default;
-    VideoFrame(const VideoFrame&) = delete;
-    void operator=(const VideoFrame&) = delete;
-
-    VideoFrame()
-        : timestamp(WallClock::min())
-    {}
-    VideoFrame(WallClock p_timestamp, QVideoFrame p_frame)
-        : timestamp(p_timestamp)
+    QtVideoFrame(WallClock p_timestamp, QVideoFrame p_frame)
+        : VideoFrame(p_timestamp)
         , frame(std::move(p_frame))
     {}
 
-    void clear(){
-        frame = QVideoFrame();
-    }
-    bool is_valid() const{
-        return frame.isValid();
-    }
+    virtual ImageRGB32 to_ImageRGB32(bool force_full_range) const override;
+};
+
+//  Return the frame's QVideoFrame, or nullptr if it isn't a `QtVideoFrame`.
+const QVideoFrame* to_QVideoFrame(const VideoFrame& frame);
+
+
+//  Skips duplicate frames: a frame with a start time that isn't newer than the last
+//  accepted frame's. Frames without a start time are always accepted.
+class QVideoFrameDuplicateFilter{
+public:
+    //  Return true if the frame is new. Call this from one thread at a time.
+    bool accept(const QVideoFrame& frame);
+
+private:
+    std::atomic<qint64> m_last_start_time{-1};
 };
 
 
@@ -52,8 +53,12 @@ public:
 //  declares. "force_full_range" treats the frame as full range, for devices that mislabel
 //  full range as limited. Return an empty image for other formats, and for sizes the
 //  kernels can't convert: an odd width, or an odd height in a 4:2:0 format.
-//  `SnapshotManager::convert()` calls it in place of QVideoFrame::toImage().
 ImageRGB32 frame_to_ImageRGB32(const QVideoFrame& frame, bool force_full_range);
+
+//  Return the frame in RGB. Use `frame_to_ImageRGB32()`, unless the user chose Qt's
+//  YUV conversion (read from `VideoPipelineOptions::USE_QT_YUV_CONVERSION`), and fall
+//  back to QVideoFrame::toImage() for what it doesn't handle.
+ImageRGB32 QVideoFrame_to_ImageRGB32(const QVideoFrame& frame, bool force_full_range);
 
 }
 #endif

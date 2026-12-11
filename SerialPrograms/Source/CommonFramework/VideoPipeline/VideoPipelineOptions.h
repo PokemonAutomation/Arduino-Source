@@ -65,13 +65,9 @@ public:
         )
         , VIDEO_BUFFER_CACHE_HALF_LIFE(
             "<b>Video Buffer Cache Half-Life:</b><br>"
-            "How often the video frame buffer cache prunes each resolution's pool of frame "
-            "buffers, keeping at most half of what it held (a 60-second half-life by "
-            "default), and resets its caching-gate measurement window. Lower values give "
-            "back the memory of resolutions that stopped being used sooner; higher values "
-            "keep frame buffers warm for longer.",
+            "How quickly an unused video buffer cache should shrink in size.",
             LockMode::UNLOCK_WHILE_RUNNING,
-            "60 s"
+            std::chrono::seconds(1), "10 s"
         )
     {
         PA_ADD_OPTION(SHOW_ALL_FPS);
@@ -90,7 +86,7 @@ public:
     SimpleIntegerOption<uint8_t> AUTO_RESET_SECONDS;
     BooleanCheckBoxOption FORCE_FULL_COLOR_RANGE;
     BooleanCheckBoxOption USE_QT_YUV_CONVERSION;
-    MicrosecondsOption VIDEO_BUFFER_CACHE_HALF_LIFE;
+    MillisecondsOption VIDEO_BUFFER_CACHE_HALF_LIFE;
 };
 
 

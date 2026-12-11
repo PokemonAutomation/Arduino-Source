@@ -9,7 +9,7 @@
 
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
-#include "PokemonBDSP_RngDisplays.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{

@@ -310,7 +310,7 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     default:
         break;
     }
-    const RngStats& STATS = RngStatsDatabase::instance().get_throw(SPECIES);
+    const RngStats& STATS = frlg_rng_stats().get_throw(SPECIES);
     const int16_t GENDER_THRESHOLD = STATS.gender_threshold;
     const BaseStats BASE_STATS = FORM_BASE_STATS.value_or(STATS.base_stats);
 

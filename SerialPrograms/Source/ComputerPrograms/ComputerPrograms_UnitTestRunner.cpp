@@ -10,6 +10,7 @@
 #include "Common/Cpp/ExpressionEvaluator_Tests.h"
 #include "Common/Cpp/HttpServer/HttpServer_Tests.h"
 #include "Common/Cpp/ListenerSet.h"
+#include "Common/Cpp/Mcp/McpServer_Tests.h"
 #include "Common/Cpp/MoveOnlyFunction_Tests.h"
 #include "Common/Cpp/ScopeExit.h"
 #include "Common/Cpp/PrettyPrint.h"
@@ -32,6 +33,9 @@
 #include "CommonFramework/VideoPipeline/UI/VideoOverlayDrawer_Tests.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonFramework/Tools/GlobalThreadPools.h"
+#include "CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.h"
+#include "CommonFramework/VideoPipeline/SnapshotManager_Tests.h"
+#include "CommonFramework/VideoPipeline/YUVFrameConversion_Tests.h"
 #include "CommonTools/VisualDetectors/BlackBorderDetector.h"
 #include "CommonTools/OCR/OCR_Tests.h"
 #include "Controllers/JoystickTools_Tests.h"
@@ -46,9 +50,7 @@
 #include "NintendoSwitch/Inference/NintendoSwitch_UpdatePopupDetector.h"
 #include "NintendoSwitch/Programs/Typewriter/NintendoSwitch_Typewriter_Tests.h"
 #include "NintendoSwitch/Controllers/SysbotBase/SysbotBase_Connection.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_MenuCursorDetector.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_MenuDetector.h"
+#include "PokemonBDSP/PokemonBDSP_Tests.h"
 
 #include "VideoGames/PokemonHome/PokemonHome_Tests.h"
 #include "VideoGames/PokemonSwSh/PokemonSwSh_Tests.h"
@@ -75,6 +77,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_Sockets(ret, GlobalThreadPools::unlimited_normal());
     add_tests_ServerSocket(ret, GlobalThreadPools::unlimited_normal());
     add_tests_HttpServer(ret, GlobalThreadPools::unlimited_normal());
+    add_tests_McpServer(ret, GlobalThreadPools::unlimited_normal());
     add_tests_BlackBorderDetector(ret);
     add_tests_ExpressionEvaluator(ret);
     add_tests_ListenerSet(ret);
@@ -93,6 +96,9 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_ImageRGB32_CustomFree(ret);
     add_tests_VideoFrameBufferCache(ret);
     add_tests_VideoOverlayDrawer(ret);
+    add_tests_YUVFrameConversion(ret);
+    add_tests_VideoFrameQt(ret);
+    add_tests_SnapshotManager(ret);
     add_tests_JoystickTools(ret);
     ML::add_tests_ModelCache(ret);
 #if __APPLE__
@@ -107,9 +113,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     NintendoSwitch::add_tests_FailedToConnectDetector(ret);
     NintendoSwitch::add_tests_UpdatePopupDetector(ret);
     NintendoSwitch::Typewriter::add_tests_TypewriterTextMapping(ret);
-    NintendoSwitch::PokemonBDSP::add_tests_DialogDetector(ret);
-    NintendoSwitch::PokemonBDSP::add_tests_MenuDetector(ret);
-    NintendoSwitch::PokemonBDSP::add_tests_MenuCursorDetector(ret);
+    NintendoSwitch::PokemonBDSP::add_tests(ret);
     NintendoSwitch::PokemonFRLG::add_tests(ret);
     NintendoSwitch::PokemonRSE::add_tests(ret);
     NintendoSwitch::PokemonHome::add_tests(ret);

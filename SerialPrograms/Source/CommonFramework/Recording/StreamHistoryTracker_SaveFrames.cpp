@@ -376,7 +376,11 @@ void StreamHistoryTracker::worker_loop(){
         }
 
         // 2. Perform the expensive compression (Outside the lock)
-        auto compressed_data = compress_video_frame(frame->frame);
+        const QVideoFrame* qt_frame = to_QVideoFrame(*frame);
+        if (qt_frame == nullptr){
+            continue;
+        }
+        auto compressed_data = compress_video_frame(*qt_frame);
 
         // 3. Move the result into the main storage
         {

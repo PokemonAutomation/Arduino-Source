@@ -171,7 +171,11 @@ void StreamHistoryTracker::on_samples(const float* samples, size_t frames){
     m_audio_input.sendAudioBuffer(audio_buffer);
 }
 void StreamHistoryTracker::on_frame(std::shared_ptr<VideoFrame> frame){
-    m_video_input.sendVideoFrame(frame->frame);
+    const QVideoFrame* qt_frame = to_QVideoFrame(*frame);
+    if (qt_frame == nullptr){
+        return;
+    }
+    m_video_input.sendVideoFrame(*qt_frame);
 }
 
 bool StreamHistoryTracker::save(Logger& logger, const std::string& filename) const{

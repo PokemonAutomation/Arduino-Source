@@ -10,6 +10,8 @@
 #include <QVideoSink>
 #include <QQuickItem>
 #include "Common/Qt/Redispatch.h"
+#include "CommonFramework/GlobalSettingsPanel.h"
+#include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
 #include "VideoFrameQt.h"
 #include "QFormatAggregator.h"
 #include "MediaServicesQt6.h"
@@ -91,7 +93,9 @@ CameraVideoSource::CameraVideoSource(
     : VideoSource(logger, true)
     , m_logger(logger)
     , m_frame_state(std::make_shared<FrameState>(logger))
-    , m_snapshot_manager(logger, m_frame_state->cache)
+    , m_snapshot_manager(logger, m_frame_state->cache, []() -> bool{
+        return GlobalSettings::instance().VIDEO_PIPELINE->FORCE_FULL_COLOR_RANGE;
+    })
 {
     if (!info){
         return;
@@ -172,11 +176,12 @@ void CameraVideoSource::init(
     m_metaobject->connect(
         m_video_sink.get(), &QVideoSink::videoFrameChanged,
         m_camera.get(), [&](const QVideoFrame& frame){
-            WallClock now = current_time();
-            if (!m_frame_state->cache.push_frame(frame, now)){
+            if (!m_duplicate_filter.accept(frame)){
                 return;
             }
-            report_source_frame(std::make_shared<VideoFrame>(now, frame));
+            std::shared_ptr<const VideoFrame> video_frame = std::make_shared<QtVideoFrame>(current_time(), frame);
+            m_frame_state->cache.push_frame(video_frame);
+            report_source_frame(std::move(video_frame));
         },
         Qt::DirectConnection
     );
@@ -234,7 +239,7 @@ QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
                 size_t consumed = frame_state->consumed_count.load(std::memory_order_acquire);
                 frame_state->consumed_count.store(consumed + 1, std::memory_order_release);
 
-                QVideoFrame latest;
+                std::shared_ptr<const VideoFrame> latest;
                 WallClock timestamp;
                 uint64_t latest_seqnum = frame_state->cache.get_latest(latest, timestamp);
 
@@ -245,7 +250,11 @@ QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
                 }
                 frame_state->last_rendered_seqnum = static_cast<size_t>(latest_seqnum);
 
-                qml_sink->setVideoFrame(latest);
+                const QVideoFrame* qt_frame = latest ? to_QVideoFrame(*latest) : nullptr;
+                if (qt_frame == nullptr){
+                    return;
+                }
+                qml_sink->setVideoFrame(*qt_frame);
                 frame_state->report_rendered(current_time());
             }, Qt::QueuedConnection);
             if (!posted_ok){

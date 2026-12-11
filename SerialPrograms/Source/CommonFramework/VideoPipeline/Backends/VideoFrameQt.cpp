@@ -5,8 +5,10 @@
  */
 
 #include <QVideoFrameFormat>
-#include "Kernels/YUVConversion/Kernels_YUVConversion.h"
-#include "VideoFrameBufferCache.h"
+#include "CommonFramework/ImageTypes/ImageRGB32_Qt.h"
+#include "CommonFramework/GlobalSettingsPanel.h"
+#include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
+#include "CommonFramework/VideoPipeline/YUVFrameConversion.h"
 #include "VideoFrameQt.h"
 
 namespace PokemonAutomation{
@@ -49,116 +51,113 @@ QVideoFrameFormat::PixelFormat VideoFormat_to_QVideoFrameFormat(VideoFormat form
 
 
 ImageRGB32 frame_to_ImageRGB32(const QVideoFrame& frame, bool force_full_range){
-    using namespace Kernels;
-
     const QVideoFrameFormat format = frame.surfaceFormat();
-    const QVideoFrameFormat::PixelFormat pixel_format = format.pixelFormat();
 
-    //  Whether the format is 4:2:0, where 2 rows also share one Cb and Cr.
-    bool shares_chroma_between_rows;
-    switch (pixel_format){
+    YUVFrameView view;
+    int planes_needed;
+    switch (format.pixelFormat()){
     case QVideoFrameFormat::Format_YUYV:
+        view.pixel_format = FramePixelFormat::YUYV;
+        planes_needed = 1;
+        break;
     case QVideoFrameFormat::Format_UYVY:
-        shares_chroma_between_rows = false;
+        view.pixel_format = FramePixelFormat::UYVY;
+        planes_needed = 1;
         break;
     case QVideoFrameFormat::Format_YUV420P:
+        view.pixel_format = FramePixelFormat::YUV420P;
+        planes_needed = 3;
+        break;
     case QVideoFrameFormat::Format_YV12:
+        view.pixel_format = FramePixelFormat::YV12;
+        planes_needed = 3;
+        break;
     case QVideoFrameFormat::Format_NV12:
+        view.pixel_format = FramePixelFormat::NV12;
+        planes_needed = 2;
+        break;
     case QVideoFrameFormat::Format_NV21:
-        shares_chroma_between_rows = true;
+        view.pixel_format = FramePixelFormat::NV21;
+        planes_needed = 2;
         break;
     default:
         return ImageRGB32();
     }
 
-    //  These formats share one Cb and Cr between 2 pixels side by side, and the 4:2:0
-    //  ones also between 2 rows. The kernels convert each pixel pair, and each row pair,
-    //  together. With an odd width, or an odd height in 4:2:0, they would leave the last
-    //  column or row unconverted, so let Qt convert those frames.
-    const int width = frame.width();
-    const int height = frame.height();
-    if (width <= 0 || height <= 0 || width % 2 != 0){
-        return ImageRGB32();
-    }
-    if (shares_chroma_between_rows && height % 2 != 0){
+    //  Mapping a GPU-backed frame can download it, so reject what we can before.
+    view.width = (size_t)frame.width();
+    view.height = (size_t)frame.height();
+    if (!can_convert_YUV_frame(view.pixel_format, view.width, view.height) || frame.planeCount() < planes_needed){
         return ImageRGB32();
     }
 
-    YUVColorSpace color_space;
     switch (format.colorSpace()){
     case QVideoFrameFormat::ColorSpace_BT709:
-        color_space = YUVColorSpace::BT709;
+        view.color_space = YUVFrameColorSpace::BT709;
         break;
     case QVideoFrameFormat::ColorSpace_BT601:
-        color_space = YUVColorSpace::BT601;
+        view.color_space = YUVFrameColorSpace::BT601;
         break;
     default:
-        //  Undeclared: BT.601 for SD, BT.709 for HD.
-        color_space = height > 576 ? YUVColorSpace::BT709 : YUVColorSpace::BT601;
+        view.color_space = YUVFrameColorSpace::Unspecified;
         break;
     }
-    const YUVColorRange color_range =
-        force_full_range || format.colorRange() == QVideoFrameFormat::ColorRange_Full
-            ? YUVColorRange::Full
-            : YUVColorRange::Limited;
-    const YUVCoefficients coefficients = yuv_coefficients(color_space, color_range);
+    if (format.colorRange() == QVideoFrameFormat::ColorRange_Full){
+        view.color_range = Kernels::YUVColorRange::Full;
+    }
 
     QVideoFrame source = frame;
     if (!source.map(QVideoFrame::ReadOnly)){
         return ImageRGB32();
     }
-
-    //  Take the output buffer from the frame buffer cache, which reuses a block
-    //  across frames of the same resolution instead of allocating one per frame.
-    ImageRGB32 image = VideoFrameBufferCache::instance().make(Resolution((size_t)width, (size_t)height));
-    uint32_t* dst = image.data();
-    const size_t dst_bytes_per_row = image.bytes_per_row();
-
-    switch (pixel_format){
-    case QVideoFrameFormat::Format_YUYV:
-        convert_YUY2_to_RGB32(
-            (size_t)width, (size_t)height,
-            source.bits(0), (size_t)source.bytesPerLine(0),
-            dst, dst_bytes_per_row, coefficients
-        );
-        break;
-    case QVideoFrameFormat::Format_UYVY:
-        convert_UYVY_to_RGB32(
-            (size_t)width, (size_t)height,
-            source.bits(0), (size_t)source.bytesPerLine(0),
-            dst, dst_bytes_per_row, coefficients
-        );
-        break;
-    case QVideoFrameFormat::Format_YUV420P:
-    case QVideoFrameFormat::Format_YV12:{
-        //  YV12 is YUV420P with the two chroma planes swapped.
-        const int u = pixel_format == QVideoFrameFormat::Format_YV12 ? 2 : 1;
-        const int v = pixel_format == QVideoFrameFormat::Format_YV12 ? 1 : 2;
-        convert_YUV420P_to_RGB32(
-            (size_t)width, (size_t)height,
-            source.bits(0), (size_t)source.bytesPerLine(0),
-            source.bits(u), (size_t)source.bytesPerLine(u),
-            source.bits(v), (size_t)source.bytesPerLine(v),
-            dst, dst_bytes_per_row, coefficients
-        );
-        break;
+    for (int c = 0; c < planes_needed; c++){
+        view.planes[c] = {source.bits(c), (size_t)source.bytesPerLine(c)};
     }
-    case QVideoFrameFormat::Format_NV12:
-    case QVideoFrameFormat::Format_NV21:
-        convert_NV12_to_RGB32(
-            (size_t)width, (size_t)height,
-            source.bits(0), (size_t)source.bytesPerLine(0),
-            source.bits(1), (size_t)source.bytesPerLine(1),
-            pixel_format == QVideoFrameFormat::Format_NV21,
-            dst, dst_bytes_per_row, coefficients
-        );
-        break;
-    default:
-        break;
-    }
-
+    ImageRGB32 image = convert_YUV_frame_to_ImageRGB32(view, force_full_range);
     source.unmap();
     return image;
+}
+
+ImageRGB32 QVideoFrame_to_ImageRGB32(const QVideoFrame& frame, bool force_full_range){
+    //  Convert YUV frames with our own kernels in place of Qt's QVideoFrame::toImage().
+    //  They are several times faster. They also use the color range the frame declares,
+    //  which Qt's CPU conversion on Linux ignores, and the right matrix for BT.601 full
+    //  range, which Qt's GPU conversion gets wrong. Our conversion returns an empty image
+    //  for the formats it doesn't handle. Qt converts those below.
+    ImageRGB32 image;
+    const VideoPipelineOptions& options = *GlobalSettings::instance().VIDEO_PIPELINE;
+    if (!options.USE_QT_YUV_CONVERSION){
+        image = frame_to_ImageRGB32(frame, force_full_range);
+    }
+    if (!image){
+        QImage qimage = frame.toImage();
+        QImage::Format format = qimage.format();
+        if (format != QImage::Format_ARGB32 && format != QImage::Format_RGB32){
+            qimage = qimage.convertToFormat(QImage::Format_ARGB32);
+        }
+        image = QImage_to_ImageRGB32(qimage);
+    }
+    return image;
+}
+
+
+ImageRGB32 QtVideoFrame::to_ImageRGB32(bool force_full_range) const{
+    return QVideoFrame_to_ImageRGB32(frame, force_full_range);
+}
+
+const QVideoFrame* to_QVideoFrame(const VideoFrame& frame){
+    const QtVideoFrame* qt_frame = dynamic_cast<const QtVideoFrame*>(&frame);
+    return qt_frame == nullptr ? nullptr : &qt_frame->frame;
+}
+
+
+bool QVideoFrameDuplicateFilter::accept(const QVideoFrame& frame){
+    qint64 start_time = frame.startTime();
+    if (start_time != -1 && start_time <= m_last_start_time.load(std::memory_order_relaxed)){
+        return false;
+    }
+    m_last_start_time.store(start_time, std::memory_order_relaxed);
+    return true;
 }
 
 

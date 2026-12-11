@@ -115,7 +115,7 @@ AdvObservedPokemon read_summary(
     // Match the ability read against the species' abilities to get its slot.
     std::vector<std::string> species_abilities;
     if (!stats.name.empty()){
-        const RngStats* species_stats = RngStatsDatabase::instance().get_nothrow(stats.name);
+        const RngStats* species_stats = frlg_rng_stats().get_nothrow(stats.name);
         if (species_stats != nullptr){
             species_abilities = species_stats->abilities;
         }

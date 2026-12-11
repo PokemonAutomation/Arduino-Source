@@ -15,7 +15,7 @@
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkScenes.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeBlinkDetector.h"
 #include "PokemonBDSP_BedroomSeedFinder.h"
-#include "PokemonBDSP_BlinkRecovery.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{

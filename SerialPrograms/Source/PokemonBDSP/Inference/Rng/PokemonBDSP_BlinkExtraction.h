@@ -10,8 +10,8 @@
 #include <stddef.h>
 #include <string>
 #include <vector>
-#include "PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkModel.h"
-#include "PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateSolver.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_BlinkModel.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_StateSolver.h"
 #include "PokemonBDSP_EyeBlinkDetector.h"
 
 namespace PokemonAutomation{

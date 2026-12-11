@@ -16,7 +16,7 @@
 #include "Common/Cpp/Logging/AbstractLogger.h"
 #include "Common/Cpp/Concurrency/SpinLock.h"
 //#include "Common/Qt/Redispatch.h"
-#include "CommonFramework/VideoPipeline/Backends/VideoFrameQt.h"
+#include "CommonFramework/VideoPipeline/VideoFrame.h"
 #include "StreamRecorder.h"
 
 //#include <iostream>
