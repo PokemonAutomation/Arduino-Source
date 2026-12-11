@@ -43,7 +43,7 @@ WallpaperOption::WallpaperOption()
     , IMAGE_OVERLAY(
         "<b>Background Overlay (%):</b><br>Increase this to improve text readability over the image.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        35, 0, 100
+        35
     )
 {
     PA_ADD_OPTION(IMAGE_PATH);

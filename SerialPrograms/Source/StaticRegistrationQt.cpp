@@ -23,6 +23,7 @@
 #include "Common/Qt/Options/IntegerRangeWidget.h"
 #include "Common/Qt/Options/MacAddressWidget.h"
 #include "Common/Qt/Options/PathWidget.h"
+#include "Common/Qt/Options/PercentageSliderWidget.h"
 #include "Common/Qt/Options/RandomCodeWidget.h"
 #include "Common/Qt/Options/SimpleIntegerWidget.h"
 #include "Common/Qt/Options/StaticTableWidget.h"
@@ -100,6 +101,7 @@ void register_all_statics(){
     RegisterUiStateQtWidget<MacAddressCellWidget>();
     RegisterUiStateQtWidget<PathCellWidget>();
     RegisterUiStateQtWidget<PathOptionWidget>();
+    RegisterUiStateQtWidget<PercentageSliderWidget>();
     RegisterUiStateQtWidget<RandomCodeWidget>();
     RegisterUiStateQtWidget<SimpleIntegerCellWidget>();
     RegisterUiStateQtWidget<SimpleIntegerOptionWidget>();

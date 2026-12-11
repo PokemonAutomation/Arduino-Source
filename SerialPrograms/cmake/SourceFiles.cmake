@@ -161,6 +161,7 @@ file(GLOB CORE_LIBRARY_SOURCES
     ../Common/Cpp/Options/KeyboardLayoutOption.h
     ../Common/Cpp/Options/MacAddressOption.cpp
     ../Common/Cpp/Options/MacAddressOption.h
+    ../Common/Cpp/Options/PercentageSliderOption.h
     ../Common/Cpp/Options/SimpleIntegerOption.cpp
     ../Common/Cpp/Options/SimpleIntegerOption.h
     ../Common/Cpp/Options/SimpleIntegerOptionBase.h
@@ -505,6 +506,8 @@ file(GLOB LIBRARY_SOURCES
     ../Common/Qt/Options/MacAddressWidget.h
     ../Common/Qt/Options/PathWidget.cpp
     ../Common/Qt/Options/PathWidget.h
+    ../Common/Qt/Options/PercentageSliderWidget.cpp
+    ../Common/Qt/Options/PercentageSliderWidget.h
     ../Common/Qt/Options/RandomCodeWidget.cpp
     ../Common/Qt/Options/RandomCodeWidget.h
     ../Common/Qt/Options/SimpleIntegerWidget.cpp

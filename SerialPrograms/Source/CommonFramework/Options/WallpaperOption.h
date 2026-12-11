@@ -10,7 +10,7 @@
 #include "Common/Cpp/Options/EnumDropdownOption.h"
 #include "Common/Cpp/Options/GroupOption.h"
 #include "Common/Cpp/Options/PathOption.h"
-#include "Common/Cpp/Options/SimpleIntegerOption.h"
+#include "Common/Cpp/Options/PercentageSliderOption.h"
 
 namespace PokemonAutomation{
 
@@ -36,7 +36,7 @@ protected:
 public:
     PathOption IMAGE_PATH;
     EnumDropdownOption<WallpaperImageFitMode> IMAGE_FIT;
-    SimpleIntegerOption<uint8_t> IMAGE_OVERLAY;
+    PercentageSliderOption IMAGE_OVERLAY;
 };
 
 
