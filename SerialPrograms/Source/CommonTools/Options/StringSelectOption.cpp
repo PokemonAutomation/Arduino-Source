@@ -156,6 +156,9 @@ struct StringSelectCell::Data{
         , m_default(default_index)
         , m_index(default_index)
     {
+        if (m_database == nullptr){
+            throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "The list of choices cannot be null.");
+        }
         if (default_index >= m_database->size()){
             throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Invalid Default Index: " + std::to_string(default_index));
         }
@@ -232,7 +235,7 @@ struct StringSelectCell::Data{
         if (str == nullptr){
             return false;
         }
-        bool changed;
+        bool changed = false;
         return set_by_slug(*str, changed);
     }
     JsonValue to_json() const{
