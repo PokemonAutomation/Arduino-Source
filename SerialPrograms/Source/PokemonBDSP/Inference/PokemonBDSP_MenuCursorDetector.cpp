@@ -66,6 +66,10 @@ void MenuCursorDetector::make_overlays(VideoOverlaySet& items) const{
     }
 }
 
+// After confirming the X menu, count the visible icons in the default layout.
+// The selected icon has a white border: require both its right and bottom edges
+// to have a higher average RGB sum than the nearby inner fill. Map one unique
+// selection to the unlocked layout; return UNKNOWN for missing or ambiguous selections.
 MenuCursorPosition MenuCursorDetector::detect(const ImageViewRGB32& screen, int* icon_count) const{
     if (icon_count != nullptr){
         *icon_count = 0;
@@ -210,14 +214,20 @@ void add_tests_MenuCursorDetector(UnitTestDatabase& database){
     database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/TrainerCard_6_03.png", P::CARD, 6);
     database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/TrainerCard_6_04.png", P::CARD, 6);
     database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/TrainerCard_6_05.png", P::CARD, 6);
-    for (const char* image : {"SelectionAnimation.png", "Synthetic_Ambiguous.png", "Synthetic_NoSelection.png",
-        "NotMenu_Bag.png", "NotMenu_Battle.png", "Synthetic_Black.png", "Synthetic_White.png"}){
-        database.add<Test_MenuCursorDetector>(std::string("PokemonBDSP/MenuDetector/") + image, P::UNKNOWN, 0);
-    }
-    for (const char* image : {"Home_False.png", "OverworldSandgemMart_False.png", "OverworldOreburghMine_False.png",
-        "IntroDialog_False.png", "IntroBarry_False.png", "FloaromaOldManDialog_False.png", "FloaromaCloudShadows_False.png"}){
-        database.add<Test_MenuCursorDetector>(std::string("PokemonBDSP/MenuDetector/") + image, P::UNKNOWN, 0);
-    }
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/SelectionAnimation.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Synthetic_Ambiguous.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Synthetic_NoSelection.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/NotMenu_Bag.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/NotMenu_Battle.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Synthetic_Black.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Synthetic_White.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Home_False.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/OverworldSandgemMart_False.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/OverworldOreburghMine_False.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/IntroDialog_False.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/IntroBarry_False.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/FloaromaOldManDialog_False.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/FloaromaCloudShadows_False.png", P::UNKNOWN, 0);
 }
 
 }
