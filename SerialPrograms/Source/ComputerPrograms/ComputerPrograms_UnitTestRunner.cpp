@@ -35,6 +35,8 @@
 #include "CommonFramework/Tools/GlobalThreadPools.h"
 #include "CommonFramework/VideoPipeline/Backends/SDLCameraFormat_Tests.h"
 #include "CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.h"
+#include "CommonFramework/VideoPipeline/Backends/VideoFrameRhiUniforms_Tests.h"
+#include "CommonFramework/VideoPipeline/CameraMatching_Tests.h"
 #include "CommonFramework/VideoPipeline/CopiedYUVFrame_Tests.h"
 #include "CommonFramework/VideoPipeline/SnapshotManager_Tests.h"
 #include "CommonFramework/VideoPipeline/YUVFrameConversion_Tests.h"
@@ -90,6 +92,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     SysbotBase::add_tests_SysbotBaseReceiveLine(ret);
     SysbotBase::add_tests_SysbotBaseShutdown(ret);
     add_tests_AudioInfo(ret);
+    add_tests_CameraMatching(ret);
     add_tests_ChannelMixerMatrix(ret);
     add_tests_FFTStreamer(ret);
     add_tests_SinkPipeline(ret);
@@ -102,6 +105,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_VideoFrameQt(ret);
     add_tests_CopiedYUVFrame(ret);
     add_tests_SDLCameraFormat(ret);
+    add_tests_VideoFrameRhiUniforms(ret);
     add_tests_SnapshotManager(ret);
     add_tests_JoystickTools(ret);
     ML::add_tests_ModelCache(ret);

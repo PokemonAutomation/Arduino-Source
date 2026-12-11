@@ -31,7 +31,7 @@ std::vector<CameraInfo> CameraBackend::get_all_cameras() const{
     const auto cameras = GlobalMediaServices::instance().get_all_cameras();
     std::vector<CameraInfo> ret;
     for (const auto& info : cameras){
-        ret.emplace_back(info.id().toStdString());
+        ret.emplace_back(to_camera_info(info));
     }
     return ret;
 }
@@ -52,7 +52,7 @@ std::unique_ptr<VideoSource> CameraBackend::make_video_source(
     VideoFormat format,
     FramesPerSecond fps
 ) const{
-    return std::make_unique<CameraVideoSource>(logger, info, resolution, format, fps);
+    return std::make_unique<CameraVideoSource>(logger, m_display, info, resolution, format, fps);
 }
 
 
@@ -80,6 +80,7 @@ CameraVideoSource::~CameraVideoSource(){
 }
 CameraVideoSource::CameraVideoSource(
     Logger& logger,
+    Display display,
     const CameraInfo& info,
     Resolution desired_resolution,
     VideoFormat desired_format,
@@ -87,6 +88,7 @@ CameraVideoSource::CameraVideoSource(
 )
     : VideoSource(logger, true)
     , m_logger(logger)
+    , m_display(display)
     , m_last_frame(logger)
     , m_snapshot_manager(logger, m_last_frame, []() -> bool{
         return GlobalSettings::instance().VIDEO_PIPELINE->FORCE_FULL_COLOR_RANGE;
@@ -110,15 +112,8 @@ void CameraVideoSource::init(
     m_metaobject.reset(new QObject());
 
     auto cameras = QMediaDevices::videoInputs();
-    const QCameraDevice* device = nullptr;
-    for (const auto& camera : cameras){
-        if (camera.id().toStdString() == info.device_name()){
-            device = &camera;
-            break;
-        }
-    }
+    const QCameraDevice* device = find_camera_device(m_logger, info, cameras);
     if (device == nullptr){
-        m_logger.log("Camera not found: " + info.device_name(), COLOR_RED);
         return;
     }
 
@@ -184,6 +179,15 @@ void CameraVideoSource::init(
 
 
 QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+    if (m_display == Display::GPU){
+        return new VideoSourceRhiDisplay(parent, *this, [this]{
+            report_rendered_frame(current_time());
+        });
+    }
+#else
+    (void)m_display;    //  The GPU display needs Qt 6.7.
+#endif
     return new CameraVideoDisplay(parent, *this);
 }
 
@@ -249,6 +253,8 @@ void CameraVideoDisplay::paintEvent(QPaintEvent* event){
     frame.paint(&painter, rect, options);
     m_source.report_rendered_frame(current_time());
 }
+
+
 
 
 
