@@ -798,6 +798,10 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/UI/VideoDisplayWidget.h
     Source/CommonFramework/VideoPipeline/UI/VideoDisplayWindow.cpp
     Source/CommonFramework/VideoPipeline/UI/VideoDisplayWindow.h
+    Source/CommonFramework/VideoPipeline/UI/VideoOverlayDrawer.cpp
+    Source/CommonFramework/VideoPipeline/UI/VideoOverlayDrawer.h
+    Source/CommonFramework/VideoPipeline/UI/VideoOverlayDrawer_Tests.cpp
+    Source/CommonFramework/VideoPipeline/UI/VideoOverlayDrawer_Tests.h
     Source/CommonFramework/VideoPipeline/UI/VideoOverlayWidget.cpp
     Source/CommonFramework/VideoPipeline/UI/VideoOverlayWidget.h
     Source/CommonFramework/VideoPipeline/UI/VideoSourceSelectorWidget.cpp
