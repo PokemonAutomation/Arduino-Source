@@ -8,6 +8,8 @@
 #include <QVideoSink>
 #include "Common/Qt/Redispatch.h"
 #include "CommonFramework/Logging/Logger.h"
+#include "CommonFramework/GlobalSettingsPanel.h"
+#include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
 #include "VideoFrameQt.h"
 #include "QFormatAggregator.h"
 #include "MediaServicesQt6.h"
@@ -86,7 +88,9 @@ CameraVideoSource::CameraVideoSource(
     : VideoSource(logger, true)
     , m_logger(logger)
     , m_last_frame(logger)
-    , m_snapshot_manager(logger, m_last_frame)
+    , m_snapshot_manager(logger, m_last_frame, []() -> bool{
+        return GlobalSettings::instance().VIDEO_PIPELINE->FORCE_FULL_COLOR_RANGE;
+    })
 {
 //    cout << "desired_resolution = " << desired_resolution.width << " x " << desired_resolution.height << endl;
 //    cout << "desired_fps = " << desired_fps << endl;
@@ -185,11 +189,12 @@ void CameraVideoSource::set_video_output(QGraphicsVideoItem& item){
     m_metaobject->connect(
         item.videoSink(), &QVideoSink::videoFrameChanged,
         m_camera.get(), [&](const QVideoFrame& frame){
-            WallClock now = current_time();
-            if (!m_last_frame.push_frame(frame, now)){
+            if (!m_duplicate_filter.accept(frame)){
                 return;
             }
-            report_source_frame(std::make_shared<QtVideoFrame>(now, frame));
+            std::shared_ptr<const VideoFrame> video_frame = std::make_shared<QtVideoFrame>(current_time(), frame);
+            m_last_frame.push_frame(video_frame);
+            report_source_frame(std::move(video_frame));
         },
         Qt::DirectConnection
     );

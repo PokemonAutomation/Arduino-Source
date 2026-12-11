@@ -138,6 +138,33 @@ UnitTestResult test_to_QVideoFrame(){
     return true;
 }
 
+UnitTestResult test_duplicate_filter(){
+    QVideoFrameDuplicateFilter filter;
+    auto frame_at = [](qint64 start_time){
+        QVideoFrame frame(QVideoFrameFormat(QSize(WIDTH, HEIGHT), QVideoFrameFormat::Format_YUYV));
+        frame.setStartTime(start_time);
+        return frame;
+    };
+
+    //  Frames without a start time are never duplicates.
+    if (!filter.accept(frame_at(-1)) || !filter.accept(frame_at(-1))){
+        return std::string("Rejected a frame without a start time.");
+    }
+    if (!filter.accept(frame_at(100))){
+        return std::string("Rejected the first frame.");
+    }
+    if (filter.accept(frame_at(100))){
+        return std::string("Accepted a frame with the same start time.");
+    }
+    if (filter.accept(frame_at(50))){
+        return std::string("Accepted a frame older than the last one.");
+    }
+    if (!filter.accept(frame_at(101))){
+        return std::string("Rejected a newer frame.");
+    }
+    return true;
+}
+
 
 class Test_VideoFrameQt : public UnitTest{
 public:
@@ -164,6 +191,7 @@ void add_tests_VideoFrameQt(UnitTestDatabase& database){
     database.add<Test_VideoFrameQt>("YUV frame", &test_YUV);
     database.add<Test_VideoFrameQt>("Qt fallback", &test_fallback);
     database.add<Test_VideoFrameQt>("to_QVideoFrame()", &test_to_QVideoFrame);
+    database.add<Test_VideoFrameQt>("duplicate filter", &test_duplicate_filter);
 }
 
 

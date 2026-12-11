@@ -7,6 +7,7 @@
 #ifndef PokemonAutomation_VideoFrameQt_H
 #define PokemonAutomation_VideoFrameQt_H
 
+#include <atomic>
 #include <QVideoFrame>
 #include "CommonFramework/VideoPipeline/VideoFormats.h"
 #include "CommonFramework/VideoPipeline/VideoFrame.h"
@@ -33,6 +34,18 @@ public:
 
 //  Return the frame's QVideoFrame, or nullptr if it isn't a `QtVideoFrame`.
 const QVideoFrame* to_QVideoFrame(const VideoFrame& frame);
+
+
+//  Skips duplicate frames: a frame with a start time that isn't newer than the last
+//  accepted frame's. Frames without a start time are always accepted.
+class QVideoFrameDuplicateFilter{
+public:
+    //  Return true if the frame is new. Call this from one thread at a time.
+    bool accept(const QVideoFrame& frame);
+
+private:
+    std::atomic<qint64> m_last_start_time{-1};
+};
 
 
 //  Given a YUYV, UYVY, YUV420P, YV12, NV12 or NV21 frame, return it in RGB, converted

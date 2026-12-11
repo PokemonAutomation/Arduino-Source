@@ -7,9 +7,6 @@
 //#include "Common/Cpp/Concurrency/ReverseLockGuard.h"
 #include "Common/Cpp/Concurrency/AsyncTask.h"
 #include "CommonFramework/Tools/GlobalThreadPools.h"
-#include "CommonFramework/GlobalSettingsPanel.h"
-#include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
-#include "VideoFrameQt.h"
 #include "SnapshotManager.h"
 
 //#include <iostream>
@@ -28,24 +25,24 @@ SnapshotManager::~SnapshotManager(){
         return m_pending_conversions.empty();
     });
 }
-SnapshotManager::SnapshotManager(Logger& logger, QVideoFrameCache& cache)
+SnapshotManager::SnapshotManager(Logger& logger, VideoFrameCache& cache, std::function<bool()> force_full_range)
     : m_logger(logger)
     , m_cache(cache)
+    , m_force_full_range(std::move(force_full_range))
     , m_stats_conversion("ConvertFrame", "ms", 1000, std::chrono::seconds(10))
 {}
 
 
-VideoSnapshot SnapshotManager::convert(QVideoFrame frame, WallClock timestamp) noexcept{
+VideoSnapshot SnapshotManager::convert(std::shared_ptr<const VideoFrame> frame, WallClock timestamp) noexcept{
     VideoSnapshot snapshot;
     snapshot.timestamp = timestamp;
     try{
         WallClock time0 = current_time();
 
-        ImageRGB32 image = QVideoFrame_to_ImageRGB32(
-            frame,
-            GlobalSettings::instance().VIDEO_PIPELINE->FORCE_FULL_COLOR_RANGE
-        );
-        snapshot.frame = std::make_shared<const ImageRGB32>(std::move(image));
+        if (frame){
+            ImageRGB32 image = frame->to_ImageRGB32(m_force_full_range());
+            snapshot.frame = std::make_shared<const ImageRGB32>(std::move(image));
+        }
 
         WallClock time1 = current_time();
         WriteSpinLock lg(m_stats_lock);
@@ -55,12 +52,12 @@ VideoSnapshot SnapshotManager::convert(QVideoFrame frame, WallClock timestamp) n
         );
     }catch (...){
         try{
-            m_logger.log("Exception thrown while converting QVideoFrame -> QImage.", COLOR_RED);
+            m_logger.log("Exception thrown while converting a video frame to an image.", COLOR_RED);
         }catch (...){}
     }
     return snapshot;
 }
-void SnapshotManager::convert(uint64_t seqnum, QVideoFrame frame, WallClock timestamp) noexcept{
+void SnapshotManager::convert(uint64_t seqnum, std::shared_ptr<const VideoFrame> frame, WallClock timestamp) noexcept{
     VideoSnapshot snapshot = convert(std::move(frame), timestamp);
 
     ObjectsToGC objects_to_gc;
@@ -82,7 +79,7 @@ void SnapshotManager::convert(uint64_t seqnum, QVideoFrame frame, WallClock time
 
     m_cv.notify_all();
 }
-bool SnapshotManager::try_dispatch_conversion(uint64_t seqnum, QVideoFrame frame, WallClock timestamp) noexcept{
+bool SnapshotManager::try_dispatch_conversion(uint64_t seqnum, std::shared_ptr<const VideoFrame> frame, WallClock timestamp) noexcept{
     //  Must call under the lock.
 
     AsyncTask* task;
@@ -118,7 +115,7 @@ bool SnapshotManager::try_dispatch_conversion(uint64_t seqnum, QVideoFrame frame
 
     return false;
 }
-void SnapshotManager::dispatch_conversion(uint64_t seqnum, QVideoFrame frame, WallClock timestamp) noexcept{
+void SnapshotManager::dispatch_conversion(uint64_t seqnum, std::shared_ptr<const VideoFrame> frame, WallClock timestamp) noexcept{
     //  Must call under the lock.
     try_dispatch_conversion(seqnum, std::move(frame), timestamp);
 }
@@ -217,7 +214,7 @@ VideoSnapshot SnapshotManager::snapshot_latest_blocking(){
         //  Otherwise, we use this thread to convert the latest frame.
 //        cout << "snapshot_latest_blocking(): Convert Now" << endl;
 
-        QVideoFrame frame;
+        std::shared_ptr<const VideoFrame> frame;
         WallClock timestamp;
         seqnum = m_cache.get_latest(frame, timestamp);
 
@@ -249,7 +246,7 @@ VideoSnapshot SnapshotManager::snapshot_recent_nonblocking(WallClock min_time){
         }
     }
 
-    QVideoFrame frame;
+    std::shared_ptr<const VideoFrame> frame;
     WallClock timestamp;
     seqnum = m_cache.get_latest(frame, timestamp);
 

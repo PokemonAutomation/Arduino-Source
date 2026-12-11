@@ -151,4 +151,14 @@ const QVideoFrame* to_QVideoFrame(const VideoFrame& frame){
 }
 
 
+bool QVideoFrameDuplicateFilter::accept(const QVideoFrame& frame){
+    qint64 start_time = frame.startTime();
+    if (start_time != -1 && start_time <= m_last_start_time.load(std::memory_order_relaxed)){
+        return false;
+    }
+    m_last_start_time.store(start_time, std::memory_order_relaxed);
+    return true;
+}
+
+
 }
