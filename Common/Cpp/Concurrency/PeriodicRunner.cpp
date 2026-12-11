@@ -189,7 +189,9 @@ void PeriodicRunner::thread_body(){
         auto runnable_iter = schedule_iter->second;
 
         WallClock next = skip_missed_slots(
-            fire_time + runnable_iter->second.period, current_time(), runnable_iter->second.period
+            fire_time + runnable_iter->second.period,
+            current_time(),
+            runnable_iter->second.period
         );
 //        cout << "Period = " << std::chrono::duration_cast<Milliseconds>(runnable_iter->second.period).count() << endl;
 //        cout << "Next = " << std::chrono::duration_cast<Milliseconds>(next - current_time()).count() << endl;
