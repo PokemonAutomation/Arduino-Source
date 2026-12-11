@@ -15,7 +15,7 @@ namespace PokemonAutomation{
 namespace Pokemon{
 
 
-RngStatsDatabase::RngStatsDatabase(const char* json_path){
+RngStatsDatabase::RngStatsDatabase(const char* json_path, size_t max_abilities){
     std::string path = RESOURCE_PATH() + json_path;
     JsonValue json = load_json_file(path);
     JsonObject& root = json.to_object_throw(path);
@@ -42,7 +42,7 @@ RngStatsDatabase::RngStatsDatabase(const char* json_path){
             for (const auto& ability : *abilities_arr){
                 abilities.emplace_back(ability.to_string_throw(path));
             }
-            if (abilities.size() > 3){
+            if (abilities.size() > max_abilities){
                 throw FileException(nullptr, PA_CURRENT_FUNCTION, "Too many abilities for " + slug + ".", path);
             }
         }

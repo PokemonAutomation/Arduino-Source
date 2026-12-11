@@ -12,7 +12,7 @@ namespace PokemonFRLG{
 
 
 const RngStatsDatabase& frlg_rng_stats(){
-    static const RngStatsDatabase database("PokemonFRLG/BaseStats.json");
+    static const RngStatsDatabase database("PokemonFRLG/BaseStats.json", 2);
     return database;
 }
 

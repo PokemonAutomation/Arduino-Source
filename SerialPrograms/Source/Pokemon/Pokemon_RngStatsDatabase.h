@@ -27,7 +27,8 @@ struct RngStats{
 
 class RngStatsDatabase{
 public:
-    RngStatsDatabase(const char* json_path);
+    //  max_abilities: the most ability slots a species may have. Gen 3 games have 2.
+    RngStatsDatabase(const char* json_path, size_t max_abilities = 3);
 
     const RngStats& get_throw(const std::string& slug) const;
     const RngStats* get_nothrow(const std::string& slug) const;
