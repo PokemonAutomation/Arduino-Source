@@ -45,7 +45,7 @@ VideoFrameBufferCache::VideoFrameBufferCache()
     m_period_option = &period_option;
     m_period = std::max(
         std::chrono::duration_cast<WallDuration>(
-            static_cast<MicrosecondsOption&>(period_option).get()
+            static_cast<MillisecondsOption&>(period_option).get()
         ),
         MIN_PERIOD
     );
@@ -122,7 +122,7 @@ void VideoFrameBufferCache::on_config_value_changed(void* object){
         std::lock_guard<Mutex> lg(m_lock);
         period = std::max(
             std::chrono::duration_cast<WallDuration>(
-                static_cast<MicrosecondsOption&>(*m_period_option).get()
+                static_cast<MillisecondsOption&>(*m_period_option).get()
             ),
             MIN_PERIOD
         );
