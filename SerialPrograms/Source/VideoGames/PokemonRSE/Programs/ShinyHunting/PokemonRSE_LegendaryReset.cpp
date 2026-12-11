@@ -95,18 +95,18 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
             [&](ProControllerContext& context){
                 switch (TARGET){
                 case Target::press_a:
-                    env.log("Target: Press A.");
+                    env.log_info("Target: Press A.");
                     //Mash A as Kecleon has a Yes/No dialog
                     pbf_mash_button(context, BUTTON_A, 3000ms);
                     break;
                 case Target::walk_left:
-                    env.log("Target: Walk Left.");
+                    env.log_info("Target: Walk Left.");
                     //Step forward to start the encounter.
                     pbf_press_dpad(context, DPAD_LEFT, 320ms, 100ms);
                     pbf_press_dpad(context, DPAD_LEFT, 320ms, 100ms);
                     break;
                 case Target::walk_right:
-                    env.log("Target: Walk Right.");
+                    env.log_info("Target: Walk Right.");
                     pbf_press_dpad(context, DPAD_RIGHT, 320ms, 100ms);
                     pbf_press_dpad(context, DPAD_RIGHT, 320ms, 100ms);
                     break;
@@ -114,7 +114,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
                 context.wait_for_all_requests();
 
                 //Long mash to clear dialog+wait for those long animations
-                env.log("Mashing B through animation.");
+                env.log_info("Mashing B through animation.");
                 pbf_mash_button(context, BUTTON_B, 120s);
                 context.wait_for_all_requests();
             },
@@ -124,11 +124,11 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
         if (ret != 0){
             stats.errors++;
             env.update_stats();
-            env.log("Failed to enter battle.", COLOR_RED);
+            env.log_warning("Failed to enter battle.");
             stats.errors += soft_reset(env.console, context);
             continue;
         }else{
-            env.log("Battle started.");
+            env.log_info("Battle started.");
         }
 
         bool legendary_shiny = handle_encounter(env.console, context, false);
@@ -151,7 +151,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
         }
 
         //No shiny found
-        env.log("Soft resetting.");
+        env.log_info("Soft resetting.");
         send_program_status_notification(
             env, NOTIFICATION_STATUS_UPDATE,
             "Soft resetting."

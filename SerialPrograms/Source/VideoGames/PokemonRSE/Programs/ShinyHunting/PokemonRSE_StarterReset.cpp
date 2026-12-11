@@ -108,7 +108,7 @@ void StarterReset::program(SingleSwitchProgramEnvironment& env, ProControllerCon
 
     bool shiny_starter = false;
     while (!shiny_starter){
-        env.log("Opening bag and selecting starter.");
+        env.log_info("Opening bag and selecting starter.");
         pbf_press_button(context, BUTTON_A, 320ms, 1440ms);
 
         switch (TARGET){
@@ -132,7 +132,7 @@ void StarterReset::program(SingleSwitchProgramEnvironment& env, ProControllerCon
         pbf_mash_button(context, BUTTON_A, 4320ms);
         context.wait_for_all_requests();
 
-        env.log("Starting battle.");
+        env.log_info("Starting battle.");
 
         //Now mash B until the battle menu appears
         BattleMenuWatcher battle_menu(COLOR_RED);
@@ -145,9 +145,9 @@ void StarterReset::program(SingleSwitchProgramEnvironment& env, ProControllerCon
         );
         context.wait_for_all_requests();
         if (ret != 0){
-            env.console.log("Failed to detect battle menu.", COLOR_RED);
+            env.console.log_warning("Failed to detect battle menu.");
         }else{
-            env.log("Battle menu detected.");
+            env.log_info("Battle menu detected.");
         }
 
         //Open the summary and check the color of the number
@@ -161,9 +161,9 @@ void StarterReset::program(SingleSwitchProgramEnvironment& env, ProControllerCon
             {{detector}}
         );
         if (ret2 == 0){
-            env.log("Entered party menu.");
+            env.log_info("Entered party menu.");
         }else{
-            env.log("Timed out waiting to enter party menu.", COLOR_RED);
+            env.log_error("Timed out waiting to enter party menu.");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "StarterReset: Timed out waiting to enter party menu.",
@@ -186,12 +186,12 @@ void StarterReset::program(SingleSwitchProgramEnvironment& env, ProControllerCon
         shiny_starter = shiny_checker.read(env.console.logger(), screen);
 
         if (shiny_starter){
-            env.log("Shiny starter detected!");
+            env.log_info("Shiny starter detected!");
             stats.shinystarter++;
             send_program_status_notification(env, NOTIFICATION_SHINY_STARTER, "Shiny starter found!", screen, true);
         }else{
-            env.log("Starter is not shiny.");
-            env.log("Soft resetting.");
+            env.log_info("Starter is not shiny.");
+            env.log_info("Soft resetting.");
             send_program_status_notification(
                 env, NOTIFICATION_STATUS_UPDATE,
                 "Soft resetting."
