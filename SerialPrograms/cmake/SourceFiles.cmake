@@ -36,6 +36,8 @@ file(GLOB CORE_LIBRARY_SOURCES
     ../Common/Cpp/Concurrency/Mutex.h
     ../Common/Cpp/Concurrency/PeriodicRunner.cpp
     ../Common/Cpp/Concurrency/PeriodicRunner.h
+    ../Common/Cpp/Concurrency/PeriodicRunner_Tests.cpp
+    ../Common/Cpp/Concurrency/PeriodicRunner_Tests.h
     ../Common/Cpp/Concurrency/Qt6.9ThreadBugWorkaround.h
     ../Common/Cpp/Concurrency/ReverseLockGuard.h
     ../Common/Cpp/Concurrency/ScheduledTaskRunner.cpp
