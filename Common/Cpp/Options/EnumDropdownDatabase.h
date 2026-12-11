@@ -37,8 +37,8 @@ struct EnumEntry{
 //  This is the typeless database that uses an integer for the enum value.
 class IntegerEnumDropdownDatabase{
 public:
-    IntegerEnumDropdownDatabase(IntegerEnumDropdownDatabase&& x);
-    IntegerEnumDropdownDatabase& operator=(IntegerEnumDropdownDatabase&& x);
+    IntegerEnumDropdownDatabase(IntegerEnumDropdownDatabase&& x) noexcept;
+    IntegerEnumDropdownDatabase& operator=(IntegerEnumDropdownDatabase&& x) noexcept;
     IntegerEnumDropdownDatabase(const IntegerEnumDropdownDatabase& x) = delete;
     IntegerEnumDropdownDatabase& operator=(const IntegerEnumDropdownDatabase& x) = delete;
     ~IntegerEnumDropdownDatabase();

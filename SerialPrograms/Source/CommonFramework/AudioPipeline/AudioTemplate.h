@@ -20,8 +20,8 @@ namespace PokemonAutomation{
 class AudioTemplate{
 public:
     ~AudioTemplate();
-    AudioTemplate(AudioTemplate&& x);
-    AudioTemplate& operator=(AudioTemplate&& x);
+    AudioTemplate(AudioTemplate&& x) noexcept;
+    AudioTemplate& operator=(AudioTemplate&& x) noexcept;
     AudioTemplate(const AudioTemplate&);
     AudioTemplate& operator=(const AudioTemplate&);
 

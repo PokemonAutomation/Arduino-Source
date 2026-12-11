@@ -25,7 +25,7 @@ namespace Kernels{
 template <typename Tile>
 PackedBinaryMatrixCore<Tile>::~PackedBinaryMatrixCore(){}
 template <typename Tile>
-PackedBinaryMatrixCore<Tile>::PackedBinaryMatrixCore(PackedBinaryMatrixCore&& x)
+PackedBinaryMatrixCore<Tile>::PackedBinaryMatrixCore(PackedBinaryMatrixCore&& x) noexcept
     : m_logical_width(x.m_logical_width)
     , m_logical_height(x.m_logical_height)
     , m_tile_width(x.m_tile_width)
@@ -38,7 +38,7 @@ PackedBinaryMatrixCore<Tile>::PackedBinaryMatrixCore(PackedBinaryMatrixCore&& x)
     x.m_tile_height = 0;
 }
 template <typename Tile>
-void PackedBinaryMatrixCore<Tile>::operator=(PackedBinaryMatrixCore&& x){
+void PackedBinaryMatrixCore<Tile>::operator=(PackedBinaryMatrixCore&& x) noexcept{
     m_logical_width = x.m_logical_width;
     m_logical_height = x.m_logical_height;
     m_tile_width = x.m_tile_width;

@@ -40,7 +40,7 @@ namespace PokemonAutomation{
 class MemoryPool{
 public:
     ~MemoryPool();
-    MemoryPool(MemoryPool&& x);
+    MemoryPool(MemoryPool&& x) noexcept;
     void operator=(MemoryPool&& x);
     MemoryPool(const MemoryPool& x) = delete;
     void operator=(const MemoryPool& x) = delete;

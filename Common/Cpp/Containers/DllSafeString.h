@@ -20,7 +20,7 @@ public:
     ~DllSafeString(){ clear(); }
     DllSafeString(const DllSafeString&) = delete;
     void operator=(const DllSafeString&) = delete;
-    DllSafeString(DllSafeString&& x)
+    DllSafeString(DllSafeString&& x) noexcept
         : m_ptr(x.m_ptr)
         , m_size(x.m_size)
         , m_deleter(x.m_deleter)
@@ -29,7 +29,7 @@ public:
         x.m_size = 0;
         x.m_deleter = nullptr;
     }
-    void operator=(DllSafeString&& x){
+    void operator=(DllSafeString&& x) noexcept{
         clear();
         m_ptr = x.m_ptr;
         m_size = x.m_size;

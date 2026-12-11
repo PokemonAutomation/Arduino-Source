@@ -33,8 +33,8 @@ public:
     ~Thread();
 
     // Move-only semantics (same as std::thread)
-    Thread(Thread&&);
-    Thread& operator=(Thread&&);
+    Thread(Thread&&) noexcept;
+    Thread& operator=(Thread&&) noexcept;
 
 public:
     // Default constructor - creates empty Thread with no underlying thread

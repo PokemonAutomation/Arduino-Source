@@ -36,7 +36,7 @@ class AudioInferencePivot;
 
 class VideoStream : public LoggerHolder{
 public:
-    VideoStream(VideoStream&& x);
+    VideoStream(VideoStream&& x) noexcept;
     void operator=(VideoStream&& x) = delete;
     VideoStream(const VideoStream& x) = delete;
     void operator=(const VideoStream& x) = delete;

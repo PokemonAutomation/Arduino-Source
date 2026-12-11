@@ -50,8 +50,8 @@ public:
 public:
     //  Rule of 5
     ~PackedBinaryMatrixCore();
-    PackedBinaryMatrixCore(PackedBinaryMatrixCore&& x);
-    void operator=(PackedBinaryMatrixCore&& x);
+    PackedBinaryMatrixCore(PackedBinaryMatrixCore&& x) noexcept;
+    void operator=(PackedBinaryMatrixCore&& x) noexcept;
     PackedBinaryMatrixCore(const PackedBinaryMatrixCore& x);
     void operator=(const PackedBinaryMatrixCore& x);
 

@@ -33,13 +33,13 @@ public:
             delete m_component;
         }
     }
-    UiWrapper(UiWrapper&& x)
+    UiWrapper(UiWrapper&& x) noexcept
         : m_owns(x.m_owns)
         , m_component(x.m_component)
     {
         x.m_component = nullptr;
     }
-    void operator=(UiWrapper&& x){
+    void operator=(UiWrapper&& x) noexcept{
         if (this == &x){
             return;
         }

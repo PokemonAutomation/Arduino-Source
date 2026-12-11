@@ -31,7 +31,7 @@ class ImageRGB32_CustomFree : public CustomImageRGB32Owner{
 public:
     ImageRGB32_CustomFree(void* buffer, size_t bytes_per_row, size_t width, size_t height, std::function<void()> freer);
     ~ImageRGB32_CustomFree();
-    ImageRGB32_CustomFree(ImageRGB32_CustomFree&& x);
+    ImageRGB32_CustomFree(ImageRGB32_CustomFree&& x) noexcept;
     void operator=(ImageRGB32_CustomFree&& x);
     ImageRGB32_CustomFree(const ImageRGB32_CustomFree& x) = delete;
     void operator=(const ImageRGB32_CustomFree& x) = delete;

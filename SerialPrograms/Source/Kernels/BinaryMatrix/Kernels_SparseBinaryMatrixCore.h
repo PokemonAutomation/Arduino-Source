@@ -23,8 +23,8 @@ public:
 public:
     //  Rule of 5
     ~SparseBinaryMatrixCore();
-    SparseBinaryMatrixCore(SparseBinaryMatrixCore&& x);
-    void operator=(SparseBinaryMatrixCore&& x);
+    SparseBinaryMatrixCore(SparseBinaryMatrixCore&& x) noexcept;
+    void operator=(SparseBinaryMatrixCore&& x) noexcept;
     SparseBinaryMatrixCore(const SparseBinaryMatrixCore& x);
     void operator=(const SparseBinaryMatrixCore& x);
 

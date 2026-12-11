@@ -101,8 +101,8 @@ private:
 
 
 
-IntegerEnumDropdownDatabase::IntegerEnumDropdownDatabase(IntegerEnumDropdownDatabase&& x) = default;
-IntegerEnumDropdownDatabase& IntegerEnumDropdownDatabase::operator=(IntegerEnumDropdownDatabase&& x) = default;
+IntegerEnumDropdownDatabase::IntegerEnumDropdownDatabase(IntegerEnumDropdownDatabase&& x) noexcept = default;
+IntegerEnumDropdownDatabase& IntegerEnumDropdownDatabase::operator=(IntegerEnumDropdownDatabase&& x) noexcept = default;
 IntegerEnumDropdownDatabase::~IntegerEnumDropdownDatabase() = default;
 
 IntegerEnumDropdownDatabase::IntegerEnumDropdownDatabase(void*){}
