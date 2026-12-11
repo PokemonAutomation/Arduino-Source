@@ -7,11 +7,10 @@
 #include "Common/Cpp/Json/JsonValue.h"
 #include "Common/Cpp/Json/JsonObject.h"
 #include "CommonFramework/GlobalAutoPaths.h"
-#include "PokemonFRLG_LocationsDatabase.h"
+#include "Pokemon_LocationsDatabase.h"
 
 namespace PokemonAutomation{
-namespace NintendoSwitch{
-namespace PokemonFRLG{
+namespace Pokemon{
 
 
 std::vector<std::pair<std::string, std::string>> load_location_slug_json_list(const char* json_path){
@@ -46,6 +45,5 @@ StringSelectDatabase make_locations_database(const char* json_file_slugs){
 
 
 
-}
 }
 }

@@ -14,6 +14,8 @@
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "Pokemon/Pokemon_Strings.h"
+#include "Pokemon/Pokemon_LocationsDatabase.h"
+#include "Pokemon/Pokemon_EncountersDatabase.h"
 #include "VideoGames/PokemonFRLG/Inference/PokemonFRLG_WildEncounterReader.h"
 #include "VideoGames/PokemonFRLG/Programs/PokemonFRLG_SafariOptimalAction.h"
 #include "VideoGames/PokemonFRLG/PokemonFRLG_Navigation.h"
@@ -21,9 +23,7 @@
 #include "PokemonFRLG_HardReset.h"
 #include "PokemonFRLG_RngCalibration.h"
 #include "PokemonFRLG_RngLoopRoutines.h"
-#include "PokemonFRLG_LocationsDatabase.h"
 #include "PokemonFRLG_RngStatsDatabase.h"
-#include "PokemonFRLG_EncountersDatabase.h"
 #include "PokemonFRLG_WildRng.h"
 
 namespace PokemonAutomation{
@@ -560,7 +560,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
 
         go_to_summary(env.console, context, 0, safari_zone ? StartMenuContext::SAFARI_ZONE : StartMenuContext::STANDARD);
         AdvObservedPokemon pokemon = read_summary(env.console, context, LANGUAGE, SPECIES_LIST);
-        const RngStats* species_stats = RngStatsDatabase::instance().get_nothrow(pokemon.species);
+        const RngStats* species_stats = frlg_rng_stats().get_nothrow(pokemon.species);
         if (species_stats == nullptr){
             env.log("Failed to load base stats for species: \"" + pokemon.species + "\"", COLOR_RED);
             continue;
