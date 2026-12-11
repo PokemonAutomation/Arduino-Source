@@ -79,10 +79,11 @@ StringSelectCellWidget::StringSelectCellWidget(QWidget& parent, StringSelectCell
 
 void StringSelectCellWidget::load_options(){
 //    cout << "load_options()" << endl;
-    const StringSelectDatabase& database = m_value.database();
+    uint64_t generation;
+    const StringSelectDatabase& database = m_value.database(generation);
     const std::vector<StringSelectEntry>& cases = database.case_list();
-    if (this->count() <= 1 || m_loaded_database != &database){
-        m_loaded_database = &database;
+    if (this->count() <= 1 || m_loaded_generation != generation){
+        m_loaded_generation = generation;
         global_logger_tagged().log("Loading dropdown with " + tostr_u_commas(cases.size()) + " elements.");
         this->clear();
         for (const StringSelectEntry& item : cases){

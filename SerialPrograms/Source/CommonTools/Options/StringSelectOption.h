@@ -7,6 +7,7 @@
 #ifndef PokemonAutomation_CommonTools_Options_StringSelectOption_H
 #define PokemonAutomation_CommonTools_Options_StringSelectOption_H
 
+#include <stdint.h>
 #include <vector>
 #include "Common/Cpp/Color.h"
 #include "Common/Cpp/Containers/Pimpl.h"
@@ -115,6 +116,9 @@ public:
     std::string set_by_name(const std::string& display_name);
 
     const StringSelectDatabase& database() const;
+    // Also gives how many times the list was replaced, read together with the list.
+    // Compare it to tell whether the list changed, since a new list can reuse the address of a freed one.
+    const StringSelectDatabase& database(uint64_t& generation) const;
 
     // Replace the list of choices, for a list that depends on other options.
     // The current choice is kept if the new list has it, and otherwise changes to a default or the first entry

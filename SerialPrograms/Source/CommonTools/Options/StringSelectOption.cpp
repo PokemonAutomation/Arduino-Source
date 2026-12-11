@@ -145,6 +145,8 @@ struct StringSelectCell::Data{
     std::unique_ptr<const StringSelectDatabase> m_owned_current;
     std::unique_ptr<const StringSelectDatabase> m_owned_previous;
 
+    uint64_t m_generation = 0;
+
     std::string m_default_slug;
     size_t m_default;
     size_t m_index;
@@ -252,6 +254,7 @@ struct StringSelectCell::Data{
         m_database = owned.get();
         m_owned_previous = std::move(m_owned_current);
         m_owned_current = std::move(owned);
+        m_generation++;
         m_default = default_index;
         m_index = index;
     }
@@ -328,6 +331,11 @@ std::string StringSelectCell::set_by_name(const std::string& display_name){
 
 const StringSelectDatabase& StringSelectCell::database() const{
     ReadSpinLock lg(m_data->m_lock);
+    return *m_data->m_database;
+}
+const StringSelectDatabase& StringSelectCell::database(uint64_t& generation) const{
+    ReadSpinLock lg(m_data->m_lock);
+    generation = m_data->m_generation;
     return *m_data->m_database;
 }
 void StringSelectCell::set_database(StringSelectDatabase database){

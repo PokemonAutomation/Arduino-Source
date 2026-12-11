@@ -36,9 +36,9 @@ private:
 
 private:
     StringSelectCell& m_value;
-    //  The list the dropdown was last filled from, to fill it again when the cell's list
-    //  is replaced.
-    const StringSelectDatabase* m_loaded_database = nullptr;
+    //  The cell's list count when the dropdown was last filled, to fill it again when the
+    //  cell's list is replaced.
+    uint64_t m_loaded_generation = (uint64_t)0 - 1;
 };
 
 
