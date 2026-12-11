@@ -18,6 +18,8 @@
 #include <string>
 #include <vector>
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
+#include "CommonFramework/GlobalSettingsPanel.h"
+#include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
 #include "VideoFrameBufferCache.h"
 #include "VideoFrameBufferCache_Tests.h"
 
@@ -209,6 +211,43 @@ public:
 
 
 
+//  The prune period follows the "Video Buffer Cache Half-Life" option: the
+//  cache listens to it and re-times itself when it changes.
+class Test_VideoFrameBufferCache_HalfLifeOption : public UnitTest{
+public:
+    Test_VideoFrameBufferCache_HalfLifeOption()
+        : UnitTest("CommonFramework::VideoFrameBufferCache - the half-life option re-times the prune")
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        MicrosecondsOption& option =
+            GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE;
+        const std::string original = option.current_text();
+
+        std::vector<std::string> errors;
+        VideoFrameBufferCache& cache = VideoFrameBufferCache::instance();
+
+        const std::string set_error = option.set("37 s");
+        errors.push_back(check(set_error.empty(), "Setting the half-life option failed: " + set_error));
+        errors.push_back(check(
+            cache.period() == std::chrono::duration_cast<WallDuration>(std::chrono::seconds(37)),
+            "The prune period should follow the half-life option."
+        ));
+
+        //  Restore whatever the settings had before, whatever happened above.
+        option.set(original);
+
+        for (const std::string& error : errors){
+            if (!error.empty()){
+                return UnitTestResult(error);
+            }
+        }
+        return true;
+    }
+};
+
+
+
 } // anonymous namespace
 
 
@@ -216,6 +255,7 @@ void add_tests_VideoFrameBufferCache(UnitTestDatabase& database){
     database.add<Test_VideoFrameBufferCache_Reuse>();
     database.add<Test_VideoFrameBufferCache_SparseNotCached>();
     database.add<Test_VideoFrameBufferCache_IdleEntryRemoved>();
+    database.add<Test_VideoFrameBufferCache_HalfLifeOption>();
 }
 
 

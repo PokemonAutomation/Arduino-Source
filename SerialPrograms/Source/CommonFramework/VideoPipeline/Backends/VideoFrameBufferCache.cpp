@@ -9,7 +9,9 @@
 #include "Common/Cpp/Time.h"
 #include "Common/Cpp/PrettyPrint.h"
 #include "CommonFramework/GlobalServices.h"
+#include "CommonFramework/GlobalSettingsPanel.h"
 #include "CommonFramework/Logging/Logger.h"
+#include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
 #include "CommonFramework/ImageTypes/ImageRGB32_CustomFree.h"
 #include "VideoFrameBufferCache.h"
 
@@ -22,18 +24,39 @@ namespace PokemonAutomation{
 
 
 VideoFrameBufferCache::~VideoFrameBufferCache(){
+    //  The settings singleton outlives this cache (the constructor touches it
+    //  before finishing, and statics destruct in reverse construction order),
+    //  so unregistering the listener here is safe. Nothing changes an option
+    //  during static destruction anyway.
+    m_period_option->remove_listener(*this);
     //  Waits for any in-progress `run()` to finish, then it is not called again.
     global_periodic_runner().remove_runnable(*this);
 }
 VideoFrameBufferCache::VideoFrameBufferCache()
     : m_last_prune(current_time())
+    , m_period(MIN_PERIOD)
 {
+    //  Touch the settings before anything else: that makes the settings
+    //  singleton's construction complete no later than this cache's, so it is
+    //  destructed no sooner, and the destructor's listener removal runs
+    //  against a live option.
+    ConfigOption& period_option =
+        GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE;
+    m_period_option = &period_option;
+    m_period = std::max(
+        std::chrono::duration_cast<WallDuration>(
+            static_cast<MicrosecondsOption&>(period_option).get()
+        ),
+        MIN_PERIOD
+    );
+    period_option.add_listener(*this);
+
     //  Touch the runner before adding this cache to it. That makes the runner's
     //  construction complete no later than this cache's, so it is destructed no
     //  sooner, and the destructor's `remove_runnable()` runs against a live
     //  runner. The shutdown path stops the runner (Main.cpp) before any static
     //  is destructed, so `run()` will not fire after that point.
-    global_periodic_runner().add_runnable(*this, PRUNE_PERIOD);
+    global_periodic_runner().add_runnable(*this, m_period);
 }
 
 VideoFrameBufferCache& VideoFrameBufferCache::instance(){
@@ -93,11 +116,29 @@ const VideoFrameBufferCache::Entry* VideoFrameBufferCache::find_entry(Resolution
     return it == m_buffer_cache.end() ? nullptr : &it->second;
 }
 
+void VideoFrameBufferCache::on_config_value_changed(void* object){
+    WallDuration period;
+    {
+        std::lock_guard<Mutex> lg(m_lock);
+        period = std::max(
+            std::chrono::duration_cast<WallDuration>(
+                static_cast<MicrosecondsOption&>(*m_period_option).get()
+            ),
+            MIN_PERIOD
+        );
+        m_period = period;
+    }
+    //  Re-time the runner's next fire and the prune guard. `edit_duration()`
+    //  takes the runner's own lock; holding this cache's lock across it would
+    //  only risk lock-order tangles with `run()`, which it does not need.
+    global_periodic_runner().edit_duration(*this, period);
+}
+
 void VideoFrameBufferCache::run() noexcept{
     std::lock_guard<Mutex> lg(m_lock);
     const WallClock now = current_time();
-    if (now - m_last_prune < PRUNE_PERIOD){
-        //  Less than a minute since the last prune. The runner also fires once
+    if (now - m_last_prune < m_period){
+        //  Less than a half-life since the last prune. The runner also fires once
         //  immediately on registration, which this skips.
         return;
     }
@@ -107,6 +148,11 @@ void VideoFrameBufferCache::run() noexcept{
 void VideoFrameBufferCache::prune_now(){
     std::lock_guard<Mutex> lg(m_lock);
     prune_locked();
+}
+
+WallDuration VideoFrameBufferCache::period(){
+    std::lock_guard<Mutex> lg(m_lock);
+    return m_period;
 }
 
 //  The lock must be held.
