@@ -4,11 +4,11 @@
  *
  */
 
+#include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Json/JsonValue.h"
 #include "Common/Cpp/Json/JsonObject.h"
 #include "Common/Cpp/Json/JsonArray.h"
 #include "CommonFramework/GlobalAutoPaths.h"
-#include "Common/Cpp/Exceptions.h"
 #include "Pokemon_EncountersDatabase.h"
 
 namespace PokemonAutomation{
