@@ -137,9 +137,19 @@ void VideoFrameBufferCache::on_config_value_changed(void* object){
 void VideoFrameBufferCache::run() noexcept{
     std::lock_guard<Mutex> lg(m_lock);
     const WallClock now = current_time();
-    if (now - m_last_prune < m_period){
-        //  Less than a half-life since the last prune. The runner also fires once
-        //  immediately on registration, which this skips.
+    //  The runner schedules each slot at the previous slot's scheduled time
+    //  plus the period - an exact grid - and never runs a slot before its
+    //  time, only a hair after it (wake-up overshoot). This guard measures
+    //  from when the last prune actually ran, which is also a hair after its
+    //  slot, so a strict comparison would skip the slot that lands on
+    //  schedule whenever the overshoots don't line up and stretch the
+    //  average interval toward twice the period. Allow the guard to run up
+    //  to a quarter of the period early: on-schedule slots then always run
+    //  (pruning on average exactly once per period), while still skipping
+    //  the bursts a stalled runner fires back-to-back while it catches up
+    //  on slots missed during a suspend. The runner also fires once
+    //  immediately on registration, which this skips.
+    if (now - m_last_prune + m_period / 4 < m_period){
         return;
     }
     prune_locked();

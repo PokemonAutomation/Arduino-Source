@@ -79,8 +79,9 @@ public:
     ImageRGB32 make(Resolution resolution);
 
     //  `PeriodicRunner::Runnable`: prune the pools toward their recent usage.
-    //  Runs on the periodic runner's thread. Returns without doing anything
-    //  unless at least the current half-life has passed since the last prune.
+    //  Runs on the periodic runner's thread. Prunes unless the runner fired a
+    //  burst of slots it is catching up on; see the implementation for the
+    //  guard's timing.
     void run() noexcept override;
 
     //  `ConfigOption::Listener`: the half-life option changed; re-time the

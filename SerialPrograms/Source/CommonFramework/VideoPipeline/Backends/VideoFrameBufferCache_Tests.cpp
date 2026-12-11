@@ -15,7 +15,9 @@
  */
 
 #include <cstdint>
+#include <chrono>
 #include <string>
+#include <thread>
 #include <vector>
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/GlobalSettingsPanel.h"
@@ -31,6 +33,11 @@ namespace{
 std::string check(bool condition, const std::string& message){
     return condition ? "" : message;
 }
+
+
+//  Tests run in parallel; the half-life option is global, so the tests that
+//  change it take this lock for the whole check (including its sleeps).
+Mutex g_half_life_lock;
 
 
 
@@ -220,6 +227,7 @@ public:
     {}
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        std::lock_guard<Mutex> lg(g_half_life_lock);
         MicrosecondsOption& option =
             GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE;
         const std::string original = option.current_text();
@@ -248,6 +256,61 @@ public:
 
 
 
+//  The prune guard runs on-schedule slots (pruning on average once per
+//  period) but coalesces the bursts a stalled runner fires back-to-back
+//  while catching up on slots missed during a suspend.
+class Test_VideoFrameBufferCache_RunGuard : public UnitTest{
+public:
+    Test_VideoFrameBufferCache_RunGuard()
+        : UnitTest("CommonFramework::VideoFrameBufferCache - run() prunes on schedule and coalesces bursts")
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        std::lock_guard<Mutex> lg(g_half_life_lock);
+        MicrosecondsOption& option =
+            GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE;
+        const std::string original = option.current_text();
+        option.set("1 s");
+
+        VideoFrameBufferCache& cache = VideoFrameBufferCache::instance();
+
+        for (int attempt = 0; attempt < 10; attempt++){
+            const Resolution resolution(70 + attempt, 49 + attempt);
+            {
+                ImageRGB32 img = cache.make(resolution);
+            }
+            //  Two runs back to back: however the first lands (the guard is
+            //  global, so it may skip while another resolution's prune is
+            //  fresh), the second must coalesce: the entry may only be deleted
+            //  by a run that executes with nothing live and no peak, and two
+            //  runs this close together are never both past the guard.
+            cache.run();
+            cache.run();
+            if (cache.find_entry(resolution) == nullptr){
+                //  A periodic-runner fire pruned the entry away between the
+                //  calls. Retry on a fresh resolution.
+                continue;
+            }
+            //  Past the period (plus the guard's slack), a run prunes again,
+            //  and the idle entry is deleted. Periodic-runner fires can do the
+            //  deleting instead; either way the entry must go within a few
+            //  windows.
+            for (int window = 0; window < 6; window++){
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                cache.run();
+                if (cache.find_entry(resolution) == nullptr){
+                    option.set(original);
+                    return true;
+                }
+            }
+        }
+        option.set(original);
+        return UnitTestResult("The run() guard checks kept getting interrupted.");
+    }
+};
+
+
+
 } // anonymous namespace
 
 
@@ -256,6 +319,7 @@ void add_tests_VideoFrameBufferCache(UnitTestDatabase& database){
     database.add<Test_VideoFrameBufferCache_SparseNotCached>();
     database.add<Test_VideoFrameBufferCache_IdleEntryRemoved>();
     database.add<Test_VideoFrameBufferCache_HalfLifeOption>();
+    database.add<Test_VideoFrameBufferCache_RunGuard>();
 }
 
 
