@@ -45,7 +45,7 @@ VideoFrameBufferCache::VideoFrameBufferCache()
     m_period_option = &period_option;
     m_period = std::max(
         std::chrono::duration_cast<WallDuration>(
-            static_cast<MicrosecondsOption&>(period_option).get()
+            static_cast<MillisecondsOption&>(period_option).get()
         ),
         MIN_PERIOD
     );
@@ -122,7 +122,7 @@ void VideoFrameBufferCache::on_config_value_changed(void* object){
         std::lock_guard<Mutex> lg(m_lock);
         period = std::max(
             std::chrono::duration_cast<WallDuration>(
-                static_cast<MicrosecondsOption&>(*m_period_option).get()
+                static_cast<MillisecondsOption&>(*m_period_option).get()
             ),
             MIN_PERIOD
         );
@@ -178,7 +178,10 @@ void VideoFrameBufferCache::prune_locked(){
         MemoryPool& pool = it->second.pool;
         bytes_before += pool.bytes_allocated();
 
-        if (pool.current_allocations() == 0 && pool.peak_allocations() == 0){
+        if (pool.current_allocations() == 0 &&
+            pool.peak_allocations() == 0 &&
+            pool.total_allocations() == 0
+        ){
             //  Nothing live and nothing allocated in this window: the entry
             //  is idle, so drop it entirely. The pool's destructor frees the
             //  unused blocks it may still hold. Safe against the freer: a
@@ -189,7 +192,7 @@ void VideoFrameBufferCache::prune_locked(){
         }
 
         //  Keep twice the peak of this window, but at least half the pool's
-        //  current size, so unused blocks decay with a 60-second half-life.
+        //  current size, so unused blocks decay with a m_period half-life.
         const size_t target = std::max(pool.peak_allocations() * 2, pool.total_allocations() / 2);
 
 //        cout << "pool.peak_allocations() = " << pool.peak_allocations() << endl;

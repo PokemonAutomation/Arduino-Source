@@ -228,7 +228,7 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         std::lock_guard<Mutex> lg(g_half_life_lock);
-        MicrosecondsOption& option =
+        MillisecondsOption& option =
             GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE;
         const std::string original = option.current_text();
 
@@ -267,7 +267,7 @@ public:
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         std::lock_guard<Mutex> lg(g_half_life_lock);
-        MicrosecondsOption& option =
+        MillisecondsOption& option =
             GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE;
         const std::string original = option.current_text();
         option.set("1 s");
