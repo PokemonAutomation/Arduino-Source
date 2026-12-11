@@ -789,17 +789,28 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/MediaServicesQt6.h
     Source/CommonFramework/VideoPipeline/Backends/QFormatAggregator.cpp
     Source/CommonFramework/VideoPipeline/Backends/QFormatAggregator.h
-    Source/CommonFramework/VideoPipeline/Backends/QVideoFrameCache.h
-    Source/CommonFramework/VideoPipeline/Backends/SnapshotManager.cpp
-    Source/CommonFramework/VideoPipeline/Backends/SnapshotManager.h
+    Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat.cpp
+    Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat.h
+    Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat_Tests.cpp
+    Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat_Tests.h
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.cpp
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.h
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache_Tests.cpp
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache_Tests.h
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt.cpp
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.h
     Source/CommonFramework/VideoPipeline/CameraInfo.cpp
     Source/CommonFramework/VideoPipeline/CameraInfo.h
+    Source/CommonFramework/VideoPipeline/CopiedYUVFrame.cpp
+    Source/CommonFramework/VideoPipeline/CopiedYUVFrame.h
+    Source/CommonFramework/VideoPipeline/CopiedYUVFrame_Tests.cpp
+    Source/CommonFramework/VideoPipeline/CopiedYUVFrame_Tests.h
+    Source/CommonFramework/VideoPipeline/SnapshotManager.cpp
+    Source/CommonFramework/VideoPipeline/SnapshotManager.h
+    Source/CommonFramework/VideoPipeline/SnapshotManager_Tests.cpp
+    Source/CommonFramework/VideoPipeline/SnapshotManager_Tests.h
     Source/CommonFramework/VideoPipeline/Stats/CpuUtilizationStats.cpp
     Source/CommonFramework/VideoPipeline/Stats/CpuUtilizationStats.h
     Source/CommonFramework/VideoPipeline/Stats/MemoryUtilizationStats.cpp
@@ -821,6 +832,7 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/VideoFeed.h
     Source/CommonFramework/VideoPipeline/VideoFormats.cpp
     Source/CommonFramework/VideoPipeline/VideoFormats.h
+    Source/CommonFramework/VideoPipeline/VideoFrameCache.h
     Source/CommonFramework/VideoPipeline/VideoOverlay.cpp
     Source/CommonFramework/VideoPipeline/VideoOverlay.h
     Source/CommonFramework/VideoPipeline/VideoOverlayOption.cpp
@@ -844,6 +856,11 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Sources/VideoSource_Null.h
     Source/CommonFramework/VideoPipeline/Sources/VideoSource_StillImage.cpp
     Source/CommonFramework/VideoPipeline/Sources/VideoSource_StillImage.h
+    Source/CommonFramework/VideoPipeline/VideoFrame.h
+    Source/CommonFramework/VideoPipeline/YUVFrameConversion.cpp
+    Source/CommonFramework/VideoPipeline/YUVFrameConversion.h
+    Source/CommonFramework/VideoPipeline/YUVFrameConversion_Tests.cpp
+    Source/CommonFramework/VideoPipeline/YUVFrameConversion_Tests.h
     Source/CommonFramework/Windows/ButtonDiagram.cpp
     Source/CommonFramework/Windows/ButtonDiagram.h
     Source/CommonFramework/Windows/DpiScaler.cpp

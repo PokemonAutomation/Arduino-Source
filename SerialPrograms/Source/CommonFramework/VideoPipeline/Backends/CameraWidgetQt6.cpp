@@ -8,6 +8,8 @@
 #include <QPainter>
 #include <QVideoSink>
 #include "Common/Qt/Redispatch.h"
+#include "CommonFramework/GlobalSettingsPanel.h"
+#include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
 #include "VideoFrameQt.h"
 #include "QFormatAggregator.h"
 #include "MediaServicesQt6.h"
@@ -86,7 +88,9 @@ CameraVideoSource::CameraVideoSource(
     : VideoSource(logger, true)
     , m_logger(logger)
     , m_last_frame(logger)
-    , m_snapshot_manager(logger, m_last_frame)
+    , m_snapshot_manager(logger, m_last_frame, []() -> bool{
+        return GlobalSettings::instance().VIDEO_PIPELINE->FORCE_FULL_COLOR_RANGE;
+    })
 {
     if (!info){
         return;
@@ -174,11 +178,12 @@ void CameraVideoSource::init(
     m_metaobject->connect(
         m_video_sink.get(), &QVideoSink::videoFrameChanged,
         m_camera.get(), [&](const QVideoFrame& frame){
-            WallClock now = current_time();
-            if (!m_last_frame.push_frame(frame, now)){
+            if (!m_duplicate_filter.accept(frame)){
                 return;
             }
-            report_source_frame(std::make_shared<VideoFrame>(now, frame));
+            std::shared_ptr<const VideoFrame> video_frame = std::make_shared<QtVideoFrame>(current_time(), frame);
+            m_last_frame.push_frame(video_frame);
+            report_source_frame(std::move(video_frame));
         },
         Qt::DirectConnection
     );
@@ -235,12 +240,14 @@ void CameraVideoDisplay::paintEvent(QPaintEvent* event){
 
     //  Qt drives this explicitly (expose, resize, the queued repaint above), so
     //  always paint; the frame counter is updated by the queued handler.
-    QVideoFrame frame;
+    std::shared_ptr<const VideoFrame> latest;
     WallClock timestamp;
-    m_source.m_last_frame.get_latest(frame, timestamp);
-    if (!frame.isValid()){
+    m_source.m_last_frame.get_latest(latest, timestamp);
+    const QVideoFrame* qt_frame = latest ? to_QVideoFrame(*latest) : nullptr;
+    if (qt_frame == nullptr || !qt_frame->isValid()){
         return;
     }
+    QVideoFrame frame = *qt_frame;
 
     QRect rect(0, 0, this->width(), this->height());
     QVideoFrame::PaintOptions options;
