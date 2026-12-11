@@ -71,16 +71,6 @@ struct MoveChoiceState{
     //  Who the opponents can be (species slugs), to read them.
     std::set<std::string> opponent_species;
 
-    //  Opponents that know Grudge: against them, the best move is kept back
-    //  if there is another attacking move. (If an opponent faints from a
-    //  move right after using Grudge, that move loses all its PP.)
-    std::set<std::string> grudge_opponents;
-
-    //  Set by the caller when it sees an opponent use Grudge: the next move
-    //  is a different attacking move, or, with only one, another move (at
-    //  most twice per battle).
-    bool grudge_active = false;
-
     //  Single battles: our battling Pokemon's moves and species, read once
     //  and kept until forget_own_pokemon().
     bool moves_read = false;
@@ -92,7 +82,6 @@ struct MoveChoiceState{
     //  skipped for a few turns, then tried again.
     int unusable_slot = -1;
     int unusable_turns = 0;
-    int grudge_stalls = 0;
 
     void new_battle();
 

@@ -144,8 +144,6 @@ std::array<int, 4> rank_moves(
 
 
 void MoveChoiceState::new_battle(){
-    grudge_active = false;
-    grudge_stalls = 0;
     unusable_slot = -1;
     unusable_turns = 0;
 }
@@ -247,33 +245,6 @@ bool use_best_move(
     }
     if (damaging_unusable){
         add_other_moves(candidates, moves, state.unusable_slot);
-    }
-
-    //  Grudge: if the opponent faints from the move used now, that move loses
-    //  all its PP. Use the next best attacking move instead. With only one,
-    //  use something else for a turn (Grudge ends when the opponent moves
-    //  again). The Grudge message can scroll by unseen, so against opponents
-    //  known to use it, the best move is always kept back if there is another.
-    bool grudge_seen = state.grudge_active;
-    state.grudge_active = false;
-    if (grudge_seen || state.grudge_opponents.count(opponent) != 0){
-        if (candidates.size() >= 2 && !damaging_unusable){
-            console.log("Grudge: using " + moves[(size_t)candidates[1]] + " instead of " + moves[(size_t)candidates[0]] + ".");
-            std::swap(candidates[0], candidates[1]);
-        }else if (grudge_seen && candidates.size() == 1 && state.grudge_stalls < 2){
-            std::vector<int> others;
-            add_other_moves(others, moves, candidates[0]);
-            others.erase(
-                std::remove(others.begin(), others.end(), state.unusable_slot),
-                others.end()
-            );
-            if (!others.empty()){
-                state.grudge_stalls++;
-                console.log("Grudge, and only one attacking move: using another move this turn.");
-                others.push_back(candidates[0]);
-                candidates = others;
-            }
-        }
     }
 
     //  (By index: a move found unusable below adds candidates.)
