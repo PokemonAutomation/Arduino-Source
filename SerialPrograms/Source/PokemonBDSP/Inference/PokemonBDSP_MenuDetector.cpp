@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <format>
+#include <optional>
 #include <string_view>
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/ImageTools/ImageStats.h"
@@ -100,6 +101,9 @@ static bool has_menu_button(const ImageViewRGB32& patch){
     return pixels > 0 && dark / pixels >= 0.15 && light / pixels >= 0.08;
 }
 
+// Recognize the menu by its white panel edges, cyan footer, and contrasting
+// button prompts. Also require the Save heading and cyan background so similar
+// panels outside the X menu do not pass on the panel edges alone.
 bool MenuDetector::detect_menu_chrome(const ImageViewRGB32& screen) const{
     // The surrounding panel remains the same with six or eight unlocked icons.
     for (const ImageFloatBox& box : {m_panel_top, m_panel_left, m_panel_right}){
@@ -133,6 +137,9 @@ bool MenuDetector::detect_menu_chrome(const ImageViewRGB32& screen) const{
         background.average.b > background.average.r + 40 && background.stddev.sum() < 90;
 }
 
+// First recognize the menu's surrounding panel and controls. If that fails,
+// fall back to the original layout check: white gaps between icon columns and
+// enough image variation across the icon area to reject a blank white screen.
 bool MenuDetector::detect(const ImageViewRGB32& screen){
     if (detect_menu_chrome(screen)){
         return true;
@@ -184,139 +191,104 @@ namespace{
 //  Selects full-height columns or columns starting below the NEW tags.
 enum class Columns{
     FromTop,
-    BelowNewTags,
+    SkipNewBanner,
 };
-//  A screen and the existing detector mode used to inspect it.
-struct MenuInput{
-    std::string_view image;
-    Columns columns = Columns::FromTop;
-};
-//  Whether the screen should be recognized as the X menu.
-struct MenuExpectation{
-    bool detected = false;
-};
-//  One screen/mode pair and its independently specified expected result.
+//  One screenshot and its expected result in each detector mode.
+//  std::nullopt skips that mode for this image.
 struct MenuCase{
-    MenuInput input;
-    MenuExpectation expectation;
+    std::string_view image;
+    std::optional<bool> expected_from_top;
+    std::optional<bool> expected_skip_new_banner;
 };
 
-//  Verifies both detector modes, including the image-test color distortions.
+constexpr auto CASES = std::to_array<MenuCase>({
+    //  image                              expected_from_top  expected_skip_new_banner
+    {"NewGameBagOptions_True.png",         true,              true},
+    {"JubilifeTownMapNew_True.png",        true,              true},
+    {"FloaromaMenuThreeNew_True.png",      true,              true},
+    {"Home_False.png",                     false,             false},
+    {"OverworldSandgemMart_False.png",     false,             false},
+    {"OverworldOreburghMine_False.png",    false,             false},
+    {"IntroDialog_False.png",              false,             false},
+    {"IntroBarry_False.png",               false,             false},
+    {"FloaromaOldManDialog_False.png",     false,             false},
+    {"FloaromaCloudShadows_False.png",     false,             false},
+
+    {"Options_4.png",                      true,              std::nullopt},
+    {"Pokemon_6.png",                      true,              std::nullopt},
+    {"Capsules_8.png",                     true,              std::nullopt},
+    {"Bag_6.png",                          true,              std::nullopt},
+    {"TrainerCard_6_06.png",               true,              std::nullopt},
+    {"TrainerCard_6_08.png",               true,              std::nullopt},
+    {"TrainerCard_6_07.png",               true,              std::nullopt},
+    {"SelectionAnimation.png",             true,              std::nullopt},
+
+    {"Bag_6_01.png",                       true,              true},
+    {"Bag_6_02.png",                       true,              true},
+    {"Bag_6_03.png",                       true,              true},
+    {"Bag_6_04.png",                       true,              true},
+    {"Options_6_01.png",                   true,              true},
+    {"Options_6_02.png",                   true,              true},
+    {"Options_6_03.png",                   true,              true},
+    {"Options_6_04.png",                   true,              true},
+    {"Pokedex_6_01.png",                   true,              true},
+    {"Pokedex_6_02.png",                   true,              true},
+    {"Pokedex_6_03.png",                   true,              true},
+    {"Pokemon_6_01.png",                   true,              true},
+    {"Pokemon_6_02.png",                   true,              true},
+    {"Pokemon_6_03.png",                   true,              true},
+    {"Pokemon_6_04.png",                   true,              true},
+    {"TownMap_6_01.png",                   true,              true},
+    {"TownMap_6_02.png",                   true,              true},
+    {"TownMap_6_03.png",                   true,              true},
+    {"TownMap_6_04.png",                   true,              true},
+    {"TownMap_6_05.png",                   true,              true},
+    {"TrainerCard_6_01.png",               true,              true},
+    {"TrainerCard_6_02.png",               true,              true},
+    {"TrainerCard_6_03.png",               true,              true},
+    {"TrainerCard_6_04.png",               true,              true},
+    {"TrainerCard_6_05.png",               true,              true},
+});
+
+//  Verifies one detector mode on one screenshot, including the image-test color distortions.
 class Test_MenuDetector : public ImageUnitTest{
 public:
-    explicit Test_MenuDetector(const MenuCase& test)
+    Test_MenuDetector(std::string_view image, Columns columns, bool expected)
         : ImageUnitTest(
-            std::format("PokemonBDSP::MenuDetector{} - {}",
-                test.input.columns == Columns::BelowNewTags ? "(skip_new_banner)" : "", test.input.image),
-            {std::string(test.input.image)}
+            std::format("PokemonBDSP::MenuDetector{} - PokemonBDSP/MenuDetector/{}",
+                columns == Columns::SkipNewBanner ? "(skip_new_banner)" : "", image),
+            {std::format("PokemonBDSP/MenuDetector/{}", image)}
         )
-        , m_columns(test.input.columns)
-        , m_expectation(test.expectation)
+        , m_columns(columns)
+        , m_expected(expected)
     {}
 
     virtual UnitTestResult run_on_images(
         Logger&, CancellableScope&,
         const std::vector<ImageRGB32>& images
     ) const override{
-        MenuDetector detector(COLOR_RED, /*skip_new_banner=*/m_columns == Columns::BelowNewTags);
+        MenuDetector detector(COLOR_RED, /*skip_new_banner=*/m_columns == Columns::SkipNewBanner);
         const bool detected = detector.detect(images[0]);
-        if (detected != m_expectation.detected){
-            return std::format("Expected menu detected={}, read {}.", m_expectation.detected, detected);
+        if (detected != m_expected){
+            return std::format("Expected menu detected={}, read {}.", m_expected, detected);
         }
         return true;
     }
 
 private:
     Columns m_columns = Columns::FromTop;
-    MenuExpectation m_expectation;
+    bool m_expected = false;
 };
 
 } // namespace
 
 void add_tests_MenuDetector(UnitTestDatabase& database){
-    static constexpr std::array<MenuCase, 20> CASES{{
-        {.input = {.image = "PokemonBDSP/MenuDetector/NewGameBagOptions_True.png", .columns = Columns::FromTop},
-         .expectation = {.detected = true}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/NewGameBagOptions_True.png", .columns = Columns::BelowNewTags},
-         .expectation = {.detected = true}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/JubilifeTownMapNew_True.png", .columns = Columns::FromTop},
-         .expectation = {.detected = true}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/JubilifeTownMapNew_True.png", .columns = Columns::BelowNewTags},
-         .expectation = {.detected = true}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/FloaromaMenuThreeNew_True.png", .columns = Columns::FromTop},
-         .expectation = {.detected = true}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/FloaromaMenuThreeNew_True.png", .columns = Columns::BelowNewTags},
-         .expectation = {.detected = true}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/Home_False.png", .columns = Columns::FromTop},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/Home_False.png", .columns = Columns::BelowNewTags},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/OverworldSandgemMart_False.png", .columns = Columns::FromTop},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/OverworldSandgemMart_False.png", .columns = Columns::BelowNewTags},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/OverworldOreburghMine_False.png", .columns = Columns::FromTop},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/OverworldOreburghMine_False.png", .columns = Columns::BelowNewTags},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/IntroDialog_False.png", .columns = Columns::FromTop},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/IntroDialog_False.png", .columns = Columns::BelowNewTags},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/IntroBarry_False.png", .columns = Columns::FromTop},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/IntroBarry_False.png", .columns = Columns::BelowNewTags},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/FloaromaOldManDialog_False.png", .columns = Columns::FromTop},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/FloaromaOldManDialog_False.png", .columns = Columns::BelowNewTags},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/FloaromaCloudShadows_False.png", .columns = Columns::FromTop},
-         .expectation = {.detected = false}},
-        {.input = {.image = "PokemonBDSP/MenuDetector/FloaromaCloudShadows_False.png", .columns = Columns::BelowNewTags},
-         .expectation = {.detected = false}},
-    }};
-    for (const MenuCase& test : CASES){
-        database.add<Test_MenuDetector>(test);
-    }
-    for (const char* image : {"Options_4.png", "Pokemon_6.png", "Capsules_8.png", "Bag_6.png",
-        "TrainerCard_6_First.png", "TrainerCard_6_Middle.png", "TrainerCard_6_Last.png", "SelectionAnimation.png"}){
-        const std::string path = std::string("PokemonBDSP/MenuCursorDetector/") + image;
-        database.add<Test_MenuDetector>(MenuCase{.input = {.image = path}, .expectation = {.detected = true}});
-    }
-    for (const char* image : {
-        "Bag_6_01.png",
-        "Bag_6_02.png",
-        "Bag_6_03.png",
-        "Bag_6_04.png",
-        "Options_6_01.png",
-        "Options_6_02.png",
-        "Options_6_03.png",
-        "Options_6_04.png",
-        "Pokedex_6_01.png",
-        "Pokedex_6_02.png",
-        "Pokedex_6_03.png",
-        "Pokemon_6_01.png",
-        "Pokemon_6_02.png",
-        "Pokemon_6_03.png",
-        "Pokemon_6_04.png",
-        "TownMap_6_01.png",
-        "TownMap_6_02.png",
-        "TownMap_6_03.png",
-        "TownMap_6_04.png",
-        "TownMap_6_05.png",
-        "TrainerCard_6_01.png",
-        "TrainerCard_6_02.png",
-        "TrainerCard_6_03.png",
-        "TrainerCard_6_04.png",
-        "TrainerCard_6_05.png"
-    }){
-        const std::string path = std::string("PokemonBDSP/MenuCursorDetector/") + image;
-        for (Columns columns : {Columns::FromTop, Columns::BelowNewTags}){
-            database.add<Test_MenuDetector>(MenuCase{
-                .input = {.image = path, .columns = columns},
-                .expectation = {.detected = true}
-            });
+    for (const MenuCase& c : CASES){
+        if (c.expected_from_top.has_value()){
+            database.add<Test_MenuDetector>(c.image, Columns::FromTop, *c.expected_from_top);
+        }
+        if (c.expected_skip_new_banner.has_value()){
+            database.add<Test_MenuDetector>(c.image, Columns::SkipNewBanner, *c.expected_skip_new_banner);
         }
     }
 }
