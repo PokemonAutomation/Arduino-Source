@@ -109,7 +109,9 @@ static std::string poke_info_str(const BdspPokemonResult& pokemon){
     default: break;
     }
     ret += bdsp_nature_name(pokemon.nature);
-    ret += " Ability" + std::to_string(pokemon.ability);
+    ret += pokemon.ability == 2
+        ? std::string(" Hidden Ability")
+        : " Ability " + std::to_string(pokemon.ability + 1);
     ret += " " + pokemon.ivs.to_string();
     return ret;
 }

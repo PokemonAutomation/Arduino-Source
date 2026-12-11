@@ -289,7 +289,8 @@ EggRng::EggRng()
         "If the egg matches any one of these filters, the program will stop.",
         StatsHuntMiscFeatureFlags{
             /*action*/ false, /*shiny*/ true, /*gender*/ true, /*nature*/ true
-        }
+        },
+        /*allow_hidden_ability*/ true
     )
     , PICKUP_ADVANCES(
         "<b>Advances from the door to the pickup:</b> (developer mode)<br>"
@@ -434,6 +435,7 @@ static bool possible_target_match(const BdspRngFilterSnapshot& filters, const Bd
         pokemon.shiny != BdspShiny::None, egg.pid_known,
         bdsp_gender_filter(pokemon.gender),
         bdsp_nature_to_checker_value(pokemon.nature),
+        bdsp_ability_filter(pokemon.ability),
         bdsp_exact_ivs(pokemon.ivs)
     );
 }
@@ -451,8 +453,11 @@ static bool pickup_matters(const BdspRngFilterSnapshot& filters, const BdspEggRe
         pokemon.shiny = shiny;
         for (size_t height = 0; height < 256; height++){
             pokemon.height = (uint8_t)height;
-            if (!bdsp_filter_wants(filters, pokemon)){
-                return true;
+            for (size_t weight = 0; weight < 256; weight++){
+                pokemon.weight = (uint8_t)weight;
+                if (!bdsp_filter_wants(filters, pokemon)){
+                    return true;
+                }
             }
         }
     }
@@ -874,8 +879,8 @@ BdspEggOutcome EggRng::check_outcome(
 
     stats.hits++;
     if (attempt.pickup_aimed){
-        env.log("The egg step hit. What the pickup decided (height, and shininess without the "
-            "Masuda method or Shiny Charm) cannot be checked here.", COLOR_BLUE);
+        env.log("The egg step hit. What the pickup decided (height, weight, and shininess "
+            "without the Masuda method or Shiny Charm) cannot be checked here.", COLOR_BLUE);
         return BdspEggOutcome::HitUnchecked;
     }
     return BdspEggOutcome::Hit;
@@ -1026,15 +1031,16 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
         bool hit = outcome == BdspEggOutcome::Hit
             || outcome == BdspEggOutcome::HitUnchecked
             || outcome == BdspEggOutcome::ShinyHatched;
-        //  The height is never read, so only what was aimed for can be shown.
-        std::string height = m_pickup_aimed
-            ? "\nAimed for a height value of " + std::to_string(m_aimed.height) + "."
+        //  The height and weight are never read, so only what was aimed for can be shown.
+        std::string size = m_pickup_aimed
+            ? "\nAimed for a height value of " + std::to_string(m_aimed.height)
+                + " and a weight value of " + std::to_string(m_aimed.weight) + "."
             : "";
         if (outcome == BdspEggOutcome::ShinyHatched){
             //  A shiny means the egg step hit, so the IVs are the target's.
             send_program_notification(
                 env, NOTIFICATION_HIT, COLOR_GREEN, "Shiny Egg Hatched",
-                {{"Details", "IVs: " + m_aimed.ivs.to_string() + height}},
+                {{"Details", "IVs: " + m_aimed.ivs.to_string() + size}},
                 "",
                 m_shiny_screenshot ? (ImageViewRGB32)m_shiny_screenshot : ImageViewRGB32(),
                 true
@@ -1044,7 +1050,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
                 env, NOTIFICATION_HIT, COLOR_GREEN, "Egg Target Hatched",
                 {{"Details", (outcome == BdspEggOutcome::Hit
                     ? std::string("The egg matches the target.")
-                    : std::string("The egg step hit. Check the shininess by hand.")) + height}},
+                    : std::string("The egg step hit. Check the shininess by hand.")) + size}},
                 ""
             );
         }
