@@ -102,10 +102,14 @@ SinglesMoveTable::SinglesMoveTable(std::string label, bool trainer_battle)
         "the last entry will be repeated until the battle is won or your " + Pokemon::STRING_POKEMON +" faints."
         "Changes to this table take effect on the next battle.",
 #endif
-        LockMode::UNLOCK_WHILE_RUNNING,
-        make_defaults()
+        LockMode::UNLOCK_WHILE_RUNNING
     )
-{}
+    , m_trainer_battle(trainer_battle)
+{
+    //  Need to do this separately because this prematurely accesses the table.
+    set_default(make_defaults());
+    restore_defaults();
+}
 
 std::vector<SinglesMoveEntry> SinglesMoveTable::snapshot() const{
     return EditableTableOption_t<SinglesMoveTableRow>::snapshot<SinglesMoveEntry>();
