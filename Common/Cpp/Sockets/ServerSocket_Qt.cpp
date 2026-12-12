@@ -281,14 +281,16 @@ void ServerSocket_Qt::on_new_connection(){
         bool accepted;
         {
             std::lock_guard<Mutex> lg(m_lock);
-            accepted = m_state.load(std::memory_order_relaxed) == State::LISTENING;
+            accepted = m_state.load(std::memory_order_relaxed) == State::LISTENING
+                && !at_connection_limit(m_connections.size());
             if (accepted){
                 m_connections.push_back(typed_conn);
             }
         }
 
         if (!accepted){
-            //  The server is shutting down.
+            //  The server is shutting down, or it is at its connection
+            //  limit: close the new client right away.
             sock->abort();
             //  The socket is never used again: delete it now rather than
             //  with the server.

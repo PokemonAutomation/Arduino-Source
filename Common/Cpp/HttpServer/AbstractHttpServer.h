@@ -147,6 +147,13 @@ public:
     //  stopped again.
     virtual bool is_running() const = 0;
 
+    //  Limits how many connections the server serves at once; 0, the
+    //  default, means no limit. A client that connects while the server
+    //  is at the limit is closed right away. Takes effect at once, also
+    //  while the server is running, and stays set across "stop()" and
+    //  "start()". See "AbstractServerSocket::set_max_connections()".
+    virtual void set_max_connections(size_t max_connections) = 0;
+
 
 protected:
     ListenerSet<Listener> m_listeners;

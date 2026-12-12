@@ -57,6 +57,7 @@ public:
     virtual void start(const std::string& address, uint16_t port, Handler handler) override;
     virtual void stop() override;
     virtual bool is_running() const override;
+    virtual void set_max_connections(size_t max_connections) override;
 
 
 private:
@@ -156,10 +157,13 @@ private:
 private:
     ThreadPool& m_thread_pool;
 
-    //  Guards m_socket, m_connections, and m_handler. Never held across a
-    //  blocking wait, a task destruction, or a socket destruction.
+    //  Guards m_socket, m_connections, m_handler and m_max_connections.
+    //  Never held across a blocking wait, a task destruction, or a socket
+    //  destruction.
     mutable Mutex m_lock;
     std::unique_ptr<AbstractServerSocket> m_socket;
+    //  Passed to each socket that "start()" creates.
+    size_t m_max_connections = 0;
     //  The connections whose task is running.
     std::vector<std::shared_ptr<Connection>> m_connections;
     Handler m_handler;

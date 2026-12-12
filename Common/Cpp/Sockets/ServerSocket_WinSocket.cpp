@@ -458,6 +458,17 @@ void ServerSocket_WinSocket::accept_thread_loop(std::string address, uint16_t po
             break;
         }
 
+        //  At the connection limit: close the new client right away.
+        bool at_limit;
+        {
+            std::lock_guard<Mutex> lg(m_lock);
+            at_limit = at_connection_limit(m_connections.size());
+        }
+        if (at_limit){
+            ::closesocket(client_socket);
+            continue;
+        }
+
         u_long client_non_blocking = 1;
         ioctlsocket(client_socket, FIONBIO, &client_non_blocking);
         //  Plain "new" + wrap, not make_shared: the constructor is

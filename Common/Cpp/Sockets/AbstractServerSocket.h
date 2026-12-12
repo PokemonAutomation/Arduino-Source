@@ -14,13 +14,11 @@
  *  independent: its callbacks carry the connection they are about, and
  *  callbacks for different connections may overlap in time.
  *
- *  There is no limit on the number of connections, and in the POSIX and
- *  WinSocket backends each open connection holds a thread. That is fine
- *  for a server on the loopback address (127.0.0.1), where every client
- *  is a program on this computer: such a program can already use up
- *  threads and memory in other ways. All our servers listen there. A
- *  server that accepts clients from other computers needs a limit and
- *  an idle timeout of its own (HttpServer has the idle timeout).
+ *  By default there is no limit on the number of connections, and in the
+ *  POSIX and WinSocket backends each open connection holds a thread.
+ *  "set_max_connections()" sets a limit: a client that connects while
+ *  the server is at it is closed right away. A server that other
+ *  computers can reach should set one.
  *
  *  Lifecycle: destroying the server stops it and closes every live
  *  connection. The shared ownership only guarantees the connection
@@ -28,7 +26,7 @@
  *  reports the closed connection (is_open() is false, send() returns
  *  0, close() is a no-op).
  *
- *  Thread safety: "start()", "connections()",
+ *  Thread safety: "start()", "connections()", "set_max_connections()",
  *  "add_listener()" and "remove_listener()" are safe to call from any
  *  thread. Listener callbacks may be called from any of the backend's
  *  worker threads and may overlap in time; it is always safe to call
@@ -42,6 +40,8 @@
 #ifndef PokemonAutomation_Sockets_AbstractServerSocket_H
 #define PokemonAutomation_Sockets_AbstractServerSocket_H
 
+#include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -109,9 +109,31 @@ public:
     //  running.
     virtual std::vector<ConnectionPtr> connections() = 0;
 
+    //  Limits how many connections the server serves at once, counting
+    //  the ones "connections()" lists. A client that connects while the
+    //  server is at the limit is closed right away, without any callback.
+    //  0, the default, means no limit. Lowering the limit leaves the
+    //  connections that are already open alone.
+    void set_max_connections(size_t max_connections){
+        m_max_connections.store(max_connections, std::memory_order_relaxed);
+    }
+
+
+protected:
+    //  Whether a server that serves "connection_count" connections is at
+    //  its limit, so that a new client must be closed. Backends call this
+    //  for each client they accept.
+    bool at_connection_limit(size_t connection_count) const{
+        const size_t limit = m_max_connections.load(std::memory_order_relaxed);
+        return limit != 0 && connection_count >= limit;
+    }
+
 
 protected:
     ListenerSet<Listener> m_listeners;
+
+private:
+    std::atomic<size_t> m_max_connections{0};
 };
 
 

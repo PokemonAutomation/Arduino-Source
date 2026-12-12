@@ -223,6 +223,7 @@ void HttpServer::start(const std::string& address, uint16_t port, Handler handle
         m_handler = std::move(handler);
         m_stop_requested.store(false, std::memory_order_release);
         m_socket = std::make_unique<ServerSocket>(m_thread_pool);
+        m_socket->set_max_connections(m_max_connections);
         //  Register before start(): the accept thread is dispatched by
         //  start() and may report on_listen_finished() as soon as it runs.
         m_socket->add_listener(*this);
@@ -316,6 +317,15 @@ void HttpServer::wait_for_tasks(){
 bool HttpServer::is_running() const{
     std::lock_guard<Mutex> lg(m_lock);
     return (m_socket != nullptr);
+}
+
+
+void HttpServer::set_max_connections(size_t max_connections){
+    std::lock_guard<Mutex> lg(m_lock);
+    m_max_connections = max_connections;
+    if (m_socket != nullptr){
+        m_socket->set_max_connections(max_connections);
+    }
 }
 
 

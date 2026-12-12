@@ -971,6 +971,135 @@ public:
 };
 
 
+//  With a connection limit of 1, a second client is closed right away,
+//  without any callback, and the first client keeps working. Once the
+//  first client has left and the server has dropped it, a third client
+//  is served again.
+template <typename ClientSocketType, typename ServerSocketType>
+class Test_ServerSocket_ConnectionLimit : public TestServerSocket<ClientSocketType, ServerSocketType>{
+public:
+    using TestServerSocket<ClientSocketType, ServerSocketType>::TestServerSocket;
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        if (timing_unreliable()){
+            return UnitTestResult(
+                UnitTestResult::SKIPPED,
+                "Machine too starved for a timing-sensitive socket test (timing_unreliable())."
+            );
+        }
+
+        Server2Listener server_listener;
+        ServerSocketType server(this->m_thread_pool);
+        server.add_listener(server_listener);
+        server.set_max_connections(1);
+
+        uint16_t port;
+        if (!this->start_server(server, server_listener, port)){
+            if (timing_unreliable()){
+                return UnitTestResult(
+                    UnitTestResult::SKIPPED,
+                    "The server did not start listening on a starved machine."
+                );
+            }
+            return "Failed to start the server";
+        }
+
+        auto received = [](ClientListener& listener){
+            std::lock_guard<Mutex> lg(listener.waiter.lock);
+            return std::string(listener.received.begin(), listener.received.end());
+        };
+
+        std::string error;
+        {
+            ClientListener first_listener;
+            ClientSocketType first_client(this->m_thread_pool);
+            first_client.add_listener(first_listener);
+            ClientListener second_listener;
+            ClientSocketType second_client(this->m_thread_pool);
+            second_client.add_listener(second_listener);
+
+            if (!this->connect_client(first_client, first_listener, port, 1)
+                || !first_listener.last_connect_error.empty()
+            ){
+                error = "The first client did not finish connecting";
+            }else if (!server_listener.waiter.wait_for(
+                SOCKET_TEST_WAIT,
+                [&server_listener]{ return server_listener.connected.load() >= 1; }
+            )){
+                error = "The server did not call on_connect for the first client";
+            }else if (!this->connect_client(second_client, second_listener, port, 1)){
+                error = "The second client's connect did not finish";
+            }else if (second_listener.last_connect_error.empty() && !second_listener.waiter.wait_for(
+                //  The connect itself may succeed: the system completes
+                //  it before the server accepts the client. The server
+                //  then closes it.
+                SOCKET_TEST_WAIT,
+                [&second_listener]{ return second_listener.disconnected.load() >= 1; }
+            )){
+                error = "The server did not close the client over the limit";
+            }else if (server_listener.connected.load() != 1){
+                error = "The server called on_connect for the client over the limit";
+            }else if (server.connections().size() != 1){
+                error = "The server lists the client over the limit";
+            }else if (first_client.send("a", 1) != 1){
+                error = "The first client could not send";
+            }else if (!first_listener.waiter.wait_for(
+                SOCKET_TEST_WAIT,
+                [&first_listener]{ return first_listener.received.size() >= 1; }
+            ) || received(first_listener) != "a"){
+                error = "The first client did not receive its echo after the server closed the second";
+            }
+
+            //  The first client leaves. Once the server has dropped it,
+            //  there is room again.
+            if (error.empty()){
+                first_client.close();
+                const auto s0 = std::chrono::steady_clock::now();
+                while (!server.connections().empty()
+                    && std::chrono::steady_clock::now() - s0 < SOCKET_TEST_WAIT){
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                }
+                if (!server.connections().empty()){
+                    error = "The server still lists the first client after it left";
+                }
+            }
+
+            second_client.close();
+            first_client.close();
+        }
+
+        if (error.empty()){
+            ClientListener third_listener;
+            ClientSocketType third_client(this->m_thread_pool);
+            third_client.add_listener(third_listener);
+            if (!this->connect_client(third_client, third_listener, port, 1)
+                || !third_listener.last_connect_error.empty()
+            ){
+                error = "The third client did not finish connecting";
+            }else if (!server_listener.waiter.wait_for(
+                SOCKET_TEST_WAIT,
+                [&server_listener]{ return server_listener.connected.load() >= 2; }
+            )){
+                error = "The server did not accept a client after the first one left";
+            }else if (third_client.send("c", 1) != 1){
+                error = "The third client could not send";
+            }else if (!third_listener.waiter.wait_for(
+                SOCKET_TEST_WAIT,
+                [&third_listener]{ return third_listener.received.size() >= 1; }
+            ) || received(third_listener) != "c"){
+                error = "The third client did not receive its echo";
+            }
+            third_client.close();
+        }
+
+        if (!error.empty()){
+            return error;
+        }
+        return true;
+    }
+};
+
+
 //  Starting on a port that is already in use must fail cleanly, and the
 //  original server must keep working.
 template <typename ClientSocketType, typename ServerSocketType>
@@ -2020,6 +2149,9 @@ void add_server_socket2_tests(UnitTestDatabase& database, ThreadPool& thread_poo
     );
     database.add<Test_ServerSocket_TwoClientsAtOnce<ClientSocketType, ServerSocketType>>(
         thread_pool, prefix + "Serve two clients at once"
+    );
+    database.add<Test_ServerSocket_ConnectionLimit<ClientSocketType, ServerSocketType>>(
+        thread_pool, prefix + "Close clients over the connection limit"
     );
     database.add<Test_ServerSocket_PortInUse<ClientSocketType, ServerSocketType>>(
         thread_pool, prefix + "Port in use"

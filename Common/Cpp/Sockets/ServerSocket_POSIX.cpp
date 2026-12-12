@@ -426,6 +426,17 @@ void ServerSocket_POSIX::accept_thread_loop(std::string address, uint16_t port){
             continue;
         }
 
+        //  At the connection limit: close the new client right away.
+        bool at_limit;
+        {
+            std::lock_guard<Mutex> lg(m_lock);
+            at_limit = at_connection_limit(m_connections.size());
+        }
+        if (at_limit){
+            ::close(client_socket);
+            continue;
+        }
+
         fcntl(client_socket, F_SETFL, O_NONBLOCK);
         //  Plain "new" + wrap, not make_shared: the constructor is
         //  private, and this call site is in the friend.
