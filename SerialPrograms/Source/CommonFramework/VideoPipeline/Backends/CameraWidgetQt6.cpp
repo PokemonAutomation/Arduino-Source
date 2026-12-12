@@ -144,30 +144,29 @@ void CameraVideoSource::init(
     //  the sink emits on the thread that created it) frames never have to be
     //  queued onto the GUI thread before this handler runs.
     QCameraDevice device_copy = *device;
-    m_worker = static_cast<QCameraWorker*>(
-        GlobalThreadPools::qt_event_threadpool().add_object(
-            [device_copy, format, this](){
-                return std::make_unique<QCameraWorker>(
-                    device_copy,
-                    format,
-                    [this](const QVideoFrame& frame){
-                        if (!m_duplicate_filter.accept(frame)){
-                            return;
-                        }
-                        std::shared_ptr<const VideoFrame> video_frame = std::make_shared<QtVideoFrame>(current_time(), frame);
-                        m_last_frame.push_frame(video_frame);
-                        report_source_frame(std::move(video_frame));
-                    },
-                    [this](QCamera::Error error, const QString& error_string){
-                        if (error == QCamera::NoError){
-                            return;
-                        }
-                        m_logger.log("QCamera error: " + error_string.toStdString(), COLOR_RED);
+    QObject* object = GlobalThreadPools::qt_event_threadpool().add_object(
+        [device_copy, format, this](){
+            return std::make_unique<QCameraWorker>(
+                device_copy,
+                format,
+                [this](const QVideoFrame& frame){
+                    if (!m_duplicate_filter.accept(frame)){
+                        return;
                     }
-                );
-            }
-        )
+                    std::shared_ptr<const VideoFrame> video_frame = std::make_shared<QtVideoFrame>(current_time(), frame);
+                    m_last_frame.push_frame(video_frame);
+                    report_source_frame(std::move(video_frame));
+                },
+                [this](QCamera::Error error, const QString& error_string){
+                    if (error == QCamera::NoError){
+                        return;
+                    }
+                    m_logger.log("QCamera error: " + error_string.toStdString(), COLOR_RED);
+                }
+            );
+        }
     );
+    m_worker = static_cast<QCameraWorker*>(object);
 }
 
 
