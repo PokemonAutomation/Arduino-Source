@@ -220,45 +220,6 @@ public:
 
 
 
-//  The half-life cap follows the "Video Buffer Cache Half-Life" option: the
-//  cache listens to it. Each entry applies the new cap at its next
-//  re-schedule.
-class Test_VideoFrameBufferCache_HalfLifeOption : public UnitTest{
-public:
-    Test_VideoFrameBufferCache_HalfLifeOption()
-        : UnitTest("CommonFramework::VideoFrameBufferCache - the half-life option caps the prune schedule")
-    {}
-
-    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
-        std::lock_guard<Mutex> lg(g_half_life_lock);
-        MillisecondsOption& option =
-            GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE;
-        const std::string original = option.current_text();
-
-        std::vector<std::string> errors;
-        VideoFrameBufferCache& cache = VideoFrameBufferCache::instance();
-
-        const std::string set_error = option.set("37 s");
-        errors.push_back(check(set_error.empty(), "Setting the half-life option failed: " + set_error));
-        errors.push_back(check(
-            cache.half_life() == std::chrono::duration_cast<WallDuration>(std::chrono::seconds(37)),
-            "The half-life cap should follow the option."
-        ));
-
-        //  Restore whatever the settings had before, whatever happened above.
-        option.set(original);
-
-        for (const std::string& error : errors){
-            if (!error.empty()){
-                return UnitTestResult(error);
-            }
-        }
-        return true;
-    }
-};
-
-
-
 //  Every entry carries its own prune schedule: the span of its qualifying
 //  events, floored at a second and capped at the half-life. A transient entry
 //  - a resolution seen only briefly, the way a resize sweep mints them - is
@@ -311,7 +272,6 @@ void add_tests_VideoFrameBufferCache(UnitTestDatabase& database){
     database.add<Test_VideoFrameBufferCache_Reuse>();
     database.add<Test_VideoFrameBufferCache_SparseNotCached>();
     database.add<Test_VideoFrameBufferCache_IdleEntryRemoved>();
-    database.add<Test_VideoFrameBufferCache_HalfLifeOption>();
     database.add<Test_VideoFrameBufferCache_DynamicTiming>();
 }
 

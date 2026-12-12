@@ -30,8 +30,8 @@
  *  far out - a dead entry cannot unregister itself from the runner from
  *  inside its own `run()`. The free list is cleared out at the start of any
  *  pruning run, from any pool: those entries are unregistered and destroyed
- *  there. The cache listens to the half-life option; a change applies from
- *  each entry's next re-schedule.
+ *  there. The cache listens to the half-life option; a change re-schedules
+ *  every live entry immediately.
  *
  *  `MemoryPool` is not synchronized, so the mutex guards `make()`, the freer
  *  that returns a buffer, and the entry prunes.
@@ -109,17 +109,13 @@ public:
     //  the resolution, in which case the block goes back to the allocator.
     ImageRGB32 make(Resolution resolution);
 
-    //  `ConfigOption::Listener`: the half-life option changed; it applies from
-    //  each entry's next re-schedule.
+    //  `ConfigOption::Listener`: the half-life option changed; re-schedule
+    //  every live entry so a corrected setting takes effect at once.
     void on_config_value_changed(void* object) override;
 
     //  Prune every entry now, however recently they were pruned. Tests use
     //  this to drive the windows directly.
     void prune_now();
-
-    //  The half-life cap, from the "Video Buffer Cache Half-Life" option
-    //  (floored at `MIN_PERIOD`). For tests and diagnostics.
-    WallDuration half_life() const;
 
     //  The cache's live entry for `resolution`, or null if it has none. For
     //  tests and diagnostics: reads the caching gate's inputs.
@@ -180,9 +176,6 @@ private:
     //  Retired entries waiting to be cleared out: emptied by their own prune,
     //  reclaimed at the start of the next one.
     std::map<Resolution, Entry> m_free_list;
-
-    //  The half-life cap, from the "Video Buffer Cache Half-Life" option.
-    WallDuration m_half_life;
 };
 
 

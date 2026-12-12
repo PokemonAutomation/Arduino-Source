@@ -43,22 +43,12 @@ VideoFrameBufferCache::~VideoFrameBufferCache(){
         global_periodic_runner().remove_runnable(pair.second);
     }
 }
-VideoFrameBufferCache::VideoFrameBufferCache()
-    : m_half_life(MIN_PERIOD)
-{
+VideoFrameBufferCache::VideoFrameBufferCache(){
     //  Touch the settings before anything else: that makes the settings
     //  singleton's construction complete no later than this cache's, so it is
     //  destructed no sooner, and the destructor's listener removal runs
     //  against a live option.
-    ConfigOption& half_life_option =
-        GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE;
-    m_half_life = std::max(
-        std::chrono::duration_cast<WallDuration>(
-            static_cast<MillisecondsOption&>(half_life_option).get()
-        ),
-        MIN_PERIOD
-    );
-    half_life_option.add_listener(*this);
+    GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE.add_listener(*this);
 
     //  Touch the runner before the first entry is added to it. That makes the
     //  runner's construction complete no later than this cache's, so it is
@@ -172,16 +162,15 @@ const VideoFrameBufferCache::Entry* VideoFrameBufferCache::find_entry(Resolution
 
 void VideoFrameBufferCache::on_config_value_changed(void* object){
     std::lock_guard<Mutex> lg(m_lock);
-    m_half_life = std::max(
-        std::chrono::duration_cast<WallDuration>(
-            static_cast<MillisecondsOption&>(
-                GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE
-            ).get()
-        ),
-        MIN_PERIOD
-    );
-    //  No re-timing here: each entry re-schedules itself at its next
-    //  qualifying event or prune, under the new cap from then on.
+    //  Re-schedule every live entry under the new cap, so a corrected setting
+    //  takes effect at once instead of waiting for the next qualifying event.
+    //  Retired entries keep their long dormancy: they wait for the free list
+    //  to be cleared out.
+    for (auto& pair : m_buffer_cache){
+        if (!pair.second.dead){
+            reschedule_locked(pair.second);
+        }
+    }
 }
 
 void VideoFrameBufferCache::prune_now(){
@@ -201,11 +190,6 @@ void VideoFrameBufferCache::prune_now(){
     for (Entry* entry : entries){
         prune_entry_locked(*entry);
     }
-}
-
-WallDuration VideoFrameBufferCache::half_life() const{
-    std::lock_guard<Mutex> lg(m_lock);
-    return m_half_life;
 }
 
 void VideoFrameBufferCache::Entry::run() noexcept{
@@ -229,10 +213,21 @@ void VideoFrameBufferCache::qualify_locked(Entry& entry, WallClock now){
 void VideoFrameBufferCache::reschedule_locked(Entry& entry){
     //  The prune schedule is the span of this resolution's qualifying events,
     //  floored so a burst of events cannot spin the runner and capped at the
-    //  global half-life. `edit_duration()` moves the schedule node without
-    //  allocating, so re-timing per event is exception-free.
+    //  global half-life, read straight from the option (`get()` is a
+    //  read-locked value; `set()` reports changes outside its lock, so there
+    //  is no lock-order tangle with this cache's lock). `edit_duration()`
+    //  moves the schedule node without allocating, so re-timing per event is
+    //  exception-free.
+    const WallDuration half_life = std::max(
+        std::chrono::duration_cast<WallDuration>(
+            static_cast<MillisecondsOption&>(
+                GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE
+            ).get()
+        ),
+        MIN_PERIOD
+    );
     const WallDuration span = entry.last_event - entry.first_event;
-    const WallDuration period = std::max(MIN_PERIOD, std::min(span, m_half_life));
+    const WallDuration period = std::max(MIN_PERIOD, std::min(span, half_life));
     global_periodic_runner().edit_duration(entry, period);
 }
 
