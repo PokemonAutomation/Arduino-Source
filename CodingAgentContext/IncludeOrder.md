@@ -10,8 +10,9 @@ For files that are within the same category above, sort them according to this n
 
 - Standard C includes (`stdin.h`)
 - Standard C++ includes (`vector`)
-- OS-specific includes ('Windows.h')
-- Non-Qt 3rd party. (`immintrin.h`, `opencv.hpp`, etc...)
+- Hardware-specific (`immintrin.h`)
+- OS-specific (`Windows.h`)
+- Non-Qt 3rd party. (`opencv.hpp`, etc...)
 - Qt (`QWidget`)
 - `3rdParty-Core`
 - `3rdParty`
