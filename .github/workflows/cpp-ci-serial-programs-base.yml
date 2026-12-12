@@ -180,6 +180,20 @@ jobs:
           }
           Get-Command cl, link, clang-cl, ninja, cmake -ErrorAction SilentlyContinue | Format-Table Name, Version, Source -AutoSize
 
+      # The ccache step below unpacks its ccache download with unzip, run from Git for Windows' sh.
+      # Windows runner image 20261207 (Git 2.56.1.windows.2) has no unzip there, so that step
+      # failed with "unzip: command not found". Install Info-ZIP's unzip from Chocolatey when it's
+      # missing. Chocolatey's bin folder is on PATH, so the ccache step finds it.
+      - name: Make sure unzip is available (Windows)
+        if: startsWith(inputs.os, 'windows')
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null; then
+            choco install unzip --yes --no-progress
+            hash -r
+          fi
+          command -v unzip
+
       # Keep compiler outputs between runs, so a build only recompiles what a change affects.
       # Only pushes to main save the cache: every PR restores main's latest one, and PR runs don't
       # fill the repo's 10 GB cache quota with entries that no other run can read.
