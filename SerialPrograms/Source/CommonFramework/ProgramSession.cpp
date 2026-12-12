@@ -461,10 +461,19 @@ void ProgramSession::run_program(){
         }
 
         push_stats();
-        set_state(ProgramState::STOPPED);
     }
 
     save_stats_to_file(std::move(stats_snapshot));
+
+    {
+        std::lock_guard<Mutex> lg(m_lock);
+
+        //  Publish STOPPED only after the stats are on disk, so an immediate
+        //  restart cannot load historical stats before the save finishes.
+        //  Must stay under the lock: the state machine in start/stop_program()
+        //  does check-then-act on m_state under it.
+        set_state(ProgramState::STOPPED);
+    }
 }
 
 

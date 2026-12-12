@@ -6,7 +6,6 @@
 
 #include "Common/Cpp/Filesystem/FileIO.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
-#include "Common/Cpp/Concurrency/Mutex.h"
 #include "Common/Cpp/Time.h"
 
 #include "StatsDatabase.h"
@@ -16,12 +15,6 @@
 //using std::endl;
 
 namespace PokemonAutomation{
-
-namespace {
-//  Guards read-modify-write and load operations on the stats file within this
-//  process. Callers must never acquire any other lock while holding this one.
-Mutex s_stats_file_lock;
-}
 
 const std::map<std::string, std::string> STATS_DATABASE_ALIASES{
     {"Dex Rec Finder", "PokemonSwSh:DexRecFinder"},
@@ -150,10 +143,6 @@ std::string StatSet::to_str() const{
 }
 
 void StatSet::save_to_file(const std::string& filepath){
-    //  Serializes stats file I/O within this process so that a save running
-    //  outside of any session lock can't interleave with a load or another save.
-    std::lock_guard<Mutex> lg(s_stats_file_lock);
-
     FileIO file(Filesystem::Path(filepath), FileMode::WRITE);
     if (file.is_open()){
         std::string data = to_str();
@@ -161,8 +150,6 @@ void StatSet::save_to_file(const std::string& filepath){
     }
 }
 void StatSet::open_from_file(const std::string& filepath){
-    std::lock_guard<Mutex> lg(s_stats_file_lock);
-
     std::string str;
     if (!file_to_string(filepath, str)){
         return;
@@ -184,8 +171,6 @@ bool StatSet::update_file(
     const std::string& identifier,
     const std::string& stats
 ){
-    std::lock_guard<Mutex> lg(s_stats_file_lock);
-
     std::string data;
     if (Filesystem::exists(filepath) && !file_to_string(filepath, data)){
         return false;
