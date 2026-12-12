@@ -93,6 +93,8 @@ public:
     virtual AudioFeed& audio_feed() noexcept override{ return audio(); }
     virtual size_t controllers() const noexcept override{ return m_controllers.size(); }
     virtual ControllerSession& controller(size_t index) noexcept override{ return m_controllers[index].session; }
+    virtual void begin_external_input() override;
+    virtual void end_external_input() override;
 
     JsonValue to_json() const;
     void load_json(const JsonValue& json);
@@ -118,7 +120,7 @@ private:
 
     //  The console # within a program.
     const size_t m_console_number;
-    std::optional<uint64_t> m_console_tracking_id;
+    uint64_t m_console_tracking_id = 0;
 
     TaggedLogger m_logger;
     ConsoleSystemOption& m_option;
@@ -146,6 +148,8 @@ private:
 
     mutable Mutex m_lock;
     std::string m_lock_controllers_reason;
+    //  How many `begin_external_input()` calls have no `end_external_input()` yet.
+    size_t m_external_input_count = 0;
     bool m_focused = false;
     std::string m_status_text;
 

@@ -157,6 +157,31 @@ void ConsoleSystemSession::unlock_controllers(){
     m_listeners.run_method(&Listener::on_unlock_controllers);
     m_listeners.run_method(&Listener::on_input_status_change, status);
 }
+void ConsoleSystemSession::begin_external_input(){
+    std::string status;
+    {
+        std::lock_guard<Mutex> lg(m_lock);
+        m_external_input_count++;
+        status = update_status();
+    }
+    m_listeners.run_method(&Listener::on_input_status_change, status);
+}
+void ConsoleSystemSession::end_external_input(){
+    std::string status;
+    {
+        std::lock_guard<Mutex> lg(m_lock);
+        if (m_external_input_count == 0){
+            return;
+        }
+        m_external_input_count--;
+        if (m_external_input_count == 0){
+            //  Forget keys pressed meanwhile, like `unlock_controllers()` does.
+            global_input_clear_state();
+        }
+        status = update_status();
+    }
+    m_listeners.run_method(&Listener::on_input_status_change, status);
+}
 void ConsoleSystemSession::save_history(const std::string& filename){
     m_history.save(filename);
 }
@@ -178,8 +203,9 @@ std::string ConsoleSystemSession::update_status(){
         return m_status_text;
     }
 
-    //  Controllers are locked. (program is probably running)
-    if (!m_lock_controllers_reason.empty() && !allow_commands_while_locked()){
+    //  Controllers are locked. (program is probably running, or an external
+    //  caller such as the MCP server is sending input)
+    if ((!m_lock_controllers_reason.empty() && !allow_commands_while_locked()) || m_external_input_count > 0){
         m_status_text = "Controller input: " + html_color_text("&#x2b24;", COLOR_PURPLE);
         return m_status_text;
     }
@@ -225,12 +251,16 @@ void ConsoleSystemSession::on_focus_out(){
         global_input_clear_state();
         global_input_remove_listener(*this);
 
-        for (ControllerEntry& controller : m_controllers){
-            std::string error = controller.session.try_run<AbstractController>([](AbstractController& controller){
-                controller.cancel_all_commands();
-            });
-            if (!error.empty()){
-                controller.session.logger().log(error, COLOR_RED);
+        //  Cancel the commands the keyboard queued, so no key stays held. Leave
+        //  them while an external caller is sending input: they are its inputs.
+        if (m_external_input_count == 0){
+            for (ControllerEntry& controller : m_controllers){
+                std::string error = controller.session.try_run<AbstractController>([](AbstractController& controller){
+                    controller.cancel_all_commands();
+                });
+                if (!error.empty()){
+                    controller.session.logger().log(error, COLOR_RED);
+                }
             }
         }
 
@@ -246,6 +276,10 @@ void ConsoleSystemSession::run_controller_input(ControllerInputState& state){
     }
     if (!m_lock_controllers_reason.empty() && !allow_commands_while_locked()){
         m_logger.log("Controller Input Suppressed: " + m_lock_controllers_reason, COLOR_RED);
+        return;
+    }
+    if (m_external_input_count > 0){
+        m_logger.log("Controller Input Suppressed: An integration is sending input.", COLOR_RED);
         return;
     }
 

@@ -1037,6 +1037,10 @@ file(GLOB LIBRARY_SOURCES
     Source/Integrations/DppIntegration/DppUtility.h
     Source/Integrations/IntegrationsAPI.cpp
     Source/Integrations/IntegrationsAPI.h
+    Source/Integrations/McpServer/McpServerHost.cpp
+    Source/Integrations/McpServer/McpServerHost.h
+    Source/Integrations/McpServer/McpServerTools.cpp
+    Source/Integrations/McpServer/McpServerTools.h
     Source/Integrations/ProgramTracker.cpp
     Source/Integrations/ProgramTracker.h
     Source/GameConsole/ConsoleHandle.cpp
