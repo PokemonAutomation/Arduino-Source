@@ -1668,10 +1668,12 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Inference/PokemonBDSP_VSSeekerReaction.h
     Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.cpp
     Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.h
-    Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkScenes.cpp
-    Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkScenes.h
     Source/PokemonBDSP/Inference/Rng/PokemonBDSP_EyeBlinkDetector.cpp
     Source/PokemonBDSP/Inference/Rng/PokemonBDSP_EyeBlinkDetector.h
+    Source/PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.cpp
+    Source/PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.h
+    Source/PokemonBDSP/Inference/Rng/PokemonBDSP_EyeLocator.cpp
+    Source/PokemonBDSP/Inference/Rng/PokemonBDSP_EyeLocator.h
     Source/PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinyEncounterDetector.cpp
     Source/PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinyEncounterDetector.h
     Source/PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinySparkleSet.cpp
@@ -1694,8 +1696,6 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Options/PokemonBDSP_EggStepOption.h
     Source/PokemonBDSP/Options/PokemonBDSP_EncounterBotCommon.h
     Source/PokemonBDSP/Options/PokemonBDSP_LearnMove.h
-    Source/PokemonBDSP/Options/PokemonBDSP_PlayerModelOption.cpp
-    Source/PokemonBDSP/Options/PokemonBDSP_PlayerModelOption.h
     Source/PokemonBDSP/Options/PokemonBDSP_ShortcutDirection.cpp
     Source/PokemonBDSP/Options/PokemonBDSP_ShortcutDirection.h
     Source/PokemonBDSP/Panels_PokemonBDSP.cpp
@@ -1758,8 +1758,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Programs/PokemonBDSP_OverworldTrigger.h
     Source/PokemonBDSP/Programs/PokemonBDSP_RunFromBattle.cpp
     Source/PokemonBDSP/Programs/PokemonBDSP_RunFromBattle.h
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BedroomSeedFinder.cpp
-    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BedroomSeedFinder.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateRecovery.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateRecovery.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.h
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_LegendaryReset.cpp
@@ -1792,8 +1792,16 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Rng/PokemonBDSP_BlinkModel.h
     Source/PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_BlinkRecoveryRecord.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_BlinkRecoveryRecord.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery_Tests.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery_Tests.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h
     Source/PokemonBDSP/Rng/PokemonBDSP_RngDisplays.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngTools.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngTools.h
     Source/PokemonBDSP/Rng/PokemonBDSP_StateReidentifier.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_StateReidentifier.h
     Source/PokemonBDSP/Rng/PokemonBDSP_StateSolver.cpp

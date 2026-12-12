@@ -9,8 +9,10 @@
 #include "Common/Cpp/Exceptions.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/ImageTypes/ImageRGB32_OpenCV.h"
+#include "CommonFramework/VideoPipeline/VideoOverlay.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "PokemonBDSP_EyeBlinkDetector.h"
+#include "PokemonBDSP_EyeCapture.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -46,7 +48,7 @@ EyeBlinkDetector::EyeBlinkDetector(const ImageViewRGB32& open_eye, ImageFloatBox
     }
 }
 
-double EyeBlinkDetector::match(const ImageViewRGB32& frame) const{
+double EyeBlinkDetector::match(const ImageViewRGB32& frame, ImageFloatBox* location) const{
     if (!frame || frame.height() == 0){
         return NO_MATCH;
     }
@@ -82,9 +84,45 @@ double EyeBlinkDetector::match(const ImageViewRGB32& frame) const{
     cv::matchTemplate(grey, m_template, scores, cv::TM_CCOEFF_NORMED);
 
     double best = NO_MATCH;
-    cv::minMaxLoc(scores, nullptr, &best);
+    cv::Point where;
+    cv::minMaxLoc(scores, nullptr, &best, nullptr, &where);
+
+    //  The eye rarely sits on a whole pixel. A parabola through the peak and its neighbours, 
+    //  per axis, recovers the height and position between pixels.
+    const double peak = best;
+    double dx = 0;
+    double dy = 0;
+    auto refine = [&](float before, float after, double& offset){
+        double at = peak;
+        double curvature = (double)before - 2 * at + (double)after;
+        if (curvature >= 0){
+            return;     //  not a peak along this axis
+        }
+        offset = 0.5 * ((double)before - (double)after) / curvature;
+        best -= ((double)before - (double)after) * ((double)before - (double)after) / (8 * curvature);
+    };
+    if (where.x > 0 && where.x + 1 < scores.cols){
+        refine(scores.at<float>(where.y, where.x - 1), scores.at<float>(where.y, where.x + 1), dx);
+    }
+    if (where.y > 0 && where.y + 1 < scores.rows){
+        refine(scores.at<float>(where.y - 1, where.x), scores.at<float>(where.y + 1, where.x), dy);
+    }
+    best = std::min(best, 1.0);
+
+    if (location != nullptr){
+        double region_width = (double)region.width();
+        double region_height = (double)region.height();
+        *location = ImageFloatBox(
+            m_search_box.x + m_search_box.width * (where.x + dx) / region_width,
+            m_search_box.y + m_search_box.height * (where.y + dy) / region_height,
+            m_search_box.width * (double)template_width() / region_width,
+            m_search_box.height * (double)template_height() / region_height
+        );
+    }
     return best;
 }
+
+
 
 
 
@@ -92,24 +130,83 @@ EyeBlinkWatcher::EyeBlinkWatcher(
     std::string label,
     const ImageViewRGB32& open_eye,
     ImageFloatBox search_box,
+    VideoOverlay& overlay,
     Color color
 )
     : VisualInferenceCallback(label)
-    , m_label(std::move(label))
-    , m_color(color)
+    , m_label(label)
     , m_detector(open_eye, search_box)
+    , m_overlay(overlay)
+    , m_tracking_a(color, search_box, label)
+    , m_tracking_b(color, search_box, label)
+    , m_tracking_shown(nullptr)
+    , m_last_tracking_update(WallClock::min())
     , m_last_match(1.0)
 {}
 
-void EyeBlinkWatcher::make_overlays(VideoOverlaySet& items) const{
-    items.add(m_color, m_detector.search_box(), m_label);
+EyeBlinkWatcher::~EyeBlinkWatcher(){
+    if (m_tracking_shown != nullptr){
+        m_overlay.remove_box(*m_tracking_shown);
+    }
+}
+
+void EyeBlinkWatcher::make_overlays(VideoOverlaySet&) const{
+    //  The tracking box is drawn directly, as it moves; the search box is not drawn.
+}
+
+void EyeBlinkWatcher::move_tracking_box(const ImageFloatBox& location, WallClock timestamp){
+    WriteSpinLock lg(m_tracking_lock, PA_CURRENT_FUNCTION);
+    //  The overlay is redrawn for every box change, so the tracking box moves at most every 50ms.
+    if (m_tracking_shown != nullptr && timestamp - m_last_tracking_update < std::chrono::milliseconds(50)){
+        return;
+    }
+    OverlayBox* next = m_tracking_shown == &m_tracking_a ? &m_tracking_b : &m_tracking_a;
+    next->box = location;
+    m_overlay.add_box(*next);
+    if (m_tracking_shown != nullptr){
+        m_overlay.remove_box(*m_tracking_shown);
+    }
+    m_tracking_shown = next;
+    m_last_tracking_update = timestamp;
+}
+
+void EyeBlinkWatcher::hide_tracking_box(){
+    WriteSpinLock lg(m_tracking_lock, PA_CURRENT_FUNCTION);
+    if (m_tracking_shown != nullptr){
+        m_overlay.remove_box(*m_tracking_shown);
+        m_tracking_shown = nullptr;
+    }
 }
 
 bool EyeBlinkWatcher::process_frame(const ImageViewRGB32& frame, WallClock timestamp){
-    double value = m_detector.match(frame);
-    WriteSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
-    m_samples.emplace_back(BlinkMatchSample{timestamp, value});
-    m_last_match = value;
+    //  Score each frame once, even if it is handed over again.
+    if (timestamp == m_last_frame){
+        return false;
+    }
+    m_last_frame = timestamp;
+
+    if (!m_crop_folder.empty()){
+        ImageRGB32 crop = crop_at_reference_scale(frame, m_detector.search_box());
+        if (crop){
+            long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                timestamp.time_since_epoch()
+            ).count();
+            crop.save(m_crop_folder + std::to_string(ms) + ".png");
+        }
+    }
+    ImageFloatBox location;
+    bool located = false;
+    {
+        location.width = -1;
+        double value = m_detector.match(frame, &location);
+        located = location.width >= 0;
+        WriteSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
+        m_samples.emplace_back(BlinkMatchSample{timestamp, value});
+        m_last_match = value;
+    }
+    if (located){
+        move_tracking_box(location, timestamp);
+    }
     //  Never stops the session
     return false;
 }

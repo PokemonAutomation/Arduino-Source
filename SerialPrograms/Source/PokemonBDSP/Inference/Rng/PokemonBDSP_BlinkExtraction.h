@@ -37,8 +37,19 @@ struct TickFit{
 };
 
 
-//  How far the match has to fall below its resting level to count as a blink
-double auto_blink_threshold(const std::vector<BlinkMatchSample>& samples);
+struct BlinkThresholdStats{
+    double typical_depth = -1;
+    double noise = 0;
+    double threshold = 0;
+    double deepest = 0;
+    size_t dips = 0;
+};
+
+// How far the match has to fall below its resting level to count as a blink.
+double blink_threshold(
+    const std::vector<BlinkMatchSample>& samples,
+    BlinkThresholdStats* stats = nullptr
+);
 
 
 std::vector<Blink> extract_blinks(
@@ -46,22 +57,27 @@ std::vector<Blink> extract_blinks(
     WallClock origin = WallClock::min()
 );
 
-//  A second blink arriving within "double_blink_seconds" is the same roll
+// Group blinks within "double_blink_seconds" into the same roll.
+// Ones closer than "same_blink_seconds" are considered the same blink
 std::vector<BlinkEvent> group_blinks(
     const std::vector<Blink>& blinks,
-    double double_blink_seconds = 0.55
+    double double_blink_seconds = 0.55,
+    double same_blink_seconds = 0.15
 );
 
-//  The NPC tick is nominally 1.017 s but measures 1.0197 s on real hardware
+// The NPC blink timer checks every 1.017 s but can vary a bit
 TickFit fit_tick_period(
     const std::vector<BlinkEvent>& events,
     double lowest_seconds = 1.000,
     double highest_seconds = 1.040
 );
 
+// Assigns an advance and type (single/double) to each tick.
+// Advances are numbered from the lowest occupied slot, so the first sample is always at advance zero.
 bool build_samples(
     const std::vector<std::vector<BlinkEvent>>& streams,
     const std::vector<uint8_t>& slots,
+    uint8_t humanoids,
     double period_seconds,
     std::vector<BlinkSample>& samples,
     std::string& failure_reason
@@ -70,10 +86,27 @@ bool build_samples(
 bool last_blink_anchor(
     const std::vector<std::vector<BlinkEvent>>& streams,
     const std::vector<uint8_t>& slots,
+    uint8_t humanoids,
     double period_seconds,
     uint64_t& advance,
     double& seconds,
     size_t& stream_index
+);
+
+void blink_stream_phases(
+    const std::vector<std::vector<BlinkEvent>>& streams,
+    double period_seconds,
+    std::vector<double>& phases
+);
+
+// Gaps between consecutive blinks in one stream, from "first" to the end.
+// One phase is fitted across the whole chain, so one gap near half a tick can't shift every later position.
+// Fails if two blinks land on one tick.
+bool blink_intervals(
+    const std::vector<BlinkEvent>& stream,
+    size_t first,
+    double period_seconds,
+    std::vector<uint32_t>& intervals
 );
 
 
@@ -81,7 +114,7 @@ bool last_blink_anchor(
 bool step_blink_anchor(
     double elapsed_seconds,
     double period_seconds,
-    uint8_t npcs,
+    uint8_t humanoids,
     uint64_t previous_advance,
     uint64_t& advance
 );

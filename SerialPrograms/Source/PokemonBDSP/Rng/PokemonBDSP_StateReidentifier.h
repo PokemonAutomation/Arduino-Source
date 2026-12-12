@@ -31,7 +31,7 @@ struct ReidentifyRequest{
     Pokemon::Xorshift128State base_state;
     uint64_t search_min = 0;
     uint64_t search_max = 1000000;
-    uint8_t npcs = 1;
+    uint8_t humanoids = 1;
     ReidentifyMethod method = ReidentifyMethod::Intervals;
     std::vector<uint32_t> intervals;
     std::vector<BlinkType> types;
@@ -46,6 +46,25 @@ struct ReidentifyResult{
     std::string failure_reason;
 };
 
+
+//  A placement checked against every blink a stream holds, not only the matched chain.
+struct PlacementCheck{
+    bool consistent = false;
+    size_t rolls_checked = 0;
+    size_t missing = 0;     //  the RNG blinked here and the watcher saw nothing
+    size_t spurious = 0;    //  the watcher saw a blink where the RNG has none
+};
+
+//  A missed blink merges two gaps into one, and the merged chain can fit the RNG somewhere else. 
+//  Checking every tick the stream covers, in both directions, catches that.
+//  "ticks" are the tick offsets of the observed blinks (ticks[0] == 0), and
+//  "first_advance" is the advance of the first one.
+PlacementCheck check_placement_against_stream(
+    const Pokemon::Xorshift128State& base_state,
+    uint64_t first_advance,
+    uint8_t humanoids,
+    const std::vector<uint64_t>& ticks
+);
 
 ReidentifyResult reidentify_advances(
     const ReidentifyRequest& request,
