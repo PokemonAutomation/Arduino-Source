@@ -14,10 +14,6 @@
 #include <atomic>
 #include <functional>
 #include <memory>
-#include <QVideoWidget>
-#include <QCameraDevice>
-#include <QMediaCaptureSession>
-#include <QVideoFrame>
 #include <QQuickWidget>
 #include "CommonFramework/Tools/StatAccumulator.h"
 #include "CommonFramework/VideoPipeline/VideoSource.h"
@@ -26,13 +22,11 @@
 #include "CommonFramework/VideoPipeline/SnapshotManager.h"
 #include "VideoFrameQt.h"
 #include "CameraImplementations.h"
+#include "QCameraWorker.h"
 
 //#include <iostream>
 //using std::cout;
 //using std::endl;
-
-class QCamera;
-class QVideoSink;
 
 namespace PokemonAutomation{
 namespace CameraQt6_QQuickWidget{
@@ -112,9 +106,10 @@ private:
     VideoFormat m_format;
     FramesPerSecond m_fps;
 
-    std::unique_ptr<QCamera> m_camera;
-    std::unique_ptr<QVideoSink> m_video_sink;
-    std::unique_ptr<QMediaCaptureSession> m_capture;
+    //  The camera, capture session and video sink live on a dedicated thread
+    //  (see QCameraWorker), so frame delivery never has to pass through the
+    //  GUI thread.
+    std::unique_ptr<QCameraWorker> m_worker;
 
     VideoFormatSet m_formats;
 
@@ -129,9 +124,11 @@ private:
         {}
         VideoFrameCache cache;
         //  Single-slot flow control without a CAS: local event counters.
-        //  The sink's emit thread increments posted_count when it queues a delivery
-        //  (release store); the GUI thread increments consumed_count when the
-        //  queued handler runs (release store). Both read with acquire loads.
+        //  The sink's emit thread (the camera worker thread on Linux, the
+        //  capture callback thread on Windows) increments posted_count when it
+        //  queues a delivery (release store); the GUI thread increments
+        //  consumed_count when the queued handler runs (release store). Both
+        //  read with acquire loads.
         //  Each counter only ever goes up by 1 per event, so posted != consumed
         //  means a delivery is pending and equality is wrap-safe at any width.
         //  At most one event is ever in flight.

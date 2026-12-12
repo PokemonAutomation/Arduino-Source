@@ -63,7 +63,7 @@ std::unique_ptr<VideoSource> CameraBackend::make_video_source(
 
 
 CameraVideoSource::~CameraVideoSource(){
-    if (!m_capture){
+    if (!m_worker){
         return;
     }
     try{
@@ -77,10 +77,9 @@ CameraVideoSource::~CameraVideoSource(){
         //  thread, so this happens before (or after, never during) any of them.
         m_frame_state->report_rendered = nullptr;
         m_metaobject.reset();
-//        m_camera->stop();
-        m_capture.reset();
-        m_video_sink.reset();
-        m_camera.reset();
+        //  Stops the worker thread and destroys the camera, capture session
+        //  and video sink on that thread.
+        m_worker.reset();
     });
 }
 CameraVideoSource::CameraVideoSource(
@@ -146,43 +145,14 @@ void CameraVideoSource::init(
         ", FPS: " + std::to_string(m_fps)
     );
 
-    m_camera.reset(new QCamera(*device));
-    m_camera->setCameraFormat(format);
-    m_camera->connect(
-        m_camera.get(), &QCamera::errorOccurred,
-        m_camera.get(), [this](){
-            if (m_camera->error() == QCamera::NoError){
-                return;
-            }
-            m_logger.log("QCamera error: " + m_camera->errorString().toStdString(), COLOR_RED);
-        }
-    );
-    m_camera->start();
-    m_video_sink.reset(new QVideoSink());
-    m_capture.reset(new QMediaCaptureSession());
-    m_capture->setCamera(m_camera.get());
-    m_capture->setVideoSink(m_video_sink.get());
-
-#if 0
-    connect(m_camera.get(), &QCamera::errorOccurred, this, [&](){
-        if (m_camera->error() != QCamera::NoError){
-            m_logger.log("QCamera error: " + m_camera->errorString().toStdString());
-        }
-    });
-#endif
-    //  Direct connection: the handler runs on whichever thread the sink emits
-    //  from, which depends on Qt's platform backend (checked in Qt 6.12):
-    //    - Windows (Media Foundation): the capture callback thread. The next
-    //      frame is only requested after the emit returns, so a slow handler
-    //      backpressures the camera.
-    //    - Linux (GStreamer): the thread that created the sink, which is the
-    //      GUI thread here. Qt queues every frame until that thread gets to
-    //      it, so a busy GUI thread delays each frame's timestamp and its
-    //      arrival in the snapshot cache, and the queue grows meanwhile.
-    //  Either way, keep it fast.
-    m_metaobject->connect(
-        m_video_sink.get(), &QVideoSink::videoFrameChanged,
-        m_camera.get(), [&](const QVideoFrame& frame){
+    //  The camera, capture session and video sink are constructed, started and
+    //  destroyed on the worker thread, so on Linux (where the sink emits on
+    //  the thread that created it) frames never have to be queued onto the GUI
+    //  thread before this handler runs.
+    m_worker.reset(new QCameraWorker(
+        *device,
+        format,
+        [this](const QVideoFrame& frame){
             if (!m_duplicate_filter.accept(frame)){
                 return;
             }
@@ -190,13 +160,24 @@ void CameraVideoSource::init(
             m_frame_state->cache.push_frame(video_frame);
             report_source_frame(std::move(video_frame));
         },
-        Qt::DirectConnection
-    );
+        [this](QCamera::Error error, const QString& error_string){
+            if (error == QCamera::NoError){
+                return;
+            }
+            m_logger.log("QCamera error: " + error_string.toStdString(), COLOR_RED);
+        }
+    ));
 }
 
 
 QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
     CameraVideoDisplay* display = new CameraVideoDisplay(parent);
+
+    if (m_worker == nullptr){
+        //  init() failed before starting the camera.
+        m_logger.log("make_display_QtWidget(): camera not started", COLOR_RED);
+        return display;
+    }
 
     QObject* root = display->rootObject();
     if (root == nullptr){
@@ -216,17 +197,16 @@ QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
         return display;
     }
 
-    m_metaobject->disconnect();
-    //  Direct connection: runs on whichever thread the sink emits from, so we
-    //  don't add our own queue onto the GUI thread while waiting for the display
-    //  to catch up. The hop to the QML sink below must stay queued because the
-    //  QML sink belongs to the GUI thread.
+    //  Direct connection: runs on the worker thread (Linux) or the camera's
+    //  frame delivery thread, so frames aren't queued onto the GUI thread while
+    //  waiting for the display to catch up. The hop to the QML sink below must
+    //  stay queued because the QML sink belongs to the GUI thread.
     std::shared_ptr<FrameState> frame_state = m_frame_state;
     frame_state->report_rendered = [this](WallClock timestamp){
         report_rendered_frame(timestamp);
     };
     m_metaobject->connect(
-        m_video_sink.get(), &QVideoSink::videoFrameChanged,
+        m_worker->video_sink(), &QVideoSink::videoFrameChanged,
         qml_sink, [qml_sink, frame_state](const QVideoFrame& frame){
             (void)frame; //  The queued handler renders the newest cached frame instead.
 
