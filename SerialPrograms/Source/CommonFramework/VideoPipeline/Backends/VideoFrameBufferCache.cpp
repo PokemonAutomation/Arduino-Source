@@ -29,7 +29,7 @@ VideoFrameBufferCache::~VideoFrameBufferCache(){
     //  before finishing, and statics destruct in reverse construction order),
     //  so unregistering the listener here is safe. Nothing changes an option
     //  during static destruction anyway.
-    m_half_life_option->remove_listener(*this);
+    GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE.remove_listener(*this);
     //  Unregister every entry from the runner. `remove_runnable()` waits for
     //  an in-progress `run()` to finish, and that `run()` takes this cache's
     //  lock, so the lock must not be held here. The shutdown path stops the
@@ -51,7 +51,6 @@ VideoFrameBufferCache::VideoFrameBufferCache()
     //  against a live option.
     ConfigOption& half_life_option =
         GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE;
-    m_half_life_option = &half_life_option;
     m_half_life = std::max(
         std::chrono::duration_cast<WallDuration>(
             static_cast<MillisecondsOption&>(half_life_option).get()
@@ -169,7 +168,9 @@ void VideoFrameBufferCache::on_config_value_changed(void* object){
     std::lock_guard<Mutex> lg(m_lock);
     m_half_life = std::max(
         std::chrono::duration_cast<WallDuration>(
-            static_cast<MillisecondsOption&>(*m_half_life_option).get()
+            static_cast<MillisecondsOption&>(
+                GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE
+            ).get()
         ),
         MIN_PERIOD
     );

@@ -183,14 +183,6 @@ private:
 
     //  The half-life cap, from the "Video Buffer Cache Half-Life" option.
     WallDuration m_half_life;
-
-    //  The option this cache listens to, as its base: the concrete
-    //  `MillisecondsOption` is read via `static_cast` in the .cpp (keeping the
-    //  options headers out of this one). Never null after construction. The
-    //  constructor touches the settings singleton before finishing, so the
-    //  settings outlive this cache and the destructor can unregister the
-    //  listener safely.
-    ConfigOption* m_half_life_option;
 };
 
 
