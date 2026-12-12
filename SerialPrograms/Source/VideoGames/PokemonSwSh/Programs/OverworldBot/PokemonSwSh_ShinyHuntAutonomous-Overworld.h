@@ -64,7 +64,7 @@ private:
 
     EncounterBotLanguage LANGUAGE;
 
-    FloatingPointOption MARK_OFFSET;
+    FloatingPointOption MARK_OFFSET0;
     EnumDropdownOption<MarkPriority> MARK_PRIORITY;
 
     enum class TriggerMethod{

@@ -63,11 +63,12 @@ ShinyHuntAutonomousOverworld::ShinyHuntAutonomousOverworld()
         LockMode::LOCK_WHILE_RUNNING,
         1, 0, 11
     )
-    , MARK_OFFSET(
-        "<b>Mark Offset:</b><br>Aim this far below the bottom of the exclamation/question mark. 1.0 is the height of the mark. "
+    , MARK_OFFSET0(
+        "<b>Mark Offset:</b><br>Aim this far below the bottom of the exclamation/question mark. "
+        "1.0 is the height of the mark. "
         "Increase this value when the " + STRING_POKEMON + " are large.",
         LockMode::LOCK_WHILE_RUNNING,
-        0.5, 0, 20
+        0.75, 0, 20
     )
     , MARK_PRIORITY(
         "<b>Mark Priority:</b><br>Favor exclamation marks or question marks?",
@@ -143,7 +144,7 @@ ShinyHuntAutonomousOverworld::ShinyHuntAutonomousOverworld()
     PA_ADD_OPTION(TIME_ROLLBACK_HOURS);
 
     PA_ADD_OPTION(LANGUAGE);
-    PA_ADD_OPTION(MARK_OFFSET);
+    PA_ADD_OPTION(MARK_OFFSET0);
     PA_ADD_OPTION(MARK_PRIORITY);
     PA_ADD_OPTION(TRIGGER_METHOD);
     PA_ADD_OPTION(MAX_MOVE_DURATION0);
@@ -180,7 +181,7 @@ bool ShinyHuntAutonomousOverworld::find_encounter(
     OverworldTargetTracker target_tracker(
         stream.logger(), stream.overlay(),
         std::chrono::milliseconds(1000),
-        MARK_OFFSET,
+        MARK_OFFSET0,
         MARK_PRIORITY,
         MAX_TARGET_ALPHA
     );
@@ -317,7 +318,7 @@ bool ShinyHuntAutonomousOverworld::charge_at_target(
     OverworldTargetTracker target_tracker(
         stream.logger(), stream.overlay(),
         std::chrono::milliseconds(1000),
-        MARK_OFFSET,
+        MARK_OFFSET0,
         MARK_PRIORITY,
         MAX_TARGET_ALPHA
     );
