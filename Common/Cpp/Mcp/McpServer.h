@@ -58,8 +58,8 @@ public:
     McpServer(Logger& logger, ToolRegistry& tools, McpServerConfig config);
 
     //  Handles one HTTP request; use as the "HttpServer" handler.
-    //  Thread-safe: the server allows one client at a time, but the
-    //  handler may run on any thread pool.
+    //  Thread-safe: the HTTP server runs requests from different
+    //  connections at the same time, and the sessions are under a lock.
     void handle(const AbstractHttpServer::Request& request, AbstractHttpServer::Response& response);
 
     //  Protocol versions accepted in initialize, newest first.

@@ -265,25 +265,9 @@ void HttpServer::stop(){
         connection->close();
     }
 
-    //  Wait for the in-flight connection tasks. The handles are moved out
-    //  under m_task_lock (never destroyed while holding m_lock: a task's
-    //  final cleanup takes m_lock, and destroying a handle blocks until
-    //  the task finishes). Loop, because a task may have been dispatched
-    //  between the previous ones being joined and the socket being
-    //  destroyed.
-    while (true){
-        std::vector<AsyncTask> tasks;
-        {
-            std::lock_guard<Mutex> lg(m_task_lock);
-            tasks.swap(m_tasks);
-        }
-        if (tasks.empty()){
-            break;
-        }
-        for (auto& task : tasks){
-            task.wait_and_ignore_exceptions();
-        }
-    }
+    //  Wait for the in-flight connection tasks, so that handlers polling
+    //  connection_alive() have returned before the socket goes away.
+    wait_for_tasks();
 
     //  Take the socket out under m_lock and destroy it after releasing
     //  the lock: "~ServerSocket" joins the socket's worker threads, and
@@ -292,8 +276,39 @@ void HttpServer::stop(){
     {
         std::lock_guard<Mutex> lg(m_lock);
         owned = std::move(m_socket);
-        m_connections.clear();
-        m_handler = Handler();
+    }
+    owned.reset();
+
+    //  Wait again: an on_connect() that passed its stop check before
+    //  m_stop_requested was set can dispatch its task after the wait
+    //  above has found no tasks. The socket is gone now, so no callback
+    //  can dispatch another task. (That connection was marked dead
+    //  above, so its task ends at once.)
+    wait_for_tasks();
+
+    std::lock_guard<Mutex> lg(m_lock);
+    m_connections.clear();
+    m_handler = Handler();
+}
+
+
+void HttpServer::wait_for_tasks(){
+    //  The handles are moved out under m_task_lock (never destroyed while
+    //  holding m_lock: a task's final cleanup takes m_lock, and destroying
+    //  a handle blocks until the task finishes). Loop, because a task may
+    //  be dispatched while the previous ones are being joined.
+    while (true){
+        std::vector<AsyncTask> tasks;
+        {
+            std::lock_guard<Mutex> lg(m_task_lock);
+            tasks.swap(m_tasks);
+        }
+        if (tasks.empty()){
+            return;
+        }
+        for (auto& task : tasks){
+            task.wait_and_ignore_exceptions();
+        }
     }
 }
 

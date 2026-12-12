@@ -118,6 +118,10 @@ private:
     //  connection.
     void connection_task(const std::shared_ptr<Connection>& conn);
 
+    //  Blocks until every connection task in "m_tasks" has finished,
+    //  including tasks dispatched while it waits. Used by "stop()".
+    void wait_for_tasks();
+
     //  Parses one complete request out of "buffer", removing it on
     //  success. Must be called with "conn->lock" held.
     static ParsedRequest try_parse(std::string& buffer);

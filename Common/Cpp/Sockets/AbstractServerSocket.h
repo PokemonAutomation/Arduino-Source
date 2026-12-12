@@ -14,6 +14,14 @@
  *  independent: its callbacks carry the connection they are about, and
  *  callbacks for different connections may overlap in time.
  *
+ *  There is no limit on the number of connections, and in the POSIX and
+ *  WinSocket backends each open connection holds a thread. That is fine
+ *  for a server on the loopback address (127.0.0.1), where every client
+ *  is a program on this computer: such a program can already use up
+ *  threads and memory in other ways. All our servers listen there. A
+ *  server that accepts clients from other computers needs a limit and
+ *  an idle timeout of its own (HttpServer has the idle timeout).
+ *
  *  Lifecycle: destroying the server stops it and closes every live
  *  connection. The shared ownership only guarantees the connection
  *  object's validity: after the server is gone, any use of the object
