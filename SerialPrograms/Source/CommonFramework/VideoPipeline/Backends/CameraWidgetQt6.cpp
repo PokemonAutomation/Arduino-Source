@@ -7,6 +7,7 @@
 #include <QCamera>
 #include <QPainter>
 #include "Common/Qt/Redispatch.h"
+#include "Common/Qt/GlobalThreadPoolsQt.h"
 #include "CommonFramework/GlobalSettingsPanel.h"
 #include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
 #include "VideoFrameQt.h"
@@ -73,7 +74,8 @@ CameraVideoSource::~CameraVideoSource(){
         //  Skip incoming frames from here on, then destroy the camera, capture
         //  session and video sink on the worker's event thread.
         m_worker->request_stop();
-        m_worker.reset();
+        GlobalThreadPools::qt_event_threadpool().remove_object(m_worker);
+        m_worker = nullptr;
     });
 }
 CameraVideoSource::CameraVideoSource(
@@ -138,27 +140,34 @@ void CameraVideoSource::init(
     );
 
     //  The camera, capture session and video sink are constructed, started and
-    //  destroyed on the worker thread, so on Linux (where the sink emits on
-    //  the thread that created it) frames never have to be queued onto the GUI
-    //  thread before this handler runs.
-    m_worker.reset(new QCameraWorker(
-        *device,
-        format,
-        [this](const QVideoFrame& frame){
-            if (!m_duplicate_filter.accept(frame)){
-                return;
+    //  destroyed on an event thread of the Qt thread pool, so on Linux (where
+    //  the sink emits on the thread that created it) frames never have to be
+    //  queued onto the GUI thread before this handler runs.
+    QCameraDevice device_copy = *device;
+    m_worker = static_cast<QCameraWorker*>(
+        GlobalThreadPools::qt_event_threadpool().add_object(
+            [device_copy, format, this](){
+                return std::make_unique<QCameraWorker>(
+                    device_copy,
+                    format,
+                    [this](const QVideoFrame& frame){
+                        if (!m_duplicate_filter.accept(frame)){
+                            return;
+                        }
+                        std::shared_ptr<const VideoFrame> video_frame = std::make_shared<QtVideoFrame>(current_time(), frame);
+                        m_last_frame.push_frame(video_frame);
+                        report_source_frame(std::move(video_frame));
+                    },
+                    [this](QCamera::Error error, const QString& error_string){
+                        if (error == QCamera::NoError){
+                            return;
+                        }
+                        m_logger.log("QCamera error: " + error_string.toStdString(), COLOR_RED);
+                    }
+                );
             }
-            std::shared_ptr<const VideoFrame> video_frame = std::make_shared<QtVideoFrame>(current_time(), frame);
-            m_last_frame.push_frame(video_frame);
-            report_source_frame(std::move(video_frame));
-        },
-        [this](QCamera::Error error, const QString& error_string){
-            if (error == QCamera::NoError){
-                return;
-            }
-            m_logger.log("QCamera error: " + error_string.toStdString(), COLOR_RED);
-        }
-    ));
+        )
+    );
 }
 
 
