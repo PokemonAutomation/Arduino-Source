@@ -23,6 +23,8 @@ public:
         , m_info(std::move(info))
     {}
 
+    const CameraInfo& camera() const{ return m_info; }
+
 
 public:
     virtual bool operator==(const VideoSourceDescriptor& x) const override;

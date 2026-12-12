@@ -4,6 +4,7 @@
  *
  */
 
+#include "Common/Cpp/Json/JsonObject.h"
 #include "CommonFramework/VideoPipeline/Backends/CameraImplementations.h"
 #include "CommonFramework/VideoPipeline/VideoSource.h"
 #include "VideoSource_Camera.h"
@@ -26,14 +27,32 @@ std::string VideoSourceDescriptor_Camera::display_name() const{
     return m_info.display_name();
 }
 
+//  Old saves are just the device ID as a string. New ones add the description.
 JsonValue VideoSourceDescriptor_Camera::to_json() const{
-    return m_info.device_name();
+    if (m_info.description().empty()){
+        return m_info.device_name();
+    }
+    JsonObject obj;
+    obj["ID"] = m_info.device_name();
+    obj["Name"] = m_info.description();
+    return obj;
 }
 void VideoSourceDescriptor_Camera::load_json(const JsonValue& json){
     const std::string* name = json.to_string();
     if (name != nullptr){
         m_info = CameraInfo(*name);
+        return;
     }
+    const JsonObject* obj = json.to_object();
+    if (obj == nullptr){
+        return;
+    }
+    name = obj->get_string("ID");
+    if (name == nullptr){
+        return;
+    }
+    const std::string* description = obj->get_string("Name");
+    m_info = CameraInfo(*name, description != nullptr ? *description : std::string());
 }
 
 std::unique_ptr<VideoSource> VideoSourceDescriptor_Camera::make_VideoSource(
