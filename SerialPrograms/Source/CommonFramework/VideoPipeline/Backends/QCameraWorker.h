@@ -13,8 +13,8 @@
  *  and letting Qt's internal queue grow. Constructing the whole capture stack
  *  here moves that delivery off the GUI thread on every platform: the direct
  *  frame handler runs on this thread (Linux) or on the capture callback thread
- *  (Windows), and frames only reach the GUI thread where something explicitly
- *  queues them, like a repaint or the QML display hop.
+ *  (Windows), and frames reach the GUI thread only where the consumer
+ *  explicitly queues them, like a display repaint or a QML video sink.
  *
  *  The camera must be constructed, started and destroyed on the thread whose
  *  event loop runs here; all callbacks run on that thread (or on the capture
