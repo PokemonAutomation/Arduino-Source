@@ -147,6 +147,7 @@ if(WIN32 AND QT_DEPLOY_FILES)
             Qml
             Quick
             QuickWidgets
+            GuiPrivate
             Svg
         )
     else()
@@ -160,6 +161,7 @@ if(WIN32 AND QT_DEPLOY_FILES)
             Qml
             Quick
             QuickWidgets
+            GuiPrivate
             Svg
         )
         file(GLOB QT_SUBDIRS LIST_DIRECTORIES true "${QT_BASE_DIR}/${QT_MAJOR}*")
@@ -198,6 +200,7 @@ else()
         Qml
         Quick
         QuickWidgets
+        GuiPrivate
         Svg
     )
 endif()
@@ -313,6 +316,7 @@ function(apply_common_target_properties target_name)
         Qt${QT_MAJOR}::Qml
         Qt${QT_MAJOR}::Quick
         Qt${QT_MAJOR}::QuickWidgets
+        Qt${QT_MAJOR}::GuiPrivate
         Qt${QT_MAJOR}::Svg
     )    
 

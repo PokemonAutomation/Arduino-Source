@@ -68,6 +68,14 @@ struct CameraBackends{
             );
         }
 #endif
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+        if (IS_BETA_VERSION || STATIC_GLOBALS.DEVELOPER_MODE){
+            m_backends.emplace_back(
+                "qt6-QVideoSink-QRhi", "Qt6: QVideoSink + GPU (QRhi)",
+                std::make_unique<CameraQt6QVideoSink::CameraBackend>(CameraQt6QVideoSink::Display::GPU)
+            );
+        }
+#endif
 
         size_t items = 0;
         for (const auto& item : m_backends){
