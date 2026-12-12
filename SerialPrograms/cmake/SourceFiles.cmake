@@ -785,6 +785,7 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/CameraWidgetQt6_QQuickView.h
     Source/CommonFramework/VideoPipeline/Backends/CameraWidgetQt6_QQuickWidget.cpp
     Source/CommonFramework/VideoPipeline/Backends/CameraWidgetQt6_QQuickWidget.h
+    Source/CommonFramework/VideoPipeline/Backends/QCameraWorker.h
     Source/CommonFramework/VideoPipeline/Backends/MediaServicesQt6.cpp
     Source/CommonFramework/VideoPipeline/Backends/MediaServicesQt6.h
     Source/CommonFramework/VideoPipeline/Backends/QFormatAggregator.cpp

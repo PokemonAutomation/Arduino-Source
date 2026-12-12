@@ -14,10 +14,6 @@
 #include <atomic>
 #include <functional>
 #include <memory>
-#include <QVideoWidget>
-#include <QCameraDevice>
-#include <QMediaCaptureSession>
-#include <QVideoFrame>
 #include <QQuickWidget>
 #include "CommonFramework/Tools/StatAccumulator.h"
 #include "CommonFramework/VideoPipeline/VideoSource.h"
@@ -26,13 +22,11 @@
 #include "CommonFramework/VideoPipeline/SnapshotManager.h"
 #include "VideoFrameQt.h"
 #include "CameraImplementations.h"
+#include "QCameraWorker.h"
 
 //#include <iostream>
 //using std::cout;
 //using std::endl;
-
-class QCamera;
-class QVideoSink;
 
 namespace PokemonAutomation{
 namespace CameraQt6_QQuickWidget{
@@ -40,11 +34,11 @@ namespace CameraQt6_QQuickWidget{
 
 class CameraBackend : public PokemonAutomation::CameraBackend{
 public:
-    // Get all cameras' info.
-    // Note: to avoid freezing the UI while launching the application, the camera backend when
-    // constructed, use a separate thread to query and load camera info. If you call
-    // `get_all_cameras()` immidiately after the backend is constructed, it may not give you
-    // all cameras' info.
+    //  Get all cameras' info.
+    //  Note: to avoid freezing the UI while launching the application, the
+    //  camera backend when constructed, use a separate thread to query and load
+    //  camera info. If you call `get_all_cameras()` immidiately after the
+    //  backend is constructed, it may not give you all cameras' info.
     virtual std::vector<CameraInfo> get_all_cameras() const override;
     virtual std::string get_camera_name(const CameraInfo& info) const override;
 
@@ -92,6 +86,7 @@ public:
 
     virtual QWidget* make_display_QtWidget(QWidget* parent) override;
 
+
 private:
     void init(
         const CameraInfo& info,
@@ -112,9 +107,11 @@ private:
     VideoFormat m_format;
     FramesPerSecond m_fps;
 
-    std::unique_ptr<QCamera> m_camera;
-    std::unique_ptr<QVideoSink> m_video_sink;
-    std::unique_ptr<QMediaCaptureSession> m_capture;
+    //  The camera, capture session and video sink live on a Qt event thread
+    //  (see QCameraWorker), so frame delivery never has to pass through the
+    //  GUI thread. The thread pool owns the object; this pointer is valid
+    //  until the source's destructor removes it.
+    QCameraWorker* m_worker = nullptr;
 
     VideoFormatSet m_formats;
 
@@ -128,10 +125,13 @@ private:
             : cache(logger)
         {}
         VideoFrameCache cache;
+
         //  Single-slot flow control without a CAS: local event counters.
-        //  The sink's emit thread increments posted_count when it queues a delivery
-        //  (release store); the GUI thread increments consumed_count when the
-        //  queued handler runs (release store). Both read with acquire loads.
+        //  The sink's emit thread (the camera worker thread on Linux, the
+        //  capture callback thread on Windows) increments posted_count when it
+        //  queues a delivery (release store); the GUI thread increments
+        //  consumed_count when the queued handler runs (release store). Both
+        //  read with acquire loads.
         //  Each counter only ever goes up by 1 per event, so posted != consumed
         //  means a delivery is pending and equality is wrap-safe at any width.
         //  At most one event is ever in flight.
@@ -141,6 +141,7 @@ private:
         //  touched on the GUI thread. Used to skip redundant re-renders while
         //  the GUI catches up (several queued events may carry the same frame).
         size_t last_rendered_seqnum{0};
+
         //  Reports a rendered frame to the source's listeners. Set while the
         //  source is alive and cleared in its destructor (which runs on the
         //  GUI thread, like the queued lambdas), so a pending event can't
