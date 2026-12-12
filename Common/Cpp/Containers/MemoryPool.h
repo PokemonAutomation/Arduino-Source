@@ -41,7 +41,7 @@ class MemoryPool{
 public:
     ~MemoryPool();
     MemoryPool(MemoryPool&& x) noexcept;
-    void operator=(MemoryPool&& x);
+    void operator=(MemoryPool&& x) noexcept;
     MemoryPool(const MemoryPool& x) = delete;
     void operator=(const MemoryPool& x) = delete;
 
@@ -79,11 +79,16 @@ public:
 
     //  Release the block of memory. The memory must be from this pool, and must
     //  not be used afterwards.
-    void free(void* ptr);
+    //  If the block's guard bytes detect heap corruption, reports the error and
+    //  crashes to give the crash handler a chance to write a minidump; it does
+    //  not throw.
+    void free(void* ptr) noexcept;
 
     //  Like `free()`, but the block goes back to the allocator instead of the
     //  free list: the pool does not cache it for a later `allocate()`.
-    void free_and_release(void* ptr);
+    //  Same corruption behavior as `free()`: reports and crashes rather than
+    //  throwing.
+    void free_and_release(void* ptr) noexcept;
 
 
 private:

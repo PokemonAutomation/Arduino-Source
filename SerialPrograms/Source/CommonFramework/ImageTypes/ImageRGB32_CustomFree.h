@@ -32,7 +32,10 @@ public:
     ImageRGB32_CustomFree(void* buffer, size_t bytes_per_row, size_t width, size_t height, std::function<void()> freer);
     ~ImageRGB32_CustomFree();
     ImageRGB32_CustomFree(ImageRGB32_CustomFree&& x) noexcept;
-    void operator=(ImageRGB32_CustomFree&& x);
+    //  Marked noexcept: the freer is expected to only free memory and not
+    //  throw. A throwing freer would terminate the process rather than
+    //  propagate, which is the intended behavior for a failed free.
+    void operator=(ImageRGB32_CustomFree&& x) noexcept;
     ImageRGB32_CustomFree(const ImageRGB32_CustomFree& x) = delete;
     void operator=(const ImageRGB32_CustomFree& x) = delete;
 

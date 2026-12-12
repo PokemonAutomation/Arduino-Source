@@ -13,8 +13,8 @@ namespace PokemonAutomation{
 
 
 void* aligned_malloc(size_t bytes, size_t alignment);
-void aligned_free(void* ptr);
-void check_aligned_ptr(const void *ptr);
+void aligned_free(void* ptr) noexcept;
+void check_aligned_ptr(const void *ptr) noexcept;
 
 
 }

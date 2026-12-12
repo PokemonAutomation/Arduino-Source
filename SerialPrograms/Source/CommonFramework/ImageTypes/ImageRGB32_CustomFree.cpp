@@ -43,7 +43,7 @@ ImageRGB32_CustomFree::ImageRGB32_CustomFree(ImageRGB32_CustomFree&& x) noexcept
     x.m_freer = std::function<void()>();
 }
 
-void ImageRGB32_CustomFree::operator=(ImageRGB32_CustomFree&& x){
+void ImageRGB32_CustomFree::operator=(ImageRGB32_CustomFree&& x) noexcept{
     if (this == &x){
         return;
     }

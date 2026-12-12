@@ -10,6 +10,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <new>
+#include <iostream>
+#include <exception>
 #include "Common/Cpp/Exceptions.h"
 #include "AlignedMalloc.h"
 
@@ -60,7 +62,21 @@ void* aligned_malloc(size_t bytes, size_t alignment){
 
     return ret;
 }
-void aligned_free(void* ptr){
+//  Report a fatal error and crash so the unhandled exception filter can write
+//  a minidump, then terminate. Same pattern as
+//  LifetimeSanitizer::terminate_with_dump(): a plain std::terminate() (abort())
+//  exits without dispatching the crash handler's dump, but an access violation
+//  reaches it.
+[[noreturn]] void terminate_with_dump(){
+    //  Force an access violation so the unhandled exception filter runs and
+    //  writes the minidump. Streaming a null pointer, as
+    //  LifetimeSanitizer::terminate_with_dump() does, does not reliably crash:
+    //  some standard libraries just set a fail bit instead of dereferencing.
+    *(volatile int*)nullptr = 0;
+    std::terminate();  //  Unreachable; terminate anyway if the crash was swallowed.
+}
+
+void aligned_free(void* ptr) noexcept{
     if (ptr == nullptr){
         return;
     }
@@ -73,7 +89,7 @@ void aligned_free(void* ptr){
     ptr = (void*)free_int;
     free(ptr);
 }
-void check_aligned_ptr(const void* ptr){
+void check_aligned_ptr(const void* ptr) noexcept{
 #ifdef PA_ENABLE_MALLOC_CHECKING
     if (ptr == nullptr){
         return;
@@ -85,13 +101,19 @@ void check_aligned_ptr(const void* ptr){
     size_t bytes = ret[-2];
     size_t check = ret[-1];
     if (check != BUFFER_CHECK_BOT){
-//        std::terminate();
-        throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Memory buffer has been underrun.");
+        //  An underrun/overrun is unrecoverable: report it, then crash so the
+        //  installed crash handler (ProgramDumper's unhandled exception filter,
+        //  see CommonFramework/ErrorReports/ProgramDumper_Windows.tpp) can write
+        //  a minidump before the process dies. std::terminate() alone would not
+        //  reach that filter (abort() exits without dispatching it), so force
+        //  the access violation first, the same way LifetimeSanitizer does.
+        std::cout << "Memory buffer has been underrun: " << ptr << std::endl;
+        terminate_with_dump();
     }
     memcpy(&check, (const char*)ptr + bytes, sizeof(size_t));
     if (check != BUFFER_CHECK_TOP){
-//        std::terminate();
-        throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Memory buffer has been overrun.");
+        std::cout << "Memory buffer has been overrun: " << ptr << std::endl;
+        terminate_with_dump();
     }
 #endif
 }
