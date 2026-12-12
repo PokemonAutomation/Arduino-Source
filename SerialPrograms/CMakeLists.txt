@@ -372,6 +372,38 @@ if(NOT EXISTS "${DEST_DIR}/Scripts")
     )
 endif()
 
+#  Verify that the ffmpeg headers in FFMPEG_INC_DIRS provide the ffmpeg 5.1
+#  API generation: av_channel_layout_default() (the channel layout API,
+#  which the stream history ring uses) and swr_alloc_set_opts2(), both
+#  introduced in 5.1 with signatures unchanged since. (libswresample isn't 
+#  directly used by our code, but the library is required by libavcodec.)
+#  libavcodec's major version cannot tell 5.0 from 5.1 (both are libavcodec 59), 
+#  so grep the symbols instead of comparing version numbers.
+function(pa_check_ffmpeg_51_api FFMPEG_INC_DIRS)
+    set(FFMPEG_51_API_OK FALSE)
+    foreach (FFMPEG_INC_DIR IN LISTS FFMPEG_INC_DIRS)
+        if (EXISTS "${FFMPEG_INC_DIR}/libavutil/channel_layout.h"
+                AND EXISTS "${FFMPEG_INC_DIR}/libswresample/swresample.h")
+            file(STRINGS "${FFMPEG_INC_DIR}/libavutil/channel_layout.h"
+                    FFMPEG_51_LINES REGEX "av_channel_layout_default")
+            file(STRINGS "${FFMPEG_INC_DIR}/libswresample/swresample.h"
+                    FFMPEG_51_LINES_SWR REGEX "swr_alloc_set_opts2")
+            if (NOT FFMPEG_51_LINES STREQUAL ""
+                    AND NOT FFMPEG_51_LINES_SWR STREQUAL "")
+                set(FFMPEG_51_API_OK TRUE)
+                break()
+            endif()
+        endif()
+    endforeach()
+    if (NOT FFMPEG_51_API_OK)
+        message(FATAL_ERROR
+            "We require ffmpeg >= 5.1 "
+            "(the channel layout API and swr_alloc_set_opts2()), "
+            "but the ffmpeg headers in ${FFMPEG_INC_DIRS} do not "
+            "provide the ffmpeg 5.1 API generation.")
+    endif()
+endfunction()
+
 if (WIN32)
     if (PA_SDL)
         add_library(SDL3_lib IMPORTED UNKNOWN)
@@ -418,6 +450,23 @@ if (WIN32)
         MAP_IMPORTED_CONFIG_RELWITHDEBINFO  RELEASE
         MAP_IMPORTED_CONFIG_MINSIZEREL      RELEASE
     )
+
+    #  ffmpeg import libraries for the in-memory stream history ring.
+    #  The .lib files are checked in unzipped under
+    #  3rdPartyBinaries/ffmpeg/ (LGPL shared build - see the README there), and
+    #  the matching .dll files start zipped in
+    #  3rdPartyBinaries/ffmpeg/ffmpeg-nX.X-win64-lgpl-shared-X.X-dll-subset.zip and are
+    #  extracted + deployed by the step at the bottom of this file.
+    #  The ffmpeg >= 5.1 API-generation check and the include dir are applied
+    #  in the shared block after the WIN32/else() split, via FFMPEG_INC_DIRS.
+    set(FFMPEG_INC_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/../3rdParty/ffmpeg)
+    foreach(FFMPEG_LIB IN ITEMS avcodec avformat avutil swscale swresample)
+        add_library(ffmpeg_${FFMPEG_LIB}_lib IMPORTED UNKNOWN)
+        set_target_properties(ffmpeg_${FFMPEG_LIB}_lib PROPERTIES
+            IMPORTED_LOCATION ${CMAKE_CURRENT_SOURCE_DIR}/../3rdPartyBinaries/ffmpeg/${FFMPEG_LIB}.lib
+        )
+        target_link_libraries(SerialProgramsLib PRIVATE ffmpeg_${FFMPEG_LIB}_lib)
+    endforeach()
 
     target_link_libraries(
         SerialProgramsLib PRIVATE
@@ -667,6 +716,37 @@ else() # macOS and Linux
     target_link_directories(SerialProgramsLib PUBLIC ${OpenCV_LIBRARY_DIRS})
     target_link_libraries(SerialProgramsLib PUBLIC ${OpenCV_LINK_LIBRARIES})
 
+    #  ffmpeg for the in-memory stream history ring (requires ffmpeg >= 5.1 -
+    #  the API-generation check and the include dir are applied in the shared
+    #  block after the WIN32/else() split, via FFMPEG_INC_DIRS).
+    #  Ubuntu:  sudo apt install libavcodec-dev libavformat-dev libavutil-dev
+    #           libswscale-dev libswresample-dev
+    #  macOS:   brew install ffmpeg
+    #  The pkg-config module names are not consistent across platforms:
+    #  Homebrew ships avcodec.pc, avformat.pc, ... while Debian/Ubuntu ship
+    #  libavcodec.pc, libavformat.pc, ... - so try both namings.
+    pkg_check_modules(FFMPEG_SHORT_NAMES avcodec avformat avutil swscale swresample)
+    pkg_check_modules(FFMPEG_LIB_NAMES libavcodec libavformat libavutil libswscale libswresample)
+    if (FFMPEG_SHORT_NAMES_FOUND)
+        set(FFMPEG_PC FFMPEG_SHORT_NAMES)
+        set(FFMPEG_AVCODEC_MODULE avcodec)
+    elseif (FFMPEG_LIB_NAMES_FOUND)
+        set(FFMPEG_PC FFMPEG_LIB_NAMES)
+        set(FFMPEG_AVCODEC_MODULE libavcodec)
+    else ()
+        message(FATAL_ERROR
+            "No ffmpeg development packages were found via pkg-config "
+            "(neither 'avcodec avformat avutil swscale swresample' nor 'libavcodec libavformat libavutil libswscale libswresample'). "
+            "Ubuntu: sudo apt install libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libswresample-dev. "
+            "macOS: brew install ffmpeg.")
+    endif()
+    #  With several modules, pkg_check_modules() sets a version per module
+    #  (<prefix>_<module>_VERSION) and leaves <prefix>_VERSION empty.
+    message(STATUS "PA stream-history ring: ffmpeg found via pkg-config module set '${FFMPEG_PC}' (libavcodec ${${FFMPEG_PC}_${FFMPEG_AVCODEC_MODULE}_VERSION}).")
+    set(FFMPEG_INC_DIRS ${${FFMPEG_PC}_INCLUDE_DIRS})
+    target_link_directories(SerialProgramsLib PUBLIC ${${FFMPEG_PC}_LIBRARY_DIRS})
+    target_link_libraries(SerialProgramsLib PRIVATE ${${FFMPEG_PC}_LIBRARIES})
+
     #we hope to use our own Tesseract build in future so we can rid that dependency
     #but right now to run on Linux and Mac we need to use external Tesseract library
     pkg_search_module(TESSERACT tesseract)
@@ -762,6 +842,11 @@ else() # macOS and Linux
     endif()
 endif()
 
+
+
+# Enable the ffmpeg-based stream history tracker (StreamHistoryTracker_Ring).
+target_include_directories(SerialProgramsLib SYSTEM PRIVATE ${FFMPEG_INC_DIRS})
+pa_check_ffmpeg_51_api(${FFMPEG_INC_DIRS})
 
 
 #   Run-time CPU dispatching.
@@ -868,6 +953,13 @@ if (WIN32)
     set(DPP_DEBUG_DLL "${REPO_ROOT_DIR}/3rdPartyBinaries/dpp_debug/dpp.dll")
     set(DPP_RELEASE_DLL "${REPO_ROOT_DIR}/3rdPartyBinaries/dpp_release/dpp.dll")
 
+    set(FFMPEG_ZIP "${REPO_ROOT_DIR}/3rdPartyBinaries/ffmpeg/ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1-dll-subset.zip")
+    #  Unpack into a folder named after the zip, so a new zip unpacks fresh
+    #  instead of being skipped because an older build's DLLs are present.
+    #  NAME_WLE, not NAME_WE: NAME_WE cuts at the first dot ("ffmpeg-n9").
+    get_filename_component(FFMPEG_ZIP_STEM "${FFMPEG_ZIP}" NAME_WLE)
+    set(FFMPEG_DLL_DIR "${REPO_ROOT_DIR}/3rdPartyBinaries/ffmpeg/${FFMPEG_ZIP_STEM}")
+
     # Copy QML library dependencies.
     get_target_property(_qt_widgets_location Qt6::Widgets LOCATION)
     get_filename_component(_qt_bin_dir "${_qt_widgets_location}" DIRECTORY)
@@ -946,6 +1038,31 @@ if (WIN32)
             WORKING_DIRECTORY "${REPO_ROOT_DIR}/3rdPartyBinaries"
         )
     endif()
+
+    # Extract the ffmpeg shared DLLs if missing (only the .dll files start
+    # zipped; the .lib files are checked in unzipped). FFMPEG_DLL_DIR is
+    # specific to FFMPEG_ZIP, so updating the zip triggers a fresh extraction.
+    file(GLOB FFMPEG_DLLS_EXTRACTED "${FFMPEG_DLL_DIR}/*.dll")
+    if (NOT FFMPEG_DLLS_EXTRACTED)
+        message(STATUS "ffmpeg shared DLLs not found, extracting from ${FFMPEG_ZIP}...")
+        file(MAKE_DIRECTORY "${FFMPEG_DLL_DIR}")
+        execute_process(
+            COMMAND ${CMAKE_COMMAND} -E tar xf "${FFMPEG_ZIP}"
+            WORKING_DIRECTORY "${FFMPEG_DLL_DIR}"
+        )
+    endif()
+
+    # Copy the ffmpeg shared DLLs to WIN_DEPLOY_DIR if missing/different
+    # The top-level THIRD_PARTY_DLLS glob doesn't see the dlls within this subfolder,
+    # so we need to do this separately.
+    file(GLOB FFMPEG_DLLS "${FFMPEG_DLL_DIR}/*.dll")
+    foreach(DLL IN LISTS FFMPEG_DLLS)
+        get_filename_component(DLL_NAME "${DLL}" NAME)
+        add_custom_command(
+            TARGET SerialPrograms POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" "${WIN_DEPLOY_DIR}/${DLL_NAME}"
+        )
+    endforeach()
 
     # Copy 3rd party DLLs if missing/different
     file(GLOB THIRD_PARTY_DLLS "${REPO_ROOT_DIR}/3rdPartyBinaries/*.dll")
