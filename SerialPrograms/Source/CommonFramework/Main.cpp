@@ -1,8 +1,11 @@
 
+#include <charconv>
 #include <cstdlib>
 #include <iostream>
+#include <optional>
 //#include <QTextStream>
 #include <QApplication>
+#include <QTimer>
 #include "Common/Cpp/Logging/LastLogTracker.h"
 #include "Common/Cpp/Logging/FileLogger.h"
 #include "Common/Cpp/Logging/GlobalLogger.h"
@@ -33,6 +36,7 @@
 #include "Integrations/DiscordSocial/DiscordSocial.h"
 #include "Integrations/DppIntegration/DppClient.h"
 #include "Integrations/DiscordWebhook.h"
+#include "Integrations/McpServer/McpServerHost.h"
 #include "VideoPipeline/Backends/MediaServicesQt6.h"
 #include "ErrorReports/ProgramDumper.h"
 #include "ErrorReports/ErrorReports.h"
@@ -92,6 +96,10 @@ struct CommandLineParsedArgs{
     std::string log_level_name;
     bool log_level_missing_value = false;
     bool disable_file_logger = false;
+    //  "--mcp" or "--mcp-port <port>": start the MCP server for AI agents at launch.
+    bool start_mcp_server = false;
+    std::string mcp_port_text;
+    bool mcp_port_missing_value = false;
 };
 
 CommandLineParsedArgs parse_command_line_args(int argc, char *argv[]){
@@ -120,8 +128,46 @@ CommandLineParsedArgs parse_command_line_args(int argc, char *argv[]){
         else if (strcmp(argv[i], "--disable-file-logger") == 0){
             args.disable_file_logger = true;
         }
+        else if (strcmp(argv[i], "--mcp") == 0){
+            args.start_mcp_server = true;
+        }
+        else if (strcmp(argv[i], "--mcp-port") == 0){
+            args.start_mcp_server = true;
+            if (i + 1 < argc){
+                args.mcp_port_text = argv[++i];
+            }else{
+                args.mcp_port_missing_value = true;
+            }
+        }
     }
     return args;
+}
+
+//  Given the text of "--mcp-port", return the port, or nothing if the text
+//  is not a whole number from 1 to 65535.
+std::optional<uint16_t> parse_mcp_port(const std::string& port_text){
+    uint32_t port = 0;
+    const char* text_end = port_text.data() + port_text.size();
+    const std::from_chars_result parsed = std::from_chars(port_text.data(), text_end, port);
+    if (parsed.ec != std::errc() || parsed.ptr != text_end || port == 0 || port > UINT16_MAX){
+        return std::nullopt;
+    }
+    return (uint16_t)port;
+}
+
+//  Close all windows after a short delay, as if the user closed the main
+//  window, which then quits the app. Called by the MCP server's
+//  "shutdown_app" tool from the server's thread. The delay lets the tool's
+//  reply reach the agent before the app stops the server.
+void close_app_for_mcp_server(){
+    QMetaObject::invokeMethod(
+        qApp,
+        []{
+            const std::chrono::milliseconds reply_delay(500);
+            QTimer::singleShot(reply_delay, qApp, []{ QApplication::closeAllWindows(); });
+        },
+        Qt::QueuedConnection
+    );
 }
 
 
@@ -290,6 +336,22 @@ int run_program(int argc, char *argv[]){
         }
         set_command_line_log_level(*log_level);
     }
+    if (args.mcp_port_missing_value){
+        global_logger_command_line().log("--mcp-port requires a port number", LogLevel::Error);
+        return 1;
+    }
+    uint16_t mcp_port = Integration::MCP_SERVER_DEFAULT_PORT;
+    if (!args.mcp_port_text.empty()){
+        const std::optional<uint16_t> parsed_port = parse_mcp_port(args.mcp_port_text);
+        if (!parsed_port){
+            global_logger_command_line().log(
+                "Invalid --mcp-port \"" + args.mcp_port_text + "\". Use a number from 1 to 65535.",
+                LogLevel::Error
+            );
+            return 1;
+        }
+        mcp_port = *parsed_port;
+    }
 
     if (GlobalSettings::instance().COMMAND_LINE_TEST_MODE){
         return run_command_line_tests(args.augment_test_color_distortions, args.test_substring);
@@ -327,12 +389,24 @@ int run_program(int argc, char *argv[]){
 #ifdef PA_SDL
     global_gamepad_tracker().start();
 #endif
-    MainWindow w;
+
+    //  The MCP server lets AI agents control the Switch. With "--mcp", it runs
+    //  from launch; if it fails to start, the error is in the log and the app
+    //  runs on without it.
+    Integration::McpServerHost mcp_server(mcp_port, close_app_for_mcp_server);
+    if (args.start_mcp_server){
+        mcp_server.start();
+    }
+
+    MainWindow w(mcp_server);
     w.show();
     w.raise(); // bring the window to front on macOS
     set_permissions(w);
 
     int ret = application.exec();
+
+    //  Stop taking tool calls before the main window and its panel go away.
+    mcp_server.stop();
 
     //  Write program settings back to the json file.
     std::cout << "Saving Settings..." << std::endl;

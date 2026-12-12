@@ -6,7 +6,9 @@
 
 #if !_WIN32
 
+#include <algorithm>
 #include <cerrno>
+#include <iterator>
 #include <csignal>
 #include <cstring>
 #include <chrono>
@@ -21,6 +23,10 @@
 #include "ServerSocket_POSIX.h"
 
 namespace PokemonAutomation{
+
+//  How long the accept loop waits for a new client before it checks the
+//  server's state and joins finished connections again.
+constexpr std::chrono::milliseconds ACCEPT_POLL_INTERVAL(10);
 
 size_t ServerSocketConnection_POSIX::send(
     const void* data,
@@ -96,11 +102,6 @@ void ServerSocketConnection_POSIX::close(){
         return;
     }
     m_open.store(false, std::memory_order_release);
-    //  Hand the CONNECTED state back before the close becomes visible
-    //  to the peer: a client reconnecting after it observes this close
-    //  must be accepted, not rejected by a state that is still winding
-    //  down. (A no-op unless this connection is still the active one.)
-    m_server->release_connection(this);
     //  The connection thread closes the socket when it exits: it is the
     //  only thread that reads it, and it is the only one that may close
     //  it. close() must not touch the socket at all - it can be called
@@ -123,9 +124,8 @@ void ServerSocketConnection_POSIX::thread_loop(){
 
     if (!m_open.load(std::memory_order_relaxed)){
         //  Closed before this thread started (teardown, or the
-        //  application via active_connection()): hand the state back and
-        //  drop the socket; there is nothing to report.
-        m_server->release_connection(this);
+        //  application via connections()): drop the socket; there is
+        //  nothing to report.
         const int owned = take_fd();
         if (owned != -1){
             ::close(owned);
@@ -133,7 +133,10 @@ void ServerSocketConnection_POSIX::thread_loop(){
         return;
     }
 
-    m_server->report_connect();
+    //  The server's m_connections entry keeps this object alive for the
+    //  whole thread, so "shared_from_this()" is valid here.
+    const AbstractServerSocket::ConnectionPtr self = shared_from_this();
+    m_server->report_connect(self);
 
     constexpr size_t BUFFER_SIZE = 4096;
     char buffer[BUFFER_SIZE];
@@ -150,7 +153,7 @@ void ServerSocketConnection_POSIX::thread_loop(){
             //  The application may have closed the connection while we
             //  were reading: only dispatch the data if it is still open.
             if (m_open.load(std::memory_order_relaxed)){
-                m_server->report_receive(buffer, bytes);
+                m_server->report_receive(self, buffer, (size_t)bytes);
             }
             continue;
         }
@@ -183,11 +186,10 @@ void ServerSocketConnection_POSIX::thread_loop(){
         break;
     }
 
-    //  Hand the state back to the server, then make the connection
-    //  inert. Either way, the object outlives the server. The socket is
-    //  only closed while this object still owns it: close() may have
-    //  already taken it (and shut it down), and no one else may.
-    m_server->release_connection(this);
+    //  Make the connection inert. Either way, the object outlives the
+    //  server. The socket is only closed while this object still owns
+    //  it: close() may have already taken it (and shut it down), and no
+    //  one else may.
     const bool app_close = m_close_requested.load(std::memory_order_relaxed);
     m_open.store(false, std::memory_order_release);
     const int owned = take_fd();
@@ -195,7 +197,7 @@ void ServerSocketConnection_POSIX::thread_loop(){
         ::close(owned);
     }
     if (!app_close){
-        m_server->report_disconnect(error);
+        m_server->report_disconnect(self, error);
     }
 }
 
@@ -286,39 +288,43 @@ void ServerSocket_POSIX::close_and_wait() noexcept{
         return;
     }
 
-    //  Close the active connection first: it makes its connection thread
-    //  stop, so the join below cannot wait forever. The connection object
-    //  itself outlives the server (the listeners keep their references);
-    //  it only becomes inert.
-    ConnectionPtr active;
-    {
-        std::lock_guard<Mutex> lg(m_lock);
-        active = m_active;
-    }
-    if (active){
-        active->close();
-    }
-
+    //  Join the accept thread first: it notices the new state within a
+    //  few milliseconds and exits, so no connection is added after this.
     AsyncTask accept_thread;
     accept_thread = std::move(m_accept_thread);
-
-    //  The threads notice the new state within a few milliseconds and
-    //  close their own sockets.
     accept_thread.wait_and_ignore_exceptions();
-    if (active){
-        //  Join the connection thread before dropping m_active: the slot
-        //  is what keeps the connection alive while its thread runs.
-        std::static_pointer_cast<ServerSocketConnection_POSIX>(active)->wait_thread();
+
+    //  Close every connection: it makes its connection thread stop, so
+    //  the joins below cannot wait forever. The connection objects
+    //  themselves outlive the server (the listeners keep their
+    //  references); they only become inert.
+    std::vector<std::shared_ptr<ServerSocketConnection_POSIX>> closing;
+    {
+        std::lock_guard<Mutex> lg(m_lock);
+        closing = m_connections;
+    }
+    for (const auto& connection : closing){
+        connection->close();
+    }
+    //  Join the connection threads before dropping m_connections: the
+    //  list is what keeps each connection alive while its thread runs.
+    for (const auto& connection : closing){
+        connection->wait_thread();
     }
 
     {
         std::lock_guard<Mutex> lg(m_lock);
-        m_active = ConnectionPtr();
+        m_connections.clear();
         m_state.store(State::NOT_RUNNING, std::memory_order_release);
         m_task_alive = false;
         m_closing = 0;
         m_cv.notify_all();
     }
+}
+
+std::vector<AbstractServerSocket::ConnectionPtr> ServerSocket_POSIX::connections(){
+    std::lock_guard<Mutex> lg(m_lock);
+    return std::vector<ConnectionPtr>(m_connections.begin(), m_connections.end());
 }
 
 void ServerSocket_POSIX::listen_failed(const std::string& error){
@@ -383,12 +389,11 @@ void ServerSocket_POSIX::accept_thread_loop(std::string address, uint16_t port){
 
     m_listeners.run_method(&Listener::on_listen_finished, "");
 
-    //  Accept loop. Runs for the whole lifetime of the server: it keeps
-    //  polling while a connection is active, and rejects new clients in
-    //  the meantime.
+    //  Accept loop. Runs for the whole lifetime of the server: it accepts
+    //  every new client, and joins the threads of connections that have
+    //  finished.
     while (true){
         int listen;
-        ConnectionPtr old;
         {
             std::lock_guard<Mutex> lg(m_lock);
             State state = m_state.load(std::memory_order_relaxed);
@@ -398,31 +403,14 @@ void ServerSocket_POSIX::accept_thread_loop(std::string address, uint16_t port){
                 break;
             }
             listen = m_listen;
-            //  Housekeeping: a previous connection that released the
-            //  state (LISTENING) may not have returned from its thread
-            //  yet. The slot anchors the connection's lifetime while its
-            //  thread runs, so join the thread and drop the slot before
-            //  accepting a new client.
-            if (state == State::LISTENING && m_active){
-                old = m_active;
-            }
         }
-        if (old){
-            std::static_pointer_cast<ServerSocketConnection_POSIX>(old)->wait_thread();
-            {
-                std::lock_guard<Mutex> lg(m_lock);
-                if (m_active.get() == old.get()){
-                    m_active = ConnectionPtr();
-                }
-            }
-            continue;
-        }
+        reap_finished_connections();
 
         pollfd pf;
         pf.fd = listen;
         pf.events = POLLIN;
         pf.revents = 0;
-        int ret = ::poll(&pf, 1, 10);
+        int ret = ::poll(&pf, 1, (int)ACCEPT_POLL_INTERVAL.count());
         if (ret == -1){
             if (errno == EINTR){
                 continue;
@@ -438,26 +426,6 @@ void ServerSocket_POSIX::accept_thread_loop(std::string address, uint16_t port){
             continue;
         }
 
-        bool rejected = false;
-        {
-            std::lock_guard<Mutex> lg(m_lock);
-            State state = m_state.load(std::memory_order_relaxed);
-            if (state == State::DESTRUCTING || state == State::NOT_RUNNING){
-                ::close(client_socket);
-                break;
-            }
-            rejected = (state == State::CONNECTED);
-        }
-
-        if (rejected){
-            //  A connection is already active: reject this client.
-            ::close(client_socket);
-            m_listeners.run_method(&Listener::on_connect_rejected);
-            continue;
-        }
-
-        //  The state is LISTENING, so the housekeeping above has already
-        //  joined the previous thread and cleared the slot.
         fcntl(client_socket, F_SETFL, O_NONBLOCK);
         //  Plain "new" + wrap, not make_shared: the constructor is
         //  private, and this call site is in the friend.
@@ -478,24 +446,24 @@ void ServerSocket_POSIX::accept_thread_loop(std::string address, uint16_t port){
                 }
                 break;
             }
-            m_active = conn;
-            m_state.store(State::CONNECTED, std::memory_order_release);
+            m_connections.push_back(conn);
         }
         try{
-            //  The thread captures "this" raw: m_active (set above, and
-            //  dropped only after the thread is joined) keeps the
-            //  connection alive for the whole thread.
+            //  The thread captures "this" raw: the m_connections entry
+            //  (added above, and dropped only after the thread is joined)
+            //  keeps the connection alive for the whole thread.
             conn->start_thread(m_thread_pool);
         }catch (...){
             //  The connection thread could not be started. Drop this
-            //  connection and keep listening, unless we were torn down
-            //  in the meantime.
+            //  connection and keep listening. (If the server is being
+            //  torn down, close_and_wait() waits for this thread before
+            //  it reads m_connections, so the erase cannot race it.)
             {
                 std::lock_guard<Mutex> lg(m_lock);
-                if (m_state.load(std::memory_order_relaxed) == State::CONNECTED){
-                    m_active = ConnectionPtr();
-                    m_state.store(State::LISTENING, std::memory_order_release);
-                }
+                m_connections.erase(
+                    std::remove(m_connections.begin(), m_connections.end(), conn),
+                    m_connections.end()
+                );
             }
             conn->mark_closed();
             const int owned = conn->take_fd();
@@ -516,42 +484,41 @@ void ServerSocket_POSIX::accept_thread_loop(std::string address, uint16_t port){
     }
 }
 
-void ServerSocket_POSIX::report_connect(){
-    //  m_active is still this connection for the whole life of its
-    //  thread (the server drops it only after joining the thread), so
-    //  reading the slot under m_lock finds it.
-    ConnectionPtr conn = active_connection();
-    if (conn){
-        m_listeners.run_method(&Listener::on_connect, conn);
+void ServerSocket_POSIX::reap_finished_connections(){
+    //  Only this thread (the accept loop) removes connections while the
+    //  server runs, so a connection whose thread has finished stays
+    //  finished, and its join below returns at once.
+    std::vector<std::shared_ptr<ServerSocketConnection_POSIX>> finished;
+    {
+        std::lock_guard<Mutex> lg(m_lock);
+        auto first_finished = std::stable_partition(
+            m_connections.begin(), m_connections.end(),
+            [](const std::shared_ptr<ServerSocketConnection_POSIX>& connection){
+                return !connection->thread_finished();
+            }
+        );
+        finished.assign(
+            std::make_move_iterator(first_finished),
+            std::make_move_iterator(m_connections.end())
+        );
+        m_connections.erase(first_finished, m_connections.end());
+    }
+    for (const auto& connection : finished){
+        connection->wait_thread();
     }
 }
 
-void ServerSocket_POSIX::report_receive(const void* data, size_t bytes){
-    ConnectionPtr conn = active_connection();
-    if (conn){
-        m_listeners.run_method(&Listener::on_receive_data, conn, data, bytes);
-    }
+void ServerSocket_POSIX::report_connect(const ConnectionPtr& connection){
+    m_listeners.run_method(&Listener::on_connect, connection);
 }
 
-void ServerSocket_POSIX::report_disconnect(const std::string& error){
-    ConnectionPtr conn = active_connection();
-    if (conn){
-        m_listeners.run_method(&Listener::on_disconnect, conn, error);
-    }
+void ServerSocket_POSIX::report_receive(const ConnectionPtr& connection, const void* data, size_t bytes){
+    m_listeners.run_method(&Listener::on_receive_data, connection, data, bytes);
 }
 
-void ServerSocket_POSIX::release_connection(ServerSocketConnection_POSIX* self){
-    std::lock_guard<Mutex> lg(m_lock);
-    if (m_state.load(std::memory_order_relaxed) == State::CONNECTED
-        && m_active.get() == self
-    ){
-        m_state.store(State::LISTENING, std::memory_order_release);
-    }
-    //  The m_active slot stays: it anchors the connection's lifetime
-    //  while its thread runs. The server drops it only after it has
-    //  joined the thread (a replacement or a teardown).
+void ServerSocket_POSIX::report_disconnect(const ConnectionPtr& connection, const std::string& error){
+    m_listeners.run_method(&Listener::on_disconnect, connection, error);
 }
-
 
 
 

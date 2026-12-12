@@ -109,7 +109,7 @@ void ServerSocketConnection_Qt::close(){
     //  is closed by the queued call below, which "close()" does not
     //  wait for (the state updates when it runs on the event thread).
     drain_inflight_sends();
-    m_server->close_connection_on();
+    m_server->close_connection_on(shared_from_this());
 }
 
 void ServerSocketConnection_Qt::close_for_teardown(){
@@ -197,14 +197,16 @@ void ServerSocket_Qt::start(const std::string& address, uint16_t port){
     m_listeners.run_method(&Listener::on_listen_finished, m_listen_error);
 }
 
-void ServerSocket_Qt::close_connection_on(){
+void ServerSocket_Qt::close_connection_on(std::shared_ptr<ServerSocketConnection_Qt> connection){
     //  Called from the shell's "close()" with the shell's lock held:
-    //  only enqueue the abort; the shell does not wait for it.
-    emit internal_close_connection();
+    //  only enqueue the abort; the shell does not wait for it. The signal
+    //  carries the connection, so the call closes this connection's
+    //  socket and no other, and keeps the shell alive until it runs.
+    emit internal_close_connection(std::move(connection));
 }
 
 void ServerSocket_Qt::close_and_wait() noexcept{
-    ConnectionPtr active;
+    std::vector<std::shared_ptr<ServerSocketConnection_Qt>> closing;
     QTcpServer* server;
     {
         std::lock_guard<Mutex> lg(m_lock);
@@ -217,14 +219,14 @@ void ServerSocket_Qt::close_and_wait() noexcept{
 
     {
         std::lock_guard<Mutex> lg(m_lock);
-        active = m_active;
-        m_active = ConnectionPtr();
+        closing = std::move(m_connections);
+        m_connections.clear();
     }
-    if (active){
+    for (const auto& connection : closing){
         //  Close the connection (inert from now on; its object outlives
         //  the server) and cancel its in-flight sends, so their callers
         //  return promptly with the best-effort byte count.
-        std::static_pointer_cast<ServerSocketConnection_Qt>(active)->close_for_teardown();
+        connection->close_for_teardown();
     }
 
     //  Wait for an in-flight "start()" to finish so we destroy the
@@ -276,84 +278,70 @@ void ServerSocket_Qt::on_new_connection(){
         auto typed_conn = std::shared_ptr<ServerSocketConnection_Qt>(
             new ServerSocketConnection_Qt(*this, sock)
         );
-        ConnectionPtr conn;
-        bool rejected;
+        bool accepted;
         {
             std::lock_guard<Mutex> lg(m_lock);
-            State state = m_state.load(std::memory_order_relaxed);
-            if (state == State::CONNECTED){
-                //  A connection is already active: reject this client.
-                rejected = true;
-            }else if (state != State::LISTENING){
-                //  The server is shutting down.
-                rejected = false;
-            }else{
-                conn = typed_conn;
-                m_active = conn;
-                m_state.store(State::CONNECTED, std::memory_order_release);
-                rejected = false;
+            accepted = m_state.load(std::memory_order_relaxed) == State::LISTENING;
+            if (accepted){
+                m_connections.push_back(typed_conn);
             }
         }
 
-        if (!conn){
-            if (rejected){
-                m_listeners.run_method(&Listener::on_connect_rejected);
-            }
+        if (!accepted){
+            //  The server is shutting down.
             sock->abort();
-            //  The socket is never used again: delete it, so a peer that
-            //  repeatedly connects (or keeps trying while another
-            //  client is connected) cannot accumulate one QTcpSocket per
-            //  attempt - they would otherwise stay children of the
-            //  server until the whole server is destroyed.
+            //  The socket is never used again: delete it now rather than
+            //  with the server.
             sock->deleteLater();
             continue;
         }
+        const ConnectionPtr conn = typed_conn;
 
-        QObject::connect(
-            sock, &QAbstractSocket::readyRead,
-            sock, [this, conn, typed_conn]{
-                //  readyRead only fires once per delivery, and more than
-                //  one buffer's worth of data may be waiting, so read
-                //  until the socket has no more data available.
-                while (true){
-                    QTcpSocket* s = typed_conn->socket();
-                    qint64 available = s->bytesAvailable();
-                    if (available <= 0){
-                        break;
-                    }
-
-                    constexpr size_t BUFFER_SIZE = 4096;
-                    char buffer[BUFFER_SIZE];
-                    qint64 bytes = s->read(buffer, std::min<qint64>(BUFFER_SIZE, available));
-                    if (bytes <= 0){
-                        break;
-                    }
-
-                    //  The connection may have been closed while we were
-                    //  reading: only dispatch the data if we still are
-                    //  the active connection.
-                    bool still_active;
-                    {
-                        std::lock_guard<Mutex> lg(m_lock);
-                        still_active = (m_active.get() == conn.get());
-                    }
-                    if (!still_active){
-                        break;
-                    }
-                    m_listeners.run_method(&Listener::on_receive_data, conn, buffer, bytes);
+        //  readyRead only fires once per delivery, and more than one
+        //  buffer's worth of data may be waiting, so read until the socket
+        //  has no more data available.
+        auto read_available_data = [this, conn, typed_conn]{
+            while (true){
+                QTcpSocket* s = typed_conn->socket();
+                qint64 available = s->bytesAvailable();
+                if (available <= 0){
+                    break;
                 }
+
+                constexpr size_t BUFFER_SIZE = 4096;
+                char buffer[BUFFER_SIZE];
+                qint64 bytes = s->read(buffer, std::min<qint64>(BUFFER_SIZE, available));
+                if (bytes <= 0){
+                    break;
+                }
+
+                //  The connection may have been closed while we were
+                //  reading: only dispatch the data while the server still
+                //  serves it.
+                bool still_served;
+                {
+                    std::lock_guard<Mutex> lg(m_lock);
+                    still_served = std::find(
+                        m_connections.begin(), m_connections.end(), typed_conn
+                    ) != m_connections.end();
+                }
+                if (!still_served){
+                    break;
+                }
+                m_listeners.run_method(&Listener::on_receive_data, conn, buffer, bytes);
             }
-        );
+        };
+        QObject::connect(sock, &QAbstractSocket::readyRead, sock, read_available_data);
         QObject::connect(
             sock, &QAbstractSocket::disconnected,
-            sock, [this, sock]{
-                connection_lost(sock, "Connection closed by client.");
+            sock, [this, typed_conn]{
+                connection_lost(typed_conn, "Connection closed by client.");
             }
         );
         QObject::connect(
             sock, &QAbstractSocket::errorOccurred,
-            sock, [this, sock](QAbstractSocket::SocketError){
-                connection_lost(sock, sock->errorString().toStdString());
+            sock, [this, typed_conn](QAbstractSocket::SocketError){
+                connection_lost(typed_conn, typed_conn->socket()->errorString().toStdString());
             }
         );
 
@@ -361,65 +349,60 @@ void ServerSocket_Qt::on_new_connection(){
     }
 }
 
-void ServerSocket_Qt::connection_lost(QTcpSocket* sock, const std::string& error_message){
-    std::shared_ptr<ServerSocketConnection_Qt> conn;
+bool ServerSocket_Qt::remove_connection(const ServerSocketConnection_Qt* connection){
+    auto it = std::find_if(
+        m_connections.begin(), m_connections.end(),
+        [connection](const std::shared_ptr<ServerSocketConnection_Qt>& item){
+            return item.get() == connection;
+        }
+    );
+    if (it == m_connections.end()){
+        return false;
+    }
+    m_connections.erase(it);
+    return true;
+}
+
+void ServerSocket_Qt::connection_lost(
+    const std::shared_ptr<ServerSocketConnection_Qt>& connection,
+    const std::string& error_message
+){
+    bool removed;
     bool report;
     {
         std::lock_guard<Mutex> lg(m_lock);
-        if (m_active &&
-            std::static_pointer_cast<ServerSocketConnection_Qt>(m_active)->socket() == sock
-        ){
-            //  The first callback for the active connection wins;
-            //  duplicates for the same socket return without reporting.
-            conn = std::static_pointer_cast<ServerSocketConnection_Qt>(m_active);
-            m_active = ConnectionPtr();
-            if (m_state.load(std::memory_order_relaxed) == State::CONNECTED){
-                m_state.store(State::LISTENING, std::memory_order_release);
-            }
-            report = !conn->close_requested();
-        }else{
-            report = false;
-        }
+        //  The first callback for a connection wins; duplicates, and
+        //  callbacks for a connection the application already closed,
+        //  find it gone and return without reporting.
+        removed = remove_connection(connection.get());
+        report = removed && !connection->close_requested();
     }
 
-    if (conn){
+    if (removed){
         //  The connection is dead from the application's point of view,
         //  even though the object outlives this (and the server).
-        conn->mark_closed();
+        connection->mark_closed();
         if (report){
-            m_listeners.run_method(&Listener::on_disconnect, conn, error_message);
+            m_listeners.run_method(&Listener::on_disconnect, ConnectionPtr(connection), error_message);
         }
     }
 
-    //  The socket is no longer tracked (m_active was nulled above, and
-    //  the first callback for a socket wins), so it can be released:
-    //  schedule its deletion on the event thread (this runs on it). A
-    //  duplicate signal for the same socket returned above and does not
-    //  schedule a second deletion; deleteLater() is idempotent either
-    //  way.
-    sock->deleteLater();
+    //  The socket is no longer tracked (it was removed above, or by an
+    //  earlier close), so it can be released: schedule its deletion on
+    //  the event thread (this runs on it). deleteLater() is idempotent,
+    //  so a duplicate signal for the same socket is harmless.
+    connection->socket()->deleteLater();
 }
 
-void ServerSocket_Qt::on_close_connection(){
-    QTcpSocket* sock;
+void ServerSocket_Qt::on_close_connection(const std::shared_ptr<ServerSocketConnection_Qt>& connection){
+    bool removed;
     {
         std::lock_guard<Mutex> lg(m_lock);
-        if (m_active != ConnectionPtr()){
-            sock = std::static_pointer_cast<ServerSocketConnection_Qt>(m_active)->socket();
-            m_active = ConnectionPtr();
-            if (m_state.load(std::memory_order_relaxed) != State::DESTRUCTING){
-                //  The server keeps running, so it goes back to
-                //  LISTENING. The destructor's close_and_wait() may have
-                //  set DESTRUCTING: leave the state for it.
-                m_state.store(State::LISTENING, std::memory_order_release);
-            }
-        }else{
-            //  The connection was already gone (peer closed, or the
-            //  destructor tore it down first): nothing to abort.
-            sock = nullptr;
-        }
+        //  The connection may already be gone: the peer closed it, or the
+        //  destructor tore it down first. Then there is nothing to abort.
+        removed = remove_connection(connection.get());
     }
-    if (sock != nullptr){
+    if (removed){
         //  Close the connection without draining the receive queue:
         //  the kernel is free to reset it while the peer is still
         //  sending, and that is acceptable - the close contract is that
@@ -436,25 +419,24 @@ void ServerSocket_Qt::on_close_connection(){
         //  they are safe to run after this close (the listener is not
         //  called again, since the close was requested from our side),
         //  while the readyRead dispatcher already stops dispatching,
-        //  since m_active was nulled above.
-        sock->disconnectFromHost();
+        //  since the connection was removed above.
+        connection->socket()->disconnectFromHost();
     }
 }
 
 void ServerSocket_Qt::on_send(QSharedPointer<ServerSocketConnection_Qt::SendData> send_data){
     ServerSocketConnection_Qt* conn = send_data->conn.get();
-    QTcpSocket* sock;
+    QTcpSocket* sock = nullptr;
     {
         std::lock_guard<Mutex> lg(m_lock);
-        //  The connection this send was queued for must still be the
-        //  active one: a send for a closed (or replaced) connection must
-        //  not reach into a later connection's socket.
-        if (m_state.load(std::memory_order_relaxed) != State::CONNECTED
-            || m_active.get() != conn
-        ){
-            sock = nullptr;
-        }else{
-            sock = conn->socket();
+        //  The server must still serve the connection this send was
+        //  queued for: the socket of a closed connection may already be
+        //  scheduled for deletion.
+        for (const auto& connection : m_connections){
+            if (connection.get() == conn){
+                sock = conn->socket();
+                break;
+            }
         }
     }
 
@@ -535,8 +517,8 @@ std::unique_ptr<QTcpServer> ServerSocket_Qt::make_server(const std::string& addr
     );
     QObject::connect(
         this, &ServerSocket_Qt::internal_close_connection,
-        server.get(), [this]{
-            on_close_connection();
+        server.get(), [this](std::shared_ptr<ServerSocketConnection_Qt> connection){
+            on_close_connection(connection);
         }
     );
     QObject::connect(

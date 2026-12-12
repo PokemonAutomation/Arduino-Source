@@ -52,6 +52,28 @@ std::map<uint64_t, ProgramTrackingState> ProgramTracker::all_programs(){
     }
     return info;
 }
+std::map<uint64_t, std::optional<uint64_t>> ProgramTracker::all_consoles(){
+    std::lock_guard<Mutex> lg(m_lock);
+    std::map<uint64_t, std::optional<uint64_t>> console_to_program;
+    for (const auto& item : m_consoles){
+        console_to_program[item.first] = item.second.second;
+    }
+    return console_to_program;
+}
+std::string ProgramTracker::run_on_console(
+    uint64_t console_id,
+    const std::function<void(TrackableConsole& console)>& function
+){
+    std::string header = make_header("run_on_console", console_id);
+    std::lock_guard<Mutex> lg(m_lock);
+    std::string error;
+    TrackableConsole* console = get_console(error, header, console_id);
+    if (console == nullptr){
+        return error;
+    }
+    function(*console);
+    return "";
+}
 
 std::string ProgramTracker::make_header(const std::string& function_name, uint64_t id){
     if (id == (uint64_t)-1){
@@ -238,7 +260,7 @@ void ProgramTracker::remove_program(uint64_t program_id){
     std::lock_guard<Mutex> lg(m_lock);
     m_programs.erase(program_id);
 }
-uint64_t ProgramTracker::add_console(uint64_t program_id, TrackableConsole& console){
+uint64_t ProgramTracker::add_console(std::optional<uint64_t> program_id, TrackableConsole& console){
     std::lock_guard<Mutex> lg(m_lock);
     m_console_instance_counter++;
     m_consoles.emplace(
@@ -246,7 +268,10 @@ uint64_t ProgramTracker::add_console(uint64_t program_id, TrackableConsole& cons
         std::forward_as_tuple(m_console_instance_counter),
         std::forward_as_tuple(&console, program_id)
     );
-    auto iter = m_programs.find(program_id);
+    if (!program_id.has_value()){
+        return m_console_instance_counter;
+    }
+    auto iter = m_programs.find(program_id.value());
     if (iter != m_programs.end()){
         iter->second->console_ids.emplace_back(m_console_instance_counter);
     }
@@ -258,9 +283,12 @@ void ProgramTracker::remove_console(uint64_t console_id){
     if (iter0 == m_consoles.end()){
         return;
     }
-    uint64_t program_id = iter0->second.second;
+    std::optional<uint64_t> program_id = iter0->second.second;
     m_consoles.erase(iter0);
-    auto iter1 = m_programs.find(program_id);
+    if (!program_id.has_value()){
+        return;
+    }
+    auto iter1 = m_programs.find(program_id.value());
     if (iter1 == m_programs.end()){
         return;
     }
@@ -270,17 +298,6 @@ void ProgramTracker::remove_console(uint64_t console_id){
             consoles.erase(iter);
             break;
         }
-    }
-}
-std::optional<uint64_t> ProgramTracker::add_console(std::optional<uint64_t> program_id, TrackableConsole& console){
-    if (!program_id.has_value()){
-        return std::nullopt;
-    }
-    return add_console(program_id.value(), console);
-}
-void ProgramTracker::remove_console(std::optional<uint64_t> console_id){
-    if (console_id.has_value()){
-        remove_console(console_id.value());
     }
 }
 
