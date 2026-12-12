@@ -210,26 +210,25 @@ public:
     //  This blocks until the QTcpServer has been created on that thread.
     virtual void start(const std::string& address, uint16_t port) override;
 
-    virtual ConnectionPtr active_connection() override{
+    virtual std::vector<ConnectionPtr> connections() override{
         std::lock_guard<Mutex> lg(m_lock);
-        return m_active;
+        return std::vector<ConnectionPtr>(m_connections.begin(), m_connections.end());
     }
 
 
 signals:
     void internal_send(QSharedPointer<ServerSocketConnection_Qt::SendData> send_data);
-    void internal_close_connection();
+    void internal_close_connection(std::shared_ptr<ServerSocketConnection_Qt> connection);
 
 
 private:
     friend class ServerSocketConnection_Qt;
 
     //  The backend's internal state machine; not part of the application
-    //  API (the listeners and active_connection() are the observables).
+    //  API (the listeners and connections() are the observables).
     enum class State{
         NOT_RUNNING,
         LISTENING,
-        CONNECTED,
         DESTRUCTING,
     };
     std::atomic<State> m_state{State::NOT_RUNNING};
@@ -243,32 +242,33 @@ private:
         emit internal_send(send_data);
     }
 
-    //  Queues the active connection's close on the event thread (or runs
-    //  it inline when called from that thread). Called from the shell's
+    //  Queues the close of "connection" on the event thread (or runs it
+    //  inline when called from that thread). Called from the shell's
     //  "close()" with the shell's lock held. "close()" does not wait for
-    //  the abort: "state()"/"active_connection()" update when the call
-    //  runs.
-    void close_connection_on();
+    //  the abort: "connections()" updates when the call runs.
+    void close_connection_on(std::shared_ptr<ServerSocketConnection_Qt> connection);
 
+    //  Accepts every client waiting in the QTcpServer.
     //  Runs on the QTcpServer's event thread.
     void on_new_connection();
 
-    //  With BusyPolicy::QUEUE, clients that connect while a connection is
-    //  active wait in the QTcpServer's pending queue. Called once the
-    //  active connection ends: schedules "on_new_connection()" to accept
-    //  the next one. Does nothing with BusyPolicy::REJECT.
+    //  "connection" ended, or was closed by "close()". Only the first of
+    //  the (errorOccurred, disconnected) signals for a given connection
+    //  fires a callback, and "on_disconnect" is not fired for a
+    //  connection closed by "close()" or "close_and_wait()".
     //  Runs on the QTcpServer's event thread.
-    void accept_queued_client();
+    void connection_lost(
+        const std::shared_ptr<ServerSocketConnection_Qt>& connection,
+        const std::string& error_message
+    );
 
-    //  The active connection ended, or was closed by "close()". Only the
-    //  first of the (errorOccurred, disconnected) signals for a given
-    //  connection fires a callback, and "on_disconnect" is not fired for
-    //  a connection closed by "close()" or "close_and_wait()".
-    //  Runs on the QTcpServer's event thread.
-    void connection_lost(QTcpSocket* sock, const std::string& error_message);
+    //  Removes "connection" from "m_connections". Returns false if it was
+    //  not there: it was already removed by an earlier close or loss.
+    //  "m_lock" must be held.
+    bool remove_connection(const ServerSocketConnection_Qt* connection);
 
     //  Runs on the QTcpServer's event thread.
-    void on_close_connection();
+    void on_close_connection(const std::shared_ptr<ServerSocketConnection_Qt>& connection);
 
     //  Runs on the QTcpServer's event thread. The context object is the
     //  server, so the call still runs if the connection socket has
@@ -276,7 +276,7 @@ private:
     void on_send(QSharedPointer<ServerSocketConnection_Qt::SendData> send_data);
 
     //  Stops the server: it destroys the QTcpServer (and its connection
-    //  socket) on the event thread, closes the active connection, and
+    //  sockets) on the event thread, closes every connection, and
     //  returns the state to State::NOT_RUNNING, so the object is fully
     //  torn down. It blocks until the QTcpServer has been destroyed, so
     //  any in-flight listener callback is finished by the time it
@@ -291,10 +291,10 @@ private:
     QTcpServer* m_server = nullptr;
     bool m_starting = false;
 
-    //  The connection currently being served, or empty. The server keeps
-    //  its reference for the connection's life; listeners keep their
-    //  own, so the connection object outlives the server (inert).
-    ConnectionPtr m_active;
+    //  The connections being served. The server keeps a reference until
+    //  the connection closes; listeners keep their own, so a connection
+    //  object outlives the server (inert).
+    std::vector<std::shared_ptr<ServerSocketConnection_Qt>> m_connections;
 
     //  Written on the event thread by "make_server()", read after
     //  "add_object()" has returned.

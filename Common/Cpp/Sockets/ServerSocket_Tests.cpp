@@ -15,6 +15,7 @@
  *
  */
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstddef>
@@ -125,7 +126,6 @@ struct Server2Listener : AbstractServerSocket::Listener{
     std::atomic<int> listen_finished{0};
     std::string last_listen_error;
     std::atomic<int> connected{0};
-    std::atomic<int> rejected{0};
     std::atomic<int> disconnected{0};
     std::atomic<uint64_t> bytes_received{0};
     std::atomic<int> closed_in_callback{0};
@@ -146,11 +146,6 @@ struct Server2Listener : AbstractServerSocket::Listener{
     virtual void on_connect(AbstractServerSocket::ConnectionPtr conn) override{
         connection = conn;
         connected++;
-        waiter.notify();
-    }
-
-    virtual void on_connect_rejected() override{
-        rejected++;
         waiter.notify();
     }
 
@@ -654,23 +649,23 @@ public:
 
                 //  close() may return with the close still pending on a
                 //  starved event thread (Qt backend), so poll for the
-                //  active slot to clear within the shared budget before
-                //  judging it.
+                //  server to drop the connection within the shared
+                //  budget before judging it.
                 {
                     const auto s0 = std::chrono::steady_clock::now();
-                    while (server.active_connection() != nullptr
+                    while (!server.connections().empty()
                         && std::chrono::steady_clock::now() - s0 < SOCKET_TEST_WAIT){
                         std::this_thread::sleep_for(std::chrono::milliseconds(10));
                     }
                 }
-                if (server.active_connection() != nullptr){
+                if (!server.connections().empty()){
                     if (timing_unreliable()){
                         return UnitTestResult(
                             UnitTestResult::SKIPPED,
-                            "The active connection was not cleared after close() on a starved machine."
+                            "The server still lists the connection after close() on a starved machine."
                         );
                     }
-                    error = "The server is not listening after close()";
+                    error = "The server still lists the connection after close()";
                 }else if (bytes_sent.load() > SIZE){
                     error = "The send reported more bytes than the packet size";
                 }else if (close_ms > 60000){
@@ -831,21 +826,21 @@ public:
                 }else{
                     //  close() may return with the close still pending on
                     //  a starved event thread (Qt backend), so poll for
-                    //  the active slot to clear within the shared budget
-                    //  before judging it.
+                    //  the server to drop the connection within the
+                    //  shared budget before judging it.
                     const auto s0 = std::chrono::steady_clock::now();
-                    while (server.active_connection() != nullptr
+                    while (!server.connections().empty()
                         && std::chrono::steady_clock::now() - s0 < SOCKET_TEST_WAIT){
                         std::this_thread::sleep_for(std::chrono::milliseconds(10));
                     }
-                    if (server.active_connection() != nullptr){
+                    if (!server.connections().empty()){
                         if (timing_unreliable()){
                             return UnitTestResult(
                                 UnitTestResult::SKIPPED,
-                                "The active connection was not cleared after close() on a starved machine."
+                                "The server still lists the connection after close() on a starved machine."
                             );
                         }
-                        error = "The active connection was not cleared after close()";
+                        error = "The server still lists the connection after close()";
                     }
                 }
             }
@@ -865,11 +860,11 @@ public:
 };
 
 
-//  While a client is connected, every new client must be rejected -
-//  hammered a few times in a row to exercise the rejection path in
-//  churn - and the first client must keep working.
+//  The server serves two clients at once: the second client is accepted
+//  while the first is still connected, each client gets the echo of its
+//  own data only, and closing the first leaves the second working.
 template <typename ClientSocketType, typename ServerSocketType>
-class Test_ServerSocket_RejectSecondClient : public TestServerSocket<ClientSocketType, ServerSocketType>{
+class Test_ServerSocket_TwoClientsAtOnce : public TestServerSocket<ClientSocketType, ServerSocketType>{
 public:
     using TestServerSocket<ClientSocketType, ServerSocketType>::TestServerSocket;
 
@@ -880,101 +875,9 @@ public:
                 "Machine too starved for a timing-sensitive socket test (timing_unreliable())."
             );
         }
-        constexpr int REJECTIONS = 10;
 
         Server2Listener server_listener;
         ServerSocketType server(this->m_thread_pool);
-        server.add_listener(server_listener);
-
-        uint16_t port;
-        if (!this->start_server(server, server_listener, port)){
-            if (timing_unreliable()){
-                return UnitTestResult(
-                    UnitTestResult::SKIPPED,
-                    "The server did not start listening on a starved machine."
-                );
-            }
-            return "Failed to start the server";
-        }
-
-        std::string error;
-        {
-            ClientListener client_listener;
-            ClientSocketType client(this->m_thread_pool);
-            client.add_listener(client_listener);
-
-            if (!this->connect_client(client, client_listener, port, 1)){
-                error = "The first client did not finish connecting";
-            }else if (!server_listener.waiter.wait_for(
-                SOCKET_TEST_WAIT,
-                [&server_listener]{ return server_listener.connected.load() >= 1; }
-            )){
-                error = "The server did not call on_connect for the first client";
-            }else{
-                //  The reject is not reported to the second client in a
-                //  backend-stable way (its connect may report success and
-                //  disconnect later, or fail outright), so wait for the
-                //  server-side report only.
-                for (int attempt = 1; error.empty() && attempt <= REJECTIONS; attempt++){
-                    ClientListener second_listener;
-                    ClientSocketType second_client(this->m_thread_pool);
-                    second_client.add_listener(second_listener);
-                    second_client.connect("127.0.0.1", port);
-
-                    if (!server_listener.waiter.wait_for(
-                        SOCKET_TEST_WAIT,
-                        [&server_listener, attempt]{
-                            return server_listener.rejected.load() == attempt;
-                        }
-                    )){
-                        error = "The server did not reject the second client (attempt " + std::to_string(attempt) + ")";
-                    }
-                }
-
-                //  The first client must still work.
-                if (error.empty() && client.send("x", 1) != 1){
-                    error = "The first client stopped working";
-                }else if (error.empty() && !client_listener.waiter.wait_for(
-                    SOCKET_TEST_WAIT,
-                    [&client_listener]{ return client_listener.received.size() >= 1; }
-                )){
-                    error = "The first client did not receive the echo";
-                }
-            }
-
-            client.close();
-        }
-
-        if (!error.empty()){
-            return error;
-        }
-        return true;
-    }
-};
-
-
-//  With BusyPolicy::QUEUE, a second client that connects (and sends data)
-//  while the first is connected must wait instead of being rejected, and be
-//  accepted, with its data, once the first client leaves.
-template <typename ClientSocketType, typename ServerSocketType>
-class Test_ServerSocket_QueueSecondClient : public TestServerSocket<ClientSocketType, ServerSocketType>{
-public:
-    using TestServerSocket<ClientSocketType, ServerSocketType>::TestServerSocket;
-
-    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
-        if (timing_unreliable()){
-            return UnitTestResult(
-                UnitTestResult::SKIPPED,
-                "Machine too starved for a timing-sensitive socket test (timing_unreliable())."
-            );
-        }
-        //  How long the second client is given to be (wrongly) accepted or
-        //  rejected while the first one is still connected.
-        constexpr std::chrono::milliseconds QUEUED_CHECK_TIME(200);
-
-        Server2Listener server_listener;
-        ServerSocketType server(this->m_thread_pool);
-        server.set_busy_policy(AbstractServerSocket::BusyPolicy::QUEUE);
         server.add_listener(server_listener);
 
         uint16_t port;
@@ -997,7 +900,14 @@ public:
             ClientSocketType second_client(this->m_thread_pool);
             second_client.add_listener(second_listener);
 
-            if (!this->connect_client(first_client, first_listener, port, 1)){
+            auto received = [](ClientListener& listener){
+                std::lock_guard<Mutex> lg(listener.waiter.lock);
+                return std::string(listener.received.begin(), listener.received.end());
+            };
+
+            if (!this->connect_client(first_client, first_listener, port, 1)
+                || !first_listener.last_connect_error.empty()
+            ){
                 error = "The first client did not finish connecting";
             }else if (!server_listener.waiter.wait_for(
                 SOCKET_TEST_WAIT,
@@ -1007,36 +917,45 @@ public:
             }else if (!this->connect_client(second_client, second_listener, port, 1)
                 || !second_listener.last_connect_error.empty()
             ){
-                //  The operating system completes the connection while the
-                //  client waits for the server to take it.
                 error = "The second client did not finish connecting";
-            }else if (second_client.send("y", 1) != 1){
-                error = "The second client did not send while waiting";
-            }else{
-                std::this_thread::sleep_for(QUEUED_CHECK_TIME);
-                if (server_listener.rejected.load() != 0){
-                    error = "The server rejected the second client";
-                }else if (server_listener.connected.load() != 1){
-                    error = "The server accepted the second client while the first was connected";
-                }
+            }else if (!server_listener.waiter.wait_for(
+                SOCKET_TEST_WAIT,
+                [&server_listener]{ return server_listener.connected.load() >= 2; }
+            )){
+                error = "The server did not accept the second client while the first was connected";
+            }else if (server.connections().size() != 2){
+                error = "The server does not list both connections";
+            }else if (first_client.send("a", 1) != 1 || second_client.send("b", 1) != 1){
+                error = "A client could not send";
+            }else if (!first_listener.waiter.wait_for(
+                SOCKET_TEST_WAIT,
+                [&first_listener]{ return first_listener.received.size() >= 1; }
+            ) || !second_listener.waiter.wait_for(
+                SOCKET_TEST_WAIT,
+                [&second_listener]{ return second_listener.received.size() >= 1; }
+            )){
+                error = "A client did not receive its echo";
+            }else if (received(first_listener) != "a" || received(second_listener) != "b"){
+                error = "A client received another client's data";
             }
 
-            //  Once the first client leaves, the second one is accepted and
-            //  its data, sent while it waited, is echoed back.
+            //  Closing the first client leaves the second one working.
             if (error.empty()){
                 first_client.close();
                 if (!server_listener.waiter.wait_for(
                     SOCKET_TEST_WAIT,
-                    [&server_listener]{ return server_listener.connected.load() >= 2; }
+                    [&server_listener]{ return server_listener.disconnected.load() >= 1; }
                 )){
-                    error = "The server did not accept the second client after the first left";
+                    error = "The server did not call on_disconnect for the first client";
+                }else if (second_client.send("c", 1) != 1){
+                    error = "The second client could not send after the first left";
                 }else if (!second_listener.waiter.wait_for(
                     SOCKET_TEST_WAIT,
-                    [&second_listener]{ return second_listener.received.size() >= 1; }
+                    [&second_listener]{ return second_listener.received.size() >= 2; }
                 )){
-                    error = "The second client did not receive the echo of the data it sent while waiting";
-                }else if (server_listener.rejected.load() != 0){
-                    error = "The server rejected a client";
+                    error = "The second client did not receive its echo after the first left";
+                }else if (received(second_listener) != "bc"){
+                    error = "The second client received the wrong data after the first left";
                 }
             }
 
@@ -1144,7 +1063,7 @@ public:
 
 
 //  A peer-side close must fire on_disconnect() with the connection,
-//  clear the active slot, and leave the server listening.
+//  make the server drop the connection, and leave it listening.
 template <typename ClientSocketType, typename ServerSocketType>
 class Test_ServerSocket_PeerClose : public TestServerSocket<ClientSocketType, ServerSocketType>{
 public:
@@ -1197,16 +1116,16 @@ public:
         }
 
         if (error.empty()){
-            //  The active slot must clear (eventually; the close lands
+            //  The server must drop the connection (eventually; the close lands
             //  within a few milliseconds on the thread backends and as a
             //  queued call on the Qt backend).
             const auto s0 = std::chrono::steady_clock::now();
-            while (server.active_connection() != nullptr
+            while (!server.connections().empty()
                 && std::chrono::steady_clock::now() - s0 < SOCKET_TEST_WAIT){
                 std::this_thread::sleep_for(std::chrono::milliseconds(10));
             }
-            if (server.active_connection() != nullptr){
-                error = "The active connection was not cleared after the peer close";
+            if (!server.connections().empty()){
+                error = "The server still lists the connection after the peer close";
             }
         }
 
@@ -1272,17 +1191,17 @@ public:
                     conn->close();  //  Idempotent.
                 }
 
-                //  The active slot clears (eventually; the close lands
+                //  The server drops the connection (eventually; the close lands
                 //  within a few milliseconds on the thread backends and
                 //  as a queued call on the Qt backend).
                 if (error.empty()){
                     const auto s0 = std::chrono::steady_clock::now();
-                    while (server.active_connection() != nullptr
+                    while (!server.connections().empty()
                         && std::chrono::steady_clock::now() - s0 < SOCKET_TEST_WAIT){
                         std::this_thread::sleep_for(std::chrono::milliseconds(10));
                     }
-                    if (server.active_connection() != nullptr){
-                        error = "The active connection was not cleared after the app close";
+                    if (!server.connections().empty()){
+                        error = "The server still lists the connection after the app close";
                     }
                 }
 
@@ -1425,7 +1344,7 @@ public:
 };
 
 
-//  Destroying the server closes its active connection, but the
+//  Destroying the server closes its connections, but the
 //  connection object the listener kept stays valid (inert) afterwards.
 template <typename ClientSocketType, typename ServerSocketType>
 class Test_ServerSocket_OutlivesServer : public TestServerSocket<ClientSocketType, ServerSocketType>{
@@ -2043,21 +1962,21 @@ public:
                     }else{
                         //  close() returns with the abort still queued
                         //  behind the (stalled) event thread, so poll
-                        //  for the active slot to clear within the
-                        //  shared budget before judging it.
+                        //  for the server to drop the connection within
+                        //  the shared budget before judging it.
                         const auto s0 = std::chrono::steady_clock::now();
-                        while (server.active_connection() != nullptr
+                        while (!server.connections().empty()
                             && std::chrono::steady_clock::now() - s0 < SOCKET_TEST_WAIT){
                             std::this_thread::sleep_for(std::chrono::milliseconds(10));
                         }
-                        if (server.active_connection() != nullptr){
+                        if (!server.connections().empty()){
                             if (timing_unreliable()){
                                 return UnitTestResult(
                                     UnitTestResult::SKIPPED,
-                                    "The active connection was not cleared after close() on a starved machine."
+                                    "The server still lists the connection after close() on a starved machine."
                                 );
                             }
-                            error = "The active connection was not cleared after close()";
+                            error = "The server still lists the connection after close()";
                         }
                     }
                 }
@@ -2099,11 +2018,8 @@ void add_server_socket2_tests(UnitTestDatabase& database, ThreadPool& thread_poo
     database.add<Test_ServerSocket_CloseCancelsSend<ClientSocketType, ServerSocketType>>(
         thread_pool, prefix + "close() cancels an in-flight send"
     );
-    database.add<Test_ServerSocket_RejectSecondClient<ClientSocketType, ServerSocketType>>(
-        thread_pool, prefix + "Reject a second client"
-    );
-    database.add<Test_ServerSocket_QueueSecondClient<ClientSocketType, ServerSocketType>>(
-        thread_pool, prefix + "Queue a second client"
+    database.add<Test_ServerSocket_TwoClientsAtOnce<ClientSocketType, ServerSocketType>>(
+        thread_pool, prefix + "Serve two clients at once"
     );
     database.add<Test_ServerSocket_PortInUse<ClientSocketType, ServerSocketType>>(
         thread_pool, prefix + "Port in use"
@@ -2162,9 +2078,9 @@ private:
 
 
 //  The stub server. It implements the abstract server's bookkeeping
-//  (state, active-connection slot, listener dispatch) and exposes
-//  hooks that simulate the backend's event delivery: a client
-//  connecting, data arriving, the peer closing, and teardown.
+//  (state, connection list, listener dispatch) and exposes hooks that
+//  simulate the backend's event delivery: a client connecting, data
+//  arriving, the peer closing, and teardown.
 class StubServer2 final : public AbstractServerSocket{
 public:
     StubServer2() = default;
@@ -2180,13 +2096,13 @@ public:
         m_listeners.run_method(&Listener::on_listen_finished, "");
     }
 
-    virtual ConnectionPtr active_connection() override{
-        return m_active;
+    virtual std::vector<ConnectionPtr> connections() override{
+        return m_connections;
     }
 
-    //  Test-only observables of the base's internal state machine: the
+    //  Test-only observables of the stub's internal state machine: the
     //  application-facing API has no state() accessor, and the State
-    //  enum is protected (MSVC will not let the tests name it through a
+    //  enum is private (MSVC will not let the tests name it through a
     //  using-declaration).
     bool is_not_running() const{
         return m_state.load(std::memory_order_relaxed) == State::NOT_RUNNING;
@@ -2194,47 +2110,33 @@ public:
     bool is_listening() const{
         return m_state.load(std::memory_order_relaxed) == State::LISTENING;
     }
-    bool is_connected() const{
-        return m_state.load(std::memory_order_relaxed) == State::CONNECTED;
-    }
 
     //  Stub hooks: simulate the backend's event delivery.
 
-    //  A client connected. Rejected (on_connect_rejected) if a
-    //  connection is already active or the server is not running.
+    //  A client connected. Ignored while the server is not running.
     void connect_client(){
-        if (m_state != State::LISTENING && m_state != State::CONNECTED){
+        if (m_state != State::LISTENING){
             return;
         }
-        if (m_active && m_active->is_open()){
-            m_listeners.run_method(&Listener::on_connect_rejected);
-            return;
-        }
-        m_active = std::make_shared<StubConnection2>(*this);
-        m_state = State::CONNECTED;
-        ConnectionPtr conn = m_active;
+        ConnectionPtr conn = std::make_shared<StubConnection2>(*this);
+        m_connections.push_back(conn);
         m_listeners.run_method(&Listener::on_connect, conn);
     }
 
-    //  Data arrived from the peer.
-    void deliver(const void* data, size_t bytes){
-        ConnectionPtr conn = m_active;
-        if (!conn){
+    //  Data arrived from the peer of "conn".
+    void deliver(const ConnectionPtr& conn, const void* data, size_t bytes){
+        if (!is_served(conn.get())){
             return;
         }
         m_listeners.run_method(&Listener::on_receive_data, conn, data, bytes);
     }
 
-    //  The peer closed the connection.
-    void peer_closed(const std::string& error_message){
-        ConnectionPtr conn = m_active;
-        if (!conn){
+    //  The peer of "conn" closed the connection.
+    void peer_closed(const ConnectionPtr& conn, const std::string& error_message){
+        if (!is_served(conn.get())){
             return;
         }
-        m_active.reset();
-        if (m_state == State::CONNECTED){
-            m_state = State::LISTENING;
-        }
+        drop(conn.get());
         std::static_pointer_cast<StubConnection2>(conn)->mark_closed_by_peer();
         m_listeners.run_method(&Listener::on_disconnect, conn, error_message);
     }
@@ -2243,23 +2145,38 @@ public:
 private:
     friend class StubConnection2;
 
-    //  A connection closed on the application side: leave the CONNECTED
-    //  state and drop the slot. The application keeps its own
-    //  reference to the (now inert) connection.
-    void note_closed(){
-        m_active.reset();
-        if (m_state == State::CONNECTED){
-            m_state = State::LISTENING;
+    bool is_served(const AbstractServerSocketConnection* conn) const{
+        for (const ConnectionPtr& item : m_connections){
+            if (item.get() == conn){
+                return true;
+            }
         }
+        return false;
+    }
+    void drop(const AbstractServerSocketConnection* conn){
+        m_connections.erase(
+            std::remove_if(
+                m_connections.begin(), m_connections.end(),
+                [conn](const ConnectionPtr& item){ return item.get() == conn; }
+            ),
+            m_connections.end()
+        );
     }
 
-    //  Destructor path: stop the server and close the active
-    //  connection, the way the real backends' teardown does.
+    //  A connection closed on the application side: drop it from the
+    //  list. The application keeps its own reference to the (now
+    //  inert) connection.
+    void note_closed(const AbstractServerSocketConnection* conn){
+        drop(conn);
+    }
+
+    //  Destructor path: stop the server and close every connection, the
+    //  way the real backends' teardown does.
     void teardown(){
-        ConnectionPtr conn = m_active;
-        m_active.reset();
+        std::vector<ConnectionPtr> closing = std::move(m_connections);
+        m_connections.clear();
         m_state = State::NOT_RUNNING;
-        if (conn && conn->is_open()){
+        for (const ConnectionPtr& conn : closing){
             conn->close();
         }
     }
@@ -2269,12 +2186,10 @@ private:
     enum class State{
         NOT_RUNNING,
         LISTENING,
-        CONNECTED,
-        DESTRUCTING,
     };
     std::atomic<State> m_state{State::NOT_RUNNING};
 
-    ConnectionPtr m_active;
+    std::vector<ConnectionPtr> m_connections;
 };
 
 
@@ -2300,7 +2215,7 @@ void StubConnection2::close(){
     if (!m_open.exchange(false)){
         return;
     }
-    m_server.note_closed();
+    m_server.note_closed(this);
 }
 
 void StubConnection2::mark_closed_by_peer(){
@@ -2321,7 +2236,6 @@ public:
             AbstractServerSocket::ConnectionPtr connection;
             std::string received;
             int connect_count = 0;
-            int rejected_count = 0;
             int disconnect_count = 0;
             std::string last_error;
 
@@ -2329,11 +2243,6 @@ public:
                 std::lock_guard<Mutex> lg(lock);
                 connection = std::move(conn);
                 connect_count++;
-            }
-
-            virtual void on_connect_rejected() override{
-                std::lock_guard<Mutex> lg(lock);
-                rejected_count++;
             }
 
             virtual void on_receive_data(
@@ -2364,13 +2273,13 @@ public:
             StubServer2 server;
             server.add_listener(probe);
 
-            if (server.active_connection() != nullptr){
-                return UnitTestResult("a stopped server has no active connection");
+            if (!server.connections().empty()){
+                return UnitTestResult("a stopped server has no connections");
             }
 
             //  No client can connect before start().
             server.connect_client();
-            if (probe.connect_count != 0 || probe.rejected_count != 0){
+            if (probe.connect_count != 0){
                 return UnitTestResult("no client events may fire before start()");
             }
 
@@ -2384,10 +2293,8 @@ public:
                 return UnitTestResult("on_connect() did not deliver a connection");
             }
             first = probe.connection;
-            if (server.active_connection() != first
-                || !server.is_connected()
-            ){
-                return UnitTestResult("active_connection()/state() disagree with on_connect()");
+            if (server.connections() != std::vector<AbstractServerSocket::ConnectionPtr>{first}){
+                return UnitTestResult("connections() disagrees with on_connect()");
             }
             if (!first->is_open()){
                 return UnitTestResult("a fresh connection should be open");
@@ -2397,20 +2304,25 @@ public:
                 return UnitTestResult("send() on an open connection should accept all the bytes");
             }
 
-            server.deliver("world", 5);
+            server.deliver(first, "world", 5);
             if (probe.received != "world"){
                 return UnitTestResult("on_receive_data() did not deliver the bytes");
             }
 
-            //  One connection at a time: the second client is rejected,
-            //  and the active connection is untouched.
+            //  Several connections at a time: a second client is served
+            //  next to the first.
             server.connect_client();
-            if (probe.rejected_count != 1 || server.active_connection() != first){
-                return UnitTestResult("a second client while one is active should be rejected");
+            if (probe.connect_count != 2 || probe.connection == first){
+                return UnitTestResult("a second client should be accepted while the first is connected");
+            }
+            second = probe.connection;
+            if (server.connections().size() != 2 || !first->is_open() || !second->is_open()){
+                return UnitTestResult("both connections should be served and open");
             }
 
-            //  Application-side close: the connection becomes inert,
-            //  the server keeps listening, and no on_disconnect() fires.
+            //  Application-side close: the connection becomes inert, the
+            //  server drops it and keeps serving the other one, and no
+            //  on_disconnect() fires.
             first->close();
             if (first->is_open() || probe.disconnect_count != 0){
                 return UnitTestResult("an app close should close the connection without on_disconnect()");
@@ -2418,27 +2330,21 @@ public:
             if (first->send("x", 1) != 0){
                 return UnitTestResult("send() on a closed connection should return 0");
             }
-            if (server.active_connection() != nullptr
+            if (server.connections() != std::vector<AbstractServerSocket::ConnectionPtr>{second}
                 || !server.is_listening()
             ){
-                return UnitTestResult("after the close, the server should be LISTENING with no active connection");
+                return UnitTestResult("after the close, the server should list only the other connection");
             }
             first->close();  //  Idempotent.
 
-            server.connect_client();
-            if (probe.connect_count != 2 || server.active_connection() != probe.connection){
-                return UnitTestResult("the server should accept a new client after the close");
-            }
-            second = probe.connection;
-
-            server.peer_closed("");
+            server.peer_closed(second, "");
             if (probe.disconnect_count != 1 || !probe.last_error.empty()){
                 return UnitTestResult("a clean peer close should fire on_disconnect() once, with no error");
             }
-            if (second->is_open() || server.active_connection() != nullptr
+            if (second->is_open() || !server.connections().empty()
                 || !server.is_listening()
             ){
-                return UnitTestResult("after the peer close, the server should be LISTENING with no active connection");
+                return UnitTestResult("after the peer close, the server should be LISTENING with no connections");
             }
         }
 

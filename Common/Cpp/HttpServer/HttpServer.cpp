@@ -8,11 +8,14 @@
  *    connection (from the thread pool) does all parsing and writing, so
  *    the handler may run for a long time without stalling the socket's
  *    receive loop.
+ *  - Each connection has its own task, so the server serves several
+ *    clients at once, and handler calls for different connections can
+ *    overlap in time.
  *  - All I/O happens on the connection object the socket hands out: a
- *    response that outlives its connection - the peer disconnected and
- *    the next client was accepted in the meantime - is sent into the
- *    inert shell of the old connection (send() returns 0) and can never
- *    reach the new client's socket.
+ *    response that outlives its connection - the peer disconnected
+ *    while the handler ran - is sent into the inert shell of that
+ *    connection (send() returns 0) and can never reach another client's
+ *    socket.
  *  - "Expect: 100-continue" is answered as soon as the headers are
  *    validated, while the body is still pending (a waiting client is
  *    blocked on that interim response).
@@ -20,14 +23,13 @@
  *    (the socket library's "m_task_lock" pattern): destroying an
  *    "AsyncTask" handle blocks until that task finishes, and the task's
  *    final cleanup takes "m_lock", so a handle must never be destroyed
- *    while holding "m_lock". "on_connect()" may therefore find the
- *    previous connection's task still finishing (for example, still in a
- *    long handler call); its handle is kept and reaped later.
- *  - "stop()" marks the active connection dead before it waits for the
- *    in-flight task, so a handler polling "connection_alive()" sees the
- *    shutdown. It then closes the active connection's transport: in
- *    flight writes block up to WRITE_TIMEOUT otherwise, and the
- *    transport's close() makes them return promptly. "stop()" moves the
+ *    while holding "m_lock". "on_connect()" reaps the handles of the
+ *    tasks that have finished, and keeps the rest.
+ *  - "stop()" marks every connection dead before it waits for the
+ *    in-flight tasks, so a handler polling "connection_alive()" sees the
+ *    shutdown. It then closes every connection's transport: in flight
+ *    writes block up to WRITE_TIMEOUT otherwise, and the transport's
+ *    close() makes them return promptly. "stop()" moves the
  *    socket out under "m_lock" and destroys it after releasing the lock:
  *    "~ServerSocket" joins the socket's worker threads, and their
  *    callbacks take "m_lock".
@@ -64,10 +66,10 @@ constexpr std::chrono::milliseconds WRITE_TIMEOUT{30000};
 
 //  A connection that sends nothing for this long is closed: one that waits
 //  between requests is closed quietly, and one stuck in a partial request
-//  gets "408 Request Timeout". The server serves one connection at a time,
-//  so without this a silent client, e.g. a browser's spare preconnected
-//  socket, would keep every other client out (or, with BusyPolicy::QUEUE,
-//  waiting) for as long as it stays open.
+//  gets "408 Request Timeout". Each open connection holds two threads (the
+//  socket's reader and its connection task), so without this, clients
+//  that leave connections open, e.g. a browser's spare preconnected
+//  sockets, would hold those threads for as long as they stay open.
 constexpr std::chrono::milliseconds IDLE_TIMEOUT{10000};
 
 
@@ -221,7 +223,6 @@ void HttpServer::start(const std::string& address, uint16_t port, Handler handle
         m_handler = std::move(handler);
         m_stop_requested.store(false, std::memory_order_release);
         m_socket = std::make_unique<ServerSocket>(m_thread_pool);
-        m_socket->set_busy_policy(m_busy_policy);
         //  Register before start(): the accept thread is dispatched by
         //  start() and may report on_listen_finished() as soon as it runs.
         m_socket->add_listener(*this);
@@ -230,15 +231,6 @@ void HttpServer::start(const std::string& address, uint16_t port, Handler handle
 
     //  Asynchronous: on_listen_finished() fires on a thread from the pool.
     socket->start(address, port);
-}
-
-
-void HttpServer::set_busy_policy(AbstractServerSocket::BusyPolicy busy_policy){
-    std::lock_guard<Mutex> lg(m_lock);
-    m_busy_policy = busy_policy;
-    if (m_socket != nullptr){
-        m_socket->set_busy_policy(busy_policy);
-    }
 }
 
 
@@ -254,23 +246,23 @@ void HttpServer::stop(){
         return;
     }
 
-    //  Mark the active connection dead: without this a handler polling
+    //  Mark every connection dead: without this a handler polling
     //  connection_alive() would never see the shutdown, and the wait for
     //  it below would never end.
     {
         std::lock_guard<Mutex> lg(m_lock);
-        if (m_connection != nullptr){
-            m_connection->dead.store(true, std::memory_order_release);
-            m_connection->cv.notify_all();
+        for (const std::shared_ptr<Connection>& conn : m_connections){
+            conn->dead.store(true, std::memory_order_release);
+            conn->cv.notify_all();
         }
     }
 
-    //  Close the active connection's transport: a write_raw() in flight
-    //  would otherwise block up to WRITE_TIMEOUT, and the transport's
-    //  close() makes in-flight sends return promptly. (If the connection
-    //  task has already closed it, close() is a no-op.)
-    if (AbstractServerSocket::ConnectionPtr active = socket->active_connection()){
-        active->close();
+    //  Close every transport: a write_raw() in flight would otherwise
+    //  block up to WRITE_TIMEOUT, and the transport's close() makes
+    //  in-flight sends return promptly. (close() is a no-op on one that
+    //  is already closed.)
+    for (const AbstractServerSocket::ConnectionPtr& connection : socket->connections()){
+        connection->close();
     }
 
     //  Wait for the in-flight connection tasks. The handles are moved out
@@ -300,7 +292,7 @@ void HttpServer::stop(){
     {
         std::lock_guard<Mutex> lg(m_lock);
         owned = std::move(m_socket);
-        m_connection = nullptr;
+        m_connections.clear();
         m_handler = Handler();
     }
 }
@@ -328,18 +320,8 @@ void HttpServer::on_connect(AbstractServerSocket::ConnectionPtr connection){
             !m_stop_requested.load(std::memory_order_acquire)
         ){
             conn = std::make_shared<Connection>();
-            conn->socket = std::move(connection);
-            //  The previous connection's transport is fully closed (the
-            //  socket only accepts a new client once it is), but the
-            //  previous connection's task may still be finishing (for
-            //  example, still inside a long handler call). Mark it dead
-            //  now, before the new connection takes over, so the old task
-            //  discards its response.
-            if (m_connection != nullptr){
-                m_connection->dead.store(true, std::memory_order_release);
-                m_connection->cv.notify_all();
-            }
-            m_connection = conn;
+            conn->socket = connection;
+            m_connections.push_back(conn);
         }
     }
     if (conn == nullptr){
@@ -362,11 +344,10 @@ void HttpServer::on_connect(AbstractServerSocket::ConnectionPtr connection){
             );
             std::lock_guard<Mutex> lg(m_task_lock);
             //  Reap finished handles (destroying one that is already
-            //  finished is a no-op). Keep unfinished ones: the
-            //  previous connection's task may still be finishing up
-            //  (for example, still inside a long handler call) by the
-            //  time this connection is accepted; it holds only its
-            //  own (dead) connection.
+            //  finished is a no-op). Keep unfinished ones: they belong
+            //  to the other connections being served, or to a
+            //  connection that closed while its handler was still
+            //  running.
             m_tasks.erase(
                 std::remove_if(m_tasks.begin(), m_tasks.end(), [](const AsyncTask& task){
                     return task.is_finished();
@@ -379,19 +360,27 @@ void HttpServer::on_connect(AbstractServerSocket::ConnectionPtr connection){
             //  keep listening.
             {
                 std::lock_guard<Mutex> lg(m_lock);
-                if (m_connection.get() == conn.get()){
-                    m_connection = nullptr;
-                }
+                m_connections.erase(
+                    std::remove(m_connections.begin(), m_connections.end(), conn),
+                    m_connections.end()
+                );
             }
-            connection->close();
+            conn->socket->close();
         }
     }
     m_listeners.run_method(&Listener::on_connect);
 }
 
 
-void HttpServer::on_connect_rejected(){
-    m_listeners.run_method(&Listener::on_connect_rejected);
+std::shared_ptr<HttpServer::Connection> HttpServer::find_connection(
+    const AbstractServerSocket::ConnectionPtr& socket
+) const{
+    for (const std::shared_ptr<Connection>& conn : m_connections){
+        if (conn->socket == socket){
+            return conn;
+        }
+    }
+    return nullptr;
 }
 
 
@@ -403,16 +392,9 @@ void HttpServer::on_receive_data(
     std::shared_ptr<Connection> conn;
     {
         std::lock_guard<Mutex> lg(m_lock);
-        //  The socket reports data on the connection it belongs to: it is
-        //  for the current connection only while that connection is still
-        //  the active one. (The socket joins a connection's transport
-        //  thread before it accepts the next client, so a late report for
-        //  a previous connection is the only case this check filters out.)
-        if (m_connection != nullptr &&
-            m_connection->socket == connection
-        ){
-            conn = m_connection;
-        }
+        //  The socket reports data on the connection it belongs to. It is
+        //  dropped once that connection's task has ended.
+        conn = find_connection(connection);
     }
     if (conn == nullptr){
         return;
@@ -442,14 +424,11 @@ void HttpServer::on_disconnect(
 ){
     {
         std::lock_guard<Mutex> lg(m_lock);
-        //  The callback carries the connection this disconnect is about,
-        //  so no state is needed to find it; it only matters while that
-        //  connection is still the active one.
-        if (m_connection != nullptr &&
-            m_connection->socket == connection
-        ){
-            m_connection->dead.store(true, std::memory_order_release);
-            m_connection->cv.notify_all();
+        //  The callback carries the connection this disconnect is about;
+        //  it only matters while that connection's task is running.
+        if (std::shared_ptr<Connection> conn = find_connection(connection)){
+            conn->dead.store(true, std::memory_order_release);
+            conn->cv.notify_all();
         }
     }
     m_listeners.run_method(&Listener::on_disconnect, error_message);
@@ -570,9 +549,8 @@ void HttpServer::connection_task(const std::shared_ptr<Connection>& conn){
             }
         }
 
-        //  The connection may have closed or been replaced by a new
-        //  client while the handler was running; discard the response in
-        //  that case.
+        //  The connection may have closed while the handler was running;
+        //  discard the response in that case.
         if (conn->dead.load(std::memory_order_acquire) ||
             m_stop_requested.load(std::memory_order_acquire)
         ){
@@ -598,9 +576,10 @@ void HttpServer::connection_task(const std::shared_ptr<Connection>& conn){
     conn->dead.store(true, std::memory_order_release);
     {
         std::lock_guard<Mutex> lg(m_lock);
-        if (m_connection.get() == conn.get()){
-            m_connection = nullptr;
-        }
+        m_connections.erase(
+            std::remove(m_connections.begin(), m_connections.end(), conn),
+            m_connections.end()
+        );
     }
 }
 

@@ -10,9 +10,9 @@
  *  it hands out, so a write that outlives its connection can never
  *  reach a later client's socket.
  *
- *  It handles one connection at a time: a client that connects while
- *  one is active is rejected, or waits its turn if the server was set
- *  to BusyPolicy::QUEUE (see "set_busy_policy()").
+ *  It serves any number of connections at once. Each connection is
+ *  independent: its callbacks carry the connection they are about, and
+ *  callbacks for different connections may overlap in time.
  *
  *  Lifecycle: destroying the server stops it and closes every live
  *  connection. The shared ownership only guarantees the connection
@@ -20,7 +20,7 @@
  *  reports the closed connection (is_open() is false, send() returns
  *  0, close() is a no-op).
  *
- *  Thread safety: "start()", "active_connection()",
+ *  Thread safety: "start()", "connections()",
  *  "add_listener()" and "remove_listener()" are safe to call from any
  *  thread. Listener callbacks may be called from any of the backend's
  *  worker threads and may overlap in time; it is always safe to call
@@ -34,10 +34,10 @@
 #ifndef PokemonAutomation_Sockets_AbstractServerSocket_H
 #define PokemonAutomation_Sockets_AbstractServerSocket_H
 
-#include <atomic>
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 #include "Common/Cpp/ListenerSet.h"
 #include "AbstractServerSocketConnection.h"
 
@@ -48,18 +48,6 @@ namespace PokemonAutomation{
 class AbstractServerSocket{
 public:
     using ConnectionPtr = std::shared_ptr<AbstractServerSocketConnection>;
-
-    //  What the server does with a client that connects while another
-    //  connection is active.
-    enum class BusyPolicy{
-        //  Close the new client at once and call "on_connect_rejected()".
-        REJECT,
-        //  Leave the new client waiting, and accept it once the active
-        //  connection ends. Clients are accepted in the order they
-        //  connected. This suits HTTP, where a client may open a second
-        //  connection while its first one is still open.
-        QUEUE,
-    };
 
     struct Listener{
         //  Called when "start()" finishes.
@@ -72,10 +60,6 @@ public:
         //  connection closes, even if this server is destroyed in the
         //  meantime (see AbstractServerSocketConnection).
         virtual void on_connect(ConnectionPtr connection){}
-
-        //  A new client was rejected because a connection is already
-        //  active. Never called with BusyPolicy::QUEUE.
-        virtual void on_connect_rejected(){}
 
         //  Data arrived on "connection". "data" is only valid for the
         //  duration of this call.
@@ -108,24 +92,18 @@ public:
     //  may be retried. The server stops only when it is destroyed.
     virtual void start(const std::string& address, uint16_t port) = 0;
 
-    //  The connection currently being served, or nullptr when none is
-    //  active. The pointer is valid for the life of that connection
-    //  (see AbstractServerSocketConnection), not just while this call
-    //  is running.
-    virtual ConnectionPtr active_connection() = 0;
-
-    //  Set what the server does with a client that connects while another
-    //  connection is active. The default is BusyPolicy::REJECT. Safe to
-    //  call from any thread; it applies to clients the server has not
-    //  handled yet.
-    void set_busy_policy(BusyPolicy policy){
-        m_busy_policy.store(policy, std::memory_order_relaxed);
-    }
+    //  The connections the server is serving, in no particular order.
+    //  A connection stays in the list until the server has finished
+    //  closing it, which can be shortly after its "close()" returns or
+    //  its peer leaves: the list empties once every close has landed.
+    //  The pointers are valid for the life of their connections (see
+    //  AbstractServerSocketConnection), not just while this call is
+    //  running.
+    virtual std::vector<ConnectionPtr> connections() = 0;
 
 
 protected:
     ListenerSet<Listener> m_listeners;
-    std::atomic<BusyPolicy> m_busy_policy{BusyPolicy::REJECT};
 };
 
 
