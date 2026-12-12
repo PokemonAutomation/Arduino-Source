@@ -44,11 +44,6 @@ McpServerHost::McpServerHost(uint16_t port, std::function<void()> close_app)
     , m_http_server(GlobalThreadPools::unlimited_normal())
 {
     register_mcp_tools(m_tools, m_tool_canceller, std::move(close_app));
-    //  MCP clients open a second connection while their first is still
-    //  open, e.g. to send a request next to an event stream they try to
-    //  open, so a busy server makes the next client wait instead of
-    //  dropping it.
-    m_http_server.set_busy_policy(AbstractServerSocket::BusyPolicy::QUEUE);
     m_http_server.add_listener(*this);
 }
 McpServerHost::~McpServerHost(){
