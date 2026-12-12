@@ -130,6 +130,8 @@ stages:
 
     pool:
       name: $(poolName)
+      demands:
+        - Agent.Name -equals windows-agent-1
 
     steps:
       - template: templates/checkout.yml
@@ -305,6 +307,8 @@ stages:
 
     pool:
       name: $(poolName)
+      demands:
+        - Agent.Name -equals linux-agent-1
 
     steps:
       - template: templates/checkout.yml
