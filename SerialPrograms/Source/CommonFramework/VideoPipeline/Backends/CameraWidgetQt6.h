@@ -12,9 +12,6 @@
 
 #include <QWidget>
 #include <atomic>
-#include <QCameraDevice>
-#include <QMediaCaptureSession>
-#include <QVideoFrame>
 #include "CommonFramework/Tools/StatAccumulator.h"
 #include "CommonFramework/VideoPipeline/VideoSource.h"
 #include "CommonFramework/VideoPipeline/CameraInfo.h"
@@ -22,9 +19,11 @@
 #include "CommonFramework/VideoPipeline/SnapshotManager.h"
 #include "VideoFrameQt.h"
 #include "CameraImplementations.h"
+#include "QCameraWorker.h"
 
-class QCamera;
-class QVideoSink;
+//#include <iostream>
+//using std::cout;
+//using std::endl;
 
 namespace PokemonAutomation{
 namespace CameraQt6QVideoSink{
@@ -97,16 +96,16 @@ private:
 private:
     friend class CameraVideoDisplay;
 
-    std::unique_ptr<QObject> m_metaobject;
-
     Logger& m_logger;
     Resolution m_resolution;
     VideoFormat m_format;
     FramesPerSecond m_fps;
 
-    std::unique_ptr<QCamera> m_camera;
-    std::unique_ptr<QVideoSink> m_video_sink;
-    std::unique_ptr<QMediaCaptureSession> m_capture;
+    //  The camera, capture session and video sink live on a Qt event thread
+    //  (see QCameraWorker), so frame delivery never has to pass through the
+    //  GUI thread. The thread pool owns the object; this pointer is valid
+    //  until the source's destructor removes it.
+    QCameraWorker* m_worker = nullptr;
 
     VideoFormatSet m_formats;
 
@@ -130,14 +129,15 @@ private:
 private:
     CameraVideoSource& m_source;
     //  Single-slot flow control without a CAS: local event counters.
-    //  m_posted_count goes up by 1 each time the sink's emit thread queues a
-    //  repaint for the GUI thread (release store); m_consumed_count goes up by 1
-    //  each time the queued handler runs (GUI thread, release store). Both are
-    //  read with acquire loads; each counter is advanced only by its owning
-    //  thread, so posted != consumed means a repaint is pending and equality
-    //  is wrap-safe at any counter width. At most one repaint is ever queued.
-    //  paintEvent() reads the frame from the source's cache (which is
-    //  thread-safe), so no frame state crosses threads.
+    //  m_posted_count goes up by 1 each time a repaint is queued for the GUI
+    //  thread (the sink's emit thread: the camera worker thread on Linux, the
+    //  capture callback thread on Windows; release store); m_consumed_count
+    //  goes up by 1 each time the queued handler runs (GUI thread, release
+    //  store). Both are read with acquire loads; each counter is advanced only
+    //  by its owning thread, so posted != consumed means a repaint is pending
+    //  and equality is wrap-safe at any counter width. At most one repaint is
+    //  ever queued. paintEvent() reads the frame from the source's cache
+    //  (which is thread-safe), so no frame state crosses threads.
     std::atomic<size_t> m_posted_count{0};
     std::atomic<size_t> m_consumed_count{0};
 
