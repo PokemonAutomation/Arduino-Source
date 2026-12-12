@@ -47,6 +47,10 @@ StatLine::StatLine(StatsTracker& tracker)
     : m_time(current_time_to_str())
     , m_stats(tracker.to_str(StatsTracker::SAVE_TO_STATS_FILE))
 {}
+StatLine::StatLine(const std::string& time, const std::string& stats)
+    : m_time(time)
+    , m_stats(stats)
+{}
 StatLine::StatLine(const std::string& line){
     size_t pos = line.find(" - ");
     if (pos == std::string::npos){
@@ -87,6 +91,9 @@ void StatList::operator+=(StatsTracker& tracker){
 }
 void StatList::operator+=(const std::string& line){
     m_list.emplace_back(line);
+}
+void StatList::append_stats(const std::string& stats){
+    m_list.emplace_back(current_time_to_str(), stats);
 }
 std::string StatList::to_str() const{
     std::string str;
@@ -156,6 +163,14 @@ bool StatSet::update_file(
     const std::string& identifier,
     StatsTracker& tracker
 ){
+    return update_file(filepath, identifier, tracker.to_str(StatsTracker::SAVE_TO_STATS_FILE));
+}
+
+bool StatSet::update_file(
+    const std::string& filepath,
+    const std::string& identifier,
+    const std::string& stats
+){
     std::string data;
     if (Filesystem::exists(filepath) && !file_to_string(filepath, data)){
         return false;
@@ -164,7 +179,7 @@ bool StatSet::update_file(
     StatSet set;
     set.load_from_string(data.c_str());
 
-    set[identifier] += tracker;
+    set[identifier].append_stats(stats);
 
     data = set.to_str();
     FileIO file(Filesystem::Path(filepath), FileMode::WRITE);
