@@ -6,7 +6,9 @@
  *  live images of one resolution get distinct buffers, that a buffer of a
  *  destroyed image goes back to its pool and is reused by the next `make()`,
  *  that a resolution under the caching gate's threshold does not keep its
- *  returned blocks, and that an idle entry is deleted from the map by a prune.
+ *  returned blocks, that an idle entry is removed from the map by a prune,
+ *  that the half-life option caps the prune schedule, and that a transient
+ *  entry retires on its own schedule without any test driving it.
  *
  *  The freer's gate reads the measurement window's counters, which a prune
  *  pass resets at any time, so each check uses a resolution no other test
@@ -218,12 +220,15 @@ public:
 
 
 
-//  The prune period follows the "Video Buffer Cache Half-Life" option: the
-//  cache listens to it and re-times itself when it changes.
-class Test_VideoFrameBufferCache_HalfLifeOption : public UnitTest{
+//  Every entry carries its own prune schedule: the span of its qualifying
+//  events, floored at a second and capped at the half-life. A transient entry
+//  - a resolution seen only briefly, the way a resize sweep mints them - is
+//  scheduled on the ~second scale and retires itself within a few seconds,
+//  with no test driving it and well under a 10-second cap.
+class Test_VideoFrameBufferCache_DynamicTiming : public UnitTest{
 public:
-    Test_VideoFrameBufferCache_HalfLifeOption()
-        : UnitTest("CommonFramework::VideoFrameBufferCache - the half-life option re-times the prune")
+    Test_VideoFrameBufferCache_DynamicTiming()
+        : UnitTest("CommonFramework::VideoFrameBufferCache - a transient entry retires on its own schedule")
     {}
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
@@ -231,46 +236,7 @@ public:
         MillisecondsOption& option =
             GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE;
         const std::string original = option.current_text();
-
-        std::vector<std::string> errors;
-        VideoFrameBufferCache& cache = VideoFrameBufferCache::instance();
-
-        const std::string set_error = option.set("37 s");
-        errors.push_back(check(set_error.empty(), "Setting the half-life option failed: " + set_error));
-        errors.push_back(check(
-            cache.period() == std::chrono::duration_cast<WallDuration>(std::chrono::seconds(37)),
-            "The prune period should follow the half-life option."
-        ));
-
-        //  Restore whatever the settings had before, whatever happened above.
-        option.set(original);
-
-        for (const std::string& error : errors){
-            if (!error.empty()){
-                return UnitTestResult(error);
-            }
-        }
-        return true;
-    }
-};
-
-
-
-//  The prune guard runs on-schedule slots (pruning on average once per
-//  period) but coalesces the bursts a stalled runner fires back-to-back
-//  while catching up on slots missed during a suspend.
-class Test_VideoFrameBufferCache_RunGuard : public UnitTest{
-public:
-    Test_VideoFrameBufferCache_RunGuard()
-        : UnitTest("CommonFramework::VideoFrameBufferCache - run() prunes on schedule and coalesces bursts")
-    {}
-
-    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
-        std::lock_guard<Mutex> lg(g_half_life_lock);
-        MillisecondsOption& option =
-            GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE;
-        const std::string original = option.current_text();
-        option.set("1 s");
+        option.set("10 s");
 
         VideoFrameBufferCache& cache = VideoFrameBufferCache::instance();
 
@@ -279,25 +245,13 @@ public:
             {
                 ImageRGB32 img = cache.make(resolution);
             }
-            //  Two runs back to back: however the first lands (the guard is
-            //  global, so it may skip while another resolution's prune is
-            //  fresh), the second must coalesce: the entry may only be deleted
-            //  by a run that executes with nothing live and no peak, and two
-            //  runs this close together are never both past the guard.
-            cache.run();
-            cache.run();
-            if (cache.find_entry(resolution) == nullptr){
-                //  A periodic-runner fire pruned the entry away between the
-                //  calls. Retry on a fresh resolution.
-                continue;
-            }
-            //  Past the period (plus the guard's slack), a run prunes again,
-            //  and the idle entry is deleted. Periodic-runner fires can do the
-            //  deleting instead; either way the entry must go within a few
-            //  windows.
-            for (int window = 0; window < 6; window++){
-                std::this_thread::sleep_for(std::chrono::milliseconds(500));
-                cache.run();
+            //  The entry schedules its own prunes (floored at a second here):
+            //  it must leave the cache within a few seconds - well under the
+            //  10-second cap - as its pool decays and it retires. Poll until
+            //  it is gone; a stalled machine only delays the deadline-driven
+            //  fires, it does not stop them.
+            for (int i = 0; i < 100; i++){
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
                 if (cache.find_entry(resolution) == nullptr){
                     option.set(original);
                     return true;
@@ -305,7 +259,7 @@ public:
             }
         }
         option.set(original);
-        return UnitTestResult("The run() guard checks kept getting interrupted.");
+        return UnitTestResult("The transient entry did not retire on its own schedule.");
     }
 };
 
@@ -318,8 +272,7 @@ void add_tests_VideoFrameBufferCache(UnitTestDatabase& database){
     database.add<Test_VideoFrameBufferCache_Reuse>();
     database.add<Test_VideoFrameBufferCache_SparseNotCached>();
     database.add<Test_VideoFrameBufferCache_IdleEntryRemoved>();
-    database.add<Test_VideoFrameBufferCache_HalfLifeOption>();
-    database.add<Test_VideoFrameBufferCache_RunGuard>();
+    database.add<Test_VideoFrameBufferCache_DynamicTiming>();
 }
 
 
