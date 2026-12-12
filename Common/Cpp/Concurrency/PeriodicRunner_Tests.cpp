@@ -59,8 +59,8 @@ public:
 
 
 class Test_PeriodicRunner_FiresOnSchedule : public UnitTest{
-    //  A runner whose slot keeps passing while nothing runs would fire once
-    //  per slot; this just checks the normal cadence still happens.
+    //  The first fire is one period after registration, then the cadence
+    //  continues; this just checks the normal cadence still happens.
     class Counter : public PeriodicRunner::Runnable{
     public:
         Counter(std::atomic<int64_t>& counter)
@@ -87,9 +87,9 @@ public:
             std::this_thread::sleep_for(400ms);
             runner.stop();
         }
-        //  Registration fires immediately, then roughly every 50 ms: expect
-        //  at least a few, and not an unbounded storm (a stall can only add
-        //  catch-up fires, and skip_missed_slots bounds them).
+        //  The first fire is one period after registration, then roughly every
+        //  50 ms: expect at least a few, and not an unbounded storm (a stall
+        //  can only add catch-up fires, and skip_missed_slots bounds them).
         const int64_t n = count.load();
         if (n < 3){
             return UnitTestResult("The runnable fired too few times: " + std::to_string(n));
@@ -103,9 +103,100 @@ public:
 
 
 
+class Test_PeriodicRunner_FirstRunScheduled : public UnitTest{
+    //  Registration schedules the first run one period out instead of running
+    //  immediately, and edit_duration() reschedules even an idle runnable.
+    class Counter : public PeriodicRunner::Runnable{
+    public:
+        Counter(std::atomic<int64_t>& counter)
+            : m_counter(counter)
+        {}
+        void run() noexcept override{
+            ++m_counter;
+        }
+    private:
+        std::atomic<int64_t>& m_counter;
+    };
+
+public:
+    Test_PeriodicRunner_FirstRunScheduled()
+        : UnitTest("Common::PeriodicRunner - first run is scheduled, not immediate")
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        std::atomic<int64_t> count{0};
+        Counter runnable(count);
+        {
+            PeriodicRunner runner;
+            runner.add_runnable(runnable, std::chrono::seconds(5));
+            std::this_thread::sleep_for(100ms);
+            if (count.load() != 0){
+                return UnitTestResult("add_runnable ran the runnable before its period elapsed.");
+            }
+            //  edit_duration reschedules an idle runnable: the next run should
+            //  land one period from the edit.
+            runner.edit_duration(runnable, 100ms);
+            std::this_thread::sleep_for(400ms);
+            if (count.load() < 1){
+                return UnitTestResult("edit_duration did not reschedule an idle runnable.");
+            }
+            runner.stop();
+        }
+        return true;
+    }
+};
+
+
+
+class Test_PeriodicRunner_TriggerRunNow : public UnitTest{
+    //  trigger_run_now schedules an immediate run for an idle runnable; a
+    //  runnable that is already running is left alone.
+    class Counter : public PeriodicRunner::Runnable{
+    public:
+        Counter(std::atomic<int64_t>& counter)
+            : m_counter(counter)
+        {}
+        void run() noexcept override{
+            ++m_counter;
+        }
+    private:
+        std::atomic<int64_t>& m_counter;
+    };
+
+public:
+    Test_PeriodicRunner_TriggerRunNow()
+        : UnitTest("Common::PeriodicRunner - trigger_run_now runs an idle runnable now")
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        std::atomic<int64_t> count{0};
+        Counter runnable(count);
+        {
+            PeriodicRunner runner;
+            //  A period far out: the only way this runs soon is the trigger.
+            runner.add_runnable(runnable, std::chrono::hours(1));
+            std::this_thread::sleep_for(100ms);
+            if (count.load() != 0){
+                return UnitTestResult("The runnable ran before its period or the trigger.");
+            }
+            runner.trigger_run_now(runnable);
+            std::this_thread::sleep_for(300ms);
+            if (count.load() < 1){
+                return UnitTestResult("trigger_run_now did not run the idle runnable.");
+            }
+            runner.stop();
+        }
+        return true;
+    }
+};
+
+
+
 void add_tests_PeriodicRunner(UnitTestDatabase& database){
     database.add<Test_PeriodicRunner_SkipMissedSlots>();
     database.add<Test_PeriodicRunner_FiresOnSchedule>();
+    database.add<Test_PeriodicRunner_FirstRunScheduled>();
+    database.add<Test_PeriodicRunner_TriggerRunNow>();
 }
 
 

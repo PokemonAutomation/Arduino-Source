@@ -27,6 +27,10 @@ SerialPortPoller::SerialPortPoller()
     : m_last_change(current_time())
     , m_highest(WallDuration(0))
 {
+    //  The first refresh happens one period after registration (the runner no
+    //  longer runs a runnable at registration). The one-second startup delay is
+    //  harmless, and the refresh stays on the runner thread: availablePorts()
+    //  can hang the UI, so it must not run in the constructor's caller.
     global_periodic_runner().add_runnable(*this, std::chrono::seconds(1));
 }
 SerialPortPoller::~SerialPortPoller(){
