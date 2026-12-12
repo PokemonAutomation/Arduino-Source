@@ -79,13 +79,16 @@ public:
         MemoryPool pool;
         VideoFrameBufferCache& owner;
         Resolution resolution;
+
         //  The first and most recent qualifying events (allocations and
         //  frees) for this resolution. Their span drives the prune schedule.
         WallClock first_event;
         WallClock last_event;
+
         //  The # of `make()` calls for this resolution since the last prune
         //  started a fresh window. Cleared together with the pool's peak.
         size_t allocations_this_window = 0;
+
         //  True once the entry has been retired to the cache's free list:
         //  its runner registration is on its way out, and stray fires do
         //  nothing.
@@ -116,11 +119,12 @@ public:
 
     //  The half-life cap, from the "Video Buffer Cache Half-Life" option
     //  (floored at `MIN_PERIOD`). For tests and diagnostics.
-    WallDuration half_life();
+    WallDuration half_life() const;
 
     //  The cache's live entry for `resolution`, or null if it has none. For
     //  tests and diagnostics: reads the caching gate's inputs.
-    const Entry* find_entry(Resolution resolution);
+    const Entry* find_entry(Resolution resolution) const;
+
 
 private:
     ~VideoFrameBufferCache();
@@ -132,12 +136,15 @@ private:
     //  The most blocks a single pool holds while they are not live. Grows past
     //  this only while more blocks are live, and trims back down to it.
     static constexpr size_t MAX_ALLOCATIONS = 16;
+
     //  A resolution only keeps a returned block when it has made at least this
     //  many allocations per unit of peak concurrency in the current window.
     static constexpr size_t CACHE_MIN_ALLOCATIONS_PER_PEAK = 4;
+
     //  The floor for the prune schedule: a prune more often than this would
     //  only burn CPU.
     static constexpr WallDuration MIN_PERIOD = std::chrono::seconds(1);
+
     //  A retired entry is re-timed this far out until the free list is cleared
     //  out: far enough that it will not fire in practice, and a stray fire
     //  does nothing.
@@ -165,14 +172,18 @@ private:
     //  running while this one is. The lock must be held.
     void collect_free_list_locked();
 
+
 private:
-    Mutex m_lock;
+    mutable Mutex m_lock;
     std::map<Resolution, Entry> m_buffer_cache;
+
     //  Retired entries waiting to be cleared out: emptied by their own prune,
     //  reclaimed at the start of the next one.
     std::map<Resolution, Entry> m_free_list;
+
     //  The half-life cap, from the "Video Buffer Cache Half-Life" option.
     WallDuration m_half_life;
+
     //  The option this cache listens to, as its base: the concrete
     //  `MillisecondsOption` is read via `static_cast` in the .cpp (keeping the
     //  options headers out of this one). Never null after construction. The

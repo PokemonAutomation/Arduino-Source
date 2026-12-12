@@ -159,7 +159,7 @@ ImageRGB32 VideoFrameBufferCache::make(Resolution resolution){
     }
 }
 
-const VideoFrameBufferCache::Entry* VideoFrameBufferCache::find_entry(Resolution resolution){
+const VideoFrameBufferCache::Entry* VideoFrameBufferCache::find_entry(Resolution resolution) const{
     std::lock_guard<Mutex> lg(m_lock);
     auto it = m_buffer_cache.find(resolution);
     return it == m_buffer_cache.end() ? nullptr : &it->second;
@@ -195,7 +195,7 @@ void VideoFrameBufferCache::prune_now(){
     }
 }
 
-WallDuration VideoFrameBufferCache::half_life(){
+WallDuration VideoFrameBufferCache::half_life() const{
     std::lock_guard<Mutex> lg(m_lock);
     return m_half_life;
 }
