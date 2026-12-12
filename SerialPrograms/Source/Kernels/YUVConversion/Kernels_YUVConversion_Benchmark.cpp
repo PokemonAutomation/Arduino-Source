@@ -383,7 +383,7 @@ public:
             "{}: 3840x2160 {} -> RGB32, one thread: {}",
             name(), get_format_name(m_format),
             timing_to_string(timing)
-        ), COLOR_CYAN);
+        ), COLOR_DARKGREEN);
         return true;
     }
 
@@ -430,7 +430,7 @@ public:
             "{}: 3840x2160 {} -> QImage via QVideoFrame::toImage(), one thread: {}",
             name(), get_format_name(m_format),
             timing_to_string(timing)
-        ), COLOR_CYAN);
+        ), COLOR_DARKGREEN);
         return true;
     }
 
