@@ -447,7 +447,7 @@ public:
 };
 
 
-//  Each record's match scores are read again and must give the same blinks, tick and tate the program found live.
+//  Each record's match scores are read again and must give the same blinks, tick and state the program found live.
 //  Then each blink is hidden in turn, as if the eye watcher missed it.
 //  The solver allows one missed blink, so the same state must be solved, with the hidden blink reported as missed.
 class Test_RecordReplay : public UnitTest{

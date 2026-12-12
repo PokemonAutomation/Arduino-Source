@@ -92,29 +92,6 @@ def depths(match, ms=None):
             resting = np.interp(t, centres, medians)
     return np.clip((resting - match) / resting, 0, 1), overall
 
-def blink_threshold(depth, ms):
-    """The program's threshold rule: half the median peak of the dips found with a low cut
-    (4x the 90th percentile of depth, at least 0.04), dips starting under 0.15 s apart
-    counted once. None until 5 dips have been seen."""
-    depth = np.asarray(depth, float)
-    t = (np.asarray(ms, float) - float(ms[0])) / 1000.0
-    cut = max(4.0 * float(np.percentile(depth, 90)), 0.04)
-    peaks, last_start, shut = [], None, False
-    for i, d in enumerate(depth):
-        if d <= cut:
-            shut = False
-            continue
-        if not shut:
-            shut = True
-            if not peaks or t[i] - last_start >= 0.15:
-                last_start = t[i]
-                peaks.append(d)
-                continue
-        peaks[-1] = max(peaks[-1], d)
-    if len(peaks) < 5:
-        return None
-    return 0.5 * float(sorted(peaks)[len(peaks) // 2])
-
 
 class Xorshift128:
     def __init__(self, state):

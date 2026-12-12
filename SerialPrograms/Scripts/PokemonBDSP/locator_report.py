@@ -114,7 +114,6 @@ for start, end, rect, valid, too_long in loc.events:
     cv2.putText(cap, '%d ms  %s' % (ms, 'scene' if not valid else 'long' if too_long else 'blink'), (3, 15), 0, 0.45, (0, 0, 0), 1)
     tiles.append(np.vstack([cap, t]))
 
-parts = [top, np.full((10, top.shape[1], 3), 255, np.uint8)]
 width = max(W, top.shape[1], max([t.shape[1] for t in tiles] + [0]))
 def pad(im):
     return cv2.copyMakeBorder(im, 0, 0, 0, width - im.shape[1], cv2.BORDER_CONSTANT, value=(255, 255, 255))

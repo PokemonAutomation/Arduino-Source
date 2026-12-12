@@ -1,21 +1,15 @@
 #!/usr/bin/env python3
-"""Python port of PokemonBDSP_EyeLocator.cpp, for replaying recorded video offline.
+"""Python port of PokemonBDSP_EyeLocator.cpp, for replaying saved eye locator crops.
 
 Mirrors the C++ step for step: medoid reference, core-inset alignment, per-pixel
 median + MAD threshold, 2x2 opening, connected components, event grouping, place
-clustering. Frames are fed at the C++ cadence (every 33 ms -> every 2nd frame at 60 fps).
+clustering.
 """
-import sys
 import cv2
 import numpy as np
 
-W, H = 1920, 1080
-
 
 class Config:
-    reference_ms = 3000
-    frame_ms = 33
-    timeout_s = 60
     core_inset = 0.15
     minimum_alignment = 0.50
     noise_sigmas = 4.0
@@ -27,7 +21,6 @@ class Config:
     required_blinks = 2
     agreement_overlap = 0.30
     padding = 2
-    minimum_eye_side = 5
     exclude_border = True
     minimum_event_side = 0
     minimum_template_side = 20
@@ -62,7 +55,6 @@ class EyeLocator:
         self.places = []        # [rect, blinks]
         self.open = False
         self.located = None
-        self.used = self.skipped = 0
 
     def add_reference(self, grey):
         if grey.std() <= 0:
@@ -128,9 +120,7 @@ class EyeLocator:
                 return True
         core = self.align(grey)
         if core is None:
-            self.skipped += 1
             return False
-        self.used += 1
         diff = cv2.absdiff(core, self.median).astype(np.float32)
         mask = (diff > self.threshold).astype(np.uint8) * 255
         mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
@@ -189,46 +179,3 @@ class EyeLocator:
                 return frm, target
             gx = grow(self.blink[0], self.blink[2], W_); gy = grow(self.blink[1], self.blink[3], H_)
             self.located = (gx[0], gy[0], gx[1], gy[1])
-
-
-def crop(frame, box):
-    x, y, w, h = box
-    X, Y = int(x * W), int(y * H)
-    return cv2.cvtColor(frame[Y:Y + int(h * H), X:X + int(w * W)], cv2.COLOR_BGR2GRAY)
-
-
-def run(cap, start_frame, boxes, cfg, fps=60.0):
-    """Locate every box from start_frame, at the C++ cadence. Returns locators and seconds."""
-    cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
-    step = max(1, round(cfg.frame_ms / 1000 * fps))
-    locs = [EyeLocator(cfg) for _ in boxes]
-    f = 0
-    ref_frames = int(cfg.reference_ms / 1000 * fps)
-    limit = ref_frames + int(cfg.timeout_s * fps)
-    finished = False
-    while f < limit:
-        ok, im = cap.read()
-        if not ok:
-            break
-        if f % step == 0:
-            t = f / fps * 1000
-            if f < ref_frames:
-                for l, b in zip(locs, boxes):
-                    l.add_reference(crop(im, b))
-            else:
-                if not finished:
-                    for l in locs:
-                        err = l.finish_reference()
-                        if err:
-                            l.error = err
-                    finished = True
-                done = True
-                for l, b in zip(locs, boxes):
-                    if getattr(l, 'error', None):
-                        continue
-                    if not l.add_frame(crop(im, b), t):
-                        done = False
-                if done:
-                    break
-        f += 1
-    return locs, f / fps

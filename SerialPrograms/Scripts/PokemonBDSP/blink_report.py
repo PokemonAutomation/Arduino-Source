@@ -62,7 +62,6 @@ if predicted is not None:
     for w, label in enumerate(labels):
         seen = {t: typ for t, (_, typ) in zip(ticks[w], streams[w])}
         want = predicted[summary['slots'][w]]
-        lo = min(ticks[w]) if ticks[w] else 0
         hi = max(ticks[w]) if ticks[w] else -1
         for tick in range(0, last_tick + 1):
             if tick > hi + 1:
