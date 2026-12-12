@@ -52,7 +52,9 @@ StringSelectCellWidget::StringSelectCellWidget(QWidget& parent, StringSelectCell
     this->setIconSize(QSize(25, 25));
 //    this->setFrame(false);
 
-    const StringSelectEntry& entry = value.entry();
+    StringSelectCell::Snapshot current = value.snapshot();
+    const StringSelectEntry& entry = (*current.database)[current.index];
+    m_loaded_database = current.database;
     QPixmap pixmap = QPixmap::fromImage(to_QImage_ref(entry.icon));
     this->addItem(pixmap, QString::fromStdString(entry.display_name));
     this->setCurrentIndex(0);
@@ -79,8 +81,10 @@ StringSelectCellWidget::StringSelectCellWidget(QWidget& parent, StringSelectCell
 
 void StringSelectCellWidget::load_options(){
 //    cout << "load_options()" << endl;
-    const std::vector<StringSelectEntry>& cases = m_value.database().case_list();
-    if (this->count() <= 1){
+    StringSelectCell::Snapshot current = m_value.snapshot();
+    const std::vector<StringSelectEntry>& cases = current.database->case_list();
+    if (this->count() <= 1 || m_loaded_database != current.database){
+        m_loaded_database = current.database;
         global_logger_tagged().log("Loading dropdown with " + tostr_u_commas(cases.size()) + " elements.");
         this->clear();
         for (const StringSelectEntry& item : cases){
@@ -91,16 +95,22 @@ void StringSelectCellWidget::load_options(){
             }
         }
     }
-    size_t index = m_value.index();
-    this->setCurrentIndex((int)index);
+    this->setCurrentIndex((int)current.index);
 
-    set_selected_text_color(cases[index].text_color, *this->lineEdit());
+    set_selected_text_color(cases[current.index].text_color, *this->lineEdit());
 
     update_size_cache();
 }
 void StringSelectCellWidget::hide_options(){
 //    cout << "hide_options()" << endl;
+    StringSelectCell::Snapshot current = m_value.snapshot();
+    const StringSelectEntry& entry = (*current.database)[current.index];
     do{
+        //  The list was replaced.
+        if (m_loaded_database != current.database){
+            break;
+        }
+
         //  All options shown.
         if (this->count() > 1){
             break;
@@ -114,7 +124,7 @@ void StringSelectCellWidget::hide_options(){
 
         //  Mismatching selection.
         std::string name = this->itemText(ui_index).toStdString();
-        if (name != m_value.display_name()){
+        if (name != entry.display_name){
             break;
         }
 
@@ -122,8 +132,8 @@ void StringSelectCellWidget::hide_options(){
     }while (false);
 
     //  Remove all elements and add the one that is selected.
+    m_loaded_database = current.database;
     this->clear();
-    const StringSelectEntry& entry = m_value.entry();
     QPixmap pixmap = QPixmap::fromImage(to_QImage_ref(entry.icon));
     this->addItem(pixmap, QString::fromStdString(entry.display_name));
     this->setCurrentIndex(0);

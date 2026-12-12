@@ -144,12 +144,12 @@ public:
     EndBattleDecider_Standard(const Consoles& consoles)
         : m_consoles(consoles)
     {}
-    virtual const std::string& normal_ball(
+    virtual std::string normal_ball(
         size_t console_index
     ) const override{
         return console(console_index).normal_ball.slug();
     }
-    virtual const std::string& boss_ball(
+    virtual std::string boss_ball(
         size_t console_index, const std::string& boss_slug
     ) const override{
         return console(console_index).boss_ball.slug();

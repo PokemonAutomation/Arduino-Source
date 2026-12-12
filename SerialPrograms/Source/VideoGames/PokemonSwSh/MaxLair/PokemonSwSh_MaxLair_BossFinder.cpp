@@ -125,12 +125,12 @@ public:
         : m_consoles(consoles)
         , m_boss_list(boss_list)
     {}
-    virtual const std::string& normal_ball(
+    virtual std::string normal_ball(
         size_t console_index
     ) const override{
         return console(console_index).normal_ball.slug();
     }
-    virtual const std::string& boss_ball(
+    virtual std::string boss_ball(
         size_t console_index, const std::string& boss_slug
     ) const override{
         return get_filter(boss_slug).ball.slug();

@@ -55,10 +55,10 @@ enum class CaughtScreenAction{
 };
 class EndBattleDecider{
 public:
-    virtual const std::string& normal_ball(
+    virtual std::string normal_ball(
         size_t console_index
     ) const = 0;
-    virtual const std::string& boss_ball(
+    virtual std::string boss_ball(
         size_t console_index, const std::string& boss_slug
     ) const = 0;
     virtual CaughtScreenAction end_adventure_action(

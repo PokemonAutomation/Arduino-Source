@@ -26,9 +26,21 @@ public:
     {
         PA_ADD_OPTION(cell);
     }
+    StringSelectTableRow(
+        EditableTableOption& parent_table,
+        std::shared_ptr<const StringSelectDatabase> database, size_t default_index
+    )
+        : EditableTableRow(parent_table)
+        , cell(std::move(database), LockMode::LOCK_WHILE_RUNNING, default_index)
+    {
+        PA_ADD_OPTION(cell);
+    }
     virtual std::unique_ptr<EditableTableRow> clone() const{
-        std::unique_ptr<StringSelectTableRow> ret(new StringSelectTableRow(parent(), cell.database(), cell.default_slug()));
-        ret->cell.set_by_index(cell.index());
+        StringSelectCell::Snapshot current = cell.snapshot();
+        std::unique_ptr<StringSelectTableRow> ret(new StringSelectTableRow(
+            parent(), current.database, current.default_index
+        ));
+        ret->cell.set_by_index(current.index);
         return ret;
     }
 
