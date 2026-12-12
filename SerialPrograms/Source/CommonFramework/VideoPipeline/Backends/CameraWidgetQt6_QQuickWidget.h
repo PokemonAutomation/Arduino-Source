@@ -107,10 +107,11 @@ private:
     VideoFormat m_format;
     FramesPerSecond m_fps;
 
-    //  The camera, capture session and video sink live on a dedicated thread
+    //  The camera, capture session and video sink live on a Qt event thread
     //  (see QCameraWorker), so frame delivery never has to pass through the
-    //  GUI thread.
-    std::unique_ptr<QCameraWorker> m_worker;
+    //  GUI thread. The thread pool owns the object; this pointer is valid
+    //  until the source's destructor removes it.
+    QCameraWorker* m_worker = nullptr;
 
     VideoFormatSet m_formats;
 
