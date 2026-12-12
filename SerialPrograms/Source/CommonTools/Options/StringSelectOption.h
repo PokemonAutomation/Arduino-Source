@@ -43,8 +43,8 @@ struct StringSelectEntry{
 class StringSelectDatabase{
 public:
     ~StringSelectDatabase();
-    StringSelectDatabase(StringSelectDatabase&&);
-    StringSelectDatabase& operator=(StringSelectDatabase&&);
+    StringSelectDatabase(StringSelectDatabase&&) noexcept;
+    StringSelectDatabase& operator=(StringSelectDatabase&&) noexcept;
     StringSelectDatabase(const StringSelectDatabase&);
     StringSelectDatabase& operator=(const StringSelectDatabase&);
 

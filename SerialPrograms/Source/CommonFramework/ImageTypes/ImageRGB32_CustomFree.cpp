@@ -27,7 +27,7 @@ ImageRGB32_CustomFree::~ImageRGB32_CustomFree(){
     }
 }
 
-ImageRGB32_CustomFree::ImageRGB32_CustomFree(ImageRGB32_CustomFree&& x)
+ImageRGB32_CustomFree::ImageRGB32_CustomFree(ImageRGB32_CustomFree&& x) noexcept
     : m_buffer(x.m_buffer)
     , m_bytes_per_row(x.m_bytes_per_row)
     , m_width(x.m_width)

@@ -26,8 +26,8 @@ namespace PokemonAutomation{
 
 
 AudioTemplate::~AudioTemplate(){}
-AudioTemplate::AudioTemplate(AudioTemplate&& x) = default;
-AudioTemplate& AudioTemplate::operator=(AudioTemplate&& x) = default;
+AudioTemplate::AudioTemplate(AudioTemplate&& x) noexcept = default;
+AudioTemplate& AudioTemplate::operator=(AudioTemplate&& x) noexcept = default;
 AudioTemplate::AudioTemplate(const AudioTemplate&) = default;
 AudioTemplate& AudioTemplate::operator=(const AudioTemplate&) = default;
 

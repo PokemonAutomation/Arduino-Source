@@ -33,8 +33,8 @@ private:
 
 
 
-ThreadHandle::ThreadHandle(ThreadHandle&& x) = default;
-ThreadHandle& ThreadHandle::operator=(ThreadHandle&& x) = default;
+ThreadHandle::ThreadHandle(ThreadHandle&& x) noexcept = default;
+ThreadHandle& ThreadHandle::operator=(ThreadHandle&& x) noexcept = default;
 ThreadHandle::ThreadHandle(const ThreadHandle& x) = default;
 ThreadHandle& ThreadHandle::operator=(const ThreadHandle& x) = default;
 ThreadHandle::~ThreadHandle() = default;

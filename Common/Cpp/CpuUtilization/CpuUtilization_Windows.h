@@ -19,8 +19,8 @@ class WinApiHandleHolder;
 
 class ThreadHandle{
 public:
-    ThreadHandle(ThreadHandle&& x);
-    ThreadHandle& operator=(ThreadHandle&& x);
+    ThreadHandle(ThreadHandle&& x) noexcept;
+    ThreadHandle& operator=(ThreadHandle&& x) noexcept;
     ThreadHandle(const ThreadHandle& x);
     ThreadHandle& operator=(const ThreadHandle& x);
     ~ThreadHandle();

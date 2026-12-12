@@ -24,8 +24,8 @@ namespace PokemonAutomation{
 class PackedBinaryMatrix{
 public:
     //  Rule of 5
-    PackedBinaryMatrix(PackedBinaryMatrix&& x) : m_matrix(std::move(x.m_matrix)) {}
-    void operator=(PackedBinaryMatrix&& x){ m_matrix = std::move(x.m_matrix); }
+    PackedBinaryMatrix(PackedBinaryMatrix&& x) noexcept : m_matrix(std::move(x.m_matrix)) {}
+    void operator=(PackedBinaryMatrix&& x) noexcept{ m_matrix = std::move(x.m_matrix); }
 //    PackedBinaryMatrix(const PackedBinaryMatrix& x) : m_matrix(x.m_matrix->clone()) {}
 //    void operator=(const PackedBinaryMatrix& x){ m_matrix = x.m_matrix->clone(); }
 

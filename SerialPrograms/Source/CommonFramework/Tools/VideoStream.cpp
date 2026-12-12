@@ -15,7 +15,7 @@ namespace PokemonAutomation{
 
 
 
-VideoStream::VideoStream(VideoStream&& x) = default;
+VideoStream::VideoStream(VideoStream&& x) noexcept = default;
 VideoStream::~VideoStream(){
     m_overlay.remove_stat(*m_audio_pivot);
     m_overlay.remove_stat(*m_video_pivot);

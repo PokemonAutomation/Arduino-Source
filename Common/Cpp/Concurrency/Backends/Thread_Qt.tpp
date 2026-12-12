@@ -78,8 +78,8 @@ struct Thread::Data : public QThread{
 
 
 // Move semantics - same as std::thread (move-only, no copy)
-Thread::Thread(Thread&&) = default;
-Thread& Thread::operator=(Thread&&) = default;
+Thread::Thread(Thread&&) noexcept = default;
+Thread& Thread::operator=(Thread&&) noexcept = default;
 
 // CRITICAL: Destructor automatically joins thread (unlike std::thread)
 // - std::thread calls std::terminate() if destroyed while joinable (crashes!)

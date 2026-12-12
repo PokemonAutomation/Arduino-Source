@@ -78,8 +78,8 @@ struct StringSelectDatabase::Data{
 
 
 StringSelectDatabase::~StringSelectDatabase() = default;
-StringSelectDatabase::StringSelectDatabase(StringSelectDatabase&&) = default;
-StringSelectDatabase& StringSelectDatabase::operator=(StringSelectDatabase&&) = default;
+StringSelectDatabase::StringSelectDatabase(StringSelectDatabase&&) noexcept = default;
+StringSelectDatabase& StringSelectDatabase::operator=(StringSelectDatabase&&) noexcept = default;
 StringSelectDatabase::StringSelectDatabase(const StringSelectDatabase&) = default;
 StringSelectDatabase& StringSelectDatabase::operator=(const StringSelectDatabase&) = default;
 StringSelectDatabase::StringSelectDatabase()

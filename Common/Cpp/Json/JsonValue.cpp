@@ -90,13 +90,13 @@ JsonParseException::JsonParseException(
 JsonValue::~JsonValue(){
     clear();
 }
-JsonValue::JsonValue(JsonValue&& x)
+JsonValue::JsonValue(JsonValue&& x) noexcept
     : m_type(x.m_type)
     , u(x.u)
 {
     x.m_type = JsonType::EMPTY;
 }
-void JsonValue::operator=(JsonValue&& x){
+void JsonValue::operator=(JsonValue&& x) noexcept{
     if (this == &x){
         return;
     }

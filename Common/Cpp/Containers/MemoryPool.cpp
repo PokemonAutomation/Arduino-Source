@@ -19,7 +19,7 @@ MemoryPool::~MemoryPool(){
     release_unused();
 }
 
-MemoryPool::MemoryPool(MemoryPool&& x)
+MemoryPool::MemoryPool(MemoryPool&& x) noexcept
     : m_allocation_size(x.m_allocation_size)
     , m_max_allocations(x.m_max_allocations)
     , m_current_allocations(x.m_current_allocations)

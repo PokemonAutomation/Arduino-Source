@@ -23,7 +23,7 @@ namespace Kernels{
 template <typename Tile>
 SparseBinaryMatrixCore<Tile>::~SparseBinaryMatrixCore(){}
 template <typename Tile>
-SparseBinaryMatrixCore<Tile>::SparseBinaryMatrixCore(SparseBinaryMatrixCore&& x)
+SparseBinaryMatrixCore<Tile>::SparseBinaryMatrixCore(SparseBinaryMatrixCore&& x) noexcept
     : m_logical_width(x.m_logical_width)
     , m_logical_height(x.m_logical_height)
     , m_tile_width(x.m_tile_width)
@@ -36,7 +36,7 @@ SparseBinaryMatrixCore<Tile>::SparseBinaryMatrixCore(SparseBinaryMatrixCore&& x)
     x.m_tile_height = 0;
 }
 template <typename Tile>
-void SparseBinaryMatrixCore<Tile>::operator=(SparseBinaryMatrixCore&& x){
+void SparseBinaryMatrixCore<Tile>::operator=(SparseBinaryMatrixCore&& x) noexcept{
     m_logical_width = x.m_logical_width;
     m_logical_height = x.m_logical_height;
     m_tile_width = x.m_tile_width;
