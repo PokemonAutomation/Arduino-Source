@@ -4,7 +4,7 @@
  *
  *  The "AbstractServerSocket" implementation of "AbstractHttpServer": a
  *  minimal HTTP/1.1 server on the platform's default server socket
- *  backend, for a single local client that issues one request at a time.
+ *  backend, for local clients. It serves several connections at once.
  *  The request/response types, the handler contract, and the threading
  *  rules are in "AbstractHttpServer.h"; this file documents the
  *  implementation.
@@ -63,7 +63,6 @@ private:
     //  AbstractServerSocket::Listener.
     virtual void on_listen_finished(const std::string& error_message) override;
     virtual void on_connect(AbstractServerSocket::ConnectionPtr connection) override;
-    virtual void on_connect_rejected() override;
     virtual void on_receive_data(
         AbstractServerSocket::ConnectionPtr connection,
         const void* data,
@@ -119,13 +118,21 @@ private:
     //  connection.
     void connection_task(const std::shared_ptr<Connection>& conn);
 
+    //  Blocks until every connection task in "m_tasks" has finished,
+    //  including tasks dispatched while it waits. Used by "stop()".
+    void wait_for_tasks();
+
     //  Parses one complete request out of "buffer", removing it on
     //  success. Must be called with "conn->lock" held.
     static ParsedRequest try_parse(std::string& buffer);
 
+    //  The connection whose transport is "socket", or nullptr if the
+    //  server no longer serves it. "m_lock" must be held.
+    std::shared_ptr<Connection> find_connection(const AbstractServerSocket::ConnectionPtr& socket) const;
+
     //  Marks the connection dead and closes its transport. No-op if the
     //  transport is already closed; it can only ever affect this
-    //  connection, never a later client's.
+    //  connection, never another client's.
     void end_connection(const std::shared_ptr<Connection>& conn);
 
     //  Writes "bytes" to the connection completely; returns false (and
@@ -149,11 +156,12 @@ private:
 private:
     ThreadPool& m_thread_pool;
 
-    //  Guards m_socket, m_connection, and m_handler. Never held across a
+    //  Guards m_socket, m_connections, and m_handler. Never held across a
     //  blocking wait, a task destruction, or a socket destruction.
     mutable Mutex m_lock;
     std::unique_ptr<AbstractServerSocket> m_socket;
-    std::shared_ptr<Connection> m_connection;
+    //  The connections whose task is running.
+    std::vector<std::shared_ptr<Connection>> m_connections;
     Handler m_handler;
 
     //  Guards m_tasks. Never held while an AsyncTask destructor runs:

@@ -2,18 +2,19 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  The interface of a minimal HTTP/1.1 server, for a single local client
- *  that issues one request at a time (for example, an MCP client talking
- *  to the AI Agent Server). Implementations own the transport; this class
- *  owns the request/response types, the handler contract, and the
- *  lifecycle events.
+ *  The interface of a minimal HTTP/1.1 server, for local clients (for
+ *  example, an MCP client talking to the MCP server). Implementations own
+ *  the transport; this class owns the request/response types, the
+ *  handler contract, and the lifecycle events.
  *
  *  Design notes:
- *  - One connection at a time: while a client is connected, additional
- *    clients are rejected ("on_connect_rejected").
- *  - Requests are processed strictly in order. Bytes of a pipelined
- *    request simply wait in the buffer until the previous response has
- *    been sent.
+ *  - Several connections at a time: a client may open a second
+ *    connection while its first one is still open, e.g. an MCP client
+ *    that sends a request next to an event stream it holds open.
+ *  - On each connection, requests are processed strictly in order. Bytes
+ *    of a pipelined request simply wait in the buffer until the previous
+ *    response has been sent. Requests on different connections are
+ *    handled at the same time, so the "Handler" must be thread-safe.
  *  - The "Handler" may block for a long time; it runs on a thread from
  *    the implementation's thread pool. Poll
  *    "HandlerContext::connection_alive()" between long-running steps to
@@ -99,7 +100,7 @@ public:
     //  Runs on a thread from the implementation's thread pool, never on
     //  the transport's connection thread. It may block (for example,
     //  while a tool runs on the program thread), but it must eventually
-    //  return: "stop()" blocks until the in-flight handler returns. It
+    //  return: "stop()" blocks until the in-flight handlers return. It
     //  must not throw; exceptions are turned into a 500 response.
     using Handler = std::function<void(const Request& request, Response& response, HandlerContext& context)>;
 
@@ -113,11 +114,7 @@ public:
         //  Called when a client connects.
         virtual void on_connect(){}
 
-        //  Called when a second client tries to connect while one is
-        //  already connected; that client is immediately closed.
-        virtual void on_connect_rejected(){}
-
-        //  Called when the client disconnects (a server-side "stop()" does
+        //  Called when a client disconnects (a server-side "stop()" does
         //  not report a disconnect).
         virtual void on_disconnect(const std::string& error_message){}
     };
@@ -140,9 +137,9 @@ public:
     //  already started.
     virtual void start(const std::string& address, uint16_t port, Handler handler) = 0;
 
-    //  Stops the server and blocks until it is fully down: the active
-    //  connection is closed, the in-flight handler (if any) is waited
-    //  for, and the transport's worker threads are joined. Afterwards
+    //  Stops the server and blocks until it is fully down: every
+    //  connection is closed, the in-flight handlers are waited for, and
+    //  the transport's worker threads are joined. Afterwards
     //  "start()" can be called again.
     virtual void stop() = 0;
 

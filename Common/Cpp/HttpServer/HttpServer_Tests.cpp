@@ -180,7 +180,6 @@ struct TestServerListener : HttpServer::Listener{
     //  Protected by "waiter.lock" (written by the socket's thread).
     std::string last_listen_error;
     std::atomic<int> connected{0};
-    std::atomic<int> rejected{0};
     std::atomic<int> disconnected{0};
 
     virtual void on_listen_finished(const std::string& error_message) override{
@@ -199,11 +198,6 @@ struct TestServerListener : HttpServer::Listener{
 
     virtual void on_connect() override{
         connected++;
-        waiter.notify();
-    }
-
-    virtual void on_connect_rejected() override{
-        rejected++;
         waiter.notify();
     }
 
@@ -1135,9 +1129,8 @@ public:
         if (error.empty()){
             //  Connect the second client while the first connection's
             //  handler is still blocked on the gate. Waiting for the
-            //  second on_connect guarantees the second connection has
-            //  replaced the first one in the server by the time the gate
-            //  is released.
+            //  second on_connect guarantees the second connection is
+            //  being served by the time the gate is released.
             if (!client_b.connect(port)){
                 error = "The second client did not connect";
             }else if (!server_listener.waiter.wait_for(
@@ -1309,8 +1302,11 @@ public:
 };
 
 
-//  While one client is connected, a second one is rejected.
-class Test_Http2_RejectSecondClient : public TestHttpServer{
+//  The server serves two clients at once: while the first client's
+//  handler is blocked, a second client connects and gets its own
+//  response. Once the handler is released, the first client gets its
+//  response too.
+class Test_Http2_TwoClientsAtOnce : public TestHttpServer{
 public:
     using TestHttpServer::TestHttpServer;
 
@@ -1319,9 +1315,20 @@ public:
         HttpServer server(m_thread_pool);
         server.add_listener(server_listener);
 
-        auto handler = [](const HttpServer::Request&, HttpServer::Response& response, HttpServer::HandlerContext&){
+        HandlerGate gate;
+        std::atomic<bool> slow_started{false};
+        auto handler = [&gate, &slow_started](
+            const HttpServer::Request& request,
+            HttpServer::Response& response,
+            HttpServer::HandlerContext&
+        ){
+            if (request.path == "/slow"){
+                slow_started = true;
+                gate.started.notify();
+                gate.wait_for_release(HTTP_TEST_WAIT);
+            }
             response.status = 200;
-            response.body = "ok";
+            response.body = request.path;
         };
 
         uint16_t port;
@@ -1329,28 +1336,231 @@ public:
             return "Failed to start the server";
         }
 
+        const auto expected_response = [](const std::string& body){
+            return
+                "HTTP/1.1 200 OK\r\n"
+                "Content-Length: " + std::to_string(body.size()) + "\r\n"
+                "Connection: keep-alive\r\n"
+                "\r\n" + body;
+        };
+
         std::string error;
-        {
-            TestClient first(m_thread_pool);
-            if (!first.connect(port)){
-                error = "The first client did not connect";
-            }else if (!server_listener.waiter.wait_for(
-                HTTP_TEST_WAIT,
-                [&server_listener]{ return server_listener.connected.load() >= 1; }
+        TestClient slow_client(m_thread_pool);
+        TestClient fast_client(m_thread_pool);
+        if (!slow_client.connect(port)){
+            error = "The first client did not connect";
+        }else if (!slow_client.send_all(
+            "POST /slow HTTP/1.1\r\n"
+            "Content-Length: 1\r\n"
+            "\r\n"
+            "x"
+        )){
+            error = "The first client did not send the request";
+        }else if (!gate.started.wait_for(
+            HTTP_TEST_WAIT,
+            [&slow_started]{ return slow_started.load(); }
+        )){
+            error = "The first client's handler did not start";
+        }
+
+        //  The first client's handler is blocked: the second client must
+        //  still be served.
+        if (error.empty()){
+            const std::string expected = expected_response("/fast");
+            if (!fast_client.connect(port)){
+                error = "The second client did not connect while the first was connected";
+            }else if (!fast_client.send_all(
+                "POST /fast HTTP/1.1\r\n"
+                "Content-Length: 1\r\n"
+                "\r\n"
+                "y"
             )){
-                error = "The server did not call on_connect";
-            }else{
-                TestClient second(m_thread_pool);
-                second.connect(port);   //  May complete at the TCP level; the server closes it.
-                if (!server_listener.waiter.wait_for(
-                    HTTP_TEST_WAIT,
-                    [&server_listener]{ return server_listener.rejected.load() >= 1; }
-                )){
-                    error = "The server did not call on_connect_rejected";
-                }
+                error = "The second client did not send the request";
+            }else if (!fast_client.wait_for_bytes(expected.size())
+                || fast_client.received_snapshot() != expected
+            ){
+                error = "The second client did not get its response while the first handler was blocked:\n"
+                    + fast_client.received_snapshot();
+            }else if (slow_client.received_snapshot() != ""){
+                error = "The first client got a response before its handler returned";
             }
         }
 
+        gate.release();
+
+        if (error.empty()){
+            const std::string expected = expected_response("/slow");
+            if (!slow_client.wait_for_bytes(expected.size())
+                || slow_client.received_snapshot() != expected
+            ){
+                error = "The first client did not get its response:\n" + slow_client.received_snapshot();
+            }
+        }
+
+        server.stop();
+        if (!error.empty()){
+            return error;
+        }
+        return true;
+    }
+};
+
+
+//  The server's idle timeout: "IDLE_TIMEOUT" in HttpServer.cpp.
+constexpr std::chrono::seconds SERVER_IDLE_TIMEOUT{10};
+
+
+//  The idle timeout, with three clients at once so the test takes one
+//  timeout (about 12 s) instead of three:
+//  1. A keep-alive connection that goes quiet after a response is closed
+//     after the timeout, with nothing more sent to it.
+//  2. A connection stuck in a partial request (headers sent, body not)
+//     gets "408 Request Timeout" and is closed.
+//  3. A handler that runs longer than the timeout doesn't count as idle
+//     time: its connection stays open after the response and serves the
+//     next request.
+class Test_Http2_IdleTimeout : public TestHttpServer{
+public:
+    using TestHttpServer::TestHttpServer;
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        using std::chrono::steady_clock;
+
+        TestServerListener server_listener;
+        HttpServer server(m_thread_pool);
+        server.add_listener(server_listener);
+
+        //  "/slow" blocks for longer than the idle timeout, or until the
+        //  test releases it early after a failure.
+        HandlerGate gate;
+        auto handler = [&gate](
+            const HttpServer::Request& request,
+            HttpServer::Response& response,
+            HttpServer::HandlerContext&
+        ){
+            if (request.path == "/slow"){
+                gate.wait_for_release(SERVER_IDLE_TIMEOUT + std::chrono::seconds(2));
+            }
+            response.status = 200;
+            response.body = request.path;
+        };
+
+        uint16_t port;
+        if (!start_server(server, server_listener, handler, port)){
+            return "Failed to start the server";
+        }
+
+        const auto request = [](const std::string& path){
+            return
+                "POST " + path + " HTTP/1.1\r\n"
+                "Content-Length: 1\r\n"
+                "\r\n"
+                "x";
+        };
+        const auto expected_response = [](const std::string& body){
+            return
+                "HTTP/1.1 200 OK\r\n"
+                "Content-Length: " + std::to_string(body.size()) + "\r\n"
+                "Connection: keep-alive\r\n"
+                "\r\n" + body;
+        };
+        const auto wait_for_disconnect = [](TestClient& client){
+            return client.waiter.wait_for(
+                HTTP_TEST_WAIT,
+                [&client]{ return client.disconnected.load() >= 1; }
+            );
+        };
+
+        std::string error;
+        TestClient slow_client(m_thread_pool);
+        TestClient quiet_client(m_thread_pool);
+        TestClient partial_client(m_thread_pool);
+
+        //  Start the slow request first: it takes the longest.
+        if (!slow_client.connect(port)){
+            error = "The slow client did not connect";
+        }else if (!slow_client.send_all(request("/slow"))){
+            error = "The slow client did not send its request";
+        }
+
+        //  1. The quiet client gets one response, then sends nothing.
+        steady_clock::time_point quiet_since;
+        if (error.empty()){
+            const std::string expected = expected_response("/quiet");
+            if (!quiet_client.connect(port)){
+                error = "The quiet client did not connect";
+            }else if (!quiet_client.send_all(request("/quiet"))){
+                error = "The quiet client did not send its request";
+            }else if (!quiet_client.wait_for_bytes(expected.size())
+                || quiet_client.received_snapshot() != expected
+            ){
+                error = "The quiet client did not get its response:\n" + quiet_client.received_snapshot();
+            }
+            quiet_since = steady_clock::now();
+        }
+
+        //  2. The partial client sends the headers and 2 of the 5 body
+        //     bytes.
+        if (error.empty()){
+            if (!partial_client.connect(port)){
+                error = "The partial client did not connect";
+            }else if (!partial_client.send_all(
+                "POST /partial HTTP/1.1\r\n"
+                "Content-Length: 5\r\n"
+                "\r\n"
+                "ab"
+            )){
+                error = "The partial client did not send its partial request";
+            }
+        }
+
+        if (error.empty()){
+            if (!wait_for_disconnect(quiet_client)){
+                error = "The server did not close the quiet connection";
+            }else if (steady_clock::now() - quiet_since < SERVER_IDLE_TIMEOUT - std::chrono::seconds(1)){
+                error = "The server closed the quiet connection before the idle timeout";
+            }else if (quiet_client.received_snapshot() != expected_response("/quiet")){
+                error = "The server sent more to the quiet connection before closing it:\n"
+                    + quiet_client.received_snapshot();
+            }
+        }
+
+        if (error.empty()){
+            const std::string expected =
+                "HTTP/1.1 408 Request Timeout\r\n"
+                "Content-Length: 36\r\n"
+                "Connection: close\r\n"
+                "\r\n"
+                "The request did not arrive in time.\n";
+            if (!wait_for_disconnect(partial_client)){
+                error = "The server did not close the partial connection";
+            }else if (partial_client.received_snapshot() != expected){
+                error = "The partial connection did not get a 408:\n" + partial_client.received_snapshot();
+            }
+        }
+
+        //  3. The slow client gets its response after the handler ran
+        //     longer than the idle timeout, and its connection still
+        //     serves the next request.
+        if (error.empty()){
+            const std::string first = expected_response("/slow");
+            const std::string both = first + expected_response("/again");
+            if (!slow_client.wait_for_bytes(first.size())
+                || slow_client.received_snapshot() != first
+            ){
+                error = "The slow client did not get its response:\n" + slow_client.received_snapshot();
+            }else if (slow_client.disconnected.load() != 0){
+                error = "The server closed the slow connection after the handler ran longer than the idle timeout";
+            }else if (!slow_client.send_all(request("/again"))){
+                error = "The slow client did not send its second request";
+            }else if (!slow_client.wait_for_bytes(both.size())
+                || slow_client.received_snapshot() != both
+            ){
+                error = "The slow connection did not serve a second request:\n" + slow_client.received_snapshot();
+            }
+        }
+
+        gate.release();
         server.stop();
         if (!error.empty()){
             return error;
@@ -1658,8 +1868,11 @@ void add_tests_HttpServer(UnitTestDatabase& database, ThreadPool& thread_pool){
     database.add<Test_Http2_StopDuringHandler>(
         thread_pool, "HttpServer - stop() while the handler is running"
     );
-    database.add<Test_Http2_RejectSecondClient>(
-        thread_pool, "HttpServer - A second client is rejected"
+    database.add<Test_Http2_TwoClientsAtOnce>(
+        thread_pool, "HttpServer - Two clients are served at once"
+    );
+    database.add<Test_Http2_IdleTimeout>(
+        thread_pool, "HttpServer - Idle connections are closed, and a stalled request gets a 408"
     );
     database.add<Test_Http2_Http10>(
         thread_pool, "HttpServer - HTTP/1.0 requests are not kept alive"

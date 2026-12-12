@@ -10,8 +10,17 @@
  *  it hands out, so a write that outlives its connection can never
  *  reach a later client's socket.
  *
- *  It handles one connection at a time: a client that connects while
- *  one is active is rejected.
+ *  It serves any number of connections at once. Each connection is
+ *  independent: its callbacks carry the connection they are about, and
+ *  callbacks for different connections may overlap in time.
+ *
+ *  There is no limit on the number of connections, and in the POSIX and
+ *  WinSocket backends each open connection holds a thread. That is fine
+ *  for a server on the loopback address (127.0.0.1), where every client
+ *  is a program on this computer: such a program can already use up
+ *  threads and memory in other ways. All our servers listen there. A
+ *  server that accepts clients from other computers needs a limit and
+ *  an idle timeout of its own (HttpServer has the idle timeout).
  *
  *  Lifecycle: destroying the server stops it and closes every live
  *  connection. The shared ownership only guarantees the connection
@@ -19,7 +28,7 @@
  *  reports the closed connection (is_open() is false, send() returns
  *  0, close() is a no-op).
  *
- *  Thread safety: "start()", "active_connection()",
+ *  Thread safety: "start()", "connections()",
  *  "add_listener()" and "remove_listener()" are safe to call from any
  *  thread. Listener callbacks may be called from any of the backend's
  *  worker threads and may overlap in time; it is always safe to call
@@ -36,6 +45,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 #include "Common/Cpp/ListenerSet.h"
 #include "AbstractServerSocketConnection.h"
 
@@ -58,10 +68,6 @@ public:
         //  connection closes, even if this server is destroyed in the
         //  meantime (see AbstractServerSocketConnection).
         virtual void on_connect(ConnectionPtr connection){}
-
-        //  A new client was rejected because a connection is already
-        //  active.
-        virtual void on_connect_rejected(){}
 
         //  Data arrived on "connection". "data" is only valid for the
         //  duration of this call.
@@ -94,11 +100,14 @@ public:
     //  may be retried. The server stops only when it is destroyed.
     virtual void start(const std::string& address, uint16_t port) = 0;
 
-    //  The connection currently being served, or nullptr when none is
-    //  active. The pointer is valid for the life of that connection
-    //  (see AbstractServerSocketConnection), not just while this call
-    //  is running.
-    virtual ConnectionPtr active_connection() = 0;
+    //  The connections the server is serving, in no particular order.
+    //  A connection stays in the list until the server has finished
+    //  closing it, which can be shortly after its "close()" returns or
+    //  its peer leaves: the list empties once every close has landed.
+    //  The pointers are valid for the life of their connections (see
+    //  AbstractServerSocketConnection), not just while this call is
+    //  running.
+    virtual std::vector<ConnectionPtr> connections() = 0;
 
 
 protected:
