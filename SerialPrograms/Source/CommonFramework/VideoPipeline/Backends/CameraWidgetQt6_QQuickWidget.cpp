@@ -77,8 +77,9 @@ CameraVideoSource::~CameraVideoSource(){
         //  thread, so this happens before (or after, never during) any of them.
         m_frame_state->report_rendered = nullptr;
         m_metaobject.reset();
-        //  Stops the worker thread and destroys the camera, capture session
-        //  and video sink on that thread.
+        //  Skip incoming frames from here on, then destroy the camera, capture
+        //  session and video sink on the worker's event thread.
+        m_worker->request_stop();
         m_worker.reset();
     });
 }
