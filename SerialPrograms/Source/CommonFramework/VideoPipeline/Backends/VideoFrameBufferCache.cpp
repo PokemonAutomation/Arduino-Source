@@ -30,6 +30,7 @@ VideoFrameBufferCache::~VideoFrameBufferCache(){
     //  so unregistering the listener here is safe. Nothing changes an option
     //  during static destruction anyway.
     GlobalSettings::instance().VIDEO_PIPELINE->VIDEO_BUFFER_CACHE_HALF_LIFE.remove_listener(*this);
+
     //  Unregister every entry from the runner. `remove_runnable()` waits for
     //  an in-progress `run()` to finish, and that `run()` takes this cache's
     //  lock, so the lock must not be held here. The shutdown path stops the
@@ -83,6 +84,7 @@ ImageRGB32 VideoFrameBufferCache::make(Resolution resolution){
 
     std::lock_guard<Mutex> lg(m_lock);
     const WallClock now = current_time();
+
     //  Adding the entry to the map is the first allocation. If it throws (a
     //  too-small block size, or `bad_alloc`), `try_emplace` leaves the map
     //  untouched and the exception propagates - strong safety.
@@ -146,7 +148,11 @@ ImageRGB32 VideoFrameBufferCache::make(Resolution resolution){
 
     try{
         return ImageRGB32(std::make_unique<ImageRGB32_CustomFree>(
-            buffer, bytes_per_row, resolution.width, resolution.height, std::move(freer)
+            buffer,
+            bytes_per_row,
+            resolution.width,
+            resolution.height,
+            std::move(freer)
         ));
     }catch (...){
         //  The owner could not be built: hand the block back to the pool and
@@ -181,6 +187,7 @@ void VideoFrameBufferCache::on_config_value_changed(void* object){
 void VideoFrameBufferCache::prune_now(){
     std::lock_guard<Mutex> lg(m_lock);
     collect_free_list_locked();
+
     //  Collect the entries first: pruning one may retire it, which moves its
     //  map node to the free list and invalidates an iterator over
     //  `m_buffer_cache`. The node (and the entry's address) survives the move.
