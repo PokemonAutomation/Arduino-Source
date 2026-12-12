@@ -209,20 +209,22 @@ void ProgramSession::load_historical_stats(){
         m_historical_stats = std::move(stats);
     }
 }
-void ProgramSession::update_historical_stats_with_current(){
-    if (m_current_stats){
-        m_logger.log("Saving historical stats...");
-        bool ok = StatSet::update_file(
-            GlobalSettings::instance().STATS_FILE,
-            m_descriptor.identifier(),
-            *m_current_stats
-        );
-        if (ok){
-            m_logger.log("Stats successfully saved!", COLOR_BLUE);
-        }else{
-            m_logger.log("Unable to save stats.", COLOR_RED);
-            push_error("Unable to save stats.");
-        }
+void ProgramSession::save_stats_to_file(std::string stats_snapshot){
+    if (stats_snapshot.empty()){
+        return;
+    }
+
+    m_logger.log("Saving historical stats...");
+    bool ok = StatSet::update_file(
+        GlobalSettings::instance().STATS_FILE,
+        m_descriptor.identifier(),
+        stats_snapshot
+    );
+    if (ok){
+        m_logger.log("Stats successfully saved!", COLOR_BLUE);
+    }else{
+        m_logger.log("Unable to save stats.", COLOR_RED);
+        push_error("Unable to save stats.");
     }
 }
 
@@ -445,12 +447,24 @@ void ProgramSession::run_program(){
         }
     }
 
+    std::string stats_snapshot;
     {
         std::lock_guard<Mutex> lg(m_lock);
+
+        //  Snapshot the stats while the tracker pointers are guaranteed valid.
+        //  Only the serialization happens under the lock; the file I/O below
+        //  must not run under it, or the UI thread waiting in
+        //  wait_for_finish() would block on m_lock for the duration of the
+        //  write, freezing the UI.
+        if (m_current_stats){
+            stats_snapshot = m_current_stats->to_str(StatsTracker::SAVE_TO_STATS_FILE);
+        }
+
         push_stats();
-        update_historical_stats_with_current();
         set_state(ProgramState::STOPPED);
     }
+
+    save_stats_to_file(std::move(stats_snapshot));
 }
 
 

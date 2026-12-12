@@ -16,6 +16,8 @@ class StatLine{
 public:
     StatLine(StatsTracker& tracker);
     StatLine(const std::string& line);
+    //  Constructs a new line from a timestamp and pre-serialized stats.
+    StatLine(const std::string& time, const std::string& stats);
 
     const std::string& stats() const{ return m_stats; }
     std::string to_str() const;
@@ -31,6 +33,8 @@ class StatList{
 public:
     void operator+=(StatsTracker& tracker);
     void operator+=(const std::string& line);
+    //  Appends a new line stamped with the current time, using pre-serialized stats.
+    void append_stats(const std::string& stats);
 
     size_t size() const{ return m_list.size(); }
     std::string to_str() const;
@@ -60,6 +64,13 @@ public:
         const std::string& filepath,
         const std::string& identifier,
         StatsTracker& tracker
+    );
+    //  Same as above, but takes pre-serialized stats (to_str(SAVE_TO_STATS_FILE))
+    //  so that the file I/O can happen without holding any tracker or session lock.
+    static bool update_file(
+        const std::string& filepath,
+        const std::string& identifier,
+        const std::string& stats
     );
 
 private:

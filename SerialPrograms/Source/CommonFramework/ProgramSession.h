@@ -149,7 +149,10 @@ private:
     void push_error(const std::string& message);
     void push_download_error(const std::string& message);
     void load_historical_stats();
-    void update_historical_stats_with_current();
+    //  Must NOT be called under the lock: it does file I/O and would block
+    //  the UI thread waiting on m_lock. Takes a snapshot string instead of
+    //  touching m_current_stats.
+    void save_stats_to_file(std::string stats_snapshot);
 
 
 private:
@@ -173,7 +176,6 @@ private:
 
     AsyncTask m_program_thread;
 
-//    Mutex m_stats_lock;
     std::unique_ptr<StatsTracker> m_historical_stats;
     std::unique_ptr<StatsTracker> m_current_stats;
 

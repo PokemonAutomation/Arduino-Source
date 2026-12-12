@@ -6,6 +6,7 @@
 
 #include "Common/Cpp/Filesystem/FileIO.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
+#include "Common/Cpp/Concurrency/Mutex.h"
 #include "Common/Cpp/Time.h"
 
 #include "StatsDatabase.h"
@@ -15,6 +16,12 @@
 //using std::endl;
 
 namespace PokemonAutomation{
+
+namespace {
+//  Guards read-modify-write and load operations on the stats file within this
+//  process. Callers must never acquire any other lock while holding this one.
+Mutex s_stats_file_lock;
+}
 
 const std::map<std::string, std::string> STATS_DATABASE_ALIASES{
     {"Dex Rec Finder", "PokemonSwSh:DexRecFinder"},
@@ -46,6 +53,10 @@ const std::map<std::string, std::string> STATS_DATABASE_ALIASES{
 StatLine::StatLine(StatsTracker& tracker)
     : m_time(current_time_to_str())
     , m_stats(tracker.to_str(StatsTracker::SAVE_TO_STATS_FILE))
+{}
+StatLine::StatLine(const std::string& time, const std::string& stats)
+    : m_time(time)
+    , m_stats(stats)
 {}
 StatLine::StatLine(const std::string& line){
     size_t pos = line.find(" - ");
@@ -87,6 +98,9 @@ void StatList::operator+=(StatsTracker& tracker){
 }
 void StatList::operator+=(const std::string& line){
     m_list.emplace_back(line);
+}
+void StatList::append_stats(const std::string& stats){
+    m_list.emplace_back(current_time_to_str(), stats);
 }
 std::string StatList::to_str() const{
     std::string str;
@@ -136,6 +150,10 @@ std::string StatSet::to_str() const{
 }
 
 void StatSet::save_to_file(const std::string& filepath){
+    //  Serializes stats file I/O within this process so that a save running
+    //  outside of any session lock can't interleave with a load or another save.
+    std::lock_guard<Mutex> lg(s_stats_file_lock);
+
     FileIO file(Filesystem::Path(filepath), FileMode::WRITE);
     if (file.is_open()){
         std::string data = to_str();
@@ -143,6 +161,8 @@ void StatSet::save_to_file(const std::string& filepath){
     }
 }
 void StatSet::open_from_file(const std::string& filepath){
+    std::lock_guard<Mutex> lg(s_stats_file_lock);
+
     std::string str;
     if (!file_to_string(filepath, str)){
         return;
@@ -156,6 +176,16 @@ bool StatSet::update_file(
     const std::string& identifier,
     StatsTracker& tracker
 ){
+    return update_file(filepath, identifier, tracker.to_str(StatsTracker::SAVE_TO_STATS_FILE));
+}
+
+bool StatSet::update_file(
+    const std::string& filepath,
+    const std::string& identifier,
+    const std::string& stats
+){
+    std::lock_guard<Mutex> lg(s_stats_file_lock);
+
     std::string data;
     if (Filesystem::exists(filepath) && !file_to_string(filepath, data)){
         return false;
@@ -164,7 +194,7 @@ bool StatSet::update_file(
     StatSet set;
     set.load_from_string(data.c_str());
 
-    set[identifier] += tracker;
+    set[identifier].append_stats(stats);
 
     data = set.to_str();
     FileIO file(Filesystem::Path(filepath), FileMode::WRITE);
