@@ -6,7 +6,6 @@
 
 #include <QCamera>
 #include <QPainter>
-#include <QVideoSink>
 #include "Common/Qt/Redispatch.h"
 #include "CommonFramework/GlobalSettingsPanel.h"
 #include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
@@ -61,7 +60,7 @@ std::unique_ptr<VideoSource> CameraBackend::make_video_source(
 
 
 CameraVideoSource::~CameraVideoSource(){
-    if (!m_capture){
+    if (!m_worker){
         return;
     }
     try{
@@ -71,11 +70,10 @@ CameraVideoSource::~CameraVideoSource(){
 //    cout << "Stopping Camera..." << endl;
 
     run_on_main_thread_and_wait([&]{
-        m_metaobject.reset();
-//        m_camera->stop();
-        m_capture.reset();
-        m_video_sink.reset();
-        m_camera.reset();
+        //  Skip incoming frames from here on, then destroy the camera, capture
+        //  session and video sink on the worker's event thread.
+        m_worker->request_stop();
+        m_worker.reset();
     });
 }
 CameraVideoSource::CameraVideoSource(
@@ -107,8 +105,6 @@ void CameraVideoSource::init(
     VideoFormat desired_format,
     FramesPerSecond desired_fps
 ){
-    m_metaobject.reset(new QObject());
-
     auto cameras = QMediaDevices::videoInputs();
     const QCameraDevice* device = nullptr;
     for (const auto& camera : cameras){
@@ -141,43 +137,14 @@ void CameraVideoSource::init(
         ", FPS: " + std::to_string(m_fps)
     );
 
-    m_camera.reset(new QCamera(*device));
-    m_camera->setCameraFormat(format);
-    m_camera->connect(
-        m_camera.get(), &QCamera::errorOccurred,
-        m_camera.get(), [this](){
-            if (m_camera->error() == QCamera::NoError){
-                return;
-            }
-            m_logger.log("QCamera error: " + m_camera->errorString().toStdString(), COLOR_RED);
-        }
-    );
-    m_camera->start();
-    m_video_sink.reset(new QVideoSink());
-    m_capture.reset(new QMediaCaptureSession());
-    m_capture->setCamera(m_camera.get());
-    m_capture->setVideoSink(m_video_sink.get());
-
-#if 0
-    connect(m_camera.get(), &QCamera::errorOccurred, this, [&](){
-        if (m_camera->error() != QCamera::NoError){
-            m_logger.log("QCamera error: " + m_camera->errorString().toStdString());
-        }
-    });
-#endif
-    //  Direct connection: the handler runs on whichever thread the sink emits
-    //  from, which depends on Qt's platform backend (checked in Qt 6.12):
-    //    - Windows (Media Foundation): the capture callback thread. The next
-    //      frame is only requested after the emit returns, so a slow handler
-    //      backpressures the camera.
-    //    - Linux (GStreamer): the thread that created the sink, which is the
-    //      GUI thread here. Qt queues every frame until that thread gets to
-    //      it, so a busy GUI thread delays each frame's timestamp and its
-    //      arrival in the snapshot cache, and the queue grows meanwhile.
-    //  Either way, keep it fast.
-    m_metaobject->connect(
-        m_video_sink.get(), &QVideoSink::videoFrameChanged,
-        m_camera.get(), [&](const QVideoFrame& frame){
+    //  The camera, capture session and video sink are constructed, started and
+    //  destroyed on the worker thread, so on Linux (where the sink emits on
+    //  the thread that created it) frames never have to be queued onto the GUI
+    //  thread before this handler runs.
+    m_worker.reset(new QCameraWorker(
+        *device,
+        format,
+        [this](const QVideoFrame& frame){
             if (!m_duplicate_filter.accept(frame)){
                 return;
             }
@@ -185,8 +152,13 @@ void CameraVideoSource::init(
             m_last_frame.push_frame(video_frame);
             report_source_frame(std::move(video_frame));
         },
-        Qt::DirectConnection
-    );
+        [this](QCamera::Error error, const QString& error_string){
+            if (error == QCamera::NoError){
+                return;
+            }
+            m_logger.log("QCamera error: " + error_string.toStdString(), COLOR_RED);
+        }
+    ));
 }
 
 
@@ -207,10 +179,10 @@ CameraVideoDisplay::CameraVideoDisplay(QWidget* parent, CameraVideoSource& sourc
 {
     source.add_source_frame_listener(*this);
 }
-//  on_frame() runs on whichever thread the sink emits from (the connection is
-//  direct), which need not be the GUI thread, so it must not touch widget state.
-//  It queues at most one repaint on the GUI thread; paintEvent() then pulls the
-//  latest frame from the source's spinlock-protected cache.
+//  on_frame() runs on the sink's emit thread (the camera worker thread on
+//  Linux, the capture callback thread on Windows), so it must not touch widget
+//  state. It queues at most one repaint on the GUI thread; paintEvent() then
+//  pulls the latest frame from the source's spinlock-protected cache.
 void CameraVideoDisplay::on_frame(std::shared_ptr<const VideoFrame> frame){
     (void)frame;
 
