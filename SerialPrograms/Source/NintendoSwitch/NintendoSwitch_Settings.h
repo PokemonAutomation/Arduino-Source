@@ -14,6 +14,7 @@
 #include "Options/NintendoSwitch_CodeEntrySettingsOption.h"
 #include "Controllers/NintendoSwitch_ControllerSettings.h"
 #include "Controllers/NintendoSwitch_KeyboardMapping.h"
+#include "Controllers/NintendoSwitch_GamepadMapping.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -66,6 +67,9 @@ public:
 
     SectionDividerOption KEYBOARD_SECTION;
     KeyboardMappingOption KEYBOARD_MAPPINGS;
+
+    SectionDividerOption GAMEPAD_SECTION;
+    GamepadMappingOption GAMEPAD_MAPPINGS;
 
 private:
     bool m_loaded = false;

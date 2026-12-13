@@ -35,6 +35,7 @@ const char ProController::NAME[] = "Nintendo Switch: Pro Controller";
 struct ProController::Data{
     ListenerSet<RumbleListener> m_rumble_listeners;
     std::map<KeyboardKey, ProControllerDeltas> m_keyboard_mapping;
+    std::map<GamepadButton, ProControllerDeltas> m_gamepad_mapping;
 };
 
 
@@ -52,12 +53,20 @@ void ProController::remove_listener(RumbleListener& listener){
 ProController::ProController(Logger& logger)
     : m_data(CONSTRUCT_TOKEN)
 {
-    std::vector<std::shared_ptr<EditableTableRow>> mapping =
+    std::vector<std::shared_ptr<EditableTableRow>> keyboard_mapping =
         ConsoleSettings::instance().KEYBOARD_MAPPINGS.PRO_CONTROLLER2.current_refs();
 
-    for (const auto& deltas : mapping){
+    for (const auto& deltas : keyboard_mapping){
         const ProControllerFromKeyboardTableRow& row = static_cast<const ProControllerFromKeyboardTableRow&>(*deltas);
         m_data->m_keyboard_mapping[row.key] += row.snapshot();
+    }
+
+    std::vector<std::shared_ptr<EditableTableRow>> gamepad_mapping =
+        ConsoleSettings::instance().GAMEPAD_MAPPINGS.PRO_CONTROLLER.current_refs();
+
+    for (const auto& deltas : gamepad_mapping){
+        const ProControllerFromGamepadTableRow& row = static_cast<const ProControllerFromGamepadTableRow&>(*deltas);
+        m_data->m_gamepad_mapping[row.gamepad_button] += row.snapshot();
     }
 }
 ProController::~ProController(){
@@ -149,12 +158,12 @@ void ProController::run_controller_input(const ControllerInputState& state){
     case ControllerInputType::HID_Keyboard:{
         ProControllerState controller_state;
         ProControllerDeltas deltas;
-        const KeyboardInputState& lstate = static_cast<const KeyboardInputState&>(state);
+        const KeyboardInputState& keyboard_state = static_cast<const KeyboardInputState&>(state);
         const std::map<KeyboardKey, ProControllerDeltas>& map = m_data->m_keyboard_mapping;
 
     //    cout << "keys() = " << lstate.keys().size() << endl;
 
-        for (KeyboardKey key : lstate.keys()){
+        for (KeyboardKey key : keyboard_state.keys()){
             auto iter = map.find(key);
             if (iter != map.end()){
                 deltas += iter->second;
@@ -166,7 +175,28 @@ void ProController::run_controller_input(const ControllerInputState& state){
         break;
     }
     case ControllerInputType::StandardGamepad:{
-        const ProControllerState& controller_state = static_cast<const GamepadInputState&>(state).controller_state;
+        ProControllerState controller_state;
+        ProControllerDeltas deltas;
+        const GamepadInputState& gamepad_state = static_cast<const GamepadInputState&>(state);
+
+        for (const auto& [button, mapping] : m_data->m_gamepad_mapping){
+            if (gamepad_state.is_pressed(button)){
+                deltas += mapping;
+            }
+        }
+
+        deltas.to_state(controller_state);
+
+        //  Analog sticks pass through unless a mapped button is moving that stick.
+        if (deltas.left_x == 0 && deltas.left_y == 0){
+            controller_state.left_joystick.x = gamepad_state.left_stick.x;
+            controller_state.left_joystick.y = gamepad_state.left_stick.y;
+        }
+        if (deltas.right_x == 0 && deltas.right_y == 0){
+            controller_state.right_joystick.x = gamepad_state.right_stick.x;
+            controller_state.right_joystick.y = gamepad_state.right_stick.y;
+        }
+
         execute_state(controller_state);
         break;
     }
