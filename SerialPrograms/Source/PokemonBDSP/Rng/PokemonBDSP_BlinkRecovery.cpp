@@ -30,7 +30,7 @@ using namespace Pokemon;
 using namespace std::chrono_literals;
 
 
-// watches for movement where eyes will be, and returns ready when things are reasonably still
+//  watches for movement where eyes will be, and returns ready when things are reasonably still
 static bool blink_scene_ready(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -239,8 +239,8 @@ std::vector<std::vector<BlinkEvent>> build_blink_streams(
     const std::vector<double>& thresholds,
     WallClock origin
 ){
-    const double unfinished_seconds = 0.7;  // Very recent blinks may not yet be finished
-    
+    const double unfinished_seconds = 0.7;  //  Very recent blinks may not yet be finished
+
     std::vector<std::vector<BlinkEvent>> streams;
     for (size_t c = 0; c < matches.size(); c++){
         std::vector<BlinkEvent> stream = group_blinks(extract_blinks(matches[c], thresholds[c], origin));
@@ -271,7 +271,7 @@ static void trim_to_window(
     WallClock origin,
     size_t keep
 ){
-    // cut blinks before a shared time for all watchers
+    //  cut blinks before a shared time for all watchers
     double cut = 0;
     bool any = false;
     for (const std::vector<BlinkEvent>& stream : streams){
@@ -374,8 +374,8 @@ static size_t summarize_streams(
     return events;
 }
 
-// returns true when any stream has grown since the last call
-// used to only resolve when there is new information
+//  returns true when any stream has grown since the last call
+//  used to only resolve when there is new information
 static bool any_new_blinks(
     const std::vector<std::vector<BlinkEvent>>& streams,
     WallClock origin,
@@ -634,7 +634,7 @@ BlinkRecovery recover_state_from_blinks(
             std::vector<std::vector<uint8_t>> slot_orders;
             if (config.find_other_slots){
                 //  The candidate's slots first, then every way to place the watchers in the tick.
-                //  Moving all of them by the same amount only renumbers the state, 
+                //  Moving all of them by the same amount only renumbers the state,
                 //  so each placement is tried once, with the earliest at slot 0.
                 if (have_candidate && candidate_slots.size() == streams.size()){
                     slot_orders.emplace_back(candidate_slots);
@@ -782,8 +782,8 @@ BlinkRecovery recover_state_from_blinks(
                 anchor_stream = w;
             }
         }
-        //  Every character rolls at the same moment, so anchor on that watcher's roll in the same tick. 
-        // Re-anchoring expects the anchor to be on its slot.
+        //  Every character rolls at the same moment, so anchor on that watcher's roll in the same tick.
+        //  Re-anchoring expects the anchor to be on its slot.
         anchor_advance = anchor_advance + winning_slots[anchor_stream] - winning_slots[newest_stream];
         env.log("Re-anchoring will read " + watchers[anchor_stream]->label() + "'s blinks.");
         if (config.find_other_slots){
@@ -1146,9 +1146,9 @@ BlinkRecovery reidentify_state_from_blinks(
             }
         }
 
-        //  The clock and target search take each tick to start on a multiple of the humanoid count. 
-        //  If advances were introduced after a previous solve, this may no longer be true, 
-        //  so move the state forward to the start of a tick and number from there. 
+        //  The clock and target search take each tick to start on a multiple of the humanoid count.
+        //  If advances were introduced after a previous solve, this may no longer be true,
+        //  so move the state forward to the start of a tick and number from there.
         uint64_t rebase = 0;
         if (slots_known){
             rebase = (best->advance - config.slots[best->stream]) % config.humanoids;
@@ -1247,7 +1247,7 @@ enum class ReanchorResult{
     Mismatch,       //  the blinks don't fit the clock
 };
 
-// re-derive the newest blink's advance from the recovered state
+//  re-derive the newest blink's advance from the recovered state
 static ReanchorResult reanchor_absolute(
     const BlinkRecovery& recovery,
     const std::vector<std::vector<BlinkEvent>>& streams,
@@ -1297,7 +1297,7 @@ static ReanchorResult reanchor_absolute(
         chain.last_time - clock.time_of_advance(result.advances_to_last_blink)
     ).count();
 
-    // the clock drifts by well under a tenth of a second between re-anchors
+    //  the clock drifts by well under a tenth of a second between re-anchors
     if (std::abs(drift_seconds) > config.max_reanchor_drift_seconds){
         mismatch = "They fit advance " + std::to_string(result.advances_to_last_blink)
             + ", but that would move the clock " + tostr_fixed(drift_seconds, 3)
@@ -1426,7 +1426,7 @@ HoldResult hold_and_reanchor(
             - std::chrono::duration_cast<WallDuration>(
                 std::chrono::duration<double>(lead_seconds)
             );
-        // the press is timed off this anchor, so this is the most valuable check
+        //  the press is timed off this anchor, so this is the most valuable check
         bool leaving = current_time() >= leave_at;
         if (!leaving){
             subcontext.wait_until(std::min({

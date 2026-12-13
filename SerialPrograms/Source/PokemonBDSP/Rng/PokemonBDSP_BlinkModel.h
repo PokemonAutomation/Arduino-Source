@@ -17,8 +17,8 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
-const double BDSP_HUMANOID_TICK_SECONDS = 1.019; // measured, might vary slightly between consoles
-const double BDSP_PRESS_DELAY_SECONDS = 0.4;     // chosen to consistently land within a tick, avoiding its edges
+const double BDSP_HUMANOID_TICK_SECONDS = 1.019;    //  measured, might vary slightly between consoles
+const double BDSP_PRESS_DELAY_SECONDS = 0.4;        //  chosen to consistently land within a tick, avoiding its edges
 const double BDSP_POKEMON_BLINK_MIN_SECONDS = 3.0;
 const double BDSP_POKEMON_BLINK_MAX_SECONDS = 12.0;
 const double BDSP_POKEMON_BLINK_OFFSET_SECONDS = 0.285;
@@ -55,7 +55,7 @@ const size_t BDSP_POKEMON_BLINK_KNOWN_BITS = 4;
 //  Returns false if no roll could have produced this interval at all.
 bool bdsp_pokemon_blink_fraction(double interval_seconds, uint32_t& fraction);
 
-//  Recover just the top BDSP_POKEMON_BLINK_KNOWN_BITS of the fraction, 
+//  Recover just the top BDSP_POKEMON_BLINK_KNOWN_BITS of the fraction,
 //  along with how much timing error that reading could safely absorb.
 //  Returns false only if no roll could have produced this interval.
 bool bdsp_pokemon_blink_bucket_with_margin(
@@ -67,7 +67,7 @@ struct BlinkTick{
     BlinkType type = BlinkType::Single;
 };
 
-// Predict what one humanoid would do over the given number of ticks.
+//  Predict what one humanoid would do over the given number of ticks.
 std::vector<BlinkTick> generate_blink_ticks(
     Pokemon::Xorshift128 rng,
     size_t ticks,

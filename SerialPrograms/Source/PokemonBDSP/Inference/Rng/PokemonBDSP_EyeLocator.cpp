@@ -90,7 +90,7 @@ bool EyeLocator::finish_reference(std::string& failure_reason){
         return false;
     }
 
-    // Get the frame most like all the others
+    //  Get the frame most like all the others
     size_t best = 0;
     double best_score = -2;
     std::vector<double> scores;
@@ -145,7 +145,7 @@ bool EyeLocator::finish_reference(std::string& failure_reason){
         return false;
     }
 
-    // Per pixel: the open-eyed value, and how much it wobbles from noise and leftover sway.
+    //  Per pixel: the open-eyed value, and how much it wobbles from noise and leftover sway.
     m_median = cv::Mat(core_height, core_width, CV_8U);
     m_threshold = cv::Mat(core_height, core_width, CV_32F);
     std::vector<uint8_t> values(cores.size());
@@ -192,7 +192,7 @@ cv::Mat EyeLocator::align(const cv::Mat& grey) const{
         return cv::Mat();
     }
 
-    //  Refine the peak to a fraction of a pixel and shift by that. 
+    //  Refine the peak to a fraction of a pixel and shift by that.
     auto vertex = [](float before, float at, float after){
         float curvature = before - 2 * at + after;
         return curvature == 0 ? 0.0 : 0.5 * (double)(before - after) / (double)curvature;
@@ -299,7 +299,7 @@ bool EyeLocator::add_frame(const ImageViewRGB32& crop, WallClock timestamp){
 
     double core_area = (double)core.cols * (double)core.rows;
     if ((double)changed_area > m_config.maximum_changed_fraction * core_area){
-        // Too much changed at once for a blink.
+        //  Too much changed at once for a blink.
         m_event_valid = false;
     }
     return false;
@@ -344,7 +344,7 @@ void EyeLocator::add_event(const cv::Rect& rect){
         return;
     }
 
-    // Pad, keep inside the centre, then move to reference-crop coordinates.
+    //  Pad, keep inside the centre, then move to reference-crop coordinates.
     int pad = m_config.padding;
     int x0 = std::max(0, place->rect.x - pad);
     int y0 = std::max(0, place->rect.y - pad);

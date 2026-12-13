@@ -55,7 +55,7 @@ struct PlacementCheck{
     size_t spurious = 0;    //  the watcher saw a blink where the RNG has none
 };
 
-//  A missed blink merges two gaps into one, and the merged chain can fit the RNG somewhere else. 
+//  A missed blink merges two gaps into one, and the merged chain can fit the RNG somewhere else.
 //  Checking every tick the stream covers, in both directions, catches that.
 //  "ticks" are the tick offsets of the observed blinks (ticks[0] == 0), and
 //  "first_advance" is the advance of the first one.

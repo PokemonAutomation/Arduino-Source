@@ -87,7 +87,7 @@ double EyeBlinkDetector::match(const ImageViewRGB32& frame, ImageFloatBox* locat
     cv::Point where;
     cv::minMaxLoc(scores, nullptr, &best, nullptr, &where);
 
-    //  The eye rarely sits on a whole pixel. A parabola through the peak and its neighbours, 
+    //  The eye rarely sits on a whole pixel. A parabola through the peak and its neighbours,
     //  per axis, recovers the height and position between pixels.
     const double peak = best;
     double dx = 0;

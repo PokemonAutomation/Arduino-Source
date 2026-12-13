@@ -61,13 +61,13 @@ struct BlinkMatchSample{
 
 struct BdspEyeTemplate{
     std::string label;
-    ImageFloatBox eye_box;      // where the template came from
-    ImageFloatBox search_box;   // a larger area the template is matched within
-    uint8_t slot = 0;           // which of the scene's humanoid rolls in each tick this eye shows
+    ImageFloatBox eye_box;      //  where the template came from
+    ImageFloatBox search_box;   //  a larger area the template is matched within
+    uint8_t slot = 0;           //  which of the scene's humanoid rolls in each tick this eye shows
 };
 
 
-//  Draws a box on the overlay that follows the matched eye from frame to frame, 
+//  Draws a box on the overlay that follows the matched eye from frame to frame,
 //  rather than the static search box, so the user can see the template tracking the sway.
 class EyeBlinkWatcher : public VisualInferenceCallback{
 public:

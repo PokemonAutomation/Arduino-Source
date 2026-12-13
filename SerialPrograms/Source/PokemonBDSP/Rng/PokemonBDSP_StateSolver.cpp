@@ -56,8 +56,8 @@ static size_t count_verified_candidates(
 
 
 //  Double check observations against a candidate state.
-//  One blink that the state has but that was not seen is allowed. 
-//  The state is solved from the blinks that were seen, so a missed blink leaves it correct. 
+//  One blink that the state has but that was not seen is allowed.
+//  The state is solved from the blinks that were seen, so a missed blink leaves it correct.
 static bool verify_samples(
     const Xorshift128State& state,
     const std::vector<BlinkSample>& samples,
@@ -345,7 +345,7 @@ PokemonBlinkSolveResult solve_state_from_pokemon_blinks(
     transitions.reserve(request.intervals.size());
     {
         //  Every blink costs exactly one advance,
-        // so intervals[c] comes from the (c + 1)th roll
+        //  so intervals[c] comes from the (c + 1)th roll
         Gf2Matrix128 transition = step;
         for (size_t c = 0; c < request.intervals.size(); c++){
             if (c != 0){

@@ -573,7 +573,7 @@ private:
 };
 
 
-} // namespace
+}  //  namespace
 
 
 

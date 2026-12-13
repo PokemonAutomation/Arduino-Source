@@ -26,22 +26,22 @@ namespace PokemonBDSP{
 
 
 struct EyeLocateConfig{
-    Milliseconds reference_time = std::chrono::milliseconds(3000);  // Long enough to cover a full sway animation
-    Milliseconds frame_period = std::chrono::milliseconds(33);      // Fast enough to catch a blink
-    Seconds timeout = std::chrono::seconds(60);                     // Long enough to ensure at least a couple of blinks
+    Milliseconds reference_time = std::chrono::milliseconds(3000);  //  Long enough to cover a full sway animation
+    Milliseconds frame_period = std::chrono::milliseconds(33);      //  Fast enough to catch a blink
+    Seconds timeout = std::chrono::seconds(60);                     //  Long enough to ensure at least a couple of blinks
 
-    // sway correction
-    double core_inset = 0.15;           // Remove this fraction of the search box from each side
+    //  sway correction
+    double core_inset = 0.15;           //  Remove this fraction of the search box from each side
     double minimum_alignment = 0.50;
 
-    // handle noise
+    //  handle noise
     double noise_sigmas = 4.0;
     double minimum_difference = 20.0;
     size_t minimum_component_area = 10;
     double maximum_changed_fraction = 0.30;
-    int minimum_event_side = 0;         // events narrower than this (in pixels) are ignored; 0 turns this off
+    int minimum_event_side = 0;         //  events narrower than this (in pixels) are ignored; 0 turns this off
 
-    // group blink frames together
+    //  group blink frames together
     Milliseconds event_gap = std::chrono::milliseconds(250);
     Milliseconds maximum_event_duration = std::chrono::milliseconds(700);
 
@@ -51,8 +51,7 @@ struct EyeLocateConfig{
     int padding = 2;
     int minimum_eye_side = 5;
 
-
-    int minimum_template_side = 20;     // Avoid too tight a crop, which tends to create false positive blinks
+    int minimum_template_side = 20;     //  Avoid too tight a crop, which tends to create false positive blinks
     int minimum_slide = 2;
 
     //  If set (a folder ending in "/"), every crop is also saved there as
@@ -146,8 +145,8 @@ struct EyeLocateResult{
     std::string failure_reason;
 };
 
-// Watch each eye's search_box until that eye has blinked twice in the same place, 
-// and return its eye box.
+//  Watch each eye's search_box until that eye has blinked twice in the same place,
+//  and return its eye box.
 std::vector<EyeLocateResult> locate_eyes(
     Logger& logger,
     VideoFeed& video,

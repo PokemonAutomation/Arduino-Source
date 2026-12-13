@@ -59,7 +59,7 @@ public:
     FloatingPointOption BLINK_TICK_SECONDS;
     MillisecondsOption PRESS_DELAY;
 
-    // Developer mode only: debug output for the blink-based RNG programs.
+    //  Developer mode only: debug output for the blink-based RNG programs.
     SectionDividerOption m_rng_debug;
     BooleanCheckBoxOption SAVE_EYE_LOCATOR_CROPS;
     BooleanCheckBoxOption SAVE_BLINK_RECORDS;

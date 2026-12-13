@@ -448,7 +448,7 @@ bool build_samples(
         return false;
     }
 
-    // Every stream is placed on one grid, anchored at whichever blinked first.
+    //  Every stream is placed on one grid, anchored at whichever blinked first.
     double earliest = streams[0].empty() ? 0 : streams[0][0].seconds;
     for (const std::vector<BlinkEvent>& stream : streams){
         if (stream.empty()){
@@ -502,7 +502,7 @@ bool build_samples(
         samples.begin(), samples.end(),
         [](const BlinkSample& a, const BlinkSample& b){ return a.advance < b.advance; }
     );
-  
+
     uint64_t base = lowest_slot(slots);
     for (BlinkSample& sample : samples){
         sample.advance -= base;
@@ -529,8 +529,8 @@ bool last_blink_anchor(
         return false;
     }
 
-    // The same shared origin build_samples() uses. 
-    // Placing events against a different one would shift every tick index.
+    //  The same shared origin build_samples() uses.
+    //  Placing events against a different one would shift every tick index.
     double earliest = streams[0].empty() ? 0 : streams[0][0].seconds;
     for (const std::vector<BlinkEvent>& stream : streams){
         if (stream.empty()){
@@ -552,7 +552,7 @@ bool last_blink_anchor(
         }
 
         seconds = when;
-        // Numbered exactly as build_samples() numbers it.
+        //  Numbered exactly as build_samples() numbers it.
         advance = ticks.back() * humanoids + slots[s] - lowest_slot(slots);
         stream_index = s;
         found = true;

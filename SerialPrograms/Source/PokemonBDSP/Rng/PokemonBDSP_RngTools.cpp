@@ -136,7 +136,7 @@ bool open_player_blinks(
         if (!wait_for_blink_scene(env, context, player_eye(eye_box), scene, "Overworld blinks")){
             return false;
         }
-        // The box takes two B presses to close. The first press is made now for a quicker close later
+        //  The box takes two B presses to close. The first press is made now for a quicker close later
         pbf_press_button(context, BUTTON_B, 80ms, 600ms);
         context.wait_for_all_requests();
         VideoSnapshot frame = env.console.video().snapshot();
