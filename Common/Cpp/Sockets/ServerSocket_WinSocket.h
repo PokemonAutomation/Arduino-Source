@@ -19,6 +19,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <vector>
 #include <winsock2.h>
 #include "Common/Cpp/Concurrency/AsyncTask.h"
 #include "Common/Cpp/Concurrency/ConditionVariable.h"
@@ -32,7 +33,10 @@ class ThreadPool;
 class ServerSocket_WinSocket;
 
 
-class ServerSocketConnection_WinSocket final : public AbstractServerSocketConnection{
+class ServerSocketConnection_WinSocket final
+    : public AbstractServerSocketConnection
+    , public std::enable_shared_from_this<ServerSocketConnection_WinSocket>
+{
 public:
     virtual bool is_open() const override{
         return m_open.load(std::memory_order_relaxed);
@@ -60,23 +64,26 @@ private:
     {}
 
     //  The connection's own thread (dispatched by the server's accept
-    //  loop via start_thread()): reports the connection to the listeners,
-    //  reads until the peer or the application closes it, and hands the
-    //  state back. The server's bookkeeping (m_active/m_state) is reached
-    //  through the server's report_*()/release_connection() methods; the
-    //  report methods read m_active themselves, so this method only ever
-    //  references "this" - which is safe, because the server drops its
-    //  m_active reference only after it has joined this thread.
+    //  loop via start_thread()): reports the connection to the listeners
+    //  and reads until the peer or the application closes it. It reaches
+    //  the listeners through the server's report_*() methods, passing
+    //  "shared_from_this()" - which is safe, because the server drops its
+    //  m_connections reference only after it has joined this thread.
     void thread_loop();
 
     //  Dispatches the thread. The server calls this exactly once, right
-    //  after it has published the connection in m_active (which is what
+    //  after it has added the connection to m_connections (which is what
     //  keeps the object alive while thread_loop() runs). Defined in the
     //  .cpp: it needs the complete ThreadPool type.
     void start_thread(ThreadPool& thread_pool);
+    //  True once thread_loop() has returned, so the server can join the
+    //  thread without waiting. False if the thread never started.
+    bool thread_finished() const{
+        return m_thread && m_thread.is_finished();
+    }
     //  Joins the thread. The server calls this before it drops its
-    //  m_active reference - to replace the slot or to tear down - because
-    //  m_active is what keeps the object alive while thread_loop() runs.
+    //  m_connections reference, because that reference is what keeps the
+    //  object alive while thread_loop() runs.
     void wait_thread(){
         m_thread.wait_and_ignore_exceptions();
     }
@@ -111,7 +118,7 @@ private:
     std::atomic<SOCKET> m_client;
     //  The task running thread_loop() (empty if the dispatch failed). It
     //  lives in the connection rather than the server, so the server's
-    //  only handle to the connection is m_active.
+    //  only handle to the connection is its m_connections entry.
     AsyncTask m_thread;
     std::atomic<bool> m_open{true};
     std::atomic<bool> m_close_requested{false};
@@ -134,41 +141,30 @@ public:
 
     virtual void start(const std::string& address, uint16_t port) override;
 
-    virtual ConnectionPtr active_connection() override{
-        std::lock_guard<Mutex> lg(m_lock);
-        return m_active;
-    }
+    virtual std::vector<ConnectionPtr> connections() override;
 
 
 private:
     static void ensure_wsa_started();
 
-    //  Stops the server: it stops accepting new connections, closes the
-    //  active connection, and returns the server to State::NOT_RUNNING so
+    //  Stops the server: it stops accepting new connections, closes
+    //  every connection, and returns the server to State::NOT_RUNNING so
     //  the object is fully torn down. It blocks until the worker threads
     //  have exited, so it is private and only called by the destructor.
     void close_and_wait() noexcept;
 
     void accept_thread_loop(std::string address, uint16_t port);
 
-    //  Called from a connection's thread (its thread_loop()); the
-    //  connection does the I/O, the server does the listener dispatch
-    //  and the state bookkeeping. They read the connection from m_active
-    //  (which is still the calling connection for the whole life of the
-    //  thread).
-    void report_connect();
-    void report_receive(const void* data, size_t bytes);
-    void report_disconnect(const std::string& error);
-    //  If "self" is still the active connection, hand its CONNECTED
-    //  state back to the server. Called by the connection thread at
-    //  exit, and by close() before the close becomes visible to the
-    //  peer - a client reconnecting after it observes the close must
-    //  not be rejected by a state that is still winding down. No-op
-    //  otherwise (including for a connection that has already been
-    //  replaced). The m_active slot is kept either way: it anchors the
-    //  connection's lifetime while its thread runs, and the server drops
-    //  the slot only after it has joined that thread.
-    void release_connection(ServerSocketConnection_WinSocket* self);
+    //  Run by the accept loop: joins the threads of the connections that
+    //  have finished and drops them from m_connections.
+    void reap_finished_connections();
+
+    //  Called from a connection's thread (its thread_loop()) with that
+    //  connection; the connection does the I/O, the server does the
+    //  listener dispatch.
+    void report_connect(const ConnectionPtr& connection);
+    void report_receive(const ConnectionPtr& connection, const void* data, size_t bytes);
+    void report_disconnect(const ConnectionPtr& connection, const std::string& error);
 
     //  A start attempt failed (or the server was torn down while the task
     //  was still starting up): mark the task dead so that a retrying
@@ -181,11 +177,10 @@ private:
     friend class ServerSocketConnection_WinSocket;
 
     //  The backend's internal state machine; not part of the application
-    //  API (the listeners and active_connection() are the observables).
+    //  API (the listeners and connections() are the observables).
     enum class State{
         NOT_RUNNING,
         LISTENING,
-        CONNECTED,
         DESTRUCTING,
     };
     std::atomic<State> m_state{State::NOT_RUNNING};
@@ -210,10 +205,10 @@ private:
 
     SOCKET m_listen = INVALID_SOCKET;
 
-    //  The connection currently being served, or empty. The server keeps
-    //  its reference for the connection's life; listeners keep their own,
-    //  so the connection object outlives the server (inert).
-    ConnectionPtr m_active;
+    //  The connections being served. The server keeps a reference until
+    //  it has joined the connection's thread; listeners keep their own,
+    //  so a connection object outlives the server (inert).
+    std::vector<std::shared_ptr<ServerSocketConnection_WinSocket>> m_connections;
 
     //  The start() task: the one live task plus, after a failed attempt,
     //  that attempt's finished task until the next start() replaces it.

@@ -131,7 +131,6 @@ struct Server2EchoListener : AbstractServerSocket::Listener{
     //  Protected by "waiter.lock" (written by the socket's thread).
     std::string last_listen_error;
     std::atomic<int> connected{0};
-    std::atomic<int> rejected{0};
     std::atomic<int> disconnected{0};
     std::atomic<uint64_t> bytes_received{0};
 
@@ -149,11 +148,6 @@ struct Server2EchoListener : AbstractServerSocket::Listener{
 
     virtual void on_connect(AbstractServerSocket::ConnectionPtr) override{
         connected++;
-        waiter.notify();
-    }
-
-    virtual void on_connect_rejected() override{
-        rejected++;
         waiter.notify();
     }
 
@@ -887,10 +881,10 @@ public:
             )){
                 error = "The server did not call on_connect";
             }else{
-                const auto connection = server.active_connection();
-                if (connection == nullptr){
-                    error = "The server has no active connection";
-                }else if (connection->send("ping", 4) != 4){
+                const auto connections = server.connections();
+                if (connections.size() != 1){
+                    error = "The server does not list exactly one connection";
+                }else if (connections[0]->send("ping", 4) != 4){
                     error = "The server did not send the trigger packet";
                 }
             }
@@ -1154,8 +1148,9 @@ private:
 
 
 //  Connection churn against the Qt server backend: repeated
-//  connect/echo/close cycles and rejected connections each exercise the
-//  accepted-socket release path, so no QTcpSocket objects may pile up.
+//  connect/echo/close cycles and extra clients that come and go next to
+//  a connected one each exercise the accepted-socket release path, so no
+//  QTcpSocket objects may pile up.
 class Test_Sockets_Qt_ConnectionChurn : public UnitTest{
 public:
     Test_Sockets_Qt_ConnectionChurn(ThreadPool& thread_pool, std::string name)
@@ -1174,7 +1169,7 @@ public:
         }
 
         constexpr int CYCLES = 20;
-        constexpr int REJECTIONS = 10;
+        constexpr int EXTRA_CLIENTS = 10;
 
         Server2EchoListener server_listener;
         ServerSocket_Qt server(m_thread_pool);
@@ -1278,9 +1273,9 @@ public:
                 }
             }
 
-            //  Phase 2: while a client occupies the server, extra
-            //  connections are rejected; each rejection exercises the
-            //  rejected-socket release path.
+            //  Phase 2: while a client stays connected, extra clients
+            //  connect next to it and leave again; each one exercises the
+            //  accepted-socket release path.
             if (error.empty()){
                 client.connect("127.0.0.1", port);
                 if (!client_listener.waiter.wait_for(
@@ -1289,51 +1284,65 @@ public:
                         return client_listener.connect_finished.load() >= CYCLES + 1;
                     }
                 ) || !client_listener.last_connect_error.empty()){
-                    error = "The client did not reconnect for the rejection phase";
+                    error = "The client did not reconnect for the extra-client phase";
                 }else if (!server_listener.waiter.wait_for(
                     SOCKET_TEST_WAIT,
                     [&server_listener]{ return server_listener.connected.load() == CYCLES + 1; }
                 )){
-                    error = "The server did not call on_connect for the rejection phase";
+                    error = "The server did not call on_connect for the extra-client phase";
                 }else{
-                    for (int i = 0; i < REJECTIONS; i++){
-                        {
-                            ClientListener second_listener;
-                            ClientSocket_Qt second_client(m_thread_pool);
-                            second_client.add_listener(second_listener);
-                            second_client.connect("127.0.0.1", port);
-                            if (!server_listener.waiter.wait_for(
-                                SOCKET_TEST_WAIT,
-                                [&server_listener, i]{
-                                    return server_listener.rejected.load() > i;
-                                }
-                            )){
-                                if (timing_unreliable()){
-                                    return UnitTestResult(
-                                        UnitTestResult::SKIPPED,
-                                        "A socket wait timed out on a starved machine."
-                                    );
-                                }
-                                error = "The server did not reject connection " + std::to_string(i + 1);
-                                break;
+                    for (int i = 0; i < EXTRA_CLIENTS; i++){
+                        ClientListener extra_listener;
+                        ClientSocket_Qt extra_client(m_thread_pool);
+                        extra_client.add_listener(extra_listener);
+                        extra_client.connect("127.0.0.1", port);
+                        if (!server_listener.waiter.wait_for(
+                            SOCKET_TEST_WAIT,
+                            [&server_listener, i]{
+                                return server_listener.connected.load() > CYCLES + 1 + i;
                             }
+                        )){
+                            if (timing_unreliable()){
+                                return UnitTestResult(
+                                    UnitTestResult::SKIPPED,
+                                    "A socket wait timed out on a starved machine."
+                                );
+                            }
+                            error = "The server did not accept extra client " + std::to_string(i + 1);
+                            break;
+                        }
+                        extra_client.close();
+                        if (!server_listener.waiter.wait_for(
+                            SOCKET_TEST_WAIT,
+                            [&server_listener, i]{
+                                return server_listener.disconnected.load() > CYCLES + i;
+                            }
+                        )){
+                            if (timing_unreliable()){
+                                return UnitTestResult(
+                                    UnitTestResult::SKIPPED,
+                                    "A socket wait timed out on a starved machine."
+                                );
+                            }
+                            error = "The server did not call on_disconnect for extra client " + std::to_string(i + 1);
+                            break;
                         }
                     }
                 }
 
-                //  Release the occupying client.
+                //  Release the connected client.
                 client.close();
                 if (error.empty() && !server_listener.waiter.wait_for(
                     SOCKET_TEST_WAIT,
                     [&server_listener]{
-                        return server_listener.disconnected.load() == CYCLES + 1;
+                        return server_listener.disconnected.load() == CYCLES + EXTRA_CLIENTS + 1;
                     }
                 )){
-                    error = "The server did not call on_disconnect after the rejection phase";
+                    error = "The server did not call on_disconnect after the extra-client phase";
                 }
             }
 
-            //  Phase 3: closing the active connection releases the
+            //  Phase 3: closing the connection releases the
             //  accepted socket, and the server must keep working
             //  afterwards.
             if (error.empty()){
@@ -1347,29 +1356,29 @@ public:
                     error = "The client did not reconnect for the close phase";
                 }else if (!server_listener.waiter.wait_for(
                     SOCKET_TEST_WAIT,
-                    [&server_listener]{ return server_listener.connected.load() == CYCLES + 2; }
+                    [&server_listener]{ return server_listener.connected.load() == CYCLES + EXTRA_CLIENTS + 2; }
                 )){
                     error = "The server did not call on_connect for the close phase";
                 }else{
-                    const auto connection = server.active_connection();
-                    if (connection == nullptr){
-                        error = "The server has no active connection for the close phase";
+                    const auto connections = server.connections();
+                    if (connections.size() != 1){
+                        error = "The server does not list exactly one connection for the close phase";
                     }else{
-                        connection->close();
+                        connections[0]->close();
 
                         //  close() may return with the close still
                         //  pending on the event thread, so poll for the
-                        //  cleared active connection within the shared
-                        //  budget.
+                        //  server to drop the connection within the
+                        //  shared budget.
                         const auto s0 = std::chrono::steady_clock::now();
                         while (
-                            server.active_connection() != nullptr
+                            !server.connections().empty()
                             && std::chrono::steady_clock::now() - s0 < SOCKET_TEST_WAIT
                         ){
                             std::this_thread::sleep_for(std::chrono::milliseconds(10));
                         }
-                        if (server.active_connection() != nullptr){
-                            error = "The server still has an active connection after close()";
+                        if (!server.connections().empty()){
+                            error = "The server still lists the connection after close()";
                         }
                     }
                 }
@@ -1387,7 +1396,7 @@ public:
                     error = "The client could not reconnect after close()";
                 }else if (!server_listener.waiter.wait_for(
                     SOCKET_TEST_WAIT,
-                    [&server_listener]{ return server_listener.connected.load() == CYCLES + 3; }
+                    [&server_listener]{ return server_listener.connected.load() == CYCLES + EXTRA_CLIENTS + 3; }
                 )){
                     error = "The server did not call on_connect after close()";
                 }else if (client.send("pong", 4) != 4){
@@ -1408,7 +1417,7 @@ public:
                 if (!server_listener.waiter.wait_for(
                     SOCKET_TEST_WAIT,
                     [&server_listener]{
-                        return server_listener.disconnected.load() == CYCLES + 2;
+                        return server_listener.disconnected.load() == CYCLES + EXTRA_CLIENTS + 2;
                     }
                 )){
                     error = "The server did not call on_disconnect for the final connection";
@@ -1416,19 +1425,16 @@ public:
             }
 
             //  Final counter check: the CYCLES phase-1 connections, the
-            //  phase-2 occupant, and the two phase-3 connections; the
-            //  server-side close() itself is not reported as a
-            //  disconnect.
+            //  phase-2 connection and extra clients, and the two phase-3
+            //  connections; the server-side close() itself is not
+            //  reported as a disconnect.
             if (error.empty()){
-                if (server_listener.connected.load() != CYCLES + 3){
-                    error = "Expected " + std::to_string(CYCLES + 3) + " on_connect callbacks, got "
+                if (server_listener.connected.load() != CYCLES + EXTRA_CLIENTS + 3){
+                    error = "Expected " + std::to_string(CYCLES + EXTRA_CLIENTS + 3) + " on_connect callbacks, got "
                         + std::to_string(server_listener.connected.load());
-                }else if (server_listener.disconnected.load() != CYCLES + 2){
-                    error = "Expected " + std::to_string(CYCLES + 2) + " on_disconnect callbacks, got "
+                }else if (server_listener.disconnected.load() != CYCLES + EXTRA_CLIENTS + 2){
+                    error = "Expected " + std::to_string(CYCLES + EXTRA_CLIENTS + 2) + " on_disconnect callbacks, got "
                         + std::to_string(server_listener.disconnected.load());
-                }else if (server_listener.rejected.load() != REJECTIONS){
-                    error = "Expected " + std::to_string(REJECTIONS) + " on_connect_rejected callbacks, got "
-                        + std::to_string(server_listener.rejected.load());
                 }else if (server_listener.bytes_received.load() != 4 * (CYCLES + 1)){
                     error = "Expected " + std::to_string(4 * (CYCLES + 1)) + " received bytes, got "
                         + std::to_string(server_listener.bytes_received.load());
