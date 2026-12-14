@@ -1833,6 +1833,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h
     Source/PokemonBDSP/Rng/PokemonBDSP_RngCalibration.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngDatabases.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h
     Source/PokemonBDSP/Rng/PokemonBDSP_RngDisplays.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h
     Source/PokemonBDSP/Rng/PokemonBDSP_RngExecution.cpp

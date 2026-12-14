@@ -108,6 +108,7 @@ private:
 
 class BdspRngFilterTable : public EditableTableOption_t<BdspRngFilterRow>{
 public:
+    //  Starts with one row, for any shiny.
     //  Only eggs can have a hidden ability, so only they should set "p_allow_hidden_ability".
     BdspRngFilterTable(
         const std::string& label,

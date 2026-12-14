@@ -6,7 +6,6 @@
 
 #include <algorithm>
 #include <atomic>
-#include <cctype>
 #include <chrono>
 #include <functional>
 #include <vector>
@@ -23,10 +22,7 @@
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_Superscalar.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
-#include "Pokemon/Pokemon_RngStatsDatabase.h"
 #include "Pokemon/Pokemon_Strings.h"
-#include "Pokemon/Resources/Pokemon_PokemonNames.h"
-#include "VideoGames/PokemonSwSh/Resources/PokemonSwSh_PokemonSprites.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Inference/Sounds/PokemonBDSP_ShinySoundDetector.h"
 #include "PokemonBDSP/Programs/PokemonBDSP_GameEntry.h"
@@ -35,6 +31,7 @@
 #include "PokemonBDSP/Programs/Eggs/PokemonBDSP_EggRoutines.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngExecution.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP_DaycareNavigation.h"
@@ -64,38 +61,15 @@ const std::chrono::minutes HATCH_TIMEOUT(10);
 const ImageFloatBox DAYCARE_EYE_BOX(0.4759, 0.5017, 0.0259, 0.0490);
 
 
-static const RngStatsDatabase& bdsp_rng_stats(){
-    static const RngStatsDatabase database("PokemonBDSP/Rng/BaseStats.json");
-    return database;
-}
-
 //  Every species with stats. The option keeps a reference, so this lives for the whole run.
 static const StringSelectDatabase& species_database(){
     static const StringSelectDatabase database = [](){
         StringSelectDatabase ret;
         for (const auto& item : bdsp_rng_stats()){
-            std::string display = item.first;
-            try{
-                display = get_pokemon_name(item.first).display_name();
-            }catch (...){}
-            const SpriteDatabase::Sprite* sprite = PokemonSwSh::ALL_POKEMON_SPRITES().get_nothrow(item.first);
-            ret.add_entry(StringSelectEntry(item.first, display, sprite ? sprite->icon : ImageViewRGB32()));
+            add_species_entry(ret, item.first);
         }
         return ret;
     }();
-    return database;
-}
-
-static IntegerEnumDropdownDatabase make_nature_database(){
-    IntegerEnumDropdownDatabase database;
-    for (uint8_t c = 0; c < 25; c++){
-        std::string name = bdsp_nature_name(c);
-        std::string slug = name;
-        for (char& ch : slug){
-            ch = (char)std::tolower((unsigned char)ch);
-        }
-        database.add(EnumEntry{c, slug, name});
-    }
     return database;
 }
 
@@ -187,7 +161,7 @@ BdspEggParentOption::BdspEggParentOption(std::string label)
     )
     , NATURE(
         "<b>Nature:</b>",
-        make_nature_database(),
+        bdsp_nature_database(),
         LockMode::LOCK_WHILE_RUNNING,
         0
     )
@@ -335,15 +309,6 @@ EggRng::EggRng()
     })
     , m_chase(COLLECTION_DISPLAY, STATE_DISPLAY)
 {
-    {
-        std::vector<std::unique_ptr<EditableTableRow>> defaults;
-        auto row = std::make_unique<BdspRngFilterRow>(FILTERS);
-        row->misc.shiny.set(StatsHuntShinyFilter::Shiny);
-        defaults.emplace_back(std::move(row));
-        FILTERS.set_default(std::move(defaults));
-        FILTERS.restore_defaults();
-    }
-
     PA_ADD_OPTION(LANGUAGE);
     PA_ADD_OPTION(TID);
     PA_ADD_OPTION(SID);

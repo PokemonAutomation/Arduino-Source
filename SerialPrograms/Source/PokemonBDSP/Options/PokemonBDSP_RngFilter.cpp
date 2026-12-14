@@ -179,7 +179,14 @@ BdspRngFilterTable::BdspRngFilterTable(
     : EditableTableOption_t<BdspRngFilterRow>(label, LockMode::UNLOCK_WHILE_RUNNING)
     , feature_flags(p_feature_flags)
     , allow_hidden_ability(p_allow_hidden_ability)
-{}
+{
+    std::vector<std::unique_ptr<EditableTableRow>> defaults;
+    auto row = std::make_unique<BdspRngFilterRow>(*this);
+    row->misc.shiny.set(StatsHuntShinyFilter::Shiny);
+    defaults.emplace_back(std::move(row));
+    set_default(std::move(defaults));
+    restore_defaults();
+}
 std::vector<std::string> BdspRngFilterTable::make_header() const{
     std::vector<std::string> ret;
     if (feature_flags.action){
