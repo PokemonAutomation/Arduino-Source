@@ -1,16 +1,10 @@
 # Guide for Installing SerialPrograms on Mac
 
 ## Introduction
-Guide for how to install our open-source Pokémon automation software, **SerialPrograms** on Mac. This works for both Intel CPU and M1.
 
-Note we don't have all the optimization for M1 yet. So running on M1 macbook could be a bit slower.
-
-The guide involves some program development processes.
-But the guide is aimed for any Mac user. You don't need to know programming to follow the guide.
+Guide for how to build **SerialPrograms** from source on Mac. Note that the build may no longer work on Intel CPU Macs as macOS 27 drops its support.
 
 If you have any questions regarding the documentation or find any errors in the doc, feel free to contact us directly in [our Discord server](https://discord.gg/cQ4gWxN).
-
-Warning: if you don't have software development experience and deviate from the guide steps, you are at your own risk.
 
 ## Part 1: Install Pre-requisites
 ### Install XCode App

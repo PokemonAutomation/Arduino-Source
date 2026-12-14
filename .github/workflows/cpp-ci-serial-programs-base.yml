@@ -124,8 +124,8 @@ jobs:
           echo "LIBDPP_DEPS_HASH=$(brew list --versions libsodium openssl@3 opus | shasum | cut -c1-16)" >> $GITHUB_ENV
 
       # Homebrew has no prebuilt bottle for our pinned libdpp formula, so `brew install` compiles
-      # DPP from source: about 4 minutes on Apple Silicon and 13 on Intel. Cache the installed keg
-      # instead. The key includes the versions of the libraries libdpp links against, so when
+      # DPP from source, which takes about 4 minutes. Cache the installed keg instead. The key
+      # includes the versions of the libraries libdpp links against, so when
       # Homebrew updates one of them, libdpp is rebuilt against it rather than restored.
       - name: Cache libdpp (Mac)
         id: libdpp-cache
