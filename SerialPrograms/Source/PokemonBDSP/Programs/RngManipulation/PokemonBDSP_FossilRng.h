@@ -19,6 +19,7 @@
 #include "Pokemon/Pokemon_BdspRng.h"
 #include "Pokemon/Options/Pokemon_NameSelectOption.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_TargetChase.h"
@@ -38,14 +39,6 @@ public:
 };
 
 
-enum class BdspFossilOutcome{
-    Abandoned,
-    Missed,
-    Hit,
-    Unverifiable,
-};
-
-
 class FossilRng : public SingleSwitchProgramInstance{
 public:
     using Descriptor = FossilRng_Descriptor;
@@ -57,7 +50,7 @@ private:
     //  One attempt: what is known so far, passed between its steps.
     struct Attempt;
 
-    BdspFossilOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
+    BdspAttemptOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
     //  The steps of an attempt, in order. Each returns false with a reason in
     //  Attempt::failure if the attempt should be abandoned.
@@ -69,9 +62,7 @@ private:
     //  Talk to the receptionist up to the last A press, then press it on time.
     bool accept_fossil(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     //  Read the new party member's summary and see which advance it came from.
-    BdspFossilOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-
-    BdspFossilOutcome abandon(SingleSwitchProgramEnvironment& env, const std::string& reason);
+    BdspAttemptOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 
     //  The selected fossil. Throws if there is no data for it.
     Pokemon::BdspStaticTemplate selected_fossil(Logger& logger) const;
