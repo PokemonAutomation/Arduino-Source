@@ -26,6 +26,7 @@
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
 #include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
@@ -62,14 +63,6 @@ enum class BdspWildLead{
     Synchronize,
 };
 
-enum class BdspWildOutcome{
-    Abandoned,
-    Missed,
-    Hit,
-    Unverifiable,
-};
-
-
 class WildRng : public SingleSwitchProgramInstance, public ConfigOption::Listener{
 public:
     using Descriptor = WildRng_Descriptor;
@@ -82,22 +75,13 @@ private:
 
     struct Attempt;
 
-    BdspWildOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
+    BdspAttemptOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
     TargetChaseConfig chase_config() const;
 
-    bool reach_target(
-        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        Attempt& attempt, const TargetChaseConfig& config
-    );
-    bool hold_for_press(
-        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        Attempt& attempt, const TargetChaseConfig& config
-    );
+    bool reach_target(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     bool use_honey(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-    BdspWildOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-
-    BdspWildOutcome abandon(SingleSwitchProgramEnvironment& env, const std::string& reason);
+    BdspAttemptOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 
     //  The encounter table the options pick out, or nullptr if the location has none.
     const std::vector<Pokemon::EncounterSlot>* find_slots(

@@ -1827,6 +1827,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery_Tests.h
     Source/PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngAttempt.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h
     Source/PokemonBDSP/Rng/PokemonBDSP_RngCalibration.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h
     Source/PokemonBDSP/Rng/PokemonBDSP_RngDatabases.cpp

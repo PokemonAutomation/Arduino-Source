@@ -11,17 +11,14 @@
 #include <vector>
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/PrettyPrint.h"
-#include "CommonFramework/Exceptions/OperationFailedException.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
-#include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_LocationsDatabase.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
-#include "PokemonBDSP/Programs/PokemonBDSP_GameEntry.h"
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/PokemonBDSP_Settings.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
@@ -508,13 +505,6 @@ struct WildRng::Attempt{
 };
 
 
-BdspWildOutcome WildRng::abandon(SingleSwitchProgramEnvironment& env, const std::string& reason){
-    env.log("Abandoning this attempt: " + reason, COLOR_ORANGE);
-    TARGET_DISPLAY.set_note(reason);
-    return BdspWildOutcome::Abandoned;
-}
-
-
 TargetChaseConfig WildRng::chase_config() const{
     TargetChaseConfig config;
     config.humanoids = HUMANOIDS;
@@ -527,8 +517,7 @@ TargetChaseConfig WildRng::chase_config() const{
 
 
 bool WildRng::reach_target(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    Attempt& attempt, const TargetChaseConfig& config
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
     int64_t honey_delay = std::max<int64_t>(0, DEFAULT_HONEY_DELAY + m_correction.value());
     uint64_t span = (uint64_t)honey_delay;
@@ -554,34 +543,21 @@ bool WildRng::reach_target(
         TARGET_DISPLAY.set_target(attempt.target.pokemon, target_advance);
     };
 
-    if (!m_chase.reach_target(
-        env, context, config, span, search,
-        [this]{ return seconds_left_in_time_of_day(); },
-        show_target
+    auto describe_target = [&]{
+        return "Target advance " + std::to_string(m_chase.target_advance()) + ": "
+            + attempt.area.slots[attempt.target.slot].species
+            + " (slot " + std::to_string(attempt.target.slot) + "), "
+            + attempt.target.pokemon.to_string();
+    };
+
+    if (!reach_and_hold(
+        env, context, m_chase, chase_config(), span, search, show_target, describe_target,
+        "Using the Honey", [this]{ return seconds_left_in_time_of_day(); }
     )){
         attempt.failure = m_chase.failure();
         return false;
     }
     return true;
-}
-
-
-//  Wait until it is nearly time for the press.
-//  False if the state moved while waiting, so the target may need to be realigned.
-bool WildRng::hold_for_press(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    Attempt& attempt, const TargetChaseConfig& config
-){
-    env.log(
-        "Target advance " + std::to_string(m_chase.target_advance()) + ": "
-        + attempt.area.slots[attempt.target.slot].species
-        + " (slot " + std::to_string(attempt.target.slot) + "), "
-        + attempt.target.pokemon.to_string(),
-        COLOR_BLUE
-    );
-    env.log("Using the Honey at advance " + std::to_string(m_chase.press_advance()) + ", in "
-        + tostr_default(m_chase.wait_seconds()) + "s.", COLOR_BLUE);
-    return m_chase.hold_for_press(env, context, config);
 }
 
 
@@ -595,27 +571,15 @@ bool WildRng::use_honey(
         return false;
     }
 
-    const AdvanceClock& clock = m_chase.recovery().clock;
-    WallClock press_time = m_chase.press_time();
-    if (!wait_until_moment(context, env.logger(), press_time)){
+    if (!press_on_time(env, context, m_chase, "Honey used")){
         attempt.failure = "getting the Honey ready took past the moment to use it";
         return false;
     }
-    WallClock released = press_timed_a(context);
-    env.log("Honey used at advance " + std::to_string(m_chase.press_advance()) + ".", COLOR_BLUE);
-    //  Where in the tick the press was aimed, and how long after that the press finished.
-    double finished_after = std::chrono::duration_cast<std::chrono::duration<double>>(
-        released - press_time
-    ).count();
-    env.log("The press was aimed " + tostr_fixed(clock.seconds_since_tick(press_time), 3)
-        + "s after a tick (ticks are " + tostr_fixed(clock.tick_seconds, 3)
-        + "s, press delay " + tostr_fixed(clock.press_delay_seconds, 3)
-        + "s), and finished " + tostr_fixed(finished_after, 3) + "s after that.", COLOR_BLUE);
     return true;
 }
 
 
-BdspWildOutcome WildRng::check_outcome(
+BdspAttemptOutcome WildRng::check_outcome(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
     WildRng_Descriptor::Stats& stats = env.current_stats<WildRng_Descriptor::Stats>();
@@ -634,24 +598,14 @@ BdspWildOutcome WildRng::check_outcome(
             stats.hits++;
         }
         env.log("The " + STRING_POKEMON + " is shiny. Stopping without catching it.", COLOR_BLUE);
-        return BdspWildOutcome::Hit;
-    }
-
-    std::string catch_failure;
-    if (!catch_wild(env, context, LANGUAGE, BALL_SELECT.slug(), catch_failure)){
-        env.log("The " + STRING_POKEMON + " was not caught (" + catch_failure
-            + "), so it cannot be checked.", COLOR_ORANGE);
-        stats.errors++;
-        return shiny.shiny ? BdspWildOutcome::Hit : BdspWildOutcome::Unverifiable;
+        return BdspAttemptOutcome::Hit;
     }
 
     BdspObservedPokemon observed;
-    if (!navigate_to_party_summary(env, context, 0)){
-        env.log("Could not reach the caught " + STRING_POKEMON + "'s summary.", COLOR_ORANGE);
+    if (!catch_and_read(env, context, LANGUAGE, BALL_SELECT.slug(), shiny.known, observed)){
         stats.errors++;
-        return shiny.shiny ? BdspWildOutcome::Hit : BdspWildOutcome::Unverifiable;
+        return BdspAttemptOutcome::Unverifiable;
     }
-    read_open_summary(env, context, LANGUAGE, shiny.shiny, shiny.known, observed);
 
     BdspHitIdentification hit = identify_wild_hit_advance(
         m_chase.recovery().state, attempt.area, attempt.lead, bdsp_rng_stats(),
@@ -666,37 +620,34 @@ BdspWildOutcome WildRng::check_outcome(
             if (consistent_with(target.pokemon, observed)){
                 env.log("What was read matches the target, so it counts as a hit.", COLOR_BLUE);
                 stats.hits++;
-                return BdspWildOutcome::Hit;
+                return BdspAttemptOutcome::Hit;
             }
         }
         stats.missed++;
-        return shiny.shiny ? BdspWildOutcome::Hit : BdspWildOutcome::Missed;
+        return shiny.shiny ? BdspAttemptOutcome::Hit : BdspAttemptOutcome::Missed;
     }
 
 
-    log_landing(env.logger(), m_chase.target_advance(), hit.advance);
-    if (!m_chase.clock_trusted()){
-        env.log("The clock could not be confirmed before the press, so this landing does not "
-            "count toward the correction.", COLOR_ORANGE);
-    }else if (m_correction.record(env.logger(), hit.offset, m_chase.humanoids(), AUTO_CORRECT)){
-        TARGET_DISPLAY.set_correction(m_correction.value());
-    }
+    record_landing(
+        env.logger(), m_correction, TARGET_DISPLAY, m_chase.target_advance(), hit,
+        m_chase.humanoids(), m_chase.clock_trusted(), AUTO_CORRECT
+    );
     if (hit.offset == 0){
         stats.hits++;
-        return BdspWildOutcome::Hit;
+        return BdspAttemptOutcome::Hit;
     }
     stats.missed++;
 
     BdspWildSearcher searcher(m_chase.recovery().state, attempt.area, 0, attempt.lead);
     if (shiny.shiny || wanted(attempt.filters, attempt.area, attempt.species, searcher.generate(hit.advance))){
         env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
-        return BdspWildOutcome::Hit;
+        return BdspAttemptOutcome::Hit;
     }
-    return BdspWildOutcome::Missed;
+    return BdspAttemptOutcome::Missed;
 }
 
 
-BdspWildOutcome WildRng::run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
+BdspAttemptOutcome WildRng::run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     COLLECTION_DISPLAY.reset();
     STATE_DISPLAY.reset();
     TARGET_DISPLAY.reset();
@@ -711,20 +662,16 @@ BdspWildOutcome WildRng::run_attempt(SingleSwitchProgramEnvironment& env, ProCon
             COLOR_ORANGE);
     }
     m_chase.reset_attempt();
-    TargetChaseConfig config = chase_config();
     if (!m_chase.watch_player_eye(env, context, EYE_BOX, DRAW_EYE_BOX, USE_EYE_BOX)){
-        return abandon(env, m_chase.failure());
+        return abandon_attempt(env.logger(), TARGET_DISPLAY, m_chase.failure());
     }
-    if (!m_chase.solve_state(env, context, config)){
-        return abandon(env, m_chase.failure());
+    if (!m_chase.solve_state(env, context, chase_config())){
+        return abandon_attempt(env.logger(), TARGET_DISPLAY, m_chase.failure());
     }
-    do{
-        if (!reach_target(env, context, attempt, config)){
-            return abandon(env, attempt.failure);
-        }
-    }while (!hold_for_press(env, context, attempt, config));
-    if (!use_honey(env, context, attempt)){
-        return abandon(env, attempt.failure);
+    if (!reach_target(env, context, attempt)
+        || !use_honey(env, context, attempt)
+    ){
+        return abandon_attempt(env.logger(), TARGET_DISPLAY, attempt.failure);
     }
     return check_outcome(env, context, attempt);
 }
@@ -746,56 +693,24 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
     if (SET_CLOCK && !set_clock){
         env.log("These encounters don't change with the time of day, so the clock is left alone.");
     }
-    bool reset = set_clock;
-    uint64_t resets = 0;
-    while (true){
-        if (MAX_RESETS != 0 && resets >= MAX_RESETS){
-            env.log("Reached the reset limit.", COLOR_ORANGE);
-            break;
-        }
-        resets++;
 
-        bool started = true;
-        if (reset){
-            go_home(env.console, context);
-            if (set_clock){
-                uint8_t start = 0;
-                uint8_t end = 0;
-                time_of_day_hours(start, end);
-                set_clock_hour_from_home(env, context, start);
-                m_clock_set_at = current_time();
-            }
-            if (!reset_game_from_home(
-                env, env.console, context,
-                ConsoleSettings::instance().TOLERATE_SYSTEM_UPDATE_MENU_FAST
-            )){
-                started = false;
-            }
-            m_chase.game_reloaded();
-        }
-
-        bool done = false;
-        if (started){
-            reset = true;
-            try{
-                done = run_attempt(env, context) == BdspWildOutcome::Hit;
-            }catch (OperationFailedException& e){
-                stats.errors++;
-                env.log("Attempt failed: " + e.message(), COLOR_RED);
-            }catch (...){
-                m_chase.stop_watching();
-                throw;
-            }
-            m_chase.stop_watching();
-        }
-
-        stats.resets++;
-        env.update_stats();
-
-        if (done){
-            break;
-        }
+    ResetLoopConfig loop;
+    loop.max_resets = MAX_RESETS;
+    loop.chase = &m_chase;
+    if (set_clock){
+        loop.reset_first = true;
+        loop.before_reset = [&]{
+            uint8_t start = 0;
+            uint8_t end = 0;
+            time_of_day_hours(start, end);
+            set_clock_hour_from_home(env, context, start);
+            m_clock_set_at = current_time();
+        };
     }
+    run_reset_loop(
+        env, context, loop, stats.resets, stats.errors,
+        [&]{ return run_attempt(env, context); }
+    );
 
     env.update_stats();
     GO_HOME_WHEN_DONE.run_end_of_program(context);

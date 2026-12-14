@@ -30,6 +30,7 @@
 #include "PokemonBDSP/Programs/Eggs/PokemonBDSP_EggFeedback.h"
 #include "PokemonBDSP/Programs/Eggs/PokemonBDSP_EggRoutines.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngExecution.h"
@@ -572,17 +573,18 @@ bool EggRng::take_egg_step(
             && attempt.target.pokemon.shiny != BdspShiny::None;
         TARGET_DISPLAY.set_target(attempt.target.pokemon, target_advance);
     };
-    do{
-        if (!m_chase.reach_target(env, context, config, 2, search, nullptr, show_target)){
-            attempt.failure = m_chase.failure();
-            return false;
-        }
-        env.log("Egg target advance " + std::to_string(m_chase.target_advance()) + ": "
+    auto describe_target = [&]{
+        return "Egg target advance " + std::to_string(m_chase.target_advance()) + ": "
             + attempt.target.pokemon.to_string()
-            + (attempt.target.pid_known ? "" : " (PID decided at pickup)"), COLOR_BLUE);
-        env.log("Taking the egg step at advance " + std::to_string(m_chase.press_advance())
-            + ", in " + tostr_default(m_chase.wait_seconds()) + "s.", COLOR_BLUE);
-    }while (!m_chase.hold_for_press(env, context, config));
+            + (attempt.target.pid_known ? "" : " (PID decided at pickup)");
+    };
+    if (!reach_and_hold(
+        env, context, m_chase, config, 2, search, show_target, describe_target,
+        "Taking the egg step"
+    )){
+        attempt.failure = m_chase.failure();
+        return false;
+    }
 
     m_chase.stop_watching();
     WallClock press_time = m_chase.press_time();
@@ -679,16 +681,17 @@ bool EggRng::pick_up_egg(
         attempt.target_shiny = picked.pokemon.shiny != BdspShiny::None;
         TARGET_DISPLAY.set_target(picked.pokemon, target_advance);
     };
-    do{
-        if (!m_chase.reach_target(env, context, config, span, search, nullptr, show_target)){
-            attempt.failure = "pickup: " + m_chase.failure();
-            return false;
-        }
-        env.log("Pickup target advance " + std::to_string(m_chase.target_advance()) + ": "
-            + picked.pokemon.to_string(), COLOR_BLUE);
-        env.log("Leaving for the pickup at advance " + std::to_string(m_chase.press_advance())
-            + ", in " + tostr_default(m_chase.wait_seconds()) + "s.", COLOR_BLUE);
-    }while (!m_chase.hold_for_press(env, context, config));
+    auto describe_target = [&]{
+        return "Pickup target advance " + std::to_string(m_chase.target_advance()) + ": "
+            + picked.pokemon.to_string();
+    };
+    if (!reach_and_hold(
+        env, context, m_chase, config, span, search, show_target, describe_target,
+        "Leaving for the pickup"
+    )){
+        attempt.failure = "pickup: " + m_chase.failure();
+        return false;
+    }
     attempt.aimed = picked.pokemon;
 
     if (!wait_for_press(env, context, attempt)){

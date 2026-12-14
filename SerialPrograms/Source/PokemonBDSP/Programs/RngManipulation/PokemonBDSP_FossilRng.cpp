@@ -12,15 +12,12 @@
 #include "Common/Cpp/CancellableScope.h"
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/PrettyPrint.h"
-#include "CommonFramework/Exceptions/OperationFailedException.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
-#include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
-#include "PokemonBDSP/Programs/PokemonBDSP_GameEntry.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
@@ -203,13 +200,6 @@ struct FossilRng::Attempt{
 };
 
 
-BdspFossilOutcome FossilRng::abandon(SingleSwitchProgramEnvironment& env, const std::string& reason){
-    env.log("Abandoning this attempt: " + reason, COLOR_ORANGE);
-    TARGET_DISPLAY.set_note(reason);
-    return BdspFossilOutcome::Abandoned;
-}
-
-
 bool FossilRng::find_state(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
@@ -229,38 +219,24 @@ bool FossilRng::find_state(
 bool FossilRng::reach_target(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    TargetChaseConfig config = chase_config();
-    uint64_t span = accept_advances();
-
-    TargetSearch search = [&](const Xorshift128State& state, uint64_t from, uint64_t to){
-        BdspStaticSearcher searcher(state, attempt.fossil, 0);
-        std::vector<BdspRngHit> hits = searcher.scan(
-            from, to,
-            [&](const BdspPokemonResult& result){ return bdsp_filter_wants(attempt.filters, result); },
-            false, &static_cast<CancellableScope&>(context)
-        );
-        std::vector<uint64_t> advances;
-        for (const BdspRngHit& hit : hits){
-            advances.emplace_back(hit.advances);
-        }
-        return advances;
-    };
     auto show_target = [&](uint64_t target_advance){
         BdspStaticSearcher searcher(m_chase.recovery().state, attempt.fossil, 0);
         attempt.target = searcher.generate(target_advance);
         TARGET_DISPLAY.set_target(attempt.target, target_advance);
     };
+    auto describe_target = [&]{
+        return "Target advance " + std::to_string(m_chase.target_advance()) + ": "
+            + attempt.target.to_string();
+    };
 
-    do{
-        if (!m_chase.reach_target(env, context, config, span, search, nullptr, show_target)){
-            attempt.failure = m_chase.failure();
-            return false;
-        }
-        env.log("Target advance " + std::to_string(m_chase.target_advance()) + ": "
-            + attempt.target.to_string(), COLOR_BLUE);
-        env.log("Accepting the fossil at advance " + std::to_string(m_chase.press_advance())
-            + ", in " + tostr_default(m_chase.wait_seconds()) + "s.", COLOR_BLUE);
-    }while (!m_chase.hold_for_press(env, context, config));
+    if (!reach_and_hold(
+        env, context, m_chase, chase_config(), accept_advances(),
+        static_target_search(attempt.fossil, attempt.filters, context),
+        show_target, describe_target, "Accepting the fossil"
+    )){
+        attempt.failure = m_chase.failure();
+        return false;
+    }
     return true;
 }
 
@@ -277,26 +253,15 @@ bool FossilRng::accept_fossil(
     }
     context.wait_for_all_requests();
 
-    const AdvanceClock& clock = m_chase.recovery().clock;
-    WallClock press_time = m_chase.press_time();
-    if (!wait_until_moment(context, env.logger(), press_time)){
+    if (!press_on_time(env, context, m_chase, "Fossil accepted")){
         attempt.failure = "the talk took past the moment to accept the fossil";
         return false;
     }
-    WallClock released = press_timed_a(context);
-    env.log("Fossil accepted at advance " + std::to_string(m_chase.press_advance()) + ".", COLOR_BLUE);
-    double finished_after = std::chrono::duration_cast<std::chrono::duration<double>>(
-        released - press_time
-    ).count();
-    env.log("The press was aimed " + tostr_fixed(clock.seconds_since_tick(press_time), 3)
-        + "s after a tick (ticks are " + tostr_fixed(clock.tick_seconds, 3)
-        + "s, press delay " + tostr_fixed(clock.press_delay_seconds, 3)
-        + "s), and finished " + tostr_fixed(finished_after, 3) + "s after that.", COLOR_BLUE);
     return true;
 }
 
 
-BdspFossilOutcome FossilRng::check_outcome(
+BdspAttemptOutcome FossilRng::check_outcome(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
     FossilRng_Descriptor::Stats& stats = env.current_stats<FossilRng_Descriptor::Stats>();
@@ -309,7 +274,7 @@ BdspFossilOutcome FossilRng::check_outcome(
     if (!navigate_to_party_summary(env, context, 0)){
         env.log("Could not reach the new " + STRING_POKEMON + "'s summary.", COLOR_ORANGE);
         stats.errors++;
-        return BdspFossilOutcome::Unverifiable;
+        return BdspAttemptOutcome::Unverifiable;
     }
     bool shiny = false;
     VideoSnapshot page;
@@ -331,41 +296,38 @@ BdspFossilOutcome FossilRng::check_outcome(
             //  Never reset past a shiny.
             env.log("It is shiny, so this one will do. Stopping.", COLOR_BLUE);
             stats.hits++;
-            return BdspFossilOutcome::Hit;
+            return BdspAttemptOutcome::Hit;
         }
         if (consistent_with(attempt.target, observed)){
             env.log("What was read matches the target, so it counts as a hit.", COLOR_BLUE);
             stats.hits++;
-            return BdspFossilOutcome::Hit;
+            return BdspAttemptOutcome::Hit;
         }
         env.log("What was read is not the target, so it counts as a miss.", COLOR_ORANGE);
         stats.missed++;
-        return BdspFossilOutcome::Missed;
+        return BdspAttemptOutcome::Missed;
     }
 
-    log_landing(env.logger(), target_advance, hit.advance);
-    if (!m_chase.clock_trusted()){
-        env.log("The clock could not be confirmed before the press, so this landing does not "
-            "count toward the correction.", COLOR_ORANGE);
-    }else if (m_correction.record(env.logger(), hit.offset, m_chase.humanoids(), AUTO_CORRECT)){
-        TARGET_DISPLAY.set_correction(m_correction.value());
-    }
+    record_landing(
+        env.logger(), m_correction, TARGET_DISPLAY, target_advance, hit,
+        m_chase.humanoids(), m_chase.clock_trusted(), AUTO_CORRECT
+    );
     if (hit.offset == 0){
         stats.hits++;
-        return BdspFossilOutcome::Hit;
+        return BdspAttemptOutcome::Hit;
     }
     stats.missed++;
 
     BdspStaticSearcher searcher(m_chase.recovery().state, attempt.fossil, 0);
     if ((shiny_known && shiny) || bdsp_filter_wants(attempt.filters, searcher.generate(hit.advance))){
         env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
-        return BdspFossilOutcome::Hit;
+        return BdspAttemptOutcome::Hit;
     }
-    return BdspFossilOutcome::Missed;
+    return BdspAttemptOutcome::Missed;
 }
 
 
-BdspFossilOutcome FossilRng::run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
+BdspAttemptOutcome FossilRng::run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     COLLECTION_DISPLAY.reset();
     STATE_DISPLAY.reset();
     TARGET_DISPLAY.reset();
@@ -378,7 +340,7 @@ BdspFossilOutcome FossilRng::run_attempt(SingleSwitchProgramEnvironment& env, Pr
         || !reach_target(env, context, attempt)
         || !accept_fossil(env, context, attempt)
     ){
-        return abandon(env, attempt.failure);
+        return abandon_attempt(env.logger(), TARGET_DISPLAY, attempt.failure);
     }
     return check_outcome(env, context, attempt);
 }
@@ -397,57 +359,22 @@ void FossilRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     m_correction.reset(ADVANCES_CORRECTION);
     TARGET_DISPLAY.set_correction(m_correction.value());
 
-    //  The first attempt starts from where the user left the game.
-    bool reset = false;
-    uint64_t resets = 0;
-    while (true){
-        if (MAX_RESETS != 0 && resets >= MAX_RESETS){
-            env.log("Reached the reset limit.", COLOR_ORANGE);
-            break;
-        }
-        resets++;
-
-        bool started = true;
-        if (reset){
-            go_home(env.console, context);
-            started = reset_game_from_home(
-                env, env.console, context,
-                ConsoleSettings::instance().TOLERATE_SYSTEM_UPDATE_MENU_FAST
-            );
-            m_chase.game_reloaded();
-        }
-
-        BdspFossilOutcome outcome = BdspFossilOutcome::Abandoned;
-        if (started){
-            reset = true;
-            try{
-                outcome = run_attempt(env, context);
-            }catch (OperationFailedException& e){
-                stats.errors++;
-                env.log("Attempt failed: " + e.message(), COLOR_RED);
-            }catch (...){
-                //  The program is stopping: take the eye boxes off the screen.
-                m_chase.stop_watching();
-                throw;
-            }
-            //  The attempt is over, so take the eye boxes off the screen.
-            m_chase.stop_watching();
-        }
-
-        stats.resets++;
-        env.update_stats();
-
-        if (outcome == BdspFossilOutcome::Hit){
-            //  With the summary's first page when a shiny was read.
-            send_program_notification(
-                env, NOTIFICATION_HIT, COLOR_GREEN, "Fossil Target Received",
-                {{"Advance", std::to_string(m_chase.target_advance())}},
-                "",
-                m_shiny_screenshot ? (ImageViewRGB32)m_shiny_screenshot : ImageViewRGB32(),
-                true
-            );
-            break;
-        }
+    ResetLoopConfig loop;
+    loop.max_resets = MAX_RESETS;
+    loop.chase = &m_chase;
+    bool hit = run_reset_loop(
+        env, context, loop, stats.resets, stats.errors,
+        [&]{ return run_attempt(env, context); }
+    );
+    if (hit){
+        //  With the summary's first page when a shiny was read.
+        send_program_notification(
+            env, NOTIFICATION_HIT, COLOR_GREEN, "Fossil Target Received",
+            {{"Advance", std::to_string(m_chase.target_advance())}},
+            "",
+            m_shiny_screenshot ? (ImageViewRGB32)m_shiny_screenshot : ImageViewRGB32(),
+            true
+        );
     }
 
     env.update_stats();
