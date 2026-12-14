@@ -54,7 +54,7 @@ bool TrainerBattleState::attempt_one_attack(
         pbf_press_button(context, BUTTON_ZL, 5000ms, 0ms);
     });
 
-    console.log("Begin looking for type symbols.");
+    console.log_debug("Begin looking for type symbols.");
 
     int ret = wait_until(
         console, context, 1000ms,
@@ -76,7 +76,7 @@ bool TrainerBattleState::attempt_one_attack(
     move_results += "\n- Left: " + move_effectiveness_detection(move_watcher[1]);
     move_results += "\n- Right: " + move_effectiveness_detection(move_watcher[2]);
     move_results += "\n- Bottom: " + move_effectiveness_detection(move_watcher[3]);
-    console.log(move_results);
+    console.log_debug(move_results);
 
     static const Button BUTTON_INDEX[] = {
         BUTTON_X,
@@ -110,7 +110,7 @@ bool TrainerBattleState::attempt_one_attack(
         }
     }
 
-    console.log(STRING_INDEX[best_index], COLOR_BLUE);
+    console.log_info(STRING_INDEX[best_index], COLOR_BLUE);
     console.overlay().add_log(STRING_INDEX[best_index]);
 
     command.dispatch([&](ProControllerContext& context){
@@ -132,7 +132,7 @@ bool TrainerBattleState::attempt_one_attack(
 
 
 void TrainerBattleState::run_lock_recovery(ConsoleHandle& console, ProControllerContext& context){
-    console.log("Failed to lock on. Rotating camera...", COLOR_RED);
+    console.log_warning("Failed to lock on. Rotating camera...");
 
     ssf_press_right_joystick(context, {-1, 0},  0ms, 1000ms, 0ms);
     pbf_mash_button(context, BUTTON_ZL, 1000ms);

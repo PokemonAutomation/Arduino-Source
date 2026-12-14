@@ -48,7 +48,7 @@ int get_current_selector_index(
         double stride = arrow_height + spacing;
         double relative_y = detected.y - box.y - (spacing / 2.0);
         int index = static_cast<int>(std::round(relative_y / stride));
-        console.log("Current selector index: " + std::to_string(index));        
+        console.log_debug("Current selector index: " + std::to_string(index));        
         return index;
     }
     return -1;
@@ -108,7 +108,7 @@ bool navigate_to_destination_page_in_fast_travel_menu_routine(
         }
 
         if (target_destination.index >= top_location.index && target_destination.index <= bottom_location.index){
-            console.log("Stopping at destination page between " + top_location.slug + " and " + bottom_location.slug);
+            console.log_debug("Stopping at destination page between " + top_location.slug + " and " + bottom_location.slug);
             return true;
         }
         bool navigate_down = should_navigate_down(top_location, target_destination);
@@ -128,7 +128,7 @@ bool navigate_to_destination_page_in_fast_travel_menu(
     Language language,
     const LocationItem& target_destination
 ){
-    console.log("Navigating to destination page for: " + target_destination.slug);
+    console.log_info("Navigating to destination page for: " + target_destination.slug);
     console.overlay().add_log("Navigating to " + target_destination.slug + " page");
     WallClock deadline = current_time() + 30s;
     do{
@@ -176,7 +176,7 @@ bool navigate_to_destination_within_page_routine(
         }
         // The target location can move due to how the game scrolls the list
         if (selector_index == target_index){
-            console.log("Found destination: " + target_destination.slug);
+            console.log_info("Found destination: " + target_destination.slug);
             return true;
         }else{
             int delta = target_index - selector_index;
@@ -189,7 +189,7 @@ bool navigate_to_destination_within_page_routine(
             context.wait_for_all_requests();
         }
     } while (current_time() < deadline);
-    console.log("Timeout navigating to destination: " + target_destination.slug);
+    console.log_warning("Timeout navigating to destination: " + target_destination.slug);
     return false;
 }
 
@@ -199,7 +199,7 @@ bool navigate_to_destination_within_page(
     Language language,
     const LocationItem& target_destination
 ){
-    console.log("Navigating to destination within page for: " + target_destination.slug);
+    console.log_debug("Navigating to destination within page for: " + target_destination.slug);
     console.overlay().add_log("Navigating to " + target_destination.slug + " in page");
     WallClock deadline = current_time() + 30s;
     do{
@@ -222,7 +222,7 @@ bool navigate_to_lumiose_sewers_location(
     Language language,
     const LocationItem& target_destination
 ){
-    console.log("Navigating to lumiose sewers location for: " + target_destination.slug);
+    console.log_debug("Navigating to lumiose sewers location for: " + target_destination.slug);
     console.overlay().add_log("Navigating to " + target_destination.slug);
     LocationNameReader location_name_reader;
     // Use this box to detect cafe woof icon to differentiate between lumiose-sewers-1 and lumiose-sewers-2
@@ -275,14 +275,14 @@ bool navigate_to_lumiose_sewers_location(
         
         // lumiose-sewers-# in position
         if (second_to_last_location.location == Location::LUMIOSE_SEWERS_1 || second_to_last_location.location == Location::LUMIOSE_SEWERS_2){
-            console.log("Hovering over sewer location");
+            console.log_debug("Hovering over sewer location");
             MapIconDetector cafe_woof_icon(COLOR_ORANGE, MapIconType::CafeFlyable, cafe_woof_box, &console.overlay());
             // cafe woof icon detected means lumiose-sewers-1
             if (cafe_woof_icon.detect(console.video().snapshot()) && target_destination.location == Location::LUMIOSE_SEWERS_1){
                 pbf_wait(context, 1s); // Account for video lag by making confirmation
                 context.wait_for_all_requests();
                 if (cafe_woof_icon.detect(console.video().snapshot())){
-                    console.log("Lumiose Sewers 1 detected");
+                    console.log_debug("Lumiose Sewers 1 detected");
                     for (int i = 0; i < 5; i++){
                         pbf_move_right_joystick(context, {0, -1}, 100ms, 300ms); // Zoom out
                     }
@@ -296,7 +296,7 @@ bool navigate_to_lumiose_sewers_location(
                 pbf_wait(context, 1s); // Account for video lag by making confirmation
                 context.wait_for_all_requests();
                 if (!cafe_woof_icon.detect(console.video().snapshot())){
-                    console.log("Lumiose Sewers 2 detected");
+                    console.log_debug("Lumiose Sewers 2 detected");
                     for (int i = 0; i < 5; i++){
                         pbf_move_right_joystick(context, {0, -1}, 100ms, 300ms); // Zoom out
                     }
@@ -308,7 +308,7 @@ bool navigate_to_lumiose_sewers_location(
         pbf_press_dpad(context, DPAD_DOWN, 100ms, 200ms);
         context.wait_for_all_requests();
     }while (current_time() < deadline);
-    console.log("Timeout navigating to sewers location: " + target_destination.slug);
+    console.log_warning("Timeout navigating to sewers location: " + target_destination.slug);
     return false;
 }
 
@@ -318,7 +318,7 @@ bool navigate_to_destination_in_fast_travel_menu(
     Language language,
     const LocationItem& target_destination
 ){
-    console.log("Navigating to destination in fast travel menu: " + target_destination.slug);
+    console.log_info("Navigating to destination in fast travel menu: " + target_destination.slug);
     console.overlay().add_log("Navigating to " + target_destination.slug);
     // lumiose-sewers-1 and lumiose-sewers-2 have the same OCR result, handle that case separately here
     if (target_destination.location == Location::LUMIOSE_SEWERS_1 || target_destination.location == Location::LUMIOSE_SEWERS_2){
@@ -326,12 +326,12 @@ bool navigate_to_destination_in_fast_travel_menu(
     }
     bool reached_destination_page = navigate_to_destination_page_in_fast_travel_menu(console, context, language, target_destination);
     if (!reached_destination_page){
-        console.log("Unable to reach destination page for: " + target_destination.slug);
+        console.log_warning("Unable to reach destination page for: " + target_destination.slug);
         return false;
     }
     bool found_destination = navigate_to_destination_within_page(console, context, language, target_destination);
     if (!found_destination){
-        console.log("Unable to find destination on current page: " + target_destination.slug);
+        console.log_warning("Unable to find destination on current page: " + target_destination.slug);
         return false;
     }
     return true;
@@ -341,7 +341,7 @@ bool open_fast_travel_filters_menu(
     ConsoleHandle& console,
     ProControllerContext& context
 ){
-    console.log("Opening fast travel filters menu");
+    console.log_info("Opening fast travel filters menu");
     console.overlay().add_log("Opening filters menu");
     ButtonGoneWatcher filters_not_open(
         COLOR_RED,
@@ -359,7 +359,7 @@ bool open_fast_travel_filters_menu(
     );
     switch (ret){
     case 0:
-        console.log("Fast travel filter menu opened.");
+        console.log_info("Fast travel filter menu opened.");
         return true;
     default:
         return false;
@@ -403,7 +403,7 @@ void set_fast_travel_menu_filter(
     ProControllerContext& context,
     FAST_TRAVEL_FILTER filter
 ){
-    console.log("Setting fast travel menu filter to #" + std::to_string(static_cast<int>(filter)));
+    console.log_info("Setting fast travel menu filter to #" + std::to_string(static_cast<int>(filter)));
     console.overlay().add_log("Setting filter to #" + std::to_string(static_cast<int>(filter)));
     WallClock deadline = current_time() + 30s;
 
@@ -441,7 +441,7 @@ void set_fast_travel_menu_filter(
             );
             switch (ret){
             case 0:
-                console.log("Fast travel filter set.");
+                console.log_info("Fast travel filter set.");
                 return;
             default:
                 break;
@@ -459,7 +459,7 @@ void open_fast_travel_menu(
     ConsoleHandle& console,
     ProControllerContext& context
 ){
-    console.log("Opening fast travel menu");
+    console.log_info("Opening fast travel menu");
     console.overlay().add_log("Opening fast travel menu");
     MapOverWatcher map_over(COLOR_RED, &console.overlay());
     int ret = run_until<ProControllerContext>(
@@ -471,7 +471,7 @@ void open_fast_travel_menu(
     );
     switch (ret){
     case 0:
-        console.log("Fast travel menu opened.");
+        console.log_info("Fast travel menu opened.");
         return;
     default:
         OperationFailedExceptionWithScreenshot::fire(
@@ -492,14 +492,14 @@ std::vector<LocationItem> read_current_page_location_items(ConsoleHandle& consol
             result.clear_beyond_spread(LocationNameOCR::MAX_LOG10P_SPREAD);
             for (auto& item : result.results){
                 locations[index] = get_location_item_from_slug(item.second.token);
-                console.log("Fast Travel Menu Item " + std::to_string(index) + ": " + item.second.token);
+                console.log_debug("Fast Travel Menu Item " + std::to_string(index) + ": " + item.second.token);
             }
         },
         0, LocationNameReader::PAGE_SIZE,
         OCR::allow_parallel_ocr() ? 1 : (size_t)-1
     );
     if (locations.size() != LocationNameReader::PAGE_SIZE){
-        console.log("Unable to read all location names in fast travel menu.");
+        console.log_warning("Unable to read all location names in fast travel menu.");
     }
     return locations;
 }
@@ -517,7 +517,7 @@ FastTravelState open_map_and_fly_to(ConsoleHandle& console, ProControllerContext
     LocationItem location_item = get_location_item_from_enum(location);
     std::string target_slug = location_item.slug;
     
-    console.log("Fast traveling to " + target_slug);
+    console.log_info("Fast traveling to " + target_slug);
 
     bool success = navigate_to_destination_in_fast_travel_menu(console, context, language, location_item);
     if (!success){
@@ -536,10 +536,10 @@ FastTravelState open_map_and_fly_to(ConsoleHandle& console, ProControllerContext
     );
     switch (ret){
     case 0:
-        console.log("Fly confirmed to " + target_slug);
+        console.log_info("Fly confirmed to " + target_slug);
         break;
     case 1:
-        console.log("Pursued by wild pokemon while flying to " + target_slug);
+        console.log_info("Pursued by wild pokemon while flying to " + target_slug);
         return FastTravelState::PURSUED;
     default:
         OperationFailedExceptionWithScreenshot::fire(
@@ -554,7 +554,7 @@ FastTravelState open_map_and_fly_to(ConsoleHandle& console, ProControllerContext
     );
     switch(ret){
     case 0:
-        console.log("Arrived at " + target_slug);
+        console.log_info("Arrived at " + target_slug);
         return FastTravelState::SUCCESS;
     default:
         OperationFailedExceptionWithScreenshot::fire(

@@ -154,7 +154,7 @@ void AutoFossil::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             std::ostringstream os;
             os << "Got Fossil " << i + 1 << "/" << num_fossils_to_revive;
             std::string log_str = os.str();
-            env.log(log_str);
+            env.log_info(log_str);
             env.console.overlay().add_log(log_str);
         }
 
@@ -220,7 +220,7 @@ void AutoFossil::revive_one_fossil(SingleSwitchProgramEnvironment& env, ProContr
 
         switch (ret){
         case 0:
-            env.log("Detected A button.");
+            env.log_debug("Detected A button.");
             if (seen_selection_arrow){
                 // we finish one round of fossil reviving
                 stats.fossils++;
@@ -231,7 +231,7 @@ void AutoFossil::revive_one_fossil(SingleSwitchProgramEnvironment& env, ProContr
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 1:
-            env.log("Detected selection arrow.");
+            env.log_debug("Detected selection arrow.");
             // This is when the Reg asks you which fossil to revive
             for (size_t i = 0; i < WHICH_FOSSIL.current_value(); i++){
                 pbf_press_dpad(context, DPAD_DOWN, 40ms, 40ms);
@@ -241,13 +241,13 @@ void AutoFossil::revive_one_fossil(SingleSwitchProgramEnvironment& env, ProContr
             continue;
         case 2:
         {
-            env.log("Detected white dialog.");
+            env.log_debug("Detected white dialog.");
             auto button = seen_selection_arrow ? BUTTON_B : BUTTON_A;
             pbf_press_button(context, button, 80ms, 40ms);
             continue;
         }
         case 3:
-            env.log("Detected blue dialog.");
+            env.log_debug("Detected blue dialog.");
             pbf_press_button(context, BUTTON_B, 80ms, 40ms);
             // in normal cases when blue dialog box is detected, we already seen the selection
             // arrow. But just in case somehow the program misses the selection arrow detection,
@@ -297,7 +297,7 @@ bool AutoFossil::check_fossils_in_one_box(
         std::ostringstream os;
         os << num_checked_fossils_in_previous_boxes + i + 1 << "/" << NUM_FOSSILS << ": " << info_watcher.info_str();
         std::string log_str = os.str();
-        env.log(log_str);
+        env.log_info(log_str);
         env.console.overlay().add_log(log_str);
         if (info_watcher.is_alpha()){
             stats.alphas++;

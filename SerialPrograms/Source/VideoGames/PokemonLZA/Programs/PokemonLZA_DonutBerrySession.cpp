@@ -171,12 +171,12 @@ bool BerrySession::run_move_iteration(
     
     //  Cursor is already on matching ingredient.
     if (current_index == found_location){
-        m_stream.log("Desired " + berry + " is selected!", COLOR_BLUE);
+        m_stream.log_info("Desired " + berry + " is selected!", COLOR_BLUE);
         slug = berry;
         return true;
     }
 
-    m_stream.log("Found desired " + berry + " on current page. Moving towards it...", COLOR_BLUE);
+    m_stream.log_info("Found desired " + berry + " on current page. Moving towards it...", COLOR_BLUE);
 
     //  Move to it.
     while (current_index < found_location){
@@ -212,13 +212,13 @@ std::string BerrySession::move_to_ingredient(const std::string& berry, bool move
             (!move_topdown && current == 0)){
             not_found_count++;
             if (not_found_count >= 2){
-                m_stream.log("Berry not found anywhere.", COLOR_RED);
+                m_stream.log_error("Berry not found anywhere.");
                 return "";
             }
-            m_stream.log("End of page reached without finding " + berry + ". Wrapping back.", COLOR_ORANGE);
+            m_stream.log_debug("End of page reached without finding " + berry + ". Wrapping back.");
         }
 
-        m_stream.log("Ingredient not found on current page. Jump to next page.", COLOR_ORANGE);
+        m_stream.log_debug("Ingredient not found on current page. Jump to next page.");
 
         //  Not found on page. Jump to next screen
         pbf_press_dpad(m_context, move_topdown ? DPAD_RIGHT : DPAD_LEFT, 80ms, 240ms);
@@ -255,7 +255,7 @@ void BerrySession::add_berries(
             all_hyper_berries = false;
         }
     }
-    stream.log(log_msg.substr(0, log_msg.size() - 2)); // -2 to remove the trailing ", "
+    stream.log_info(log_msg.substr(0, log_msg.size() - 2)); // -2 to remove the trailing ", "
 
     // Compute whether we should go from top to bottom or bottom to top to search for berries:
     
@@ -316,7 +316,7 @@ void BerrySession::add_berries(
         }
 
         const DonutBerries& name = get_berry_name(found);
-        stream.log("Adding " + name.display_name() + " x " + std::to_string(back.second), COLOR_BLUE);
+        stream.log_info("Adding " + name.display_name() + " x " + std::to_string(back.second), COLOR_BLUE);
 
         DonutBerriesReader reader;
         for (size_t i = 0; i < back.second; i++){

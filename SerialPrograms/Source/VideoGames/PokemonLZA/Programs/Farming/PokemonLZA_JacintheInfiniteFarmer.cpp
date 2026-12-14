@@ -167,7 +167,7 @@ bool JacintheInfiniteFarmer::talk_to_jacinthe(SingleSwitchProgramEnvironment& en
             // - When stopping the battle, the program fininshes all the dialog with Jacinethe and returns
             //   to the overworld, where button A appears.
             // - When we lose to Jacinthe, we have some dialog after the battle and returns to the overworld.
-            env.log("Detected A button.");
+            env.log_debug("Detected A button.");
             env.console.overlay().add_log("Button A Detected");
             if (STOP_AFTER_CURRENT.should_stop()){
                 return true; // true means the program should stop
@@ -182,7 +182,7 @@ bool JacintheInfiniteFarmer::talk_to_jacinthe(SingleSwitchProgramEnvironment& en
             continue;
 
         case 1:
-            env.log("Detected selection arrow.");
+            env.log_debug("Detected selection arrow.");
             seen_selection_arrow = true;
             // This is when Jacinthe is asking whether you want
             // to start the battle or continue the battle
@@ -197,14 +197,14 @@ bool JacintheInfiniteFarmer::talk_to_jacinthe(SingleSwitchProgramEnvironment& en
             }
             continue;
         case 2:
-            env.log("Detected white dialog.");
+            env.log_debug("Detected white dialog.");
             // env.console.overlay().add_log("Advance Dialog");
             seen_flat_white_dialog = true;
             pbf_press_button(context, BUTTON_B, 160ms, 80ms);
             continue;
         
         case 3:
-            env.log("Detected black screen.");
+            env.log_debug("Detected black screen.");
             env.console.overlay().add_log("Transition to Battle");
 
             ret = wait_until(
@@ -220,7 +220,7 @@ bool JacintheInfiniteFarmer::talk_to_jacinthe(SingleSwitchProgramEnvironment& en
                 );
             }
             // mash B to clear up pre-battle transparency dialog
-            env.log("Clearing transparent battle dialog");
+            env.log_info("Clearing transparent battle dialog");
             env.console.overlay().add_log("Clear Battle Dialog");
             pbf_mash_button(context, BUTTON_B, 6s);
             context.wait_for_all_requests();
@@ -259,14 +259,14 @@ void JacintheInfiniteFarmer::run_round(SingleSwitchProgramEnvironment& env, ProC
         );
         switch (ret){
         case 0:
-            env.log("Detected white dialog.");
+            env.log_debug("Detected white dialog.");
             env.console.overlay().add_log("Post-Battle Dialog");
             pbf_press_button(context, BUTTON_B, 160ms, 80ms);
             stats.rounds++;
             env.update_stats();
             return;
         case 1:
-            env.log("In battle state");
+            env.log_info("In battle state");
             battle_state.attempt_one_attack(env, env.console, context);
             continue;
 

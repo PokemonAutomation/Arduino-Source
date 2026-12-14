@@ -395,7 +395,7 @@ public:
             }
         }
         const std::string status_string = weather_detection_status_string(statuses);
-        logger.log(status_string, COLOR_BLUE);
+        logger.info(status_string, COLOR_BLUE);
 
         if (!m_expected_result){
             bool expected_found = false;

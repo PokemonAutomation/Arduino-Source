@@ -124,7 +124,7 @@ BoxSorter::BoxSorter()
 
     std::ostringstream ss;
     ss << "Moving cursor from " << cur_cursor << " to " << dest_cursor;
-    env.console.log(ss.str());
+    env.console.log_info(ss.str());
 
     Milliseconds GAME_DELAY = 240ms;
     // TODO: shortest path movement though pages, boxes
@@ -153,7 +153,7 @@ void print_boxes_data(const std::vector<std::optional<CollectedPokemonInfo>>& bo
     for (const std::optional<CollectedPokemonInfo>& pokemon : boxes_data){
         ss << pokemon << "\n";
     }
-    env.console.log(ss.str());
+    env.console.log_info(ss.str());
 }
 
 std::string create_overlay_info(const CollectedPokemonInfo& pokemon, const BoxDexNumberDetector& dex_number_detector){
@@ -186,7 +186,7 @@ void sort(
     BoxSorter_Descriptor::Stats& stats,
     BoxCursor& cur_cursor
 ){
-    env.log("Start sorting...");
+    env.log_info("Start sorting...");
     env.log_to_ui("Start Sorting...");
 
     std::ostringstream ss;
@@ -213,7 +213,7 @@ void sort(
             }
             if(boxes_sorted[poke_nb_s] == boxes_data[poke_nb]){
                 ss << "Swapping " << boxes_data[poke_nb] << " at " << cursor << " and " << boxes_sorted[poke_nb_s] << " at " << cursor_s;
-                env.console.log(ss.str());
+                env.console.log_info(ss.str());
                 ss.str("");
 
                 //moving cursor to the pokemon to pick it up
@@ -295,7 +295,7 @@ static std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
 
         context.wait_for_all_requests();
         const std::string log_msg = "Checking box " + std::to_string(box_idx + 1) + "/" + std::to_string(box_count);
-        env.log(log_msg);
+        env.log_info(log_msg);
         env.console.overlay().add_log(log_msg);
 
         // Box grid to find empty slots (red boxes) and fill boxes_data with value to check or not for pokemon dex number
@@ -373,7 +373,7 @@ static std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
             }
             ss << "\n";
         }
-        env.console.log(ss.str());
+        env.console.log_info(ss.str());
         env.log_to_ui("Empty: " + std::to_string(num_empty_slots) + "/30");
         ss.str("");
     }
@@ -407,7 +407,7 @@ static void verify_box_sort(
     const std::vector<SortingRule>& sort_preferences,
     const std::vector<std::optional<CollectedPokemonInfo>>& expected
 ){
-    env.log("Verifying the sorted Z-A boxes...");
+    env.log_info("Verifying the sorted Z-A boxes...");
     env.log_to_ui("Verifying sorted boxes...");
     static_cast<void>(move_cursor_to(env, context, cur_cursor, BoxCursor{}));
     const auto observed = scan_box_range(env, context, box_count, sort_preferences, nullptr);
@@ -418,7 +418,7 @@ static void verify_box_sort(
     std::ostringstream report;
     const size_t mismatches = append_box_sort_mismatches(report, expected, observed);
     if (mismatches != 0){
-        env.log(report.str(), COLOR_RED);
+        env.log_error(report.str());
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::NO_ERROR_REPORT,
             "Z-A sort verification found " + std::to_string(mismatches)
@@ -426,7 +426,7 @@ static void verify_box_sort(
             env.console
         );
     }
-    env.log("Z-A sort verification passed.", COLOR_GREEN);
+    env.log_info("Z-A sort verification passed.", COLOR_GREEN);
 }
 
 void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
@@ -447,11 +447,11 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     // sorting copy of boxes_data
     std::sort(boxes_sorted.begin(), boxes_sorted.end());
 
-    env.console.log("Current boxes data :");
+    env.console.log_info("Current boxes data :");
     const std::string json_path_basename = OUTPUT_FILE;
     save_boxes_data_to_json(boxes_data, json_path_basename + ".json");
 
-    env.log("Sorted boxes data :");
+    env.log_info("Sorted boxes data :");
     print_boxes_data(boxes_sorted, env);
     save_boxes_data_to_json(boxes_sorted, json_path_basename + "-sorted.json");
 

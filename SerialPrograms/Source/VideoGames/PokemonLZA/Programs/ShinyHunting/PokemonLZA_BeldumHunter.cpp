@@ -97,7 +97,7 @@ bool BeldumHunter::run_iteration(SingleSwitchProgramEnvironment& env, ProControl
 
         BlackScreenOverWatcher entered(COLOR_RED, { 0.074, 0.044, 0.826, 0.278 });
 
-        env.log("Entering the lab.");
+        env.log_info("Entering the lab.");
         context.wait_for_all_requests();
         int ret = run_until<ProControllerContext>(
             env.console, context,
@@ -108,9 +108,9 @@ bool BeldumHunter::run_iteration(SingleSwitchProgramEnvironment& env, ProControl
             { {entered} }
             );
         if (ret == 0){
-            env.log("Entered the lab.");
+            env.log_info("Entered the lab.");
         }else{
-            env.log("Failed to enter the lab.");
+            env.log_error("Failed to enter the lab.");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "Failed to warp.",
@@ -124,20 +124,20 @@ bool BeldumHunter::run_iteration(SingleSwitchProgramEnvironment& env, ProControl
             env.console, context,
             [&](ProControllerContext& context){
 
-                env.log("Go straight toward the elevator.");
+                env.log_info("Go straight toward the elevator.");
                 pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 3680ms);
 
-                env.log("Go left to where the Noivern spawns, then forward and then left.");
+                env.log_info("Go left to where the Noivern spawns, then forward and then left.");
                 pbf_controller_state(context, BUTTON_B, DPAD_NONE, {-1, 0}, {0, 0}, 2400ms);
                 pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 640ms);
                 pbf_controller_state(context, BUTTON_B, DPAD_NONE, {-1, 0}, {0, 0}, 1440ms);
 
-                env.log("Through the Houndoom room and down the hallway.");
+                env.log_info("Through the Houndoom room and down the hallway.");
                 pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, -1}, {0, 0}, 1120ms);
                 pbf_controller_state(context, BUTTON_B, DPAD_NONE, {-1, 0}, {0, 0}, 1600ms);
                 pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 2720ms);
 
-                env.log("Final hallway to Beldum room.");
+                env.log_info("Final hallway to Beldum room.");
                 pbf_controller_state(context, BUTTON_B, DPAD_NONE, {-1, 0}, {0, 0}, 3200ms);
                 pbf_press_button(context, BUTTON_L, 40ms, 40ms);
                 context.wait_for_all_requests();
@@ -147,7 +147,7 @@ bool BeldumHunter::run_iteration(SingleSwitchProgramEnvironment& env, ProControl
         shiny_detector.throw_if_no_sound();
 
         if (res == 0){
-            env.log("Shiny detected!");
+            env.log_info("Shiny detected!");
             if (TAKE_VIDEO){
                 pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 0ms);
             }
@@ -155,7 +155,7 @@ bool BeldumHunter::run_iteration(SingleSwitchProgramEnvironment& env, ProControl
             return true;
         }
     }
-    env.console.log("No shiny detected. Resetting.");
+    env.console.log_info("No shiny detected. Resetting.");
 
     pbf_press_button(context, BUTTON_HOME, 160ms, 3000ms);
     reset_game_from_home(env, env.console, context, false);

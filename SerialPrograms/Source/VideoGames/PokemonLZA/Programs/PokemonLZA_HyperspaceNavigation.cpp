@@ -38,13 +38,13 @@ bool check_calorie(
     const uint16_t calorie_number = calorie_watcher.calorie_number();
     const std::string log_msg = std::format("Calorie: {}/{}", calorie_number, min_calorie);
     console.overlay().add_log(log_msg);
-    console.log(log_msg);
+    console.log_info(log_msg);
     if (calorie_number <= min_calorie + additional_calorie_buffer){
         if (additional_calorie_buffer == 0){
-            console.log("min calorie reached");
+            console.log_info("min calorie reached");
             console.overlay().add_log("Min Calorie Reached");
         }else{
-            console.log("Close to min Calorie");
+            console.log_info("Close to min Calorie");
             console.overlay().add_log("Close to Min Calorie");
         }
         return true;
@@ -76,7 +76,7 @@ void detect_interactable(
             console
         );
     }else{
-        console.log("Detected warp pad.");
+        console.log_debug("Detected warp pad.");
     }
 }
 

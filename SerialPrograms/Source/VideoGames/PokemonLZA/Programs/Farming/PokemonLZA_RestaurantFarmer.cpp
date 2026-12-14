@@ -144,7 +144,7 @@ bool RestaurantFarmer::run_lobby(SingleSwitchProgramEnvironment& env, ProControl
 
         switch (ret){
         case 0:
-            env.log("Detected A button.");
+            env.log_debug("Detected A button.");
             if (STOP_AFTER_CURRENT.should_stop()){
                 return true;
             }
@@ -152,7 +152,7 @@ bool RestaurantFarmer::run_lobby(SingleSwitchProgramEnvironment& env, ProControl
             continue;
 
         case 1:
-            env.log("Detected selection arrow.");
+            env.log_debug("Detected selection arrow.");
             // This is when the restaurant receptionist is asking whether you want
             // to start the round
             // Mash A for 5 sec to clear rest of the dialog and enter battle
@@ -160,22 +160,22 @@ bool RestaurantFarmer::run_lobby(SingleSwitchProgramEnvironment& env, ProControl
             return false;
 
         case 2:
-            env.log("Detected white dialog.");
+            env.log_debug("Detected white dialog.");
             pbf_press_button(context, BUTTON_B, 160ms, 80ms);
             continue;
 
         case 3:
-            env.log("Detected blue dialog.");
+            env.log_debug("Detected blue dialog.");
             pbf_press_button(context, BUTTON_B, 160ms, 80ms);
             continue;
 
         case 4:
-            env.log("Detected item receive.");
+            env.log_debug("Detected item receive.");
             pbf_press_button(context, BUTTON_A, 160ms, 80ms);
             continue;
 
         case 5:
-            env.log("Detected battle menu. (unexpected)", COLOR_RED);
+            env.log_warning("Detected battle menu. (unexpected)");
             stats.errors++;
             return false;
 
@@ -236,7 +236,7 @@ void RestaurantFarmer::run_round(SingleSwitchProgramEnvironment& env, ProControl
 
         switch (ret){
         case 0:
-            env.log("Detected Lobby.");
+            env.log_info("Detected Lobby.");
             stats.rounds++;
             if (won){
                 stats.wins++;
@@ -247,30 +247,30 @@ void RestaurantFarmer::run_round(SingleSwitchProgramEnvironment& env, ProControl
             return;
 
         case 1:
-            env.log("Detected selection arrow. (unexpected)", COLOR_RED);
+            env.log_warning("Detected selection arrow. (unexpected)");
             dump_image(env.console.logger(), env.program_info(), env.console.video(), "UnexpectedSelectionArrow");
             stats.errors++;
             env.update_stats();
             continue;
 
         case 2:
-            env.log("Detected item receive.");
+            env.log_debug("Detected item receive.");
             won = true;
             pbf_press_button(context, BUTTON_A, 160ms, 80ms);
             continue;
 
         case 3:
-            env.log("Detected white dialog.");
+            env.log_debug("Detected white dialog.");
             pbf_press_button(context, BUTTON_B, 160ms, 80ms);
             continue;
 
         case 4:
-            env.log("Detected blue dialog.");
+            env.log_debug("Detected blue dialog.");
             pbf_press_button(context, BUTTON_B, 160ms, 80ms);
             continue;
 
         case 5:
-            env.log("Detected battle menu.");
+            env.log_debug("Detected battle menu.");
             battle_state.attempt_one_attack(env, env.console, context);
             continue;
 

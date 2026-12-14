@@ -129,7 +129,7 @@ void MegaShardFarmer::program(SingleSwitchProgramEnvironment& env, ProController
         );
 
         if (ret == 0){
-            env.log("Detected day/night change.");
+            env.log_info("Detected day/night change.");
             stats.day_changes++;
             context.wait_for(15000ms);
         }

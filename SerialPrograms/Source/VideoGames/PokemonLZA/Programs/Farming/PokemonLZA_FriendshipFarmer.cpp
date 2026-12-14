@@ -162,33 +162,33 @@ void FriendshipFarmer::enter_cafe(SingleSwitchProgramEnvironment& env, ProContro
 
         switch (ret){
         case 0:
-            env.log("Detected A button.");
+            env.log_debug("Detected A button.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 1:
-            env.log("Detected B button.");
+            env.log_debug("Detected B button.");
             pbf_press_button(context, BUTTON_B, 80ms, 40ms);
             return;
         case 2:
-            env.log("Detected selection arrow.");
+            env.log_debug("Detected selection arrow.");
             seen_selection_arrow = true;
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 3:
-            env.log("Detected white dialog.");
+            env.log_debug("Detected white dialog.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 4:
-            env.log("Detected blue dialog.");
+            env.log_debug("Detected blue dialog.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 5:
             if (seen_selection_arrow){
-                env.log("Detected loading screen. Entering cafe.");
+                env.log_info("Detected loading screen. Entering cafe.");
                 continue;
             }
 
-            env.log("Detected day change.");
+            env.log_info("Detected day change.");
             ret2 = wait_until(
                 env.console, context,
                 30s,
@@ -196,7 +196,7 @@ void FriendshipFarmer::enter_cafe(SingleSwitchProgramEnvironment& env, ProContro
             );
 
             if (ret2 == 0){
-                env.log("Returned to overworld.");
+                env.log_info("Returned to overworld.");
                 continue;
             }
 
@@ -260,23 +260,23 @@ void FriendshipFarmer::exit_bench(SingleSwitchProgramEnvironment& env, ProContro
 
         switch (ret){
         case 0:
-            env.log("Detected A button.");
+            env.log_debug("Detected A button.");
             return;
         case 1:
-            env.log("Detected selection arrow.");
+            env.log_debug("Detected selection arrow.");
             seen_selection_arrow = true;
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 3:
-            env.log("Detected white dialog.");
+            env.log_debug("Detected white dialog.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 4:
-            env.log("Detected blue dialog.");
+            env.log_debug("Detected blue dialog.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 5:
-            env.log("Detected day change.");
+            env.log_info("Detected day change.");
             ret2 = wait_until(
                 env.console, context,
                 30s,
@@ -284,7 +284,7 @@ void FriendshipFarmer::exit_bench(SingleSwitchProgramEnvironment& env, ProContro
             );
 
             if (ret2 == 0){
-                env.log("Returned to overworld.");
+                env.log_info("Returned to overworld.");
                 continue;
             }
 
@@ -297,7 +297,7 @@ void FriendshipFarmer::exit_bench(SingleSwitchProgramEnvironment& env, ProContro
             );
         default:
             if (seen_selection_arrow && ++reset_attempt <= 10){
-                env.log("Attempting to face the bench.");
+                env.log_info("Attempting to face the bench.");
                 pbf_move_left_joystick(context, {0, +1}, 250ms, 0ms);
                 continue;
             }
@@ -350,22 +350,22 @@ void FriendshipFarmer::exit_cafe(SingleSwitchProgramEnvironment& env, ProControl
 
         switch (ret){
         case 0:
-            env.log("Detected A button.");
+            env.log_debug("Detected A button.");
             return;
         case 1:
-            env.log("Detected selection arrow.");
+            env.log_debug("Detected selection arrow.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 3:
-            env.log("Detected white dialog.");
+            env.log_debug("Detected white dialog.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 4:
-            env.log("Detected blue dialog.");
+            env.log_debug("Detected blue dialog.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 5:
-            env.log("Detected loading screen while leaving cafe caused by day/night change. Waiting..");
+            env.log_info("Detected loading screen while leaving cafe caused by day/night change. Waiting..");
             ret2 = wait_until(
                 env.console, context,
                 30s,
@@ -373,7 +373,7 @@ void FriendshipFarmer::exit_cafe(SingleSwitchProgramEnvironment& env, ProControl
             );
 
             if (ret2 == 0){
-                env.log("Returned to overworld.");
+                env.log_info("Returned to overworld.");
                 continue;
             }
 
@@ -441,36 +441,36 @@ void FriendshipFarmer::hang_out_bench(SingleSwitchProgramEnvironment& env, ProCo
 
         switch (ret){
         case 0:
-            env.log("Detected A button.");
+            env.log_debug("Detected A button.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 1:
-            env.log("Detected B button. Waiting 10 Seconds."); //Wait 10 seconds to gain friendship points.
+            env.log_debug("Detected B button. Waiting 10 Seconds."); //Wait 10 seconds to gain friendship points.
             context.wait_for(10000ms);
             pbf_press_button(context, BUTTON_B, 80ms, 40ms);
             return;
         case 2:
-            env.log("Detected selection arrow.");
+            env.log_debug("Detected selection arrow.");
             seen_selection_arrow = true;
             //Select second option to hang out on bench.
             pbf_press_dpad(context, DPAD_DOWN, 40ms, 40ms);
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 3:
-            env.log("Detected white dialog.");
+            env.log_debug("Detected white dialog.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 4:
-            env.log("Detected blue dialog.");
+            env.log_debug("Detected blue dialog.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 5:
             if (seen_selection_arrow){
-                env.log("Detected loading screen. Hanging out on bench.");
+                env.log_info("Detected loading screen. Hanging out on bench.");
                 continue;
             }
 
-            env.log("Detected day change.");
+            env.log_info("Detected day change.");
             ret2 = wait_until(
                 env.console, context,
                 30s,
@@ -478,7 +478,7 @@ void FriendshipFarmer::hang_out_bench(SingleSwitchProgramEnvironment& env, ProCo
             );
 
             if (ret2 == 0){
-                env.log("Returned to overworld.");
+                env.log_info("Returned to overworld.");
                 continue;
             }
 
@@ -510,7 +510,7 @@ void FriendshipFarmer::program(SingleSwitchProgramEnvironment& env, ProControlle
     FriendshipFarmer_Descriptor::Stats& stats = env.current_stats<FriendshipFarmer_Descriptor::Stats>();
 
     if (FARMING_OPTION.get() == FarmingOption::Cafe){
-        env.log("Cafe Method Started");
+        env.log_info("Cafe Method Started");
 
         for (int i = 0; i < NUM_PARTY_MEMBERS; ++i){
             int drinks_needed;
@@ -532,14 +532,14 @@ void FriendshipFarmer::program(SingleSwitchProgramEnvironment& env, ProControlle
                 env.update_stats();
             }
 
-            env.log("Switching to next Party Member");
+            env.log_info("Switching to next Party Member");
             pbf_press_dpad(context, DPAD_RIGHT, 40ms, 40ms);
             context.wait_for(100ms);
         }
 
-        env.log("Cafe Method Finished");
+        env.log_info("Cafe Method Finished");
     }else{
-        env.log("Bench Method Started");
+        env.log_info("Bench Method Started");
         int hang_outs_needed;
 
         //Each hangout on bench gives 10 friendship points.

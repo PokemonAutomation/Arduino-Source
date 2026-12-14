@@ -210,7 +210,7 @@ void ShinyHunt_ShuttleRun::program(SingleSwitchProgramEnvironment& env, ProContr
         [&](ProControllerContext& context){
             do{
                 const std::string log_msg = "Round " + std::to_string(stats.resets + 1);
-                env.log(log_msg);
+                env.log_info(log_msg);
                 env.console.overlay().add_log(log_msg);
                 shiny_sound_handler.process_pending(context);
                 send_program_status_notification(env, NOTIFICATION_STATUS);

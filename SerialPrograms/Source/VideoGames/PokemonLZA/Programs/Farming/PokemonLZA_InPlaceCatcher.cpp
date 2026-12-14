@@ -107,7 +107,7 @@ InPlaceCatcher::InPlaceCatcher()
 void InPlaceCatcher::day_night_handler(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     InPlaceCatcher_Descriptor::Stats& stats = env.current_stats<InPlaceCatcher_Descriptor::Stats>();
 
-    env.log("Detected day/night change.", COLOR_BLUE);
+    env.log_info("Detected day/night change.", COLOR_BLUE);
     stats.day_changes++;
     env.update_stats();
 
@@ -126,7 +126,7 @@ void InPlaceCatcher::day_night_handler(SingleSwitchProgramEnvironment& env, ProC
         return;
 
     case 1:
-        env.log("You died... Resetting game.", COLOR_RED);
+        env.log_warning("You died... Resetting game.");
         stats.deaths++;
         env.update_stats();
         go_home(env.console, context);
@@ -193,7 +193,7 @@ void InPlaceCatcher::run(
             continue;
 
         case 2:
-            env.log("You died... Resetting game.", COLOR_RED);
+            env.log_warning("You died... Resetting game.");
             stats.deaths++;
             env.update_stats();
             go_home(env.console, context);
@@ -202,7 +202,7 @@ void InPlaceCatcher::run(
         }
 
         if (!attack_tracker.currently_active() || last_attack + 5000ms > current_time()){
-            env.log("Detected battle menu. Throwing ball...", COLOR_BLUE);
+            env.log_debug("Detected battle menu. Throwing ball...", COLOR_BLUE);
             pbf_press_button(
                 context,
                 BUTTON_ZL | BUTTON_ZR,
@@ -214,7 +214,7 @@ void InPlaceCatcher::run(
             continue;
         }
 
-        env.log("Detected battle menu while under attack! Launching attack...", COLOR_ORANGE);
+        env.log_warning("Detected battle menu while under attack! Launching attack...");
         context.wait_for(500ms);
 
         TrainerBattleState state(BATTLE_AI);
@@ -224,7 +224,7 @@ void InPlaceCatcher::run(
             env.update_stats();
             pbf_wait(context, 2000ms);
         }else{
-            env.log("Unable to lock-on for attack.", COLOR_RED);
+            env.log_warning("Unable to lock-on for attack.");
         }
     }
 }

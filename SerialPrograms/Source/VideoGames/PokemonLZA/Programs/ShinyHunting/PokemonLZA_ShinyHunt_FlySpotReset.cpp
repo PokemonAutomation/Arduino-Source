@@ -272,7 +272,7 @@ bool route_hyperspace_wild_zone(
     const uint16_t min_calorie = MIN_CALORIE_REMAINING;
     const std::string log_msg = std::format("Calorie: {}/{}", calorie_number, min_calorie);
     env.log_to_ui(log_msg);
-    env.log(log_msg);
+    env.log_info(log_msg);
     // `ready_to_stop_counter` serves as a "buffer zone" to ensure one wrong calorie detection won't stop
     // the program early.
     // Here we require the code to build up this `ready_to_stop_counter` counter when calorie is approaching
@@ -372,7 +372,7 @@ void ShinyHunt_FlySpotReset::program(SingleSwitchProgramEnvironment& env, ProCon
                     break;
                 }
                 if (ROUTE == Route::HYPERSPACE_WILD_ZONE && NUM_RESETS > 0 && num_resets >= NUM_RESETS){
-                    env.log(std::format("Reached reset limit {}", static_cast<uint64_t>(NUM_RESETS)));
+                    env.log_info(std::format("Reached reset limit {}", static_cast<uint64_t>(NUM_RESETS)));
                     break;
                 }
 

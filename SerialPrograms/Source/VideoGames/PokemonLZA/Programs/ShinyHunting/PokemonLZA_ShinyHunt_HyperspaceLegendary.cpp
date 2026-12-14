@@ -170,17 +170,17 @@ bool hunt_latias_alt(SingleSwitchProgramEnvironment& env,
     filtered_image_shiny.save("filtered_shiny.png");
     cropped_image.save("cropped.png");
     env.console.log("Saved images for Latias reset", COLOR_MAGENTA);*/
-    env.console.log(std::format("Score for non-shiny Latias: {} (considered non-shiny if over 18)", nonshiny_result), COLOR_MAGENTA);
-    env.console.log(std::format("Score for shiny Latias: {0} (considered shiny if over {1})", shiny_result, 0+LATIAS_VISUAL_SHINY_THRESHOLD), COLOR_MAGENTA);
+    env.console.log_info(std::format("Score for non-shiny Latias: {} (considered non-shiny if over 18)", nonshiny_result), COLOR_MAGENTA);
+    env.console.log_info(std::format("Score for shiny Latias: {0} (considered shiny if over {1})", shiny_result, 0+LATIAS_VISUAL_SHINY_THRESHOLD), COLOR_MAGENTA);
 
     env.update_stats();
 
     // For now, return true (triggering program stop) if a shiny is detected or a non-shiny is not detected
     if (nonshiny_result < 18 || shiny_result > LATIAS_VISUAL_SHINY_THRESHOLD){
-        env.console.log("Shiny Latias identified or regular Latias not identified. Stopping program.", COLOR_MAGENTA);
+        env.console.log_info("Shiny Latias identified or regular Latias not identified. Stopping program.", COLOR_MAGENTA);
         return true;
     }else{
-        env.console.log("Non-shiny Latias identified. Resetting the game.", COLOR_MAGENTA);
+        env.console.log_info("Non-shiny Latias identified. Resetting the game.", COLOR_MAGENTA);
         return false;
     }
 }
@@ -350,11 +350,11 @@ void hunt_latias_check(
             env.console
         );
     }else{
-        env.console.log("Detected ladder.");
+        env.console.log_info("Detected ladder.");
     }
 
     // Run to Latias to trigger a potential shiny sound
-    env.log("Move to check Latias.");
+    env.log_info("Move to check Latias.");
     env.log_to_ui("To Check Latias");
     pbf_press_button(context, BUTTON_A, 160ms, 80ms);
     ssf_press_left_joystick(context, {0, +1}, 0ms, 4000ms, 0ms);
@@ -421,7 +421,7 @@ void hunt_cobalion(
     }
 
     // Run to Cobalion to trigger potential shiny sound
-    env.log("Move to check Cobalion.");
+    env.log_info("Move to check Cobalion.");
     env.log_to_ui("To Check Cobalion");
 
     // run right to line up with Cobalion
@@ -490,7 +490,7 @@ void hunt_terrakion(
     detect_interactable(env.console, context);
 
     // Roll to Terrakion to trigger potential shiny sound
-    env.log("Move to check Terrakion.");
+    env.log_info("Move to check Terrakion.");
     env.log_to_ui("To Check Terrakion");
 
     ssf_press_left_joystick(context, {-0.15, +0.5}, 0ms, 500ms, 0ms);
@@ -549,7 +549,7 @@ void hunt_virizion_balcony(
         }
     }
 
-    env.log("Move to check Virizion");
+    env.log_info("Move to check Virizion");
     env.log_to_ui("To Check Virision");
     // We have done enough shuttle runs to refresh Virizion spawns.
     // Now run towards it to check shiny!
@@ -580,7 +580,7 @@ void hunt_virizion_balcony(
 
                 double center_x = detection->box.x + detection->box.width/2;
 
-                env.log("Found trash bin");
+                env.log_info("Found trash bin");
                 env.log_to_ui(std::format("Found Trash Bin at {:.2f}", center_x));
                 if (0.45 <= center_x && center_x <= 0.55){
                     // We are facing the trash bin, stop
@@ -662,7 +662,7 @@ void hunt_virizion_rooftop(
     pbf_press_button(context, BUTTON_L, 200ms, 800ms);
 
     context.wait_for_all_requests();
-    env.log("Move to check Virizion");
+    env.log_info("Move to check Virizion");
     env.log_to_ui("To Check Virizion");
 
     run_forward(use_switch1_only_timings ? 2700ms : 2600ms);
@@ -706,7 +706,7 @@ void ShinyHunt_HyperspaceLegendary::program(SingleSwitchProgramEnvironment& env,
         ConsoleType console_type = env.console.state().console_type();
         if (console_type == ConsoleType::Unknown){
             env.log_to_ui("Detecting Console Type");
-            env.console.log("Unknown Switch type. Try to detect.");
+            env.console.log_info("Unknown Switch type. Try to detect.");
             console_type = detect_console_type_from_in_game(env.console, context);
         }
         use_switch1_only_timings = is_switch1(console_type);

@@ -65,29 +65,29 @@ bool save_game_to_menu(ConsoleHandle& console, ProControllerContext& context){
         context.wait_for(100ms);
         switch (ret){
         case 0:
-            console.log("Detected overworld...");
+            console.log_debug("Detected overworld...");
             pbf_press_button(context, BUTTON_X, 160ms, 240ms);
             continue;
         case 1:
             if (!seen_save_button){
-                console.log("Detected dialog before save prompt. Unable to save.", COLOR_RED);
+                console.log_warning("Detected dialog before save prompt. Unable to save.");
                 pbf_press_button(context, BUTTON_B, 160ms, 240ms);
                 return false;
             }
 
-            console.log("Detected dialog...");
+            console.log_debug("Detected dialog...");
             seen_saved_dialog = true;
             pbf_press_button(context, BUTTON_B, 160ms, 240ms);
             continue;
         case 2:
-            console.log("Detected main menu...");
+            console.log_debug("Detected main menu...");
             if (seen_save_button && seen_saved_dialog){
                 return true;
             }
             pbf_press_button(context, BUTTON_R, 160ms, 240ms);
             continue;
         case 3:
-            console.log("Detected save button...");
+            console.log_debug("Detected save button...");
             seen_save_button = true;
             pbf_press_button(context, BUTTON_A, 160ms, 240ms);
             continue;
@@ -107,7 +107,7 @@ bool open_map(
 ){
     pbf_press_button(context, BUTTON_PLUS, 240ms, 40ms);
     context.wait_for_all_requests();
-    console.log("Opening Map...");
+    console.log_info("Opening Map...");
     console.overlay().add_log("Open Map");
     
     WallClock deadline = current_time() + 30s;
@@ -132,7 +132,7 @@ bool open_map(
         );
         switch (ret){
         case 0:
-            console.log("Detected map!", COLOR_BLUE);
+            console.log_info("Detected map!", COLOR_BLUE);
             console.overlay().add_log("Map Detected");
 
             if (zoom_to_max){
@@ -142,7 +142,7 @@ bool open_map(
                     pbf_move_right_joystick(context, {0, -1}, 100ms, 300ms);
                 }
                 context.wait_for_all_requests();
-                console.log("Set to fully zoomed out");
+                console.log_info("Set to fully zoomed out");
                 console.overlay().add_log("Zoom to Max");
                 // Re-run the map icon detectors to find flyable icons on the now fully
                 // zoomed out map.
@@ -155,7 +155,7 @@ bool open_map(
 
             return !require_icons || map_detector.detected_map_icons().size() > 0;
         default:
-            console.log("Map not found. Press + again", COLOR_ORANGE);
+            console.log_warning("Map not found. Press + again");
             pbf_press_button(context, BUTTON_PLUS, 240ms, 80ms);
             console.overlay().add_log("Map not Found. Press + Again");
             context.wait_for_all_requests();
@@ -175,7 +175,7 @@ FastTravelState fly_from_map(
     ConsoleHandle& console, ProControllerContext& context,
     std::shared_ptr<const ImageRGB32>* overworld_screen
 ){
-    console.log("Flying from map...");
+    console.log_info("Flying from map...");
     context.wait_for_all_requests();
     {
         BlackScreenWatcher start_flying(COLOR_RED);
@@ -193,15 +193,15 @@ FastTravelState fly_from_map(
         switch (ret){
         case 0:
         case 1:
-            console.log("Flying from map... Started!");
+            console.log_info("Flying from map... Started!");
             console.overlay().add_log("Fast Traveling");
             break;
         case 2:
-            console.log("Spotted by wild pokemon, cannot fly");
+            console.log_info("Spotted by wild pokemon, cannot fly");
             console.overlay().add_log("Spotted by Wild Pokemon");
             return FastTravelState::PURSUED;
         default:
-            console.log("Map cursor not on fast travel location");
+            console.log_info("Map cursor not on fast travel location");
             console.overlay().add_log("Not On Fast Travel Location");
             return FastTravelState::NOT_AT_FLY_SPOT;
 #if 0
@@ -222,11 +222,11 @@ FastTravelState fly_from_map(
     );
     switch (ret){
     case 0:
-        console.log("Flying from map... Done!");
+        console.log_info("Flying from map... Done!");
         console.overlay().add_log("Fast Travel Done");
         break;
     case 1:
-        console.log("Detected blue dialog. Rare by probably too many button A mashing to trigger return to Lumiose dialog while teleporting to Hyperspace portal");
+        console.log_debug("Detected blue dialog. Rare by probably too many button A mashing to trigger return to Lumiose dialog while teleporting to Hyperspace portal");
         ret = run_until<ProControllerContext>(
             console, context,
             [](ProControllerContext& context){
@@ -241,7 +241,7 @@ FastTravelState fly_from_map(
                 console
             );
         }
-        console.log("Flying from map... Done!");
+        console.log_info("Flying from map... Done!");
         console.overlay().add_log("Fast Travel Done");
         break;
     default:
@@ -380,7 +380,7 @@ void sit_on_bench(ConsoleHandle& console, ProControllerContext& context){
 
         switch (ret){
         case 0:
-            console.log("Detected day change.");
+            console.log_info("Detected day change.");
             break;
         default:
             OperationFailedExceptionWithScreenshot::fire(
@@ -427,7 +427,7 @@ void wait_until_overworld(
             console
         );
     }
-    console.log("Detected overworld within " + std::to_string(max_wait_time.count()) + " milliseconds");
+    console.log_debug("Detected overworld within " + std::to_string(max_wait_time.count()) + " milliseconds");
     context.wait_for(100ms); // extra 0.1 sec to let game give player control
 }
 
@@ -443,7 +443,7 @@ double get_facing_direction(
         {arrow_watcher}
     );
     if (ret != 0){
-        console.log("Direction arrow not detected within 1 second");
+        console.log_error("Direction arrow not detected within 1 second");
         console.overlay().add_log("No Minimap Arrow Found", COLOR_RED);
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
@@ -452,7 +452,7 @@ double get_facing_direction(
         );
     }
     double angle = arrow_watcher.detected_angle_deg();
-    console.log("Direction arrow detected! Angle: " + tostr_fixed(angle, 0) + " degrees");
+    console.log_debug("Direction arrow detected! Angle: " + tostr_fixed(angle, 0) + " degrees");
     console.overlay().add_log("Minimap Arrow: " + tostr_fixed(angle, 0) + " deg", COLOR_YELLOW);
     return angle;
 }
@@ -466,7 +466,7 @@ double get_angle_between_facing_directions(double dir1, double dir2){
 }
 
 bool leave_zone_gate(ConsoleHandle& console, ProControllerContext& context){
-    console.log("Leaving zone gate");
+    console.log_info("Leaving zone gate");
 
     WallClock start_time = current_time();
     OverworldPartySelectionWatcher overworld_watcher(COLOR_WHITE, &console.overlay());
@@ -491,7 +491,7 @@ bool leave_zone_gate(ConsoleHandle& console, ProControllerContext& context){
     // - A day/night change during the leave takes about 13-14 sec.
     // The 6 sec threshold sits between the two with margin on both sides.
     if (duration < 6s){
-        console.log("Leaving zone function took " + std::to_string(second_count) + " sec. No day/night change");
+        console.log_info("Leaving zone function took " + std::to_string(second_count) + " sec. No day/night change");
         console.overlay().add_log("Left Gate");
 
         // In this case, there is no day/night change. We are sure we are outside the wild zone
@@ -500,7 +500,7 @@ bool leave_zone_gate(ConsoleHandle& console, ProControllerContext& context){
         return true;
     }
 
-    console.log("Leaving zone function took " + std::to_string(second_count) + " sec. Day/night change happened");
+    console.log_info("Leaving zone function took " + std::to_string(second_count) + " sec. Day/night change happened");
     return false;
 }
 
@@ -524,16 +524,16 @@ int run_towards_gate_with_A_button(
     );
     switch (ret){
     case 0:
-        console.log("Detected button A. Reached gate.");
+        console.log_debug("Detected button A. Reached gate.");
         console.overlay().add_log("Reach Gate");
         return 0;
     case 1:
-        console.log("Day/night change happened while escaping");
+        console.log_info("Day/night change happened while escaping");
         console.overlay().add_log("Day/Night Change Detected");
         wait_until_overworld(console, context);
         return 1;
     default:
-        console.log("Did not reach gate");
+        console.log_warning("Did not reach gate");
         return ret;
     }
 }

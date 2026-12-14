@@ -283,7 +283,7 @@ void leave_zone_and_reset_spawns(
         to_max_zoom_level_on_map = false;
         if (travel_status == FastTravelState::SUCCESS){
             // we were in the zone and now successfully travel back to entrance
-            env.log("Leave zone successfully by fast travel");
+            env.log_info("Leave zone successfully by fast travel");
             return;
         }else if (travel_status == FastTravelState::NOT_AT_FLY_SPOT){
             // we cannot fast travel at current location. This means we are actually outside
@@ -291,7 +291,7 @@ void leave_zone_and_reset_spawns(
             // Assume we are still outside the entrance, probably due to the mashing A to enter
             // zone button press was eaten by a day/night change.
             
-            env.log("Not at fly spot now, probably still outside zone at entrance.");
+            env.log_info("Not at fly spot now, probably still outside zone at entrance.");
             env.console.overlay().add_log("Still at Entrance");
 
             // From zone entrance, fast travel back to the zone entrance
@@ -306,7 +306,7 @@ void leave_zone_and_reset_spawns(
                     env.console
                 );
             }
-            env.log("Fast travel after failed to enter zone by day/night change");
+            env.log_info("Fast travel after failed to enter zone by day/night change");
             return;
         }
 
@@ -322,7 +322,7 @@ void leave_zone_and_reset_spawns(
     env.update_stats();
 
     walk_time_in_zone += 2s; // give some extra time
-    env.log("Escaping");
+    env.log_info("Escaping");
     env.console.overlay().add_log("Escaping Back to Entrance");
     
     const double starting_direction = get_facing_direction(env.console, context);
@@ -335,18 +335,18 @@ void leave_zone_and_reset_spawns(
         {
             const double cur_direction = get_facing_direction(env.console, context);
             const double direction_change = get_angle_between_facing_directions(starting_direction, cur_direction);
-            env.log("Facing direction difference after day/night change: " + tostr_fixed(direction_change, 0) + " deg, from "
+            env.log_info("Facing direction difference after day/night change: " + tostr_fixed(direction_change, 0) + " deg, from "
                 + tostr_fixed(starting_direction, 0) + " to " + tostr_fixed(cur_direction, 0) + " deg");
             
             double joystick_y = +1;
             if (direction_change > 150.0){
                 // we are facing towards the gate
-                env.log("Running forward");
+                env.log_info("Running forward");
                 env.console.overlay().add_log("Running Forward");
                 joystick_y = +1;
             }else if(direction_change < 30.0){
                 // we are facing away from the gate
-                env.log("Running back");
+                env.log_info("Running back");
                 env.console.overlay().add_log("Running Back");
                 joystick_y = -1;
             }else{
@@ -403,10 +403,10 @@ void leave_zone_and_reset_spawns(
     FastTravelState travel_status = open_map_and_fly_in_place(env.console, context, to_max_zoom_level_on_map);
     if (travel_status == FastTravelState::SUCCESS){
         // We can fast travel and we fast traveled. This means we were inside the gate but now safe.
-        env.log("We fast traveled. We were inside the gate but now safe for next trip");
+        env.log_info("We fast traveled. We were inside the gate but now safe for next trip");
         return;
     }else if(travel_status == FastTravelState::NOT_AT_FLY_SPOT){
-        env.log("We cannot fast travel in place. We left zone successfully");
+        env.log_info("We cannot fast travel in place. We left zone successfully");
         // we cannot fast travel at current location. So we have left the zone!
         // Fast travel to the zone gate to reset spawn
         const bool map_already_opened = true;
@@ -415,16 +415,16 @@ void leave_zone_and_reset_spawns(
         return;
     }
     // We cannot fast travel: we are still being chased by wild pokemon
-    env.log("We cannot fast travel. Still chased by pokemon");
+    env.log_info("We cannot fast travel. Still chased by pokemon");
     
     // Mash B to close map and return to overworld
     map_to_overworld(env.console, context);
     // Mash A to leave zone gate
-    env.log("Mashing A again to leave zone");
+    env.log_info("Mashing A again to leave zone");
     leave_zone_gate(env.console, context);
     shiny_sound_handler.process_pending(context);
     // Do a fast travel outside the gate to reset spawns
-    env.log("Finally, we should have left the zone");
+    env.log_info("Finally, we should have left the zone");
     fast_travel_outside_zone(env, context, wild_zone, to_max_zoom_level_on_map, std::move(extra_eror_msg));
 }
 
@@ -448,7 +448,7 @@ void do_one_wild_zone_trip(
     ShinySoundHandler& shiny_sound_handler,
     bool to_max_zoom_level_on_map
 ){
-    env.log("Starting one wild zone trip");
+    env.log_info("Starting one wild zone trip");
     ShinyHunt_WildZoneEntrance_Descriptor::Stats& stats = env.current_stats<ShinyHunt_WildZoneEntrance_Descriptor::Stats>();
     context.wait_for_all_requests();
     shiny_sound_handler.process_pending(context);
@@ -467,7 +467,7 @@ void do_one_wild_zone_trip(
         // the player is given control again after the entering gate animation.
         // We use 50s here to account for day night change
         wait_until_overworld(env.console, context, 50s);
-        env.console.log("Detected overworld after entering zone.");
+        env.console.log_info("Detected overworld after entering zone.");
 
         shiny_sound_handler.process_pending(context);
         // Day/night change can happen before or after the button A mash, so we are not
@@ -557,15 +557,15 @@ void ShinyHunt_WildZoneEntrance::program(SingleSwitchProgramEnvironment& env, Pr
 
                     // Stop once the user-set visit limit is reached. 0 means no limit.
                     if (NUM_VISITS > 0 && stats.visits >= NUM_VISITS){
-                        env.log("Reached max number of visits: " + std::to_string(NUM_VISITS));
+                        env.log_info("Reached max number of visits: " + std::to_string(NUM_VISITS));
                         break;
                     }
                 }catch (OperationFailedException&){
                     consecutive_failures++;
-                    env.log("Consecutive failures: " + std::to_string(consecutive_failures), COLOR_RED);
+                    env.log_warning("Consecutive failures: " + std::to_string(consecutive_failures));
                     if (consecutive_failures >= 3){
                         if (STATIC_GLOBALS.DEVELOPER_MODE && GlobalSettings::instance().SAVE_DEBUG_VIDEOS_ON_SWITCH){
-                            env.log("Saving debug video on Switch...");
+                            env.log_info("Saving debug video on Switch...");
                             env.console.overlay().add_log("Save Debug Video on Switch");
                             pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 0ms);
                             context.wait_for_all_requests();
@@ -573,7 +573,7 @@ void ShinyHunt_WildZoneEntrance::program(SingleSwitchProgramEnvironment& env, Pr
                         go_home(env.console, context); // go Home to preserve game state for debugging
                         throw;
                     }
-                    env.log("Error encountered. Resetting...", COLOR_RED);
+                    env.log_warning("Error encountered. Resetting...");
                     stats.game_resets++;
                     stats.errors++;
                     env.update_stats();
