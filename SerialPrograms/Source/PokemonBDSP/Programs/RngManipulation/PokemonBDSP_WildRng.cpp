@@ -5,7 +5,6 @@
  */
 
 #include <algorithm>
-#include <cctype>
 #include <chrono>
 #include <functional>
 #include <memory>
@@ -19,12 +18,8 @@
 #include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
-#include "Pokemon/Pokemon_EncountersDatabase.h"
 #include "Pokemon/Pokemon_LocationsDatabase.h"
-#include "Pokemon/Pokemon_RngStatsDatabase.h"
 #include "Pokemon/Pokemon_Strings.h"
-#include "Pokemon/Resources/Pokemon_PokemonNames.h"
-#include "VideoGames/PokemonSwSh/Resources/PokemonSwSh_PokemonSprites.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Programs/PokemonBDSP_GameEntry.h"
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
@@ -47,48 +42,7 @@ using namespace std::chrono_literals;
 
 const uint8_t MAX_AUTO_HUMANOIDS = 100;
 
-const char* SPECIES_ANY = "any";
-
 const uint8_t DEFAULT_HONEY_DELAY = 3;
-
-
-static const RngStatsDatabase& bdsp_rng_stats(){
-    static const RngStatsDatabase database("PokemonBDSP/Rng/BaseStats.json");
-    return database;
-}
-
-static StringSelectDatabase make_species_database(const std::vector<EncounterSlot>* slots){
-    StringSelectDatabase database;
-    database.add_entry(StringSelectEntry(SPECIES_ANY, "Any"));
-    if (slots == nullptr){
-        return database;
-    }
-    for (const EncounterSlot& slot : *slots){
-        if (database.search_index_by_slug(slot.species) != (size_t)0 - 1){
-            continue;
-        }
-        std::string display = slot.species;
-        try{
-            display = get_pokemon_name(slot.species).display_name();
-        }catch (...){}
-        const SpriteDatabase::Sprite* sprite = PokemonSwSh::ALL_POKEMON_SPRITES().get_nothrow(slot.species);
-        database.add_entry(StringSelectEntry(slot.species, display, sprite ? sprite->icon : ImageViewRGB32()));
-    }
-    return database;
-}
-
-static IntegerEnumDropdownDatabase make_nature_database(){
-    IntegerEnumDropdownDatabase database;
-    for (uint8_t c = 0; c < 25; c++){
-        std::string name = bdsp_nature_name(c);
-        std::string slug = name;
-        for (char& ch : slug){
-            ch = (char)std::tolower((unsigned char)ch);
-        }
-        database.add(EnumEntry{c, slug, name});
-    }
-    return database;
-}
 
 
 WildRng_Descriptor::WildRng_Descriptor()
@@ -137,10 +91,7 @@ WildRng::WildRng()
     )
     , GAME_VERSION(
         "<b>Game:</b>",
-        {
-            {BdspGameVersion::BrilliantDiamond, "bd", "Brilliant Diamond"},
-            {BdspGameVersion::ShiningPearl,     "sp", "Shining Pearl"},
-        },
+        BdspGameVersion_Database(),
         LockMode::LOCK_WHILE_RUNNING,
         BdspGameVersion::BrilliantDiamond
     )
@@ -189,16 +140,16 @@ WildRng::WildRng()
     )
     , SYNCHRONIZE_NATURE(
         "<b>Synchronize nature:</b>",
-        make_nature_database(),
+        bdsp_nature_database(),
         LockMode::LOCK_WHILE_RUNNING,
         0
     )
-    , SPECIES_DATABASE(make_species_database(nullptr))
+    , SPECIES_DATABASE(make_slot_species_database(nullptr))
     , SPECIES(
         "<b>Target " + STRING_POKEMON + ":</b>",
         SPECIES_DATABASE,
         LockMode::LOCK_WHILE_RUNNING,
-        SPECIES_ANY
+        BDSP_SPECIES_ANY
     )
     , FILTERS(
         "<b>Stop Conditions:</b><br>"
@@ -290,15 +241,6 @@ WildRng::WildRng()
     })
     , m_chase(COLLECTION_DISPLAY, STATE_DISPLAY)
 {
-    {
-        std::vector<std::unique_ptr<EditableTableRow>> defaults;
-        auto row = std::make_unique<BdspRngFilterRow>(FILTERS);
-        row->misc.shiny.set(StatsHuntShinyFilter::Shiny);
-        defaults.emplace_back(std::move(row));
-        FILTERS.set_default(std::move(defaults));
-        FILTERS.restore_defaults();
-    }
-
     PA_ADD_OPTION(LANGUAGE);
     PA_ADD_OPTION(GAME_VERSION);
     PA_ADD_OPTION(LOCATION);
@@ -359,8 +301,8 @@ void WildRng::on_config_value_changed(void*){
     if (slots != m_species_slots){
         m_species_slots = slots;
         SPECIES.set_database(
-            std::make_shared<const StringSelectDatabase>(make_species_database(slots)),
-            SPECIES_ANY
+            std::make_shared<const StringSelectDatabase>(make_slot_species_database(slots)),
+            BDSP_SPECIES_ANY
         );
     }
 }
@@ -369,10 +311,6 @@ void WildRng::on_config_value_changed(void*){
 const std::vector<EncounterSlot>* WildRng::find_slots(
     BdspWildArea& area, std::string& table, BdspTimeOfDay time_of_day
 ) const{
-    static const EncountersDatabase BD("PokemonBDSP/Rng/EncounterSlotsBD.json");
-    static const EncountersDatabase SP("PokemonBDSP/Rng/EncounterSlotsSP.json");
-    const EncountersDatabase& database = GAME_VERSION == BdspGameVersion::BrilliantDiamond ? BD : SP;
-
     //  Most specific table first: the time of day and swarm tables only exist where
     //  they change something.
     std::vector<std::string> types;
@@ -395,16 +333,10 @@ const std::vector<EncounterSlot>* WildRng::find_slots(
         types.emplace_back("grass");
     }
 
-    const std::string& location = LOCATION.slug();
     const std::vector<EncounterSlot>* slots = nullptr;
     for (const std::string& type : types){
-        const auto* locations = database.get_nothrow(type);
-        if (locations == nullptr){
-            continue;
-        }
-        auto iter = locations->find(location);
-        if (iter != locations->end()){
-            slots = &iter->second;
+        slots = find_encounter_slots(GAME_VERSION, type, LOCATION.slug());
+        if (slots != nullptr){
             break;
         }
     }
@@ -431,18 +363,7 @@ BdspWildArea WildRng::selected_area(Logger& logger) const{
     if (slots == nullptr){
         throw UserSetupError(logger, "This location has no " + table + " encounters.");
     }
-
-    for (const EncounterSlot& slot : *slots){
-        const RngStats* stats = bdsp_rng_stats().get_nothrow(slot.species);
-        if (stats == nullptr){
-            throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION,
-                "No species data for " + slot.species + ".");
-        }
-        area.slots.emplace_back(BdspWildSlot{
-            slot.species, slot.minlevel, slot.maxlevel, (uint8_t)stats->gender_threshold
-        });
-    }
-    return area;
+    return make_wild_area(area.type, *slots);
 }
 
 void WildRng::time_of_day_hours(uint8_t& start, uint8_t& end) const{
@@ -495,7 +416,7 @@ bool WildRng::wanted(
     const BdspRngFilterSnapshot& filters, const BdspWildArea& area, const std::string& species,
     const BdspWildResult& result
 ) const{
-    if (species != SPECIES_ANY && area.slots[result.slot].species != species){
+    if (species != BDSP_SPECIES_ANY && area.slots[result.slot].species != species){
         return false;
     }
     return bdsp_filter_wants(filters, result.pokemon);

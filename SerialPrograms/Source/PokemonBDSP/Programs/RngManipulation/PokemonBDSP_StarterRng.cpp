@@ -170,15 +170,6 @@ StarterRng::StarterRng()
         &NOTIFICATION_ERROR_FATAL,
     })
 {
-    {
-        std::vector<std::unique_ptr<EditableTableRow>> defaults;
-        auto row = std::make_unique<BdspRngFilterRow>(FILTERS);
-        row->misc.shiny.set(StatsHuntShinyFilter::Shiny);
-        defaults.emplace_back(std::move(row));
-        FILTERS.set_default(std::move(defaults));
-        FILTERS.restore_defaults();
-    }
-
     PA_ADD_OPTION(LANGUAGE);
     PA_ADD_OPTION(START_POINT);
     PA_ADD_OPTION(STARTER);

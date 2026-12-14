@@ -26,6 +26,7 @@
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
 #include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_TargetChase.h"
@@ -44,11 +45,6 @@ public:
     virtual std::unique_ptr<StatsTracker> make_stats() const override;
 };
 
-
-enum class BdspGameVersion{
-    BrilliantDiamond,
-    ShiningPearl,
-};
 
 enum class BdspWildEncounter{
     Grass,
