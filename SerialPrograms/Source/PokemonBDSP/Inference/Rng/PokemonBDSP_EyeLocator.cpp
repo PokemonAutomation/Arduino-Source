@@ -213,7 +213,10 @@ cv::Mat EyeLocator::align(const cv::Mat& grey) const{
             scores.at<float>(where.y + 1, where.x)
         );
     }
-    cv::Mat shift = (cv::Mat_<double>(2, 3) << 1, 0, -(where.x + dx), 0, 1, -(where.y + dy));
+    //  Cut out the template-sized patch at the refined match position (x, y)
+    //  by shifting the image left by x and up by y using a 2x3 affine matrix
+    //  [1 0 -x; 0 1 -y]
+    cv::Matx23d shift(1, 0, -(where.x + dx), 0, 1, -(where.y + dy));
     cv::Mat aligned;
     cv::warpAffine(
         grey, aligned, shift, m_core_template.size(),
