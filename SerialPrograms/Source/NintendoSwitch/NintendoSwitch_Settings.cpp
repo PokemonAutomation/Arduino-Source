@@ -160,6 +160,7 @@ ConsoleSettings::ConsoleSettings()
         ControllerPerformanceClass::SerialPABotBase_Wireless
     )
     , KEYBOARD_SECTION("<font size=4><b>Keyboard to Controller Mappings:</b></font>")
+    , GAMEPAD_SECTION("<font size=4><b>Gamepad to Controller Mappings:</b></font>")
 {
     PA_ADD_OPTION(CONTROLLER_SETTINGS);
     PA_ADD_OPTION(TRUST_USER_CONSOLE_SELECTION);
@@ -184,6 +185,8 @@ ConsoleSettings::ConsoleSettings()
     }
     PA_ADD_STATIC(KEYBOARD_SECTION);
     PA_ADD_OPTION(KEYBOARD_MAPPINGS);
+    PA_ADD_STATIC(GAMEPAD_SECTION);
+    PA_ADD_OPTION(GAMEPAD_MAPPINGS);
 }
 void ConsoleSettings::load_json(const JsonValue& json){
     if (m_loaded){

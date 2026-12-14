@@ -44,53 +44,47 @@ bool gamepad_trigger(int value){
 }
 
 GamepadInputState read_gamepad(SDL_Gamepad* pad){
-    using namespace NintendoSwitch;
-
     GamepadInputState state;
-    ProControllerState& output = state.controller_state;
-    // Match physical Nintendo positions, regardless of the input device's labels.
-    static constexpr std::pair<SDL_GamepadButton, Button> mapping[] = {
-        {SDL_GAMEPAD_BUTTON_SOUTH, BUTTON_B},
-        {SDL_GAMEPAD_BUTTON_EAST, BUTTON_A},
-        {SDL_GAMEPAD_BUTTON_WEST, BUTTON_Y},
-        {SDL_GAMEPAD_BUTTON_NORTH, BUTTON_X},
-        {SDL_GAMEPAD_BUTTON_BACK, BUTTON_MINUS},
-        {SDL_GAMEPAD_BUTTON_GUIDE, BUTTON_HOME},
-        {SDL_GAMEPAD_BUTTON_START, BUTTON_PLUS},
-        {SDL_GAMEPAD_BUTTON_LEFT_STICK, BUTTON_LCLICK},
-        {SDL_GAMEPAD_BUTTON_RIGHT_STICK, BUTTON_RCLICK},
-        {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, BUTTON_L},
-        {SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, BUTTON_R},
-        {SDL_GAMEPAD_BUTTON_MISC1, BUTTON_CAPTURE},
+    static constexpr std::pair<SDL_GamepadButton, GamepadButton> mapping[] = {
+        {SDL_GAMEPAD_BUTTON_SOUTH,          GamepadButton::SOUTH},
+        {SDL_GAMEPAD_BUTTON_EAST,           GamepadButton::EAST},
+        {SDL_GAMEPAD_BUTTON_WEST,           GamepadButton::WEST},
+        {SDL_GAMEPAD_BUTTON_NORTH,          GamepadButton::NORTH},
+        {SDL_GAMEPAD_BUTTON_BACK,           GamepadButton::BACK},
+        {SDL_GAMEPAD_BUTTON_GUIDE,          GamepadButton::GUIDE},
+        {SDL_GAMEPAD_BUTTON_START,          GamepadButton::START},
+        {SDL_GAMEPAD_BUTTON_LEFT_STICK,     GamepadButton::LEFT_STICK},
+        {SDL_GAMEPAD_BUTTON_RIGHT_STICK,    GamepadButton::RIGHT_STICK},
+        {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER,  GamepadButton::LEFT_SHOULDER},
+        {SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, GamepadButton::RIGHT_SHOULDER},
+        {SDL_GAMEPAD_BUTTON_DPAD_UP,        GamepadButton::DPAD_UP},
+        {SDL_GAMEPAD_BUTTON_DPAD_DOWN,      GamepadButton::DPAD_DOWN},
+        {SDL_GAMEPAD_BUTTON_DPAD_LEFT,      GamepadButton::DPAD_LEFT},
+        {SDL_GAMEPAD_BUTTON_DPAD_RIGHT,     GamepadButton::DPAD_RIGHT},
+        {SDL_GAMEPAD_BUTTON_MISC1,          GamepadButton::MISC1},
+        {SDL_GAMEPAD_BUTTON_LEFT_PADDLE1,   GamepadButton::LEFT_PADDLE1},
+        {SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1,  GamepadButton::RIGHT_PADDLE1},
+        {SDL_GAMEPAD_BUTTON_LEFT_PADDLE2,   GamepadButton::LEFT_PADDLE2},
+        {SDL_GAMEPAD_BUTTON_RIGHT_PADDLE2,  GamepadButton::RIGHT_PADDLE2},
+        {SDL_GAMEPAD_BUTTON_TOUCHPAD,       GamepadButton::TOUCHPAD},
     };
     for (const auto& [sdl_button, button] : mapping){
         if (SDL_GetGamepadButton(pad, sdl_button)){
-            output.buttons |= button;
+            state.press(button);
         }
     }
     if (gamepad_trigger(SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER))){
-        output.buttons |= BUTTON_ZL;
+        state.press(GamepadButton::LEFT_TRIGGER);
     }
     if (gamepad_trigger(SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER))){
-        output.buttons |= BUTTON_ZR;
+        state.press(GamepadButton::RIGHT_TRIGGER);
     }
 
-    int dpad_x = (int)SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT)
-        - (int)SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
-    int dpad_y = (int)SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN)
-        - (int)SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP);
-    static constexpr DpadPosition dpad_positions[3][3] = {
-        {DPAD_UP_LEFT, DPAD_UP, DPAD_UP_RIGHT},
-        {DPAD_LEFT, DPAD_NONE, DPAD_RIGHT},
-        {DPAD_DOWN_LEFT, DPAD_DOWN, DPAD_DOWN_RIGHT},
-    };
-    output.dpad = dpad_positions[dpad_y + 1][dpad_x + 1];
-
-    std::tie(output.left_joystick.x, output.left_joystick.y) = gamepad_stick(
+    std::tie(state.left_stick.x, state.left_stick.y) = gamepad_stick(
         SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX),
         SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY)
     );
-    std::tie(output.right_joystick.x, output.right_joystick.y) = gamepad_stick(
+    std::tie(state.right_stick.x, state.right_stick.y) = gamepad_stick(
         SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHTX),
         SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHTY)
     );
