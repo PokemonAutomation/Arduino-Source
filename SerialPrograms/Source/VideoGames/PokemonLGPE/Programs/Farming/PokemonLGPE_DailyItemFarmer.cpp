@@ -94,7 +94,7 @@ DailyItemFarmer::DailyItemFarmer()
 }
 
 void DailyItemFarmer::start_local_trade(SingleSwitchProgramEnvironment& env, JoyconContext& context){
-    env.log("Starting local trade.");
+    env.log_info("Starting local trade.");
     //Open Menu -> Communication -> Nearby player -> Local Trade
     pbf_press_button(context, BUTTON_X, 200ms, 800ms);
     pbf_move_joystick(context, {+1, 0}, 100ms, 400ms);
@@ -143,7 +143,7 @@ void DailyItemFarmer::start_local_trade(SingleSwitchProgramEnvironment& env, Joy
         pbf_move_joystick(context, {-1, 0}, 100ms, 100ms);
         break;
     default:
-        env.log("Invalid link code selection. Defaulting to Pikachu.");
+        env.log_warning("Invalid link code selection. Defaulting to Pikachu.");
         break;
     }
     //Select symbol three times, then enter link search
@@ -184,7 +184,7 @@ void DailyItemFarmer::program(SingleSwitchProgramEnvironment& env, CancellableSc
 
     home_to_date_time(env.console, context, true);
 
-    env.log("Rolling date back.");
+    env.log_info("Rolling date back.");
     roll_date_backward_N(context, MAX_YEAR);
     year = 0;
     pbf_press_button(context, BUTTON_HOME, 160ms, ConsoleSettings::instance().SETTINGS_TO_HOME_DELAY0);
@@ -196,9 +196,9 @@ void DailyItemFarmer::program(SingleSwitchProgramEnvironment& env, CancellableSc
     pbf_mash_button(context, BUTTON_B, 5000ms);
     context.wait_for_all_requests();
 
-    env.log("Starting pickup loop.");
+    env.log_info("Starting pickup loop.");
     for (uint32_t count = 0; count < ATTEMPTS; count++){
-        env.log("Pick up item.");
+        env.log_debug("Pick up item.");
 
         pbf_mash_button(context, BUTTON_A, 4000ms);
         context.wait_for_all_requests();
@@ -221,11 +221,11 @@ void DailyItemFarmer::program(SingleSwitchProgramEnvironment& env, CancellableSc
         home_to_date_time(env.console, context, true);
 
         if (year >= MAX_YEAR){
-            env.log("Rolling date back.");
+            env.log_info("Rolling date back.");
             roll_date_backward_N(context, MAX_YEAR);
             year = 0;
         }else{
-            env.log("Rolling date forward.");
+            env.log_info("Rolling date forward.");
             roll_date_forward_1(context);
             year++;
         }

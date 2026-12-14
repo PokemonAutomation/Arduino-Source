@@ -45,13 +45,13 @@ bool gamemenu_to_ingame(
 ){
     //  Includes choosing the controller.
     //  Controllers are disconnected? on selection screen so make sure to mash.
-    stream.log("Mashing A to enter game and select controller...");
+    stream.log_info("Mashing A to enter game and select controller...");
 
     //  Slow mash to minimize chance of silent disconnect while the controller
     //  disconnects and reconnects.
     {
         BlackScreenOverWatcher detector(COLOR_RED, {0.2, 0.2, 0.6, 0.6});
-        stream.log("Connecting controller...");
+        stream.log_info("Connecting controller...");
         int ret = run_until<JoyconContext>(
             stream, context,
             [](JoyconContext& context){
@@ -62,9 +62,9 @@ bool gamemenu_to_ingame(
             {detector}
         );
         if (ret == 0){
-            stream.log("Loading game...");
+            stream.log_info("Loading game...");
         }else{
-            stream.log("Timed out waiting to connect controller.", COLOR_RED);
+            stream.log_warning("Timed out waiting to connect controller.");
             return false;
         }
     }
@@ -76,7 +76,7 @@ bool gamemenu_to_ingame(
     //  Mash A at then end to enter continue screen
     {
         BlackScreenOverWatcher detector(COLOR_RED, {0.2, 0.2, 0.6, 0.6});
-        stream.log("Waiting to enter game...");
+        stream.log_info("Waiting to enter game...");
         int ret = run_until<JoyconContext>(
             stream, context,
             [&enter_game_timeout](JoyconContext& context){
@@ -88,9 +88,9 @@ bool gamemenu_to_ingame(
             {detector}
         );
         if (ret == 0){
-            stream.log("At continue screen.");
+            stream.log_info("At continue screen.");
         }else{
-            stream.log("Timed out waiting to enter game and select continue.", COLOR_RED);
+            stream.log_warning("Timed out waiting to enter game and select continue.");
             return false;
         }
     }
@@ -110,10 +110,10 @@ bool gamemenu_to_ingame(
             {detector}
         );
         if (ret == 0){
-            stream.log("Entered game!");
+            stream.log_info("Entered game!");
             return true;
         }else{
-            stream.log("Timed out waiting to enter game.", COLOR_RED);
+            stream.log_warning("Timed out waiting to enter game.");
             return false;
         }
     }
@@ -125,7 +125,7 @@ bool reset_game_from_home(
     Milliseconds post_wait_time
 ){
     if (dynamic_cast<RightJoycon*>(&context.controller()) == nullptr){
-        console.log("Right Joycon required!", COLOR_RED);
+        console.log_error("Right Joycon required!");
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
             "reset_game_from_home(): Right Joycon required.",
@@ -142,7 +142,7 @@ bool reset_game_from_home(
     if (!ok){
         dump_image(console.logger(), env.program_info(), console.video(), "StartGame");
     }
-    console.log("Entered game! Waiting out grace period.");
+    console.log_info("Entered game! Waiting out grace period.");
     pbf_wait(context, post_wait_time);
     context.wait_for_all_requests();
     return ok;
@@ -160,7 +160,7 @@ void reset_game_from_game(
         if (reset_game_from_home(env, console, context, 3000ms)){
             break;
         }
-        env.log("Resetting...", COLOR_RED);
+        env.log_warning("Resetting...");
         if (errors){
             (*errors)++;
             env.update_stats();
