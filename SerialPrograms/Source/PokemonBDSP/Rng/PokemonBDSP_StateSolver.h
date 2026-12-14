@@ -27,6 +27,8 @@ struct BlinkSolveResult{
     uint64_t advances_to_last_blink = 0;
     size_t equations_used = 0;
     size_t null_space_dimension = 0;
+    //  A blink the state says happened but that was not seen, if there was one.
+    std::optional<uint64_t> missed_blink_advance;
     std::string failure_reason;
 };
 

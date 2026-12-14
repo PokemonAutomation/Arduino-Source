@@ -41,7 +41,7 @@ static ReidentifyResult reidentify_by_intervals(
 ){
     ReidentifyResult result;
 
-    uint64_t stride = request.npcs;
+    uint64_t stride = request.humanoids;
     uint64_t span_ticks = 0;
     for (uint32_t interval : request.intervals){
         if (interval == 0){
@@ -134,7 +134,7 @@ static ReidentifyResult reidentify_by_types(
     }
 
     //  Blinks average one in eight ticks; allow enough time for uncommonly spaced out blinks
-    uint64_t stride = request.npcs;
+    uint64_t stride = request.humanoids;
     uint64_t reach = (uint64_t)observed * 64 * stride;
     std::vector<uint8_t> nibbles = generate_nibbles(request.base_state, request.search_max + reach + 1);
 
@@ -205,14 +205,51 @@ static ReidentifyResult reidentify_by_types(
 }
 
 
+PlacementCheck check_placement_against_stream(
+    const Xorshift128State& base_state,
+    uint64_t first_advance,
+    uint8_t humanoids,
+    const std::vector<uint64_t>& ticks
+){
+    PlacementCheck result;
+    if (humanoids == 0 || ticks.size() < 2 || ticks[0] != 0){
+        return result;
+    }
+
+    uint64_t stride = humanoids;
+    uint64_t span_ticks = ticks.back();
+    std::vector<uint8_t> nibbles = generate_nibbles(
+        base_state, first_advance + span_ticks * stride + 1
+    );
+
+    size_t next = 0;
+    for (uint64_t tick = 0; tick <= span_ticks; tick++){
+        bool observed = next < ticks.size() && ticks[next] == tick;
+        if (observed){
+            next++;
+        }
+        bool rolled = nibble_blinked(nibbles[(size_t)(first_advance + tick * stride)]);
+        result.rolls_checked++;
+        if (rolled && !observed){
+            result.missing++;
+        }else if (observed && !rolled){
+            result.spurious++;
+        }
+    }
+
+    result.consistent = result.missing == 0 && result.spurious == 0;
+    return result;
+}
+
+
 ReidentifyResult reidentify_advances(
     const ReidentifyRequest& request,
     Logger* logger
 ){
     ReidentifyResult result;
 
-    if (request.npcs == 0){
-        result.failure_reason = "There must be at least one NPC on screen.";
+    if (request.humanoids == 0){
+        result.failure_reason = "There must be at least one humanoid on screen.";
         return result;
     }
     if (request.search_min > request.search_max){

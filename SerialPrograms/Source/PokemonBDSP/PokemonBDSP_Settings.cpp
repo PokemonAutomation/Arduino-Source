@@ -4,7 +4,9 @@
  *
  */
 
+#include "CommonFramework/StaticGlobals.h"
 #include "Pokemon/Pokemon_Strings.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_BlinkModel.h"
 #include "PokemonBDSP_Settings.h"
 
 namespace PokemonAutomation{
@@ -132,6 +134,50 @@ GameSettings::GameSettings()
         LockMode::LOCK_WHILE_RUNNING,
         5.0, 0
     )
+    , m_rng("<font size=4><b>RNG:</b></font>")
+    , BLINK_TICK_SECONDS(
+        "<b>Blink tick length (seconds):</b><br>"
+        "How often each character on screen rolls for a blink, used to time RNG presses. "
+        "Change this only if attempts keep missing in the same direction: a little higher "
+        "if they land early, a little lower if they land late.",
+        LockMode::LOCK_WHILE_RUNNING,
+        BDSP_HUMANOID_TICK_SECONDS, 1.000, 1.040
+    )
+    , PRESS_DELAY(
+        "<b>Press delay:</b><br>"
+        "How long after the middle of a blink tick RNG presses are made. The game's ticks "
+        "fall a little before the blinks show on screen, by an amount that depends on the "
+        "capture setup. Change this only if attempts keep landing one tick early (raise it) "
+        "or one tick late (lower it).",
+        LockMode::LOCK_WHILE_RUNNING,
+        std::chrono::milliseconds(0), std::chrono::milliseconds(1000),
+        std::to_string((int)(BDSP_PRESS_DELAY_SECONDS * 1000)) + " ms"
+    )
+    , m_rng_debug(
+        "<font size=4><b>RNG Debugging:</b></font> (developer mode) Files go to the "
+        "user files folder and can be read with the scripts in SerialPrograms/Scripts/PokemonBDSP."
+    )
+    , SAVE_EYE_LOCATOR_CROPS(
+        "<b>Save eye locator crops:</b><br>While an eye is being located from its blinks, "
+        "save every search-box crop to <i>DebugDumps/EyeLocator/</i>. About 30 small PNGs a second per "
+        "eye, for up to a minute.",
+        LockMode::LOCK_WHILE_RUNNING,
+        false
+    )
+    , SAVE_BLINK_RECORDS(
+        "<b>Save blink recovery records:</b><br>For every state recovery, save each eye's "
+        "match scores, the blinks read from them, and the solved or provisional state to "
+        "<i>DebugDumps/BlinkRecovery/</i>. Small.",
+        LockMode::LOCK_WHILE_RUNNING,
+        false
+    )
+    , SAVE_BLINK_CROPS(
+        "<b>Save blink watcher crops:</b><br>Also save every frame each blink watcher "
+        "measures, into the recovery record. About 60 small PNGs a second per eye: several "
+        "hundred MB over a long attempt.",
+        LockMode::LOCK_WHILE_RUNNING,
+        false
+    )
 //    , m_experimental("<font size=4><b>Experimental/Beta Features:</b></font>")
 {
     PA_ADD_STATIC(m_menu_navigation);
@@ -163,10 +209,37 @@ GameSettings::GameSettings()
     PA_ADD_OPTION(SHINY_SOUND_LOW_FREQUENCY);
     PA_ADD_OPTION(SHINY_SOUND_ALPHA);
 
+    PA_ADD_STATIC(m_rng);
+    PA_ADD_OPTION(BLINK_TICK_SECONDS);
+    PA_ADD_OPTION(PRESS_DELAY);
+
+    if (STATIC_GLOBALS.DEVELOPER_MODE){
+        PA_ADD_STATIC(m_rng_debug);
+        PA_ADD_OPTION(SAVE_EYE_LOCATOR_CROPS);
+        PA_ADD_OPTION(SAVE_BLINK_RECORDS);
+        PA_ADD_OPTION(SAVE_BLINK_CROPS);
+    }
+
 //    PA_ADD_STATIC(m_experimental);
 }
 
 
+
+
+
+double GameSettings::press_delay_seconds() const{
+    return std::chrono::duration_cast<std::chrono::duration<double>>(PRESS_DELAY.get()).count();
+}
+
+bool GameSettings::save_eye_locator_crops() const{
+    return STATIC_GLOBALS.DEVELOPER_MODE && SAVE_EYE_LOCATOR_CROPS;
+}
+bool GameSettings::save_blink_records() const{
+    return STATIC_GLOBALS.DEVELOPER_MODE && SAVE_BLINK_RECORDS;
+}
+bool GameSettings::save_blink_crops() const{
+    return STATIC_GLOBALS.DEVELOPER_MODE && SAVE_BLINK_CROPS;
+}
 
 
 

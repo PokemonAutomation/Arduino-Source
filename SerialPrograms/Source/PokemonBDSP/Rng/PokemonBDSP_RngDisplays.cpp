@@ -37,13 +37,11 @@ RngStateDisplay::RngStateDisplay()
     : GroupOption("RNG State", LockMode::READ_ONLY)
     , state(false, "<b>State:</b>", LockMode::READ_ONLY, NOT_SET, "")
     , pokefinder_seeds(false, "<b>PokeFinder Seeds:</b>", LockMode::READ_ONLY, NOT_SET, "")
-    , advances(false, "<b>Current Advance:</b>", LockMode::READ_ONLY, NOT_SET, "")
-    , confidence(false, "<b>Confidence:</b>", LockMode::READ_ONLY, NOT_SET, "")
+    , advances(false, "<b>Last Recorded Advance:</b>", LockMode::READ_ONLY, NOT_SET, "")
 {
     PA_ADD_STATIC(state);
     PA_ADD_STATIC(pokefinder_seeds);
     PA_ADD_STATIC(advances);
-    PA_ADD_STATIC(confidence);
 }
 
 void RngStateDisplay::set_state(const Xorshift128State& value, uint64_t advance_count){
@@ -60,15 +58,10 @@ void RngStateDisplay::set_advances(uint64_t advance_count){
     advances.set(tostr_u_commas((int64_t)advance_count));
 }
 
-void RngStateDisplay::set_confidence_unique(){
-    confidence.set("Unique");
-}
-
 void RngStateDisplay::reset(){
     state.set(NOT_SET);
     pokefinder_seeds.set(NOT_SET);
     advances.set(NOT_SET);
-    confidence.set(NOT_SET);
 }
 
 
@@ -96,7 +89,7 @@ RngTargetDisplay::RngTargetDisplay()
     : GroupOption("Target", LockMode::READ_ONLY)
     , target_advance(false, "<b>Target Advance:</b>", LockMode::READ_ONLY, NOT_SET, "")
     , details(false, "<b>Details:</b>", LockMode::READ_ONLY, NOT_SET, "")
-    , correction(false, "<b>Timing Correction:</b>", LockMode::READ_ONLY, NOT_SET, "")
+    , correction(false, "<b>Advances Correction:</b>", LockMode::READ_ONLY, NOT_SET, "")
 {
     PA_ADD_STATIC(target_advance);
     PA_ADD_STATIC(details);
@@ -136,7 +129,6 @@ void RngTargetDisplay::set_correction(int64_t advances){
 void RngTargetDisplay::reset(){
     target_advance.set(NOT_SET);
     details.set(NOT_SET);
-    correction.set(NOT_SET);
 }
 
 

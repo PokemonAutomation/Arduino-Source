@@ -19,8 +19,9 @@ namespace PokemonBDSP{
 struct AdvanceClock{
     WallClock anchor_time{};
     uint64_t anchor_advance = 0;
-    double tick_seconds = BDSP_NPC_TICK_SECONDS;
-    uint8_t npcs = 1;
+    double tick_seconds = BDSP_HUMANOID_TICK_SECONDS;
+    uint8_t humanoids = 1;
+    double press_delay_seconds = BDSP_PRESS_DELAY_SECONDS;
 
     uint64_t advance_at(WallClock time) const;
 
@@ -30,6 +31,12 @@ struct AdvanceClock{
 
     //  half a tick earlier
     WallClock middle_of_advance(uint64_t advance) const;
+
+    //  When to press to act on "advance": "press_delay_seconds" after the middle of its tick.
+    WallClock press_time(uint64_t advance) const;
+
+    //  Seconds from the last tick, as the blinks show it, to "time". 0 up to the tick length.
+    double seconds_since_tick(WallClock time) const;
 };
 
 
