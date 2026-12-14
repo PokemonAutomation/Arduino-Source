@@ -22,6 +22,7 @@
 #include "Pokemon/Options/Pokemon_StatsHuntFilter.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP_StarterNavigation.h"
@@ -43,14 +44,6 @@ struct BdspSkipResult{
     uint64_t target_advance = 0;
     uint64_t buffer = 0;
     std::string failure_reason;
-};
-
-
-enum class BdspAttemptOutcome{
-    Abandoned,
-    Missed,
-    Hit,
-    Unverifiable,
 };
 
 
@@ -87,8 +80,6 @@ private:
     bool hold_for_press(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     bool run_timeline(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     BdspAttemptOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-
-    BdspAttemptOutcome abandon(SingleSwitchProgramEnvironment& env, const std::string& reason);
 
     //  Takes a snapshot rather than the table: the table clones itself on every query,
     //  which a scan over millions of advances cannot afford.

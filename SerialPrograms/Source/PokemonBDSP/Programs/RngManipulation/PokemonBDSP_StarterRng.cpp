@@ -16,11 +16,9 @@
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonTools/Async/InferenceRoutines.h"
-#include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_Strings.h"
-#include "PokemonBDSP/Programs/PokemonBDSP_GameEntry.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/PokemonBDSP_Settings.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
@@ -361,13 +359,6 @@ struct StarterRng::Attempt{
 };
 
 
-BdspAttemptOutcome StarterRng::abandon(SingleSwitchProgramEnvironment& env, const std::string& reason){
-    env.log("Abandoning this attempt: " + reason, COLOR_ORANGE);
-    TARGET_DISPLAY.set_note(reason);
-    return BdspAttemptOutcome::Abandoned;
-}
-
-
 bool StarterRng::watch_lake_eyes(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
@@ -599,14 +590,11 @@ BdspAttemptOutcome StarterRng::check_outcome(
         return BdspAttemptOutcome::Missed;
     }
 
-    log_landing(env.logger(), target_advance, hit.advance);
     //  The final presses are timed in seconds rather than ticks, so every advance counts.
-    if (!attempt.clock_trusted){
-        env.log("The clock could not be confirmed before the press, so this landing does not "
-            "count toward the correction.", COLOR_ORANGE);
-    }else if (m_correction.record(env.logger(), hit.offset, 1, AUTO_CORRECT)){
-        TARGET_DISPLAY.set_correction(m_correction.value());
-    }
+    record_landing(
+        env.logger(), m_correction, TARGET_DISPLAY, target_advance, hit,
+        1, attempt.clock_trusted, AUTO_CORRECT
+    );
     if (hit.offset == 0){
         stats.hits++;
         return BdspAttemptOutcome::Hit;
@@ -633,22 +621,22 @@ BdspAttemptOutcome StarterRng::run_attempt(
     if (START_POINT == BdspStartPoint::Bedroom){
         attempt.skip = skip_advances_from_bedroom(env, context);
         if (!attempt.skip.success){
-            return abandon(env, attempt.skip.failure_reason);
+            return abandon_attempt(env.logger(), TARGET_DISPLAY, attempt.skip.failure_reason);
         }
     }
 
     if (!watch_lake_eyes(env, context, attempt)
         || !solve_lake_state(env, context, attempt)
     ){
-        return abandon(env, attempt.failure);
+        return abandon_attempt(env.logger(), TARGET_DISPLAY, attempt.failure);
     }
     do{
         if (!choose_target(env, attempt)){
-            return abandon(env, attempt.failure);
+            return abandon_attempt(env.logger(), TARGET_DISPLAY, attempt.failure);
         }
     }while (!hold_for_press(env, context, attempt));
     if (!run_timeline(env, context, attempt)){
-        return abandon(env, attempt.failure);
+        return abandon_attempt(env.logger(), TARGET_DISPLAY, attempt.failure);
     }
     return check_outcome(env, context, attempt);
 }
@@ -662,39 +650,12 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
     m_correction.reset(ADVANCES_CORRECTION);
     TARGET_DISPLAY.set_correction(m_correction.value());
 
-    bool reset = false;
-    uint64_t resets = 0;
-    while (true){
-        if (MAX_RESETS != 0 && resets >= MAX_RESETS){
-            env.log("Reached the reset limit.", COLOR_ORANGE);
-            break;
-        }
-        resets++;
-
-        bool started = true;
-        if (reset){
-            go_home(env.console, context);
-            if (!reset_game_from_home(
-                env, env.console, context,
-                ConsoleSettings::instance().TOLERATE_SYSTEM_UPDATE_MENU_FAST
-            )){
-                started = false;
-            }
-        }
-
-        bool done = false;
-        if (started){
-            reset = true;
-            done = run_attempt(env, context) == BdspAttemptOutcome::Hit;
-        }
-
-        stats.resets++;
-        env.update_stats();
-
-        if (done){
-            break;
-        }
-    }
+    ResetLoopConfig loop;
+    loop.max_resets = MAX_RESETS;
+    run_reset_loop(
+        env, context, loop, stats.resets, stats.errors,
+        [&]{ return run_attempt(env, context); }
+    );
 
     env.update_stats();
     GO_HOME_WHEN_DONE.run_end_of_program(context);
