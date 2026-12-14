@@ -185,8 +185,10 @@ ConsoleSettings::ConsoleSettings()
     }
     PA_ADD_STATIC(KEYBOARD_SECTION);
     PA_ADD_OPTION(KEYBOARD_MAPPINGS);
-    PA_ADD_STATIC(GAMEPAD_SECTION);
-    PA_ADD_OPTION(GAMEPAD_MAPPINGS);
+    if (STATIC_GLOBALS.DEVELOPER_MODE){
+        PA_ADD_STATIC(GAMEPAD_SECTION);
+        PA_ADD_OPTION(GAMEPAD_MAPPINGS);
+    }
 }
 void ConsoleSettings::load_json(const JsonValue& json){
     if (m_loaded){
