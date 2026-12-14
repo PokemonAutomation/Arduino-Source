@@ -18,12 +18,12 @@
 #include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
-#include "Pokemon/Pokemon_RngStatsDatabase.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Programs/PokemonBDSP_GameEntry.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngExecution.h"
 #include "PokemonBDSP_FossilRng.h"
 
@@ -48,11 +48,6 @@ static BdspEyeTemplate museum_npc_eye(){
 
 //  Advances from the last A press to the fossil being made. Measured from two attempts.
 const uint8_t DEFAULT_ACCEPT_ADVANCES = 7;
-
-static const RngStatsDatabase& bdsp_rng_stats(){
-    static const RngStatsDatabase database("PokemonBDSP/Rng/BaseStats.json");
-    return database;
-}
 
 
 FossilRng_Descriptor::FossilRng_Descriptor()
@@ -150,15 +145,6 @@ FossilRng::FossilRng()
     })
     , m_chase(COLLECTION_DISPLAY, STATE_DISPLAY)
 {
-    {
-        std::vector<std::unique_ptr<EditableTableRow>> defaults;
-        auto row = std::make_unique<BdspRngFilterRow>(FILTERS);
-        row->misc.shiny.set(StatsHuntShinyFilter::Shiny);
-        defaults.emplace_back(std::move(row));
-        FILTERS.set_default(std::move(defaults));
-        FILTERS.restore_defaults();
-    }
-
     PA_ADD_OPTION(LANGUAGE);
     PA_ADD_OPTION(FOSSIL);
     PA_ADD_OPTION(FILTERS);
