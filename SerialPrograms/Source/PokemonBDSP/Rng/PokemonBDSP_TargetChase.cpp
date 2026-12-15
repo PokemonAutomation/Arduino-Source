@@ -185,6 +185,39 @@ bool TargetChase::find_state_after_press(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     WallClock pressed_at, uint64_t margin
 ){
+    return find_state_again(env, context, pressed_at, margin, [&]{
+        return watch_player_eye(env, context, m_eye_box, nullptr);
+    });
+}
+
+bool TargetChase::find_state_in_dialog(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    WallClock pressed_at, uint64_t margin
+){
+    return find_state_again(env, context, pressed_at, margin, [&]{
+        //  Wait for the player to hold still, but never press anything, which would
+        //  close the box.
+        BlinkSceneConfig scene;
+        scene.press_retries = 3;
+        scene.retry_press = [](ProControllerContext&){};
+        if (!wait_for_blink_scene(env, context, player_eye(m_eye_box), scene, "Dialogue blinks")){
+            m_failure = "the player never held still in the dialogue box";
+            return false;
+        }
+        std::vector<BdspEyeTemplate> setups = player_eye(m_eye_box);
+        std::string failure;
+        if (!watch_eyes(env, context, setups, m_watchers, m_callbacks, failure)){
+            m_failure = "could not watch the player's eye: " + failure;
+            return false;
+        }
+        return true;
+    });
+}
+
+bool TargetChase::find_state_again(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    WallClock pressed_at, uint64_t margin, const std::function<bool()>& watch
+){
     if (!m_recovery.success){
         m_failure = "there was no state to start from";
         return false;
@@ -200,7 +233,7 @@ bool TargetChase::find_state_after_press(
 
     //  The player moved, so the eye is found again.
     stop_watching();
-    if (!watch_player_eye(env, context, m_eye_box, nullptr)){
+    if (!watch()){
         return false;
     }
 

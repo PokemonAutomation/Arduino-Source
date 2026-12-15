@@ -89,7 +89,7 @@ BdspGender SummaryReader::read_gender(Logger& logger, const ImageViewRGB32& fram
     ImageViewRGB32 box = extract_box_reference(frame, m_box_gender);
 
     size_t blue_pixels = 0;
-    size_t pink_pixels = 0;
+    size_t red_pixels = 0;
     for (size_t y = 0; y < box.height(); y++){
         for (size_t x = 0; x < box.width(); x++){
             uint32_t pixel = box.pixel(x, y);
@@ -98,17 +98,18 @@ BdspGender SummaryReader::read_gender(Logger& logger, const ImageViewRGB32& fram
             uint32_t blue  = pixel & 0xff;
             if (blue > red + 40 && blue > green + 20){
                 blue_pixels++;
-            }else if (red > green + 40 && blue > green + 40){
-                pink_pixels++;
+            }else if (red > green + 100 && red > blue + 100){
+                //  Not the yellow banner behind it, where red is about 50 above green.
+                red_pixels++;
             }
         }
     }
     logger.log("Gender symbol: " + std::to_string(blue_pixels) + " blue pixels, "
-        + std::to_string(pink_pixels) + " pink.");
-    if (blue_pixels == 0 && pink_pixels == 0){
+        + std::to_string(red_pixels) + " red.");
+    if (blue_pixels == 0 && red_pixels == 0){
         return BdspGender::Genderless;
     }
-    return blue_pixels > pink_pixels ? BdspGender::Male : BdspGender::Female;
+    return blue_pixels > red_pixels ? BdspGender::Male : BdspGender::Female;
 }
 
 
