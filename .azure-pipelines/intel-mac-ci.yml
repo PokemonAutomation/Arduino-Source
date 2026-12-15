@@ -25,6 +25,7 @@ jobs:
 
   steps:
     - checkout: self
+      path: Arduino-Source
       fetchDepth: 1
 
     - script: |
