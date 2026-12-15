@@ -18,6 +18,7 @@
 #ifndef PokemonAutomation_BitmapCompression_H
 #define PokemonAutomation_BitmapCompression_H
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -28,5 +29,7 @@ std::vector<bool> unpack_bits_from_string(const std::string &packed, size_t orig
 std::string pack_bit_vector_to_base64(const std::vector<bool> &vec);
 
 std::vector<bool> unpack_bit_vector_from_base64(const std::string &b64, size_t original_size);
+
+std::string pack_uchar_vector_to_base64(const std::vector<uint8_t> &vec);
 
 #endif
