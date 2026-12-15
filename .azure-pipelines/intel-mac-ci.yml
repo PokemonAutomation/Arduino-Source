@@ -1,0 +1,42 @@
+# intel-mac-ci.yml
+# Intel Mac build validation CI for SerialPrograms.
+
+trigger:
+  branches:
+    include:
+      - main
+pr: none
+
+jobs:
+- job: MacOS_Intel_x64
+  displayName: 'MacOS Intel x64 Build'
+  timeoutInMinutes: 180
+  cancelTimeoutInMinutes: 1
+
+  pool:
+    name: ApplePool
+    demands:
+      - Agent.OSArchitecture -equals x64
+
+  variables:
+    cmake_preset: 'RelWithDebInfo'
+    macos_path: '/usr/local/Qt/6.10.2/macos/lib/cmake:/usr/local/Qt/6.10.2/macos/bin:/usr/local/bin:/usr/local/sbin:/usr/local:$PATH'
+    cmake_additional_param: '-DPACKAGE_BUILD=true -DIS_AZURE_BUILD=TRUE'
+
+  steps:
+    - checkout: self
+      fetchDepth: 1
+
+    - script: |
+        export PATH=$(macos_path)
+        cd "$(Pipeline.Workspace)/Arduino-Source/SerialPrograms"
+        cmake --preset=$(cmake_preset) $(cmake_additional_param)
+      displayName: 'Configure CMake'
+      condition: succeeded()
+
+    - script: |
+        export PATH=$(macos_path)
+        cd "$(Pipeline.Workspace)/Arduino-Source/SerialPrograms"
+        cmake --build --preset=$(cmake_preset) -j $(sysctl -n hw.logicalcpu)
+      displayName: 'Build'
+      condition: succeeded()
