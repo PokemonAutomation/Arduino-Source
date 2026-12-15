@@ -16,7 +16,8 @@ jobs:
   pool:
     name: ApplePool
     demands:
-      - Agent.OSArchitecture -equals mac-agent-intel
+      - Agent.Name -equals mac-agent-intel
+      - Agent.OSArchitecture -equals x64
 
   variables:
     cmake_preset: 'RelWithDebInfo'
