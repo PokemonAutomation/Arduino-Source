@@ -334,11 +334,15 @@ void encounter_static_after_delay(ProControllerContext& context, uint64_t ingame
     context.wait_for_all_requests();
 }
 
-void encounter_snorlax_after_delay(ProControllerContext& context, uint64_t ingame_delay){
+void encounter_snorlax_after_delay(ProControllerContext& context, uint64_t ingame_delay, Language language){
     // Interact with Snorlax, YES to PokeFlute, wait on "woke up!"
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 9800ms); // PokeFlute tune
-    pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - SNORLAX_FIXED_DURATION));
+    if (language == Language::Italian){                 // only one dialogue box in Italian
+        pbf_wait(context, std::chrono::milliseconds(200 + ingame_delay - SNORLAX_FIXED_DURATION));
+    }else{
+        pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - SNORLAX_FIXED_DURATION));
+    }
     pbf_press_button(context, BUTTON_A, 200ms, 200ms); 
     context.wait_for_all_requests();
 }
@@ -496,7 +500,7 @@ void walk_to_safarizonewest(ProControllerContext& context, Language language){
     // total duration: 52930ms (+1500ms for Japanese)
 }
 
-void activate_roamer(ProControllerContext& context, Language language, uint64_t ingame_delay){
+void activate_roamer(ProControllerContext& context, uint64_t ingame_delay, Language language){
     uint64_t offset = roamer_fixed_duration(language);
     
     // a lot of dialogue while Celio inserts the Sapphire
@@ -757,7 +761,7 @@ void perform_blind_sequence(
         encounter_static_after_delay(context, timings.ingame_delay);
         return;
     case PokemonFRLG_RngTarget::snorlax:
-        encounter_snorlax_after_delay(context, timings.ingame_delay);
+        encounter_snorlax_after_delay(context, timings.ingame_delay, language);
         return;
     case PokemonFRLG_RngTarget::mewtwo:
         encounter_mewtwo_after_delay(context, timings.ingame_delay);
@@ -811,7 +815,7 @@ void perform_blind_sequence(
     case PokemonFRLG_RngTarget::entei:
     case PokemonFRLG_RngTarget::suicune:
     case PokemonFRLG_RngTarget::roaming:
-        activate_roamer(context, language, timings.ingame_delay);
+        activate_roamer(context, timings.ingame_delay, language);
     }
 }
 
