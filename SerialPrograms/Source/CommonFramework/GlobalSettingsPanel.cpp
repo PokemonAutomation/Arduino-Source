@@ -130,7 +130,7 @@ GlobalSettings::GlobalSettings()
             {LogLevel::Critical,    "critical",     "Critical: show only critical logs"},
         },
         LockMode::UNLOCK_WHILE_RUNNING,
-        LogLevel::Verbose
+        LogLevel::Debug
     )
     , KEYBOARD_CONTROLS_LAYOUT(
         CONSTRUCT_TOKEN,
