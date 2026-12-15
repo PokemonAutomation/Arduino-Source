@@ -24,7 +24,7 @@ Logger& global_logger_tagged();
 // Useful for running command line tests.
 // It prints only lines at or above a minimum level, `LogLevel::Info` by default,
 // so the commandline is not flooded with details like every OCR read result.
-// Lines below the level still go to `global_logger_raw()`, i.e. the log file.
+// Lines below the level still pass to `global_logger_raw()`.
 Logger& global_logger_command_line();
 
 // Set the minimum level of the lines `global_logger_command_line()` prints, e.g.

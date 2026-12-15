@@ -94,6 +94,7 @@ public:
     Pimpl<ResolutionOption> LOG_WINDOW_SIZE;
     BooleanCheckBoxOption LOG_WINDOW_STARTUP;
     EnumDropdownOption<LogLevel> LOG_WINDOW_LEVEL;
+    EnumDropdownOption<LogLevel> LOG_FILE_LEVEL;
 
     Pimpl<KeyboardLayoutOption> KEYBOARD_CONTROLS_LAYOUT;
 

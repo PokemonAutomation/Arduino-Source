@@ -73,7 +73,7 @@ void set_working_directory(){
 namespace PokemonAutomation{
 
 
-
+// Define the global logger singleton for this GUI application.
 FileLogger& global_file_logger(){
     static FileLogger logger(
         GlobalThreadPools::unlimited_normal(),

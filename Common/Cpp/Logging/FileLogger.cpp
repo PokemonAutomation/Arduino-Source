@@ -51,14 +51,24 @@ void FileLogger::stop() noexcept{
 
 
 
-void FileLogger::log(const std::string& msg, Color color, LogLevel){
+void FileLogger::set_min_level(LogLevel level){
+    m_min_level.store(level, std::memory_order_relaxed);
+}
+
+void FileLogger::log(const std::string& msg, Color color, LogLevel level){
+    if (level < m_min_level.load(std::memory_order_relaxed)){
+        return;
+    }
     std::unique_lock<Mutex> lg(m_lock);
     m_cv.wait(lg, [this]{ return m_queue.size() < m_config.max_queue_size; });
     m_queue.emplace_back(msg, color);
     m_cv.notify_all();
 }
 
-void FileLogger::log(std::string&& msg, Color color, LogLevel){
+void FileLogger::log(std::string&& msg, Color color, LogLevel level){
+    if (level < m_min_level.load(std::memory_order_relaxed)){
+        return;
+    }
     std::unique_lock<Mutex> lg(m_lock);
     m_cv.wait(lg, [this]{ return m_queue.size() < m_config.max_queue_size; });
     m_queue.emplace_back(std::move(msg), color);
