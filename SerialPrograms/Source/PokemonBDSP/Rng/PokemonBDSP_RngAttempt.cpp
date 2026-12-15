@@ -93,10 +93,11 @@ BdspAttemptOutcome abandon_attempt(
 TargetSearch static_target_search(
     const BdspStaticTemplate& pokemon,
     const BdspRngFilterSnapshot& filters,
-    CancellableScope& scope
+    CancellableScope& scope,
+    uint8_t synchronize_nature
 ){
-    return [pokemon, &filters, &scope](const Xorshift128State& state, uint64_t from, uint64_t to){
-        BdspStaticSearcher searcher(state, pokemon, 0);
+    return [pokemon, &filters, &scope, synchronize_nature](const Xorshift128State& state, uint64_t from, uint64_t to){
+        BdspStaticSearcher searcher(state, pokemon, 0, synchronize_nature);
         std::vector<BdspRngHit> hits = searcher.scan(
             from, to,
             [&](const BdspPokemonResult& result){ return bdsp_filter_wants(filters, result); },

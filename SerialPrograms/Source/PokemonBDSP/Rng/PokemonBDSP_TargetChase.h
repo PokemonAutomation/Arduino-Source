@@ -108,6 +108,13 @@ public:
         WallClock pressed_at, uint64_t margin
     );
 
+    //  The same, when the press leaves a dialogue box up that must stay open, such as
+    //  "Landed a Pokemon!" after fishing. Nothing is pressed.
+    bool find_state_in_dialog(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        WallClock pressed_at, uint64_t margin
+    );
+
     //  Pick the soonest wanted advance a press can reach, and bring it within reach: scroll
     //  the Pokedex toward it, or line the press up with a tick. "span" is the number of
     //  advances from the press to the advance "search" looks at. "seconds_left", if set,
@@ -157,6 +164,12 @@ public:
     const std::string& failure() const{ return m_failure; }
 
 private:
+    //  Both versions of finding the state after a press. "watch" starts the eye watchers.
+    bool find_state_again(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        WallClock pressed_at, uint64_t margin, const std::function<bool()>& watch
+    );
+
     bool find_target(
         const TargetChaseConfig& config, uint64_t span,
         const TargetSearch& search, uint64_t search_size, bool use_dex

@@ -227,7 +227,7 @@ WildRng::WildRng()
     )
     , GO_HOME_WHEN_DONE(false)
     , NOTIFICATION_SHINY(
-        "Shiny Wild " + STRING_POKEMON,
+        "Shiny found",
         true, true, ImageAttachmentMode::JPG,
         {"Notifs", "Showcase"}
     )

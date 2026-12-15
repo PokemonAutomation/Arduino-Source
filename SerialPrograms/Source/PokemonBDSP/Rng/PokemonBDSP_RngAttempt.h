@@ -73,7 +73,8 @@ BdspAttemptOutcome abandon_attempt(
 TargetSearch static_target_search(
     const Pokemon::BdspStaticTemplate& pokemon,
     const BdspRngFilterSnapshot& filters,
-    CancellableScope& scope
+    CancellableScope& scope,
+    uint8_t synchronize_nature = Pokemon::BDSP_NO_SYNCHRONIZE
 );
 
 //  Pick a target and wait until it is time to leave the blinks for the press. If the state
