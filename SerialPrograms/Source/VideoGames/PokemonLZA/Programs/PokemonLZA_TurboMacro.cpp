@@ -42,15 +42,18 @@ class LZA_TurboMacro_Descriptor::Stats : public StatsTracker{
 public:
     Stats()
         : loops(m_stats["Loops"])
+        , commands_sent(m_stats["Commands Sent"])
         , shinies(m_stats["Shiny Sounds"])
         , errors(m_stats["Errors"])
     {
         m_display_order.emplace_back("Loops");
+        m_display_order.emplace_back("Commands Sent");
         m_display_order.emplace_back("Shiny Sounds");
         m_display_order.emplace_back("Errors", HIDDEN_IF_ZERO);
     }
 
     std::atomic<uint64_t>& loops;
+    std::atomic<uint64_t>& commands_sent;
     std::atomic<uint64_t>& shinies;
     std::atomic<uint64_t>& errors;
 };
@@ -122,7 +125,7 @@ void LZA_TurboMacro::run_table(SingleSwitchProgramEnvironment& env, CancellableS
     LZA_TurboMacro_Descriptor::Stats& stats =
         env.current_stats<LZA_TurboMacro_Descriptor::Stats>();
     for (uint32_t c = 0; c < LOOP || LOOP == 0; c++){
-        TABLE.run(scope, env.console.controller());
+        stats.commands_sent += TABLE.run(scope, env.console.controller());
         stats.loops++;
         env.update_stats();
     }

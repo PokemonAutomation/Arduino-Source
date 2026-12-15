@@ -18,6 +18,9 @@ namespace NintendoSwitch{
 class TurboMacro_Descriptor : public SingleSwitchProgramDescriptor{
 public:
     TurboMacro_Descriptor();
+
+    struct Stats;
+    virtual std::unique_ptr<StatsTracker> make_stats() const override;
 };
 
 
