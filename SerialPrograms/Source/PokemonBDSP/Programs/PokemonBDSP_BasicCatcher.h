@@ -24,8 +24,8 @@ struct CatchResults{
     uint16_t balls_used = 0;
 };
 
-// Only the throwing part of basic_catcher(): returns once a ball has worked or nothing more
-// can be done, leaving what follows the battle to the caller.
+//  Only the throwing part of basic_catcher(): returns once a ball has worked or nothing more
+//  can be done, leaving what follows the battle to the caller.
 CatchResults throw_balls(
     VideoStream& stream, ProControllerContext& context,
     Language language,

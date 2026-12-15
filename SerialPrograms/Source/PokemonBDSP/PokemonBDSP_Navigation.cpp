@@ -7,12 +7,19 @@
 #include <chrono>
 #include <cstdlib>
 #include <functional>
+#include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Time.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonFramework/ImageTools/ImageStats.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
+#include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
+#include "CommonTools/Async/InferenceRoutines.h"
+#include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
-#include "PokemonBDSP/Programs/PokemonBDSP_GameNavigation.h"
+#include "NintendoSwitch/Programs/DateManip/NintendoSwitch_DateManip.h"
+#include "NintendoSwitch/Programs/DateSpam/NintendoSwitch_HomeToDateTime.h"
+#include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
+#include "PokemonBDSP/Inference/PokemonBDSP_MenuDetector.h"
 #include "PokemonBDSP_Navigation.h"
 
 namespace PokemonAutomation{
@@ -36,8 +43,8 @@ int bag_pocket_position(const ImageViewRGB32& frame){
     }
     int selected = 0;
     for (int pocket = 1; pocket <= 8; pocket++){
-        //  The lower left edge of each tab, below the red NEW badge. Red when the tabs
-        //  have focus, blue when the item list does.
+        //  The lower left edge of each tab, below the red NEW badge.
+        //  Red when the tabs have focus, blue when the item list does.
         ImageViewRGB32 edge = extract_box_reference(
             frame, ImageFloatBox(0.570 + (pocket - 1) * 0.0421, 0.098, 0.0045, 0.021)
         );
@@ -128,8 +135,8 @@ static int read_steady(
 //  Where "item" sits among the visible menu icons, which fill rows of four.
 //  -1 if a menu with "icons" icons doesn't have it.
 static int menu_slot(MenuCursorPosition item, int icons){
-    //  The same layouts MenuCursorDetector reads: the menu gains icons as the story
-    //  goes on, and Options (then Mystery Gift) stays at the end.
+    //  The same layouts MenuCursorDetector reads: the menu gains icons as the story goes on,
+    //  and Options (then Mystery Gift) stays at the end.
     using M = MenuCursorPosition;
     static const M LAYOUTS[7][8] = {
         {M::BAG, M::OPTIONS},
@@ -198,8 +205,43 @@ bool move_menu_cursor_to(VideoStream& stream, ProControllerContext& context, Men
     return read != 0 && (MenuCursorPosition)(read - 1) == target;
 }
 
+bool close_overworld_dialog(VideoStream& stream, ProControllerContext& context){
+    ShortDialogDetector dialog;
+    for (size_t attempt = 0; attempt < 5; attempt++){
+        context.wait_for_all_requests();
+        VideoSnapshot frame = stream.video().snapshot();
+        if (frame && !dialog.detect(frame)){
+            return true;
+        }
+        pbf_press_button(context, BUTTON_B, 100ms, 700ms);
+    }
+    context.wait_for_all_requests();
+    VideoSnapshot frame = stream.video().snapshot();
+    return frame && !dialog.detect(frame);
+}
+
+bool open_menu(VideoStream& stream, ProControllerContext& context){
+    const size_t TRIES = 5;
+    for (size_t c = 0; c < TRIES; c++){
+        pbf_press_button(context, BUTTON_X, 160ms, 0ms);
+        context.wait_for_all_requests();
+        MenuWatcher menu;
+        if (wait_until(stream, context, 3s, {{menu}}) == 0){
+            context.wait_for(100ms);
+            return true;
+        }
+        stream.log("The menu did not open (try " + std::to_string(c + 1) + " of "
+            + std::to_string(TRIES) + ").", COLOR_ORANGE);
+        //  Close whatever is in the way, or the menu if it opened without being seen.
+        pbf_mash_button(context, BUTTON_B, 1s);
+    }
+    return false;
+}
+
 bool open_menu_to(VideoStream& stream, ProControllerContext& context, MenuCursorPosition target){
-    overworld_to_menu(stream, context);
+    if (!open_menu(stream, context)){
+        return false;
+    }
     return move_menu_cursor_to(stream, context, target);
 }
 
@@ -250,9 +292,10 @@ bool bag_select_first_item(VideoStream& stream, ProControllerContext& context){
         row = next;
     }
 
-    //  Up from the first item wraps around to the last one, which puts the cursor on a
-    //  lower row. So go up one at a time until the cursor jumps down, then go down once
-    //  to wrap back to the first item. Holding up would wrap and keep going.
+    //  Up from the first item wraps around to the last one, which puts the cursor on a lower row.
+    //  So go up one at a time until the cursor jumps down,
+    //  then go down once to wrap back to the first item.
+    //  Holding up would wrap and keep going.
     for (size_t c = 0; c < 200; c++){
         pbf_press_dpad(context, DPAD_UP, 80ms, 200ms);
         int next = read_steady(stream, context, bag_cursor_position, 3000ms);
@@ -276,6 +319,39 @@ bool bag_select_first_item(VideoStream& stream, ProControllerContext& context){
     }
     stream.log("The bag cursor never wrapped around to the last item.", COLOR_ORANGE);
     return false;
+}
+
+
+void set_clock_hour_from_home(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context, uint8_t hour
+){
+    DateReader reader(env.console);
+    VideoOverlaySet overlays(env.console.overlay());
+    reader.make_overlays(overlays);
+
+    home_to_date_time(env.console, context, true);
+    pbf_press_button(context, BUTTON_A, 160ms, 400ms);
+    context.wait_for_all_requests();
+
+    DateChangeWatcher window(env.console);
+    if (wait_until(env.console, context, 10s, {window}) < 0){
+        throw UserSetupError(env.logger(),
+            "Could not open the Switch's date and time setting. Turn off \"Synchronize Clock "
+            "via Internet\" in the system settings."
+        );
+    }
+    context.wait_for(250ms);
+
+    DateTime time = reader.read_date(env.logger(), env.console.video().snapshot()).second;
+    time.hour = (int8_t)hour;
+    time.minute = 0;
+    reader.set_date(env.program_info(), env.console, context, time);
+
+    //  Commit, then back to the Home menu.
+    pbf_press_button(context, BUTTON_A, 160ms, 240ms);
+    pbf_press_button(context, BUTTON_HOME, 160ms, ConsoleSettings::instance().SETTINGS_TO_HOME_DELAY0);
+    context.wait_for_all_requests();
+    env.log("Set the Switch's clock to " + std::to_string(hour) + ":00.", COLOR_BLUE);
 }
 
 

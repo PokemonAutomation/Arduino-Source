@@ -32,14 +32,15 @@ struct BdspObservedPokemon{
 };
 
 
-//  From the overworld, open the summary of the party member in "party_slot" (1-6) on its
-//  Trainer Memo page. Slot 0 is the last party member, such as one just caught.
+//  From the overworld, open the summary of the party member in "party_slot" (1-6) on its Trainer Memo page.
+//  Slot 0 is the last party member, such as one just caught.
 bool navigate_to_party_summary(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t party_slot
 );
 
-//  With a summary open on its Trainer Memo page, go back to the first page, look for the
-//  shiny sparkle, and return to the Trainer Memo. Returns false if it could not be read.
+//  With a summary open on its Trainer Memo page, go back to the first page,
+//  look for the shiny sparkle, and return to the Trainer Memo.
+//  Returns false if it could not be read.
 //  If "page" is given, it is set to a screenshot of the first page.
 bool read_summary_shiny(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, bool& shiny,

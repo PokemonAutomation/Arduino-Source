@@ -8,17 +8,13 @@
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
-#include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/PrettyPrint.h"
 #include "Common/Cpp/Logging/AbstractLogger.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "CommonTools/Async/InferenceRoutines.h"
-#include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
-#include "NintendoSwitch/Programs/DateManip/NintendoSwitch_DateManip.h"
-#include "NintendoSwitch/Programs/DateSpam/NintendoSwitch_HomeToDateTime.h"
 #include "Pokemon/Pokemon_Notification.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "Pokemon/Pokemon_Xorshift128.h"
@@ -31,7 +27,6 @@
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.h"
 #include "PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinyEncounterDetector.h"
 #include "PokemonBDSP/Programs/PokemonBDSP_BasicCatcher.h"
-#include "PokemonBDSP/Programs/PokemonBDSP_GameNavigation.h"
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP_RngTools.h"
@@ -219,38 +214,6 @@ bool return_to_blinks(
 }
 
 
-bool close_overworld_dialog(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    ShortDialogDetector dialog;
-    for (size_t attempt = 0; attempt < 5; attempt++){
-        context.wait_for_all_requests();
-        VideoSnapshot frame = env.console.video().snapshot();
-        if (frame && !dialog.detect(frame)){
-            return true;
-        }
-        pbf_press_button(context, BUTTON_B, 100ms, 700ms);
-    }
-    context.wait_for_all_requests();
-    VideoSnapshot frame = env.console.video().snapshot();
-    return frame && !dialog.detect(frame);
-}
-
-bool open_start_menu(SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t tries){
-    for (size_t c = 0; c < tries; c++){
-        pbf_press_button(context, BUTTON_X, 160ms, 0ms);
-        context.wait_for_all_requests();
-        MenuWatcher menu;
-        if (wait_until(env.console, context, 3s, {{menu}}) == 0){
-            context.wait_for(100ms);
-            return true;
-        }
-        env.log("The menu did not open (try " + std::to_string(c + 1) + " of "
-            + std::to_string(tries) + ").", COLOR_ORANGE);
-        //  Close whatever is in the way, or the menu if it opened without being seen.
-        pbf_mash_button(context, BUTTON_B, 1s);
-    }
-    return false;
-}
-
 bool open_menu_from_blinks(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     pbf_press_button(context, BUTTON_B, 80ms, 150ms);
     pbf_press_button(context, BUTTON_X, 160ms, 0ms);
@@ -263,45 +226,10 @@ bool open_menu_from_blinks(SingleSwitchProgramEnvironment& env, ProControllerCon
     //  The menu did not come up. Close whatever is open and try again
     env.log("The menu did not open right after closing the dialogue box. Trying again.", COLOR_ORANGE);
     pbf_mash_button(context, BUTTON_B, 1s);
-    if (!close_overworld_dialog(env, context)){
+    if (!close_overworld_dialog(env.console, context)){
         return false;
     }
-    overworld_to_menu(env.console, context);
-    return true;
-}
-
-
-
-void set_clock_hour_from_home(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context, uint8_t hour
-){
-    DateReader reader(env.console);
-    VideoOverlaySet overlays(env.console.overlay());
-    reader.make_overlays(overlays);
-
-    home_to_date_time(env.console, context, true);
-    pbf_press_button(context, BUTTON_A, 160ms, 400ms);
-    context.wait_for_all_requests();
-
-    DateChangeWatcher window(env.console);
-    if (wait_until(env.console, context, 10s, {window}) < 0){
-        throw UserSetupError(env.logger(),
-            "Could not open the Switch's date and time setting. Turn off \"Synchronize Clock "
-            "via Internet\" in the system settings."
-        );
-    }
-    context.wait_for(250ms);
-
-    DateTime time = reader.read_date(env.logger(), env.console.video().snapshot()).second;
-    time.hour = (int8_t)hour;
-    time.minute = 0;
-    reader.set_date(env.program_info(), env.console, context, time);
-
-    //  Commit, then back to the Home menu.
-    pbf_press_button(context, BUTTON_A, 160ms, 240ms);
-    pbf_press_button(context, BUTTON_HOME, 160ms, ConsoleSettings::instance().SETTINGS_TO_HOME_DELAY0);
-    context.wait_for_all_requests();
-    env.log("Set the Switch's clock to " + std::to_string(hour) + ":00.", COLOR_BLUE);
+    return open_menu(env.console, context);
 }
 
 
@@ -468,8 +396,8 @@ DexPlan DexHistory::plan(uint64_t distance, double advances_per_second, double e
     //  Each pass or step also lets the blinks run while it happens.
     double pass = per_pass() + advances_per_second * pass_seconds();
     if (!m_scrolls.empty() && !m_too_few && pass > 0){
-        //  Scrolls vary by up to about 5%, so they cover 95% of the way and steps finish
-        //  the rest. Scrolls slow down after a few hundred in a row, so at most 100.
+        //  Scrolls vary by up to about 5%, so they cover 95% of the way and steps finish the rest.
+        //  Scrolls slow down after a few hundred in a row, so at most 100.
         size_t passes = (size_t)(rest * 0.95 / pass);
         passes = std::min<size_t>(passes - passes % 2, 100);
         if (passes >= 2){
@@ -517,7 +445,7 @@ uint64_t DexHistory::advances_within(double seconds, double advances_per_second)
         return 0;
     }
     double per_second = (per_pass() + advances_per_second * pass_seconds()) / pass_seconds();
-    // Whole trips advance at about 70% of the scrolling rate
+    //  Whole trips advance at about 70% of the scrolling rate
     return (uint64_t)(per_second * 0.70 * seconds);
 }
 
@@ -567,14 +495,15 @@ void DexHistory::record_scroll(
 }
 
 
-//  Leave the blinks: close the dialogue box and stop showing the eye's box, which is
-//  covered until the state is found again. Returns when the blinks were left.
+//  Leave the blinks: close the dialogue box and stop showing the eye's box,
+//  which is covered until the state is found again.
+//  Returns when the blinks were left.
 static bool leave_blinks(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     WallClock& left_at, std::string& failure_reason
 ){
-    if (!close_overworld_dialog(env, context)){
+    if (!close_overworld_dialog(env.console, context)){
         failure_reason = "the dialogue box would not close";
         return false;
     }
@@ -586,15 +515,15 @@ static bool leave_blinks(
 }
 
 //  Come back to the blinks after leaving them at "left_at", and find the state again.
-//  "search_margin" is how many advances past the blinks alone to look. 
-//  On success, "recovery" is the new state, and "added" is how many advances the trip added.
-//  "new_base" is where the new numbering starts.
-//  "away" names where the trip went, for the failure reasons. 
-//  If "close_margin" is not 0, the state is first looked for only that close 
+//  "search_margin" is how many advances past the blinks alone to look.
+//  On success, "recovery" is the new state,
+//  and the result says how many advances the trip added and where the new numbering starts.
+//  "away" names where the trip went, for the failure reasons.
+//  If "close_margin" is not 0, the state is first looked for only that close
 //  to where the blinks alone would put it.
-//  If "keep_tick_times" is set, the trip was short enough that the old tick times can be trusted, 
-//  and they are kept. 
-static bool find_state_again(
+//  If "keep_tick_times" is set, the trip was short enough that the old tick times can be trusted,
+//  and they are kept.
+static TripResult find_state_again(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const ImageFloatBox& eye_box,
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
@@ -603,18 +532,19 @@ static bool find_state_again(
     const BlinkRecoveryConfig& blink_config, uint8_t player_slot,
     WallClock left_at, uint64_t search_margin, uint64_t close_margin, bool keep_tick_times,
     const std::string& away,
-    BlinkRecovery& recovery, int64_t& added, uint64_t& new_base, std::string& failure_reason
+    BlinkRecovery& recovery
 ){
+    TripResult ret;
+
     uint8_t humanoids = recovery.clock.humanoids;
     double advances_per_second = humanoids / recovery.clock.tick_seconds;
 
     if (!return_to_blinks(env, context, eye_box, watchers)){
-        failure_reason = "the dialogue box from Plus never came up after " + away;
-        return false;
+        ret.failure_reason = "the dialogue box from Plus never came up after " + away;
+        return ret;
     }
 
-    //  Search from where the state was on leaving, so only this trip's advances are
-    //  generated.
+    //  Search from where the state was on leaving, so only this trip's advances are generated.
     uint64_t search_from = recovery.clock.advance_at(left_at);
     Xorshift128 left_rng(recovery.state);
     left_rng.advance(search_from);
@@ -667,33 +597,33 @@ static bool find_state_again(
         );
     }
     if (!placed.success){
-        failure_reason = "could not find the state again after " + away
+        ret.failure_reason = "could not find the state again after " + away
             + ": " + placed.failure_reason;
-        return false;
+        return ret;
     }
 
     //  Compare with where the blinks alone would have taken it.
     auto measure = [&](const BlinkRecovery& found) -> bool{
         uint64_t placed_shift = 0;
         if (!advances_between(left_state, found.state, humanoids, placed_shift)){
-            failure_reason = "the state found after " + away + " is not the one it started from";
+            ret.failure_reason = "the state found after " + away + " is not the one it started from";
             return false;
         }
-        new_base = search_from + placed_shift;
+        ret.new_base = search_from + placed_shift;
         WallClock now = current_time();
-        added = (int64_t)(new_base + found.clock.advance_at(now))
+        ret.added = (int64_t)(ret.new_base + found.clock.advance_at(now))
             - (int64_t)recovery.clock.advance_at(now);
         return true;
     };
     if (!measure(placed)){
-        return false;
+        return ret;
     }
 
     //  Place the state again from more blinks, over the full range.
     bool placed_again = false;
     auto place_again = [&](const std::string& why) -> bool{
         env.log(why + ", so the state is placed again from more blinks.", COLOR_ORANGE);
-        uint64_t first_base = new_base;
+        uint64_t first_base = ret.new_base;
         display.reset();
         uint64_t wide_max = recovery.clock.advance_at(current_time()) - search_from
             + (uint64_t)(240 * advances_per_second) + search_margin;
@@ -702,34 +632,34 @@ static bool find_state_again(
             left_state, 0, wide_max
         );
         if (!again.success || !measure(again)){
-            failure_reason = "could not place the state again after " + away
+            ret.failure_reason = "could not place the state again after " + away
                 + (again.success ? "" : ": " + again.failure_reason);
             return false;
         }
         placed = again;
         placed_again = true;
-        env.log(new_base == first_base
+        env.log(ret.new_base == first_base
             ? std::string("Placed again in the same place.")
-            : "Placed again " + std::to_string((int64_t)new_base - (int64_t)first_base)
+            : "Placed again " + std::to_string((int64_t)ret.new_base - (int64_t)first_base)
                 + " advance(s) from the first placement, which is used instead.",
             COLOR_ORANGE);
         return true;
     };
 
-    //  After reopening the registered item menu, the clocks give a rough count of the advances added. 
-    //  If the count from the blinks and the count from the clocks disagree by at least 2, 
+    //  After reopening the registered item menu, the clocks give a rough count of the advances added.
+    //  If the count from the blinks and the count from the clocks disagree by at least 2,
     //  place the state again from more blinks.
     if (close_margin > 0 && humanoids > 1){
         int64_t h = humanoids;
-        int64_t difference = (((int64_t)(new_base % humanoids) - added) % h + h) % h;
+        int64_t difference = (((int64_t)(ret.new_base % humanoids) - ret.added) % h + h) % h;
         if (difference > h / 2){
             difference -= h;
         }
         if (std::abs(difference) >= 2 && !place_again(
-            "The blinks put the shift at " + std::to_string(new_base % humanoids)
-                + " but the clocks at about " + std::to_string(added)
+            "The blinks put the shift at " + std::to_string(ret.new_base % humanoids)
+                + " but the clocks at about " + std::to_string(ret.added)
         )){
-            return false;
+            return ret;
         }
     }
 
@@ -740,13 +670,13 @@ static bool find_state_again(
             return since > tick / 2 ? tick - since : -since;
         };
         double move = tick_move();
-        //  Further off than 0.1s, the few blinks may have been placed a tick off. 
+        //  Further off than 0.1s, the few blinks may have been placed a tick off.
         //  Place the state again from more blinks first.
         if (std::abs(move) > 0.1 && !placed_again){
             if (!place_again("The new blinks put the ticks " + tostr_fixed(-move, 3)
                 + "s off the times from before " + away
             )){
-                return false;
+                return ret;
             }
             move = tick_move();
         }
@@ -765,11 +695,12 @@ static bool find_state_again(
     }
 
     recovery = placed;
-    return true;
+    ret.success = true;
+    return ret;
 }
 
 
-bool dex_scroll_trip(
+TripResult dex_scroll_trip(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const ImageFloatBox& eye_box,
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
@@ -777,22 +708,20 @@ bool dex_scroll_trip(
     BlinkCollectionDisplay& display,
     const BlinkRecoveryConfig& blink_config, uint8_t player_slot,
     size_t passes, size_t pair_entry, uint64_t search_margin,
-    BlinkRecovery& recovery, uint64_t& new_base, int64_t& added,
-    size_t& done, size_t& moves, double& scroll_seconds, std::string& failure_reason
+    BlinkRecovery& recovery
 ){
-    done = 0;
-    moves = 0;
+    TripResult ret;
     WallClock left_at;
-    if (!leave_blinks(env, context, watchers, left_at, failure_reason)){
-        return false;
+    if (!leave_blinks(env, context, watchers, left_at, ret.failure_reason)){
+        return ret;
     }
     if (!open_pokedex(env.console, context)){
-        failure_reason = "could not open the " + STRING_POKEDEX;
-        return false;
+        ret.failure_reason = "could not open the " + STRING_POKEDEX;
+        return ret;
     }
     WallClock scroll_start = current_time();
     bool positioned = false;
-    done = scroll_pokedex(env.console, context, passes, positioned);
+    size_t done = scroll_pokedex(env.console, context, passes, positioned);
     //  End at the top, so the step pair can be found from there.
     if (done > 0){
         VideoSnapshot frame = env.console.video().snapshot();
@@ -802,8 +731,9 @@ bool dex_scroll_trip(
             }
         }
     }
-    scroll_seconds = seconds_since(scroll_start);
+    double scroll_seconds = seconds_since(scroll_start);
     //  From the top, down to the upper entry of the step pair.
+    size_t moves = 0;
     for (size_t c = 1; c < pair_entry; c++){
         pbf_press_dpad(context, DPAD_DOWN, 80ms, 500ms);
         moves++;
@@ -813,31 +743,34 @@ bool dex_scroll_trip(
     pbf_press_button(context, BUTTON_B, 160ms, 1500ms);
     context.wait_for_all_requests();
     if (done == 0){
-        failure_reason = "could not scroll the " + STRING_POKEDEX;
-        return false;
+        ret.failure_reason = "could not scroll the " + STRING_POKEDEX;
+        return ret;
     }
 
-    if (!find_state_again(
+    ret = find_state_again(
         env, context, eye_box, watchers, callbacks, display, blink_config, player_slot,
-        left_at, search_margin, 0, false, "the " + STRING_POKEDEX,
-        recovery, added, new_base, failure_reason
-    )){
-        return false;
+        left_at, search_margin, 0, false, "the " + STRING_POKEDEX, recovery
+    );
+    ret.passes = done;
+    ret.moves = moves;
+    ret.seconds = scroll_seconds;
+    if (!ret.success){
+        return ret;
     }
     env.log(
         "Scrolled the " + STRING_POKEDEX + " " + std::to_string(done) + " time(s) in "
         + tostr_default(scroll_seconds) + "s" + (positioned ? ", after moving the list to the top" : "")
         + ", and moved down " + std::to_string(moves) + " entries to the step pair: "
-        + std::to_string(added) + " advances more than the blinks alone.",
+        + std::to_string(ret.added) + " advances more than the blinks alone.",
         COLOR_BLUE
     );
     env.log("RNG state: " + recovery.state.to_string()
         + ". Advances are counted from here from now on.", COLOR_BLUE);
-    return true;
+    return ret;
 }
 
 
-bool dex_step_trip(
+TripResult dex_step_trip(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const ImageFloatBox& eye_box,
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
@@ -845,16 +778,16 @@ bool dex_step_trip(
     BlinkCollectionDisplay& display,
     const BlinkRecoveryConfig& blink_config, uint8_t player_slot,
     size_t steps, std::chrono::milliseconds step_wait, bool& on_first, uint64_t search_margin,
-    BlinkRecovery& recovery, uint64_t& new_base, int64_t& added, double& step_seconds,
-    std::string& failure_reason
+    BlinkRecovery& recovery
 ){
+    TripResult ret;
     WallClock left_at;
-    if (!leave_blinks(env, context, watchers, left_at, failure_reason)){
-        return false;
+    if (!leave_blinks(env, context, watchers, left_at, ret.failure_reason)){
+        return ret;
     }
     if (!open_pokedex(env.console, context)){
-        failure_reason = "could not open the " + STRING_POKEDEX;
-        return false;
+        ret.failure_reason = "could not open the " + STRING_POKEDEX;
+        return ret;
     }
     //  Let the first entry finish loading before stepping.
     pbf_wait(context, 1000ms);
@@ -866,42 +799,44 @@ bool dex_step_trip(
         on_first = !on_first;
     }
     context.wait_for_all_requests();
-    step_seconds = seconds_since(step_start);
+    double step_seconds = seconds_since(step_start);
     //  Back to the menu, then out of it.
     pbf_press_button(context, BUTTON_B, 160ms, 2000ms);
     pbf_press_button(context, BUTTON_B, 160ms, 1500ms);
     context.wait_for_all_requests();
 
-    if (!find_state_again(
+    ret = find_state_again(
         env, context, eye_box, watchers, callbacks, display, blink_config, player_slot,
-        left_at, search_margin, 0, false, "the " + STRING_POKEDEX,
-        recovery, added, new_base, failure_reason
-    )){
-        return false;
+        left_at, search_margin, 0, false, "the " + STRING_POKEDEX, recovery
+    );
+    ret.seconds = step_seconds;
+    if (!ret.success){
+        return ret;
     }
     env.log(
         "Stepped between two " + STRING_POKEDEX + " entries " + std::to_string(steps)
-        + " time(s) in " + tostr_default(step_seconds) + "s: " + std::to_string(added)
+        + " time(s) in " + tostr_default(step_seconds) + "s: " + std::to_string(ret.added)
         + " advances more than the blinks alone"
-        + (steps > 0 ? ", " + tostr_default((double)added / (double)steps) + " per step" : "")
+        + (steps > 0 ? ", " + tostr_default((double)ret.added / (double)steps) + " per step" : "")
         + ".",
         COLOR_BLUE
     );
     env.log("RNG state: " + recovery.state.to_string()
         + ". Advances are counted from here from now on.", COLOR_BLUE);
-    return true;
+    return ret;
 }
 
 
-bool reopen_blinks_trip(
+TripResult reopen_blinks_trip(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const ImageFloatBox& eye_box,
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     std::vector<PeriodicInferenceCallback>& callbacks,
     BlinkCollectionDisplay& display,
     const BlinkRecoveryConfig& blink_config, uint8_t player_slot, size_t reopens,
-    BlinkRecovery& recovery, uint64_t& new_base, std::string& failure_reason
+    BlinkRecovery& recovery
 ){
+    TripResult ret;
     //  Close the box with its last B press and open the menu again immediately
     for (std::unique_ptr<EyeBlinkWatcher>& watcher : watchers){
         watcher->hide_tracking_box();
@@ -915,9 +850,9 @@ bool reopen_blinks_trip(
     //  The last reopen is done while finding the state again.
     for (size_t c = 1; c < reopens; c++){
         if (!open_player_blinks(env, context, eye_box)){
-            failure_reason = "the dialogue box from Plus never came up while reopening the "
+            ret.failure_reason = "the dialogue box from Plus never came up while reopening the "
                 "registered item menu";
-            return false;
+            return ret;
         }
         pbf_wait(context, 1000ms);
         context.wait_for_all_requests();
@@ -932,30 +867,28 @@ bool reopen_blinks_trip(
         COLOR_BLUE
     );
 
-    int64_t added = 0;
-    if (!find_state_again(
+    ret = find_state_again(
         env, context, eye_box, watchers, callbacks, display, blink_config, player_slot,
         //  Search 1000 past the expected advances.
         left_at, 1000, 30 + 2 * (uint64_t)reopens, true,
-        "reopening the registered item menu",
-        recovery, added, new_base, failure_reason
-    )){
-        return false;
+        "reopening the registered item menu", recovery
+    );
+    if (!ret.success){
+        return ret;
     }
     uint8_t humanoids = recovery.clock.humanoids;
     env.log(
         "Reopened the registered item menu " + std::to_string(reopens) + " time(s): the "
-        "ticks moved by " + std::to_string(humanoids == 0 ? 0 : new_base % humanoids)
+        "ticks moved by " + std::to_string(humanoids == 0 ? 0 : ret.new_base % humanoids)
         + " advance(s) out of " + std::to_string(humanoids) + " (expected "
         + std::to_string(humanoids == 0 ? 0 : reopens % humanoids) + ", and about "
-        + std::to_string(added) + " more than the blinks alone).",
+        + std::to_string(ret.added) + " more than the blinks alone).",
         COLOR_BLUE
     );
     env.log("RNG state: " + recovery.state.to_string()
         + ". Advances are counted from here from now on.", COLOR_BLUE);
-    return true;
+    return ret;
 }
-
 
 
 BattleShinyCheck check_battle_shiny(
@@ -1004,12 +937,13 @@ BattleShinyCheck check_battle_shiny(
 
 void send_hit_notification(
     SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
-    const std::string& title, uint64_t advance, const std::string& details
+    const std::string& title, const RngStateDisplay& state,
+    uint64_t advance, const std::string& details
 ){
     VideoSnapshot screen = env.console.video().snapshot();
     send_program_notification(
         env, notification, COLOR_GREEN, title,
-        {{"Advance", std::to_string(advance)}, {"Details", details}},
+        state.notification_fields(advance, details),
         "", screen ? (ImageViewRGB32)screen : ImageViewRGB32()
     );
 }
