@@ -24,13 +24,13 @@
 #include "Pokemon/Pokemon_BdspRng.h"
 #include "Pokemon/Pokemon_EncountersDatabase.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
-#include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_TargetChase.h"
+#include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
 
 namespace PokemonAutomation{
     class Logger;
@@ -58,6 +58,12 @@ enum class BdspTimeOfDay{
     Night,
 };
 
+//  The hours a time of day lasts, from "start" up to "end". "end" can be past midnight.
+struct BdspHourRange{
+    uint8_t start;
+    uint8_t end;
+};
+
 enum class BdspWildLead{
     None,
     Synchronize,
@@ -83,16 +89,15 @@ private:
     bool use_honey(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     BdspAttemptOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 
-    //  The encounter table the options pick out, or nullptr if the location has none.
-    const std::vector<Pokemon::EncounterSlot>* find_slots(
-        Pokemon::BdspWildArea& area, std::string& table, BdspTimeOfDay time_of_day
-    ) const;
+    //  The encounter table the options pick out for "time_of_day",
+    //  or nullptr if the location has none.
+    const std::vector<Pokemon::EncounterSlot>* find_slots(BdspTimeOfDay time_of_day) const;
     //  The encounter table the options pick out. Throws if the location has none.
     Pokemon::BdspWildArea selected_area(Logger& logger) const;
     Pokemon::BdspLead selected_lead() const;
 
     //  Handling targets where time of day matters
-    void time_of_day_hours(uint8_t& start, uint8_t& end) const;
+    BdspHourRange time_of_day_hours() const;
     bool time_of_day_matters() const;
     double seconds_left_in_time_of_day() const;
 

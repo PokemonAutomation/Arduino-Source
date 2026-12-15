@@ -11,6 +11,7 @@
 #include <vector>
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/PrettyPrint.h"
+#include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
@@ -298,9 +299,7 @@ void WildRng::on_config_value_changed(void*){
     SET_CLOCK.set_visibility(timed);
 
     //  List only the species the chosen encounter table has.
-    BdspWildArea area;
-    std::string table;
-    const std::vector<EncounterSlot>* slots = find_slots(area, table, TIME_OF_DAY);
+    const std::vector<EncounterSlot>* slots = find_slots(TIME_OF_DAY);
     std::lock_guard<std::mutex> lg(m_species_lock);
     if (slots != m_species_slots){
         m_species_slots = slots;
@@ -312,17 +311,13 @@ void WildRng::on_config_value_changed(void*){
 }
 
 
-const std::vector<EncounterSlot>* WildRng::find_slots(
-    BdspWildArea& area, std::string& table, BdspTimeOfDay time_of_day
-) const{
-    //  Most specific table first: the time of day and swarm tables only exist where
-    //  they change something.
+const std::vector<EncounterSlot>* WildRng::find_slots(BdspTimeOfDay time_of_day) const{
+    //  Most specific table first:
+    //  the time of day and swarm tables only exist where they change something.
     std::vector<std::string> types;
     if (ENCOUNTER == BdspWildEncounter::Surfing){
-        area.type = BdspEncounterType::Surfing;
         types.emplace_back("surfing");
     }else{
-        area.type = BdspEncounterType::Grass;
         std::string time;
         switch (time_of_day){
         case BdspTimeOfDay::Morning: time = ""; break;
@@ -337,71 +332,58 @@ const std::vector<EncounterSlot>* WildRng::find_slots(
         types.emplace_back("grass");
     }
 
-    const std::vector<EncounterSlot>* slots = nullptr;
     for (const std::string& type : types){
-        slots = find_encounter_slots(GAME_VERSION, type, LOCATION.slug());
+        const std::vector<EncounterSlot>* slots = find_encounter_slots(GAME_VERSION, type, LOCATION.slug());
         if (slots != nullptr){
-            break;
+            return slots;
         }
     }
-    table = types.back();
-    return slots;
+    return nullptr;
 }
 
 bool WildRng::time_of_day_matters() const{
     if (ENCOUNTER == BdspWildEncounter::Surfing){
         return false;
     }
-    BdspWildArea area;
-    std::string table;
-    const std::vector<EncounterSlot>* morning = find_slots(area, table, BdspTimeOfDay::Morning);
-    const std::vector<EncounterSlot>* day = find_slots(area, table, BdspTimeOfDay::Day);
-    const std::vector<EncounterSlot>* night = find_slots(area, table, BdspTimeOfDay::Night);
+    const std::vector<EncounterSlot>* morning = find_slots(BdspTimeOfDay::Morning);
+    const std::vector<EncounterSlot>* day = find_slots(BdspTimeOfDay::Day);
+    const std::vector<EncounterSlot>* night = find_slots(BdspTimeOfDay::Night);
     return morning != day || day != night;
 }
 
 BdspWildArea WildRng::selected_area(Logger& logger) const{
-    BdspWildArea area;
-    std::string table;
-    const std::vector<EncounterSlot>* slots = find_slots(area, table, TIME_OF_DAY);
+    bool surfing = ENCOUNTER == BdspWildEncounter::Surfing;
+    const std::vector<EncounterSlot>* slots = find_slots(TIME_OF_DAY);
     if (slots == nullptr){
-        throw UserSetupError(logger, "This location has no " + table + " encounters.");
+        throw UserSetupError(logger,
+            std::string("This location has no ") + (surfing ? "surfing" : "grass") + " encounters."
+        );
     }
-    return make_wild_area(area.type, *slots);
+    return make_wild_area(surfing ? BdspEncounterType::Surfing : BdspEncounterType::Grass, *slots);
 }
 
-void WildRng::time_of_day_hours(uint8_t& start, uint8_t& end) const{
-    BdspWildArea area;
-    std::string table;
-    bool morning_is_day =
-        find_slots(area, table, BdspTimeOfDay::Morning) == find_slots(area, table, BdspTimeOfDay::Day);
+BdspHourRange WildRng::time_of_day_hours() const{
+    bool morning_is_day = find_slots(BdspTimeOfDay::Morning) == find_slots(BdspTimeOfDay::Day);
     switch (TIME_OF_DAY){
     case BdspTimeOfDay::Morning:
-        start = 4;
-        end = morning_is_day ? 20 : 10;
-        return;
+        return {4, (uint8_t)(morning_is_day ? 20 : 10)};
     case BdspTimeOfDay::Day:
-        start = morning_is_day ? 4 : 10;
-        end = 20;
-        return;
+        return {(uint8_t)(morning_is_day ? 4 : 10), 20};
     case BdspTimeOfDay::Night:
-        start = 20;
-        end = 28;
-        return;
+        return {20, 28};
     }
+    return {4, 20};
 }
 
 double WildRng::seconds_left_in_time_of_day() const{
     if (!SET_CLOCK || !time_of_day_matters()){
         return -1;
     }
-    uint8_t start = 0;
-    uint8_t end = 0;
-    time_of_day_hours(start, end);
+    BdspHourRange hours = time_of_day_hours();
     double elapsed = std::chrono::duration_cast<std::chrono::duration<double>>(
         current_time() - m_clock_set_at
     ).count();
-    double left = (double)(end - start) * 3600 - elapsed - 600;
+    double left = (double)(hours.end - hours.start) * 3600 - elapsed - 600;
     return left > 0 ? left : 0;
 }
 
@@ -428,8 +410,8 @@ bool WildRng::wanted(
 
 
 
-//  With the bag open, whether its cursor is on the Honey. Checks a few frames, in case the
-//  bag is still opening.
+//  With the bag open, whether its cursor is on the Honey.
+//  Checks a few frames, in case the bag is still opening.
 static bool bag_on_honey(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     context.wait_for_all_requests();
     for (size_t c = 0; c < 5; c++){
@@ -445,16 +427,12 @@ static bool bag_on_honey(SingleSwitchProgramEnvironment& env, ProControllerConte
     return false;
 }
 
-//  From the overworld after a reset: open the bag, move its cursor onto the Honey, and
-//  close it again. The game keeps the bag's cursor where it was, so getting the Honey
-//  ready later takes only a few presses.
+//  From the overworld after a reset:
+//  open the bag, move its cursor onto the Honey, and close it again.
+//  The game keeps the bag's cursor where it was,
+//  so getting the Honey ready later takes only a few presses.
 static bool leave_bag_on_honey(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    //  Right after a reset, the game may not take X yet.
-    if (!open_start_menu(env, context, 5)){
-        env.log("Could not open the menu.", COLOR_ORANGE);
-        return false;
-    }
-    if (!move_menu_cursor_to(env.console, context, MenuCursorPosition::BAG)){
+    if (!open_menu_to(env.console, context, MenuCursorPosition::BAG)){
         env.log("Could not move the menu cursor to the bag.", COLOR_ORANGE);
         pbf_mash_button(context, BUTTON_B, 1s);
         return false;
@@ -536,18 +514,14 @@ bool WildRng::reach_target(
             [&](const BdspWildResult& result){
                 return wanted(attempt.filters, attempt.area, attempt.species, result);
             },
-            false, &static_cast<CancellableScope&>(context)
+            false, &context
         );
-        std::vector<uint64_t> advances;
-        for (const BdspWildHit& hit : hits){
-            advances.emplace_back(hit.advances);
-        }
-        return advances;
+        return hit_advances(hits);
     };
     auto show_target = [&](uint64_t target_advance){
         BdspWildSearcher searcher(m_chase.recovery().state, attempt.area, 0, attempt.lead);
         attempt.target = searcher.generate(target_advance);
-        TARGET_DISPLAY.set_target(attempt.target.pokemon, target_advance);
+        TARGET_DISPLAY.set_target(attempt.target.pokemon, STATE_DISPLAY.from_first_state(target_advance));
     };
 
     auto describe_target = [&]{
@@ -595,7 +569,7 @@ BdspAttemptOutcome WildRng::check_outcome(
     BattleShinyCheck shiny = check_battle_shiny(
         env, context, true, 60s, true,
         NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny Wild " + STRING_POKEMON,
-        {{"Advance", std::to_string(m_chase.target_advance())}, {"Details", target.pokemon.to_string()}},
+        STATE_DISPLAY.notification_fields(m_chase.target_advance(), target.pokemon.to_string()),
         TAKE_VIDEO
     );
     if (shiny.shiny){
@@ -618,49 +592,30 @@ BdspAttemptOutcome WildRng::check_outcome(
         m_chase.recovery().state, attempt.area, attempt.lead, bdsp_rng_stats(),
         m_chase.target_advance(), 20 + 4 * (uint64_t)m_chase.humanoids(), observed
     );
-    if (!hit.success){
-        env.log("Could not tell which advance that was: " + hit.failure_reason, COLOR_ORANGE);
+    if (hit.success){
+        record_landing(
+            env.logger(), m_correction, TARGET_DISPLAY, m_chase.target_advance(), hit,
+            m_chase.humanoids(), m_chase.clock_trusted(), AUTO_CORRECT
+        );
+    }else{
+        //  To compare what was read with the target.
         const RngStats* target_stats = bdsp_rng_stats().get_nothrow(attempt.area.slots[target.slot].species);
         if (target_stats != nullptr){
             observed.base_stats = target_stats->base_stats;
             observed.level = target.pokemon.level;
-            if (consistent_with(target.pokemon, observed)){
-                env.log("What was read matches the target, so it counts as a hit.", COLOR_BLUE);
-                stats.hits++;
-                send_hit_notification(
-                    env, NOTIFICATION_HIT, "Wild Target Hit",
-                    m_chase.target_advance(), target.pokemon.to_string()
-                );
-                return BdspAttemptOutcome::Hit;
-            }
         }
-        stats.missed++;
-        return shiny.shiny ? BdspAttemptOutcome::Hit : BdspAttemptOutcome::Missed;
     }
-
-
-    record_landing(
-        env.logger(), m_correction, TARGET_DISPLAY, m_chase.target_advance(), hit,
-        m_chase.humanoids(), m_chase.clock_trusted(), AUTO_CORRECT
+    return judge_landing(
+        env, NOTIFICATION_HIT, "Wild Target Hit", STATE_DISPLAY,
+        stats.hits, stats.missed,
+        hit, observed, m_chase.target_advance(), target.pokemon,
+        [&](uint64_t advance, BdspPokemonResult& landed){
+            BdspWildSearcher searcher(m_chase.recovery().state, attempt.area, 0, attempt.lead);
+            BdspWildResult result = searcher.generate(advance);
+            landed = result.pokemon;
+            return wanted(attempt.filters, attempt.area, attempt.species, result);
+        }
     );
-    if (hit.offset == 0){
-        stats.hits++;
-        send_hit_notification(
-            env, NOTIFICATION_HIT, "Wild Target Hit",
-            m_chase.target_advance(), target.pokemon.to_string()
-        );
-        return BdspAttemptOutcome::Hit;
-    }
-    stats.missed++;
-
-    BdspWildSearcher searcher(m_chase.recovery().state, attempt.area, 0, attempt.lead);
-    BdspWildResult landed = searcher.generate(hit.advance);
-    if (wanted(attempt.filters, attempt.area, attempt.species, landed)){
-        env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
-        send_hit_notification(env, NOTIFICATION_HIT, "Wild Target Hit", hit.advance, landed.pokemon.to_string());
-        return BdspAttemptOutcome::Hit;
-    }
-    return BdspAttemptOutcome::Missed;
 }
 
 
@@ -717,10 +672,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
     if (set_clock){
         loop.reset_first = true;
         loop.before_reset = [&]{
-            uint8_t start = 0;
-            uint8_t end = 0;
-            time_of_day_hours(start, end);
-            set_clock_hour_from_home(env, context, start);
+            set_clock_hour_from_home(env, context, time_of_day_hours().start);
             m_clock_set_at = current_time();
         };
     }

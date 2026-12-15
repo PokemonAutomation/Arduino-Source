@@ -19,8 +19,9 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
-//  Returned when the frame cannot be matched at all. Callers read a high score
-//  as "eye open", so a frame we can't measure never gets counted as a blink.
+//  Returned when the frame cannot be matched at all.
+//  Callers read a high score as "eye open",
+//  so a frame we can't measure never gets counted as a blink.
 const double NO_MATCH = 1.0;
 
 
@@ -58,8 +59,7 @@ double EyeBlinkDetector::match(const ImageViewRGB32& frame, ImageFloatBox* locat
         return NO_MATCH;
     }
 
-    //  Rescale the region to the resolution the template was cropped at
-    //  based on the capture height
+    //  Rescale the region to the resolution the template was cropped at based on the capture height
     ImageRGB32 rescaled;
     if (frame.height() != BDSP_TEMPLATE_REFERENCE_HEIGHT){
         double scale = (double)BDSP_TEMPLATE_REFERENCE_HEIGHT / (double)frame.height();
@@ -87,8 +87,9 @@ double EyeBlinkDetector::match(const ImageViewRGB32& frame, ImageFloatBox* locat
     cv::Point where;
     cv::minMaxLoc(scores, nullptr, &best, nullptr, &where);
 
-    //  The eye rarely sits on a whole pixel. A parabola through the peak and its neighbours,
-    //  per axis, recovers the height and position between pixels.
+    //  The eye rarely sits on a whole pixel.
+    //  A parabola through the peak and its neighbours, per axis,
+    //  recovers the height and position between pixels.
     const double peak = best;
     double dx = 0;
     double dy = 0;

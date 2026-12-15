@@ -37,8 +37,8 @@ std::string start_recovery_record(
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers
 );
 
-//  Writes each watcher's match scores, the blinks read, and a summary. Does nothing if
-//  "folder" is empty.
+//  Writes each watcher's match scores, the blinks read, and a summary.
+//  Does nothing if "folder" is empty.
 void write_recovery_record(
     SingleSwitchProgramEnvironment& env,
     const std::string& folder,

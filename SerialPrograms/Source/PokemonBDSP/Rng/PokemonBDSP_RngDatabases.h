@@ -38,8 +38,8 @@ const Pokemon::RngStatsDatabase& bdsp_rng_stats();
 
 const Pokemon::EncountersDatabase& bdsp_encounters(BdspGameVersion version);
 
-//  The encounter slots of "type", such as "grass", at "location". Returns nullptr if there
-//  are none.
+//  The encounter slots of "type", such as "grass", at "location".
+//  Returns nullptr if there are none.
 const std::vector<Pokemon::EncounterSlot>* find_encounter_slots(
     BdspGameVersion version, const std::string& type, const std::string& location
 );
@@ -52,6 +52,9 @@ Pokemon::BdspWildArea make_wild_area(
 
 //  The slug of the "Any" entry in make_slot_species_database().
 const char* const BDSP_SPECIES_ANY = "any";
+
+//  Feebas can be fished on a few tiles that change each day, in place of any slot.
+const char* const BDSP_FEEBAS = "feebas";
 
 //  Add a species with its name and sprite, unless it is already there.
 void add_species_entry(StringSelectDatabase& database, const std::string& species);

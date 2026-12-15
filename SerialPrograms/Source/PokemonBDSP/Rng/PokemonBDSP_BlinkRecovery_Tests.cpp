@@ -153,8 +153,8 @@ std::string load_blink_record(const std::string& name, BlinkRecord& record){
 }
 
 
-//  The blinks read from some match scores, and the state solved from them, the way the
-//  program does it.
+//  The blinks read from some match scores,
+//  and the state solved from them, the way the program does it.
 struct Replay{
     std::vector<std::vector<BlinkEvent>> streams;
     TickFit fit;
@@ -277,8 +277,8 @@ public:
 };
 
 
-//  The same blinks must be read when the light changes slowly, or the eye is covered for
-//  longer than a blink.
+//  The same blinks must be read when the light changes slowly,
+//  or the eye is covered for longer than a blink.
 class Test_LightAndCover : public UnitTest{
 public:
     Test_LightAndCover()
@@ -294,8 +294,8 @@ public:
         const std::vector<BlinkMatchSample>& matches = record.matches[0];
         double end = seconds_after(record.origin, matches.back());
 
-        //  Fade to half the match by the end, e.g. at sunset. Read against one resting
-        //  level for the whole run, this would add blinks.
+        //  Fade to half the match by the end, e.g. at sunset.
+        //  Read against one resting level for the whole run, this would add blinks.
         std::vector<BlinkMatchSample> fading = matches;
         for (BlinkMatchSample& sample : fading){
             sample.match *= 1.0 - 0.5 * seconds_after(record.origin, sample) / end;
@@ -345,7 +345,8 @@ public:
     {}
 
     virtual UnitTestResult run(Logger&, CancellableScope&) const override{
-        //  3 humanoids roll each 1 s tick. Watcher A rolls in slot 2, B in slot 1.
+        //  3 humanoids roll each 1 s tick.
+        //  Watcher A rolls in slot 2, B in slot 1.
         //  A blinks on ticks 0 and 3, B on tick 1, a little later in the tick.
         std::vector<std::vector<BlinkEvent>> streams{
             {{0.0, BlinkType::Single}, {3.0, BlinkType::Double}},
@@ -520,7 +521,8 @@ private:
     static std::string try_hiding(
         const BlinkRecord& record, const Replay& full, size_t eye, size_t hidden, double resting
     ){
-        //  Flatten the dip to the open-eye level. Blink times are moved 0.08 s before the middle of the dip,
+        //  Flatten the dip to the open-eye level.
+        //  Blink times are moved 0.08 s before the middle of the dip,
         //  and a double blink's second dip comes 0.3 s after its first.
         double middle = full.streams[eye][hidden].seconds + 0.08;
         std::vector<std::vector<BlinkMatchSample>> matches = record.matches;
@@ -537,8 +539,9 @@ private:
             return error;
         }
 
-        //  The other blinks are read as before. Flattening a dip moves the resting level a
-        //  little, so their times may move a few milliseconds.
+        //  The other blinks are read as before.
+        //  Flattening a dip moves the resting level a little,
+        //  so their times may move a few milliseconds.
         std::vector<BlinkEvent> expected = full.streams[eye];
         expected.erase(expected.begin() + (ptrdiff_t)hidden);
         error = compare_events(replay.streams[eye], expected, 0.05);

@@ -46,8 +46,8 @@ public:
         const Pokemon::IvRanges& ivs
     ) const;
 
-    //  Whether the row can still match once the height and weight are decided, and the
-    //  shininess too when "shiny_known" is false.
+    //  Whether the row can still match once the height and weight are decided,
+    //  and the shininess too when "shiny_known" is false.
     bool could_match(
         bool shiny, bool shiny_known,
         Pokemon::StatsHuntGenderFilter gender,
@@ -76,8 +76,9 @@ public:
 };
 
 
-//  The table copied once. Calling get_action() on the table itself clones every row on
-//  every call, which is far too slow for a scan running over millions of advances.
+//  The table copied once.
+//  Calling get_action() on the table itself clones every row on every call,
+//  which is far too slow for a scan running over millions of advances.
 class BdspRngFilterSnapshot{
 public:
     explicit BdspRngFilterSnapshot(std::vector<std::unique_ptr<BdspRngFilterRow>> rows);
@@ -91,8 +92,8 @@ public:
         const Pokemon::IvRanges& ivs
     ) const;
 
-    //  Whether a row that does not discard can still match once the height and weight are
-    //  decided, and the shininess too when "shiny_known" is false.
+    //  Whether a row that does not discard can still match once the height and weight are decided,
+    //  and the shininess too when "shiny_known" is false.
     bool could_match(
         bool shiny, bool shiny_known,
         Pokemon::StatsHuntGenderFilter gender,

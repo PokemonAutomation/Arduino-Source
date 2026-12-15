@@ -253,8 +253,8 @@ static bool verify_pokemon_solution(
     worst_residual_seconds = 0;
     mistimed = 0;
 
-    //  One in eight, and never fewer than two, so that a short capture is not held
-    //  to a stricter standard than a long one.
+    //  One in eight, and never fewer than two,
+    //  so that a short capture is not held to a stricter standard than a long one.
     size_t allowed = intervals.size() / 8;
     allowed = allowed < 2 ? 2 : allowed;
 
@@ -265,8 +265,8 @@ static bool verify_pokemon_solution(
             mistimed++;
             continue;
         }
-        //  Reported over the agreeing intervals only, so that it measures the
-        //  timing precision rather than the size of an outlier.
+        //  Reported over the agreeing intervals only,
+        //  so that it measures the timing precision rather than the size of an outlier.
         if (residual > worst_residual_seconds){
             worst_residual_seconds = residual;
         }
@@ -355,8 +355,7 @@ PokemonBlinkSolveResult solve_state_from_pokemon_blinks(
         }
     }
 
-    //  Try the whole confident set, and if that fails, try leaving out one
-    //  observation at a time.
+    //  Try the whole confident set, and if that fails, try leaving out one observation at a time.
 
     std::string last_failure;
     for (size_t trial = 0; trial < request.max_attempts; trial++){

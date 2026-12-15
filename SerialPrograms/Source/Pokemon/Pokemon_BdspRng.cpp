@@ -140,8 +140,8 @@ bool bdsp_is_shiny(uint32_t pid, uint16_t tsv){
 
 namespace{
 
-//  next() gives a value as the game's generator does. raw() is the plain value, which
-//  the wild slot, level and lead rolls use.
+//  next() gives a value as the game's generator does.
+//  raw() is the plain value, which the wild slot, level and lead rolls use.
 struct DirectSource{
     Xorshift128& rng;
     uint32_t next(){ return bdsp_gen_transform(rng.next()); }
@@ -464,6 +464,14 @@ uint8_t bdsp_wild_slot(BdspEncounterType type, uint32_t roll){
     return (uint8_t)(count - 1);
 }
 
+BdspFishingRoll bdsp_roll_fishing_rod(Xorshift128 rng, BdspEncounterType type){
+    BdspFishingRoll ret;
+    ret.bite = (uint8_t)(rng.next() % 100);
+    ret.feebas = rng.next() % 2 == 1;
+    ret.slot = bdsp_wild_slot(type, rng.next() % 100);
+    return ret;
+}
+
 
 template <typename Source>
 static BdspWildResult generate_wild_impl(
@@ -481,8 +489,8 @@ static BdspWildResult generate_wild_impl(
     const BdspWildSlot& slot = area.slots[ret.slot];
     bool pressure = lead.kind == BdspLeadKind::Pressure;
 
-    //  Grass slots have one level each. Pressure can raise it to the highest level
-    //  the same species has in this area.
+    //  Grass slots have one level each.
+    //  Pressure can raise it to the highest level the same species has in this area.
     uint8_t level = slot.max_level;
     if (area.type == BdspEncounterType::Grass){
         if (pressure && source.raw(2) != 0){

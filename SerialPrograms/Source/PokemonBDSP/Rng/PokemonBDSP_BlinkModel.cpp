@@ -75,8 +75,8 @@ bool bdsp_pokemon_blink_bucket_with_margin(
     const uint32_t BUCKET_WIDTH = (uint32_t)1 << SHIFT;
     bucket = fraction >> SHIFT;
 
-    //  Distance to whichever end of the bucket is nearer, converted from fraction
-    //  units back into seconds of timing error.
+    //  Distance to whichever end of the bucket is nearer,
+    //  converted from fraction units back into seconds of timing error.
     uint32_t into_bucket = fraction - (bucket << SHIFT);
     uint32_t to_next = BUCKET_WIDTH - into_bucket;
     uint32_t nearest = into_bucket < to_next ? into_bucket : to_next;

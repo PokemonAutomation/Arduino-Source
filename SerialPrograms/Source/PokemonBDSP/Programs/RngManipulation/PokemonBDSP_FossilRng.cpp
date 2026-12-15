@@ -35,16 +35,16 @@ using namespace std::chrono_literals;
 
 const uint8_t MUSEUM_HUMANOIDS = 6;
 
-// the player's eye box
+//  the player's eye box
 const ImageFloatBox MUSEUM_EYE_BOX(0.4766, 0.4630, 0.0260, 0.0490);
 
-// eye box for woman in the orange cap behind the counter
+//  eye box for woman in the orange cap behind the counter
 static BdspEyeTemplate museum_npc_eye(){
     ImageFloatBox box(0.3104, 0.3269, 0.0219, 0.0417);
     return BdspEyeTemplate{"NPC", box, box, 1};
 }
 
-//  Advances from the last A press to the fossil being made. Measured from two attempts.
+//  Advances from the last A press to the fossil being made.
 const uint8_t DEFAULT_ACCEPT_ADVANCES = 7;
 
 
@@ -66,16 +66,19 @@ struct FossilRng_Descriptor::Stats : public StatsTracker{
         : resets(m_stats["Resets"])
         , missed(m_stats["Missed"])
         , hits(m_stats["Hit"])
+        , shinies(m_stats["Shiny"])
         , errors(m_stats["Errors"])
     {
         m_display_order.emplace_back("Resets");
         m_display_order.emplace_back(Stat("Missed", HIDDEN_IF_ZERO));
         m_display_order.emplace_back(Stat("Hit", HIDDEN_IF_ZERO));
+        m_display_order.emplace_back(Stat("Shiny", HIDDEN_IF_ZERO));
         m_display_order.emplace_back(Stat("Errors", HIDDEN_IF_ZERO));
     }
     std::atomic<uint64_t>& resets;
     std::atomic<uint64_t>& missed;
     std::atomic<uint64_t>& hits;
+    std::atomic<uint64_t>& shinies;
     std::atomic<uint64_t>& errors;
 };
 std::unique_ptr<StatsTracker> FossilRng_Descriptor::make_stats() const{
@@ -130,6 +133,12 @@ FossilRng::FossilRng()
         LockMode::UNLOCK_WHILE_RUNNING,
         1000000, 1000, 100000000
     )
+    , TAKE_VIDEO(
+        "<b>Take Video:</b><br>"
+        "Record a video when the shiny is found.",
+        LockMode::LOCK_WHILE_RUNNING,
+        true
+    )
     , GO_HOME_WHEN_DONE(false)
     , NOTIFICATION_HIT(
         "Fossil Target Hit",
@@ -160,6 +169,7 @@ FossilRng::FossilRng()
     PA_ADD_OPTION(TARGET_DISPLAY);
     PA_ADD_OPTION(MAX_RESETS);
     PA_ADD_OPTION(DEX_SEARCH_ADVANCES);
+    PA_ADD_OPTION(TAKE_VIDEO);
     PA_ADD_OPTION(GO_HOME_WHEN_DONE);
     PA_ADD_OPTION(NOTIFICATIONS);
 }
@@ -230,7 +240,7 @@ bool FossilRng::reach_target(
     auto show_target = [&](uint64_t target_advance){
         BdspStaticSearcher searcher(m_chase.recovery().state, attempt.fossil, 0);
         attempt.target = searcher.generate(target_advance);
-        TARGET_DISPLAY.set_target(attempt.target, target_advance);
+        TARGET_DISPLAY.set_target(attempt.target, STATE_DISPLAY.from_first_state(target_advance));
     };
     auto describe_target = [&]{
         return "Target advance " + std::to_string(m_chase.target_advance()) + ": "
@@ -288,11 +298,21 @@ BdspAttemptOutcome FossilRng::check_outcome(
     VideoSnapshot page;
     bool shiny_known = read_summary_shiny(env, context, shiny, &page);
     if (shiny_known && shiny){
+        stats.shinies++;
+        if (attempt.target.shiny != BdspShiny::None){
+            stats.hits++;
+        }
+        env.log("The " + STRING_POKEMON + " is shiny. Stopping.", COLOR_BLUE);
         send_program_notification(
             env, NOTIFICATION_SHINY, COLOR_STAR_SHINY, "Shiny Fossil",
-            {{"Advance", std::to_string(target_advance)}},
+            STATE_DISPLAY.notification_fields(target_advance),
             "", page ? (ImageViewRGB32)page : ImageViewRGB32(), true
         );
+        if (TAKE_VIDEO){
+            pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 5000ms);
+            context.wait_for_all_requests();
+        }
+        return BdspAttemptOutcome::Hit;
     }
     read_open_summary(env, context, LANGUAGE, shiny, shiny_known, observed);
     observed.base_stats = bdsp_rng_stats().get_nothrow(attempt.fossil.species)->base_stats;
@@ -302,47 +322,22 @@ BdspAttemptOutcome FossilRng::check_outcome(
         m_chase.recovery().state, attempt.fossil, target_advance,
         20 + 4 * (uint64_t)m_chase.humanoids(), observed
     );
-    if (!hit.success){
-        env.log("Could not tell which advance that was: " + hit.failure_reason, COLOR_ORANGE);
-        if (shiny_known && shiny){
-            //  Never reset past a shiny.
-            env.log("It is shiny, so this one will do. Stopping.", COLOR_BLUE);
-            stats.hits++;
-            return BdspAttemptOutcome::Hit;
-        }
-        if (consistent_with(attempt.target, observed)){
-            env.log("What was read matches the target, so it counts as a hit.", COLOR_BLUE);
-            stats.hits++;
-            send_hit_notification(env, NOTIFICATION_HIT, "Fossil Target Hit", target_advance, attempt.target.to_string());
-            return BdspAttemptOutcome::Hit;
-        }
-        env.log("What was read is not the target, so it counts as a miss.", COLOR_ORANGE);
-        stats.missed++;
-        return BdspAttemptOutcome::Missed;
+    if (hit.success){
+        record_landing(
+            env.logger(), m_correction, TARGET_DISPLAY, target_advance, hit,
+            m_chase.humanoids(), m_chase.clock_trusted(), AUTO_CORRECT
+        );
     }
-
-    record_landing(
-        env.logger(), m_correction, TARGET_DISPLAY, target_advance, hit,
-        m_chase.humanoids(), m_chase.clock_trusted(), AUTO_CORRECT
+    return judge_landing(
+        env, NOTIFICATION_HIT, "Fossil Target Hit", STATE_DISPLAY,
+        stats.hits, stats.missed,
+        hit, observed, target_advance, attempt.target,
+        [&](uint64_t advance, BdspPokemonResult& landed){
+            BdspStaticSearcher searcher(m_chase.recovery().state, attempt.fossil, 0);
+            landed = searcher.generate(advance);
+            return bdsp_filter_wants(attempt.filters, landed);
+        }
     );
-    if (hit.offset == 0){
-        stats.hits++;
-        send_hit_notification(env, NOTIFICATION_HIT, "Fossil Target Hit", target_advance, attempt.target.to_string());
-        return BdspAttemptOutcome::Hit;
-    }
-    stats.missed++;
-
-    BdspStaticSearcher searcher(m_chase.recovery().state, attempt.fossil, 0);
-    BdspPokemonResult landed = searcher.generate(hit.advance);
-    bool landed_wanted = bdsp_filter_wants(attempt.filters, landed);
-    if (landed_wanted){
-        send_hit_notification(env, NOTIFICATION_HIT, "Fossil Target Hit", hit.advance, landed.to_string());
-    }
-    if ((shiny_known && shiny) || landed_wanted){
-        env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
-        return BdspAttemptOutcome::Hit;
-    }
-    return BdspAttemptOutcome::Missed;
 }
 
 

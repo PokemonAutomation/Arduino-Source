@@ -52,8 +52,8 @@ private:
 
     BdspAttemptOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
-    //  The steps of an attempt, in order. Each returns false with a reason in
-    //  Attempt::failure if the attempt should be abandoned.
+    //  The steps of an attempt, in order.
+    //  Each returns false with a reason in Attempt::failure if the attempt should be abandoned.
 
     //  Watch the player's eye and find the state.
     bool find_state(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
@@ -88,6 +88,7 @@ private:
     SimpleIntegerOption<uint16_t> MAX_RESETS;
     SimpleIntegerOption<uint32_t> DEX_SEARCH_ADVANCES;
 
+    BooleanCheckBoxOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;
 
     EventNotificationOption NOTIFICATION_HIT;

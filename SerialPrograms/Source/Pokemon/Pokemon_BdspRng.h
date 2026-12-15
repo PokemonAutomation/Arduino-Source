@@ -194,6 +194,16 @@ struct BdspWildResult{
 //  Which slot a roll of 0-99 picks.
 uint8_t bdsp_wild_slot(BdspEncounterType type, uint32_t roll);
 
+//  What using a fishing rod rolls: the bite, then Feebas,
+//  which only counts on a Feebas tile, then the slot.
+//  What reeling in rolls is made like a static Pokemon.
+struct BdspFishingRoll{
+    uint8_t bite = 0;       //  something bites if this is below the bite rate
+    bool feebas = false;
+    uint8_t slot = 0;
+};
+BdspFishingRoll bdsp_roll_fishing_rod(Xorshift128 rng, BdspEncounterType type);
+
 BdspWildResult bdsp_generate_wild(
     Xorshift128 rng, const BdspWildArea& area, uint16_t tsv, const BdspLead& lead = BdspLead()
 );

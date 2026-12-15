@@ -14,6 +14,7 @@
 #include "Common/Cpp/Logging/AbstractLogger.h"
 #include "Common/Cpp/PrettyPrint.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
+#include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonTools/Async/InferenceRoutines.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
@@ -28,8 +29,8 @@
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTargets.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTimeline.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
-#include "PokemonBDSP_StarterRng.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_TargetSelection.h"
+#include "PokemonBDSP_StarterRng.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -117,6 +118,19 @@ StarterRng::StarterRng()
             /*action*/ false, /*shiny*/ true, /*gender*/ true, /*nature*/ true
         }
     )
+    , ADVANCES_CORRECTION(
+        "<b>Advances Correction:</b><br>"
+        "Raise this if attempts keep landing late, and lower it if they land early.",
+        LockMode::LOCK_WHILE_RUNNING,
+        0, -20, 20
+    )
+    , AUTO_CORRECT(
+        "<b>Correct automatically:</b><br>"
+        "Change the correction above during the run when several attempts in a row land early or late. "
+        "The current value is shown under Target.",
+        LockMode::LOCK_WHILE_RUNNING,
+        true
+    )
     , COLLECTION_DISPLAY(true)
     , MAX_RESETS(
         "<b>Maximum resets:</b><br>"
@@ -136,19 +150,6 @@ StarterRng::StarterRng()
         "Time limit for skipping advances in Twinleaf Town.",
         LockMode::LOCK_WHILE_RUNNING,
         30, 5, 1440
-    )
-    , ADVANCES_CORRECTION(
-        "<b>Advances Correction:</b><br>"
-        "Raise this if attempts keep landing late, and lower it if they land early.",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, -20, 20
-    )
-    , AUTO_CORRECT(
-        "<b>Correct automatically:</b><br>"
-        "Change the correction above during the run when several attempts in a row land early or late. "
-        "The current value is shown under Target.",
-        LockMode::LOCK_WHILE_RUNNING,
-        true
     )
     , TAKE_VIDEO(
         "<b>Take Video:</b><br>"
@@ -179,14 +180,14 @@ StarterRng::StarterRng()
     PA_ADD_OPTION(START_POINT);
     PA_ADD_OPTION(STARTER);
     PA_ADD_OPTION(FILTERS);
+    PA_ADD_OPTION(ADVANCES_CORRECTION);
+    PA_ADD_OPTION(AUTO_CORRECT);
     PA_ADD_OPTION(COLLECTION_DISPLAY);
     PA_ADD_OPTION(STATE_DISPLAY);
     PA_ADD_OPTION(TARGET_DISPLAY);
     PA_ADD_OPTION(MAX_RESETS);
     PA_ADD_OPTION(MAX_TARGET_WAIT_MINUTES);
     PA_ADD_OPTION(MAX_SKIP_MINUTES);
-    PA_ADD_OPTION(ADVANCES_CORRECTION);
-    PA_ADD_OPTION(AUTO_CORRECT);
     PA_ADD_OPTION(TAKE_VIDEO);
     PA_ADD_OPTION(GO_HOME_WHEN_DONE);
     PA_ADD_OPTION(NOTIFICATIONS);
@@ -202,13 +203,6 @@ void StarterRng::on_config_value_changed(void*){
             ? ConfigOptionState::ENABLED
             : ConfigOptionState::HIDDEN
     );
-}
-
-
-bool StarterRng::wanted(
-    const BdspRngFilterSnapshot& filters, const BdspPokemonResult& pokemon
-){
-    return bdsp_filter_wants(filters, pokemon);
 }
 
 
@@ -235,7 +229,7 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
     }
 
     env.log("Starting in the bedroom.");
-    pbf_press_button(context, BUTTON_A, 100ms, 2000ms); // open dialogue box
+    pbf_press_button(context, BUTTON_A, 100ms, 2000ms); //  open dialogue box
     context.wait_for_all_requests();
 
     //  The dialogue box being up is what holds the player still to be watched.
@@ -286,7 +280,7 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
     BdspRngFilterSnapshot filters = FILTERS.make_snapshot();
     std::vector<BdspRngHit> hits = searcher.scan(
         soonest, furthest,
-        [&filters](const BdspPokemonResult& result){ return wanted(filters, result); },
+        [&filters](const BdspPokemonResult& result){ return bdsp_filter_wants(filters, result); },
         true, &context
     );
     if (hits.empty()){
@@ -296,10 +290,10 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
     }
     const BdspRngHit& hit = hits[0];
     skip.target_advance = hit.advances;
-    TARGET_DISPLAY.set_target(hit.result, hit.advances);
+    TARGET_DISPLAY.set_target(hit.result, STATE_DISPLAY.from_first_state(hit.advances));
 
     uint64_t start = recovery.clock.advance_at(current_time());
-    
+
     //  The buffer depends on how far the skip runs, so size it from the raw distance.
     double raw_skip = (double)hit.advances - (double)start - BDSP_SKIP_NAVIGATION_ADVANCES;
     uint64_t buffer = bdsp_skip_buffer(raw_skip);
@@ -319,22 +313,12 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
 
     navigate_bedroom_to_skip_spot(env.logger(), context);
 
-
     WallClock leave_at = current_time() + std::chrono::duration_cast<WallDuration>(
         std::chrono::duration<double>(wait_seconds)
     );
-
-    while (current_time() + 2s < leave_at){
-        WallClock now = current_time();
-        WallClock until = std::min(leave_at - 2s, now + 180s);
-        pbf_wait(context, std::chrono::duration_cast<Milliseconds>(until - now));
-        context.wait_for_all_requests();
-    }
-    WallClock now = current_time();
-    if (now < leave_at){
-        pbf_wait(context, std::chrono::duration_cast<Milliseconds>(leave_at - now));
-        context.wait_for_all_requests();
-    }
+    //  If the walk took longer than the skip, leave right away.
+    context.wait_for_all_requests();
+    context.wait_until(leave_at);
 
     navigate_skip_spot_to_lakefront(env.logger(), context);
     skip.success = true;
@@ -348,6 +332,7 @@ struct StarterRng::Attempt{
     {}
 
     BdspRngFilterSnapshot filters;
+    BdspStarter starter = BdspStarter::Turtwig;
     BdspSkipResult skip;
 
     std::vector<std::unique_ptr<EyeBlinkWatcher>> watchers;
@@ -393,8 +378,9 @@ bool StarterRng::solve_lake_state(
 
     BlinkRecovery& recovery = attempt.recovery;
     if (skip.success){
-        //  The bedroom state is known and the skip bounds how far it has run, so a few
-        //  blinks can place it. Advances stay numbered from the bedroom state.
+        //  The bedroom state is known and the skip bounds how far it has run,
+        //  so a few blinks can place it.
+        //  Advances stay numbered from the bedroom state.
         env.log("Bedroom state known, so placing it from a few blinks rather than solving.",
             COLOR_BLUE);
         recovery = reidentify_state_from_blinks(
@@ -428,7 +414,7 @@ bool StarterRng::choose_target(SingleSwitchProgramEnvironment& env, Attempt& att
 
     NavigationTimings timings;
     timings.ready_seconds = seconds_from_briefcase_to_starly_ready();
-    timings.move_seconds = seconds_to_move_to_starter(starter_from_slug(STARTER.slug())) + 0.25; // small buffer
+    timings.move_seconds = seconds_to_move_to_starter(attempt.starter) + 0.25;  //  small buffer
     timings.prompt_seconds = seconds_from_select_to_confirm();
     timings.guard_seconds = 0.30;
 
@@ -456,7 +442,7 @@ bool StarterRng::choose_target(SingleSwitchProgramEnvironment& env, Attempt& att
     );
     search.max_schedules = 8;
     const BdspRngFilterSnapshot& filters = attempt.filters;
-    search.wanted = [&filters](const BdspPokemonResult& result){ return wanted(filters, result); };
+    search.wanted = [&filters](const BdspPokemonResult& result){ return bdsp_filter_wants(filters, result); };
 
     attempt.selection = select_target(search);
     const TargetSelectionResult& selection = attempt.selection;
@@ -483,13 +469,13 @@ bool StarterRng::choose_target(SingleSwitchProgramEnvironment& env, Attempt& att
     env.log("Schedule spans " + std::to_string(schedule.span) + " advances, confirming after "
         + std::to_string(schedule.blinks_before_confirm) + " Starly blink(s), "
         + tostr_default(schedule.confirm_seconds) + "s in.", COLOR_BLUE);
-    TARGET_DISPLAY.set_target(selection.target, selection.target_advance);
+    TARGET_DISPLAY.set_target(selection.target, STATE_DISPLAY.from_first_state(selection.target_advance));
     return true;
 }
 
 
-//  Wait until it is nearly time for the first press. False if the state moved meanwhile,
-//  so a target must be chosen again.
+//  Wait until it is nearly time for the first press.
+//  False if the state moved meanwhile, so a target must be chosen again.
 bool StarterRng::hold_for_press(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
@@ -499,7 +485,8 @@ bool StarterRng::hold_for_press(
     );
     if (hold.outcome == HoldOutcome::StateMoved){
         log_rng_state(env.logger(), attempt.recovery);
-        STATE_DISPLAY.set_state(attempt.recovery.state, attempt.recovery.clock.anchor_advance);
+        STATE_DISPLAY.rebase(hold.new_base);
+        STATE_DISPLAY.set_advances(attempt.recovery.clock.anchor_advance);
         return false;
     }
     attempt.clock_trusted = hold.outcome == HoldOutcome::Ready;
@@ -524,11 +511,6 @@ bool StarterRng::run_timeline(
     //  The first press. The rest of the timeline is timed from it.
     WallClock briefcase_time = attempt.recovery.clock.press_time(press_advance);
 
-    while (current_time() + 3s < briefcase_time){
-        pbf_wait(context, 1000ms);
-        context.wait_for_all_requests();
-    }
-
     env.log("Timeline starts at advance " + std::to_string(press_advance)
         + ". Blind from here: Starly press at " + tostr_default(schedule.starly_seconds)
         + "s, selecting at " + tostr_default(schedule.select_seconds)
@@ -541,7 +523,7 @@ bool StarterRng::run_timeline(
         return false;
     }
     if (!issue_starter_sequence(
-        context, starter_from_slug(STARTER.slug()),
+        context, attempt.starter,
         schedule.starly_seconds, schedule.select_seconds, schedule.confirm_seconds,
         attempt.failure
     )){
@@ -564,18 +546,21 @@ BdspAttemptOutcome StarterRng::check_outcome(
     BattleShinyCheck shiny = check_battle_shiny(
         env, context, false, 30s, true,
         NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny Starter",
-        {{"Advance", std::to_string(target_advance)}, {"Details", target.to_string()}},
+        STATE_DISPLAY.notification_fields(target_advance, target.to_string()),
         TAKE_VIDEO
     );
     if (shiny.shiny){
         stats.shinies++;
+        if (target.shiny != BdspShiny::None){
+            stats.hits++;
+        }
         return BdspAttemptOutcome::Hit;
     }
 
     BdspObservedPokemon observed;
     if (!clear_starter_battle(env, context)
         || !read_observed_pokemon(
-            env, context, LANGUAGE, starter_base_stats(starter_from_slug(STARTER.slug())), 5, false, shiny.known, observed
+            env, context, LANGUAGE, starter_base_stats(attempt.starter), 5, false, shiny.known, observed
         )
     ){
         stats.errors++;
@@ -585,39 +570,23 @@ BdspAttemptOutcome StarterRng::check_outcome(
     BdspHitIdentification hit = identify_hit_advance(
         attempt.recovery.state, target_info.pokemon, target_advance, 20, observed
     );
-    if (!hit.success){
-        env.log("Could not tell which advance that was: " + hit.failure_reason, COLOR_ORANGE);
-        if (consistent_with(target, observed)){
-            env.log("What was read matches the target, so it counts as a hit.", COLOR_BLUE);
-            stats.hits++;
-            send_hit_notification(env, NOTIFICATION_HIT, "Starter Target Hit", target_advance, target.to_string());
-            return BdspAttemptOutcome::Hit;
+    if (hit.success){
+        //  The final presses are timed in seconds rather than ticks, so every advance counts.
+        record_landing(
+            env.logger(), m_correction, TARGET_DISPLAY, target_advance, hit,
+            1, attempt.clock_trusted, AUTO_CORRECT
+        );
+    }
+    return judge_landing(
+        env, NOTIFICATION_HIT, "Starter Target Hit", STATE_DISPLAY,
+        stats.hits, stats.missed,
+        hit, observed, target_advance, target,
+        [&](uint64_t advance, BdspPokemonResult& landed){
+            BdspStaticSearcher searcher(attempt.recovery.state, target_info.pokemon, 0);
+            landed = searcher.generate(advance);
+            return bdsp_filter_wants(attempt.filters, landed);
         }
-        env.log("What was read is not the target, so it counts as a miss.", COLOR_ORANGE);
-        stats.missed++;
-        return BdspAttemptOutcome::Missed;
-    }
-
-    //  The final presses are timed in seconds rather than ticks, so every advance counts.
-    record_landing(
-        env.logger(), m_correction, TARGET_DISPLAY, target_advance, hit,
-        1, attempt.clock_trusted, AUTO_CORRECT
     );
-    if (hit.offset == 0){
-        stats.hits++;
-        send_hit_notification(env, NOTIFICATION_HIT, "Starter Target Hit", target_advance, target.to_string());
-        return BdspAttemptOutcome::Hit;
-    }
-    stats.missed++;
-
-    BdspStaticSearcher searcher(attempt.recovery.state, target_info.pokemon, 0);
-    BdspPokemonResult landed = searcher.generate(hit.advance);
-    if (wanted(attempt.filters, landed)){
-        env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
-        send_hit_notification(env, NOTIFICATION_HIT, "Starter Target Hit", hit.advance, landed.to_string());
-        return BdspAttemptOutcome::Hit;
-    }
-    return BdspAttemptOutcome::Missed;
 }
 
 
@@ -629,6 +598,7 @@ BdspAttemptOutcome StarterRng::run_attempt(
     TARGET_DISPLAY.reset();
 
     Attempt attempt(FILTERS.make_snapshot());
+    attempt.starter = starter_from_slug(STARTER.slug());
     if (START_POINT == BdspStartPoint::Bedroom){
         attempt.skip = skip_advances_from_bedroom(env, context);
         if (!attempt.skip.success){

@@ -109,7 +109,7 @@ static const std::vector<BdspRngTargetInfo>& target_list(){
             /*observation_humanoids*/ 0,
             /*has_timeline*/ false,
         },
-        
+
         no_timeline("mesprit",   "Mesprit",         make_template("mesprit",   50, 3, 3, 255, false, true)),
         no_timeline("uxie",      "Uxie",            make_template("uxie",      50, 3, 3, 255)),
         no_timeline("azelf",     "Azelf",           make_template("azelf",     50, 3, 3, 255)),

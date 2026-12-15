@@ -24,13 +24,13 @@
 #include "Pokemon/Pokemon_EncountersDatabase.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
 #include "PokemonBDSP/Options/PokemonBDSP_ShortcutDirection.h"
-#include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_TargetChase.h"
+#include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
 
 namespace PokemonAutomation{
     class Logger;
@@ -59,10 +59,11 @@ enum class BdspFishingLead{
     NoGuard,
 };
 
-//  Fishing makes a wild Pokemon in two steps. Using the rod picks its species.
-//  Reeling it in, with A on "Landed a Pokemon!", rolls everything else. Each step is
-//  aimed at its own advance: the rod with the Pokedex and the blinks, as in Wild RNG, and
-//  the reel-in by waiting in the dialogue box, where only the blinks can be watched.
+//  Fishing makes a wild Pokemon in two steps.
+//  Using the rod picks its species.
+//  Reeling it in, with A on "Landed a Pokemon!", rolls everything else.
+//  Each step is aimed at its own advance: the rod with the Pokedex and the blinks, as in Wild RNG,
+//  and the reel-in by waiting in the dialogue box, where only the blinks can be watched.
 class FishingRng : public SingleSwitchProgramInstance, public ConfigOption::Listener{
 public:
     using Descriptor = FishingRng_Descriptor;
@@ -78,14 +79,14 @@ private:
 
     BdspAttemptOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
-    //  The steps of an attempt, in order. Each returns false with a reason in
-    //  Attempt::failure if the attempt should be abandoned.
+    //  The steps of an attempt, in order.
+    //  Each returns false with a reason in Attempt::failure if the attempt should be abandoned.
 
-    //  Pick a rod advance with a wanted reel-in advance close after it, and wait until it
-    //  is time to leave the blinks.
+    //  Pick a rod advance with a wanted reel-in advance close after it,
+    //  and wait until it is time to leave the blinks.
     bool reach_rod_target(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-    //  Use the rod on time from the item wheel, and wait until something bites or nothing
-    //  does. Attempt::bite says which.
+    //  Use the rod on time from the item wheel, and wait until something bites or nothing does.
+    //  Attempt::bite says which.
     bool use_rod(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     bool hook_bite(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     //  In "Landed a Pokemon!", find the state again and wait for the reel-in advance.
@@ -102,8 +103,7 @@ private:
     Pokemon::BdspWildArea selected_area(Logger& logger) const;
     //  Whether Feebas can take the place of any slot.
     bool feebas_possible() const;
-    //  The nature a Synchronize lead gives, or BDSP_NO_SYNCHRONIZE.
-    uint8_t synchronize_nature() const;
+    Pokemon::BdspLead selected_lead() const;
 
     //  Seconds until the Feebas tiles change, or -1 if the clock is not being set.
     double seconds_left_in_day() const;
@@ -111,9 +111,13 @@ private:
     TargetChaseConfig rod_chase_config() const;
     TargetChaseConfig reel_chase_config() const;
 
-    //  The reel-in advances can be this many after the rod's, counting from the advances
-    //  each step rolls on.
-    void reel_window(int64_t& low, int64_t& high) const;
+    //  The reel-in advances can be from "low" to "high" after the rod's,
+    //  counting from the advances each step rolls on.
+    struct ReelWindow{
+        uint64_t low = 0;
+        uint64_t high = 0;
+    };
+    ReelWindow reel_window() const;
 
 private:
     std::mutex m_species_lock;

@@ -179,8 +179,8 @@ bool locate_scene_eyes(
             }
             return true;
         }
-        //  Three tries. A try can miss when the few blinks it sees happen to land in
-        //  different places.
+        //  Three tries.
+        //  A try can miss when the few blinks it sees happen to land in different places.
         if (attempt >= 3){
             return false;
         }
@@ -254,8 +254,8 @@ std::vector<std::vector<BlinkEvent>> build_blink_streams(
         }
         //  A blink's time is the middle of the eye closing. The roll happens when it starts.
         for (BlinkEvent& event : stream){
-            //  The eye starts to close about 0.08s earlier. Measured on the lakefront: 0.074s for
-            //  the player and 0.091s for Barry.
+            //  The eye starts to close about 0.08s earlier.
+            //  Measured on the lakefront: 0.074s for the player and 0.091s for Barry.
             event.seconds -= 0.08;
         }
         streams.emplace_back(std::move(stream));
@@ -412,8 +412,8 @@ public:
         const std::vector<std::vector<BlinkEvent>>& streams,
         WallClock origin
     ){
-        //  A blink's time moves a little each time the streams are rebuilt, so anything
-        //  this close to the last one logged is that same blink.
+        //  A blink's time moves a little each time the streams are rebuilt,
+        //  so anything this close to the last one logged is that same blink.
         const WallDuration SAME_BLINK = 300ms;
         WallClock settled = current_time() - 800ms;
         for (size_t w = 0; w < streams.size() && w < m_last.size(); w++){
@@ -513,8 +513,8 @@ BlinkRecovery recover_state_from_blinks(
     std::string record_folder = start_recovery_record(env, watchers);
     RecoveryTrace trace;
     std::vector<uint8_t> candidate_slots;
-    //  The humanoid count the candidate solved with. Fixed unless config.max_humanoids asks
-    //  for the count to be found.
+    //  The humanoid count the candidate solved with.
+    //  Fixed unless config.max_humanoids asks for the count to be found.
     uint8_t humanoids = config.humanoids;
     bool ever_candidate = false;
     auto finish = [&](const std::string& outcome){
@@ -614,8 +614,8 @@ BlinkRecovery recover_state_from_blinks(
             continue;
         }
 
-        //  Humanoid counts to try: the candidate's, the configured one, or each count up
-        //  to config.max_humanoids when the count is being found.
+        //  Humanoid counts to try: the candidate's, the configured one,
+        //  or each count up to config.max_humanoids when the count is being found.
         uint8_t lowest_count = config.humanoids;
         uint8_t highest_count = config.humanoids;
         if (have_candidate){
@@ -630,7 +630,8 @@ BlinkRecovery recover_state_from_blinks(
         std::string last_failure;
         for (uint8_t count = lowest_count; count <= highest_count && !solved.success; count++){
             //  The scene's slot order first, then every other rotation in case it is wrong.
-            //  There may be more humanoids than watchers. Unwatched NPCs add no equations.
+            //  There may be more humanoids than watchers.
+            //  Unwatched NPCs add no equations.
             std::vector<std::vector<uint8_t>> slot_orders;
             if (config.find_other_slots){
                 //  The candidate's slots first, then every way to place the watchers in the tick.
@@ -841,7 +842,8 @@ BlinkRecovery reidentify_state_from_blinks(
     std::vector<WallClock> newest_blink(watchers.size(), WallClock::min());
     BlinkLogger blink_log(watchers.size());
 
-    //  Blinks used per eye. Grown per eye while that eye's pattern fits several places:
+    //  Blinks used per eye.
+    //  Grown per eye while that eye's pattern fits several places:
     //  growing it for every eye could push another past what it can still match.
     std::vector<size_t> want(watchers.size(), config.reidentify_blinks);
 
@@ -1282,8 +1284,8 @@ static ReanchorResult reanchor_absolute(
         return result.ambiguous ? ReanchorResult::Inconclusive : ReanchorResult::Mismatch;
     }
 
-    //  The watched eye always rolls at the same place in each tick. Anywhere else, the
-    //  state moved, or the blinks fit another character's rolls.
+    //  The watched eye always rolls at the same place in each tick.
+    //  Anywhere else, the state moved, or the blinks fit another character's rolls.
     if (clock.humanoids > 1
         && result.advances_to_last_blink % clock.humanoids != clock.anchor_advance % clock.humanoids
     ){
@@ -1323,8 +1325,8 @@ struct MovedState{
     WallClock newest;       //  of the newest blink, as measured
 };
 
-//  Look for the state at any place in the tick, close to where the clock puts it. Extra
-//  advances don't move the ticks in time, so the blinks must still fall on the clock's ticks.
+//  Look for the state at any place in the tick, close to where the clock puts it.
+//  Extra advances don't move the ticks in time, so the blinks must still fall on the clock's ticks.
 static bool find_moved_state(
     const BlinkRecovery& recovery,
     const std::vector<std::vector<BlinkEvent>>& streams,
