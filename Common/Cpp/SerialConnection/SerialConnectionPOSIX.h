@@ -239,9 +239,18 @@ public:
     void set_control_state(bool dtr, bool rts){
         int flags;
         if (ioctl(m_fd, TIOCMGET, &flags) >= 0){
-            //  Set the bitmasks for DTR and RTS
-            flags |= dtr ? TIOCM_DTR : 0;
-            flags |= rts ? TIOCM_RTS : 0;
+            //  Set the bitmasks for DTR and RTS.
+            //  Clear the bits first, so that passing false actually lowers the line.
+            //  (Or-ing them in can only ever raise them, so a request to lower DTR
+            //  or RTS - e.g. to prevent an ESP32 reset when the serial port opens -
+            //  would silently do nothing.)
+            flags &= ~(TIOCM_DTR | TIOCM_RTS);
+            if (dtr){
+                flags |= TIOCM_DTR;
+            }
+            if (rts){
+                flags |= TIOCM_RTS;
+            }
             ioctl(m_fd, TIOCMSET, &flags);
         }
     }
