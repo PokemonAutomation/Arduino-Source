@@ -57,6 +57,7 @@
 #include "VideoGames/PokemonLA/PokemonLA_Tests.h"
 #include "VideoGames/PokemonSV/PokemonSV_Tests.h"
 #include "VideoGames/PokemonLZA/PokemonLZA_Tests.h"
+#include "VideoGames/PokemonChampions/PokemonChampions_Tests.h"
 #include "VideoGames/PokemonFRLG/PokemonFRLG_Tests.h"
 #include "VideoGames/PokemonRSE/PokemonRSE_Tests.h"
 
@@ -121,6 +122,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     NintendoSwitch::PokemonLA::add_tests(ret);
     NintendoSwitch::PokemonSV::add_tests(ret);
     NintendoSwitch::PokemonLZA::add_tests(ret);
+    NintendoSwitch::PokemonChampions::add_tests(ret);
 
     return ret;
 }
