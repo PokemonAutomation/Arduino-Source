@@ -16,12 +16,12 @@ jobs:
   pool:
     name: ApplePool
     demands:
-      - Agent.OSArchitecture -equals x64
+      - Agent.OSArchitecture -equals mac-agent-intel
 
   variables:
     cmake_preset: 'RelWithDebInfo'
     macos_path: '/usr/local/Qt/6.10.2/macos/lib/cmake:/usr/local/Qt/6.10.2/macos/bin:/usr/local/bin:/usr/local/sbin:/usr/local:$PATH'
-    cmake_additional_param: '-DPACKAGE_BUILD=true -DIS_AZURE_BUILD=TRUE'
+    cmake_additional_param: '-DPACKAGE_BUILD=true -DIS_AZURE_BUILD=TRUE -DVERSION_MAJOR=0 -DVERSION_MINOR=0 -DVERSION_PATCH=0 -DIS_BETA=false'
 
   steps:
     - checkout: self
