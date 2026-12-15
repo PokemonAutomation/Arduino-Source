@@ -357,7 +357,7 @@ void Handler::add_command_screenshot(dpp::commandhandler& handler, bool full_ver
         parameters.insert(parameters.end(), {"id", param_info(pt_integer, false, "Console ID. Find yours by using the \"status\" command.")});
     }
     parameters.insert(parameters.end(), {
-        {"format", param_info(pt_string, false, "Image format.",
+        {"format", param_info(pt_string, true, "Image format. (defaults to jpg)",
             {
                 {"0", "png"},
                 {"1", "jpg"},
@@ -395,8 +395,12 @@ void Handler::add_command_screenshot(dpp::commandhandler& handler, bool full_ver
             if (full_version){
                 id = Utility::sanitize_integer_input(params, c++);
             }
-            std::string button_input = std::get<std::string>(params[c++].second);
-            int64_t format = Utility::get_value_from_input(handler, command, min_parameters - 1, button_input, name);
+            int64_t format = 1; // Default to jpg if no format is specified.
+            if (c < params.size() && !std::holds_alternative<std::monostate>(params[c].second)){
+                std::string format_str = std::get<std::string>(params[c].second);
+                format = Utility::get_value_from_input(handler, command, full_version ? 1 : 0, format_str, name);
+            }
+            c++;
 
             std::string path;
             if (format == 0){
