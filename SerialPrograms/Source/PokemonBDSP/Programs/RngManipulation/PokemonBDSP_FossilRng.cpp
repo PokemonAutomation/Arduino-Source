@@ -131,7 +131,7 @@ FossilRng::FossilRng()
     )
     , GO_HOME_WHEN_DONE(false)
     , NOTIFICATION_HIT(
-        "Fossil Target Received",
+        "Fossil Target Hit",
         true, true, ImageAttachmentMode::JPG,
         {"Notifs", "Showcase"}
     )
@@ -369,7 +369,7 @@ void FossilRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     if (hit){
         //  With the summary's first page when a shiny was read.
         send_program_notification(
-            env, NOTIFICATION_HIT, COLOR_GREEN, "Fossil Target Received",
+            env, NOTIFICATION_HIT, COLOR_GREEN, "Fossil Target Hit",
             {{"Advance", std::to_string(m_chase.target_advance())}},
             "",
             m_shiny_screenshot ? (ImageViewRGB32)m_shiny_screenshot : ImageViewRGB32(),
