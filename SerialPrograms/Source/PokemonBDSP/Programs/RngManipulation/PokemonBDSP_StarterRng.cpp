@@ -157,13 +157,20 @@ StarterRng::StarterRng()
         true
     )
     , GO_HOME_WHEN_DONE(false)
+    , NOTIFICATION_HIT(
+        "Starter Target Hit",
+        true, true, ImageAttachmentMode::JPG,
+        {"Notifs", "Showcase"}
+    )
     , NOTIFICATION_SHINY(
         "Shiny Starter",
         true, true, ImageAttachmentMode::JPG,
         {"Notifs", "Showcase"}
     )
     , NOTIFICATIONS({
+        &NOTIFICATION_HIT,
         &NOTIFICATION_SHINY,
+        &NOTIFICATION_PROGRAM_FINISH,
         &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
@@ -583,6 +590,7 @@ BdspAttemptOutcome StarterRng::check_outcome(
         if (consistent_with(target, observed)){
             env.log("What was read matches the target, so it counts as a hit.", COLOR_BLUE);
             stats.hits++;
+            send_hit_notification(env, NOTIFICATION_HIT, "Starter Target Hit", target_advance, target.to_string());
             return BdspAttemptOutcome::Hit;
         }
         env.log("What was read is not the target, so it counts as a miss.", COLOR_ORANGE);
@@ -597,13 +605,16 @@ BdspAttemptOutcome StarterRng::check_outcome(
     );
     if (hit.offset == 0){
         stats.hits++;
+        send_hit_notification(env, NOTIFICATION_HIT, "Starter Target Hit", target_advance, target.to_string());
         return BdspAttemptOutcome::Hit;
     }
     stats.missed++;
 
     BdspStaticSearcher searcher(attempt.recovery.state, target_info.pokemon, 0);
-    if (wanted(attempt.filters, searcher.generate(hit.advance))){
+    BdspPokemonResult landed = searcher.generate(hit.advance);
+    if (wanted(attempt.filters, landed)){
         env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
+        send_hit_notification(env, NOTIFICATION_HIT, "Starter Target Hit", hit.advance, landed.to_string());
         return BdspAttemptOutcome::Hit;
     }
     return BdspAttemptOutcome::Missed;
@@ -652,12 +663,15 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
 
     ResetLoopConfig loop;
     loop.max_resets = MAX_RESETS;
-    run_reset_loop(
+    bool hit = run_reset_loop(
         env, context, loop, stats.resets, stats.errors,
         [&]{ return run_attempt(env, context); }
     );
 
     env.update_stats();
+    if (!hit){
+        send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH, "Reached the reset limit.");
+    }
     GO_HOME_WHEN_DONE.run_end_of_program(context);
 }
 

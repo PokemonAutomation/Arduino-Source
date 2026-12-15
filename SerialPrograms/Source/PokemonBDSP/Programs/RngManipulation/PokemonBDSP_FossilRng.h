@@ -72,7 +72,6 @@ private:
 
 private:
     AdvancesCorrection m_correction;
-    VideoSnapshot m_shiny_screenshot;   //  of the summary when a shiny was read, for the notification
 
 private:
     OCR::LanguageOCROption LANGUAGE;
@@ -92,6 +91,7 @@ private:
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;
 
     EventNotificationOption NOTIFICATION_HIT;
+    EventNotificationOption NOTIFICATION_SHINY;
     EventNotificationsOption NOTIFICATIONS;
 
     //  After the options, since it keeps references to the displays.
