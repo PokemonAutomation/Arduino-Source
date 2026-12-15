@@ -149,3 +149,10 @@ std::vector<bool> unpack_bit_vector_from_base64(const std::string &b64,
   base64_decode(packed, b64);
   return unpack_bits_from_string(packed, original_size);
 }
+
+
+std::string pack_uchar_vector_to_base64(const std::vector<uint8_t> &vec){
+  std::string packed;
+  base64_encode(packed, std::string(vec.begin(), vec.end()));
+  return packed;
+}

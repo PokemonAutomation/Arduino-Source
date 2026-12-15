@@ -223,6 +223,12 @@ void ToolRegistry::add_tool(
     m_tools.emplace_back(std::move(tool));
 }
 
+void ToolRegistry::clear(){
+    std::lock_guard<Mutex> lg(m_lock);
+    m_tools.clear();
+    m_index.clear();
+}
+
 std::shared_ptr<const McpTool> ToolRegistry::find(const std::string& name) const{
     std::lock_guard<Mutex> lg(m_lock);
     auto iter = m_index.find(name);
