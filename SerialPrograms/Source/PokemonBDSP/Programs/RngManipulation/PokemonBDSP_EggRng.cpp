@@ -22,6 +22,7 @@
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_Superscalar.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
+#include "Pokemon/Pokemon_Notification.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Inference/Sounds/PokemonBDSP_ShinySoundDetector.h"
@@ -303,8 +304,15 @@ EggRng::EggRng()
         true, true, ImageAttachmentMode::JPG,
         {"Notifs", "Showcase"}
     )
+    , NOTIFICATION_SHINY(
+        "Shiny Egg Hatched",
+        true, true, ImageAttachmentMode::JPG,
+        {"Notifs", "Showcase"}
+    )
     , NOTIFICATIONS({
         &NOTIFICATION_HIT,
+        &NOTIFICATION_SHINY,
+        &NOTIFICATION_PROGRAM_FINISH,
         &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
@@ -864,15 +872,9 @@ BdspEggOutcome EggRng::shiny_hatched(SingleSwitchProgramEnvironment& env, Attemp
         stats.missed++;
         env.log("A shiny hatched, though the target was not shiny.", COLOR_BLUE);
     }
-
-    //  Save the screenshot from when the shiny sound was heard, or the screen now.
+.
     if (!attempt.shiny_screenshot){
         attempt.shiny_screenshot = env.console.video().snapshot();
-    }
-    if (attempt.shiny_screenshot){
-        std::string filename = "EggRng-Shiny-" + now_to_filestring() + ".png";
-        attempt.shiny_screenshot->save(filename);
-        env.log("Saved a screenshot of the hatch: " + filename, COLOR_BLUE);
     }
     m_shiny_screenshot = attempt.shiny_screenshot;
     return BdspEggOutcome::ShinyHatched;
@@ -960,9 +962,11 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
     uint64_t attempts = 0;
     uint16_t kept = 0;
     uint16_t hits = 0;
+    std::string stopped;
     while (true){
         if (MAX_RESETS != 0 && attempts >= MAX_RESETS){
-            env.log("Reached the attempt limit.", COLOR_ORANGE);
+            stopped = "Reached the attempt limit.";
+            env.log(stopped, COLOR_ORANGE);
             break;
         }
         attempts++;
@@ -1007,7 +1011,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
         if (outcome == BdspEggOutcome::ShinyHatched){
             //  A shiny means the egg step hit, so the IVs are the target's.
             send_program_notification(
-                env, NOTIFICATION_HIT, COLOR_GREEN, "Shiny Egg Hatched",
+                env, NOTIFICATION_SHINY, COLOR_STAR_SHINY, "Shiny Egg Hatched",
                 {{"Details", "IVs: " + m_aimed.ivs.to_string() + size}},
                 "",
                 m_shiny_screenshot ? (ImageViewRGB32)m_shiny_screenshot : ImageViewRGB32(),
@@ -1040,16 +1044,19 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
         env.update_stats();
 
         if (hits >= HITS_TO_COLLECT){
-            env.log("Collected " + std::to_string(hits) + " hit(s).", COLOR_BLUE);
+            stopped = "Collected " + std::to_string(hits) + " hit(s).";
+            env.log(stopped, COLOR_BLUE);
             break;
         }
         if (BOX_SLOTS_USED + kept >= 30){
-            env.log("The box is full.", COLOR_ORANGE);
+            stopped = "The box is full.";
+            env.log(stopped, COLOR_ORANGE);
             break;
         }
     }
 
     env.update_stats();
+    send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH, stopped);
     GO_HOME_WHEN_DONE.run_end_of_program(context);
 }
 

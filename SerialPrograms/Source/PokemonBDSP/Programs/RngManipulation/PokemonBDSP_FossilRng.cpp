@@ -16,6 +16,7 @@
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
+#include "Pokemon/Pokemon_Notification.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
@@ -135,8 +136,15 @@ FossilRng::FossilRng()
         true, true, ImageAttachmentMode::JPG,
         {"Notifs", "Showcase"}
     )
+    , NOTIFICATION_SHINY(
+        "Shiny Fossil",
+        true, true, ImageAttachmentMode::JPG,
+        {"Notifs", "Showcase"}
+    )
     , NOTIFICATIONS({
         &NOTIFICATION_HIT,
+        &NOTIFICATION_SHINY,
+        &NOTIFICATION_PROGRAM_FINISH,
         &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
@@ -280,7 +288,11 @@ BdspAttemptOutcome FossilRng::check_outcome(
     VideoSnapshot page;
     bool shiny_known = read_summary_shiny(env, context, shiny, &page);
     if (shiny_known && shiny){
-        m_shiny_screenshot = page;
+        send_program_notification(
+            env, NOTIFICATION_SHINY, COLOR_STAR_SHINY, "Shiny Fossil",
+            {{"Advance", std::to_string(target_advance)}},
+            "", page ? (ImageViewRGB32)page : ImageViewRGB32(), true
+        );
     }
     read_open_summary(env, context, LANGUAGE, shiny, shiny_known, observed);
     observed.base_stats = bdsp_rng_stats().get_nothrow(attempt.fossil.species)->base_stats;
@@ -301,6 +313,7 @@ BdspAttemptOutcome FossilRng::check_outcome(
         if (consistent_with(attempt.target, observed)){
             env.log("What was read matches the target, so it counts as a hit.", COLOR_BLUE);
             stats.hits++;
+            send_hit_notification(env, NOTIFICATION_HIT, "Fossil Target Hit", target_advance, attempt.target.to_string());
             return BdspAttemptOutcome::Hit;
         }
         env.log("What was read is not the target, so it counts as a miss.", COLOR_ORANGE);
@@ -314,12 +327,18 @@ BdspAttemptOutcome FossilRng::check_outcome(
     );
     if (hit.offset == 0){
         stats.hits++;
+        send_hit_notification(env, NOTIFICATION_HIT, "Fossil Target Hit", target_advance, attempt.target.to_string());
         return BdspAttemptOutcome::Hit;
     }
     stats.missed++;
 
     BdspStaticSearcher searcher(m_chase.recovery().state, attempt.fossil, 0);
-    if ((shiny_known && shiny) || bdsp_filter_wants(attempt.filters, searcher.generate(hit.advance))){
+    BdspPokemonResult landed = searcher.generate(hit.advance);
+    bool landed_wanted = bdsp_filter_wants(attempt.filters, landed);
+    if (landed_wanted){
+        send_hit_notification(env, NOTIFICATION_HIT, "Fossil Target Hit", hit.advance, landed.to_string());
+    }
+    if ((shiny_known && shiny) || landed_wanted){
         env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
         return BdspAttemptOutcome::Hit;
     }
@@ -334,7 +353,6 @@ BdspAttemptOutcome FossilRng::run_attempt(SingleSwitchProgramEnvironment& env, P
 
     Attempt attempt(FILTERS.make_snapshot());
     attempt.fossil = selected_fossil(env.logger());
-    m_shiny_screenshot = VideoSnapshot();
 
     if (!find_state(env, context, attempt)
         || !reach_target(env, context, attempt)
@@ -366,18 +384,11 @@ void FossilRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         env, context, loop, stats.resets, stats.errors,
         [&]{ return run_attempt(env, context); }
     );
-    if (hit){
-        //  With the summary's first page when a shiny was read.
-        send_program_notification(
-            env, NOTIFICATION_HIT, COLOR_GREEN, "Fossil Target Hit",
-            {{"Advance", std::to_string(m_chase.target_advance())}},
-            "",
-            m_shiny_screenshot ? (ImageViewRGB32)m_shiny_screenshot : ImageViewRGB32(),
-            true
-        );
-    }
 
     env.update_stats();
+    if (!hit){
+        send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH, "Reached the reset limit.");
+    }
     GO_HOME_WHEN_DONE.run_end_of_program(context);
 }
 

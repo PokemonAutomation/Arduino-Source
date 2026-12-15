@@ -313,6 +313,12 @@ BattleShinyCheck check_battle_shiny(
     bool take_video
 );
 
+//  Send "notification" for a target hit, with a picture of the screen as it is now.
+void send_hit_notification(
+    SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
+    const std::string& title, uint64_t advance, const std::string& details
+);
+
 //  Throw balls until one works, then get back to the overworld. Returns false if no ball
 //  worked or the overworld never came back.
 bool catch_wild(

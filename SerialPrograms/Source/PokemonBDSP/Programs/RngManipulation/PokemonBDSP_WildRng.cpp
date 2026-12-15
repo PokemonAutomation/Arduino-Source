@@ -226,13 +226,20 @@ WildRng::WildRng()
         true
     )
     , GO_HOME_WHEN_DONE(false)
+    , NOTIFICATION_HIT(
+        "Wild Target Hit",
+        true, true, ImageAttachmentMode::JPG,
+        {"Notifs", "Showcase"}
+    )
     , NOTIFICATION_SHINY(
         "Shiny found",
         true, true, ImageAttachmentMode::JPG,
         {"Notifs", "Showcase"}
     )
     , NOTIFICATIONS({
+        &NOTIFICATION_HIT,
         &NOTIFICATION_SHINY,
+        &NOTIFICATION_PROGRAM_FINISH,
         &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
@@ -620,6 +627,10 @@ BdspAttemptOutcome WildRng::check_outcome(
             if (consistent_with(target.pokemon, observed)){
                 env.log("What was read matches the target, so it counts as a hit.", COLOR_BLUE);
                 stats.hits++;
+                send_hit_notification(
+                    env, NOTIFICATION_HIT, "Wild Target Hit",
+                    m_chase.target_advance(), target.pokemon.to_string()
+                );
                 return BdspAttemptOutcome::Hit;
             }
         }
@@ -634,13 +645,19 @@ BdspAttemptOutcome WildRng::check_outcome(
     );
     if (hit.offset == 0){
         stats.hits++;
+        send_hit_notification(
+            env, NOTIFICATION_HIT, "Wild Target Hit",
+            m_chase.target_advance(), target.pokemon.to_string()
+        );
         return BdspAttemptOutcome::Hit;
     }
     stats.missed++;
 
     BdspWildSearcher searcher(m_chase.recovery().state, attempt.area, 0, attempt.lead);
-    if (shiny.shiny || wanted(attempt.filters, attempt.area, attempt.species, searcher.generate(hit.advance))){
+    BdspWildResult landed = searcher.generate(hit.advance);
+    if (wanted(attempt.filters, attempt.area, attempt.species, landed)){
         env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
+        send_hit_notification(env, NOTIFICATION_HIT, "Wild Target Hit", hit.advance, landed.pokemon.to_string());
         return BdspAttemptOutcome::Hit;
     }
     return BdspAttemptOutcome::Missed;
@@ -707,12 +724,15 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
             m_clock_set_at = current_time();
         };
     }
-    run_reset_loop(
+    bool hit = run_reset_loop(
         env, context, loop, stats.resets, stats.errors,
         [&]{ return run_attempt(env, context); }
     );
 
     env.update_stats();
+    if (!hit){
+        send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH, "Reached the reset limit.");
+    }
     GO_HOME_WHEN_DONE.run_end_of_program(context);
 }
 
