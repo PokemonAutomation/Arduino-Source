@@ -10,8 +10,8 @@
 #include <stddef.h>
 #include <string>
 #include "Common/Cpp/Time.h"
-#include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.h"
+#include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
 
 namespace PokemonAutomation{

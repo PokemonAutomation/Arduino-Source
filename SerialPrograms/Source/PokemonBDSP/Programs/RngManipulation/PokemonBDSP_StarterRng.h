@@ -71,8 +71,8 @@ private:
 
     BdspAttemptOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
-    //  The steps of an attempt at the lake, in order. Each returns false with a reason in
-    //  Attempt::failure if the attempt should be abandoned.
+    //  The steps of an attempt at the lake, in order.
+    //  Each returns false with a reason in Attempt::failure if the attempt should be abandoned.
     bool watch_lake_eyes(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     bool solve_lake_state(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     bool choose_target(SingleSwitchProgramEnvironment& env, Attempt& attempt);
@@ -80,12 +80,6 @@ private:
     bool hold_for_press(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     bool run_timeline(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     BdspAttemptOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-
-    //  Takes a snapshot rather than the table: the table clones itself on every query,
-    //  which a scan over millions of advances cannot afford.
-    static bool wanted(
-        const BdspRngFilterSnapshot& filters, const Pokemon::BdspPokemonResult& pokemon
-    );
 
     BdspSkipResult skip_advances_from_bedroom(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context
@@ -101,6 +95,9 @@ private:
 
     BdspRngFilterTable FILTERS;
 
+    SimpleIntegerOption<int8_t> ADVANCES_CORRECTION;
+    BooleanCheckBoxOption AUTO_CORRECT;
+
     BlinkCollectionDisplay COLLECTION_DISPLAY;
     RngStateDisplay STATE_DISPLAY;
     RngTargetDisplay TARGET_DISPLAY;
@@ -108,9 +105,6 @@ private:
     SimpleIntegerOption<uint16_t> MAX_RESETS;
     SimpleIntegerOption<uint16_t> MAX_TARGET_WAIT_MINUTES;
     SimpleIntegerOption<uint16_t> MAX_SKIP_MINUTES;
-    SimpleIntegerOption<int8_t> ADVANCES_CORRECTION;
-    BooleanCheckBoxOption AUTO_CORRECT;
-
 
     BooleanCheckBoxOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;

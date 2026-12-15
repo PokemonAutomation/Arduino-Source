@@ -9,6 +9,7 @@
 
 #include <stdint.h>
 #include <string>
+#include <vector>
 #include "Pokemon/Pokemon_BdspRng.h"
 #include "Pokemon/Pokemon_NatureChecker.h"
 #include "Pokemon/Pokemon_RngStatsDatabase.h"
@@ -47,8 +48,9 @@ BdspHitIdentification identify_hit_advance(
 );
 
 
-//  The same for a wild Pokemon. Each advance is checked against the species and level
-//  its own encounter slot gives, so "observed" needs no base stats or level.
+//  The same for a wild Pokemon.
+//  Each advance is checked against the species and level its own encounter slot gives,
+//  so "observed" needs no base stats or level.
 BdspHitIdentification identify_wild_hit_advance(
     const Pokemon::Xorshift128State& state,
     const Pokemon::BdspWildArea& area,
@@ -57,6 +59,32 @@ BdspHitIdentification identify_wild_hit_advance(
     uint64_t intended_advance,
     uint64_t radius,
     const BdspObservedPokemon& observed
+);
+
+
+//  Fishing: reeling in makes the Pokemon like a static one, with no fixed IVs or ability.
+Pokemon::BdspStaticTemplate fishing_reel_template(
+    const Pokemon::RngStatsDatabase& species, const std::string& slug
+);
+
+//  An advance whose reel-in rolls fit what was read.
+struct FishingStatsMatch{
+    uint64_t advance = 0;
+    std::string species;
+    uint8_t level = 1;
+    Pokemon::BdspPokemonResult pokemon;
+};
+
+//  The advances from "first" to "last" whose reel-in rolls fit what was read,
+//  for any species and level in "area", and Feebas if "feebas" is set.
+//  Sorted by advance.
+std::vector<FishingStatsMatch> find_fishing_matches(
+    const Pokemon::Xorshift128State& state,
+    const Pokemon::BdspWildArea& area, bool feebas,
+    const Pokemon::RngStatsDatabase& species,
+    uint64_t first, uint64_t last,
+    const BdspObservedPokemon& observed,
+    uint8_t synchronize_nature
 );
 
 

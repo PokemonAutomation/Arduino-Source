@@ -21,8 +21,8 @@ namespace PokemonBDSP{
 
 
 const Milliseconds AFTER_BRIEFCASE = 4000ms;
-//  About how long navigate_to_pre_briefcase() takes. It now waits on dialogue
-//  boxes, so this is a typical figure rather than an exact one.
+//  About how long navigate_to_pre_briefcase() takes.
+//  It now waits on dialogue boxes, so this is a typical figure rather than an exact one.
 const Milliseconds PRE_BRIEFCASE_DURATION = 21000ms;
 const Milliseconds PROMPT_ANIMATION = 1000ms;
 
@@ -90,7 +90,7 @@ const Pokemon::BaseStats& starter_base_stats(BdspStarter starter){
 //  behind the house to the north
 void navigate_bedroom_to_skip_spot(Logger& logger, ProControllerContext& context){
     logger.log("Leaving the bedroom for the spot where advances pass quickly.");
-    pbf_mash_button(context, BUTTON_B, 1000ms); // exit dialogue with the Switch
+    pbf_mash_button(context, BUTTON_B, 1000ms); //  exit dialogue with the Switch
     pbf_wait(context, 1000ms);
     pbf_press_dpad(context, DPAD_RIGHT, 1200ms, 1500ms);
     pbf_press_dpad(context, DPAD_DOWN, 2300ms, 500ms);
@@ -161,8 +161,7 @@ static bool advance_to_grass_walk(
 void navigate_to_pre_briefcase(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     env.log("Advancing to the pre-briefcase position.");
 
-    //  Dismiss the first dialogue box after walking to the grass, 
-    //  then wait for the next one
+    //  Dismiss the first dialogue box after walking to the grass, then wait for the next one
     pbf_wait(context, 1500ms);
     pbf_press_button(context, BUTTON_A, 100ms, 1000ms);
     context.wait_for_all_requests();
@@ -214,7 +213,7 @@ bool issue_starter_sequence(
         );
     };
 
-    //  Where the run stands after each fixed stretch, 
+    //  Where the run stands after each fixed stretch,
     //  measured from the moment the briefcase press is completed
     Milliseconds starly_at = to_ms(starly_seconds);
     Milliseconds select_at = to_ms(select_seconds);
@@ -277,8 +276,8 @@ bool issue_starter_sequence(
 }
 
 
-//  Where the blind run leaves off. Feedback-driven, since nothing past the
-//  confirming press is timed against the RNG.
+//  Where the blind run leaves off.
+//  Feedback-driven, since nothing past the confirming press is timed against the RNG.
 bool clear_starter_battle(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     env.log("Mashing A through the battle.");
     EndBattleWatcher battle_over;
@@ -304,7 +303,7 @@ double seconds_to_move_to_starter(BdspStarter starter){
     ).count();
 }
 
-// kept as short as the prompt animation allows to avoid extra blinks from the starter
+//  kept short to avoid extra blinks from the starter
 double seconds_from_select_to_confirm(){
     return std::chrono::duration_cast<std::chrono::duration<double>>(
         SELECT_PRESS_TO_CONFIRM_READY + 100ms

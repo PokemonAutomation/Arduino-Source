@@ -32,8 +32,8 @@ namespace PokemonBDSP{
 
 
 struct TargetChaseConfig{
-    //  How many characters blink. 0 finds the number from the blinks, up to
-    //  "max_auto_humanoids".
+    //  How many characters blink.
+    //  0 finds the number from the blinks, up to "max_auto_humanoids".
     uint8_t humanoids = 0;
     uint8_t max_auto_humanoids = 20;
 
@@ -47,13 +47,14 @@ struct TargetChaseConfig{
     //  How far ahead to look for a target when scrolling the Pokedex.
     uint64_t dex_search_advances = 1000000;
     //  Where in the Pokedex list the upper of two seen entries next to each other is,
-    //  counted from 1 at the top. The cursor is stepped between them. It must be on this
-    //  entry when the program starts.
+    //  counted from 1 at the top.
+    //  The cursor is stepped between them.
+    //  It must be on this entry when the program starts.
     size_t dex_pair_entry = 1;
 };
 
-//  The wanted advances from "from" to "to", soonest first. Advances are counted from
-//  "state".
+//  The wanted advances from "from" to "to", soonest first.
+//  Advances are counted from "state".
 using TargetSearch = std::function<std::vector<uint64_t>(
     const Pokemon::Xorshift128State& state, uint64_t from, uint64_t to
 )>;
@@ -63,31 +64,32 @@ class TargetChase{
 public:
     TargetChase(BlinkCollectionDisplay& collection_display, RngStateDisplay& state_display);
 
-    //  Forget what earlier attempts learned: the number of characters that blink, what
-    //  Pokedex trips added, and that the eye box was drawn. Call at the start of each run.
+    //  Forget what earlier attempts learned: the number of characters that blink,
+    //  what Pokedex trips added, and that the eye box was drawn.
+    //  Call at the start of each run.
     void reset_run();
 
     //  Forget the eye watchers, the state and the target. Call at the start of each attempt.
     void reset_attempt();
 
-    //  The game was reset, so the Pokedex cursor is back on the saved entry. Call after
-    //  each game reset.
+    //  The game was reset, so the Pokedex cursor is back on the saved entry.
+    //  Call after each game reset.
     void game_reloaded();
 
-    //  Other characters' eyes to watch with the player's, for more blinks. Their slots in
-    //  the tick are found from the blinks the first time, then kept for the run. The
-    //  humanoid count must be set in TargetChaseConfig.
+    //  Other characters' eyes to watch with the player's, for more blinks.
+    //  Their slots in the tick are found from the blinks the first time, then kept for the run.
+    //  The humanoid count must be set in TargetChaseConfig.
     void set_other_eyes(std::vector<BdspEyeTemplate> eyes);
 
-    //  In the overworld, start watching the player's eye, and any eyes from
-    //  set_other_eyes(). "draw_box", if set, runs once the
-    //  player is holding still and returns the box to use instead of "eye_box".
+    //  In the overworld, start watching the player's eye, and any eyes from set_other_eyes().
+    //  "draw_box", if set, runs once the player is holding still
+    //  and returns the box to use instead of "eye_box".
     bool watch_player_eye(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
         const ImageFloatBox& eye_box, const std::function<ImageFloatBox()>& draw_box
     );
-    //  The same, from a program's eye box options. If "draw" is set, the user is asked to
-    //  draw the box the first time in a run.
+    //  The same, from a program's eye box options.
+    //  If "draw" is set, the user is asked to draw the box the first time in a run.
     bool watch_player_eye(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
         BoxOption& eye_box, bool draw, BoxConfirmButton& use_box
@@ -99,27 +101,29 @@ public:
         const TargetChaseConfig& config
     );
 
-    //  After the press, with the player moved and the blinks left, find the state again
-    //  from a few blinks instead of from scratch. It is looked for from the press up to
-    //  "margin" advances past where the blinks alone would put it. False if it was not
-    //  found, and then solve_state() can still find it from scratch.
+    //  After the press, with the player moved and the blinks left,
+    //  find the state again from a few blinks instead of from scratch.
+    //  It is looked for from the press
+    //  up to "margin" advances past where the blinks alone would put it.
+    //  False if it was not found, and then solve_state() can still find it from scratch.
     bool find_state_after_press(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
         WallClock pressed_at, uint64_t margin
     );
 
-    //  The same, when the press leaves a dialogue box up that must stay open, such as
-    //  "Landed a Pokemon!" after fishing. Nothing is pressed.
+    //  The same, when the press leaves a dialogue box up that must stay open,
+    //  such as "Landed a Pokemon!" after fishing.
+    //  Nothing is pressed.
     bool find_state_in_dialog(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
         WallClock pressed_at, uint64_t margin
     );
 
-    //  Pick the soonest wanted advance a press can reach, and bring it within reach: scroll
-    //  the Pokedex toward it, or line the press up with a tick. "span" is the number of
-    //  advances from the press to the advance "search" looks at. "seconds_left", if set,
-    //  is how long there is to press, or -1 for no limit. "show_target" is told each target
-    //  that is picked or renumbered.
+    //  Pick the soonest wanted advance a press can reach,
+    //  and bring it within reach: scroll the Pokedex toward it, or line the press up with a tick.
+    //  "span" is the number of advances from the press to the advance "search" looks at.
+    //  "seconds_left", if set, is how long there is to press, or -1 for no limit.
+    //  "show_target" is told each target that is picked or renumbered.
     bool reach_target(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
         const TargetChaseConfig& config, uint64_t span,
@@ -128,20 +132,11 @@ public:
         const std::function<void(uint64_t target_advance)>& show_target
     );
 
-    //  Wait until it is time to leave for the press. Returns false if the state moved
-    //  meanwhile, which means calling reach_target() again.
+    //  Wait until it is time to leave for the press.
+    //  Returns false if the state moved meanwhile, which means calling reach_target() again.
     bool hold_for_press(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
         const TargetChaseConfig& config
-    );
-
-    //  For testing: with the state found, open the Pokedex and move the cursor between two
-    //  entries next to each other "steps" times, then find the state again. See
-    //  dex_step_trip(). Any target is forgotten. "added" is how many advances the trip
-    //  added on top of the blinks.
-    bool step_dex(
-        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        size_t steps, std::chrono::milliseconds step_wait, bool& on_first, int64_t& added
     );
 
     //  Stop watching the eye, such as when a menu is about to cover it.
@@ -175,8 +170,12 @@ private:
         const TargetSearch& search, uint64_t search_size, bool use_dex
     );
 
-    //  After the state is renumbered, count the target in the new numbering. False if it
-    //  was passed.
+    //  Forget the target, and where the press would be.
+    void forget_target();
+
+    //  After the state is renumbered, update the shown advances,
+    //  and count the target in the new numbering.
+    //  False if it was passed.
     bool renumber(uint64_t new_base);
 
     //  Make a Pokedex trip, and measure it if that kind of trip has not been measured yet.

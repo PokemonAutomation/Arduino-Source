@@ -50,9 +50,9 @@ const double BDSP_SKIP_ADVANCES_PER_MINUTE = 19653;
 //  Measured over the same attempts, +/-29
 const double BDSP_SKIP_NAVIGATION_ADVANCES = 6902;
 
-//  How far short of the target to stop quickly skipping advances. It must cover the
-//  lakefront run (~536), the walk to the pre-briefcase spot (~66) and the shortest
-//  press-to-starter span (168), plus about 2 sigma of skip scatter.
+//  How far short of the target to stop quickly skipping advances.
+//  It must cover the lakefront run (~536), the walk to the pre-briefcase spot (~66)
+//  and the shortest press-to-starter span (168), plus about 2 sigma of skip scatter.
 inline uint64_t bdsp_skip_buffer(double advances_skipped){
     return (uint64_t)(900 + 0.0002 * advances_skipped);
 }

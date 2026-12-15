@@ -4,7 +4,10 @@
  *
  */
 
+#include <algorithm>
+#include <map>
 #include <vector>
+#include "PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP_RngCalibration.h"
 
 namespace PokemonAutomation{
@@ -119,6 +122,82 @@ BdspHitIdentification identify_wild_hit_advance(
     ret.success = true;
     ret.advance = matches[0].advances;
     ret.offset = (int64_t)ret.advance - (int64_t)intended_advance;
+    return ret;
+}
+
+
+BdspStaticTemplate fishing_reel_template(const RngStatsDatabase& species, const std::string& slug){
+    BdspStaticTemplate tmpl;
+    tmpl.species = slug;
+    tmpl.guaranteed_ivs = 0;
+    tmpl.ability_kind = 3;
+    const RngStats* stats = species.get_nothrow(slug);
+    tmpl.gender_ratio = stats != nullptr ? (uint8_t)stats->gender_threshold : 255;
+    return tmpl;
+}
+
+//  A species that may have been caught, and its possible levels.
+struct FishingCandidate{
+    std::string species;
+    uint8_t min_level = 1;
+    uint8_t max_level = 100;
+};
+
+static std::vector<FishingCandidate> fishing_candidates(const BdspWildArea& area, bool feebas){
+    std::map<std::string, FishingCandidate> by_species;
+    for (const BdspWildSlot& slot : area.slots){
+        auto iter = by_species.find(slot.species);
+        if (iter == by_species.end()){
+            by_species[slot.species] = FishingCandidate{slot.species, slot.min_level, slot.max_level};
+            continue;
+        }
+        iter->second.min_level = std::min(iter->second.min_level, slot.min_level);
+        iter->second.max_level = std::max(iter->second.max_level, slot.max_level);
+    }
+    std::vector<FishingCandidate> ret;
+    for (auto& item : by_species){
+        ret.emplace_back(item.second);
+    }
+    //  Feebas has its own levels, the same for every rod.
+    if (feebas && by_species.find(BDSP_FEEBAS) == by_species.end()){
+        ret.emplace_back(FishingCandidate{BDSP_FEEBAS, 10, 20});
+    }
+    return ret;
+}
+
+std::vector<FishingStatsMatch> find_fishing_matches(
+    const Xorshift128State& state,
+    const BdspWildArea& area, bool feebas,
+    const RngStatsDatabase& species,
+    uint64_t first, uint64_t last,
+    const BdspObservedPokemon& observed,
+    uint8_t synchronize_nature
+){
+    std::vector<FishingStatsMatch> ret;
+    for (const FishingCandidate& candidate : fishing_candidates(area, feebas)){
+        const RngStats* stats = species.get_nothrow(candidate.species);
+        if (stats == nullptr){
+            continue;
+        }
+        BdspStaticSearcher searcher(
+            state, fishing_reel_template(species, candidate.species), 0, synchronize_nature
+        );
+        for (uint16_t level = candidate.min_level; level <= candidate.max_level; level++){
+            BdspObservedPokemon expected = observed;
+            expected.base_stats = stats->base_stats;
+            expected.level = (uint8_t)level;
+            std::vector<BdspRngHit> hits = searcher.scan(
+                first, last,
+                [&](const BdspPokemonResult& result){ return consistent_with(result, expected); }
+            );
+            for (const BdspRngHit& hit : hits){
+                ret.emplace_back(FishingStatsMatch{hit.advances, candidate.species, (uint8_t)level, hit.result});
+            }
+        }
+    }
+    std::sort(ret.begin(), ret.end(), [](const FishingStatsMatch& a, const FishingStatsMatch& b){
+        return a.advance < b.advance;
+    });
     return ret;
 }
 

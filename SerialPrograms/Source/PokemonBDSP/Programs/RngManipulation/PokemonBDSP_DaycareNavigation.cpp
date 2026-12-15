@@ -13,12 +13,11 @@
 #include "CommonTools/VisualDetectors/FrozenImageDetector.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_Superscalar.h"
+#include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_ItemWheelDetector.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_SelectionArrow.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
 #include "PokemonBDSP/Inference/BoxSystem/PokemonBDSP_BoxDetector.h"
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
-#include "PokemonBDSP/Programs/PokemonBDSP_GameNavigation.h"
 #include "PokemonBDSP/Programs/Eggs/PokemonBDSP_EggRoutines.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP_DaycareNavigation.h"
@@ -33,11 +32,7 @@ using namespace std::chrono_literals;
 bool use_first_bag_item(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, BagPocket pocket
 ){
-    if (!open_start_menu(env, context, 5)){
-        env.log("Could not open the menu.", COLOR_ORANGE);
-        return false;
-    }
-    if (!move_menu_cursor_to(env.console, context, MenuCursorPosition::BAG)){
+    if (!open_menu_to(env.console, context, MenuCursorPosition::BAG)){
         env.log("Could not move the menu cursor to the bag.", COLOR_ORANGE);
         pbf_mash_button(context, BUTTON_B, 2s);
         return false;
@@ -55,7 +50,7 @@ bool use_first_bag_item(
     pbf_press_button(context, BUTTON_A, 160ms, 2500ms);
     //  Close the message, the bag and the menu.
     pbf_mash_button(context, BUTTON_B, 5s);
-    if (!close_overworld_dialog(env, context)){
+    if (!close_overworld_dialog(env.console, context)){
         env.log("The item's message did not close.", COLOR_ORANGE);
         return false;
     }
@@ -121,7 +116,7 @@ bool drop_off_parents(SingleSwitchProgramEnvironment& env, ProControllerContext&
 
     //  Finish dialogue.
     pbf_mash_button(context, BUTTON_B, 5s);
-    if (!close_overworld_dialog(env, context)){
+    if (!close_overworld_dialog(env.console, context)){
         env.log("Could not close the Day Care Lady's dialogue.", COLOR_ORANGE);
         return false;
     }
@@ -168,7 +163,7 @@ bool close_repel_messages(SingleSwitchProgramEnvironment& env, ProControllerCont
     //  B closes "wore off" and then says no to using another.
     pbf_press_button(context, BUTTON_B, 100ms, 1000ms);
     pbf_press_button(context, BUTTON_B, 100ms, 1000ms);
-    return close_overworld_dialog(env, context);
+    return close_overworld_dialog(env.console, context);
 }
 
 
@@ -279,20 +274,20 @@ bool walk_to_daycare_man(
     if (black_seconds != nullptr){
         *black_seconds = seconds;
     }
-    pbf_move_left_joystick(context, {1, -1}, 800ms, 0ms); // ~500 ms of "dead" time where controls are locked
+    pbf_move_left_joystick(context, {1, -1}, 800ms, 0ms); //  controls are locked for a moment
     return true;
 }
 
 bool reach_egg_selection(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     //  A short press each box up, then a longer one makes its text print faster.
     pbf_press_button(context, BUTTON_A, 120ms, 80ms);
-    pbf_press_button(context, BUTTON_A, 250ms, 150ms);  // box 1
+    pbf_press_button(context, BUTTON_A, 250ms, 150ms);  //  box 1
     pbf_press_button(context, BUTTON_A, 120ms, 80ms);
-    pbf_press_button(context, BUTTON_A, 200ms, 100ms);  // box 2
+    pbf_press_button(context, BUTTON_A, 200ms, 100ms);  //  box 2
     pbf_press_button(context, BUTTON_A, 120ms, 80ms);
-    pbf_press_button(context, BUTTON_A, 250ms, 150ms);  // box 3
+    pbf_press_button(context, BUTTON_A, 250ms, 150ms);  //  box 3
     pbf_press_button(context, BUTTON_A, 120ms, 80ms);
-    pbf_press_button(context, BUTTON_A, 200ms, 100ms);  // box 4
+    pbf_press_button(context, BUTTON_A, 200ms, 100ms);  //  box 4
     //  The press on the fourth box brings up the Yes/No dialogue.
     pbf_press_button(context, BUTTON_A, 160ms, 0ms);
     if (!press_a_until_arrow(env, context, YES_NO_BOX, 5)){
@@ -470,7 +465,7 @@ bool pick_up_parent(SingleSwitchProgramEnvironment& env, ProControllerContext& c
     pbf_press_button(context, BUTTON_A, 160ms, 1000ms);
 
     pbf_mash_button(context, BUTTON_B, 5s);
-    if (!close_overworld_dialog(env, context)){
+    if (!close_overworld_dialog(env.console, context)){
         env.log("Could not close the Day Care Lady's dialogue.", COLOR_ORANGE);
         return false;
     }
@@ -497,7 +492,9 @@ bool open_box(SingleSwitchProgramEnvironment& env, ProControllerContext& context
 
 
 bool save_from_menu(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    overworld_to_menu(env.console, context);
+    if (!open_menu(env.console, context)){
+        return false;
+    }
     pbf_press_button(context, BUTTON_R, 160ms, 0ms);
     context.wait_for_all_requests();
     SelectionArrowFinder arrow(env.console.overlay(), YES_NO_BOX, COLOR_YELLOW);

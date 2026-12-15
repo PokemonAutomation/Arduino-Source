@@ -14,7 +14,6 @@
 #include "Common/Cpp/Options/GroupOption.h"
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
-#include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonTools/Options/LanguageOCROption.h"
 #include "CommonTools/Options/StringSelectOption.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
@@ -93,29 +92,31 @@ private:
     //  One attempt: what is known so far, passed between its steps.
     struct Attempt;
 
-    BdspEggOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
+    BdspEggOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 
-    //  The steps of an attempt, in order. Each returns false with a reason in
-    //  Attempt::failure if the attempt should be abandoned.
+    //  The steps of an attempt, in order.
+    //  Each returns false with a reason in Attempt::failure if the attempt should be abandoned.
 
     //  From the counter: use the Super Repel, leave the parents, and walk until the step
     //  before the egg check, which is when the repel runs out.
     bool prepare_egg_step(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     //  Find the state and take the step that makes the egg on the target advance.
     bool take_egg_step(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-    //  Pick up the egg, timed to a target advance if the pickup decides something the
-    //  filters care about.
+    //  Pick up the egg, timed to a target advance
+    //  if the pickup decides something the filters care about.
     bool pick_up_egg(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-    bool hatch(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
+    //  Throws if the egg does not hatch.
+    void hatch(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     BdspEggOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-    //  A shiny hatched: count it, and save a screenshot.
-    BdspEggOutcome shiny_hatched(SingleSwitchProgramEnvironment& env, Attempt& attempt);
+    //  A shiny hatched: count it, and take a screenshot and video.
+    BdspEggOutcome shiny_hatched(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 
     BdspEggOutcome abandon(SingleSwitchProgramEnvironment& env, const std::string& reason);
 
-    //  After a hatch: put the hatched Pokemon in "box_slot" of the box, counted from 0
-    //  across each row, go back into the Day Care, take the parent back and save. This is
-    //  where the program starts. Throws if any of that fails.
+    //  After a hatch: put the hatched Pokemon in "box_slot" of the box,
+    //  counted from 0 across each row, go back into the Day Care, take the parent back and save.
+    //  This is where the program starts.
+    //  Throws if any of that fails.
     void keep_egg(SingleSwitchProgramEnvironment& env, ProControllerContext& context, uint8_t box_slot);
 
     Pokemon::BdspDaycare selected_daycare(Logger& logger) const;
@@ -125,17 +126,13 @@ private:
     //  Watch the eye and find the state. The player must face the camera.
     bool find_state(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 
-    //  With the blinks up, stop watching them and wait until just before the pickup's B
-    //  press, when down starts being held. Returns false if that moment had already passed.
+    //  With the blinks up, stop watching them
+    //  and wait until just before the pickup's B press, when down starts being held.
+    //  Returns false if that moment had already passed.
     bool wait_for_press(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 
 private:
-    VideoSnapshot m_shiny_screenshot;   //  of the last shiny hatched, for the notification
-    bool m_hatched = false;         //  the current attempt's egg hatched
     bool m_state_kept = false;      //  no reset since the last egg, so its state still holds
-    //  The egg the current attempt aimed for, and whether its pickup was aimed.
-    Pokemon::BdspPokemonResult m_aimed;
-    bool m_pickup_aimed = false;
 
 private:
     OCR::LanguageOCROption LANGUAGE;
@@ -165,6 +162,7 @@ private:
     SimpleIntegerOption<uint8_t> BOX_SLOTS_USED;
     SimpleIntegerOption<uint32_t> DEX_SEARCH_ADVANCES;
 
+    BooleanCheckBoxOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;
 
     EventNotificationOption NOTIFICATION_HIT;

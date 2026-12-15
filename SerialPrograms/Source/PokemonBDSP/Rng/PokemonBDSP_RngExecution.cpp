@@ -75,8 +75,8 @@ std::vector<PressSchedule> schedule_presses(
         double gap_start = at[blink];
         double gap_end = at[blink + 1];
 
-        //  Centred in the gap when there is room, pushed as late as the navigation
-        //  demands when there is not.
+        //  Centred in the gap when there is room,
+        //  pushed as late as the navigation demands when there is not.
         double select_at = std::max(
             (gap_start + gap_end - timings.prompt_seconds) / 2, earliest_select
         );

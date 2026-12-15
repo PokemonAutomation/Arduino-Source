@@ -103,11 +103,7 @@ TargetSearch static_target_search(
             [&](const BdspPokemonResult& result){ return bdsp_filter_wants(filters, result); },
             false, &scope
         );
-        std::vector<uint64_t> advances;
-        for (const BdspRngHit& hit : hits){
-            advances.emplace_back(hit.advances);
-        }
-        return advances;
+        return hit_advances(hits);
     };
 }
 
@@ -188,6 +184,41 @@ void record_landing(
     }else if (correction.record(logger, hit.offset, humanoids, auto_correct)){
         display.set_correction(correction.value());
     }
+}
+
+BdspAttemptOutcome judge_landing(
+    SingleSwitchProgramEnvironment& env,
+    EventNotificationOption& notification, const std::string& title,
+    const RngStateDisplay& state,
+    std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
+    const BdspHitIdentification& hit, const BdspObservedPokemon& observed,
+    uint64_t target_advance, const BdspPokemonResult& target,
+    const std::function<bool(uint64_t advance, BdspPokemonResult& landed)>& landed_wanted
+){
+    bool on_target = hit.success && hit.offset == 0;
+    if (!hit.success){
+        env.log("Could not tell which advance that was: " + hit.failure_reason, COLOR_ORANGE);
+        on_target = consistent_with(target, observed);
+        env.log(on_target
+            ? "What was read matches the target, so it counts as a hit."
+            : "What was read is not the target, so it counts as a miss.",
+            on_target ? COLOR_BLUE : COLOR_ORANGE
+        );
+    }
+    if (on_target){
+        hits++;
+        send_hit_notification(env, notification, title, state, target_advance, target.to_string());
+        return BdspAttemptOutcome::Hit;
+    }
+    missed++;
+
+    BdspPokemonResult landed;
+    if (hit.success && landed_wanted(hit.advance, landed)){
+        env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
+        send_hit_notification(env, notification, title, state, hit.advance, landed.to_string());
+        return BdspAttemptOutcome::Hit;
+    }
+    return BdspAttemptOutcome::Missed;
 }
 
 

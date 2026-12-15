@@ -50,18 +50,38 @@ void RngStateDisplay::set_state(const Xorshift128State& value, uint64_t advance_
     uint64_t seed0 = 0;
     uint64_t seed1 = 0;
     xorshift128_state_to_seed_pair(value, seed0, seed1);
-    pokefinder_seeds.set(tostr_hex_padded(16, seed0) + " / " + tostr_hex_padded(16, seed1));
+    m_seeds = tostr_hex_padded(16, seed0) + " / " + tostr_hex_padded(16, seed1);
+    pokefinder_seeds.set(m_seeds);
 
+    m_offset = 0;
     set_advances(advance_count);
 }
 void RngStateDisplay::set_advances(uint64_t advance_count){
-    advances.set(tostr_u_commas((int64_t)advance_count));
+    advances.set(tostr_u_commas((int64_t)from_first_state(advance_count)));
+}
+void RngStateDisplay::rebase(uint64_t new_base){
+    m_offset += new_base;
+}
+
+std::vector<std::pair<std::string, std::string>> RngStateDisplay::notification_fields(
+    uint64_t advance, const std::string& details
+) const{
+    std::vector<std::pair<std::string, std::string>> ret{
+        {"Seeds", m_seeds.empty() ? std::string(NOT_SET) : m_seeds},
+        {"Advance", std::to_string(from_first_state(advance))},
+    };
+    if (!details.empty()){
+        ret.emplace_back("Details", details);
+    }
+    return ret;
 }
 
 void RngStateDisplay::reset(){
     state.set(NOT_SET);
     pokefinder_seeds.set(NOT_SET);
     advances.set(NOT_SET);
+    m_seeds.clear();
+    m_offset = 0;
 }
 
 
