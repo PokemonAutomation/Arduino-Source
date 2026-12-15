@@ -67,13 +67,15 @@ public:
         return m_type;
     }
 
-    void run(CancellableScope& scope, AbstractController& controller){
+    //  Execute every row in the table once. Returns the number of commands sent.
+    uint64_t run(CancellableScope& scope, AbstractController& controller){
         std::vector<std::unique_ptr<ControllerStateRow>> table = EditableTableOption::copy_snapshot<ControllerStateRow>();
         for (std::unique_ptr<ControllerStateRow>& command : table){
             Milliseconds duration;
             std::unique_ptr<ControllerState> state = command->get_state(duration);
             state->execute(&scope, true, controller, duration);
         }
+        return table.size();
     }
 
     virtual JsonValue to_json() const override;
@@ -105,8 +107,9 @@ public:
         const std::vector<ControllerClass>& controller_list
     );
 
-    void run(CancellableScope& scope, AbstractController& controller){
-        m_table.run(scope, controller);
+    //  Execute every table once. Returns the total number of commands sent.
+    uint64_t run(CancellableScope& scope, AbstractController& controller){
+        return m_table.run(scope, controller);
     }
 
 
