@@ -375,13 +375,20 @@ FishingRng::FishingRng()
         true
     )
     , GO_HOME_WHEN_DONE(false)
+    , NOTIFICATION_HIT(
+        "Fishing Target Hit",
+        true, true, ImageAttachmentMode::JPG,
+        {"Notifs", "Showcase"}
+    )
     , NOTIFICATION_SHINY(
         "Shiny found",
         true, true, ImageAttachmentMode::JPG,
         {"Notifs", "Showcase"}
     )
     , NOTIFICATIONS({
+        &NOTIFICATION_HIT,
         &NOTIFICATION_SHINY,
+        &NOTIFICATION_PROGRAM_FINISH,
         &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
@@ -876,6 +883,12 @@ BdspAttemptOutcome FishingRng::check_outcome(
     bool species_wanted = attempt.species == BDSP_SPECIES_ANY || attempt.species == match.species;
     if (species_wanted && bdsp_filter_wants(attempt.filters, match.pokemon)){
         env.log("It passes the filter, so this one will do. Stopping.", COLOR_BLUE);
+        send_hit_notification(
+            env, NOTIFICATION_HIT, "Fishing Target Hit", match.advance,
+            match.species + " Lv " + std::to_string(match.level) + ", " + match.pokemon.to_string()
+                + ", height " + std::to_string(match.pokemon.height)
+                + ", weight " + std::to_string(match.pokemon.weight)
+        );
         return BdspAttemptOutcome::Hit;
     }
     return BdspAttemptOutcome::Missed;
@@ -959,12 +972,15 @@ void FishingRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             m_clock_set_at = current_time();
         };
     }
-    run_reset_loop(
+    bool hit = run_reset_loop(
         env, context, loop, stats.resets, stats.errors,
         [&]{ return run_attempt(env, context); }
     );
 
     env.update_stats();
+    if (!hit){
+        send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH, "Reached the reset limit.");
+    }
     GO_HOME_WHEN_DONE.run_end_of_program(context);
 }
 

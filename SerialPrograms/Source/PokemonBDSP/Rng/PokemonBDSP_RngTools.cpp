@@ -1002,6 +1002,19 @@ BattleShinyCheck check_battle_shiny(
 }
 
 
+void send_hit_notification(
+    SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
+    const std::string& title, uint64_t advance, const std::string& details
+){
+    VideoSnapshot screen = env.console.video().snapshot();
+    send_program_notification(
+        env, notification, COLOR_GREEN, title,
+        {{"Advance", std::to_string(advance)}, {"Details", details}},
+        "", screen ? (ImageViewRGB32)screen : ImageViewRGB32()
+    );
+}
+
+
 bool catch_wild(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     Language language, const std::string& ball_slug, std::string& failure_reason
