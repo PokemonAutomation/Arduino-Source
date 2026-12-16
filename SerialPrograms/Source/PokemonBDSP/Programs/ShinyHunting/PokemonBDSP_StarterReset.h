@@ -41,7 +41,7 @@ private:
 //    StartInGripOrGameOption START_LOCATION;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;
 
-    StringSelectDatabase STARTER_DATABASE;
+    std::shared_ptr<const StringSelectDatabase> STARTER_DATABASE;
     StringSelectOption STARTER;
 
     BooleanCheckBoxOption USE_SOUND_DETECTION;

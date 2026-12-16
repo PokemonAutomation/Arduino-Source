@@ -139,9 +139,10 @@ StringSelectDatabase make_TEST_DATABASE(){
     }
     return database;
 }
-const StringSelectDatabase& TEST_DATABASE(){
-    static StringSelectDatabase DATABASE = make_TEST_DATABASE();
-    return DATABASE;
+const std::shared_ptr<const StringSelectDatabase>& TEST_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_TEST_DATABASE());
+    return database;
 }
 
 

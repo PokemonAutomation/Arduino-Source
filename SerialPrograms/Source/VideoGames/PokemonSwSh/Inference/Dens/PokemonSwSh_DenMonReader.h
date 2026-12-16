@@ -60,7 +60,7 @@ private:
 
 struct DenMonSelectData{
     DenMonSelectData();
-    StringSelectDatabase m_database;
+    std::shared_ptr<const StringSelectDatabase> m_database;
 };
 
 class DenMonSelectOption : private DenMonSelectData, public StringSelectOption{

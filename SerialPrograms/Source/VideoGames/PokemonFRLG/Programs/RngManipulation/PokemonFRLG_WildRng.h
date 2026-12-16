@@ -72,7 +72,7 @@ private:
 
     SectionDividerOption m_target_settings;
     EnumDropdownOption<EncounterType> ENCOUNTER_TYPE;
-    StringSelectDatabase LOCATIONS_DATABASE;
+    std::shared_ptr<const StringSelectDatabase> LOCATIONS_DATABASE;
     StringSelectOption GAME_LOCATION;
     EnumDropdownOption<AdvRngMethod> RNG_METHOD;
     StringOption SEED;

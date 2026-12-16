@@ -29,8 +29,9 @@ StringSelectDatabase make_tournament_prize_database(){
     }
     return ret;
 }
-const StringSelectDatabase& TOURNAMENT_PRIZE_SELECT_DATABASE(){
-    static StringSelectDatabase database = make_tournament_prize_database();
+const std::shared_ptr<const StringSelectDatabase>& TOURNAMENT_PRIZE_SELECT_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_tournament_prize_database());
     return database;
 }
 

@@ -28,8 +28,9 @@ StringSelectDatabase make_auction_item_database(){
     }
     return ret;
 }
-const StringSelectDatabase& AUCTION_ITEM_SELECT_DATABASE(){
-    static StringSelectDatabase database = make_auction_item_database();
+const std::shared_ptr<const StringSelectDatabase>& AUCTION_ITEM_SELECT_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_auction_item_database());
     return database;
 }
 

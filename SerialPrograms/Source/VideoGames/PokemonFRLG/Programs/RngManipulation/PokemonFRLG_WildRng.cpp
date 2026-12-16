@@ -125,7 +125,7 @@ WildRng::WildRng()
         LockMode::LOCK_WHILE_RUNNING,
         EncounterType::grass
     )
-    , LOCATIONS_DATABASE(make_locations_database("PokemonFRLG/Locations.json"))
+    , LOCATIONS_DATABASE(std::make_shared<StringSelectDatabase>(make_locations_database("PokemonFRLG/Locations.json")))
     , GAME_LOCATION(
         "<b>Location:</b>",
         LOCATIONS_DATABASE,

@@ -135,12 +135,6 @@ bool load_json_to_string_select_database(const JsonValue& json, StringSelectData
     return true;
 }
 
-static std::shared_ptr<const StringSelectDatabase> make_unowned(const StringSelectDatabase& database){
-    return std::shared_ptr<const StringSelectDatabase>(std::shared_ptr<void>(), &database);
-}
-
-
-
 struct StringSelectCell::Data{
     mutable SpinLock m_lock;
     std::shared_ptr<const StringSelectDatabase> m_database;
@@ -279,28 +273,20 @@ StringSelectCell::~StringSelectCell() = default;
 
 
 StringSelectCell::StringSelectCell(
-    const StringSelectDatabase& database,
-    LockMode lock_while_running,
-    size_t default_index
-)
-    : UiState<StringSelectCell, ConfigOption>(lock_while_running)
-    , m_data(CONSTRUCT_TOKEN, make_unowned(database), default_index)
-{}
-StringSelectCell::StringSelectCell(
-    const StringSelectDatabase& database,
-    LockMode lock_while_running,
-    const std::string& default_slug
-)
-    : UiState<StringSelectCell, ConfigOption>(lock_while_running)
-    , m_data(CONSTRUCT_TOKEN, make_unowned(database), default_slug)
-{}
-StringSelectCell::StringSelectCell(
     std::shared_ptr<const StringSelectDatabase> database,
     LockMode lock_while_running,
     size_t default_index
 )
     : UiState<StringSelectCell, ConfigOption>(lock_while_running)
     , m_data(CONSTRUCT_TOKEN, std::move(database), default_index)
+{}
+StringSelectCell::StringSelectCell(
+    std::shared_ptr<const StringSelectDatabase> database,
+    LockMode lock_while_running,
+    const std::string& default_slug
+)
+    : UiState<StringSelectCell, ConfigOption>(lock_while_running)
+    , m_data(CONSTRUCT_TOKEN, std::move(database), default_slug)
 {}
 
 

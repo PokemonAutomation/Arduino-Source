@@ -30,8 +30,9 @@ StringSelectDatabase make_all_berries_database(){
     }
     return ret;
 }
-const StringSelectDatabase& ALL_BERRYS_SELECT_DATABASE(){
-    static StringSelectDatabase database = make_all_berries_database();
+const std::shared_ptr<const StringSelectDatabase>& ALL_BERRYS_SELECT_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_all_berries_database());
     return database;
 }
 
