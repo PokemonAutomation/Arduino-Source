@@ -19,8 +19,9 @@ StringSelectDatabase make_hyperspace_reward_database(){
     }
     return ret;
 }
-const StringSelectDatabase& HYPERSPACE_REWARD_DATABASE(){
-    static StringSelectDatabase database = make_hyperspace_reward_database();
+const std::shared_ptr<const StringSelectDatabase>& HYPERSPACE_REWARD_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_hyperspace_reward_database());
     return database;
 }
 

@@ -19,6 +19,7 @@ namespace Pokemon{
 
 
 PokemonNameSelectData::PokemonNameSelectData(const std::vector<std::string>& slugs){
+    StringSelectDatabase database;
     for (const std::string& slug : slugs){
         if (slug.size() <= 0){
             throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Expected non-empty string for Pokemon slug.");
@@ -28,22 +29,24 @@ PokemonNameSelectData::PokemonNameSelectData(const std::vector<std::string>& slu
         const PokemonNames& data = get_pokemon_name(slug);
         const SpriteDatabase::Sprite* sprite = ALL_POKEMON_SPRITES().get_nothrow(slug);
         if (sprite == nullptr){
-            m_database.add_entry(StringSelectEntry(
+            database.add_entry(StringSelectEntry(
                 slug, data.display_name()
             ));
             global_logger_tagged().log("Missing sprite for: " + slug, COLOR_RED);
         }else{
-            m_database.add_entry(StringSelectEntry(
+            database.add_entry(StringSelectEntry(
                 slug, data.display_name(), sprite->icon
             ));
         }
     }
+    m_database = std::make_shared<StringSelectDatabase>(std::move(database));
 }
 PokemonNameSelectData::PokemonNameSelectData(const std::string& json_file_slugs){
     std::string path = RESOURCE_PATH() + json_file_slugs;
     JsonValue json_slugs = load_json_file(path);
     JsonArray& slugs = json_slugs.to_array_throw(path);
 
+    StringSelectDatabase database;
     for (auto& item : slugs){
         std::string& slug = item.to_string_throw(path);
 
@@ -51,16 +54,17 @@ PokemonNameSelectData::PokemonNameSelectData(const std::string& json_file_slugs)
         const PokemonNames& data = get_pokemon_name(slug);
         const SpriteDatabase::Sprite* sprite = ALL_POKEMON_SPRITES().get_nothrow(slug);
         if (sprite == nullptr){
-            m_database.add_entry(StringSelectEntry(
+            database.add_entry(StringSelectEntry(
                 slug, data.display_name()
             ));
             global_logger_tagged().log("Missing sprite for: " + slug, COLOR_RED);
         }else{
-            m_database.add_entry(StringSelectEntry(
+            database.add_entry(StringSelectEntry(
                 slug, data.display_name(), sprite->icon
             ));
         }
     }
+    m_database = std::make_shared<StringSelectDatabase>(std::move(database));
 }
 
 

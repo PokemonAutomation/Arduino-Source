@@ -55,8 +55,9 @@ StringSelectDatabase make_name_database(const char* json_file_slugs){
 }
 
 
-const StringSelectDatabase& COMBINED_DEX_NAMES(){
-    static const StringSelectDatabase database = make_name_database("PokemonSwSh/Pokedex-Combined.json");
+const std::shared_ptr<const StringSelectDatabase>& COMBINED_DEX_NAMES(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_name_database("PokemonSwSh/Pokedex-Combined.json"));
     return database;
 }
 

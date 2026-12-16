@@ -19,10 +19,10 @@ class StringSelectTableRow : public EditableTableRow{
 public:
     StringSelectTableRow(
         EditableTableOption& parent_table,
-        const StringSelectDatabase& database, const std::string& default_slug
+        std::shared_ptr<const StringSelectDatabase> database, const std::string& default_slug
     )
         : EditableTableRow(parent_table)
-        , cell(database, LockMode::LOCK_WHILE_RUNNING, default_slug)
+        , cell(std::move(database), LockMode::LOCK_WHILE_RUNNING, default_slug)
     {
         PA_ADD_OPTION(cell);
     }
@@ -53,11 +53,11 @@ class StringSelectTableOption : public EditableTableOption{
 public:
     StringSelectTableOption(
         std::string label,
-        std::string header, const StringSelectDatabase& database, std::string default_slug
+        std::string header, std::shared_ptr<const StringSelectDatabase> database, std::string default_slug
     )
         : EditableTableOption(std::move(label), LockMode::LOCK_WHILE_RUNNING)
         , m_header(std::move(header))
-        , m_database(database)
+        , m_database(std::move(database))
         , m_default_slug(std::move(default_slug))
     {}
 
@@ -78,7 +78,7 @@ public:
 
 private:
     const std::string m_header;
-    const StringSelectDatabase& m_database;
+    std::shared_ptr<const StringSelectDatabase> m_database;
     const std::string m_default_slug;
 };
 

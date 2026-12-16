@@ -46,8 +46,9 @@ StringSelectDatabase make_name_database(const char* json_file_slugs){
 
 
 
-const StringSelectDatabase& ALL_POKEMON_NAMES(){
-    static const StringSelectDatabase database = make_name_database("Pokemon/Pokedex/Pokedex-Hisui.json");
+const std::shared_ptr<const StringSelectDatabase>& ALL_POKEMON_NAMES(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_name_database("Pokemon/Pokedex/Pokedex-Hisui.json"));
     return database;
 }
 

@@ -47,6 +47,7 @@ EggStepDatabase::EggStepDatabase(const char* resource_path, const SpriteDatabase
         m_slug_to_steps[slug.first] = (uint16_t)slug.second.to_integer_throw(path_slugs);
     }
 
+    StringSelectDatabase database;
     for (const auto& item : nat_id_to_steps){
         const std::string& slug = item.second.first;
         std::string display_name = Pokemon::get_pokemon_name(slug).display_name();
@@ -57,12 +58,13 @@ EggStepDatabase::EggStepDatabase(const char* resource_path, const SpriteDatabase
             : sprites->get_nothrow(slug);
 
         if (sprite == nullptr){
-            m_stringselect_database.add_entry(StringSelectEntry(slug, display_name));
+            database.add_entry(StringSelectEntry(slug, display_name));
             global_logger_tagged().log("Missing sprite for: " + slug, COLOR_RED);
         }else{
-            m_stringselect_database.add_entry(StringSelectEntry(slug, display_name, sprite->icon));
+            database.add_entry(StringSelectEntry(slug, display_name, sprite->icon));
         }
     }
+    m_stringselect_database = std::make_shared<StringSelectDatabase>(std::move(database));
 }
 
 

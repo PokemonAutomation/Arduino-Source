@@ -527,8 +527,9 @@ StringSelectDatabase make_donut_berries_database(){
     }
     return ret;
 }
-const StringSelectDatabase& DONUT_BERRY_DATABASE(){
-    static StringSelectDatabase database = make_donut_berries_database();
+const std::shared_ptr<const StringSelectDatabase>& DONUT_BERRY_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_donut_berries_database());
     return database;
 }
 

@@ -35,8 +35,9 @@ StringSelectDatabase make_all_balls_database(){
     }
     return ret;
 }
-const StringSelectDatabase& ALL_BALLS_SELECT_DATABASE(){
-    static StringSelectDatabase database = make_all_balls_database();
+const std::shared_ptr<const StringSelectDatabase>& ALL_BALLS_SELECT_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_all_balls_database());
     return database;
 }
 

@@ -22,13 +22,13 @@ public:
     EggStepDatabase(const char* resource_path, const SpriteDatabase* sprites);
 
     size_t step_count(const std::string& slug) const;
-    const StringSelectDatabase& database() const{
+    const std::shared_ptr<const StringSelectDatabase>& database() const{
         return m_stringselect_database;
     }
 
 private:
     std::map<std::string, uint16_t> m_slug_to_steps;
-    StringSelectDatabase m_stringselect_database;
+    std::shared_ptr<const StringSelectDatabase> m_stringselect_database;
 };
 
 

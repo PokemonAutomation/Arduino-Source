@@ -110,10 +110,12 @@ DenMonReadResults DenMonReader::read(const ImageViewRGB32& screen) const{
 
 
 DenMonSelectData::DenMonSelectData(){
-    m_database.add_entry(StringSelectEntry("", "(none)"));
+    StringSelectDatabase database;
+    database.add_entry(StringSelectEntry("", "(none)"));
     for (const auto& item : ALL_POKEMON_SPRITES()){
-        m_database.add_entry(StringSelectEntry(item.first, item.first, item.second.icon));
+        database.add_entry(StringSelectEntry(item.first, item.first, item.second.icon));
     }
+    m_database = std::make_shared<StringSelectDatabase>(std::move(database));
 }
 DenMonSelectOption::DenMonSelectOption(std::string label)
     : StringSelectOption(

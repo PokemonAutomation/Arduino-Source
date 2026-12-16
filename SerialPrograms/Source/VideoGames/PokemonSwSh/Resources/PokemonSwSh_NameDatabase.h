@@ -19,7 +19,7 @@ const std::set<std::string>& ALL_POKEMON_SLUGS();
 StringSelectDatabase make_name_database(const std::vector<std::string>& slugs);
 StringSelectDatabase make_name_database(const char* json_file_slugs);
 
-const StringSelectDatabase& COMBINED_DEX_NAMES();
+const std::shared_ptr<const StringSelectDatabase>& COMBINED_DEX_NAMES();
 
 
 

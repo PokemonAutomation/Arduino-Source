@@ -83,7 +83,7 @@ LeapGrinder::LeapGrinder()
         LockMode::LOCK_WHILE_RUNNING,
         true
     )
-    , POKEMON_DATABASE(make_name_database({
+    , POKEMON_DATABASE(std::make_shared<StringSelectDatabase>(make_name_database({
         "aipom",
         "burmy",
         "cherrim",
@@ -99,7 +99,7 @@ LeapGrinder::LeapGrinder()
         "bronzor",
         "nosepass",
         "bergmite",
-    }))
+    })))
     , POKEMON(
         "<b>Pokemon Species</b>",
         POKEMON_DATABASE,

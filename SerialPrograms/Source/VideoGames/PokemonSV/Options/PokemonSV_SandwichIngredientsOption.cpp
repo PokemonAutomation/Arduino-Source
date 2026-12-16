@@ -37,8 +37,9 @@ StringSelectDatabase make_sandwich_ingredient_database(){
     
     return ret;
 }
-const StringSelectDatabase& SANDWICH_INGREDIENT_DATABASE(){
-    static StringSelectDatabase database = make_sandwich_ingredient_database();
+const std::shared_ptr<const StringSelectDatabase>& SANDWICH_INGREDIENT_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_sandwich_ingredient_database());
     return database;
 }
 
