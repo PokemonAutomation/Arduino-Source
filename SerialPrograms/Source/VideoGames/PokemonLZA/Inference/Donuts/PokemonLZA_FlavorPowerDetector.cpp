@@ -73,7 +73,7 @@ OCR::StringMatchResult FlavorPowerReader::read_substring(
     if (result.results.size() == 1){
         return result;
     }
-    logger.log("Multiple results from match_substring_from_image_multifiltered. Try direct OCR read without filtering:");
+    logger.info("Multiple results from match_substring_from_image_multifiltered. Try direct OCR read without filtering:");
     return match_substring_from_image(
         &logger, language, image, MAX_LOG10P, MAX_LOG10P_SPREAD,
         OCR::PageSegMode::SINGLE_LINE

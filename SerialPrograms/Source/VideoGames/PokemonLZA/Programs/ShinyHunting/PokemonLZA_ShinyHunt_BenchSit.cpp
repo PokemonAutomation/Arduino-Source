@@ -175,7 +175,7 @@ void run_back_until_found_bench(
 
     switch (ret){
     case 0:
-        env.console.log("Detected floating A button...");
+        env.console.log_debug("Detected floating A button...");
         break;
     default:
         OperationFailedExceptionWithScreenshot::fire(
@@ -245,7 +245,7 @@ void ShinyHunt_BenchSit::check_daynight(
             ? "Cached Day"
             : "Cached Night";
         env.console.overlay().add_log(time_string, COLOR_GREEN);
-        env.log(time_string);
+        env.log_info(time_string);
     }
 
     // close map

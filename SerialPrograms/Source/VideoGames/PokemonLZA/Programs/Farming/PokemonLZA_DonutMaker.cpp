@@ -169,10 +169,10 @@ bool donut_matches_powers(
         std::vector<std::string> target_tokens = get_flavor_power_tokens(target_power);
         bool matched = false;
         for (const std::string& donut_power : donut_powers){
-            env.log("Comparing target power " + target_power + " with donut power " + donut_power);
+            env.log_debug("Comparing target power " + target_power + " with donut power " + donut_power);
             std::vector<std::string> donut_tokens = get_flavor_power_tokens(donut_power);
             if (flavor_tokens_are_subset(target_tokens, donut_tokens)){
-                env.log("Power matched!");
+                env.log_info("Power matched!");
                 matched = true;
                 break;
             }
@@ -194,19 +194,19 @@ bool DonutMaker::match_powers(
 ){
     DonutMaker_Descriptor::Stats& stats = env.current_stats<DonutMaker_Descriptor::Stats>();
 
-    env.log("Reading in table of desired powers.");
+    env.log_info("Reading in table of desired powers.");
 
     std::vector<std::vector<std::string>> powers_table;
     std::vector<std::unique_ptr<FlavorPowerTableRow>> wanted_powers_table = FLAVOR_POWERS.copy_snapshot();
     for (const std::unique_ptr<FlavorPowerTableRow>& row : wanted_powers_table){
         FlavorPowerTableEntry table_line = row->snapshot();
         powers_table.push_back(table_line.get_entry_flavor_power_strings());
-        env.log(table_line.to_str());
+        env.log_debug(table_line.to_str());
     }
     //TODO: Validate powers? The "All Types" type only applies to catching and sparkling powers. Move and resist do not have "All Types"
     //Are people even going to target move and resist power? Big Haul/Item Berry/Alpha/Sparkling seems more likely.
 
-    env.log("Checking donut powers against table.");
+    env.log_info("Checking donut powers against table.");
     VideoSnapshot screen = env.console.video().snapshot();
     std::vector<std::string> donut_results;
     for (int i = 0; i < 3; i++){
@@ -228,7 +228,7 @@ bool DonutMaker::match_powers(
             match_found = true;
             if (kept_counts[i] < FLAVOR_POWERS.snapshot()[i].limit){
                 kept_counts[i]++;
-                env.log(
+                env.log_info(
                     "Keeping donut: " + std::to_string(kept_counts[i]) + " / " +
                     std::to_string(FLAVOR_POWERS.snapshot()[i].limit) +
                     " for table entry " + std::to_string(i+1)
@@ -238,7 +238,7 @@ bool DonutMaker::match_powers(
         }
     }
     if (match_found){
-        env.log("Match found!");
+        env.log_info("Match found!");
         stats.matched++;
         env.update_stats();
         if (should_keep){
@@ -247,10 +247,10 @@ bool DonutMaker::match_powers(
             send_program_status_notification(env, NOTIFICATION_DONUT_FOUND, "Match found! Keeping donut.", screen, true);
             return true;
         }else{
-            env.log("Matched donut exceeds all keep limits.");
+            env.log_info("Matched donut exceeds all keep limits.");
         }
     }
-    env.log("Discarding donut.");
+    env.log_info("Discarding donut.");
     return false;
 }
 
@@ -309,7 +309,7 @@ void DonutMaker::animation_to_donut(SingleSwitchProgramEnvironment& env, ProCont
             env.console
         );
     }
-    env.log("Found donut flavor power screen");
+    env.log_info("Found donut flavor power screen");
     env.log_to_ui("Detected Flavor Power Screen");
 
     // Wait for the UI animation for revealing flavor powers to play out
@@ -322,9 +322,9 @@ void DonutMaker::animation_to_donut(SingleSwitchProgramEnvironment& env, ProCont
 void DonutMaker::add_berries_and_make_donut(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     //DonutMaker_Descriptor::Stats& stats = env.current_stats<DonutMaker_Descriptor::Stats>();
 
-    env.log("Checking berry count.");
+    env.log_info("Checking berry count.");
     std::vector<std::unique_ptr<DonutBerriesTableRow>> berries_table = BERRIES.copy_snapshot();
-    env.log("Number of berries validated.", COLOR_BLACK);
+    env.log_info("Number of berries validated.", COLOR_BLACK);
 
     //Berries map for selection
     std::map<std::string, uint8_t> processed_berries;
@@ -378,19 +378,19 @@ void DonutMaker::open_berry_menu_from_ansha(SingleSwitchProgramEnvironment& env,
         );
         switch (ret){
         case 0:
-            env.log("Detected white dialog. Go to next dialog");
+            env.log_debug("Detected white dialog. Go to next dialog");
             pbf_press_button(context, BUTTON_A, 100ms, 200ms);
             break;
         case 1:
-            env.log("Detected selection arrow. Go to next dialog");
+            env.log_debug("Detected selection arrow. Go to next dialog");
             pbf_press_button(context, BUTTON_A, 100ms, 200ms);
             break;
         case 2:
-            env.log("Berry selection menu shown.");
+            env.log_info("Berry selection menu shown.");
             env.log_to_ui("Found Berry Selection Menu");
             return;
         case 3: case 4:
-            env.log("Detected selection arrow for Bad Dreams/Alpha/Omega/Delta recipe.");
+            env.log_debug("Detected selection arrow for Bad Dreams/Alpha/Omega/Delta recipe.");
             pbf_press_dpad(context, DPAD_DOWN, 100ms, 200ms);
             break;
         default:
@@ -422,7 +422,7 @@ void load_backup_save(
 ){
     DonutMaker_Descriptor::Stats& stats = env.current_stats<DonutMaker_Descriptor::Stats>();
 
-    env.log("Loading backup save.");
+    env.log_info("Loading backup save.");
 
     while (true){
         go_home(env.console, context);
@@ -443,7 +443,7 @@ void load_backup_save(
 void exit_menu_to_overworld(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     DonutMaker_Descriptor::Stats& stats = env.current_stats<DonutMaker_Descriptor::Stats>();
 
-    env.log("Exiting menu to overworld.");
+    env.log_info("Exiting menu to overworld.");
 
     OverworldPartySelectionWatcher overworld(COLOR_WHITE, &env.console.overlay());
     int ret = run_until<ProControllerContext>(
@@ -466,7 +466,7 @@ void exit_menu_to_overworld(SingleSwitchProgramEnvironment& env, ProControllerCo
 }
 
 void reset_map_filter_state(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    env.log("Resetting fast travel map filters.");
+    env.log_info("Resetting fast travel map filters.");
 
     open_map(env.console, context, true, false);
     open_fast_travel_menu(env.console, context);
@@ -477,7 +477,7 @@ void reset_map_filter_state(SingleSwitchProgramEnvironment& env, ProControllerCo
     context.wait_for_all_requests();
 
     // The filters should now be set to "Facilities" and hovering over Centrico Plaza
-    env.log("Fast travel map filters reset.");
+    env.log_info("Fast travel map filters reset.");
 }
 
 // Move to in front of Ansha with button A shown
@@ -495,7 +495,7 @@ void DonutMaker::move_to_ansha(SingleSwitchProgramEnvironment& env, ProControlle
         );
     }
     context.wait_for(100ms); // Wait for player control to return
-    env.log("Detected overworld. Fast traveled to Hotel Zone");
+    env.log_info("Detected overworld. Fast traveled to Hotel Zone");
 
     int ret = run_towards_gate_with_A_button(env.console, context, 0, +1, Seconds(5));
     if (ret == 1){  // day night change happens during running
@@ -527,7 +527,7 @@ void DonutMaker::move_to_ansha(SingleSwitchProgramEnvironment& env, ProControlle
     WallClock start_time = current_time();
     // We use 50s here to account for day night change
     wait_until_overworld(env.console, context, 50s);
-    env.console.log("Detected overworld after entering zone.");
+    env.console.log_info("Detected overworld after entering zone.");
     WallClock end_time = current_time();
     const auto duration = end_time - start_time;
     // Due to day/night change may eating the mashing button A sequence, we may still be outside the hotel!
@@ -552,7 +552,7 @@ void DonutMaker::move_to_ansha(SingleSwitchProgramEnvironment& env, ProControlle
 void DonutMaker::save_donut(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     // DonutMaker_Descriptor::Stats& stats = env.current_stats<DonutMaker_Descriptor::Stats>();
 
-    env.log("Creating new backup save to keep the last made donut.");
+    env.log_info("Creating new backup save to keep the last made donut.");
 
     // Stop talking to Ansha
     exit_menu_to_overworld(env, context);
@@ -594,7 +594,7 @@ bool DonutMaker::donut_iteration(
         ButtonWatcher buttonA(COLOR_RED, ButtonType::ButtonA, button_A_box, &env.console.overlay());
         int ret = wait_until(env.console, context, std::chrono::seconds(3), {buttonA});
         if (ret != 0){
-            env.log("donut_maker(): Unable to find button A facing Ansha.", COLOR_RED);
+            env.log_warning("donut_maker(): Unable to find button A facing Ansha.");
         }
 
         open_berry_menu_from_ansha(env, context);

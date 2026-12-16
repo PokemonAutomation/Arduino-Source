@@ -112,19 +112,19 @@ void HyperspaceRewardReset::talk_to_trainer(SingleSwitchProgramEnvironment& env,
 
         switch (ret){
         case 0:
-            env.log("Detected A button.");
+            env.log_debug("Detected A button.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 1:
-            env.log("Detected item received dialog.");
+            env.log_debug("Detected item received dialog.");
             exit = true;
             break;
         case 2:
-            env.log("Detected white dialog.");
+            env.log_debug("Detected white dialog.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 3:
-            env.log("Detected light blue dialog.");
+            env.log_debug("Detected light blue dialog.");
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         default:
@@ -163,13 +163,13 @@ bool HyperspaceRewardReset::check_reward(SingleSwitchProgramEnvironment& env, Pr
     );
     result.clear_beyond_log10p(LOG10P_THRESHOLD);
     if (result.results.empty()){
-        env.log("No matching reward name found in dialog box.");
+        env.log_info("No matching reward name found in dialog box.");
         send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE);
     }
     for (const auto& r : result.results){
-        env.console.log("Found reward: " + r.second.token);
+        env.console.log_info("Found reward: " + r.second.token);
         if (TARGET_ITEMS.find_item(r.second.token)){
-            env.log("Reward Matched");
+            env.log_info("Reward Matched");
 
             stats.matches++;
             env.update_stats();

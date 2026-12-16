@@ -108,7 +108,7 @@ void ShinySoundDetectedActionOption::send_shiny_sighted_notification(
     {
         std::ostringstream ss;
         ss << "Sighted Shiny!";
-        stream.log(ss.str(), COLOR_BLUE);
+        stream.log_info(ss.str(), COLOR_BLUE);
     }
 
     std::vector<std::pair<std::string, std::string>> embeds;
@@ -157,7 +157,7 @@ void ShinySoundDetectedActionOption::send_shiny_sound_notification(
     {
         std::ostringstream ss;
         ss << "Detected Shiny Sound! (error coefficient = " << error_coefficient << ")";
-        stream.log(ss.str(), COLOR_BLUE);
+        stream.log_info(ss.str(), COLOR_BLUE);
     }
 
     std::vector<std::pair<std::string, std::string>> embeds;
@@ -206,7 +206,7 @@ bool ShinySoundHandler::on_shiny_sound(
     }
 
     if (m_pending_video.load(std::memory_order_acquire)){
-        stream.log("Back-to-back shiny sounds. Suppressing video.", COLOR_RED);
+        stream.log_warning("Back-to-back shiny sounds. Suppressing video.");
     }else{
         // Write timestamp to be read by process_pending() to determine whether
         // to delay video recording

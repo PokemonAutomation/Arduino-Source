@@ -105,7 +105,7 @@ void do_one_cafe_trip(
     ShinySoundHandler& shiny_sound_handler,
     bool to_zoom_to_max
 ){
-    env.log("Starting one cafe trip");
+    env.log_info("Starting one cafe trip");
     ShinyHunt_WildZoneCafe_Descriptor::Stats& stats = env.current_stats<ShinyHunt_WildZoneCafe_Descriptor::Stats>();
     context.wait_for_all_requests();
     shiny_sound_handler.process_pending(context);
@@ -127,11 +127,11 @@ void do_one_cafe_trip(
             pbf_wait(context, 300ms);
             switch(cafe){
             case Location::CAFE_BATAILLE:
-                env.log("Move to Cafe Bataille icon");
+                env.log_info("Move to Cafe Bataille icon");
                 pbf_move_left_joystick(context, {+0.157, +0.844}, 100ms, 0ms);
                 break;
             case Location::CAFE_ULTIMO:
-                env.log("Move to Cafe Ultimo icon");
+                env.log_info("Move to Cafe Ultimo icon");
                 pbf_move_left_joystick(context, {-0.609, +0.219}, 100ms, 0ms);
                 break;
             default:
@@ -143,7 +143,7 @@ void do_one_cafe_trip(
             pbf_wait(context, 300ms);
             FastTravelState travel_status = fly_from_map(env.console, context);
             if (travel_status == FastTravelState::SUCCESS){
-                env.log("Fast travel back to cafe");
+                env.log_info("Fast travel back to cafe");
                 return;
             }else if (travel_status == FastTravelState::NOT_AT_FLY_SPOT){
                 stats.errors++;
@@ -165,18 +165,18 @@ void do_one_cafe_trip(
 
     stats.chased++;
     env.update_stats();
-    env.log("Escaping");
+    env.log_info("Escaping");
     env.console.overlay().add_log("Escaping to Entrance");
     const double starting_direction = get_facing_direction(env.console, context);
 
     double move_x = -1, move_y = +1;
     switch(cafe){
     case Location::CAFE_BATAILLE:
-        env.log("Move to zone gate from Cafe Bataille");
+        env.log_info("Move to zone gate from Cafe Bataille");
         move_x = +1; move_y = -0.25;
         break;
     case Location::CAFE_ULTIMO:
-        env.log("Move to zone gate from Cafe Ultimo");
+        env.log_info("Move to zone gate from Cafe Ultimo");
         move_x = 0; move_y = -1;
         break;
     default:
@@ -194,13 +194,13 @@ void do_one_cafe_trip(
         {
             const double cur_direction = get_facing_direction(env.console, context);
             const double direction_change = get_angle_between_facing_directions(starting_direction, cur_direction);
-            env.log("Facing direction difference after day/night change: " + tostr_fixed(direction_change, 0) + " deg, from "
+            env.log_info("Facing direction difference after day/night change: " + tostr_fixed(direction_change, 0) + " deg, from "
                 + tostr_fixed(starting_direction, 0) + " to " + tostr_fixed(cur_direction, 0) + " deg");
 
             if (direction_change > 30){
                 // we are already facing the gate
                 move_x = 0; move_y = +1;
-                env.log("Running forward");
+                env.log_info("Running forward");
                 env.console.overlay().add_log("Running Forward");
             }
             // Running forward or backward depends on character facing to go back to zone entrance
@@ -253,11 +253,11 @@ void do_one_cafe_trip(
     pbf_wait(context, 300ms);
     switch(cafe){
     case Location::CAFE_BATAILLE:
-        env.log("Move to Cafe Bataille icon from zone gate");
+        env.log_info("Move to Cafe Bataille icon from zone gate");
         pbf_move_left_joystick(context, {-0.25, -0.252}, 100ms, 0ms);
         break;
     case Location::CAFE_ULTIMO:
-        env.log("Move to Cafe Ultimo icon from zone gate");
+        env.log_info("Move to Cafe Ultimo icon from zone gate");
         pbf_move_left_joystick(context, {+0.488, -0.126}, 100ms, 0ms);
         break;
     default:
@@ -330,10 +330,10 @@ void ShinyHunt_WildZoneCafe::program(SingleSwitchProgramEnvironment& env, ProCon
                     consecutive_failures = 0;
                 }catch (OperationFailedException&){
                     consecutive_failures++;
-                    env.log("Consecutive failures: " + std::to_string(consecutive_failures), COLOR_RED);
+                    env.log_warning("Consecutive failures: " + std::to_string(consecutive_failures));
                     if (consecutive_failures >= 3){
                         if (STATIC_GLOBALS.DEVELOPER_MODE && GlobalSettings::instance().SAVE_DEBUG_VIDEOS_ON_SWITCH){
-                            env.log("Saving debug video on Switch...");
+                            env.log_info("Saving debug video on Switch...");
                             env.console.overlay().add_log("Save Debug Video on Switch");
                             pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 0ms);
                             context.wait_for_all_requests();
@@ -341,7 +341,7 @@ void ShinyHunt_WildZoneCafe::program(SingleSwitchProgramEnvironment& env, ProCon
                         go_home(env.console, context); // go Home to preserve game state for debugging
                         throw;
                     }
-                    env.log("Error encountered. Resetting...", COLOR_RED);
+                    env.log_warning("Error encountered. Resetting...");
                     stats.game_resets++;
                     stats.errors++;
                     env.update_stats();

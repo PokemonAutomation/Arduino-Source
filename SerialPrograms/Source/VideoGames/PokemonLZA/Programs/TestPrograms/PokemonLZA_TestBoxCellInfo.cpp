@@ -124,7 +124,7 @@ protected:
 void TestBoxCellInfo::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     assert_16_9_720p_min(env.logger(), env.console);
 
-    env.log("Starting Test Box Cell Info test program...");
+    env.log_info("Starting Test Box Cell Info test program...");
 
     TestBoxCellInfoWatcher watcher(env);
 

@@ -199,7 +199,7 @@ void WeatherFinder::program(SingleSwitchProgramEnvironment& env, ProControllerCo
 
     //Reset to day time
     if (!isDay){
-        env.log("Resetting to Day");
+        env.log_info("Resetting to Day");
         bench_it(env, context);
         isDay = true;
     }
@@ -213,7 +213,7 @@ void WeatherFinder::program(SingleSwitchProgramEnvironment& env, ProControllerCo
         );
 
     while (true){
-        env.log("Looking for " + weatherName + " " + std::string(isDay ? "day" : "night"));
+        env.log_info("Looking for " + weatherName + " " + std::string(isDay ? "day" : "night"));
         
         open_map(env.console, context, false, true);
         VideoSnapshot screen = env.console.video().snapshot();
@@ -222,17 +222,17 @@ void WeatherFinder::program(SingleSwitchProgramEnvironment& env, ProControllerCo
         context.wait_for_all_requests();
         
         if (result == 1){
-            env.log("Desired weather found.");
+            env.log_info("Desired weather found.");
             GO_HOME_WHEN_DONE.run_end_of_program(context);
             send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);
             break;
         }else{
-            env.log("Desired weather not found. Continuing");
+            env.log_info("Desired weather not found. Continuing");
             pbf_press_button(context, BUTTON_PLUS, 500ms, 500ms);
             for (uint8_t c = 0; c < 2; c++){
                 bench_it(env, context);
                 isDay = !isDay;
-                env.log("Current time of day: " + std::string(isDay ? "DAY" : "NIGHT"));
+                env.log_info("Current time of day: " + std::string(isDay ? "DAY" : "NIGHT"));
             }
             stats.loops++;
             context.wait_for_all_requests();

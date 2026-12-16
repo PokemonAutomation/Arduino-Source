@@ -108,7 +108,7 @@ bool trade_current_pokemon(
         context.wait_for(100ms);
         switch (ret){
         case 0:
-            stream.log("Detected box!");
+            stream.log_info("Detected box!");
             if (traded){
                 return true;
             }else{
@@ -118,18 +118,18 @@ bool trade_current_pokemon(
             continue;
 
         case 1:
-            stream.log("Detected selection.");
+            stream.log_debug("Detected selection.");
             pbf_press_button(context, BUTTON_A, 160ms, 80ms);
             continue;
 
         case 2:
-            stream.log("Detected confirmation.");
+            stream.log_debug("Detected confirmation.");
             pbf_press_button(context, BUTTON_A, 160ms, 80ms);
             traded = true;
             continue;
 
         case 3:
-            stream.log("Detected dialog.");
+            stream.log_debug("Detected dialog.");
             pbf_press_button(context, BUTTON_B, 160ms, 80ms);
             continue;
 

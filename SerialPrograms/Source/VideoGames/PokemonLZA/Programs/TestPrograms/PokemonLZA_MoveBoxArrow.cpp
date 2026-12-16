@@ -53,8 +53,8 @@ MoveBoxArrow::MoveBoxArrow()
 void MoveBoxArrow::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     assert_16_9_720p_min(env.logger(), env.console);
 
-    env.log("Starting Move Box Arrow test program...");
-    env.log("Target position: Row " + std::to_string(TARGET_ROW) + ", Col " + std::to_string(TARGET_COL));
+    env.log_info("Starting Move Box Arrow test program...");
+    env.log_info("Target position: Row " + std::to_string(TARGET_ROW) + ", Col " + std::to_string(TARGET_COL));
 
     // Create box detector
     BoxDetector detector(COLOR_RED, &env.console.overlay());
@@ -65,17 +65,17 @@ void MoveBoxArrow::program(SingleSwitchProgramEnvironment& env, ProControllerCon
     BoxCursorCoordinates current = detector.detected_location();
 
     if (current.row == BoxCursorCoordinates::INVALID || current.col == BoxCursorCoordinates::INVALID){
-        env.log("Failed to detect box cursor. Make sure you are in the box system view!", COLOR_RED);
+        env.log_error("Failed to detect box cursor. Make sure you are in the box system view!");
         return;
     }
 
-    env.log("Current position: Row " + std::to_string(current.row) + ", Col " + std::to_string(current.col), COLOR_BLUE);
+    env.log_info("Current position: Row " + std::to_string(current.row) + ", Col " + std::to_string(current.col), COLOR_BLUE);
 
     // Move cursor to target position
-    env.log("Moving cursor to target position...", COLOR_PURPLE);
+    env.log_info("Moving cursor to target position...", COLOR_PURPLE);
     detector.move_cursor(env.program_info(), env.console, context, TARGET_ROW, TARGET_COL);
 
-    env.log("Cursor movement complete!", COLOR_GREEN);
+    env.log_info("Cursor movement complete!", COLOR_GREEN);
 }
 
 

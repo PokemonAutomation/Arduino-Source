@@ -35,7 +35,7 @@ bool gamemenu_to_ingame(
     VideoStream& stream, ProControllerContext& context,
     Milliseconds enter_game_timeout
 ){
-    stream.log("Mashing A to enter game...");
+    stream.log_info("Mashing A to enter game...");
     while (true){
         BlackScreenWatcher black_screen(COLOR_RED, {0.1, 0.04, 0.8, 0.3});
         BlueDialogWatcher dialog(COLOR_YELLOW);
@@ -61,24 +61,24 @@ bool gamemenu_to_ingame(
         );
         switch (ret){
         case 0:
-            stream.log("Detected black screen.", COLOR_BLUE);
+            stream.log_debug("Detected black screen.", COLOR_BLUE);
             break;
         case 1:
-            stream.log("Detected dialog.", COLOR_BLUE);
+            stream.log_debug("Detected dialog.", COLOR_BLUE);
             pbf_press_button(context, BUTTON_B, 160ms, 240ms);
             continue;
         case 2:
-            stream.log("Detected backup save arrow.", COLOR_BLUE);
+            stream.log_debug("Detected backup save arrow.", COLOR_BLUE);
             pbf_press_button(context, BUTTON_A, 160ms, 240ms);
             continue;
         default:
-            stream.log("Timed out waiting for black screen.", COLOR_RED);
+            stream.log_warning("Timed out waiting for black screen.");
             return false;
         }
         break;
     }
 
-    stream.log("Black screen detected");
+    stream.log_info("Black screen detected");
 
     {
         BlackScreenWatcher detector(
@@ -93,10 +93,10 @@ bool gamemenu_to_ingame(
             {{detector}}
         );
         if (ret == 0){
-            stream.log("Entered game!");
+            stream.log_info("Entered game!");
             return true;
         }else{
-            stream.log("Timed out waiting to enter game.", COLOR_RED);
+            stream.log_warning("Timed out waiting to enter game.");
             return false;
         }
     }
@@ -109,13 +109,13 @@ bool reset_game_from_home(
     Milliseconds enter_game_timeout,
     Milliseconds post_wait_time
 ){
-    console.log("Resetting game from Home...");
+    console.log_info("Resetting game from Home...");
     console.overlay().add_log("Resetting game...");
     bool ok = true;
     ok &= reset_game_to_gamemenu(console, context);
 
     if (backup_save){
-        console.log("Loading backup save!");
+        console.log_info("Loading backup save!");
         console.overlay().add_log("Use Backup Save");
         pbf_wait(context, 1000ms);
         ssf_press_dpad(context, DPAD_UP, 0ms, 200ms);
@@ -129,7 +129,7 @@ bool reset_game_from_home(
     if (!ok){
         dump_image(console.logger(), env.program_info(), console.video(), "StartGame");
     }
-    console.log("Entered game! Waiting out grace period.");
+    console.log_info("Entered game! Waiting out grace period.");
     pbf_wait(context, post_wait_time);
     context.wait_for_all_requests();
     return ok;

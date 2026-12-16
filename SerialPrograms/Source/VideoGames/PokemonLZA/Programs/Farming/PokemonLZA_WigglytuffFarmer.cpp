@@ -127,7 +127,7 @@ bool WigglytuffFarmer::run_lobby(SingleSwitchProgramEnvironment& env, ProControl
 
         switch (ret){
         case 0:
-            env.log("lobby: Detected A button.");
+            env.log_debug("lobby: Detected A button.");
             if (STOP_AFTER_CURRENT.should_stop()){
                 return true;
             }
@@ -135,7 +135,7 @@ bool WigglytuffFarmer::run_lobby(SingleSwitchProgramEnvironment& env, ProControl
             continue;
 
         case 1:
-            env.log("lobby: Detected selection arrow.");
+            env.log_debug("lobby: Detected selection arrow.");
             // This is when the rich boy asking whether you want
             // to start the round
             // Mash A for 5 sec to clear rest of the dialog and enter battle
@@ -143,12 +143,12 @@ bool WigglytuffFarmer::run_lobby(SingleSwitchProgramEnvironment& env, ProControl
             return false;
 
         case 2:
-            env.log("lobby: Detected white dialog.");
+            env.log_debug("lobby: Detected white dialog.");
             pbf_press_button(context, BUTTON_B, 160ms, 80ms);
             continue;
 
         case 3:
-            env.log("lobby: Detected battle menu. (unexpected)", COLOR_RED);
+            env.log_warning("lobby: Detected battle menu. (unexpected)");
             stats.errors++;
             return false;
 
@@ -193,13 +193,13 @@ void WigglytuffFarmer::run_round(SingleSwitchProgramEnvironment& env, ProControl
 
         switch (ret){
         case 0:
-            env.log("battle: Detected Lobby.");
+            env.log_info("battle: Detected Lobby.");
             stats.rounds++;
             env.update_stats();
             return;
 
         case 1:
-            env.log("battle: Detected battle menu.");
+            env.log_debug("battle: Detected battle menu.");
             battle_state.attempt_one_attack(env, env.console, context);
             continue;
 

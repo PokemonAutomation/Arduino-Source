@@ -44,14 +44,14 @@ void overworld_to_main_menu(ConsoleHandle& console, ProControllerContext& contex
         context.wait_for(std::chrono::milliseconds(100));
         switch (ret){
         case 0:
-            console.log("Detected Overworld...");
+            console.log_debug("Detected Overworld...");
             pbf_press_button(context, BUTTON_X, 160ms, 240ms);
             continue;
         case 1:
-            console.log("Detected Main Menu...");
+            console.log_debug("Detected Main Menu...");
             return;
         case 2:
-            console.log("Detected Box System...");
+            console.log_debug("Detected Box System...");
             pbf_press_button(context, BUTTON_B, 160ms, 240ms);
             continue;
         default:
@@ -89,15 +89,15 @@ void overworld_to_box_system(ConsoleHandle& console, ProControllerContext& conte
         context.wait_for(std::chrono::milliseconds(100));
         switch (ret){
         case 0:
-            console.log("Detected Overworld...");
+            console.log_debug("Detected Overworld...");
             pbf_press_button(context, BUTTON_X, 160ms, 240ms);
             continue;
         case 1:
-            console.log("Detected Main Menu...");
+            console.log_debug("Detected Main Menu...");
             pbf_press_button(context, BUTTON_A, 160ms, 240ms);
             continue;
         case 2:
-            console.log("Detected Box System...");
+            console.log_debug("Detected Box System...");
             return;
         default:
             OperationFailedExceptionWithScreenshot::fire(
@@ -134,14 +134,14 @@ void box_system_to_overworld(ConsoleHandle& console, ProControllerContext& conte
         context.wait_for(std::chrono::milliseconds(100));
         switch (ret){
         case 0:
-            console.log("Detected Overworld...");
+            console.log_debug("Detected Overworld...");
             return;
         case 1:
-            console.log("Detected Main Menu...");
+            console.log_debug("Detected Main Menu...");
             pbf_press_button(context, BUTTON_B, 160ms, 240ms);
             continue;
         case 2:
-            console.log("Detected Box System...");
+            console.log_debug("Detected Box System...");
             pbf_press_button(context, BUTTON_B, 160ms, 240ms);
             continue;
         default:

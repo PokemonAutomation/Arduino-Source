@@ -199,17 +199,17 @@ void StallBuyer::make_purchase(
 
     switch (ret){
     case 0:
-        env.log("Detected A button.");
+        env.log_debug("Detected A button.");
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
         return;
 
     case 1:{
         std::optional<int> stall_amount_item;
 
-        env.log("Detected item selection screen.");
+        env.log_debug("Detected item selection screen.");
         if (!stall_amount_item.has_value()){
             stall_amount_item = detect_stall_amount_item(env, stats);
-            env.log("Detected stall with " + std::to_string(stall_amount_item.value()) + " items to sell.");
+            env.log_debug("Detected stall with " + std::to_string(stall_amount_item.value()) + " items to sell.");
             for (StaticTableRow* item : NUM_PURCHASE.table()){
                 StallBuyerRow& casted_item = static_cast<StallBuyerRow&>(*item);
                 if (casted_item.index >= stall_amount_item.value() && casted_item.quantity > 0){
@@ -229,7 +229,7 @@ void StallBuyer::make_purchase(
         return;
     }
     case 2:
-        env.log("Detected purchase confirm screen.");
+        env.log_debug("Detected purchase confirm screen.");
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
         stats.purchases++;
         purchases++;
@@ -245,7 +245,7 @@ void StallBuyer::make_purchase(
         return;
 
     case 3:
-        env.log("Detected white dialog.");
+        env.log_debug("Detected white dialog.");
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
         return;
 

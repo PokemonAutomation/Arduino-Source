@@ -223,7 +223,7 @@ void ShinyHunt_HyperspaceHunter::use_fly_spot_reset(
                 const uint16_t min_calorie = MIN_CALORIE_REMAINING;
                 const std::string log_msg = std::format("Calorie: {}/{}", calorie_number, min_calorie);
                 env.log_to_ui(log_msg);
-                env.log(log_msg);
+                env.log_info(log_msg);
 
                 stats.resets++;
                 env.update_stats();
@@ -234,12 +234,12 @@ void ShinyHunt_HyperspaceHunter::use_fly_spot_reset(
                 shiny_sound_handler.process_pending(context);
 
                 if (calorie_number <= min_calorie){
-                    env.log("min calorie reached");
+                    env.log_info("min calorie reached");
                     env.log_to_ui("Min Calorie Reached");
                     break;
                 }
                 if (NUM_RESETS > 0 && stats.resets >= NUM_RESETS){
-                    env.log(std::format("Reached reset limit {}", static_cast<uint64_t>(NUM_RESETS)));
+                    env.log_info(std::format("Reached reset limit {}", static_cast<uint64_t>(NUM_RESETS)));
                     break;
                 }
             } // end fly reset loop
@@ -307,7 +307,7 @@ void ShinyHunt_HyperspaceHunter::use_shuttle_run(
                         break;
                     }
                     if(NUM_RESETS > 0 && num_resets >= NUM_RESETS){
-                        env.log(std::format("Reached reset limit {}", static_cast<uint64_t>(NUM_RESETS)));
+                        env.log_info(std::format("Reached reset limit {}", static_cast<uint64_t>(NUM_RESETS)));
                         break;
                     }
                 } // end shuttle run

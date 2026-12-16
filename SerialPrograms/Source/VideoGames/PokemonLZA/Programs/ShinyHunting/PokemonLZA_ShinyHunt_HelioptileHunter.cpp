@@ -165,7 +165,7 @@ WeatherTimeState get_weather_time_state(
     const double blue_ratio = terrain.average.b /
         (terrain.average.r + terrain.average.g + terrain.average.b);
     auto& stats = env.current_stats<ShinyHunt_HelioptileHunter_Descriptor::Stats>();
-    env.log("[Helioptile][Weather] cycle=" + std::to_string(stats.cycles.load() + 1)
+    env.log_info("[Helioptile][Weather] cycle=" + std::to_string(stats.cycles.load() + 1)
         + " completed_loops=" + std::to_string(stats.loops.load())
         + " phase=" + (close_map ? "bench" : "hunt")
         + " detected=" + detected
@@ -190,22 +190,22 @@ WeatherTimeState get_weather_time_state(
 void find_weather(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     WeatherTimeState state = get_weather_time_state(env, context, true);
     context.wait_for_all_requests();
-    env.log("[Helioptile][Decision] action=initial_bench_reroll sits="
+    env.log_info("[Helioptile][Decision] action=initial_bench_reroll sits="
         + std::to_string(state.daytime ? 2 : 1));
     bench_loop(env, context, (state.daytime) ? 2 : 1);
 
     size_t weather_attempt = 0;
     while (true){
-        env.log("[Helioptile][Bench] attempt=" + std::to_string(++weather_attempt));
+        env.log_info("[Helioptile][Bench] attempt=" + std::to_string(++weather_attempt));
         state = get_weather_time_state(env, context, true);
         if (state.correct_weather && state.daytime){
             break;
         }
-        env.log("[Helioptile][Decision] action=bench_reroll sits=2 reason="
+        env.log_info("[Helioptile][Decision] action=bench_reroll sits=2 reason="
             + std::string(!state.correct_weather ? "weather" : "night"));
         bench_loop(env, context, 2);
     }
-    env.log("[Helioptile][Decision] action=weather_found destination=WildZone14");
+    env.log_info("[Helioptile][Decision] action=weather_found destination=WildZone14");
     context.wait_for_all_requests();
 }
 
@@ -217,7 +217,7 @@ void reach_bench(SingleSwitchProgramEnvironment& env, ProControllerContext& cont
     );
 
     if (result != FastTravelState::SUCCESS){
-        env.log(
+        env.log_info(
             "Fast travel to Magenta failed. State = "
             + std::to_string((int)result)
         );
@@ -249,7 +249,7 @@ void reach_gate(
         },
         {{buttonA}}
     );
-    env.log("Detected button A. At Wild Zone gate.");
+    env.log_debug("Detected button A. At Wild Zone gate.");
     env.console.overlay().add_log("Detect Entrance");
 }
 
@@ -318,7 +318,7 @@ void ShinyHunt_HelioptileHunter::program(SingleSwitchProgramEnvironment& env, Pr
             // Begin each cycle by re-rolling weather at the bench. A cycle ends
             // after 65 completed hunt loops or when the weather/time check fails.
             if (hunt_loops == 0){
-                env.log("[Helioptile][Decision] action=reach_bench reason=cycle_start");
+                env.log_info("[Helioptile][Decision] action=reach_bench reason=cycle_start");
                 reach_bench(env, context);
                 find_weather(env, context);
                 warp_wild_zone_14(env, context);
@@ -326,7 +326,7 @@ void ShinyHunt_HelioptileHunter::program(SingleSwitchProgramEnvironment& env, Pr
             }else{
                 WeatherTimeState state = get_weather_time_state(env, context, false);
                 if (state.correct_weather && state.daytime){
-                    env.log("[Helioptile][Decision] action=continue_hunt");
+                    env.log_info("[Helioptile][Decision] action=continue_hunt");
                     // Zoom fully out before moving map cursor for fast travel.
                     pbf_move_right_joystick(context, {0, -1}, 900ms, 120ms);
                     // Re-show icons before moving the map cursor to the destination.
@@ -351,14 +351,14 @@ void ShinyHunt_HelioptileHunter::program(SingleSwitchProgramEnvironment& env, Pr
                     }
                 }else{
                     cycle_end_reason = !state.correct_weather ? "weather" : "night";
-                    env.log("[Helioptile][Decision] action=end_cycle reason=" + cycle_end_reason);
+                    env.log_info("[Helioptile][Decision] action=end_cycle reason=" + cycle_end_reason);
                     pbf_press_button(context, BUTTON_PLUS, 500ms, 500ms);
                     context.wait_for_all_requests();
                     break;
                 }
             }
 
-            env.log(
+            env.log_info(
                 "[Helioptile][Loop] cycle=" + std::to_string(stats.cycles.load(std::memory_order_relaxed) + 1)
                 + " cycle_loop=" + std::to_string(hunt_loops + 1)
                 + " total_loop=" + std::to_string(stats.loops.load() + 1)
@@ -369,7 +369,7 @@ void ShinyHunt_HelioptileHunter::program(SingleSwitchProgramEnvironment& env, Pr
             hunt_loops++;
             env.update_stats();
         }
-        env.log(
+        env.log_info(
             "[Helioptile][Decision] action=cycle_complete cycle="
             + std::to_string(stats.cycles.load(std::memory_order_relaxed) + 1)
             + " completed_loops=" + std::to_string(hunt_loops)

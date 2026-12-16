@@ -215,7 +215,7 @@ void StatsReset::enter_portal(SingleSwitchProgramEnvironment& env, ProController
     );
 
     if (ret == 0){
-        env.log("Detected overworld");
+        env.log_debug("Detected overworld");
         context.wait_for_all_requests();
     }
 }
@@ -241,7 +241,7 @@ void StatsReset::run_battle(
     );
 
     if (ret == 0){
-        env.log("Detected battle menu");
+        env.log_debug("Detected battle menu");
         if (use_mega){
             pbf_press_button(context, BUTTON_RCLICK, 50ms, 500ms);
             pbf_wait(context, 12s);
@@ -313,7 +313,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 );
             }
             context.wait_for(100ms);
-            env.log("Detected overworld. Fast traveled to Quasartico Inc.");
+            env.log_info("Detected overworld. Fast traveled to Quasartico Inc.");
 
             // move to the door
             for (int i = 0; i < 4; ++i){
@@ -351,7 +351,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 );
             }
             context.wait_for(100ms);
-            env.log("Detected overworld. Fast traveled to Lysandre Café");
+            env.log_info("Detected overworld. Fast traveled to Lysandre Café");
 
             // move to the staircase
             pbf_move_left_joystick(context, {-1, -0.05}, 200ms, 500ms);
@@ -408,7 +408,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 );
             }
             context.wait_for(100ms);
-            env.log("Detected overworld. Fast traveled to Wild Zone 13");
+            env.log_info("Detected overworld. Fast traveled to Wild Zone 13");
 
             // move to the portal
             run_towards_gate_with_A_button(env.console, context, 0, +1, Seconds(5));
@@ -448,7 +448,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 );
             }
             context.wait_for(100ms);
-            env.log("Detected overworld. Fast traveled to Research Lab");
+            env.log_info("Detected overworld. Fast traveled to Research Lab");
 
             run_towards_gate_with_A_button(env.console, context, 0, +1, Seconds(5));
             pbf_mash_button(context, BUTTON_A, 10s);
@@ -565,13 +565,13 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
 
                 switch (ret){
                 case 0:
-                    env.log("Detected battle menu.");
+                    env.log_debug("Detected battle menu.");
                     if (!battle_state.attempt_one_attack(env, env.console, context)){
                         pbf_press_button(context, BUTTON_UP, 500ms, 1s);
                     }
                     continue;
                 case 1:
-                    env.log("Detected overworld.");
+                    env.log_debug("Detected overworld.");
                     break;
                 default:
                     has_error = true;
@@ -581,7 +581,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             }
             if (has_error){
                 stats.errors++;
-                env.log("Error during battle.", COLOR_RED);
+                env.log_warning("Error during battle.");
                 // fail safely and start over
                 go_home(env.console, context);
                 reset_game_from_home(env, env.console, context, true);
@@ -619,23 +619,23 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             );
             switch (result){
             case 0:
-                env.log(STRING_POKEMON + " dialog finished.", COLOR_PURPLE);
+                env.log_info(STRING_POKEMON + " dialog finished.", COLOR_PURPLE);
                 break;
             case 1:
-                env.log("Early overworld, catch failed", COLOR_PURPLE);
+                env.log_info("Early overworld, catch failed", COLOR_PURPLE);
                 stats.catch_fail++;
                 go_home(env.console, context);
                 reset_game_from_home(env, env.console, context, true);
                 continue;
             case 2:
-                env.log("Still in battle, catch failed", COLOR_PURPLE);
+                env.log_info("Still in battle, catch failed", COLOR_PURPLE);
                 stats.catch_fail++;
                 go_home(env.console, context);
                 reset_game_from_home(env, env.console, context, true);
                 continue;
             default:
                 stats.errors++;
-                env.log(STRING_POKEMON + " dialog timed out.", COLOR_RED);
+                env.log_warning(STRING_POKEMON + " dialog timed out.");
                 // fail safely and start over
                 go_home(env.console, context);
                 reset_game_from_home(env, env.console, context, true);
@@ -671,7 +671,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
 
     stats.matches++;
     env.update_stats();
-    env.log("Result Found!", COLOR_BLUE);
+    env.log_info("Result Found!", COLOR_BLUE);
 
     pbf_wait(context, 5000ms);
     pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 5000ms);
