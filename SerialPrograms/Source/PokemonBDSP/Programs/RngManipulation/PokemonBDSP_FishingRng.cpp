@@ -100,15 +100,6 @@ static StringSelectDatabase make_species_database(const std::vector<EncounterSlo
     return database;
 }
 
-//  Not up, since the programs open an empty up slot to get the box they watch blinks in.
-static const EnumDropdownDatabase<ShortcutDirection>& rod_directions(){
-    static const EnumDropdownDatabase<ShortcutDirection> database({
-        {ShortcutDirection::RIGHT,  "right", "Right"},
-        {ShortcutDirection::DOWN,   "down",  "Down"},
-        {ShortcutDirection::LEFT,   "left",  "Left"},
-    });
-    return database;
-}
 
 
 
@@ -191,7 +182,7 @@ FishingRng::FishingRng()
     , ROD_DIRECTION(
         "<b>Rod in the registered item wheel:</b><br>"
         "Where the rod is in the wheel that Plus opens. The up slot must be empty.",
-        rod_directions(),
+        ShortcutDirection_NotUp(),
         LockMode::LOCK_WHILE_RUNNING,
         ShortcutDirection::RIGHT
     )
@@ -569,18 +560,9 @@ bool FishingRng::use_rod(
         return false;
     }
 
-    double x = 0;
-    double y = 0;
-    switch (ROD_DIRECTION){
-    case ShortcutDirection::RIGHT:  x = +1; break;
-    case ShortcutDirection::DOWN:   y = -1; break;
-    case ShortcutDirection::LEFT:   x = -1; break;
-    default: break;
-    }
-
     attempt.rod_time = m_chase.press_time();
     if (!press_on_time(env, context, m_chase, "Rod used", [&]{
-        pbf_move_right_joystick(context, {x, y}, 80ms, 0ms);
+        pbf_move_right_joystick(context, shortcut_joystick(ROD_DIRECTION), 80ms, 0ms);
         context.wait_for_all_requests();
         return current_time();
     })){

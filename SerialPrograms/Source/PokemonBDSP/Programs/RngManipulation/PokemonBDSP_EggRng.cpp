@@ -296,6 +296,13 @@ EggRng::EggRng()
         LockMode::LOCK_WHILE_RUNNING,
         0, 0, 29
     )
+    , BIKE_DIRECTION(
+        "<b>Bike in the registered item wheel:</b><br>"
+        "Where the bike is in the wheel that Plus opens. The up slot must be empty.",
+        ShortcutDirection_NotUp(),
+        LockMode::LOCK_WHILE_RUNNING,
+        ShortcutDirection::LEFT
+    )
     , DEX_SEARCH_ADVANCES(
         "<b>Search this many advances ahead for a target:</b><br>"
         "Far targets are reached by scrolling the " + STRING_POKEDEX + ".",
@@ -348,6 +355,7 @@ EggRng::EggRng()
     PA_ADD_OPTION(MAX_RESETS);
     PA_ADD_OPTION(HITS_TO_COLLECT);
     PA_ADD_OPTION(BOX_SLOTS_USED);
+    PA_ADD_OPTION(BIKE_DIRECTION);
     PA_ADD_OPTION(DEX_SEARCH_ADVANCES);
     PA_ADD_OPTION(TAKE_VIDEO);
     PA_ADD_OPTION(GO_HOME_WHEN_DONE);
@@ -759,7 +767,7 @@ void EggRng::hatch(
         CancellableHolder<CancellableScope> scope(static_cast<CancellableScope&>(context));
         InferenceSession session(scope, env.console, callbacks);
         std::string failure;
-        if (!hatch_egg(env, context, HATCH_TIMEOUT, failure)){
+        if (!hatch_egg(env, context, BIKE_DIRECTION, HATCH_TIMEOUT, failure)){
             //  Stop instead of resetting, so the egg and the screen can be looked at.
             throw FatalProgramException(
                 ErrorReportMode::SEND_ERROR_REPORT,
@@ -937,7 +945,7 @@ void EggRng::keep_egg(SingleSwitchProgramEnvironment& env, ProControllerContext&
     box_to_overworld(env.console, context);
 
     std::string failure;
-    if (!return_to_daycare_counter(env, context, failure)){
+    if (!return_to_daycare_counter(env, context, BIKE_DIRECTION, failure)){
         throw FatalProgramException(ErrorReportMode::SEND_ERROR_REPORT, failure, env.console);
     }
     if (!pick_up_parent(env, context)){
