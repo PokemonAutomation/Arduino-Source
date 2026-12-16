@@ -66,7 +66,7 @@ struct StringSelectDatabase::Data{
                 m_slug_to_entry.erase(iter0);
             }
             if (iter1 != m_display_name_to_entry.end()){
-                m_slug_to_entry.erase(iter1);
+                m_display_name_to_entry.erase(iter1);
             }
             throw;
         }
