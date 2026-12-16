@@ -18,20 +18,20 @@ namespace PokemonBDSP{
 using namespace std::chrono_literals;
 
 
-static size_t first_free_blink(const BdspTimelineContext& timeline){
-    size_t before_blinks = 1 + (timeline.plus_one_on_menu_close ? 1 : 0)
-        + timeline.advance_delay + timeline.pokemon_models;
-    size_t last_waited = before_blinks + timeline.advance_delay_2_after_events - 1;
-    return last_waited + 1 + timeline.advance_delay_2;
+//  The first Starly blink after the second burst.
+static size_t first_free_blink(const StarterTimeline& timeline){
+    size_t before_blinks = 1 + timeline.first_burst + timeline.starly;
+    size_t last_waited = before_blinks + timeline.second_burst_after_blinks - 1;
+    return last_waited + 1 + timeline.second_burst;
 }
 
 
-static size_t timeline_depth(const BdspTimelineContext& timeline, size_t max_schedules){
+static size_t timeline_depth(const StarterTimeline& timeline, size_t max_schedules){
     return first_free_blink(timeline) + 4 * max_schedules + 2;
 }
 
 void schedule_span_bounds(
-    const BdspTimelineContext& timeline, size_t max_schedules,
+    const StarterTimeline& timeline, size_t max_schedules,
     uint64_t& lowest, uint64_t& highest
 ){
     lowest = first_free_blink(timeline) + 1 + timeline.advances_after_accept;
@@ -41,7 +41,7 @@ void schedule_span_bounds(
 
 std::vector<PressSchedule> schedule_presses(
     const Pokemon::Xorshift128State& state,
-    const BdspTimelineContext& timeline,
+    const StarterTimeline& timeline,
     const NavigationTimings& timings,
     uint64_t press,
     size_t max_schedules
@@ -49,7 +49,7 @@ std::vector<PressSchedule> schedule_presses(
     std::vector<PressSchedule> schedules;
 
     size_t first_free = first_free_blink(timeline);
-    size_t last_waited = first_free - 1 - timeline.advance_delay_2;
+    size_t last_waited = first_free - 1 - timeline.second_burst;
 
     Pokemon::Xorshift128 rng(state);
     rng.advance(press);

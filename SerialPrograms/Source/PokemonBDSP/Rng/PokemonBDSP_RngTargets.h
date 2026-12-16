@@ -11,7 +11,6 @@
 #include <stdint.h>
 #include "Common/Cpp/Options/EnumDropdownDatabase.h"
 #include "Pokemon/Pokemon_BdspRng.h"
-#include "PokemonBDSP_RngTimeline.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -63,9 +62,6 @@ struct BdspRngTargetInfo{
     const char* slug;
     const char* display_name;
     Pokemon::BdspStaticTemplate pokemon;
-    BdspTimelineContext timeline;
-    uint8_t observation_humanoids;
-    bool has_timeline;
 };
 
 

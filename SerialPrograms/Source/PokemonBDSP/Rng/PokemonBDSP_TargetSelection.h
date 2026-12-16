@@ -23,7 +23,7 @@ namespace PokemonBDSP{
 
 struct TargetSearchRequest{
     Pokemon::Xorshift128State state;
-    BdspTimelineContext timeline;
+    StarterTimeline timeline;
     NavigationTimings timings;
     Pokemon::BdspStaticTemplate pokemon;
     uint8_t humanoids = 1;

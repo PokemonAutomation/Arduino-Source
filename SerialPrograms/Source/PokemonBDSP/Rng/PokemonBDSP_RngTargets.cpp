@@ -33,110 +33,52 @@ static BdspStaticTemplate make_template(
     return ret;
 }
 
-//  A target with no timeline yet: only the Pokemon is known.
-static BdspRngTargetInfo no_timeline(
+static BdspRngTargetInfo target(
     const char* slug, const char* display_name, BdspStaticTemplate pokemon
 ){
-    return BdspRngTargetInfo{
-        slug, display_name, std::move(pokemon),
-        BdspTimelineContext{},
-        /*observation_humanoids*/ 1,
-        /*has_timeline*/ false,
-    };
+    return BdspRngTargetInfo{slug, display_name, std::move(pokemon)};
 }
 
 
 //  In the same order as BdspRngTarget.
 static const std::vector<BdspRngTargetInfo>& target_list(){
     static const std::vector<BdspRngTargetInfo> list{
-        BdspRngTargetInfo{
-            "starter", "Starter",
-            make_template("starter", 5, 0, 3, 31),      //  Seven males to one female.
-            BdspTimelineContext{
-                /*humanoids*/                     0,
-                /*pokemon_models*/                2,
-                /*white_delay_seconds*/           0.0,
-                /*advance_delay*/                 41,
-                /*advance_delay_2*/               48,
-                /*advance_delay_2_after_events*/  10,
-                /*plus_one_on_menu_close*/        false,
-                /*advances_after_accept*/         65,
-            },
-            /*observation_humanoids*/ 2,
-            /*has_timeline*/ true,
-        },
-        BdspRngTargetInfo{
-            "dialga", "Dialga",
-            make_template("dialga", 47, 3, 3, 255),
-            BdspTimelineContext{1, 1, 2.0, 0, 0, 10, false},
-            1, true,
-        },
-        BdspRngTargetInfo{
-            "palkia", "Palkia",
-            make_template("palkia", 47, 3, 3, 255),
-            BdspTimelineContext{1, 1, 2.0, 0, 0, 10, false},
-            1, true,
-        },
-        BdspRngTargetInfo{
-            "giratina", "Giratina",
-            make_template("giratina", 70, 3, 3, 255),
-            BdspTimelineContext{1, 1, 2.0, 2, 0, 10, false},
-            1, true,
-        },
-        BdspRngTargetInfo{
-            "regirock", "Regirock",
-            make_template("regirock", 70, 3, 2, 255),
-            BdspTimelineContext{1, 1, 3.0, 3, 0, 10, false},
-            1, true,
-        },
-        BdspRngTargetInfo{
-            "regice", "Regice",
-            make_template("regice", 70, 3, 2, 255),
-            BdspTimelineContext{1, 1, 3.0, 3, 0, 10, false},
-            1, true,
-        },
-        BdspRngTargetInfo{
-            "registeel", "Registeel",
-            make_template("registeel", 70, 3, 2, 255),
-            BdspTimelineContext{1, 1, 3.0, 3, 0, 10, false},
-            1, true,
-        },
-        no_timeline("cresselia", "Cresselia", make_template("cresselia", 50, 3, 3, 254, false, true)),
-        BdspRngTargetInfo{
-            "trainer-id", "Trainer ID / SID",
-            BdspStaticTemplate{},
-            BdspTimelineContext{},
-            /*observation_humanoids*/ 0,
-            /*has_timeline*/ false,
-        },
-
-        no_timeline("mesprit",   "Mesprit",         make_template("mesprit",   50, 3, 3, 255, false, true)),
-        no_timeline("uxie",      "Uxie",            make_template("uxie",      50, 3, 3, 255)),
-        no_timeline("azelf",     "Azelf",           make_template("azelf",     50, 3, 3, 255)),
-        no_timeline("heatran",   "Heatran",         make_template("heatran",   70, 3, 3, 127)),
-        no_timeline("regigigas", "Regigigas",       make_template("regigigas", 70, 3, 3, 255)),
-        no_timeline("articuno",  "Articuno (SP)",   make_template("articuno",  70, 3, 2, 255)),
-        no_timeline("zapdos",    "Zapdos (SP)",     make_template("zapdos",    70, 3, 2, 255)),
-        no_timeline("moltres",   "Moltres (SP)",    make_template("moltres",   70, 3, 2, 255)),
-        no_timeline("raikou",    "Raikou (BD)",     make_template("raikou",    70, 3, 2, 255)),
-        no_timeline("entei",     "Entei (BD)",      make_template("entei",     70, 3, 2, 255)),
-        no_timeline("suicune",   "Suicune (BD)",    make_template("suicune",   70, 3, 2, 255)),
-        no_timeline("latias",    "Latias",          make_template("latias",    70, 3, 3, 254)),
-        no_timeline("latios",    "Latios",          make_template("latios",    70, 3, 3, 0)),
-        no_timeline("mewtwo",    "Mewtwo",          make_template("mewtwo",    70, 3, 2, 255)),
-        no_timeline("lugia",     "Lugia (SP)",      make_template("lugia",     70, 3, 2, 255)),
-        no_timeline("ho-oh",     "Ho-Oh (BD)",      make_template("ho-oh",     70, 3, 2, 255)),
-        no_timeline("kyogre",    "Kyogre",          make_template("kyogre",    70, 3, 3, 255)),
-        no_timeline("groudon",   "Groudon",         make_template("groudon",   70, 3, 3, 255)),
-        no_timeline("rayquaza",  "Rayquaza",        make_template("rayquaza",  70, 3, 3, 255)),
-        no_timeline("mew",       "Mew",             make_template("mew",        1, 3, 1, 255, true)),
-        no_timeline("jirachi",   "Jirachi",         make_template("jirachi",    5, 3, 1, 255, true)),
-        no_timeline("darkrai",   "Darkrai",         make_template("darkrai",   50, 3, 3, 255)),
-        no_timeline("shaymin",   "Shaymin",         make_template("shaymin",   30, 3, 3, 255)),
-        no_timeline("arceus",    "Arceus",          make_template("arceus",    80, 3, 3, 255)),
-        no_timeline("drifloon",  "Drifloon",        make_template("drifloon",  22, 3, 3, 127)),
-        no_timeline("spiritomb", "Spiritomb",       make_template("spiritomb", 25, 0, 3, 127)),
-        no_timeline("rotom",     "Rotom",           make_template("rotom",     15, 0, 3, 255)),
+        target("starter",    "Starter",           make_template("starter", 5, 0, 3, 31)),      //  Seven males to one female.
+        target("dialga",     "Dialga",            make_template("dialga", 47, 3, 3, 255)),
+        target("palkia",     "Palkia",            make_template("palkia", 47, 3, 3, 255)),
+        target("giratina",   "Giratina",          make_template("giratina", 70, 3, 3, 255)),
+        target("regirock",   "Regirock",          make_template("regirock", 70, 3, 2, 255)),
+        target("regice",     "Regice",            make_template("regice", 70, 3, 2, 255)),
+        target("registeel",  "Registeel",         make_template("registeel", 70, 3, 2, 255)),
+        target("cresselia",  "Cresselia",         make_template("cresselia", 50, 3, 3, 254, false, true)),
+        target("trainer-id", "Trainer ID / SID",  BdspStaticTemplate{}),
+        target("mesprit",    "Mesprit",           make_template("mesprit",   50, 3, 3, 255, false, true)),
+        target("uxie",       "Uxie",              make_template("uxie",      50, 3, 3, 255)),
+        target("azelf",      "Azelf",             make_template("azelf",     50, 3, 3, 255)),
+        target("heatran",    "Heatran",           make_template("heatran",   70, 3, 3, 127)),
+        target("regigigas",  "Regigigas",         make_template("regigigas", 70, 3, 3, 255)),
+        target("articuno",   "Articuno (SP)",     make_template("articuno",  70, 3, 2, 255)),
+        target("zapdos",     "Zapdos (SP)",       make_template("zapdos",    70, 3, 2, 255)),
+        target("moltres",    "Moltres (SP)",      make_template("moltres",   70, 3, 2, 255)),
+        target("raikou",     "Raikou (BD)",       make_template("raikou",    70, 3, 2, 255)),
+        target("entei",      "Entei (BD)",        make_template("entei",     70, 3, 2, 255)),
+        target("suicune",    "Suicune (BD)",      make_template("suicune",   70, 3, 2, 255)),
+        target("latias",     "Latias",            make_template("latias",    70, 3, 3, 254)),
+        target("latios",     "Latios",            make_template("latios",    70, 3, 3, 0)),
+        target("mewtwo",     "Mewtwo",            make_template("mewtwo",    70, 3, 2, 255)),
+        target("lugia",      "Lugia (SP)",        make_template("lugia",     70, 3, 2, 255)),
+        target("ho-oh",      "Ho-Oh (BD)",        make_template("ho-oh",     70, 3, 2, 255)),
+        target("kyogre",     "Kyogre",            make_template("kyogre",    70, 3, 3, 255)),
+        target("groudon",    "Groudon",           make_template("groudon",   70, 3, 3, 255)),
+        target("rayquaza",   "Rayquaza",          make_template("rayquaza",  70, 3, 3, 255)),
+        target("mew",        "Mew",               make_template("mew",        1, 3, 1, 255, true)),
+        target("jirachi",    "Jirachi",           make_template("jirachi",    5, 3, 1, 255, true)),
+        target("darkrai",    "Darkrai",           make_template("darkrai",   50, 3, 3, 255)),
+        target("shaymin",    "Shaymin",           make_template("shaymin",   30, 3, 3, 255)),
+        target("arceus",     "Arceus",            make_template("arceus",    80, 3, 3, 255)),
+        target("drifloon",   "Drifloon",          make_template("drifloon",  22, 3, 3, 127)),
+        target("spiritomb",  "Spiritomb",         make_template("spiritomb", 25, 0, 3, 127)),
+        target("rotom",      "Rotom",             make_template("rotom",     15, 0, 3, 255)),
     };
     return list;
 }

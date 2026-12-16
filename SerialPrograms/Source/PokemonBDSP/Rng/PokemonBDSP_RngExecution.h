@@ -37,13 +37,13 @@ struct NavigationTimings{
 
 
 void schedule_span_bounds(
-    const BdspTimelineContext& timeline, size_t max_schedules,
+    const StarterTimeline& timeline, size_t max_schedules,
     uint64_t& lowest, uint64_t& highest
 );
 
 std::vector<PressSchedule> schedule_presses(
     const Pokemon::Xorshift128State& state,
-    const BdspTimelineContext& timeline,
+    const StarterTimeline& timeline,
     const NavigationTimings& timings,
     uint64_t press,
     size_t max_schedules
