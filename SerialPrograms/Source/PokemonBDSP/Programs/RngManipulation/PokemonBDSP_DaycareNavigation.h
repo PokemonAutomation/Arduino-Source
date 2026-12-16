@@ -13,6 +13,7 @@
 #include "NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
+#include "PokemonBDSP/Options/PokemonBDSP_ShortcutDirection.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -58,20 +59,24 @@ bool collect_egg(
 );
 void take_egg(ProControllerContext& context);
 
-//  Open the registered item wheel and pick the bike.
+//  Open the registered item wheel and pick the bike, which is in the "bike" slot.
 //  Returns false if the wheel never opened or closed.
-bool get_on_bike(SingleSwitchProgramEnvironment& env, ProControllerContext& context, std::string& failure);
+bool get_on_bike(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    ShortcutDirection bike, std::string& failure
+);
 
 //  Spin on the bike until the egg hatches.
 //  If the egg never hatches, returns false and sets a "failure" reason.
 bool hatch_egg(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    Milliseconds timeout, std::string& failure
+    ShortcutDirection bike, Milliseconds timeout, std::string& failure
 );
 
 //  Go back inside after an egg hatches.
 bool return_to_daycare_counter(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context, std::string& failure
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    ShortcutDirection bike, std::string& failure
 );
 
 //  Pick up the second parent from the Day Care Lady.
