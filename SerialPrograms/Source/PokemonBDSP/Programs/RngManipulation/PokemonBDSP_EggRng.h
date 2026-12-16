@@ -20,6 +20,7 @@
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
 #include "Pokemon/Pokemon_BdspEggRng.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
+#include "PokemonBDSP/Options/PokemonBDSP_ShortcutDirection.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_TargetChase.h"
 
@@ -160,6 +161,7 @@ private:
     SimpleIntegerOption<uint16_t> MAX_RESETS;
     SimpleIntegerOption<uint16_t> HITS_TO_COLLECT;
     SimpleIntegerOption<uint8_t> BOX_SLOTS_USED;
+    EnumDropdownOption<ShortcutDirection> BIKE_DIRECTION;
     SimpleIntegerOption<uint32_t> DEX_SEARCH_ADVANCES;
 
     BooleanCheckBoxOption TAKE_VIDEO;

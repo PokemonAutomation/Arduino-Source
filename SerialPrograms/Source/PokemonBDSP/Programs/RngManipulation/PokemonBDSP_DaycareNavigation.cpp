@@ -329,7 +329,10 @@ void take_egg(ProControllerContext& context){
 }
 
 
-bool get_on_bike(SingleSwitchProgramEnvironment& env, ProControllerContext& context, std::string& failure){
+bool get_on_bike(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    ShortcutDirection bike, std::string& failure
+){
     pbf_mash_button(context, BUTTON_PLUS, 1000ms);
     context.wait_for_all_requests();
     ItemWheelWatcher wheel_open(true);
@@ -340,13 +343,13 @@ bool get_on_bike(SingleSwitchProgramEnvironment& env, ProControllerContext& cont
     //  Pick the bike, and press again if the wheel is still open.
     for (size_t c = 0; c < 3; c++){
         pbf_wait(context, 300ms);
-        pbf_move_right_joystick(context, {-1, 0}, 160ms, 0ms);
+        pbf_move_right_joystick(context, shortcut_joystick(bike), 160ms, 0ms);
         context.wait_for_all_requests();
         ItemWheelWatcher wheel_closed(false);
         if (wait_until(env.console, context, 1500ms, {wheel_closed}) >= 0){
             return true;
         }
-        env.log("The registered item wheel is still open. Pressing left again.", COLOR_ORANGE);
+        env.log("The registered item wheel is still open. Picking the bike again.", COLOR_ORANGE);
     }
     failure = "The registered item wheel never closed, so the bike was not picked.";
     return false;
@@ -354,11 +357,11 @@ bool get_on_bike(SingleSwitchProgramEnvironment& env, ProControllerContext& cont
 
 bool hatch_egg(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    Milliseconds timeout, std::string& failure
+    ShortcutDirection bike, Milliseconds timeout, std::string& failure
 ){
     WallClock deadline = current_time() + timeout;
     for (size_t c = 0; c < 10; c++){
-        if (!get_on_bike(env, context, failure)){
+        if (!get_on_bike(env, context, bike, failure)){
             return false;
         }
         pbf_wait(context, 800ms);
@@ -413,9 +416,10 @@ bool hatch_egg(
 
 
 bool return_to_daycare_counter(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context, std::string& failure
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    ShortcutDirection bike, std::string& failure
 ){
-    if (!get_on_bike(env, context, failure)){
+    if (!get_on_bike(env, context, bike, failure)){
         return false;
     }
     pbf_wait(context, 800ms);
