@@ -39,6 +39,10 @@ namespace PokemonBDSP{
 using namespace Pokemon;
 
 
+//  The player and the NPC whose eyes roll for blinks at the lake.
+const uint8_t LAKE_HUMANOIDS = 2;
+
+
 //  The starter picked in the option, which lists them by slug.
 static BdspStarter starter_from_slug(const std::string& slug){
     if (slug == "chimchar"){
@@ -215,7 +219,7 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
     //  Expected wait duration at the lake after a long skip
     double longest_skip = MAX_SKIP_MINUTES * BDSP_SKIP_ADVANCES_PER_MINUTE;
     double lake_minutes = bdsp_lake_advances_needed(longest_skip)
-        * BDSP_HUMANOID_TICK_SECONDS / (target_info.observation_humanoids * 60.0);
+        * BDSP_HUMANOID_TICK_SECONDS / (LAKE_HUMANOIDS * 60.0);
     if (lake_minutes > MAX_TARGET_WAIT_MINUTES){
         throw UserSetupError(env.logger(),
             "A skip of up to " + std::to_string((uint16_t)MAX_SKIP_MINUTES)
@@ -342,7 +346,7 @@ struct StarterRng::Attempt{
     BlinkRecovery recovery;
 
     double lead_seconds = 0;    //  the soonest a press can be, from leaving the blinks
-    BdspTimelineContext timeline;   //  with the correction applied
+    StarterTimeline timeline;       //  with the correction applied
     TargetSelectionResult selection;
     //  False if the clock could not be confirmed just before the press.
     bool clock_trusted = true;
@@ -367,11 +371,10 @@ bool StarterRng::watch_lake_eyes(
 bool StarterRng::solve_lake_state(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    const BdspRngTargetInfo& target_info = bdsp_rng_target_info(BdspRngTarget::Starter);
     const BdspSkipResult& skip = attempt.skip;
 
     BlinkRecoveryConfig& blink_config = attempt.blink_config;
-    blink_config.humanoids = target_info.observation_humanoids;
+    blink_config.humanoids = LAKE_HUMANOIDS;
     blink_config.tick_seconds = GameSettings::instance().BLINK_TICK_SECONDS;
     blink_config.press_delay_seconds = GameSettings::instance().press_delay_seconds();
     blink_config.slots = eye_slots(lake_eyes());
@@ -424,7 +427,7 @@ bool StarterRng::choose_target(SingleSwitchProgramEnvironment& env, Attempt& att
         attempt.lead_seconds * recovery.clock.humanoids / recovery.clock.tick_seconds
     ) + 1;
 
-    attempt.timeline = target_info.timeline;
+    attempt.timeline = StarterTimeline{};
     attempt.timeline.advances_after_accept = (uint32_t)std::max<int64_t>(
         0, (int64_t)attempt.timeline.advances_after_accept + m_correction.value()
     );
@@ -497,7 +500,7 @@ bool StarterRng::hold_for_press(
 bool StarterRng::run_timeline(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    const BdspTimelineContext& timeline = attempt.timeline;
+    const StarterTimeline& timeline = attempt.timeline;
     const TargetSelectionResult& selection = attempt.selection;
     const PressSchedule& schedule = selection.schedule;
     uint64_t press_advance = selection.press_advance;

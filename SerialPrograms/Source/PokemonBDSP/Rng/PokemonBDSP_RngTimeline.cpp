@@ -20,22 +20,17 @@ using namespace Pokemon;
 
 namespace{
 
-enum class TimelineEventType : uint8_t{
-    HumanoidTick = 0,
-    PokemonBlink = 1,
-};
-
-struct TimelineEvent{
+//  A Starly's next blink.
+struct StarlyBlink{
     double time_seconds;
-    TimelineEventType type;
     uint8_t index;
 
     //  Member order is the tie-break
-    auto operator<=>(const TimelineEvent&) const = default;
+    auto operator<=>(const StarlyBlink&) const = default;
 };
 
-using TimelineQueue = std::priority_queue<
-    TimelineEvent, std::vector<TimelineEvent>, std::greater<TimelineEvent>
+using BlinkQueue = std::priority_queue<
+    StarlyBlink, std::vector<StarlyBlink>, std::greater<StarlyBlink>
 >;
 
 }
@@ -54,33 +49,24 @@ static void spend_advances(
 
 BdspTimelineResult simulate_timeline(
     Xorshift128 rng,
-    const BdspTimelineContext& context,
+    const StarterTimeline& timeline,
     uint64_t max_advances
 ){
     BdspTimelineResult result;
     double now = 0.0;
 
-    spend_advances(result, rng, now, 1);
-    if (context.plus_one_on_menu_close){
-        spend_advances(result, rng, now, 1);
-    }
+    //  Opening the briefcase, then the first burst.
+    spend_advances(result, rng, now, 1 + (uint64_t)timeline.first_burst);
 
-    now += context.white_delay_seconds;
-
-    spend_advances(result, rng, now, context.advance_delay);
-
-    TimelineQueue queue;
-    for (uint8_t c = 0; c < context.humanoids; c++){
-        queue.push(TimelineEvent{now + BDSP_HUMANOID_TICK_SECONDS, TimelineEventType::HumanoidTick, c});
-    }
-    for (uint8_t c = 0; c < context.pokemon_models; c++){
+    BlinkQueue queue;
+    for (uint8_t c = 0; c < timeline.starly; c++){
         double interval = bdsp_pokemon_blink_interval(rng.next());
         result.advance_times.emplace_back(now);
-        queue.push(TimelineEvent{now + interval, TimelineEventType::PokemonBlink, c});
+        queue.push(StarlyBlink{now + interval, c});
     }
 
-    uint64_t events_handled = 0;
-    bool second_delay_spent = false;
+    uint64_t blinks = 0;
+    bool second_burst_spent = false;
 
     while (result.advance_times.size() < max_advances){
         if (queue.empty()){
@@ -88,33 +74,20 @@ BdspTimelineResult simulate_timeline(
             return result;
         }
 
-        TimelineEvent event = queue.top();
+        StarlyBlink blink = queue.top();
         queue.pop();
-        now = event.time_seconds;
+        now = blink.time_seconds;
 
-        if (context.advance_delay_2 != 0
-            && !second_delay_spent
-            && events_handled >= context.advance_delay_2_after_events
-        ){
-            spend_advances(result, rng, now, context.advance_delay_2);
-            second_delay_spent = true;
+        if (!second_burst_spent && blinks >= timeline.second_burst_after_blinks){
+            spend_advances(result, rng, now, timeline.second_burst);
+            second_burst_spent = true;
         }
 
-        switch (event.type){
-        case TimelineEventType::HumanoidTick:
-            rng.next();
-            result.advance_times.emplace_back(now);
-            event.time_seconds += BDSP_HUMANOID_TICK_SECONDS;
-            break;
+        blink.time_seconds += bdsp_pokemon_blink_interval(rng.next());
+        result.advance_times.emplace_back(now);
 
-        case TimelineEventType::PokemonBlink:
-            event.time_seconds += bdsp_pokemon_blink_interval(rng.next());
-            result.advance_times.emplace_back(now);
-            break;
-        }
-
-        queue.push(event);
-        events_handled++;
+        queue.push(blink);
+        blinks++;
     }
 
     result.end_state = rng.state();

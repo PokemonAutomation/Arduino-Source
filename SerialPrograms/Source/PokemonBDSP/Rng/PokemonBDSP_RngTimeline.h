@@ -18,15 +18,18 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
-struct BdspTimelineContext{
-    uint8_t humanoids = 1;
-    uint8_t pokemon_models = 0;
-    double white_delay_seconds = 0;
-    uint32_t advance_delay = 0;
-    uint32_t advance_delay_2 = 0;
-    uint32_t advance_delay_2_after_events = 10;
-    bool plus_one_on_menu_close = false;
-    uint32_t advances_after_accept = 0;
+//  What happens to the RNG after the briefcase is opened in the starter scene.
+//  Nobody's eyes roll for blinks here, only the two Starly's.
+//  Opening the briefcase takes one roll, then a burst of rolls comes,
+//  then each Starly's first blink is drawn.
+//  After some Starly blinks a second burst comes.
+//  The starter is made a fixed number of advances after it is accepted.
+struct StarterTimeline{
+    uint8_t starly = 2;
+    uint32_t first_burst = 41;
+    uint32_t second_burst = 48;
+    uint32_t second_burst_after_blinks = 10;
+    uint32_t advances_after_accept = 65;
 };
 
 
@@ -41,9 +44,10 @@ struct BdspTimelineResult{
 };
 
 
+//  The time of each advance after the briefcase is opened, up to "max_advances".
 BdspTimelineResult simulate_timeline(
     Pokemon::Xorshift128 rng,
-    const BdspTimelineContext& context,
+    const StarterTimeline& timeline,
     uint64_t max_advances
 );
 
