@@ -281,7 +281,7 @@ private:
     // source 1: a dropdown menu for all pokemon forms
     Pokemon::HomeSpriteSelectCell FORM_LABEL;
     // the database to initialize CUSTOM_SET_LABEL
-    StringSelectDatabase CUSTOM_LABEL_DATABASE;
+    std::shared_ptr<StringSelectDatabase> CUSTOM_LABEL_DATABASE;
     // source 2: a dropdown menu for custom labels
     StringSelectCell CUSTOM_SET_LABEL;
     // source 3: editable text input
