@@ -108,14 +108,14 @@ void GiftReset::program(SingleSwitchProgramEnvironment& env, CancellableScope& s
         if (ret != 0){
             stats.errors++;
             env.update_stats();
-            env.log("Failed to receive gift Pokemon.", COLOR_RED);
+            env.log_error("Failed to receive gift Pokemon.");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "Failed to receive gift Pokemon.",
                 env.console
             );
         }else{
-            env.log("Received gift Pokemon.");
+            env.log_info("Received gift Pokemon.");
         }
         send_program_status_notification(
             env, NOTIFICATION_STATUS_UPDATE,
@@ -123,7 +123,7 @@ void GiftReset::program(SingleSwitchProgramEnvironment& env, CancellableScope& s
         );
 
         if (EXTRA_DIALOG){
-            env.log("Persian/Arcanine selected. Mashing B to exit dialog.");
+            env.log_info("Persian/Arcanine selected. Mashing B to exit dialog.");
             pbf_mash_button(context, BUTTON_B, 4100ms);
             context.wait_for_all_requests();
         }
@@ -133,26 +133,26 @@ void GiftReset::program(SingleSwitchProgramEnvironment& env, CancellableScope& s
         context.wait_for_all_requests();
 
         //Open menu, open party, open boxes
-        env.log("Opening boxes.");
+        env.log_info("Opening boxes.");
         pbf_press_button(context, BUTTON_X, 200ms, 500ms);
         pbf_press_button(context, BUTTON_A, 200ms, 1500ms);
         pbf_press_button(context, BUTTON_Y, 200ms, 2000ms);
         context.wait_for_all_requests();
 
         //Sort by order caught
-        env.log("Sorting by order caught.");
+        env.log_info("Sorting by order caught.");
         pbf_press_button(context, BUTTON_Y, 200ms, 1000ms);
         pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
         pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
         context.wait_for_all_requests();
 
         //Press left to go to last (most recent) Pokemon
-        env.log("Opening summary of most recent Pokemon.");
+        env.log_info("Opening summary of most recent Pokemon.");
         pbf_move_joystick(context, {-1, 0}, 100ms, 100ms);
         context.wait_for_all_requests();
 
         //View summary - it takes a moment to load
-        env.log("Viewing summary.");
+        env.log_info("Viewing summary.");
         pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
         pbf_move_joystick(context, {0, -1}, 100ms, 100ms);
         pbf_move_joystick(context, {0, -1}, 100ms, 100ms);
@@ -168,13 +168,13 @@ void GiftReset::program(SingleSwitchProgramEnvironment& env, CancellableScope& s
         bool check = shiny_checker.read(env.console.logger(), screen);
 
         if (check){
-            env.log("Shiny detected!");
+            env.log_info("Shiny detected!");
             stats.shinies++;
             env.update_stats();
             send_program_notification(env, NOTIFICATION_SHINY, COLOR_YELLOW, "Shiny found!", {}, "", screen, true);
             shiny_found = true;
         }else{
-            env.log("Not shiny. Resetting game.");
+            env.log_info("Not shiny. Resetting game.");
             send_program_status_notification(
                 env, NOTIFICATION_STATUS_UPDATE,
                 "Not shiny. Resetting game."

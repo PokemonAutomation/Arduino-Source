@@ -94,7 +94,7 @@ bool LegendaryReset::run_encounter(SingleSwitchProgramEnvironment& env, JoyconCo
     });
     BattleArrowWatcher battle_started(COLOR_RED, {0.546, 0.863, 0.045, 0.068});
 
-    env.log("Starting battle.");
+    env.log_info("Starting battle.");
     switch (TARGET){
     case Target::mewtwo:
         pbf_mash_button(context, BUTTON_A, 3000ms);
@@ -122,7 +122,7 @@ bool LegendaryReset::run_encounter(SingleSwitchProgramEnvironment& env, JoyconCo
                 {{battle_started}}
             );
             if (ret == 0){
-                env.log("HP boxes detected.");
+                env.log_debug("HP boxes detected.");
             }else{
                 stats.errors++;
                 env.update_stats();
@@ -138,10 +138,10 @@ bool LegendaryReset::run_encounter(SingleSwitchProgramEnvironment& env, JoyconCo
     );
     shiny_detector.throw_if_no_sound();
     if (res == 0){
-        env.log("Shiny detected!");
+        env.log_info("Shiny detected!");
         return true;
     }
-    env.log("Shiny not found.");
+    env.log_info("Shiny not found.");
 
     return false;
 }
@@ -188,7 +188,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, CancellableSco
                 break;
             }
 
-            env.log("No shiny found. Resetting game.");
+            env.log_info("No shiny found. Resetting game.");
             send_program_status_notification(
                 env, NOTIFICATION_STATUS_UPDATE,
                 "No shiny found. Resetting game."
@@ -213,7 +213,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, CancellableSco
                 if (current_time() - start > std::chrono::minutes(5)){
                     stats.errors++;
                     env.update_stats();
-                    env.log("Timed out during battle after 5 minutes.", COLOR_RED);
+                    env.log_error("Timed out during battle after 5 minutes.");
                     OperationFailedExceptionWithScreenshot::fire(
                         ErrorReportMode::SEND_ERROR_REPORT,
                         "Timed out during battle after 5 minutes.",
@@ -230,14 +230,14 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, CancellableSco
                 );
                 switch (ret){
                 case 0:
-                    env.log("Detected battle menu. Mashing A to attack.");
+                    env.log_debug("Detected battle menu. Mashing A to attack.");
                     pbf_mash_button(context, BUTTON_A, 3000ms);
                     context.wait_for_all_requests();
                     break;
                 default:
                     stats.errors++;
                     env.update_stats();
-                    env.log("Timed out during battle. Stuck, crashed, or took more than 30 seconds for a turn.", COLOR_RED);
+                    env.log_error("Timed out during battle. Stuck, crashed, or took more than 30 seconds for a turn.");
                     OperationFailedExceptionWithScreenshot::fire(
                         ErrorReportMode::SEND_ERROR_REPORT,
                         "Timed out during battle. Stuck, crashed, or took more than 30 seconds for a turn.",
@@ -250,7 +250,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, CancellableSco
     );
     switch (res){
     case 0:
-        env.log("Catching menu detected.");
+        env.log_debug("Catching menu detected.");
         send_program_status_notification(
             env, NOTIFICATION_STATUS_UPDATE,
             "Catching menu detected."

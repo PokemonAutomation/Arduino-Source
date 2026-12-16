@@ -93,7 +93,7 @@ void AlolanTrade::run_trade(SingleSwitchProgramEnvironment& env, JoyconContext& 
     );
     context.wait_for_all_requests();
     if (ret != 0){
-        env.log("Failed to start trade.", COLOR_RED);
+        env.log_error("Failed to start trade.");
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -102,7 +102,7 @@ void AlolanTrade::run_trade(SingleSwitchProgramEnvironment& env, JoyconContext& 
             env.console
         );
     }else{
-        env.log("Trade started.");
+        env.log_info("Trade started.");
     }
 
     //Wait for trade to complete.
@@ -116,14 +116,14 @@ void AlolanTrade::run_trade(SingleSwitchProgramEnvironment& env, JoyconContext& 
     if (ret2 != 0){
         stats.errors++;
         env.update_stats();
-        env.log("Did not detect end of trade.", COLOR_RED);
+        env.log_error("Did not detect end of trade.");
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
             "Did not detect end of trade.",
             env.console
         );
     }else{
-        env.log("Trade completed.");
+        env.log_info("Trade completed.");
     }
 
     //Summary will appear the first time you trade in a session(?)
@@ -169,14 +169,14 @@ void AlolanTrade::program(SingleSwitchProgramEnvironment& env, CancellableScope&
     while (!shiny_found){
         //Run trades
         for (uint32_t i = 0; i < NUM_TRADES; i++){
-            env.log("Running trade.");
+            env.log_info("Running trade.");
             run_trade(env, context);
 
             stats.trades++;
             env.update_stats();
         }
 
-        env.log("Done trading. Checking boxes.");
+        env.log_info("Done trading. Checking boxes.");
         send_program_status_notification(
             env, NOTIFICATION_STATUS_UPDATE,
             "Done trading. Checking boxes."
@@ -198,21 +198,21 @@ void AlolanTrade::program(SingleSwitchProgramEnvironment& env, CancellableScope&
         context.wait_for_all_requests();
 
         //Open menu, open party, open boxes
-        env.log("Opening boxes.");
+        env.log_info("Opening boxes.");
         pbf_press_button(context, BUTTON_X, 200ms, 500ms);
         pbf_press_button(context, BUTTON_A, 200ms, 1500ms);
         pbf_press_button(context, BUTTON_Y, 200ms, 2000ms);
         context.wait_for_all_requests();
 
         //Sort by order caught
-        env.log("Sorting by order caught.");
+        env.log_info("Sorting by order caught.");
         pbf_press_button(context, BUTTON_Y, 200ms, 1000ms);
         pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
         pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
         context.wait_for_all_requests();
 
         //Press left to go to last (most recent) Pokemon
-        env.log("Opening summary of most recent Pokemon.");
+        env.log_info("Opening summary of most recent Pokemon.");
         pbf_move_joystick(context, {-1, 0}, 100ms, 100ms);
         context.wait_for_all_requests();
 
@@ -227,21 +227,21 @@ void AlolanTrade::program(SingleSwitchProgramEnvironment& env, CancellableScope&
         context.wait_for_all_requests();
 
         //Now check for shinies. Check everything that was traded.
-        env.log("Checking received Pokemon.");
+        env.log_info("Checking received Pokemon.");
         for (uint32_t i = 0; i < NUM_TRADES; i++){
             VideoSnapshot screen = env.console.video().snapshot();
             ShinySymbolDetector shiny_checker(COLOR_YELLOW);
             bool check = shiny_checker.read(env.console.logger(), screen);
 
             if (check){
-                env.log("Shiny detected!");
+                env.log_info("Shiny detected!");
                 stats.shinies++;
                 env.update_stats();
                 send_program_notification(env, NOTIFICATION_SHINY, COLOR_YELLOW, "Shiny found!", {}, "", screen, true);
                 shiny_found = true;
 
                 //Back out to menu and favorite the shiny.
-                env.log("Favoriting shiny.");
+                env.log_info("Favoriting shiny.");
                 pbf_press_button(context, BUTTON_B, 200ms, 5000ms);
                 pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
                 pbf_move_joystick(context, {0, +1}, 100ms, 100ms);
@@ -252,7 +252,7 @@ void AlolanTrade::program(SingleSwitchProgramEnvironment& env, CancellableScope&
                 pbf_press_button(context, BUTTON_B, 200ms, 800ms);
 
                 //Go into summary again
-                env.log("Navigating back into summary.");
+                env.log_info("Navigating back into summary.");
                 pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
                 pbf_move_joystick(context, {0, -1}, 100ms, 100ms);
                 pbf_move_joystick(context, {0, -1}, 100ms, 100ms);
@@ -261,7 +261,7 @@ void AlolanTrade::program(SingleSwitchProgramEnvironment& env, CancellableScope&
                 pbf_wait(context, 5000ms);
                 context.wait_for_all_requests();
             }else{
-                env.log("Not shiny.");
+                env.log_info("Not shiny.");
             }
 
             //Move left, check next.
@@ -271,7 +271,7 @@ void AlolanTrade::program(SingleSwitchProgramEnvironment& env, CancellableScope&
         }
         
         if (!shiny_found){
-            env.log("Out of Pokemon to trade and no shiny found. Resetting game.");
+            env.log_info("Out of Pokemon to trade and no shiny found. Resetting game.");
             send_program_status_notification(
                 env, NOTIFICATION_STATUS_UPDATE,
                 "Out of Pokemon to trade and no shiny found. Resetting game."
