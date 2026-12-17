@@ -73,7 +73,7 @@ TurboMacro::TurboMacro()
 }
 
 
-void TurboMacro::program(SingleSwitchProgramEnvironment& env, CancellableScope& scope){
+void TurboMacro::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
 
     //  Connect the controller.
     //pbf_press_button(context, BUTTON_LCLICK, 40ms, 40ms);
@@ -81,14 +81,14 @@ void TurboMacro::program(SingleSwitchProgramEnvironment& env, CancellableScope& 
     TurboMacro_Descriptor::Stats& stats = env.current_stats<TurboMacro_Descriptor::Stats>();
     for (uint32_t c = 0; c < LOOP || LOOP == 0; c++){
         send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE);
-        stats.commands_sent += TABLE.run(scope, env.console.controller());
+        stats.commands_sent += TABLE.run(context, context.controller());
         stats.macro_loops++;
         env.update_stats();
     }
 
     //  Commands are queued on the controller. Wait for all of them to finish
     //  before notifying that the program is done.
-    env.console.controller().wait_for_all(&scope);
+    context.wait_for_all_requests();
 
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);
 }

@@ -30,7 +30,7 @@ public:
     using Descriptor = TurboMacro_Descriptor;
     TurboMacro();
 
-    virtual void program(SingleSwitchProgramEnvironment& env, CancellableScope& scope) override;
+    virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 
 private:
