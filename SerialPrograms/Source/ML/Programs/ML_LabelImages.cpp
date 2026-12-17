@@ -899,11 +899,14 @@ void LabelImages::load_custom_label_set(const std::string& json_path){
             COLOR_RED
         );
         return;
+    }catch (InternalProgramError& e){
+        m_system.logger().log(
+            "Invalid custom label set " + json_path + ". Probably duplicate label? " + e.message(),
+            COLOR_RED
+        );
+        return;
     }
 
-    m_system.logger().log(
-        "Loaded " + std::to_string(new_database.size()) + " custom labels from " + json_path
-    );
     if (new_database.size() == 0){
         m_system.logger().log(
             "Custom label set " + json_path + " does not contain any labels. Ignoring.",
@@ -911,6 +914,10 @@ void LabelImages::load_custom_label_set(const std::string& json_path){
         );
         return;
     }
+
+    m_system.logger().log(
+        "Loaded " + std::to_string(new_database.size()) + " custom labels from " + json_path
+    );
 
     // Swap the cell's list of choices through the cell itself, so that the swap
     // happens under the cell's lock and the current selection is remapped onto

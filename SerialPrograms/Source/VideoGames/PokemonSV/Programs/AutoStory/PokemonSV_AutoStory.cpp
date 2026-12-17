@@ -161,7 +161,7 @@ const std::shared_ptr<const StringSelectDatabase>& ALL_SEGMENTS_SELECT_DATABASE(
 
 const std::shared_ptr<const StringSelectDatabase>& TUTORIAL_SEGMENTS_SELECT_DATABASE(){
     static const std::shared_ptr<const StringSelectDatabase> database_ptr =
-        std::make_shared<StringSelectDatabase>( make_story_select_database(
+        std::make_shared<StringSelectDatabase>(make_story_select_database(
         ALL_AUTO_STORY_SEGMENT_LIST(), 0, INDEX_OF_LAST_TUTORIAL_SEGMENT + 1
     ));
     return database_ptr;
@@ -169,7 +169,7 @@ const std::shared_ptr<const StringSelectDatabase>& TUTORIAL_SEGMENTS_SELECT_DATA
 
 const std::shared_ptr<const StringSelectDatabase>& MAINSTORY_SEGMENTS_SELECT_DATABASE(){
     static const std::shared_ptr<const StringSelectDatabase> database_ptr =
-        std::make_shared<StringSelectDatabase>( make_story_select_database(
+        std::make_shared<StringSelectDatabase>(make_story_select_database(
         ALL_AUTO_STORY_SEGMENT_LIST(), INDEX_OF_LAST_TUTORIAL_SEGMENT + 1, ALL_AUTO_STORY_SEGMENT_LIST().size()
     ));
     return database_ptr;
@@ -303,7 +303,7 @@ const std::vector<std::unique_ptr<AutoStory_Checkpoint>>& ALL_AUTO_STORY_CHECKPO
 
 const std::shared_ptr<const StringSelectDatabase>& ALL_CHECKPOINTS_SELECT_DATABASE(){
     static const std::shared_ptr<const StringSelectDatabase> database_ptr =
-        std::make_shared<StringSelectDatabase>( make_story_select_database(
+        std::make_shared<StringSelectDatabase>(make_story_select_database(
         ALL_AUTO_STORY_CHECKPOINT_LIST(), 0, ALL_AUTO_STORY_CHECKPOINT_LIST().size()
     ));
     return database_ptr;
@@ -311,7 +311,7 @@ const std::shared_ptr<const StringSelectDatabase>& ALL_CHECKPOINTS_SELECT_DATABA
 
 const std::shared_ptr<const StringSelectDatabase>& TUTORIAL_CHECKPOINTS_SELECT_DATABASE(){
     static const std::shared_ptr<const StringSelectDatabase> database_ptr =
-        std::make_shared<StringSelectDatabase>( make_story_select_database(
+        std::make_shared<StringSelectDatabase>(make_story_select_database(
         ALL_AUTO_STORY_CHECKPOINT_LIST(), 0, INDEX_OF_LAST_TUTORIAL_CHECKPOINT + 1
     ));
     return database_ptr;
@@ -319,7 +319,7 @@ const std::shared_ptr<const StringSelectDatabase>& TUTORIAL_CHECKPOINTS_SELECT_D
 
 const std::shared_ptr<const StringSelectDatabase>& MAINSTORY_CHECKPOINTS_SELECT_DATABASE(){
     static const std::shared_ptr<const StringSelectDatabase> database_ptr =
-        std::make_shared<StringSelectDatabase>( make_story_select_database(
+        std::make_shared<StringSelectDatabase>(make_story_select_database(
         ALL_AUTO_STORY_CHECKPOINT_LIST(), INDEX_OF_LAST_TUTORIAL_CHECKPOINT + 1, ALL_AUTO_STORY_CHECKPOINT_LIST().size()
     ));
     return database_ptr;
