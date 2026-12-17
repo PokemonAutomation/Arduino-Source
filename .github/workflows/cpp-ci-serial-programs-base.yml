@@ -110,9 +110,17 @@ jobs:
         if: startsWith(inputs.os, 'mac')
         run: |
           cd Arduino-Source
+          # GitHub's macOS images disable Homebrew auto-updates. Refresh the formulae so we
+          # pick up rebuilds such as opencv@4 for FFmpeg 9.1_1 (Homebrew/homebrew-core#332342).
+          brew update
+
           # libsodium, openssl@3, opus and pkgconf are libdpp's dependencies, installed here so
           # their versions can go into the libdpp cache key below.
           brew install opencv@4 onnxruntime ccache libsodium openssl@3 opus pkgconf sdl3
+
+          # Catch incompatible OpenCV and FFmpeg bottles before building SerialPrograms.
+          brew list --versions opencv@4 ffmpeg
+          python3 -c 'import ctypes, sys; ctypes.CDLL(sys.argv[1])' "$(brew --prefix opencv@4)/lib/libopencv_videoio.dylib"
 
           brew tap-new --no-git PA/libdpp
           brew trust PA/libdpp
