@@ -123,6 +123,8 @@ private:
     struct FrameState {
         explicit FrameState(Logger& logger)
             : cache(logger)
+            , m_logger(logger)
+            , m_stats_frame_age("QuickWidget Frame Age", "ms", 1000, std::chrono::seconds(10))
         {}
         VideoFrameCache cache;
 
@@ -147,6 +149,13 @@ private:
         //  GUI thread, like the queued lambdas), so a pending event can't
         //  outlive the source.
         std::function<void(WallClock)> report_rendered;
+
+        //  Age of each frame when it reaches the display: the time between the
+        //  frame arriving in the cache and the GUI thread rendering it. A large
+        //  value means the GUI thread was slow to process the queued delivery.
+        //  Reported periodically, in the same manner as the ConvertFrame stats.
+        Logger& m_logger;
+        PeriodicStatsReporterI32 m_stats_frame_age;
     };
 
     std::shared_ptr<FrameState> m_frame_state;

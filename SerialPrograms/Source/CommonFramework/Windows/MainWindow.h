@@ -13,6 +13,7 @@
 #include "CommonFramework/Environment/SystemSleep.h"
 #include "CommonFramework/Panels/PanelTools.h"
 #include "CommonFramework/Panels/PanelSession.h"
+#include "CommonFramework/Tools/GuiThreadHeartbeat.h"
 
 class QVBoxLayout;
 class QLabel;
@@ -83,6 +84,9 @@ private:
 
     std::unique_ptr<ButtonDiagram> m_button_diagram;
     std::unique_ptr<LoggerWindow> m_output_window;
+
+    //  Periodically reports how late the GUI thread's event loop runs.
+    GuiThreadHeartbeat m_gui_heartbeat;
 
     QLabel* m_sleep_text;
     QCheckBox* m_sleep_box;

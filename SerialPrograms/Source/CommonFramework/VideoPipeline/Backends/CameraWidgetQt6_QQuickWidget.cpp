@@ -250,6 +250,14 @@ QWidget* CameraVideoSource::make_display_QtWidget(QWidget* parent){
                 if (qt_frame == nullptr){
                     return;
                 }
+
+                //  How old this frame is when it reaches the display: the time
+                //  between it arriving in the cache and this render.
+                uint32_t age_us = (uint32_t)std::chrono::duration_cast<std::chrono::microseconds>(
+                    current_time() - timestamp
+                ).count();
+                frame_state->m_stats_frame_age.report_data(frame_state->m_logger, age_us);
+
                 qml_sink->setVideoFrame(*qt_frame);
                 frame_state->report_rendered(current_time());
             }, Qt::QueuedConnection);
