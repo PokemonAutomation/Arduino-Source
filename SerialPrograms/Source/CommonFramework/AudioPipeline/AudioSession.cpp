@@ -70,6 +70,11 @@ void AudioSession::save(AudioOption& option) const{
     option = m_option;
 }
 void AudioSession::load(const AudioOption& option){
+    std::shared_ptr<const AudioSourceDescriptor> input_source;
+    AudioInputChoice input_choice;
+    AudioDeviceInfo output_device;
+    double volume;
+    AudioOption::AudioDisplayType display_type;
     {
         std::lock_guard<Mutex> lg(m_lock);
         signal_pre_input_change();
@@ -86,12 +91,21 @@ void AudioSession::load(const AudioOption& option){
         }
 
         m_devices->set_audio_sink(m_option.m_output_device, m_option.m_volume);
+
+        //  Snapshot the values for the listeners below. They run outside of the
+        //  lock, so they must not read m_option directly. This is why load()
+        //  does not use signal_post_input_change()/signal_post_output_change().
+        input_source = m_option.m_input_source;
+        input_choice = m_option.m_input_choice;
+        output_device = m_option.m_output_device;
+        volume = m_option.m_volume;
+        display_type = m_option.m_display_type;
     }
 
-    signal_post_input_change();
-    signal_post_output_change();
-    m_listeners.run_method(&StateListener::post_volume_change, m_option.volume());
-    m_listeners.run_method(&StateListener::post_display_change, m_option.m_display_type);
+    m_listeners.run_method(&StateListener::post_input_change, input_source, input_choice);
+    m_listeners.run_method(&StateListener::post_output_change, output_device);
+    m_listeners.run_method(&StateListener::post_volume_change, volume);
+    m_listeners.run_method(&StateListener::post_display_change, display_type);
 }
 std::shared_ptr<AudioSourceDescriptor> AudioSession::input_source() const{
     std::lock_guard<Mutex> lg(m_lock);
@@ -182,7 +196,7 @@ void AudioSession::set_volume(double volume){
         m_devices->set_sink_volume(volume);
         m_option.m_volume = volume;
     }
-    m_listeners.run_method(&StateListener::post_volume_change, m_option.volume());
+    m_listeners.run_method(&StateListener::post_volume_change, volume);
 }
 void AudioSession::set_display(AudioOption::AudioDisplayType display){
     {
@@ -192,9 +206,10 @@ void AudioSession::set_display(AudioOption::AudioDisplayType display){
         }
         m_option.m_display_type = display;
     }
-    m_listeners.run_method(&StateListener::post_display_change, m_option.m_display_type);
+    m_listeners.run_method(&StateListener::post_display_change, display);
 }
 
+//  The helpers below read m_option, so the caller must hold m_lock.
 bool AudioSession::sanitize_choice(){
     return m_option.m_input_source &&
         m_option.m_input_source->sanitize_desired_format(m_logger, m_option.m_input_choice);
@@ -243,10 +258,15 @@ void AudioSession::on_fft(size_t sample_rate, std::shared_ptr<const AlignedVecto
 }
 void AudioSession::on_watchdog_timeout(){
 //    m_logger.log("AudioSession::on_watchdog_timeout()", COLOR_RED);
-    if (m_option.m_input_source == nullptr ||
-        m_option.m_input_source->type == AudioSourceType::None
-    ){
-        return;
+    //  This runs on the watchdog thread, so m_option must be read under m_lock.
+    //  (reset() takes the lock itself, so the check is in its own scope.)
+    {
+        std::lock_guard<Mutex> lg(m_lock);
+        if (m_option.m_input_source == nullptr ||
+            m_option.m_input_source->type == AudioSourceType::None
+        ){
+            return;
+        }
     }
 
     uint8_t watchdog_timeout = GlobalSettings::instance().AUDIO_PIPELINE->AUTO_RESET_SECONDS;
