@@ -50,10 +50,12 @@ public:
     StringSelectDatabase(const StringSelectDatabase&);
     StringSelectDatabase& operator=(const StringSelectDatabase&);
 
+
 public:
     StringSelectDatabase();
     void add_entry(StringSelectEntry entry);
     size_t size() const;
+
 
 public:
     const std::vector<StringSelectEntry>& case_list() const;
@@ -66,6 +68,7 @@ public:
 
     //  If not found, return SIZE_MAX
     size_t search_index_by_name(const std::string& display_name) const;
+
 
 private:
     struct Data;
@@ -95,6 +98,7 @@ public:
     StringSelectCell(const StringSelectCell&) = delete;
     void operator=(const StringSelectCell&) = delete;
 
+
 public:
     //  The list of choices and the current choice at one moment.
     //  This never changes, even if the cell does.
@@ -103,6 +107,7 @@ public:
         size_t default_index;
         size_t index;
     };
+
 
 public:
     StringSelectCell(
@@ -189,6 +194,7 @@ public:
     {}
 
     const std::string& label() const{ return m_label; }
+
 
 private:
     std::string m_label;
