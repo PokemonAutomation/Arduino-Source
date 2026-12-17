@@ -45,7 +45,7 @@ private:
 
     OCR::LanguageOCROption LANGUAGE;
 
-    StringSelectDatabase POKEMON_DATABASE;
+    std::shared_ptr<const StringSelectDatabase> POKEMON_DATABASE;
     StringSelectOption POKEMON;
 
     SimpleIntegerOption<uint8_t> LEAPS;

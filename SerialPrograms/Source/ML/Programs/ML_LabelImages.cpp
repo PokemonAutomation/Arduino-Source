@@ -97,7 +97,7 @@ LabelImages::LabelImages(GameConsole::ConsoleSystemSession& system)
     , LABEL_TYPE_DATABASE(create_label_type_database())
     , LABEL_TYPE("<b>Select Label:</b>", LABEL_TYPE_DATABASE, LockMode::UNLOCK_WHILE_RUNNING, 0)
     , FORM_LABEL("bulbasaur")
-    , CUSTOM_LABEL_DATABASE(create_string_select_database({"mc"})) // mc for "main character"
+    , CUSTOM_LABEL_DATABASE(std::make_shared<StringSelectDatabase>(create_string_select_database({"mc"}))) // mc for "main character"
     , CUSTOM_SET_LABEL(CUSTOM_LABEL_DATABASE, LockMode::UNLOCK_WHILE_RUNNING, 0)
     , MANUAL_LABEL(false, LockMode::UNLOCK_WHILE_RUNNING, "", "Custom Label", true)
     , CUSTOM_LABEL_SET(
@@ -899,13 +899,32 @@ void LabelImages::load_custom_label_set(const std::string& json_path){
             COLOR_RED
         );
         return;
+    }catch (InternalProgramError& e){
+        m_system.logger().log(
+            "Invalid custom label set " + json_path + ". Probably duplicate label? " + e.message(),
+            COLOR_RED
+        );
+        return;
+    }
+
+    if (new_database.size() == 0){
+        m_system.logger().log(
+            "Custom label set " + json_path + " does not contain any labels. Ignoring.",
+            COLOR_RED
+        );
+        return;
     }
 
     m_system.logger().log(
         "Loaded " + std::to_string(new_database.size()) + " custom labels from " + json_path
     );
-    CUSTOM_LABEL_DATABASE = new_database;
+
+    // Swap the cell's list of choices through the cell itself, so that the swap
+    // happens under the cell's lock and the current selection is remapped onto
+    // the new list (falling back to the default if the old choice is gone).
+    CUSTOM_LABEL_DATABASE = std::make_shared<StringSelectDatabase>(std::move(new_database));
     m_loaded_custom_label_set_path = json_path;
+    CUSTOM_SET_LABEL.set_database(CUSTOM_LABEL_DATABASE, "");
 
     // if the current label is set by MANUAL_LABEL but its value appears in the newly loaded custom set,
     // the label UI should switch the label to be shown as part of the custom set.

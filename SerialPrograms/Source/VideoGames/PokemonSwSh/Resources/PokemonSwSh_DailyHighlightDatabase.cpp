@@ -19,6 +19,7 @@ DailyHighlightDatabase::DailyHighlightDatabase(const char* resource_path){
     JsonValue json = load_json_file(filepath);
     JsonObject& root = json.to_object_throw(filepath);
 
+    StringSelectDatabase database;
     for (auto& item : root){
         const std::string& slug = item.first;
         JsonObject& obj = item.second.to_object_throw(filepath);
@@ -29,8 +30,9 @@ DailyHighlightDatabase::DailyHighlightDatabase(const char* resource_path){
 
         std::string display_name = obj.get_string_throw("display_name", filepath);
         StringSelectEntry string_select_entry(slug, display_name);
-        m_stringselect_database.add_entry(string_select_entry);
+        database.add_entry(string_select_entry);
     }
+    m_stringselect_database = std::make_shared<StringSelectDatabase>(std::move(database));
 }
 
 std::pair<uint16_t, uint16_t> DailyHighlightDatabase::get_range_for_slug(const std::string& slug) const {

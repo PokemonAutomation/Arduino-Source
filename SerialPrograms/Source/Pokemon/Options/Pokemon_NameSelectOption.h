@@ -16,7 +16,7 @@ namespace Pokemon{
 struct PokemonNameSelectData{
     PokemonNameSelectData(const std::vector<std::string>& slugs);
     PokemonNameSelectData(const std::string& json_file_slugs);
-    StringSelectDatabase m_database;
+    std::shared_ptr<const StringSelectDatabase> m_database;
 };
 
 

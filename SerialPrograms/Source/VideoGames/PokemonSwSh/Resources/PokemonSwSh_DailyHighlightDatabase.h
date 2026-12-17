@@ -20,13 +20,13 @@ public:
     DailyHighlightDatabase(const char* resource_path);
 
     std::pair<uint16_t, uint16_t> get_range_for_slug(const std::string& slug) const;
-    const StringSelectDatabase& database() const {
+    const std::shared_ptr<const StringSelectDatabase>& database() const {
         return m_stringselect_database;
     }
 
 private:
     std::map<std::string, std::pair<uint16_t, uint16_t>> m_slug_to_range;
-    StringSelectDatabase m_stringselect_database;
+    std::shared_ptr<const StringSelectDatabase> m_stringselect_database;
 };
 
 

@@ -11,7 +11,7 @@ namespace NintendoSwitch{
 namespace PokemonSV{
 
 
-const StringSelectDatabase& ALL_POKEMON_NAMES();
+const std::shared_ptr<const StringSelectDatabase>& ALL_POKEMON_NAMES();
 
 
 

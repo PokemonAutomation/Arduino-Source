@@ -17,7 +17,7 @@ namespace PokemonBDSP{
 StringSelectDatabase make_name_database(const std::vector<std::string>& slugs);
 StringSelectDatabase make_name_database(const char* json_file_slugs);
 
-const StringSelectDatabase& ALL_POKEMON_NAMES();
+const std::shared_ptr<const StringSelectDatabase>& ALL_POKEMON_NAMES();
 
 
 

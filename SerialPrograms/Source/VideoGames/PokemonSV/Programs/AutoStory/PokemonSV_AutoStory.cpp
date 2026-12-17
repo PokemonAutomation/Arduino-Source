@@ -151,25 +151,28 @@ const std::vector<std::unique_ptr<AutoStory_Segment>>& ALL_AUTO_STORY_SEGMENT_LI
 }
 
 
-const StringSelectDatabase& ALL_SEGMENTS_SELECT_DATABASE(){
-    static StringSelectDatabase database = make_story_select_database(
-        ALL_AUTO_STORY_SEGMENT_LIST(), 0, ALL_AUTO_STORY_SEGMENT_LIST().size()
-    );
-    return database;
+const std::shared_ptr<const StringSelectDatabase>& ALL_SEGMENTS_SELECT_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database_ptr =
+        std::make_shared<StringSelectDatabase>(make_story_select_database(
+            ALL_AUTO_STORY_SEGMENT_LIST(), 0, ALL_AUTO_STORY_SEGMENT_LIST().size()
+        ));
+    return database_ptr;
 }
 
-const StringSelectDatabase& TUTORIAL_SEGMENTS_SELECT_DATABASE(){
-    static StringSelectDatabase database = make_story_select_database(
+const std::shared_ptr<const StringSelectDatabase>& TUTORIAL_SEGMENTS_SELECT_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database_ptr =
+        std::make_shared<StringSelectDatabase>(make_story_select_database(
         ALL_AUTO_STORY_SEGMENT_LIST(), 0, INDEX_OF_LAST_TUTORIAL_SEGMENT + 1
-    );
-    return database;
+    ));
+    return database_ptr;
 }
 
-const StringSelectDatabase& MAINSTORY_SEGMENTS_SELECT_DATABASE(){
-    static StringSelectDatabase database = make_story_select_database(
+const std::shared_ptr<const StringSelectDatabase>& MAINSTORY_SEGMENTS_SELECT_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database_ptr =
+        std::make_shared<StringSelectDatabase>(make_story_select_database(
         ALL_AUTO_STORY_SEGMENT_LIST(), INDEX_OF_LAST_TUTORIAL_SEGMENT + 1, ALL_AUTO_STORY_SEGMENT_LIST().size()
-    );
-    return database;
+    ));
+    return database_ptr;
 }
 
 std::vector<std::unique_ptr<AutoStory_Checkpoint>> make_autoStory_checkpoint_list(){
@@ -298,25 +301,28 @@ const std::vector<std::unique_ptr<AutoStory_Checkpoint>>& ALL_AUTO_STORY_CHECKPO
     return checkpoint_list;
 }
 
-const StringSelectDatabase& ALL_CHECKPOINTS_SELECT_DATABASE(){
-    static StringSelectDatabase database = make_story_select_database(
+const std::shared_ptr<const StringSelectDatabase>& ALL_CHECKPOINTS_SELECT_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database_ptr =
+        std::make_shared<StringSelectDatabase>(make_story_select_database(
         ALL_AUTO_STORY_CHECKPOINT_LIST(), 0, ALL_AUTO_STORY_CHECKPOINT_LIST().size()
-    );
-    return database;
+    ));
+    return database_ptr;
 }
 
-const StringSelectDatabase& TUTORIAL_CHECKPOINTS_SELECT_DATABASE(){
-    static StringSelectDatabase database = make_story_select_database(
+const std::shared_ptr<const StringSelectDatabase>& TUTORIAL_CHECKPOINTS_SELECT_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database_ptr =
+        std::make_shared<StringSelectDatabase>(make_story_select_database(
         ALL_AUTO_STORY_CHECKPOINT_LIST(), 0, INDEX_OF_LAST_TUTORIAL_CHECKPOINT + 1
-    );
-    return database;
+    ));
+    return database_ptr;
 }
 
-const StringSelectDatabase& MAINSTORY_CHECKPOINTS_SELECT_DATABASE(){
-    static StringSelectDatabase database = make_story_select_database(
+const std::shared_ptr<const StringSelectDatabase>& MAINSTORY_CHECKPOINTS_SELECT_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database_ptr =
+        std::make_shared<StringSelectDatabase>(make_story_select_database(
         ALL_AUTO_STORY_CHECKPOINT_LIST(), INDEX_OF_LAST_TUTORIAL_CHECKPOINT + 1, ALL_AUTO_STORY_CHECKPOINT_LIST().size()
-    );
-    return database;
+    ));
+    return database_ptr;
 }
 
 AutoStory_Descriptor::AutoStory_Descriptor()
@@ -393,7 +399,7 @@ AutoStory::AutoStory()
         "<b>End Segment:</b>", //<br>Program will stop after completing this segment.
         MAINSTORY_SEGMENTS_SELECT_DATABASE(),
         LockMode::UNLOCK_WHILE_RUNNING,
-        std::to_string(ALL_SEGMENTS_SELECT_DATABASE().case_list().size()-1)
+        std::to_string(ALL_SEGMENTS_SELECT_DATABASE()->case_list().size()-1)
     )       
     , START_CHECKPOINT_TUTORIAL(
         "<b>Start Checkpoint:</b>", //<br>Program will start with this checkpoint.
@@ -417,7 +423,7 @@ AutoStory::AutoStory()
         "<b>End Checkpoint:</b>", //<br>Program will stop after completing this checkpoint.
         MAINSTORY_CHECKPOINTS_SELECT_DATABASE(),
         LockMode::UNLOCK_WHILE_RUNNING,
-        std::to_string(ALL_CHECKPOINTS_SELECT_DATABASE().case_list().size()-1)
+        std::to_string(ALL_CHECKPOINTS_SELECT_DATABASE()->case_list().size()-1)
     ) 
     , SETUP_NOTE{
         "NOTE: Make sure you have selected the correct Start Point. "

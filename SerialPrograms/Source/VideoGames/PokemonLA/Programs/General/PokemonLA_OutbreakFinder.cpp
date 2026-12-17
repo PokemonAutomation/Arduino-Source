@@ -65,8 +65,9 @@ StringSelectDatabase make_mo_database(){
     }
     return ret;
 }
-const StringSelectDatabase& MO_DATABASE(){
-    static const StringSelectDatabase database = make_mo_database();
+const std::shared_ptr<const StringSelectDatabase>& MO_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_mo_database());
     return database;
 }
 
@@ -92,8 +93,9 @@ StringSelectDatabase make_mmo_database(){
     }
     return ret;
 }
-const StringSelectDatabase& MMO_DATABASE(){
-    static const StringSelectDatabase database = make_mmo_database();
+const std::shared_ptr<const StringSelectDatabase>& MMO_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_mmo_database());
     return database;
 }
 

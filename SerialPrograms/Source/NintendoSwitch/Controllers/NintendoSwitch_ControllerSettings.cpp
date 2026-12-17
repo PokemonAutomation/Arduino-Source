@@ -220,8 +220,9 @@ StringSelectDatabase make_CONTROLLER_DATABASE(){
     }
     return database;
 }
-const StringSelectDatabase& CONTROLLER_DATABASE(){
-    static const StringSelectDatabase database = make_CONTROLLER_DATABASE();
+const std::shared_ptr<const StringSelectDatabase>& CONTROLLER_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_CONTROLLER_DATABASE());
     return database;
 }
 

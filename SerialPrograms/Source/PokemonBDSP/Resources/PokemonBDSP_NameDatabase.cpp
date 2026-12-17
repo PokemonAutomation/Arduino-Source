@@ -59,8 +59,9 @@ StringSelectDatabase make_ALL_POKEMON_NAMES(){
     slugs.resize(493);
     return make_name_database(slugs);
 }
-const StringSelectDatabase& ALL_POKEMON_NAMES(){
-    static const StringSelectDatabase database = make_ALL_POKEMON_NAMES();
+const std::shared_ptr<const StringSelectDatabase>& ALL_POKEMON_NAMES(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_ALL_POKEMON_NAMES());
     return database;
 }
 

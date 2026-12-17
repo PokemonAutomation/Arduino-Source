@@ -33,8 +33,9 @@ StringSelectDatabase make_all_home_sprites_database(){
     
     return ret;
 }
-const StringSelectDatabase& ALL_HOME_SPRITES_SELECT_DATABASE(){
-    static StringSelectDatabase database = make_all_home_sprites_database();
+const std::shared_ptr<const StringSelectDatabase>& ALL_HOME_SPRITES_SELECT_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database =
+        std::make_shared<StringSelectDatabase>(make_all_home_sprites_database());
     return database;
 }
 

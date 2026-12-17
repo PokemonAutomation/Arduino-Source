@@ -50,10 +50,12 @@ public:
     StringSelectDatabase(const StringSelectDatabase&);
     StringSelectDatabase& operator=(const StringSelectDatabase&);
 
+
 public:
     StringSelectDatabase();
     void add_entry(StringSelectEntry entry);
     size_t size() const;
+
 
 public:
     const std::vector<StringSelectEntry>& case_list() const;
@@ -66,6 +68,7 @@ public:
 
     //  If not found, return SIZE_MAX
     size_t search_index_by_name(const std::string& display_name) const;
+
 
 private:
     struct Data;
@@ -95,6 +98,7 @@ public:
     StringSelectCell(const StringSelectCell&) = delete;
     void operator=(const StringSelectCell&) = delete;
 
+
 public:
     //  The list of choices and the current choice at one moment.
     //  This never changes, even if the cell does.
@@ -104,21 +108,17 @@ public:
         size_t index;
     };
 
+
 public:
-    StringSelectCell(
-        const StringSelectDatabase& database,
-        LockMode lock_while_running,
-        size_t default_index
-    );
-    StringSelectCell(
-        const StringSelectDatabase& database,
-        LockMode lock_while_running,
-        const std::string& default_slug
-    );
     StringSelectCell(
         std::shared_ptr<const StringSelectDatabase> database,
         LockMode lock_while_running,
         size_t default_index
+    );
+    StringSelectCell(
+        std::shared_ptr<const StringSelectDatabase> database,
+        LockMode lock_while_running,
+        const std::string& default_slug
     );
 
     Snapshot snapshot() const;
@@ -168,12 +168,12 @@ class StringSelectOption : public UiState<StringSelectOption, StringSelectCell>{
 public:
     StringSelectOption(
         std::string label,
-        const StringSelectDatabase& database,
+        std::shared_ptr<const StringSelectDatabase> database,
         LockMode lock_while_running,
         size_t default_index
     )
         : UiState<StringSelectOption, StringSelectCell>(
-            database,
+            std::move(database),
             lock_while_running,
             default_index
         )
@@ -181,12 +181,12 @@ public:
     {}
     StringSelectOption(
         std::string label,
-        const StringSelectDatabase& database,
+        std::shared_ptr<const StringSelectDatabase> database,
         LockMode lock_while_running,
         const std::string& default_slug
     )
         : UiState<StringSelectOption, StringSelectCell>(
-            database,
+            std::move(database),
             lock_while_running,
             default_slug
         )
@@ -194,6 +194,7 @@ public:
     {}
 
     const std::string& label() const{ return m_label; }
+
 
 private:
     std::string m_label;
