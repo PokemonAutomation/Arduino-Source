@@ -17,6 +17,6 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     uses: ./.github/workflows/cpp-ci-serial-programs-base.yml
     with:
-      os: macos-15
+      os: macos-26
       compiler: default
       run-tests: true
