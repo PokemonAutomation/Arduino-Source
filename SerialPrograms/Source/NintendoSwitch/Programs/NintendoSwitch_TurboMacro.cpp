@@ -86,6 +86,10 @@ void TurboMacro::program(SingleSwitchProgramEnvironment& env, CancellableScope& 
         env.update_stats();
     }
 
+    //  Commands are queued on the controller. Wait for all of them to finish
+    //  before notifying that the program is done.
+    env.console.controller().wait_for_all(&scope);
+
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);
 }
 
