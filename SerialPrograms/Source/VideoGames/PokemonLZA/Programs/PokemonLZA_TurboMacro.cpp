@@ -125,6 +125,12 @@ void LZA_TurboMacro::program(SingleSwitchProgramEnvironment& env, CancellableSco
     if (GO_HOME_WHEN_DONE){
         go_home(env.console, context);
     }
+
+    //  Commands are queued on the controller. Wait for all of them to finish
+    //  before notifying that the program is done. Use the context object for
+    //  proper cancellation.
+    context.wait_for_all_requests();
+
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);
 }
 
