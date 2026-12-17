@@ -80,7 +80,7 @@ void TurboMacro::program(SingleSwitchProgramEnvironment& env, CancellableScope& 
 
     TurboMacro_Descriptor::Stats& stats = env.current_stats<TurboMacro_Descriptor::Stats>();
     for (uint32_t c = 0; c < LOOP || LOOP == 0; c++){
-        send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE, "Turbo Macro is running.");
+        send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE);
         stats.commands_sent += TABLE.run(scope, env.console.controller());
         stats.macro_loops++;
         env.update_stats();
