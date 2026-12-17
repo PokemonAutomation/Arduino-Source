@@ -9,6 +9,7 @@
 
 #include <memory>
 #include <map>
+#include "Common/Cpp/Concurrency/SpinLock.h"
 #include "CommonFramework/AudioPipeline/Backends/AudioDeviceInfo.h"
 #include "AudioInputChoice.h"
 #include "AudioSourceDescriptor.h"
@@ -42,9 +43,14 @@ public:
 
 public:
     AudioOption();
+    AudioOption(const AudioOption& x);
+    AudioOption& operator=(const AudioOption& x);
 
-    std::shared_ptr<AudioSourceDescriptor> input_source() const{ return m_input_source; }
-    AudioInputChoice input_choice() const{ return m_input_choice; }
+    //  All members are protected by m_lock, so that to_json()/load_json() are
+    //  safe to call from any thread, concurrently with AudioSession changing
+    //  the input/output/volume at runtime.
+    std::shared_ptr<AudioSourceDescriptor> input_source() const;
+    AudioInputChoice input_choice() const;
 
     //  Use a cache to help create a VideoSoruceDescriptor.
     //  The cache remembers the last used descriptor for each interface type. That way when
@@ -54,9 +60,16 @@ public:
     void set_input(std::shared_ptr<AudioSourceDescriptor> descriptor);
     std::shared_ptr<AudioSourceDescriptor> get_input_from_cache(AudioSourceType type);
 
-    const AudioDeviceInfo& output_device() const{ return m_output_device; }
-    AudioDisplayType display_type() const{ return m_display_type; }
-    double volume() const{ return m_volume; }
+    AudioDeviceInfo output_device() const;
+    AudioDisplayType display_type() const;
+    double volume() const;
+
+    //  Runtime mutators. Used by AudioSession when the user changes the
+    //  output device, display type, or volume while the program runs.
+    void set_output_device(AudioDeviceInfo info);
+    void set_display_type(AudioDisplayType type);
+    void set_volume(double volume);
+    void set_input_choice(const AudioInputChoice& choice);
 
 
 public:
@@ -66,6 +79,8 @@ public:
 
 private:
     friend class AudioSession;
+
+    mutable SpinLock m_lock;
 
     std::shared_ptr<AudioSourceDescriptor> m_input_source;
     std::map<AudioSourceType, std::shared_ptr<AudioSourceDescriptor>> m_input_cache;

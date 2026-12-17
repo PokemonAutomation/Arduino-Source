@@ -78,20 +78,20 @@ void AudioSession::load(const AudioOption& option){
 
         if (sanitize_choice()){
             m_devices->set_audio_source(
-                m_option.m_input_source,
-                m_option.m_input_choice
+                m_option.input_source(),
+                m_option.input_choice()
             );
         }else{
             m_devices->clear_audio_source();
         }
 
-        m_devices->set_audio_sink(m_option.m_output_device, m_option.m_volume);
+        m_devices->set_audio_sink(m_option.output_device(), m_option.volume());
     }
 
     signal_post_input_change();
     signal_post_output_change();
     m_listeners.run_method(&StateListener::post_volume_change, m_option.volume());
-    m_listeners.run_method(&StateListener::post_display_change, m_option.m_display_type);
+    m_listeners.run_method(&StateListener::post_display_change, m_option.display_type());
 }
 std::shared_ptr<AudioSourceDescriptor> AudioSession::input_source() const{
     std::lock_guard<Mutex> lg(m_lock);
@@ -99,19 +99,19 @@ std::shared_ptr<AudioSourceDescriptor> AudioSession::input_source() const{
 }
 AudioInputChoice AudioSession::input_choice() const{
     std::lock_guard<Mutex> lg(m_lock);
-    return m_option.m_input_choice;
+    return m_option.input_choice();
 }
 AudioDeviceInfo AudioSession::output_device() const{
     std::lock_guard<Mutex> lg(m_lock);
-    return m_option.m_output_device;
+    return m_option.output_device();
 }
 double AudioSession::output_volume() const{
     std::lock_guard<Mutex> lg(m_lock);
-    return m_option.m_volume;
+    return m_option.volume();
 }
 AudioOption::AudioDisplayType AudioSession::display_type() const{
     std::lock_guard<Mutex> lg(m_lock);
-    return m_option.m_display_type;
+    return m_option.display_type();
 }
 
 
@@ -126,11 +126,12 @@ void AudioSession::set_audio_input(const std::shared_ptr<AudioSourceDescriptor>&
 //    cout << "set_audio_input(): " << (int)source->type << endl;
 
     m_option.set_input(source);
-    m_option.m_input_source = source;
-    m_option.m_input_choice = AudioInputChoice();
+    m_option.set_input_choice(AudioInputChoice());
 
-    if (source->sanitize_desired_format(m_logger, m_option.m_input_choice)){
-        m_devices->set_audio_source(source, m_option.m_input_choice);
+    AudioInputChoice choice;
+    if (source->sanitize_desired_format(m_logger, choice)){
+        m_option.set_input_choice(choice);
+        m_devices->set_audio_source(source, choice);
     }else{
         m_devices->clear_audio_source();
     }
@@ -163,41 +164,47 @@ void AudioSession::clear_audio_output(){
     std::lock_guard<Mutex> lg(m_lock);
     m_logger.log("Clearing audio output...");
     m_devices->clear_audio_sink();
-    m_option.m_output_device = AudioDeviceInfo();
+    m_option.set_output_device(AudioDeviceInfo());
     signal_post_output_change();
 }
 void AudioSession::set_audio_output(AudioDeviceInfo info){
     std::lock_guard<Mutex> lg(m_lock);
     m_logger.log("Setting audio output to: " + info.display_name());
-    m_devices->set_audio_sink(info, m_option.m_volume);
-    m_option.m_output_device = std::move(info);
+    m_devices->set_audio_sink(info, m_option.volume());
+    m_option.set_output_device(std::move(info));
     signal_post_output_change();
 }
 void AudioSession::set_volume(double volume){
     {
         std::lock_guard<Mutex> lg(m_lock);
-        if (m_option.m_volume == volume){
+        if (m_option.volume() == volume){
             return;
         }
         m_devices->set_sink_volume(volume);
-        m_option.m_volume = volume;
+        m_option.set_volume(volume);
     }
     m_listeners.run_method(&StateListener::post_volume_change, m_option.volume());
 }
 void AudioSession::set_display(AudioOption::AudioDisplayType display){
     {
         std::lock_guard<Mutex> lg(m_lock);
-        if (m_option.m_display_type == display){
+        if (m_option.display_type() == display){
             return;
         }
-        m_option.m_display_type = display;
+        m_option.set_display_type(display);
     }
-    m_listeners.run_method(&StateListener::post_display_change, m_option.m_display_type);
+    m_listeners.run_method(&StateListener::post_display_change, m_option.display_type());
 }
 
 bool AudioSession::sanitize_choice(){
-    return m_option.m_input_source &&
-        m_option.m_input_source->sanitize_desired_format(m_logger, m_option.m_input_choice);
+    std::shared_ptr<AudioSourceDescriptor> source = m_option.input_source();
+    if (!source){
+        return false;
+    }
+    AudioInputChoice choice = m_option.input_choice();
+    bool ret = source->sanitize_desired_format(m_logger, choice);
+    m_option.set_input_choice(choice);
+    return ret;
 }
 void AudioSession::signal_pre_input_change(){
     m_listeners.run_method(&StateListener::pre_input_change);
