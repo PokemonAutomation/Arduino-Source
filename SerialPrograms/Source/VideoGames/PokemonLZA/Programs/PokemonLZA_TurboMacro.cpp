@@ -85,11 +85,19 @@ LZA_TurboMacro::LZA_TurboMacro()
         LockMode::LOCK_WHILE_RUNNING,
         RunUntilCallback::NONE
     )
+    , NOTIFICATION_STATUS_UPDATE("Status Update", true, false, std::chrono::seconds(3600))
+    , NOTIFICATIONS({
+        &NOTIFICATION_STATUS_UPDATE,
+        &NOTIFICATION_PROGRAM_FINISH,
+        &NOTIFICATION_ERROR_RECOVERABLE,
+        &NOTIFICATION_ERROR_FATAL,
+    })
 {
     PA_ADD_OPTION(LOOP);
     PA_ADD_OPTION(GO_HOME_WHEN_DONE);
     PA_ADD_OPTION(RUN_UNTIL_CALLBACK);
     PA_ADD_OPTION(TABLE);
+    PA_ADD_OPTION(NOTIFICATIONS);
 }
 
 
@@ -125,6 +133,7 @@ void LZA_TurboMacro::run_table(SingleSwitchProgramEnvironment& env, CancellableS
     LZA_TurboMacro_Descriptor::Stats& stats =
         env.current_stats<LZA_TurboMacro_Descriptor::Stats>();
     for (uint32_t c = 0; c < LOOP || LOOP == 0; c++){
+        send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE, "Turbo Macro is running.");
         stats.commands_sent += TABLE.run(scope, env.console.controller());
         stats.loops++;
         env.update_stats();

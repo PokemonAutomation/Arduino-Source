@@ -8,6 +8,7 @@
 #define PokemonAutomation_PokemonLZA_TurboMacro_H
 
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
+#include "CommonFramework/Notifications/EventNotificationsTable.h"
 #include "Controllers/ControllerStateTable.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
@@ -48,6 +49,9 @@ private:
         SHINY_SOUND,
     };
     EnumDropdownOption<RunUntilCallback> RUN_UNTIL_CALLBACK;
+
+    EventNotificationOption NOTIFICATION_STATUS_UPDATE;
+    EventNotificationsOption NOTIFICATIONS;
 };
 
 

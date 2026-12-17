@@ -8,6 +8,7 @@
 #define PokemonAutomation_NintendoSwitch_TurboMacro_H
 
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
+#include "CommonFramework/Notifications/EventNotificationsTable.h"
 #include "Controllers/ControllerStateTable.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 
@@ -35,6 +36,9 @@ public:
 private:
     SimpleIntegerOption<uint32_t> LOOP;
     ControllerCommandTables TABLE;
+
+    EventNotificationOption NOTIFICATION_STATUS_UPDATE;
+    EventNotificationsOption NOTIFICATIONS;
 };
 
 

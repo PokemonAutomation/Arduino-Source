@@ -59,9 +59,17 @@ TurboMacro::TurboMacro()
             ControllerClass::NintendoSwitch_RightJoycon,
         }
     )
+    , NOTIFICATION_STATUS_UPDATE("Status Update", true, false, std::chrono::seconds(3600))
+    , NOTIFICATIONS({
+        &NOTIFICATION_STATUS_UPDATE,
+        &NOTIFICATION_PROGRAM_FINISH,
+        &NOTIFICATION_ERROR_RECOVERABLE,
+        &NOTIFICATION_ERROR_FATAL,
+    })
 {
     PA_ADD_OPTION(LOOP);
     PA_ADD_OPTION(TABLE);
+    PA_ADD_OPTION(NOTIFICATIONS);
 }
 
 
@@ -72,6 +80,7 @@ void TurboMacro::program(SingleSwitchProgramEnvironment& env, CancellableScope& 
 
     TurboMacro_Descriptor::Stats& stats = env.current_stats<TurboMacro_Descriptor::Stats>();
     for (uint32_t c = 0; c < LOOP || LOOP == 0; c++){
+        send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE);
         stats.commands_sent += TABLE.run(scope, env.console.controller());
         stats.macro_loops++;
         env.update_stats();
