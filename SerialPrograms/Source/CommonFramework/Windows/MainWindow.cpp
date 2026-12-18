@@ -15,6 +15,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QMessageBox>
+#include <QSignalBlocker>
 #include "Common/Cpp/ScopeExit.h"
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Logging/MultiOutputLogger.h"
@@ -34,6 +35,7 @@
 #include "CommonFramework/Options/Environment/ThemeSelectorOption.h"
 #include "CommonFramework/Options/QtWidget/WallpaperWidget.h"
 #include "CommonFramework/Windows/DpiScaler.h"
+#include "Integrations/McpServer/McpServerHost.h"
 #include "WindowTracker.h"
 #include "ButtonDiagram.h"
 #include "MainWindow.h"
@@ -45,9 +47,10 @@
 namespace PokemonAutomation{
 
 
-MainWindow::MainWindow(QWidget* parent)
+MainWindow::MainWindow(Integration::McpServerHost& mcp_server, QWidget* parent)
     : QMainWindow(parent)
     , m_current_panel_widget(nullptr)
+    , m_mcp_server(mcp_server)
 {
     global_panel_holder() = this;
 
@@ -151,6 +154,30 @@ MainWindow::MainWindow(QWidget* parent)
             }
         );
 #endif
+    }
+    {
+        //  The MCP server lets AI agents see and control the Switch. It may
+        //  already run if SerialPrograms was launched with "--mcp".
+        QHBoxLayout* layout = new QHBoxLayout();
+        support_layout->addLayout(layout);
+        layout->setAlignment(Qt::AlignHCenter);
+        layout->setContentsMargins(0, 0, 0, 0);
+        m_mcp_server_text = new QLabel(support_box);
+        layout->addWidget(m_mcp_server_text, 2);
+        m_mcp_server_box = new QCheckBox("Enable", support_box);
+        m_mcp_server_box->setToolTip(
+            "Let AI agents on this computer, like Claude Code or Codex, "
+            "see the video and press buttons over MCP."
+        );
+        layout->addWidget(m_mcp_server_box, 1, Qt::AlignHCenter);
+        m_mcp_server_box->setChecked(m_mcp_server.is_running());
+        update_mcp_server_text();
+        connect(
+            m_mcp_server_box, &QCheckBox::toggled,
+            this, [this](bool checked){
+                set_mcp_server_enabled(checked);
+            }
+        );
     }
 
     QHBoxLayout* support = new QHBoxLayout();
@@ -542,6 +569,40 @@ void MainWindow::sleep_suppress_state_changed(SleepSuppress new_state){
             break;
         }
     });
+}
+
+
+void MainWindow::set_mcp_server_enabled(bool enabled){
+    if (!enabled){
+        m_mcp_server.stop();
+        update_mcp_server_text();
+        return;
+    }
+    const std::string error = m_mcp_server.start();
+    if (!error.empty()){
+        {
+            //  Uncheck the box without calling this function again.
+            QSignalBlocker blocker(m_mcp_server_box);
+            m_mcp_server_box->setChecked(false);
+        }
+        QMessageBox::critical(this, "MCP Server", QString::fromStdString(error));
+    }
+    update_mcp_server_text();
+}
+void MainWindow::update_mcp_server_text(){
+    const std::string url = m_mcp_server.url();
+    if (m_mcp_server.is_running()){
+        m_mcp_server_text->setText("MCP Server: <font color=\"orange\">On</font>");
+        m_mcp_server_text->setToolTip(QString::fromStdString(
+            "AI agents connect at " + url + "\n"
+            "For example: claude mcp add --transport http pokemon-automation " + url
+        ));
+    }else{
+        m_mcp_server_text->setText("MCP Server: <font color=\"green\">Off</font>");
+        m_mcp_server_text->setToolTip(QString::fromStdString(
+            "Check \"Enable\" to let AI agents connect at " + url
+        ));
+    }
 }
 
 

@@ -23,6 +23,9 @@ namespace PokemonAutomation{
 class ButtonDiagram;
 class LoggerWindow;
 class WallpaperWidget;
+namespace Integration{
+    class McpServerHost;
+}
 
 
 class MainWindow
@@ -32,7 +35,9 @@ class MainWindow
     , public SystemSleepController::Listener
 {
 public:
-    MainWindow(QWidget* parent = nullptr);
+    //  "mcp_server" is the MCP server for AI agents, which the window's
+    //  checkbox turns on and off. It must outlive the window.
+    MainWindow(Integration::McpServerHost& mcp_server, QWidget* parent = nullptr);
     ~MainWindow();
 
 
@@ -64,6 +69,13 @@ private:
 
     void update_wallpaper();
 
+    //  Given whether the user checked the MCP server's checkbox, start or
+    //  stop the server. If it fails to start, show the error and uncheck
+    //  the box.
+    void set_mcp_server_enabled(bool enabled);
+    //  Show in the MCP server's label whether the server is running.
+    void update_mcp_server_text();
+
 private:
     WallpaperWidget* centralwidget = nullptr;
     QMenuBar* menubar;
@@ -87,6 +99,10 @@ private:
     QLabel* m_sleep_text;
     QCheckBox* m_sleep_box;
     std::unique_ptr<SleepSuppressScope> m_sleep_scope;
+
+    Integration::McpServerHost& m_mcp_server;
+    QLabel* m_mcp_server_text;
+    QCheckBox* m_mcp_server_box;
 
     bool m_pending_resize = false;
     bool m_pending_move = false;
