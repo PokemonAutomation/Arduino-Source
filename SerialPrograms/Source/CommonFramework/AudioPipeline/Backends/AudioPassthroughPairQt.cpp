@@ -398,7 +398,7 @@ AudioPassthroughPairQt::AudioPassthroughPairQt(Logger& logger)
 {}
 
 void AudioPassthroughPairQt::reset(
-    const std::shared_ptr<AudioSourceDescriptor>& descriptor,
+    const std::shared_ptr<const AudioSourceDescriptor>& descriptor,
     const AudioInputChoice& format,
     const AudioDeviceInfo& output,
     double output_volume
@@ -440,7 +440,7 @@ void AudioPassthroughPairQt::clear_audio_source(){
     });
 }
 void AudioPassthroughPairQt::set_audio_source(
-    const std::shared_ptr<AudioSourceDescriptor>& descriptor,
+    const std::shared_ptr<const AudioSourceDescriptor>& descriptor,
     const AudioInputChoice& format
 ){
 //    cout << "descriptor = " << descriptor->display_name() << endl;

@@ -43,7 +43,7 @@ public:
 public:
     AudioOption();
 
-    std::shared_ptr<AudioSourceDescriptor> input_source() const{ return m_input_source; }
+    std::shared_ptr<const AudioSourceDescriptor> input_source() const{ return m_input_source; }
     AudioInputChoice input_choice() const{ return m_input_choice; }
 
     //  Use a cache to help create a VideoSoruceDescriptor.
@@ -51,8 +51,8 @@ public:
     //  the user switches back-and-forth between two interfaces, it will reload the previous
     //  one and return faster.
     //  If not found in cache, it will create a new one according to the type.
-    void set_input(std::shared_ptr<AudioSourceDescriptor> descriptor);
-    std::shared_ptr<AudioSourceDescriptor> get_input_from_cache(AudioSourceType type);
+    void set_input(std::shared_ptr<const AudioSourceDescriptor> descriptor);
+    std::shared_ptr<const AudioSourceDescriptor> get_input_from_cache(AudioSourceType type);
 
     const AudioDeviceInfo& output_device() const{ return m_output_device; }
     AudioDisplayType display_type() const{ return m_display_type; }
@@ -67,8 +67,8 @@ public:
 private:
     friend class AudioSession;
 
-    std::shared_ptr<AudioSourceDescriptor> m_input_source;
-    std::map<AudioSourceType, std::shared_ptr<AudioSourceDescriptor>> m_input_cache;
+    std::shared_ptr<const AudioSourceDescriptor> m_input_source;
+    std::map<AudioSourceType, std::shared_ptr<const AudioSourceDescriptor>> m_input_cache;
 
     AudioInputChoice m_input_choice;
     AudioDeviceInfo m_output_device;

@@ -42,7 +42,9 @@ public:
     virtual bool sanitize_desired_format(Logger& logger, AudioInputChoice& format) const override;
 
     virtual JsonValue to_json() const override;
-    virtual void load_json(const JsonValue& json) override;
+
+    //  JSON config -> fresh descriptor. (See AudioSourceDescriptor::from_json.)
+    static std::shared_ptr<const AudioSourceDescriptor_Device> from_json(const JsonValue& json);
 
     virtual std::unique_ptr<AudioSource> make_AudioSource(
         Logger& logger,

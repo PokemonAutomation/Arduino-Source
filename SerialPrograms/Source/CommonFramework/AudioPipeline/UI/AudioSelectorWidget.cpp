@@ -115,8 +115,8 @@ AudioSelectorWidget::AudioSelectorWidget(QWidget& parent, AudioSession& session)
         m_audio_input_box, static_cast<void(QComboBox::*)(int)>(&QComboBox::activated),
         this, [this](int index){
             if (0 <= index && index < (int)m_input_sources.size()){
-                m_input_sources[index]->run_post_select();
-                m_session.set_audio_input(m_input_sources[index]);
+                std::shared_ptr<const AudioSourceDescriptor> replacement = m_input_sources[index]->run_post_select();
+                m_session.set_audio_input(replacement ? replacement : m_input_sources[index]);
             }else{
                 m_session.set_audio_input(std::make_unique<AudioSourceDescriptor_Null>());
             }
@@ -245,9 +245,9 @@ void AudioSelectorWidget::refresh_formats(
     m_audio_format_box->setCurrentIndex(index);
 }
 void AudioSelectorWidget::refresh_input_device(const std::shared_ptr<const AudioSourceDescriptor>& source){
-    std::shared_ptr<AudioSourceDescriptor> current_descriptor = m_session.input_source();
+    std::shared_ptr<const AudioSourceDescriptor> current_descriptor = m_session.input_source();
 
-    std::vector<std::shared_ptr<AudioSourceDescriptor>> sources;
+    std::vector<std::shared_ptr<const AudioSourceDescriptor>> sources;
 
     //  Add all the static options.
     {

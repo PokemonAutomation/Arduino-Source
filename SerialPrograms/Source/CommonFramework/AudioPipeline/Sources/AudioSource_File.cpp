@@ -24,24 +24,15 @@ namespace PokemonAutomation{
 
 
 std::string AudioSourceDescriptor_File::path() const{
-    ReadSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
     return m_path;
-}
-void AudioSourceDescriptor_File::set_path(std::string path){
-    WriteSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
-    m_path = std::move(path);
 }
 
 bool AudioSourceDescriptor_File::operator==(const AudioSourceDescriptor& x) const{
     if (typeid(*this) != typeid(x)){
         return false;
     }
-
-    std::string other_path = static_cast<const AudioSourceDescriptor_File&>(x).m_path;
-
-    ReadSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
-//    cout << m_path << " == " << other_path << endl;
-    return m_path == other_path;
+    //  m_path is immutable after construction, so no lock is needed.
+    return m_path == static_cast<const AudioSourceDescriptor_File&>(x).m_path;
 }
 std::string AudioSourceDescriptor_File::display_name() const{
     return "Play Audio File";
@@ -55,26 +46,25 @@ bool AudioSourceDescriptor_File::sanitize_desired_format(Logger& logger, AudioIn
     return true;
 }
 
-void AudioSourceDescriptor_File::run_post_select(){
-//    if (!m_path.empty()){
-//        return;
-//    }
+std::shared_ptr<const AudioSourceDescriptor> AudioSourceDescriptor_File::run_post_select() const{
     std::string path = QFileDialog::getOpenFileName(
         nullptr, "Open audio file", ".", "*.wav *.mp3"
     ).toStdString();
-    set_path(std::move(path));
+    //  Always return a replacement: when the dialog is cancelled the path is
+    //  empty, which make_AudioSource() turns into "no source" (matching the old
+    //  mutate-in-place behavior).
+    return std::make_shared<const AudioSourceDescriptor_File>(std::move(path));
 }
 JsonValue AudioSourceDescriptor_File::to_json() const{
-    ReadSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
     return m_path;
 }
-void AudioSourceDescriptor_File::load_json(const JsonValue& json){
-//    cout << "load_json: " << m_path << endl;
+
+std::shared_ptr<const AudioSourceDescriptor_File> AudioSourceDescriptor_File::from_json(const JsonValue& json){
     const std::string* name = json.to_string();
     if (name != nullptr){
-        WriteSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
-        m_path = *name;
+        return std::make_shared<const AudioSourceDescriptor_File>(*name);
     }
+    return std::make_shared<const AudioSourceDescriptor_File>();
 }
 
 std::unique_ptr<AudioSource> AudioSourceDescriptor_File::make_AudioSource(

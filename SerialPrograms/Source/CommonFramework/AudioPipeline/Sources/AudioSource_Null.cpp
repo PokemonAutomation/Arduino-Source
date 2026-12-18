@@ -30,9 +30,6 @@ bool AudioSourceDescriptor_Null::sanitize_desired_format(Logger& logger, AudioIn
 JsonValue AudioSourceDescriptor_Null::to_json() const{
     return JsonValue();
 }
-void AudioSourceDescriptor_Null::load_json(const JsonValue& json){
-
-}
 
 std::unique_ptr<AudioSource> AudioSourceDescriptor_Null::make_AudioSource(
     Logger& logger,

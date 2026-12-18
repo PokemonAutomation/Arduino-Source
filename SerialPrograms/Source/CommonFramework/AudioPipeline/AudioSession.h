@@ -64,7 +64,7 @@ public:
 
     Logger& logger(){ return m_logger; }
 
-    std::shared_ptr<AudioSourceDescriptor> input_source() const;
+    std::shared_ptr<const AudioSourceDescriptor> input_source() const;
     AudioInputChoice input_choice() const;
 
     AudioDeviceInfo output_device() const;
@@ -74,7 +74,7 @@ public:
     AudioSpectrumHolder& spectrums(){ return m_spectrum_holder; }
 
     void clear_audio_input();
-    void set_audio_input(const std::shared_ptr<AudioSourceDescriptor>& source);
+    void set_audio_input(const std::shared_ptr<const AudioSourceDescriptor>& source);
     void set_input_choice(const AudioInputChoice& choice);
 
     void clear_audio_output();
