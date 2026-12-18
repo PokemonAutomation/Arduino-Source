@@ -7,7 +7,6 @@
 #ifndef PokemonAutomation_AudioPipeline_AudioSource_File_H
 #define PokemonAutomation_AudioPipeline_AudioSource_File_H
 
-#include "Common/Cpp/Concurrency/SpinLock.h"
 #include "CommonFramework/AudioPipeline/AudioSourceDescriptor.h"
 #include "CommonFramework/AudioPipeline/AudioSource.h"
 #include "CommonFramework/AudioPipeline/IO/AudioInputFile.h"
@@ -25,12 +24,13 @@ public:
         , m_path(std::move(path))
     {}
 
+    //  JSON config -> fresh descriptor. (See AudioSourceDescriptor::from_json.)
+    static std::shared_ptr<const AudioSourceDescriptor_File> from_json(const JsonValue& json);
+
 
 public:
-    // get the image source path
+    // get the audio source path
     std::string path() const;
-    // set the image source path
-    void set_path(std::string path);
 
     virtual bool should_reload() const override{ return true; }
     virtual bool operator==(const AudioSourceDescriptor& x) const override;
@@ -41,10 +41,9 @@ public:
 
 
 public:
-    virtual void run_post_select() override;
+    virtual std::shared_ptr<const AudioSourceDescriptor> run_post_select() const override;
 
     virtual JsonValue to_json() const override;
-    virtual void load_json(const JsonValue& json) override;
 
     virtual std::unique_ptr<AudioSource> make_AudioSource(
         Logger& logger,
@@ -53,7 +52,6 @@ public:
 
 
 private:
-    mutable SpinLock m_lock;
     std::string m_path;
 };
 
