@@ -23,41 +23,32 @@ bool VideoSourceDescriptor_StillImage::operator==(const VideoSourceDescriptor& x
         return false;
     }
 
-    std::string other_path = static_cast<const VideoSourceDescriptor_StillImage&>(x).m_path;
-
-    ReadSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
-    return m_path == other_path;
+    return m_path == static_cast<const VideoSourceDescriptor_StillImage&>(x).m_path;
 }
 
 std::string VideoSourceDescriptor_StillImage::path() const{
-    ReadSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
     return m_path;
 }
-void VideoSourceDescriptor_StillImage::set_path(std::string path){
-    WriteSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
-    m_path = std::move(path);
-}
 
-void VideoSourceDescriptor_StillImage::run_post_select(){
-//    if (!m_path.empty()){
-//        return;
-//    }
+std::shared_ptr<const VideoSourceDescriptor> VideoSourceDescriptor_StillImage::run_post_select() const{
     std::string path = QFileDialog::getOpenFileName(
         nullptr, "Open image file", ".", "*.png *.jpg"
     ).toStdString();
-    set_path(std::move(path));
+    //  Always return a replacement: when the dialog is cancelled the path is
+    //  empty, which produces a null-image source (matching the old mutate-in-
+    //  place behavior, which cleared the path on cancel).
+    return std::make_shared<const VideoSourceDescriptor_StillImage>(std::move(path));
 }
 JsonValue VideoSourceDescriptor_StillImage::to_json() const{
-    ReadSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
     return m_path;
 }
-void VideoSourceDescriptor_StillImage::load_json(const JsonValue& json){
-//    cout << "load_json: " << m_path << endl;
+
+std::shared_ptr<const VideoSourceDescriptor_StillImage> VideoSourceDescriptor_StillImage::from_json(const JsonValue& json){
     const std::string* name = json.to_string();
     if (name != nullptr){
-        WriteSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
-        m_path = *name;
+        return std::make_shared<const VideoSourceDescriptor_StillImage>(*name);
     }
+    return std::make_shared<const VideoSourceDescriptor_StillImage>();
 }
 
 std::unique_ptr<VideoSource> VideoSourceDescriptor_StillImage::make_VideoSource(

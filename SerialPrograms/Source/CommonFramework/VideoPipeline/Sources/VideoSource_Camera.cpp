@@ -29,11 +29,12 @@ std::string VideoSourceDescriptor_Camera::display_name() const{
 JsonValue VideoSourceDescriptor_Camera::to_json() const{
     return m_info.device_name();
 }
-void VideoSourceDescriptor_Camera::load_json(const JsonValue& json){
+std::shared_ptr<const VideoSourceDescriptor_Camera> VideoSourceDescriptor_Camera::from_json(const JsonValue& json){
     const std::string* name = json.to_string();
     if (name != nullptr){
-        m_info = CameraInfo(*name);
+        return std::make_shared<const VideoSourceDescriptor_Camera>(CameraInfo(*name));
     }
+    return std::make_shared<const VideoSourceDescriptor_Camera>();
 }
 
 std::unique_ptr<VideoSource> VideoSourceDescriptor_Camera::make_VideoSource(

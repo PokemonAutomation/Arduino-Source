@@ -1079,13 +1079,13 @@ void LabelImages::go_to_image_by_index_offset(int offset){
         path = m_image_paths_in_folder[new_idx];
     }
 
-    //  Update the still image descriptor that the console is already holding so
-    //  that the console's video source selector stays in sync with us.
-    VideoSourceOption option;
-    m_system.video().save(option);
-    std::shared_ptr<VideoSourceDescriptor> descriptor = option.get_descriptor_from_cache(VideoSourceType::StillImage);
-    static_cast<VideoSourceDescriptor_StillImage&>(*descriptor).set_path(std::move(path));
-    m_system.video().set_source(descriptor);
+    //  Install a fresh immutable still-image descriptor carrying the new path.
+    //  set_source() re-caches it under StillImage, keeping the console's video
+    //  source selector in sync with us. Descriptors are immutable, so we build a
+    //  replacement rather than mutating the cached one.
+    m_system.video().set_source(
+        std::make_shared<const VideoSourceDescriptor_StillImage>(std::move(path))
+    );
 }
 
 

@@ -23,13 +23,15 @@ public:
         , m_info(std::move(info))
     {}
 
+    //  JSON config -> fresh descriptor. (See VideoSourceDescriptor::from_json.)
+    static std::shared_ptr<const VideoSourceDescriptor_Camera> from_json(const JsonValue& json);
+
 
 public:
     virtual bool operator==(const VideoSourceDescriptor& x) const override;
     virtual std::string display_name() const override;
 
     virtual JsonValue to_json() const override;
-    virtual void load_json(const JsonValue& json) override;
 
     virtual std::unique_ptr<VideoSource> make_VideoSource(
         Logger& logger,
