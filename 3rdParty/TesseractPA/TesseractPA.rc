@@ -1,0 +1,27 @@
+#include <winver.h>
+#include <tesseract/version.h>
+
+1 RCDATA "NOTICE.txt"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION TESSERACT_MAJOR_VERSION,TESSERACT_MINOR_VERSION,TESSERACT_MICRO_VERSION,0
+ PRODUCTVERSION TESSERACT_MAJOR_VERSION,TESSERACT_MINOR_VERSION,TESSERACT_MICRO_VERSION,0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_DLL
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "FileDescription", "Pokemon Automation Tesseract OCR wrapper"
+            VALUE "FileVersion", TESSERACT_VERSION_STR
+            VALUE "OriginalFilename", "tesseractPA.dll"
+            VALUE "ProductName", "Tesseract OCR"
+            VALUE "ProductVersion", TESSERACT_VERSION_STR
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
