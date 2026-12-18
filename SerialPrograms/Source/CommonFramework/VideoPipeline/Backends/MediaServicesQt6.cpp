@@ -11,6 +11,7 @@
 #include "Common/Cpp/Time.h"
 #include "CommonFramework/Logging/Logger.h"
 #include "CommonFramework/Tools/GlobalThreadPools.h"
+#include "CommonFramework/VideoPipeline/CameraMatching.h"
 #include "MediaServicesQt6.h"
 
 namespace PokemonAutomation{
@@ -146,6 +147,24 @@ QList<QCameraDevice> GlobalMediaServices::get_all_cameras_blocking(){
         }
     }
     return get_all_cameras();
+}
+
+
+CameraInfo to_camera_info(const QCameraDevice& device){
+    return CameraInfo(device.id().toStdString(), device.description().toStdString());
+}
+
+const QCameraDevice* find_camera_device(
+    Logger& logger,
+    const CameraInfo& saved,
+    const QList<QCameraDevice>& cameras
+){
+    std::vector<CameraInfo> devices;
+    for (const QCameraDevice& camera : cameras){
+        devices.emplace_back(to_camera_info(camera));
+    }
+    std::optional<size_t> index = resolve_camera(logger, devices, saved);
+    return index ? &cameras[(qsizetype)*index] : nullptr;
 }
 
 

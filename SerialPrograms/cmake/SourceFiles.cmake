@@ -808,6 +808,10 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.h
     Source/CommonFramework/VideoPipeline/CameraInfo.cpp
     Source/CommonFramework/VideoPipeline/CameraInfo.h
+    Source/CommonFramework/VideoPipeline/CameraMatching.cpp
+    Source/CommonFramework/VideoPipeline/CameraMatching.h
+    Source/CommonFramework/VideoPipeline/CameraMatching_Tests.cpp
+    Source/CommonFramework/VideoPipeline/CameraMatching_Tests.h
     Source/CommonFramework/VideoPipeline/SnapshotManager.cpp
     Source/CommonFramework/VideoPipeline/SnapshotManager.h
     Source/CommonFramework/VideoPipeline/SnapshotManager_Tests.cpp
