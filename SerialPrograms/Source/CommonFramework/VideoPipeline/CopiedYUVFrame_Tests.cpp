@@ -1,0 +1,233 @@
+/*  Copied YUV Frame Tests
+ *
+ *  From: https://github.com/PokemonAutomation/
+ *
+ */
+
+#include <string.h>
+#include <format>
+#include <string>
+#include <vector>
+#include "CopiedYUVFrame.h"
+#include "CopiedYUVFrame_Tests.h"
+
+namespace PokemonAutomation{
+namespace{
+
+//  Padding after each source row, so the copy must drop it.
+constexpr size_t ROW_PADDING = 7;
+
+const FramePixelFormat ALL_FORMATS[] = {
+    FramePixelFormat::YUYV, FramePixelFormat::UYVY, FramePixelFormat::YUV420P,
+    FramePixelFormat::YV12, FramePixelFormat::NV12, FramePixelFormat::NV21,
+};
+
+//  The row bytes and rows of plane "plane", written out here and not shared
+//  with the code under test.
+struct Shape{
+    size_t row_bytes;
+    size_t rows;
+};
+Shape plane_shape(FramePixelFormat pixel_format, size_t plane, size_t width, size_t height){
+    const size_t cw = (width + 1) / 2;
+    const size_t ch = (height + 1) / 2;
+    switch (pixel_format){
+    case FramePixelFormat::YUYV:
+    case FramePixelFormat::UYVY:
+        return {width * 2, height};
+    case FramePixelFormat::YUV420P:
+    case FramePixelFormat::YV12:
+        return plane == 0 ? Shape{width, height} : Shape{cw, ch};
+    case FramePixelFormat::NV12:
+    case FramePixelFormat::NV21:
+        return plane == 0 ? Shape{width, height} : Shape{cw * 2, ch};
+    }
+    return {0, 0};
+}
+size_t plane_count(FramePixelFormat pixel_format){
+    switch (pixel_format){
+    case FramePixelFormat::YUYV:
+    case FramePixelFormat::UYVY:
+        return 1;
+    case FramePixelFormat::NV12:
+    case FramePixelFormat::NV21:
+        return 2;
+    default:
+        return 3;
+    }
+}
+
+
+//  A frame of distinct bytes with padded rows, with its own memory.
+struct SourceFrame{
+    std::vector<uint8_t> planes[3];
+    YUVFrameView view;
+
+    SourceFrame(FramePixelFormat pixel_format, size_t width, size_t height, Kernels::YUVColorRange range){
+        view.pixel_format = pixel_format;
+        view.width = width;
+        view.height = height;
+        view.color_space = YUVFrameColorSpace::BT709;
+        view.color_range = range;
+        uint32_t seed = 12345;
+        for (size_t c = 0; c < plane_count(pixel_format); c++){
+            const Shape shape = plane_shape(pixel_format, c, width, height);
+            const size_t stride = shape.row_bytes + ROW_PADDING;
+            planes[c].resize(stride * shape.rows);
+            for (uint8_t& byte : planes[c]){
+                seed = seed * 1664525 + 1013904223;
+                byte = (uint8_t)(seed >> 24);
+            }
+            view.planes[c] = {planes[c].data(), stride};
+        }
+    }
+
+    //  Overwrite the memory, as a camera does once the frame is released.
+    void clobber(){
+        for (auto& plane : planes){
+            memset(plane.data(), 0xaa, plane.size());
+        }
+    }
+};
+
+
+bool same_image(const ImageRGB32& a, const ImageRGB32& b){
+    if (a.width() != b.width() || a.height() != b.height()){
+        return false;
+    }
+    for (size_t y = 0; y < a.height(); y++){
+        for (size_t x = 0; x < a.width(); x++){
+            if (a.pixel(x, y) != b.pixel(x, y)){
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+//  Return an error if the mapped planes aren't the source's rows, packed.
+std::string check_planes(const YUVFrameView& mapped, const SourceFrame& source){
+    const YUVFrameView& original = source.view;
+    if (mapped.pixel_format != original.pixel_format || mapped.width != original.width || mapped.height != original.height ||
+        mapped.color_space != original.color_space || mapped.color_range != original.color_range
+    ){
+        return "The mapped view changed the frame's description. ";
+    }
+    for (size_t c = 0; c < plane_count(original.pixel_format); c++){
+        const Shape shape = plane_shape(original.pixel_format, c, original.width, original.height);
+        if (mapped.planes[c].bytes_per_row != shape.row_bytes){
+            return std::format("Plane {} stride is {}, not {}. ", c, mapped.planes[c].bytes_per_row, shape.row_bytes);
+        }
+        for (size_t row = 0; row < shape.rows; row++){
+            if (memcmp(
+                mapped.planes[c].data + row * shape.row_bytes,
+                original.planes[c].data + row * original.planes[c].bytes_per_row,
+                shape.row_bytes
+            ) != 0){
+                return std::format("Plane {} row {} differs. ", c, row);
+            }
+        }
+    }
+    return "";
+}
+
+
+class Test_CopiedYUVFrame : public UnitTest{
+public:
+    enum class Case{ Planes, Conversion, Unconvertible };
+
+    Test_CopiedYUVFrame(const char* name, Case test_case)
+        : UnitTest(std::string("VideoPipeline::CopiedYUVFrame - ") + name)
+        , m_case(test_case)
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        const WallClock timestamp = WallClock() + std::chrono::seconds(42);
+        for (FramePixelFormat pixel_format : ALL_FORMATS){
+            const std::string name = std::to_string((int)pixel_format) + ": ";
+            const size_t width = m_case == Case::Unconvertible ? 17 : 18;
+            const size_t height = m_case == Case::Unconvertible ? 5 : 6;
+            //  The mapped range is checked as full. Conversion needs limited, so that the
+            //  force-full-range flag changes the image.
+            SourceFrame source(
+                pixel_format, width, height,
+                m_case == Case::Planes ? Kernels::YUVColorRange::Full : Kernels::YUVColorRange::Limited
+            );
+
+            //  The expected images, before the source memory is overwritten.
+            const ImageRGB32 expected_limited = convert_YUV_frame_to_ImageRGB32(source.view, false);
+            const ImageRGB32 expected_full = convert_YUV_frame_to_ImageRGB32(source.view, true);
+
+            SourceFrame original = source;  //  Keep the bytes for the comparison.
+            original.view = source.view;
+            for (size_t c = 0; c < plane_count(pixel_format); c++){
+                original.view.planes[c].data = original.planes[c].data();
+            }
+
+            auto frame = std::make_unique<CopiedYUVFrame>(timestamp, source.view);
+            source.clobber();
+            if (frame->timestamp != timestamp){
+                return name + "The timestamp changed.";
+            }
+
+            switch (m_case){
+            case Case::Planes:{
+                std::unique_ptr<MappedYUVFrame> mapped = frame->map_YUV();
+                if (!mapped){
+                    return name + "No mapping.";
+                }
+                const std::string error = check_planes(mapped->view(), original);
+                if (!error.empty()){
+                    return name + error;
+                }
+                break;
+            }
+            case Case::Conversion:{
+                //  The mapping outlives the frame.
+                std::unique_ptr<MappedYUVFrame> mapped = frame->map_YUV();
+                const ImageRGB32 limited = frame->to_ImageRGB32(false);
+                const ImageRGB32 full = frame->to_ImageRGB32(true);
+                frame.reset();
+                if (!mapped){
+                    return name + "No mapping.";
+                }
+                if (!same_image(limited, expected_limited) || !same_image(full, expected_full)){
+                    return name + "to_ImageRGB32() differs from converting the source.";
+                }
+                if (!same_image(convert_YUV_frame_to_ImageRGB32(mapped->view(), false), expected_limited)){
+                    return name + "The mapped view converts differently.";
+                }
+                if (same_image(limited, full)){
+                    return name + "The range flag changed nothing, so the test doesn't tell them apart.";
+                }
+                break;
+            }
+            case Case::Unconvertible:
+                //  An odd width: the kernels can't convert it, so say so, and don't map it.
+                if (frame->map_YUV() || frame->to_ImageRGB32(false)){
+                    return name + "An unconvertible frame was converted or mapped.";
+                }
+                break;
+            }
+        }
+        return true;
+    }
+
+private:
+    Case m_case;
+};
+
+
+}
+
+
+void add_tests_CopiedYUVFrame(UnitTestDatabase& database){
+    using Case = Test_CopiedYUVFrame::Case;
+    database.add<Test_CopiedYUVFrame>("Planes", Case::Planes);
+    database.add<Test_CopiedYUVFrame>("Conversion", Case::Conversion);
+    database.add<Test_CopiedYUVFrame>("Unconvertible", Case::Unconvertible);
+}
+
+
+
+}
