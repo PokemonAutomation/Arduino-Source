@@ -1,0 +1,1 @@
+See 3rdParty/ffmpeg/README.txt for the source of this LGPL build, and for advice on how to update ffmpeg to newer builds.
