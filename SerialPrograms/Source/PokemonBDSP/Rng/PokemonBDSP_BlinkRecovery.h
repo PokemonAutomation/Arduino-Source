@@ -155,7 +155,8 @@ BlinkRecovery recover_state_from_blinks(
     const BlinkRecoveryConfig& config
 );
 
-//  Find how far a known state has advanced. Requires fewer blinks than starting over.
+//  Find how far a known state has advanced.
+//  Requires fewer blinks than starting over.
 //  "narrow", if set, can shrink the search range for a chain based on the previously identified state.
 BlinkRecovery reidentify_state_from_blinks(
     SingleSwitchProgramEnvironment& env,

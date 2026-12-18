@@ -54,8 +54,8 @@ struct EyeLocateConfig{
     int minimum_template_side = 20;     //  Avoid too tight a crop, which tends to create false positive blinks
     int minimum_slide = 2;
 
-    //  If set (a folder ending in "/"), every crop is also saved there as
-    //  <label>/<ref|det>-<milliseconds>.png, so a failure can be replayed offline.
+    //  If set (a folder ending in "/"), every crop is also saved there
+    //  as <label>/<ref|det>-<milliseconds>.png, so a failure can be replayed offline.
     std::string dump_folder;
 };
 
@@ -74,7 +74,8 @@ public:
 
     bool located() const{ return m_located; }
 
-    //  In pixels of the reference crop. blink_rect() is where the blinks were seen.
+    //  In pixels of the reference crop.
+    //  blink_rect() is where the blinks were seen.
     //  eye_rect() is that padded and grown to the template size.
     const cv::Rect& blink_rect() const{ return m_blink; }
     const cv::Rect& eye_rect() const{ return m_eye; }

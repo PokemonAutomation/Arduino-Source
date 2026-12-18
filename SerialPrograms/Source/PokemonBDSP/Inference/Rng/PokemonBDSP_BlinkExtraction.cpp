@@ -40,8 +40,7 @@ static std::vector<double> local_resting_levels(const std::vector<BlinkMatchSamp
         ).count();
     };
     double span = seconds_of(samples.size() - 1);
-    //  Blocks of 10 seconds, so gradual lighting changes (e.g. sunset) do not ruin the
-    //  template.
+    //  Blocks of 10 seconds, so gradual lighting changes (e.g. sunset) do not ruin the template.
     size_t blocks = (size_t)(span / 10.0);
     if (blocks < 2){
         std::fill(levels.begin(), levels.end(), blink_resting_match(samples));
