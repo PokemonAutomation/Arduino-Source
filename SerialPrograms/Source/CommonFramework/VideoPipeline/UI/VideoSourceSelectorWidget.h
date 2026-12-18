@@ -49,7 +49,7 @@ private:
     QComboBox* m_format_box;
     QPushButton* m_reset_button;
 
-    std::vector<std::shared_ptr<VideoSourceDescriptor>> m_sources;
+    std::vector<std::shared_ptr<const VideoSourceDescriptor>> m_sources;
     std::vector<
         std::pair<
             Resolution,

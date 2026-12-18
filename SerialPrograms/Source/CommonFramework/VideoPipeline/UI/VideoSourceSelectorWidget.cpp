@@ -74,8 +74,8 @@ VideoSourceSelectorWidget::VideoSourceSelectorWidget(Logger& logger, VideoSessio
         m_sources_box, static_cast<void(QComboBox::*)(int)>(&QComboBox::activated),
         this, [this](int index){
             if (0 <= index && index < (int)m_sources.size()){
-                m_sources[index]->run_post_select();
-                m_session.set_source(m_sources[index]);
+                std::shared_ptr<const VideoSourceDescriptor> replacement = m_sources[index]->run_post_select();
+                m_session.set_source(replacement ? replacement : m_sources[index]);
             }else{
                 m_session.set_source(std::make_unique<VideoSourceDescriptor_Null>());
             }
