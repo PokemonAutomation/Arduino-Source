@@ -61,8 +61,8 @@ Resources/*
 Packages
 UnitTestResources/
 SerialPrograms/CMakeLists.txt.user
-opencv_world4120.dll
-opencv_world4120d.dll
+opencv_world510.dll
+opencv_world510d.dll
 
 # Python
 __pycache__
