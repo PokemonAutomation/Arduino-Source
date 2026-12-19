@@ -107,7 +107,7 @@ void AudioSession::load(const AudioOption& option){
     m_listeners.run_method(&StateListener::post_volume_change, volume);
     m_listeners.run_method(&StateListener::post_display_change, display_type);
 }
-std::shared_ptr<AudioSourceDescriptor> AudioSession::input_source() const{
+std::shared_ptr<const AudioSourceDescriptor> AudioSession::input_source() const{
     std::lock_guard<Mutex> lg(m_lock);
     return m_option.input_source();
 }
@@ -132,7 +132,7 @@ AudioOption::AudioDisplayType AudioSession::display_type() const{
 void AudioSession::clear_audio_input(){
     set_audio_input(std::make_unique<AudioSourceDescriptor_Null>());
 }
-void AudioSession::set_audio_input(const std::shared_ptr<AudioSourceDescriptor>& source){
+void AudioSession::set_audio_input(const std::shared_ptr<const AudioSourceDescriptor>& source){
     std::lock_guard<Mutex> lg(m_lock);
     m_logger.log("Setting audio input to: " + source->display_name());
     signal_pre_input_change();

@@ -55,7 +55,7 @@ AudioPassthroughPairQtThread::~AudioPassthroughPairQtThread(){
 
 
 void AudioPassthroughPairQtThread::reset(
-    const std::shared_ptr<AudioSourceDescriptor>& descriptor,
+    const std::shared_ptr<const AudioSourceDescriptor>& descriptor,
     const AudioInputChoice& format,
     const AudioDeviceInfo& output,
     double output_volume
@@ -70,7 +70,7 @@ void AudioPassthroughPairQtThread::clear_audio_source(){
     body->clear_audio_source();
 }
 void AudioPassthroughPairQtThread::set_audio_source(
-    const std::shared_ptr<AudioSourceDescriptor>& descriptor,
+    const std::shared_ptr<const AudioSourceDescriptor>& descriptor,
     const AudioInputChoice& format
 ){
     auto scope_check = m_sanitizer.check_scope();

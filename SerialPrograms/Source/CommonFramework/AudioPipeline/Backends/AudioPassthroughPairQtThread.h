@@ -32,7 +32,7 @@ public:
     ~AudioPassthroughPairQtThread();
 
     virtual void reset(
-        const std::shared_ptr<AudioSourceDescriptor>& descriptor,
+        const std::shared_ptr<const AudioSourceDescriptor>& descriptor,
         const AudioInputChoice& format,
         const AudioDeviceInfo& output,
         double output_volume
@@ -40,7 +40,7 @@ public:
 
     virtual void clear_audio_source() override;
     virtual void set_audio_source(
-        const std::shared_ptr<AudioSourceDescriptor>& descriptor,
+        const std::shared_ptr<const AudioSourceDescriptor>& descriptor,
         const AudioInputChoice& format
     ) override;
 

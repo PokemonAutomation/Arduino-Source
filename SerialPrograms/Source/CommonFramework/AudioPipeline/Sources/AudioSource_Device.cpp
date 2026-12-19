@@ -53,11 +53,13 @@ bool AudioSourceDescriptor_Device::sanitize_desired_format(Logger& logger, Audio
 JsonValue AudioSourceDescriptor_Device::to_json() const{
     return m_info.device_name();
 }
-void AudioSourceDescriptor_Device::load_json(const JsonValue& json){
+
+std::shared_ptr<const AudioSourceDescriptor_Device> AudioSourceDescriptor_Device::from_json(const JsonValue& json){
     const std::string* name = json.to_string();
     if (name != nullptr){
-        m_info = AudioDeviceInfo(*name);
+        return std::make_shared<const AudioSourceDescriptor_Device>(AudioDeviceInfo(*name));
     }
+    return std::make_shared<const AudioSourceDescriptor_Device>();
 }
 
 std::unique_ptr<AudioSource> AudioSourceDescriptor_Device::make_AudioSource(
