@@ -271,6 +271,10 @@ void add_tests_DialogArrowDetector(UnitTestDatabase& database){
         "PokemonSV/DialogArrowDetector/ParadiseProtectionProtocol_BattleStart-20261106-130450.png",
         ImageFloatBox(0.70, 0.70, 0.30, 0.30)
     );
+    database.add<Test_DialogArrowDetector_LocateDialogArrow>(
+        "PokemonSV/DialogArrowDetector/ParadiseProtectionProtocol_BattleStart-20261219-104643.png",
+        ImageFloatBox(0.70, 0.70, 0.30, 0.30)
+    );
 }
 
 
