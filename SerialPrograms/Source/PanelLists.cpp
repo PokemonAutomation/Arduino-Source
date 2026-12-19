@@ -17,6 +17,7 @@
 #include "VideoGames/PokemonSwSh/PokemonSwSh_Panels.h"
 #include "VideoGames/PokemonHome/PokemonHome_Panels.h"
 #include "PokemonBDSP/PokemonBDSP_Panels.h"
+#include "VideoGames/PokemonChampions/PokemonChampions_Panels.h"
 #include "VideoGames/PokemonFRLG/PokemonFRLG_Panels.h"
 #include "VideoGames/PokemonLA/PokemonLA_Panels.h"
 #include "VideoGames/PokemonLGPE/PokemonLGPE_Panels.h"
@@ -69,6 +70,7 @@ ProgramSelect::ProgramSelect(QWidget& parent, PanelHolder& holder)
     add(std::make_unique<NintendoSwitch::PokemonLZA::PanelListFactory>());
     add(std::make_unique<NintendoSwitch::PokemonFRLG::PanelListFactory>());
     add(std::make_unique<NintendoSwitch::PokemonPokopia::PanelListFactory>());
+    add(std::make_unique<NintendoSwitch::PokemonChampions::PanelListFactory>());
     if (STATIC_GLOBALS.DEVELOPER_MODE){
         add(std::make_unique<NintendoSwitch::PokemonRSE::PanelListFactory>());
     }
