@@ -1,6 +1,6 @@
 /**
  * (C) 2016 - 2021 KISTLER INSTRUMENTE AG, Winterthur, Switzerland
- * (C) 2016 - 2024 Stanislav Angelovic <stanislav.angelovic@protonmail.com>
+ * (C) 2016 - 2026 Stanislav Angelovic <stanislav.angelovic@protonmail.com>
  *
  * @file IProxy.h
  *
@@ -29,6 +29,7 @@
 
 #include <sdbus-c++/ConvenienceApiClasses.h>
 #include <sdbus-c++/TypeTraits.h>
+#include <sdbus-c++/Awaitable.h>
 
 #include <chrono>
 #include <functional>
@@ -46,8 +47,8 @@ namespace sdbus {
     class PendingAsyncCall;
     namespace internal {
         class Proxy;
-    }
-}
+    } // namespace internal
+} // namespace sdbus
 
 namespace sdbus {
 
@@ -172,6 +173,42 @@ namespace sdbus {
          * @copydoc IProxy::uponSignal(const SignalName&)
          */
         [[nodiscard]] SignalSubscriber uponSignal(const char* signalName);
+
+        /*!
+         * @brief Registers handler for changes of a given property of the D-Bus object
+         *
+         * @param[in] propertyName Name of the property
+         * @return A helper object for convenient registration of the property change handler
+         *
+         * This is a high-level, convenience way of watching D-Bus property changes. It subscribes
+         * to the standard `org.freedesktop.DBus.Properties.PropertiesChanged` signal, picks up
+         * the given property of the given interface, and passes its value to the callback.
+         *
+         * The callback takes the property value as `std::optional<T>`, where `T` is the property type.
+         * The optional is empty when the property is invalidated, i.e. its new value is not carried
+         * in the signal (property annotated with `org.freedesktop.DBus.Property.EmitsChangedSignal`
+         * set to `invalidates`). The callback may also take `std::optional<sdbus::Error>` as its first
+         * parameter, through which deserialization errors (e.g. a property type mismatch) are passed.
+         * Changes of other properties do not invoke the callback.
+         *
+         * A property change can be subscribed to and unsubscribed from at any time during proxy
+         * lifetime. The subscription is active immediately after the call.
+         *
+         * Example of use:
+         * @code
+         * object_.uponPropertyChange("state").onInterface("com.kistler.foo").call([this](std::optional<int> state){ ... });
+         * sdbus::PropertyName level{"level"};
+         * auto slot = object_.uponPropertyChange(level).onInterface("com.kistler.foo").call([this](std::optional<uint16_t> level){ ... }, sdbus::return_slot);
+         * @endcode
+         *
+         * @throws sdbus::Error in case of failure
+         */
+        [[nodiscard]] PropertyChangeSubscriber uponPropertyChange(PropertyName propertyName);
+
+        /*!
+         * @copydoc IProxy::uponPropertyChange(PropertyName)
+         */
+        [[nodiscard]] PropertyChangeSubscriber uponPropertyChange(std::string_view propertyName);
 
         /*!
          * @brief Gets value of a property of the D-Bus object
@@ -350,7 +387,7 @@ namespace sdbus {
          */
         virtual void unregister() = 0;
 
-    public: // Lower-level, message-based API
+    // Lower-level, message-based API
         /*!
          * @brief Creates a method call message
          *
@@ -430,8 +467,8 @@ namespace sdbus {
         /*!
          * @copydoc IProxy::callMethod(const MethodCall&,uint64_t)
          */
-        template <typename _Rep, typename _Period>
-        MethodReply callMethod(const MethodCall& message, const std::chrono::duration<_Rep, _Period>& timeout);
+        template <typename Rep, typename Period>
+        MethodReply callMethod(const MethodCall& message, const std::chrono::duration<Rep, Period>& timeout);
 
         /*!
          * @brief Calls method on the D-Bus object asynchronously
@@ -539,25 +576,24 @@ namespace sdbus {
         /*!
          * @copydoc IProxy::callMethod(const MethodCall&,async_reply_handler,uint64_t)
          */
-        template <typename _Rep, typename _Period>
+        template <typename Rep, typename Period>
         PendingAsyncCall callMethodAsync( const MethodCall& message
                                         , async_reply_handler asyncReplyCallback
-                                        , const std::chrono::duration<_Rep, _Period>& timeout );
+                                        , const std::chrono::duration<Rep, Period>& timeout );
 
         /*!
          * @copydoc IProxy::callMethod(const MethodCall&,async_reply_handler,uint64_t,return_slot_t)
          */
-        template <typename _Rep, typename _Period>
+        template <typename Rep, typename Period>
         [[nodiscard]] Slot callMethodAsync( const MethodCall& message
                                           , async_reply_handler asyncReplyCallback
-                                          , const std::chrono::duration<_Rep, _Period>& timeout
+                                          , const std::chrono::duration<Rep, Period>& timeout
                                           , return_slot_t );
 
         /*!
          * @brief Calls method on the D-Bus object asynchronously
          *
          * @param[in] message Message representing an async method call
-         * @param[in] Tag denoting a std::future-based overload
          * @return Future object providing access to the future method reply message
          *
          * This is a std::future-based way of asynchronously calling a remote D-Bus method.
@@ -579,7 +615,6 @@ namespace sdbus {
          *
          * @param[in] message Message representing an async method call
          * @param[in] timeout Method call timeout
-         * @param[in] Tag denoting a std::future-based overload
          * @return Future object providing access to the future method reply message
          *
          * This is a std::future-based way of asynchronously calling a remote D-Bus method.
@@ -601,10 +636,18 @@ namespace sdbus {
         /*!
          * @copydoc IProxy::callMethod(const MethodCall&,uint64_t,with_future_t)
          */
-        template <typename _Rep, typename _Period>
+        template <typename Rep, typename Period>
         std::future<MethodReply> callMethodAsync( const MethodCall& message
-                                                , const std::chrono::duration<_Rep, _Period>& timeout
+                                                , const std::chrono::duration<Rep, Period>& timeout
                                                 , with_future_t );
+
+        /*!
+         * @copydoc IProxy::callMethodAsync(const MethodCall&,uint64_t,with_awaitable_t)
+         */
+        template <typename Rep, typename Period>
+        Awaitable<MethodReply> callMethodAsync( const MethodCall& message
+                                              , const std::chrono::duration<Rep, Period>& timeout
+                                              , with_awaitable_t );
 
         /*!
          * @brief Registers a handler for the desired signal emitted by the D-Bus object
@@ -651,6 +694,7 @@ namespace sdbus {
         friend MethodInvoker;
         friend AsyncMethodInvoker;
         friend SignalSubscriber;
+        friend PropertyChangeSubscriber;
 
         [[nodiscard]] virtual MethodCall createMethodCall(const char* interfaceName, const char* methodName) const = 0;
         virtual void registerSignalHandler( const char* interfaceName
@@ -660,6 +704,45 @@ namespace sdbus {
                                                         , const char* signalName
                                                         , signal_handler signalHandler
                                                         , return_slot_t ) = 0;
+
+    public: // New virtual functions in sdbus-c++ v2, for ABI compatibility
+        /*!
+         * @brief Calls method on the D-Bus object asynchronously
+         *
+         * @param[in] message Message representing a D-Bus method call
+         * @return An awaitable object that can be co_await'ed to retrieve the result
+         *
+         * This function call the remote D-Bus object asynchronously and return
+         * an awaitable that can be used with `co_await` to suspend a coroutine
+         * until the result is available.
+         *
+         * The call itself is non-blocking: the method call is performed and the method
+         * returns. The awaitable should be used to retrieve the result.
+         *
+         * The coroutine continuation (code after `co_await`) runs on the context of
+         * the bus connection I/O event loop thread.
+         *
+         * The default D-Bus method call timeout is used. See IConnection::getMethodCallTimeout().
+         *
+         * @throws sdbus::Error in case of failure (propagated when awaited)
+         */
+        virtual Awaitable<MethodReply> callMethodAsync(const MethodCall& message, with_awaitable_t) = 0;
+
+        /*!
+         * @brief Calls method on the D-Bus object asynchronously, with custom timeout
+         *
+         * @param[in] message Message representing a D-Bus method call
+         * @param[in] timeout Timeout for the method call in microseconds
+         * @return An awaitable object that can be co_await'ed to retrieve the result
+         *
+         * This behaves the same as IProxy::callMethodAsync(const MethodCall&, with_awaitable_t),
+         * but with a custom timeout for the method call. If timeout is zero, the behavior is identical.
+         *
+         * @throws sdbus::Error in case of failure (propagated when awaited)
+         */
+        virtual Awaitable<MethodReply> callMethodAsync( const MethodCall& message
+                                                      , uint64_t timeout
+                                                      , with_awaitable_t ) = 0;
     };
 
     /********************************************//**
@@ -698,132 +781,149 @@ namespace sdbus {
 
     private:
         friend internal::Proxy;
-        PendingAsyncCall(std::weak_ptr<void> callInfo);
+        explicit PendingAsyncCall(std::weak_ptr<void> callInfo);
 
-    private:
         std::weak_ptr<void> callInfo_;
     };
 
     // Out-of-line member definitions
 
-    template <typename _Rep, typename _Period>
-    inline MethodReply IProxy::callMethod(const MethodCall& message, const std::chrono::duration<_Rep, _Period>& timeout)
+    template <typename Rep, typename Period>
+    inline MethodReply IProxy::callMethod(const MethodCall& message, const std::chrono::duration<Rep, Period>& timeout)
     {
         auto microsecs = std::chrono::duration_cast<std::chrono::microseconds>(timeout);
         return callMethod(message, microsecs.count());
     }
 
-    template <typename _Rep, typename _Period>
+    template <typename Rep, typename Period>
     inline PendingAsyncCall IProxy::callMethodAsync( const MethodCall& message
                                                    , async_reply_handler asyncReplyCallback
-                                                   , const std::chrono::duration<_Rep, _Period>& timeout )
+                                                   , const std::chrono::duration<Rep, Period>& timeout )
     {
         auto microsecs = std::chrono::duration_cast<std::chrono::microseconds>(timeout);
         return callMethodAsync(message, std::move(asyncReplyCallback), microsecs.count());
     }
 
-    template <typename _Rep, typename _Period>
+    template <typename Rep, typename Period>
     inline Slot IProxy::callMethodAsync( const MethodCall& message
                                        , async_reply_handler asyncReplyCallback
-                                       , const std::chrono::duration<_Rep, _Period>& timeout
+                                       , const std::chrono::duration<Rep, Period>& timeout
                                        , return_slot_t )
     {
         auto microsecs = std::chrono::duration_cast<std::chrono::microseconds>(timeout);
         return callMethodAsync(message, std::move(asyncReplyCallback), microsecs.count(), return_slot);
     }
 
-    template <typename _Rep, typename _Period>
+    template <typename Rep, typename Period>
     inline std::future<MethodReply> IProxy::callMethodAsync( const MethodCall& message
-                                                           , const std::chrono::duration<_Rep, _Period>& timeout
+                                                           , const std::chrono::duration<Rep, Period>& timeout
                                                            , with_future_t )
     {
         auto microsecs = std::chrono::duration_cast<std::chrono::microseconds>(timeout);
         return callMethodAsync(message, microsecs.count(), with_future);
     }
 
+    template <typename Rep, typename Period>
+    inline Awaitable<MethodReply> IProxy::callMethodAsync( const MethodCall& message
+                                                         , const std::chrono::duration<Rep, Period>& timeout
+                                                         , with_awaitable_t ) {
+        auto microsecs = std::chrono::duration_cast<std::chrono::microseconds>(timeout);
+        return callMethodAsync(message, microsecs.count(), with_awaitable);
+    }
+
     inline MethodInvoker IProxy::callMethod(const MethodName& methodName)
     {
-        return MethodInvoker(*this, methodName);
+        return {*this, methodName};
     }
 
     inline MethodInvoker IProxy::callMethod(const std::string& methodName)
     {
-        return MethodInvoker(*this, methodName.c_str());
+        return {*this, methodName.c_str()};
     }
 
     inline MethodInvoker IProxy::callMethod(const char* methodName)
     {
-        return MethodInvoker(*this, methodName);
+        return {*this, methodName};
     }
 
     inline AsyncMethodInvoker IProxy::callMethodAsync(const MethodName& methodName)
     {
-        return AsyncMethodInvoker(*this, methodName);
+        return {*this, methodName};
     }
 
     inline AsyncMethodInvoker IProxy::callMethodAsync(const std::string& methodName)
     {
-        return AsyncMethodInvoker(*this, methodName.c_str());
+        return {*this, methodName.c_str()};
     }
 
     inline AsyncMethodInvoker IProxy::callMethodAsync(const char* methodName)
     {
-        return AsyncMethodInvoker(*this, methodName);
+        return {*this, methodName};
     }
 
     inline SignalSubscriber IProxy::uponSignal(const SignalName& signalName)
     {
-        return SignalSubscriber(*this, signalName);
+        return {*this, signalName};
     }
 
     inline SignalSubscriber IProxy::uponSignal(const std::string& signalName)
     {
-        return SignalSubscriber(*this, signalName.c_str());
+        return {*this, signalName.c_str()};
     }
 
     inline SignalSubscriber IProxy::uponSignal(const char* signalName)
     {
-        return SignalSubscriber(*this, signalName);
+        return {*this, signalName};
+    }
+
+    inline PropertyChangeSubscriber IProxy::uponPropertyChange(PropertyName propertyName)
+    {
+        return {*this, std::move(propertyName)};
+    }
+
+    inline PropertyChangeSubscriber IProxy::uponPropertyChange(std::string_view propertyName)
+    {
+        return {*this, PropertyName{std::string{propertyName}}};
     }
 
     inline PropertyGetter IProxy::getProperty(const PropertyName& propertyName)
     {
-        return PropertyGetter(*this, propertyName);
+        return {*this, propertyName};
     }
 
     inline PropertyGetter IProxy::getProperty(std::string_view propertyName)
     {
-        return PropertyGetter(*this, std::move(propertyName));
+        return {*this, std::move(propertyName)};
     }
 
     inline AsyncPropertyGetter IProxy::getPropertyAsync(const PropertyName& propertyName)
     {
-        return AsyncPropertyGetter(*this, propertyName);
+        return {*this, propertyName};
     }
 
     inline AsyncPropertyGetter IProxy::getPropertyAsync(std::string_view propertyName)
     {
-        return AsyncPropertyGetter(*this, std::move(propertyName));
+        return {*this, std::move(propertyName)};
     }
 
     inline PropertySetter IProxy::setProperty(const PropertyName& propertyName)
     {
-        return PropertySetter(*this, propertyName);
+        return {*this, propertyName};
     }
 
     inline PropertySetter IProxy::setProperty(std::string_view propertyName)
     {
-        return PropertySetter(*this, std::move(propertyName));
+        return {*this, std::move(propertyName)};
     }
 
     inline AsyncPropertySetter IProxy::setPropertyAsync(const PropertyName& propertyName)
     {
-        return AsyncPropertySetter(*this, propertyName);
+        return {*this, propertyName};
     }
 
     inline AsyncPropertySetter IProxy::setPropertyAsync(std::string_view propertyName)
     {
-        return AsyncPropertySetter(*this, std::move(propertyName));
+        return {*this, std::move(propertyName)};
     }
 
     inline AllPropertiesGetter IProxy::getAllProperties()
@@ -858,9 +958,9 @@ namespace sdbus {
      * auto proxy = sdbus::createProxy(connection, "com.kistler.foo", "/com/kistler/foo");
      * @endcode
      */
-    [[nodiscard]] std::unique_ptr<sdbus::IProxy> createProxy( sdbus::IConnection& connection
-                                                            , ServiceName destination
-                                                            , ObjectPath objectPath );
+    [[nodiscard]] std::unique_ptr<IProxy> createProxy( IConnection& connection
+                                                     , ServiceName destination
+                                                     , ObjectPath objectPath );
 
     /*!
      * @brief Creates a proxy object for a specific remote D-Bus object
@@ -884,9 +984,9 @@ namespace sdbus {
      * auto proxy = sdbus::createProxy(std::move(connection), "com.kistler.foo", "/com/kistler/foo");
      * @endcode
      */
-    [[nodiscard]] std::unique_ptr<sdbus::IProxy> createProxy( std::unique_ptr<sdbus::IConnection>&& connection
-                                                            , ServiceName destination
-                                                            , ObjectPath objectPath );
+    [[nodiscard]] std::unique_ptr<IProxy> createProxy( std::unique_ptr<IConnection>&& connection
+                                                     , ServiceName destination
+                                                     , ObjectPath objectPath );
 
     /*!
      * @brief Creates a light-weight proxy object for a specific remote D-Bus object
@@ -911,19 +1011,19 @@ namespace sdbus {
      * auto proxy = sdbus::createProxy(std::move(connection), "com.kistler.foo", "/com/kistler/foo", sdbus::dont_run_event_loop_thread);
      * @endcode
      */
-    [[nodiscard]] std::unique_ptr<sdbus::IProxy> createProxy( std::unique_ptr<sdbus::IConnection>&& connection
-                                                            , ServiceName destination
-                                                            , ObjectPath objectPath
-                                                            , dont_run_event_loop_thread_t );
+    [[nodiscard]] std::unique_ptr<IProxy> createProxy( std::unique_ptr<IConnection>&& connection
+                                                     , ServiceName destination
+                                                     , ObjectPath objectPath
+                                                     , dont_run_event_loop_thread_t );
 
     /*!
      * @brief Creates a light-weight proxy object for a specific remote D-Bus object
      *
      * Does the same thing as createProxy(std::unique_ptr<sdbus::IConnection>&&, ServiceName, ObjectPath, dont_run_event_loop_thread_t);
      */
-    [[nodiscard]] std::unique_ptr<sdbus::IProxy> createLightWeightProxy( std::unique_ptr<sdbus::IConnection>&& connection
-                                                                       , ServiceName destination
-                                                                       , ObjectPath objectPath );
+    [[nodiscard]] std::unique_ptr<IProxy> createLightWeightProxy( std::unique_ptr<IConnection>&& connection
+                                                                , ServiceName destination
+                                                                , ObjectPath objectPath );
 
     /*!
      * @brief Creates a proxy object for a specific remote D-Bus object
@@ -942,8 +1042,8 @@ namespace sdbus {
      * auto proxy = sdbus::createProxy("com.kistler.foo", "/com/kistler/foo");
      * @endcode
      */
-    [[nodiscard]] std::unique_ptr<sdbus::IProxy> createProxy( ServiceName destination
-                                                            , ObjectPath objectPath );
+    [[nodiscard]] std::unique_ptr<IProxy> createProxy( ServiceName destination
+                                                     , ObjectPath objectPath );
 
     /*!
      * @brief Creates a light-weight proxy object for a specific remote D-Bus object
@@ -963,19 +1063,19 @@ namespace sdbus {
      * auto proxy = sdbus::createProxy("com.kistler.foo", "/com/kistler/foo", sdbus::dont_run_event_loop_thread );
      * @endcode
      */
-    [[nodiscard]] std::unique_ptr<sdbus::IProxy> createProxy( ServiceName destination
-                                                            , ObjectPath objectPath
-                                                            , dont_run_event_loop_thread_t );
+    [[nodiscard]] std::unique_ptr<IProxy> createProxy( ServiceName destination
+                                                     , ObjectPath objectPath
+                                                     , dont_run_event_loop_thread_t );
 
     /*!
      * @brief Creates a light-weight proxy object for a specific remote D-Bus object
      *
      * Does the same thing as createProxy(ServiceName, ObjectPath, dont_run_event_loop_thread_t);
      */
-    [[nodiscard]] std::unique_ptr<sdbus::IProxy> createLightWeightProxy(ServiceName destination, ObjectPath objectPath);
+    [[nodiscard]] std::unique_ptr<IProxy> createLightWeightProxy(ServiceName destination, ObjectPath objectPath);
 
-}
+} // namespace sdbus
 
-#include <sdbus-c++/ConvenienceApiClasses.inl>
+#include <sdbus-c++/ConvenienceApiClasses.inl> // NOLINT(misc-header-include-cycle)
 
 #endif /* SDBUS_CXX_IPROXY_H_ */
