@@ -80,12 +80,12 @@ option(PA_PYTHON_BINDINGS "Build the _pa_core Python module (Switch controller)"
 # properties are global, so setting it once covers every target.
 if (MSVC)
     set_source_files_properties(
-        ../3rdParty-Core/miniz-3.1.1/miniz.c
+        ../3rdParty-Core/miniz-3.1.2/miniz.c
         PROPERTIES COMPILE_OPTIONS "/W0"
     )
 else()
     set_source_files_properties(
-        ../3rdParty-Core/miniz-3.1.1/miniz.c
+        ../3rdParty-Core/miniz-3.1.2/miniz.c
         PROPERTIES COMPILE_OPTIONS "-w"
     )
 endif()
