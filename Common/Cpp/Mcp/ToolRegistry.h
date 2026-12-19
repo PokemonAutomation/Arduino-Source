@@ -50,6 +50,10 @@ public:
         std::function<McpToolResult(const JsonValue&)> handler
     );
 
+    //  Removes every tool, e.g. to register them again. A handler that is
+    //  running keeps its tool until it returns.
+    void clear();
+
     //  Returns the tool named "name", or nullptr if there is none. The
     //  caller shares ownership, so the tool stays valid while its handler
     //  runs, even if more tools are added meanwhile.

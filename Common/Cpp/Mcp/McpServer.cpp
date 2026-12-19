@@ -140,7 +140,7 @@ bool McpServer::check_access(const AbstractHttpServer::Request& request, Abstrac
         size_t scheme_end = origin.find("://");
         std::string host = scheme_end == std::string::npos ? "" : origin.substr(scheme_end + 3);
         if (!is_local_host_name(host)){
-            m_logger.log("[McpServer] Rejected request from web origin: " + origin, COLOR_RED);
+            m_logger.log("Rejected request from web origin: " + origin, COLOR_RED);
             text_response(response, 403, "Requests from web pages are not allowed.\n");
             return true;
         }
@@ -150,7 +150,7 @@ bool McpServer::check_access(const AbstractHttpServer::Request& request, Abstrac
     //  carries that domain in the Host header.
     const std::string& host = request.header("host");
     if (m_config.localhost_only && !host.empty() && !is_local_host_name(host)){
-        m_logger.log("[McpServer] Rejected request for host: " + host, COLOR_RED);
+        m_logger.log("Rejected request for host: " + host, COLOR_RED);
         text_response(response, 403, "Invalid Host header.\n");
         return true;
     }
@@ -158,7 +158,7 @@ bool McpServer::check_access(const AbstractHttpServer::Request& request, Abstrac
     if (!m_config.access_token.empty()){
         const std::string& authorization = request.header("authorization");
         if (!constant_time_equals(authorization, "Bearer " + m_config.access_token)){
-            m_logger.log("[McpServer] Rejected request without a valid access token", COLOR_RED);
+            m_logger.log("Rejected request without a valid access token", COLOR_RED);
             json_response(response, 401, JsonRpc::error_response(
                 JsonValue(), int(JsonRpcError::INVALID_REQUEST),
                 "Missing or wrong access token. Send \"Authorization: Bearer <token>\"."
@@ -389,16 +389,16 @@ std::string McpServer::handle_message(const JsonValue& message, std::string& new
                 std::chrono::steady_clock::now() - start
             ).count();
             m_logger.log(
-                "[McpServer] " + tool->name + (result.is_error ? " failed" : " done") + " (" + std::to_string(millis) + " ms)",
+                tool->name + (result.is_error ? " failed" : " done") + " (" + std::to_string(millis) + " ms)",
                 result.is_error ? COLOR_RED : COLOR_DARKGREEN
             );
             return JsonRpc::result_response(id, to_json(result));
         }
     }catch (const std::exception& e){
-        m_logger.log(std::string("[McpServer] Error handling ") + request.method + ": " + e.what(), COLOR_RED);
+        m_logger.log("Error handling " + request.method + ": " + e.what(), COLOR_RED);
         return JsonRpc::error_response(id, int(JsonRpcError::INTERNAL_ERROR), std::string("Internal error: ") + e.what());
     }catch (const Exception& e){
-        m_logger.log("[McpServer] Error handling " + request.method + ": " + e.message(), COLOR_RED);
+        m_logger.log("Error handling " + request.method + ": " + e.message(), COLOR_RED);
         return JsonRpc::error_response(id, int(JsonRpcError::INTERNAL_ERROR), "Internal error: " + e.message());
     }
 
@@ -446,7 +446,7 @@ JsonValue McpServer::handle_initialize(const JsonValue& params, std::string& new
             m_sessions.erase(oldest);
         }
     }
-    m_logger.log("[McpServer] Agent connected: " + client + " (protocol " + version + ")", COLOR_BLUE);
+    m_logger.log("Agent connected: " + client + " (protocol " + version + ")", COLOR_BLUE);
 
     JsonObject capabilities;
     JsonObject tools_cap;
