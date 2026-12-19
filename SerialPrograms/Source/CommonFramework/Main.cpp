@@ -5,7 +5,6 @@
 #include <optional>
 //#include <QTextStream>
 #include <QApplication>
-#include <QTimer>
 #include "Common/Cpp/Logging/LastLogTracker.h"
 #include "Common/Cpp/Logging/FileLogger.h"
 #include "Common/Cpp/Logging/GlobalLogger.h"
@@ -155,19 +154,6 @@ std::optional<uint16_t> parse_mcp_port(const std::string& port_text){
     return (uint16_t)port;
 }
 
-//  Close the entire app after a short delay. Called by the MCP server's
-//  "shutdown_app" tool from the server's thread. The delay lets the tool's
-//  reply reach the agent before the app stops the server.
-void close_app_for_mcp_server(){
-    QMetaObject::invokeMethod(
-        qApp,
-        []{
-            const std::chrono::milliseconds reply_delay(500);
-            QTimer::singleShot(reply_delay, qApp, []{ QApplication::closeAllWindows(); });
-        },
-        Qt::QueuedConnection
-    );
-}
 
 
 int run_program(int argc, char *argv[]){
@@ -387,14 +373,12 @@ int run_program(int argc, char *argv[]){
     global_gamepad_tracker().start();
 #endif
 
-    //  The MCP server lets AI agents control the Switch. With "--mcp", it runs
-    //  from launch; if it fails to start, the error is in the log and the app
-    //  runs on without it.
-    std::unique_ptr<Integration::McpServerHost> mcp_server;
-    
+    //  The MCP server lets AI agents control the Switch, and the main window's
+    //  checkbox turns it on and off. With "--mcp", it runs from launch; if it
+    //  fails to start, the error is in the log and the app runs on without it.
+    Integration::set_up_global_mcp_server(mcp_port);
     if (args.start_mcp_server){
-        mcp_server = std::make_unique<Integration::McpServerHost>(mcp_port, close_app_for_mcp_server);
-        mcp_server->start();
+        Integration::global_mcp_server().start();
     }
 
     MainWindow w;
@@ -408,11 +392,7 @@ int run_program(int argc, char *argv[]){
     std::cout << "Saving Settings..." << std::endl;
     PERSISTENT_SETTINGS().write();
 
-    //  Stop taking tool calls before the main window and its panel go away.
-    if (mcp_server){
-        mcp_server->stop();
-        mcp_server.reset();
-    }
+    Integration::shut_down_global_mcp_server();
 
     return ret;
 }

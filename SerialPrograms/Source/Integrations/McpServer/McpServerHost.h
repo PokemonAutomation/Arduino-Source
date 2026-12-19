@@ -33,7 +33,7 @@ namespace Integration{
 constexpr uint16_t MCP_SERVER_DEFAULT_PORT = 20545;
 
 
-class McpServerHost : private AbstractHttpServer::Listener{
+class McpServerHost final : private AbstractHttpServer::Listener{
 public:
     //  An MCP server to listen to the given port.
     //  Call `start()` to start the server.
@@ -86,6 +86,24 @@ private:
     std::string m_listen_error;
     bool m_running = false;
 };
+
+
+//  "main()" calls "set_up_global_mcp_server()" at launch, before the main
+//  window, and "shut_down_global_mcp_server()" before the main window and its
+//  panels go away, so that no tool call runs on them.
+
+//  Create the global MCP server. Must be called before the main window
+//  is built since the main window has UI to control the server.
+void set_up_global_mcp_server(uint16_t port);
+
+//  Stop the global MCP server. Must be called before the main window closes
+//  so that no agent input reaches a console while it shuts down. Also must
+//  be called before main() returns, ahead of the thread pool it uses is
+//  destroyed.
+void shut_down_global_mcp_server();
+
+//  Return the global server. Throw `InternalProgramError` if it is not set up.
+McpServerHost& global_mcp_server();
 
 
 }
