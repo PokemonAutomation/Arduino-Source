@@ -20,9 +20,6 @@ std::string VideoSourceDescriptor_Null::display_name() const{
 JsonValue VideoSourceDescriptor_Null::to_json() const{
     return JsonValue();
 }
-void VideoSourceDescriptor_Null::load_json(const JsonValue& json){
-
-}
 
 std::unique_ptr<VideoSource> VideoSourceDescriptor_Null::make_VideoSource(
     Logger& logger,

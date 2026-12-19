@@ -22,7 +22,7 @@ class VideoSourceOption{
 public:
     VideoSourceOption();
 
-    std::shared_ptr<VideoSourceDescriptor> descriptor() const{
+    std::shared_ptr<const VideoSourceDescriptor> descriptor() const{
         return m_descriptor;
     }
 
@@ -31,8 +31,8 @@ public:
     //  the user switches back-and-forth between two interfaces, it will reload the previous
     //  one and return faster.
     //  If not found in cache, it will create a new one according to the type.
-    void set_descriptor(std::shared_ptr<VideoSourceDescriptor> descriptor);
-    std::shared_ptr<VideoSourceDescriptor> get_descriptor_from_cache(VideoSourceType type);
+    void set_descriptor(std::shared_ptr<const VideoSourceDescriptor> descriptor);
+    std::shared_ptr<const VideoSourceDescriptor> get_descriptor_from_cache(VideoSourceType type);
 
 
 public:
@@ -46,8 +46,8 @@ public:
     FramesPerSecond m_fps;
 
 private:
-    std::shared_ptr<VideoSourceDescriptor> m_descriptor;
-    std::map<VideoSourceType, std::shared_ptr<VideoSourceDescriptor>> m_descriptor_cache;
+    std::shared_ptr<const VideoSourceDescriptor> m_descriptor;
+    std::map<VideoSourceType, std::shared_ptr<const VideoSourceDescriptor>> m_descriptor_cache;
 };
 
 

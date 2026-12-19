@@ -24,11 +24,12 @@ public:
         , m_path(std::move(path))
     {}
 
+    //  JSON config -> fresh descriptor. (See VideoSourceDescriptor::from_json.)
+    static std::shared_ptr<const VideoSourceDescriptor_StillImage> from_json(const JsonValue& json);
+
 public:
     // get the image source path
     std::string path() const;
-    // set the image source path
-    void set_path(std::string path);
 
     virtual bool should_reload() const override{ return true; }
     virtual bool operator==(const VideoSourceDescriptor& x) const override;
@@ -36,10 +37,9 @@ public:
         return "Display Image";
     }
 
-    virtual void run_post_select() override;
+    virtual std::shared_ptr<const VideoSourceDescriptor> run_post_select() const override;
 
     virtual JsonValue to_json() const override;
-    virtual void load_json(const JsonValue& json) override;
 
     virtual std::unique_ptr<VideoSource> make_VideoSource(
         Logger& logger,
@@ -50,7 +50,6 @@ public:
 
 
 private:
-    mutable SpinLock m_lock;
     std::string m_path;
 };
 

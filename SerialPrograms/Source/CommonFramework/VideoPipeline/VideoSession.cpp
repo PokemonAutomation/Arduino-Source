@@ -164,7 +164,7 @@ void VideoSession::reset(){
     run_commands();
 }
 void VideoSession::set_source(
-    const std::shared_ptr<VideoSourceDescriptor>& device,
+    const std::shared_ptr<const VideoSourceDescriptor>& device,
     Resolution resolution,
     VideoFormat format,
     size_t fps
@@ -262,7 +262,7 @@ void VideoSession::internal_reset(){
     );
 }
 void VideoSession::internal_set_source(
-    const std::shared_ptr<VideoSourceDescriptor>& device,
+    const std::shared_ptr<const VideoSourceDescriptor>& device,
     Resolution resolution,
     VideoFormat format,
     FramesPerSecond fps

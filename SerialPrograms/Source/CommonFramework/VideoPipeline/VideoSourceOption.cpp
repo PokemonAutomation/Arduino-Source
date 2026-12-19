@@ -34,31 +34,31 @@ VideoSourceOption::VideoSourceOption()
     : m_resolution(1920, 1080)
     , m_format(VideoFormat::OTHER)
     , m_fps(0)
-    , m_descriptor(new VideoSourceDescriptor_Null())
+    , m_descriptor(std::make_shared<const VideoSourceDescriptor_Null>())
 {}
 
-void VideoSourceOption::set_descriptor(std::shared_ptr<VideoSourceDescriptor> descriptor){
+void VideoSourceOption::set_descriptor(std::shared_ptr<const VideoSourceDescriptor> descriptor){
     m_descriptor_cache[descriptor->type] = descriptor;
     m_descriptor = std::move(descriptor);
 }
-std::shared_ptr<VideoSourceDescriptor> VideoSourceOption::get_descriptor_from_cache(VideoSourceType type){
+std::shared_ptr<const VideoSourceDescriptor> VideoSourceOption::get_descriptor_from_cache(VideoSourceType type){
     auto iter = m_descriptor_cache.find(type);
     if (iter != m_descriptor_cache.end()){
         return iter->second;
     }
-    std::shared_ptr<VideoSourceDescriptor> descriptor;
+    std::shared_ptr<const VideoSourceDescriptor> descriptor;
     switch (type){
     case VideoSourceType::None:
-        descriptor.reset(new VideoSourceDescriptor_Null());
+        descriptor = std::make_shared<const VideoSourceDescriptor_Null>();
         break;
     case VideoSourceType::StillImage:
-        descriptor.reset(new VideoSourceDescriptor_StillImage());
+        descriptor = std::make_shared<const VideoSourceDescriptor_StillImage>();
         break;
     case VideoSourceType::Camera:
-        descriptor.reset(new VideoSourceDescriptor_Camera());
+        descriptor = std::make_shared<const VideoSourceDescriptor_Camera>();
         break;
     default:;
-        descriptor.reset(new VideoSourceDescriptor_Null());
+        descriptor = std::make_shared<const VideoSourceDescriptor_Null>();
     }
     m_descriptor_cache[descriptor->type] = descriptor;
     return descriptor;
@@ -67,7 +67,7 @@ std::shared_ptr<VideoSourceDescriptor> VideoSourceOption::get_descriptor_from_ca
 
 
 void VideoSourceOption::load_json(const JsonValue& json){
-    std::shared_ptr<VideoSourceDescriptor> descriptor;
+    std::shared_ptr<const VideoSourceDescriptor> descriptor;
     do{
         if (json.is_null()){
             break;
@@ -122,9 +122,7 @@ void VideoSourceOption::load_json(const JsonValue& json){
         const JsonValue* params;
         params = obj->get_value(VIDEO_TYPE_STRINGS.get_string(VideoSourceType::StillImage));
         if (params != nullptr){
-            auto x = std::make_unique<VideoSourceDescriptor_StillImage>();
-            x->load_json(*params);
-            m_descriptor_cache[VideoSourceType::StillImage] = std::move(x);
+            m_descriptor_cache[VideoSourceType::StillImage] = VideoSourceDescriptor::from_json(VideoSourceType::StillImage, *params);
         }
         params = obj->get_value(VIDEO_TYPE_STRINGS.get_string(VideoSourceType::VideoPlayback));
         if (params != nullptr){
@@ -132,9 +130,7 @@ void VideoSourceOption::load_json(const JsonValue& json){
         }
         params = obj->get_value(VIDEO_TYPE_STRINGS.get_string(VideoSourceType::Camera));
         if (params != nullptr){
-            auto x = std::make_unique<VideoSourceDescriptor_Camera>();
-            x->load_json(*params);
-            m_descriptor_cache[VideoSourceType::Camera] = std::move(x);
+            m_descriptor_cache[VideoSourceType::Camera] = VideoSourceDescriptor::from_json(VideoSourceType::Camera, *params);
         }
 
         auto iter = m_descriptor_cache.find(VIDEO_TYPE_STRINGS.get_enum(*type, VideoSourceType::None));
@@ -146,7 +142,7 @@ void VideoSourceOption::load_json(const JsonValue& json){
     }while (false);
 
     if (descriptor == nullptr){
-        descriptor.reset(new VideoSourceDescriptor_Null());
+        descriptor = std::make_shared<const VideoSourceDescriptor_Null>();
     }
 
     m_descriptor = std::move(descriptor);
