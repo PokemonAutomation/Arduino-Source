@@ -243,8 +243,8 @@ if (APPLE)
         BUNDLE True
         MACOSX_BUNDLE_GUI_IDENTIFIER PokemonAutomation.SerialPrograms
         MACOSX_BUNDLE_BUNDLE_NAME SerialPrograms
-        MACOSX_BUNDLE_BUNDLE_VERSION "0.1"
-        MACOSX_BUNDLE_SHORT_VERSION_STRING "0.1"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
         MACOSX_BUNDLE_ICON_FILE "icon.icns"
         # MacOSXBundleInfo.plist.in is modified from https://github.com/Kitware/CMake/blob/master/Modules/MacOSXBundleInfo.plist.in
         MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/cmake/MacOSXBundleInfo.plist.in
@@ -332,11 +332,16 @@ set(FIRMWARE_DIR "${PACKAGES_DIR}/Firmware")
 set(SCRIPTS_DIR "${PACKAGES_DIR}/Scripts")
 set(RESOURCES_DIR "${PACKAGES_DIR}/Resources")
 
+# Configurable tag for the Packages repo (CMakePresets.json or -DPACKAGES_TAG=...)
+if (NOT DEFINED PACKAGES_TAG)
+    set(PACKAGES_TAG "master")
+endif()
+
 # Clone Packages repo if not already present
 if (NOT EXISTS "${PACKAGES_DIR}")
-    message(STATUS "Cloning Packages repo at configure time...")
+    message(STATUS "Cloning Packages repo (${PACKAGES_TAG}) at configure time...")
     execute_process(
-        COMMAND git clone --branch master https://github.com/PokemonAutomation/Packages "${PACKAGES_DIR}"
+        COMMAND git clone --branch ${PACKAGES_TAG} https://github.com/PokemonAutomation/Packages "${PACKAGES_DIR}"
         WORKING_DIRECTORY "${REPO_ROOT_DIR}"
     )
     add_custom_target(clone_packages DEPENDS "${PACKAGES_DIR}")
@@ -636,7 +641,7 @@ else() # macOS and Linux
         endif () # end searching or downloading onnx runtime
 
         # Systemd DBus Library
-	# Used for different programs on the same computer to communicate with each other.
+	    # Used for different programs on the same computer to communicate with each other.
         # The bundled archive is prebuilt native object code, so it must be picked per-arch
         # (a single .a cannot serve both x86_64 and aarch64 Linux).
         if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "^(arm|arm64|aarch64)")
@@ -856,6 +861,115 @@ SET_SOURCE_FILES_PROPERTIES(
 )
 endif()
 
+set_target_properties(SerialPrograms PROPERTIES
+    QT_QML_IMPORT_DEPENDENCIES "QtMultimedia"
+    QT_QML_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Source/CommonFramework/VideoPipeline/Backends"
+)
+
+if (QT_MAJOR GREATER_EQUAL 6)
+    qt_finalize_target(SerialPrograms)
+    get_filename_component(_qt_prefix "${Qt6_DIR}/../../.." ABSOLUTE)
+    set(_qt_qml_source_root "${_qt_prefix}/qml")
+
+    if (NOT EXISTS "${_qt_qml_source_root}")
+        message(FATAL_ERROR "Qt QML source directory not found: ${_qt_qml_source_root}")
+    endif()
+
+    # Where the app looks for QML modules at runtime.
+    # macOS:   SerialPrograms.app/Contents/MacOS/qml
+    # Windows: <deploy>/Binaries64/qml (next to SerialPrograms.exe)
+    # Linux:   <build-dir>/qml (next to the SerialPrograms binary)
+    if (APPLE)
+        set(_local_qml_root_dir "${CMAKE_BINARY_DIR}/SerialPrograms.app/Contents/MacOS/qml")
+    elseif(WIN32)
+        if (PACKAGE_BUILD)
+            set(_local_qml_root_dir "${CMAKE_BINARY_DIR}/Output/Binaries64/qml")
+        else()
+            set(_local_qml_root_dir "${CMAKE_BINARY_DIR}/qml")
+        endif()
+    else()
+        set(_local_qml_root_dir "${CMAKE_BINARY_DIR}/qml")
+    endif()
+
+    set(_qml_deploy_debug_variants FALSE)
+    if (WIN32 AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+        set(_qml_deploy_debug_variants TRUE)
+    endif()
+
+    set(_qt_qml_modules_to_deploy QtQml QtQuick QtMultimedia)
+    set(_qml_deploy_commands
+        COMMAND ${CMAKE_COMMAND} -E remove_directory "${_local_qml_root_dir}"
+    )
+
+    foreach(_qt_qml_module IN LISTS _qt_qml_modules_to_deploy)
+        if (NOT EXISTS "${_qt_qml_source_root}/${_qt_qml_module}")
+            message(FATAL_ERROR "Qt QML module not found: ${_qt_qml_source_root}/${_qt_qml_module}")
+        endif()
+
+        file(GLOB _module_entries "${_qt_qml_source_root}/${_qt_qml_module}/*")
+        set(_module_files "")
+        foreach(_entry IN LISTS _module_entries)
+            if(IS_DIRECTORY "${_entry}")
+                continue()
+            endif()
+
+            get_filename_component(_entry_name "${_entry}" NAME)
+            if(_entry_name MATCHES "\\.pdb$")
+                continue()
+            endif()
+
+            if(WIN32 AND _entry_name MATCHES "\\.dll$")
+                if(_qml_deploy_debug_variants AND NOT _entry_name MATCHES "d\\.dll$")
+                    continue()
+                endif()
+
+                if(NOT _qml_deploy_debug_variants AND _entry_name MATCHES "d\\.dll$")
+                    continue()
+                endif()
+            endif()
+            list(APPEND _module_files "${_entry}")
+        endforeach()
+        list(APPEND _qml_deploy_commands
+            COMMAND ${CMAKE_COMMAND} -E echo "[Deploy-Local] Copying Qt QML module ${_qt_qml_module} (base files only) to ${_local_qml_root_dir}/${_qt_qml_module}"
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${_local_qml_root_dir}/${_qt_qml_module}"
+            COMMAND ${CMAKE_COMMAND} -E copy ${_module_files} "${_local_qml_root_dir}/${_qt_qml_module}/"
+        )
+    endforeach()
+
+    add_custom_target(deploy_local_qml_modules ALL
+        COMMENT "Deploying Qt QML modules (base files only) to ${_local_qml_root_dir}"
+    )
+
+    add_custom_command(
+        TARGET deploy_local_qml_modules
+        PRE_BUILD
+        COMMAND ${_qml_deploy_commands}
+        COMMENT "Deploying Qt QML modules..."
+        VERBATIM
+    )
+
+    add_dependencies(deploy_local_qml_modules SerialPrograms run_windeployqt)
+endif()
+
+if(QT_DEPLOY_FILES)
+    # Run windeployqt if Qt DLLs are missing
+    if(WINDEPLOYQT_EXECUTABLE AND NOT EXISTS "${WIN_DEPLOY_DIR}/Qt6Core.dll")
+        add_custom_command(
+            TARGET SerialPrograms POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E echo "[Deploy] Running windeployqt"
+            COMMAND "${WINDEPLOYQT_EXECUTABLE}"
+                --dir "${WIN_DEPLOY_DIR}"
+                $<IF:$<CONFIG:Debug>,--debug,--release>
+                $<TARGET_FILE:SerialPrograms>
+        )
+        add_custom_target(run_windeployqt DEPENDS $<TARGET_FILE:SerialPrograms> COMMENT "Running windeployqt")
+    else()
+        add_custom_target(run_windeployqt COMMENT "Skipping windeployqt (not found)")
+    endif()
+else()
+    add_custom_target(run_windeployqt COMMENT "Skipping windeployqt (CI environment)")
+endif()
+
 if (WIN32)
     set(OPENCV_DEBUG_ZIP "${REPO_ROOT_DIR}/3rdPartyBinaries/opencv_world4120d.zip")
     set(OPENCV_DEBUG_DLL "${REPO_ROOT_DIR}/3rdPartyBinaries/opencv_world4120d.dll")
@@ -869,39 +983,6 @@ if (WIN32)
 
     set(DPP_DEBUG_DLL "${REPO_ROOT_DIR}/3rdPartyBinaries/dpp_debug/dpp.dll")
     set(DPP_RELEASE_DLL "${REPO_ROOT_DIR}/3rdPartyBinaries/dpp_release/dpp.dll")
-
-    # Copy QML library dependencies.
-    get_target_property(_qt_widgets_location Qt6::Widgets LOCATION)
-    get_filename_component(_qt_bin_dir "${_qt_widgets_location}" DIRECTORY)
-    set(_qt_qml_source_dir "${_qt_bin_dir}/../qml/QtMultimedia")
-    set(_local_qml_dest_dir "${WIN_DEPLOY_DIR}/qml/QtMultimedia")
-    add_custom_command(
-        TARGET SerialPrograms POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E echo "[Deploy-Local] Auto-copying QML Multimedia modules from ${_qt_qml_source_dir}"
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${_local_qml_dest_dir}"
-        COMMAND ${CMAKE_COMMAND} -E copy_directory "${_qt_qml_source_dir}" "${_local_qml_dest_dir}"
-        COMMENT "Syncing local dev environment QML bindings..."
-    )
-
-    if(QT_DEPLOY_FILES)
-        # Run windeployqt if Qt DLLs are missing
-        if(WINDEPLOYQT_EXECUTABLE AND NOT EXISTS "${WIN_DEPLOY_DIR}/Qt6Core.dll")
-            add_custom_command(
-                TARGET SerialPrograms POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E echo "[Deploy] Running windeployqt"
-                COMMAND "${WINDEPLOYQT_EXECUTABLE}"
-                    --dir "${WIN_DEPLOY_DIR}"
-                    $<IF:$<CONFIG:Debug>,--debug,--release>
-                    $<TARGET_FILE:SerialPrograms>
-            )
-            add_custom_target(run_windeployqt DEPENDS $<TARGET_FILE:SerialPrograms> COMMENT "Running windeployqt")
-        else()
-            add_custom_target(run_windeployqt COMMENT "Skipping windeployqt (not found)")
-        endif()
-    else()
-        add_custom_target(run_windeployqt COMMENT "Skipping windeployqt (CI environment)")
-
-    endif()
 
     # Copy Discord SDK DLL
     add_custom_command(
@@ -962,6 +1043,23 @@ if (WIN32)
         )
     endforeach()
 
+    # Copy Qt6MultimediaQuick.dll if it exists (needed for QML multimedia support)
+    if(_qml_deploy_debug_variants)
+        set(QML_PLUGIN_EXTRA_DLL "${_qt_prefix}/bin/Qt6MultimediaQuickd.dll")
+    else()
+        set(QML_PLUGIN_EXTRA_DLL "${_qt_prefix}/bin/Qt6MultimediaQuick.dll")
+    endif()
+    if (EXISTS "${QML_PLUGIN_EXTRA_DLL}")
+        get_filename_component(QML_PLUGIN_EXTRA_DLL_NAME "${QML_PLUGIN_EXTRA_DLL}" NAME)
+        add_custom_command(
+            TARGET SerialPrograms POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E echo "[Deploy] Copying Qt QML plugin dependency ${QML_PLUGIN_EXTRA_DLL_NAME}"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QML_PLUGIN_EXTRA_DLL}" "${WIN_DEPLOY_DIR}/${QML_PLUGIN_EXTRA_DLL_NAME}"
+        )
+    else()
+        message(STATUS "Qt6MultimediaQuick not found at ${QML_PLUGIN_EXTRA_DLL}. QtMultimedia QML module may fail to load")
+    endif()
+
     # Final target that depends on all deployment steps
     add_custom_target(DeployRuntime ALL
         DEPENDS SerialPrograms clone_packages run_windeployqt
@@ -985,13 +1083,6 @@ if (WIN32 OR DPP_FOUND)
         VERBATIM
     )
 endif()
-
-set_target_properties(SerialPrograms PROPERTIES QT_QML_IMPORT_DEPENDENCIES "QtMultimedia")
-
-if (QT_MAJOR GREATER_EQUAL 6)
-    qt_finalize_target(SerialPrograms)
-endif()
-
 
 if(COMMAND_LINE_EXE)
     # Add command-line executable (GUI-free) from subdirectory

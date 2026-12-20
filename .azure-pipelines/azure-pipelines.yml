@@ -11,11 +11,6 @@ resources:
       name: PokemonAutomation/Arduino-Source-Internal
       endpoint: PokemonAutomation
 
-    - repository: Packages
-      type: github
-      name: PokemonAutomation/Packages
-      endpoint: PokemonAutomation
-
 variables:
   - group: apple-signing
   - group: github
@@ -52,6 +47,11 @@ parameters:
     type: number
     default: 0
 
+  - name: packagesRef
+    displayName: Packages Ref (branch/tag/SHA)
+    type: string
+    default: master
+
 stages:
 
 ###########################################
@@ -79,37 +79,24 @@ stages:
           displayName: 'Set Build Number to Version'
 
 ###########################################
-#             WAKE SIGNAL                 #
-###########################################
-- template: templates/sleep-wake-signal.yml
-  parameters:
-    stageName: Sleep_Wake_Signal
-    displayName: 'Send Wake Signal'
-    dependsOn: Set_Build_Number
-    poolName: AlarmClock
-    action: Wake
-    condition: |
-        and(
-          succeeded(),
-          or(
-            eq('${{ parameters.targetOS }}', 'Windows'),
-            eq('${{ parameters.targetOS }}', 'Linux'),
-            eq('${{ parameters.targetOS }}', 'All')
-          )
-        )
-
-###########################################
 #         WINDOWS BUILD JOB               #
 ###########################################
 
 - stage: Windows_Build_x64
   displayName: Windows Build x64
   dependsOn:
-    - Sleep_Wake_Signal
+    - Set_Build_Number
   condition: and(succeeded(), or(eq('${{ parameters.targetOS }}', 'Windows'), eq('${{ parameters.targetOS }}', 'All')))
 
   jobs:
+  - template: templates/sleep-wake-signal.yml
+    parameters:
+      jobName: Wake_Windows
+      action: Wake
+      target: Windows
+
   - job: Windows
+    dependsOn: Wake_Windows
     timeoutInMinutes: 45
     cancelTimeoutInMinutes: 1
     displayName: Windows
@@ -126,12 +113,12 @@ stages:
           qt_modules: 'qtserialport qtmultimedia'
           cmake_preset: 'Publish'
           cmake_version_params: '-DVERSION_MAJOR=${{ parameters.versionMajor }} -DVERSION_MINOR=${{ parameters.versionMinor }} -DVERSION_PATCH=${{ parameters.versionPatch }} -DIS_BETA=${{ lower(eq(parameters.buildType, ''PrivateBeta'')) }}'
-          cmake_additional_param: '-DCMAKE_PREFIX_PATH=C:/Qt/$(qt_version)/msvc2022_64/lib/cmake -DIS_AZURE_BUILD=TRUE'
+          cmake_additional_param: '-DCMAKE_PREFIX_PATH=C:/Qt/$(qt_version)/msvc2022_64/lib/cmake -DIS_AZURE_BUILD=TRUE -DPACKAGES_TAG=${{ parameters.packagesRef }}'
 
     pool:
       name: $(poolName)
       demands:
-        - Agent.Name -equals windows-agent-1
+        - Agent.Name -equals windows-agent-5950X
 
     steps:
       - template: templates/checkout.yml
@@ -145,6 +132,7 @@ stages:
         condition: succeeded()
 
       - script: |
+          echo "=== Passing Packages ref to CMake (${{ parameters.packagesRef }}) ==="
           cd /d "$(Pipeline.Workspace)/Arduino-Source-Internal/Repository/Public/SerialPrograms"
           cmake --preset=$(cmake_preset) $(cmake_additional_param) $(cmake_version_params)
         displayName: 'Configure CMake'
@@ -281,11 +269,18 @@ stages:
 - stage: Linux_Build_x64
   displayName: Linux Build x64
   dependsOn:
-    - Sleep_Wake_Signal
+    - Set_Build_Number
   condition: and(succeeded(), or(eq('${{ parameters.targetOS }}', 'Linux'), eq('${{ parameters.targetOS }}', 'All')))
 
   jobs:
+  - template: templates/sleep-wake-signal.yml
+    parameters:
+      jobName: Wake_Linux
+      action: Wake
+      target: Linux
+
   - job: Ubuntu
+    dependsOn: Wake_Linux
     timeoutInMinutes: 45
     cancelTimeoutInMinutes: 1
     displayName: Ubuntu
@@ -299,22 +294,22 @@ stages:
           compiler: 'GCC'
           qt_version: '6.10.2'
           qt_version_major: '6'
-          qt_modules: 'qtserialport qtmultimedia'
           cmake_preset: 'RelWithDebInfo'
           linux_path: '/opt/Qt/$(qt_version)/gcc_64/lib/cmake:/opt/Qt/$(qt_version)/gcc_64/bin:/opt/Qt/$(qt_version)/gcc_64/plugins:$PATH'
           cmake_version_params: '-DVERSION_MAJOR=${{ parameters.versionMajor }} -DVERSION_MINOR=${{ parameters.versionMinor }} -DVERSION_PATCH=${{ parameters.versionPatch }} -DIS_BETA=${{ lower(eq(parameters.buildType, ''PrivateBeta'')) }}'
-          cmake_additional_param: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DIS_AZURE_BUILD=TRUE'
+          cmake_additional_param: '-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DIS_AZURE_BUILD=TRUE -DPACKAGES_TAG=${{ parameters.packagesRef }}'
 
     pool:
       name: $(poolName)
       demands:
-        - Agent.Name -equals linux-agent-1
+        - Agent.Name -equals linux-agent-9600X
 
     steps:
       - template: templates/checkout.yml
 
       - script: |
           export PATH=$(linux_path)
+          echo "=== Passing Packages ref to CMake (${{ parameters.packagesRef }}) ==="
           cd "$(Pipeline.Workspace)/Arduino-Source-Internal/Repository/Public/SerialPrograms"
           cmake --preset=$(cmake_preset) $(cmake_additional_param) $(cmake_version_params)
         displayName: 'Configure CMake'
@@ -347,6 +342,7 @@ stages:
           set -e
           export LINUXDEPLOY_DISABLE_APPSTREAM=1
           export PATH=$(linux_path)
+          export LD_LIBRARY_PATH="/opt/Qt/$(qt_version)/gcc_64/lib:$LD_LIBRARY_PATH"
           BUILD_DIR="$(Pipeline.Workspace)/Arduino-Source-Internal/Repository/Public/build/$(cmake_preset)"
           SRC_DIR="$(Pipeline.Workspace)/Arduino-Source-Internal/Repository/Public"
           APP_DIR="$BUILD_DIR/AppDir"
@@ -366,9 +362,9 @@ stages:
           cp -a "/opt/Qt/$(qt_version)/gcc_64/plugins/iconengines/" "$APP_DIR/usr/plugins/iconengines/"
 
           mkdir -p "$APP_DIR/usr/share/metainfo"
-          cp "$SRC_DIR/IconResource/SerialPrograms.desktop" "$APP_DIR/usr/share/applications/"
-          cp "$SRC_DIR/IconResource/SerialPrograms.png" "$APP_DIR/usr/share/icons/hicolor/256x256/apps/"
-          cp "$SRC_DIR/IconResource/SerialPrograms.appdata.xml" "$APP_DIR/usr/share/metainfo/"
+          cp "$SRC_DIR/IconResource/com.gameautomation.SerialPrograms.desktop" "$APP_DIR/usr/share/applications/"
+          cp "$SRC_DIR/IconResource/com.gameautomation.SerialPrograms.png" "$APP_DIR/usr/share/icons/hicolor/256x256/apps/"
+          cp "$SRC_DIR/IconResource/com.gameautomation.SerialPrograms.appdata.xml" "$APP_DIR/usr/share/metainfo/"
           cp "$BUILD_DIR/SerialPrograms" "$APP_DIR/usr/bin"
           cp "$SRC_DIR/3rdPartyBinaries/dpp-cacert.pem" "$APP_DIR/usr/bin/"
 
@@ -380,15 +376,17 @@ stages:
           unzip -q "$DISCORD_ZIP" -d "$SRC_DIR/3rdPartyBinaries"
           DISCORD_SO="$DISCORD_DIR/lib/release/libdiscord_partner_sdk.so"
 
-          echo "=== Downloading linuxdeploy, Qt plugin, gstreamer plugin ==="
+          echo "=== Copying linuxdeploy, Qt plugin, AppImage tool ==="
+          APPIMAGE_TOOL_DIR="/opt/linuxdeploy"
           cd "$BUILD_DIR"
-          wget -nv https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
-          wget -nv https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
-          wget -nv https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-          wget -nv https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gstreamer/master/linuxdeploy-plugin-gstreamer.sh
-          chmod +x linuxdeploy-*.AppImage
-          chmod +x appimagetool-x86_64.AppImage
-          chmod +x linuxdeploy-plugin-gstreamer.sh
+
+          for tool in linuxdeploy-x86_64.AppImage linuxdeploy-plugin-qt-x86_64.AppImage appimagetool-x86_64.AppImage; do
+              if [ ! -f "$APPIMAGE_TOOL_DIR/$tool" ]; then
+                  echo "ERROR: $APPIMAGE_TOOL_DIR/$tool is missing on the build agent. See the setup steps above."
+                  exit 1
+              fi
+              cp "$APPIMAGE_TOOL_DIR/$tool" .
+          done
 
           echo "=== Copying Wayland platform plugins ==="
           mkdir -p "$APP_DIR/usr/plugins/platforms"
@@ -409,24 +407,166 @@ stages:
 
           echo "=== Running linuxdeploy to package AppImage ==="
           export QMAKE="/opt/Qt/$(qt_version)/gcc_64/bin/qmake"
-          export EXTRA_QT_PLUGINS="multimedia;waylandcompositor"
+          export EXTRA_QT_MODULES="multimedia"
+          export LINUXDEPLOY_EXCLUDED_LIBRARIES="libqsql*;libqtexttospeech*;libgstreamer*;libgst*"
           ./linuxdeploy-x86_64.AppImage \
               --appdir "$APP_DIR" \
-              -d "$APP_DIR/usr/share/applications/SerialPrograms.desktop" \
-              -i "$APP_DIR/usr/share/icons/hicolor/256x256/apps/SerialPrograms.png" \
+              -d "$APP_DIR/usr/share/applications/com.gameautomation.SerialPrograms.desktop" \
+              -i "$APP_DIR/usr/share/icons/hicolor/256x256/apps/com.gameautomation.SerialPrograms.png" \
               -e "$APP_DIR/usr/bin/SerialPrograms" \
               -l "$DISCORD_SO" \
               -p qt \
-              -p gstreamer \
               -v 3
 
           echo "=== Removing unnecessary Qt files ==="
           rm -rf "$APP_DIR/usr/translations"
 
-          echo "=== Patching AppRun to force GStreamer backend ==="
-          sed -i '2i export PA_APPIMAGE_DIR=$(cd "$(dirname "$APPIMAGE")" && pwd)' "$APP_DIR/AppRun"
-          sed -i '2i export QT_MEDIA_BACKEND=gstreamer' "$APP_DIR/AppRun"
-          sed -i '2i if [ -n "$WAYLAND_DISPLAY" ] && [ -z "$QT_QPA_PLATFORM" ]; then export QT_QPA_PLATFORM=wayland; elif [ -z "$QT_QPA_PLATFORM" ]; then export QT_QPA_PLATFORM=xcb; fi' "$APP_DIR/AppRun"
+          echo "=== Copying Qt QML modules (base modules only, as deployed by CMake) ==="
+          mkdir -p "$APP_DIR/usr/bin/qml"
+          cp -a "$BUILD_DIR/qml/." "$APP_DIR/usr/bin/qml/"
+
+          echo "=== Copying Qt MultimediaQuick (QtMultimedia QML plugin dependency) ==="
+          MMQ_LIB_DIR="/opt/Qt/$(qt_version)/gcc_64/lib"
+          if [ -f "$MMQ_LIB_DIR/libQt6MultimediaQuick.so.6" ]; then
+              cp "$MMQ_LIB_DIR/libQt6MultimediaQuick.so.6" "$APP_DIR/usr/lib/"
+          elif [ -f "$MMQ_LIB_DIR/libQt6MultimediaQuick.so" ]; then
+              cp -L "$MMQ_LIB_DIR/libQt6MultimediaQuick.so" "$APP_DIR/usr/lib/libQt6MultimediaQuick.so.6"
+          else
+              echo "ERROR: libQt6MultimediaQuick not found in $MMQ_LIB_DIR. Qt's Multimedia module needs the MultimediaQuick companion library (Qt >= 6.8) for the QML video backend."
+              exit 1
+          fi
+
+          echo "=== Bundling FFmpeg runtime libraries ==="
+          QT_FFMPEG_DIR="/opt/Qt/$(qt_version)/gcc_64/lib"
+          FFMPEG_PLUGIN="$APP_DIR/usr/plugins/multimedia/libffmpegmediaplugin.so"
+          if [ ! -f "$FFMPEG_PLUGIN" ]; then
+              echo "ERROR: $FFMPEG_PLUGIN was not deployed."
+              exit 1
+          fi
+
+          FFMPEG_NEEDED="$(readelf -d "$FFMPEG_PLUGIN" | awk '/NEEDED/ {gsub(/[][]/, "", $NF); if ($NF ~ /^lib(avcodec|avformat|avutil|swresample|swscale)\.so\./) print $NF}')"
+          if [ -z "$FFMPEG_NEEDED" ]; then
+              echo "ERROR: libffmpegmediaplugin.so declares no ffmpeg library dependencies (unexpected ABI change?)."
+              exit 1
+          fi
+
+          for dep in $FFMPEG_NEEDED; do
+              if [ -f "$APP_DIR/usr/lib/$dep" ]; then
+                  echo "=== $dep already bundled by linuxdeploy ==="
+                  continue
+              fi
+
+              ffmpeg_src="$(find "$QT_FFMPEG_DIR" -maxdepth 1 -name "$dep" | head -n 1)"
+              if [ -z "$ffmpeg_src" ]; then
+                  echo "ERROR: $dep (required by libffmpegmediaplugin.so) not found in $QT_FFMPEG_DIR."
+                  exit 1
+              fi
+
+              cp -L "$ffmpeg_src" "$APP_DIR/usr/lib/$dep"
+              echo "=== Bundled $dep ==="
+          done
+
+          echo "=== Bundling Qt wayland libraries (pruned by linuxdeploy-plugin-qt) ==="
+          QT_LIB_DIR="/opt/Qt/$(qt_version)/gcc_64/lib"
+          plugin_dirs=""
+
+          for pd in platforms wayland-decoration-client wayland-graphics-integration-client wayland-shell-integration multimedia; do
+              if [ -d "$APP_DIR/usr/plugins/$pd" ]; then
+                  plugin_dirs="$plugin_dirs $APP_DIR/usr/plugins/$pd"
+              fi
+          done
+
+          wl_scan="$(find $plugin_dirs -name '*.so' 2>/dev/null | tr '\n' ' ')"
+          wl_copy_again=1
+
+          while [ "$wl_copy_again" = "1" ]; do
+              wl_copy_again=0
+              for wl_lib in $wl_scan; do
+                  for dep in $(readelf -d "$wl_lib" | awk '/NEEDED/ {gsub(/[][]/, "", $NF); if ($NF ~ /^libQt6.*\.so\.[0-9]+$/) print $NF}'); do
+                      if [ ! -f "$APP_DIR/usr/lib/$dep" ]; then
+                          if [ ! -f "$QT_LIB_DIR/$dep" ]; then
+                              echo "ERROR: $dep (needed by $wl_lib) not found in $QT_LIB_DIR."
+                              exit 1
+                          fi
+                          cp -L "$QT_LIB_DIR/$dep" "$APP_DIR/usr/lib/$dep"
+                          wl_scan="$wl_scan $QT_LIB_DIR/$dep"
+                          wl_copy_again=1
+                          echo "=== Bundled $dep ==="
+                      fi
+                  done
+              done
+          done
+
+          echo "=== Verifying shipped plugins resolve against the bundled libraries ==="
+          while IFS= read -r plugin; do
+              unresolved="$(LD_LIBRARY_PATH="$APP_DIR/usr/lib" ldd -r "$plugin" 2>&1 | grep -aE "not found|undefined symbol" || true)"
+              if [ -n "$unresolved" ]; then
+                  echo "ERROR: unresolved dependencies in $plugin:"
+                  echo "$unresolved"
+                  exit 1
+              fi
+          done < <(find $plugin_dirs -name '*.so' 2>/dev/null)
+
+          echo "=== Pruning unused QML submodules ==="
+          for qml_module in QtQml QtQuick QtMultimedia; do
+              if [ -d "$APP_DIR/usr/bin/qml/${qml_module}" ]; then
+                  find "$APP_DIR/usr/bin/qml/${qml_module}" -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +
+              fi
+          done
+
+          cat > "$APP_DIR/usr/share/integrate.sh" <<'EOF'
+          #!/bin/sh
+          [ "${PA_NO_INTEGRATE:-0}" = "1" ] && exit 0
+          IC="$HOME/.local/share/icons/hicolor/256x256/apps/com.gameautomation.SerialPrograms.png"
+          DE="$HOME/.local/share/applications/com.gameautomation.SerialPrograms.desktop"
+          mkdir -p "$(dirname "$IC")" "$(dirname "$DE")" 2>/dev/null || exit 0
+          cp "$APPDIR/usr/share/icons/hicolor/256x256/apps/com.gameautomation.SerialPrograms.png" "$IC" 2>/dev/null
+          {
+              echo "[Desktop Entry]"
+              echo "Name=SerialPrograms"
+              echo "Exec=\"$APPIMAGE\" %U"
+              echo "Icon=com.gameautomation.SerialPrograms"
+              echo "Type=Application"
+              echo "Terminal=false"
+              echo "Categories=Utility;"
+              echo "StartupWMClass=SerialPrograms"
+          } > "$DE" 2>/dev/null || exit 0
+
+          command -v gio >/dev/null 2>&1 && gio set "$APPIMAGE" metadata::custom-icon "file://$IC" 2>/dev/null
+          command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q "$HOME/.local/share/icons/hicolor" 2>/dev/null
+          command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$HOME/.local/share/applications" 2>/dev/null
+          exit 0
+          EOF
+
+          echo "=== Rebuilding AppRun (ffmpeg backend + integration) ==="
+          if [ -f "$APP_DIR/AppRun" ] && file -b "$APP_DIR/AppRun" | grep -qi "shell script"; then
+              chmod +x "$APP_DIR/AppRun"
+              mv "$APP_DIR/AppRun" "$APP_DIR/AppRun.generated"
+              APPRUN_CHAIN='$APPDIR/AppRun.generated'
+          else
+              echo "WARNING: linuxdeploy AppRun is not a shell script ($(file -b "$APP_DIR/AppRun" 2>/dev/null || echo missing)). Writing a standalone launcher."
+              APPRUN_CHAIN='$APPDIR/usr/bin/SerialPrograms'
+          fi
+
+          {
+              echo '#!/usr/bin/env bash'
+              echo 'APPDIR="${APPDIR:-$(cd "$(dirname "$0")" && pwd)}"'
+              echo 'export APPDIR'
+              echo 'export LD_LIBRARY_PATH="$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"'
+              echo 'export QT_PLUGIN_PATH="$APPDIR/usr/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"'
+              echo 'export XDG_DATA_DIRS="$APPDIR/usr/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"'
+              echo 'export QT_MEDIA_BACKEND=ffmpeg'
+              echo 'if [ -n "$APPIMAGE" ]; then export PA_APPIMAGE_DIR="$(cd "$(dirname "$APPIMAGE")" && pwd)"; fi'
+              echo 'sh "$APPDIR/usr/share/integrate.sh" >/dev/null 2>&1 || true'
+              echo "exec \"$APPRUN_CHAIN\" \"\$@\""
+          } > "$APP_DIR/AppRun.new"
+
+          chmod +x "$APP_DIR/AppRun.new"
+          mv "$APP_DIR/AppRun.new" "$APP_DIR/AppRun"
+          if ! file -b "$APP_DIR/AppRun" | grep -qi "shell script"; then
+              echo "ERROR: Generated AppRun is not a shell script."
+              exit 1
+          fi
 
           echo "=== Packaging AppImage ==="
           ./appimagetool-x86_64.AppImage AppDir
@@ -510,12 +650,11 @@ stages:
     compiler: Clang
     qt_version: '6.10.2'
     qt_version_major: '6'
-    qt_modules: 'qtserialport qtmultimedia'
     cmake_preset: RelWithDebInfo
     macos_path: '/opt/Qt/6.10.2/macos/lib/cmake:/opt/Qt/6.10.2/macos/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/opt/homebrew:$PATH'
     openssl_pkcs_args: '-legacy'
     cmake_version_params: '-DVERSION_MAJOR=${{ parameters.versionMajor }} -DVERSION_MINOR=${{ parameters.versionMinor }} -DVERSION_PATCH=${{ parameters.versionPatch }} -DIS_BETA=${{ lower(eq(parameters.buildType, ''PrivateBeta'')) }}'
-    cmake_additional_param: '-DPACKAGE_BUILD=true -DIS_AZURE_BUILD=TRUE'
+    cmake_additional_param: '-DPACKAGE_BUILD=true -DIS_AZURE_BUILD=TRUE -DPACKAGES_TAG=${{ parameters.packagesRef }}'
     versionMajor: ${{ parameters.versionMajor }}
     versionMinor: ${{ parameters.versionMinor }}
     versionPatch: ${{ parameters.versionPatch }}
@@ -534,12 +673,11 @@ stages:
     compiler: Clang
     qt_version: '6.10.2'
     qt_version_major: '6'
-    qt_modules: 'qtserialport qtmultimedia'
     cmake_preset: RelWithDebInfo
     macos_path: '/usr/local/Qt/6.10.2/macos/lib/cmake:/usr/local/Qt/6.10.2/macos/bin:/usr/local/bin:/usr/local/sbin:/usr/local:$PATH'
     openssl_pkcs_args: '-legacy'
     cmake_version_params: '-DVERSION_MAJOR=${{ parameters.versionMajor }} -DVERSION_MINOR=${{ parameters.versionMinor }} -DVERSION_PATCH=${{ parameters.versionPatch }} -DIS_BETA=${{ lower(eq(parameters.buildType, ''PrivateBeta'')) }}'
-    cmake_additional_param: '-DPACKAGE_BUILD=true -DIS_AZURE_BUILD=TRUE'
+    cmake_additional_param: '-DPACKAGE_BUILD=true -DIS_AZURE_BUILD=TRUE -DPACKAGES_TAG=${{ parameters.packagesRef }}'
     versionMajor: ${{ parameters.versionMajor }}
     versionMinor: ${{ parameters.versionMinor }}
     versionPatch: ${{ parameters.versionPatch }}
@@ -548,6 +686,8 @@ stages:
 ##########################################
 #          UPLOAD DEBUG SYMBOLS          #
 ##########################################
+# The upload job runs on the Windows host, so a wake job runs on the always-on AlarmClock
+# host first, in case we're running just Linux or MacOS, or re-running a failed build.
 
 - template: templates/upload-symbols.yml
   parameters:
@@ -558,6 +698,7 @@ stages:
       - Linux_Build_x64
       - MacOS_Build_ARM64
       - MacOS_Build_x64
+    wakeTarget: Windows
     platforms:
       - Windows
       - Linux
@@ -573,23 +714,35 @@ stages:
 ###########################################
 #              SLEEP SIGNAL               #
 ###########################################
-- template: templates/sleep-wake-signal.yml
-  parameters:
-    stageName: Sleep_Wake_Signal2
-    displayName: 'Send Sleep Signal'
-    dependsOn:
-      - Upload_Debug_Symbols
-    poolName: AlarmClock
-    action: Sleep
-    condition: |
-        and(
-          in(dependencies.Sleep_Wake_Signal.result, 'Succeeded'),
-          or(
-            eq('${{ parameters.targetOS }}', 'Windows'),
-            eq('${{ parameters.targetOS }}', 'Linux'),
-            eq('${{ parameters.targetOS }}', 'All')
-          )
-        )
+
+- stage: Sleep_Windows
+  displayName: 'Send Sleep Signal (Windows)'
+  dependsOn:
+    - Upload_Debug_Symbols
+  condition: |
+      or(
+        eq('${{ parameters.targetOS }}', 'Windows'),
+        eq('${{ parameters.targetOS }}', 'All'),
+        in(dependencies.Upload_Debug_Symbols.result, 'Succeeded', 'Failed')
+      )
+  jobs:
+    - template: templates/sleep-wake-signal.yml
+      parameters:
+        jobName: SendSleepSignal
+        action: Sleep
+        target: Windows
+
+- stage: Sleep_Linux
+  displayName: 'Send Sleep Signal (Linux)'
+  dependsOn:
+    - Upload_Debug_Symbols
+  condition: or(eq('${{ parameters.targetOS }}', 'Linux'), eq('${{ parameters.targetOS }}', 'All'))
+  jobs:
+    - template: templates/sleep-wake-signal.yml
+      parameters:
+        jobName: SendSleepSignal
+        action: Sleep
+        target: Linux
 
 ##########################################
 #          ARTIFACT VALIDATION           #

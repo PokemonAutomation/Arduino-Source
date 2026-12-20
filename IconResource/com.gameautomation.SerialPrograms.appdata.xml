@@ -10,7 +10,7 @@
   <name>SerialPrograms</name>
   <summary>Game Automation Software</summary>
   <description>
-    <p>Automate various games using a compatible microcontroller from your computer.</p>
+    <p>SerialPrograms automates Pokémon and other Nintendo Switch games from your PC, by sending tick-precise controller inputs through a compatible microcontroller and reading the game state with computer vision, OCR and machine learning.</p>
     <ul>
       <li>Tick-precise controller inputs</li>
       <li>Remote control via Discord</li>
@@ -19,12 +19,16 @@
   </description>
 
   <!-- Icon -->
-  <icon type="cached_file" height="256" width="256">
-    /usr/share/icons/hicolor/256x256/apps/SerialPrograms.png
-  </icon>
+  <icon type="stock" height="256" width="256">com.gameautomation.SerialPrograms</icon>
 
   <!-- Launch information -->
   <launchable type="desktop-id">com.gameautomation.SerialPrograms.desktop</launchable>
+
+  <!-- Developer -->
+  <developer id="github.com.pokemonautomation">
+    <name>PokemonAutomation</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
 
   <!-- Categories and keywords -->
   <categories>
@@ -43,15 +47,6 @@
   <url type="homepage">https://github.com/PokemonAutomation/Arduino-Source</url>
   <url type="bugtracker">https://github.com/PokemonAutomation/Arduino-Source/issues</url>
   <url type="help">https://pokemonautomation.github.io</url>
-
-  <!-- Screenshots (optional - add actual screenshot paths if available) -->
-  <!--
-  <screenshots>
-    <screenshot type="default">
-      <image>https://example.com/screenshot1.png</image>
-    </screenshot>
-  </screenshots>
-  -->
 
   <!-- Release information (update with each release) -->
   <releases>

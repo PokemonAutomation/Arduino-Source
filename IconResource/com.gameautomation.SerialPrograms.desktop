@@ -2,7 +2,7 @@
 Name=SerialPrograms
 Exec=SerialPrograms %U
 TryExec=SerialPrograms
-Icon=SerialPrograms
+Icon=com.gameautomation.SerialPrograms
 Type=Application
 Terminal=false
 Categories=Utility;
