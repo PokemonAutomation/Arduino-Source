@@ -2,8 +2,9 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *      A singleton class that keeps track of all live programs and handles.
- *  This allows Discord integration to safely interface with programs.
+ *  A singleton class that keeps track of the open program panel and its
+ *  consoles. This allows Discord integration and the MCP server to safely
+ *  interface with them.
  *
  */
 
@@ -13,7 +14,9 @@
 #include <vector>
 #include <map>
 #include <memory>
+#include <string>
 #include "Common/Cpp/Concurrency/Mutex.h"
+#include "Common/Cpp/Logging/TaggedLogger.h"
 #include "CommonFramework/Globals.h"
 #include "Controllers/Joystick.h"
 #include "NintendoSwitch/Controllers/NintendoSwitch_ControllerButtons.h"
@@ -27,12 +30,20 @@ class VideoFeed;
 class AudioFeed;
 
 
-
+//  The state of an open panel and of its program.
 struct ProgramTrackingState{
-    std::string program_name;
+    //  The panel's identifier, e.g. "NintendoSwitch:TurboA" or
+    //  "GameConsole:VirtualConsole". Empty for Global Settings.
+    std::string name;
     std::vector<uint64_t> console_ids;
-    WallClock last_state_change;
-    ProgramState state;
+
+    //  Whether the panel runs a program.
+    bool has_program = false;
+    //  Only set when there is a program.
+    WallClock last_state_change{};
+    //  Program State. Only set when there is a program.
+    ProgramState state = ProgramState::NOT_READY;
+    //  Program stats. Only set when there is a program.
     std::string stats;
 };
 
@@ -42,6 +53,12 @@ class ProgramTracker{
 public:
     static ProgramTracker& instance();
 
+    //  Return all added panels, keyed by panel ID.
+    //  This includes program-free panels like "GameConsole:VirtualConsole"
+    //  and program panels like "NintendoSwitch:TurboA".
+    std::map<uint64_t, ProgramTrackingState> all_panels();
+    //  Return all added program panels.
+    //  Program-free panels like "GameConsole:VirtualConsole" are excluded.
     std::map<uint64_t, ProgramTrackingState> all_programs();
 
     std::string grab_screenshot     (uint64_t console_id, std::shared_ptr<const ImageRGB32>& image);
@@ -77,48 +94,74 @@ public:
 
 
 private:
-    ProgramTracker() = default;
+    ProgramTracker();
     ProgramTracker(const ProgramTracker&) = delete;
     void operator=(const ProgramTracker&) = delete;
 
 
 public:
-    uint64_t add_program(TrackableProgram& program);
-    void remove_program(uint64_t program_id);
+    //  Return a new panel ID. Each `PanelSession` takes one when it is built,
+    //  so the consoles it builds can register under it with `add_console()`.
+    uint64_t new_panel_id();
 
-    uint64_t add_console(uint64_t program_id, TrackableConsole& console);
+    //  Add a panel to keep track of.
+    //  The window UI calls this once the panel is fully built, and calls
+    //  `remove_panel()` before it destroys the panel.
+    //  - panel_id: a unique ID for the panel, generated via `new_panel_id()`.
+    //  - name: panel or program name.
+    //  - program: if it's a program panel, the pointer to the program interface.
+    void add_panel(
+        uint64_t panel_id,
+        std::string name,
+        TrackableProgram* program
+    );
+    void remove_panel(uint64_t panel_id);
+
+    //  Track a console on a panel and return its assigned console ID.
+    uint64_t add_console(uint64_t panel_id, TrackableConsole& console);
     void remove_console(uint64_t console_id);
-    std::optional<uint64_t> add_console(std::optional<uint64_t> program_id, TrackableConsole& console);
-    void remove_console(std::optional<uint64_t> console_id);
 
 
 private:
     static std::string make_header(const std::string& function_name, uint64_t id);
+    // Return the program interface using the program ID.
+    // The ID can be UINT64_MAX, which assumes there is only one program in the tracker
+    // and return that program.
     TrackableProgram* get_program(
         std::string& error,
-        const std::string& header,
+        const std::string& error_header,
         uint64_t program_id
     );
     TrackableConsole* get_console(
         std::string& error,
-        const std::string& header,
+        const std::string& error_header,
         uint64_t console_id
     );
     ControllerSession* get_controller(
         std::string& error,
-        const std::string& header,
+        const std::string& error_header,
         uint64_t console_id,
         uint64_t controller_index
     );
+    //  Return the IDs of the consoles of panel `panel_id`. The caller must
+    //  hold `m_lock`.
+    std::vector<uint64_t> panel_console_ids(uint64_t panel_id) const;
 
 
 private:
-    struct ProgramData;
+    struct PanelData{
+        std::string name;
+        TrackableProgram* program;
+    };
+
+    TaggedLogger m_logger;
 
     Mutex m_lock;
-    uint64_t m_program_instance_counter = 0;
+    uint64_t m_panel_instance_counter = 0;
     uint64_t m_console_instance_counter = 0;
-    std::map<uint64_t, std::unique_ptr<ProgramData>> m_programs;
+    //  panel ID -> PanelData
+    std::map<uint64_t, PanelData> m_panels;
+    //  Console ID -> Console it belongs to and the console ID
     std::map<uint64_t, std::pair<TrackableConsole*, uint64_t>> m_consoles;
 };
 

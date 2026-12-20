@@ -37,6 +37,7 @@
 #include "CommonFramework/Options/QtWidget/WallpaperWidget.h"
 #include "CommonFramework/Windows/DpiScaler.h"
 #include "Integrations/McpServer/McpServerHost.h"
+#include "Integrations/ProgramTracker.h"
 #include "WindowTracker.h"
 #include "ButtonDiagram.h"
 #include "MainWindow.h"
@@ -369,6 +370,12 @@ void MainWindow::moveEvent(QMoveEvent* event){
 
 void MainWindow::close_panel() noexcept{
 //    cout << "close_panel(): enter: " << m_current_panel_widget << endl;
+    //  Stop Discord and the MCP server from reaching the panel before it goes
+    //  away.
+    if (m_current_panel != nullptr){
+        ProgramTracker::instance().remove_panel(m_current_panel->tracking_id());
+    }
+
     //  Must destroy the widget first since it references the instance.
     if (m_current_panel_widget != nullptr){
         //  Possible optimization. Hide it so Qt doesn't need to recalculate
@@ -438,6 +445,14 @@ void MainWindow::load_panel(
         m_current_panel_descriptor = std::move(descriptor);
         m_current_panel = std::move(panel);
         m_right_panel_layout->addWidget(m_current_panel_widget);
+
+        //  Now that the panel is fully built, let Discord and the MCP server
+        //  reach it.
+        ProgramTracker::instance().add_panel(
+            m_current_panel->tracking_id(),
+            m_current_panel->descriptor().identifier(),
+            dynamic_cast<TrackableProgram*>(m_current_panel.get())
+        );
         return;
     }catch (Exception& e){
         e.log(global_logger_tagged());

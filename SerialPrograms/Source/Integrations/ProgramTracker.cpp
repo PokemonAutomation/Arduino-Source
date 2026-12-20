@@ -4,7 +4,9 @@
  *
  */
 
-#include "CommonFramework/Logging/Logger.h"
+#include <cstdint>
+#include <limits>
+#include "Common/Cpp/Logging/GlobalLogger.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "Controllers/ControllerSession.h"
@@ -18,7 +20,16 @@ namespace PokemonAutomation{
 
 using namespace std::chrono_literals;
 
+namespace {
 
+constexpr auto MAX_ID = std::numeric_limits<std::uint64_t>::max();
+
+}
+
+
+ProgramTracker::ProgramTracker()
+    : m_logger(global_logger_raw(), "ProgramTracker")
+{}
 ProgramTracker& ProgramTracker::instance(){
     static ProgramTracker obj;
     return obj;
@@ -26,88 +37,95 @@ ProgramTracker& ProgramTracker::instance(){
 
 
 
-struct ProgramTracker::ProgramData{
-    size_t system_count;
-    TrackableProgram& program;
+std::vector<uint64_t> ProgramTracker::panel_console_ids(uint64_t panel_id) const{
     std::vector<uint64_t> console_ids;
-
-    ProgramData(size_t p_system_count, TrackableProgram& p_program)
-        : system_count(p_system_count)
-        , program(p_program)
-    {}
-};
-
-
-std::map<uint64_t, ProgramTrackingState> ProgramTracker::all_programs(){
-    std::lock_guard<Mutex> lg(m_lock);
-    std::map<uint64_t, ProgramTrackingState> info;
-    for (const auto& item : m_programs){
-        info[item.first] = ProgramTrackingState{
-            item.second->program.identifier(),
-            item.second->console_ids,
-            item.second->program.last_state_change(),
-            item.second->program.current_state(),
-            item.second->program.current_stats()
-        };
+    for (const auto& [console_id, console] : m_consoles){
+        if (console.second == panel_id){
+            console_ids.emplace_back(console_id);
+        }
     }
-    return info;
+    return console_ids;
+}
+
+
+std::map<uint64_t, ProgramTrackingState> ProgramTracker::all_panels(){
+    std::lock_guard<Mutex> lg(m_lock);
+    std::map<uint64_t, ProgramTrackingState> panels;
+    for (const auto& [panel_id, panel] : m_panels){
+        ProgramTrackingState& state = panels[panel_id];
+        state.name = panel.name;
+        state.console_ids = panel_console_ids(panel_id);
+        if (panel.program != nullptr){
+            state.has_program = true;
+            state.last_state_change = panel.program->last_state_change();
+            state.state = panel.program->current_state();
+            state.stats = panel.program->current_stats();
+        }
+    }
+    return panels;
+}
+std::map<uint64_t, ProgramTrackingState> ProgramTracker::all_programs(){
+    std::map<uint64_t, ProgramTrackingState> programs = all_panels();
+    std::erase_if(programs, [](const auto& item){ return !item.second.has_program; });
+    return programs;
 }
 
 std::string ProgramTracker::make_header(const std::string& function_name, uint64_t id){
-    if (id == (uint64_t)-1){
+    if (id == MAX_ID){
         return function_name + "()";
     }
     return function_name + "(ID = " + std::to_string(id) + ")";
 }
 TrackableProgram* ProgramTracker::get_program(
     std::string& error,
-    const std::string& header,
+    const std::string& error_header,
     uint64_t program_id
 ){
-    auto iter = m_programs.end();
-    if (m_programs.empty()){
-        error = header + ": No programs found.";
-        global_logger_tagged().log("ProgramTracker::" + error, COLOR_RED);
-        return nullptr;
-    }else if (program_id != (uint64_t)-1){
-        iter = m_programs.find(program_id);
-    }else if (m_programs.size() == 1){
-        iter = m_programs.begin();
+    size_t program_count = 0;
+    TrackableProgram* program = nullptr;
+    for (const auto& [panel_id, panel] : m_panels){
+        if (panel.program == nullptr){
+            continue;
+        }
+        program_count++;
+        if (program_id == MAX_ID || panel_id == program_id){
+            program = panel.program;
+        }
+    }
+    if (program_count == 0){
+        error = error_header + ": No programs found.";
+    }else if (program_id == MAX_ID && program_count > 1){
+        error = error_header + ": Multiple programs found. Please specify an ID.";
+    }else if (program == nullptr){
+        error = error_header + ": ID not found.";
     }else{
-        error = header + ": Multiple programs found. Please specify an ID.";
-        global_logger_tagged().log("ProgramTracker::" + error, COLOR_RED);
-        return nullptr;
+        return program;
     }
-    if (iter == m_programs.end()){
-        error = header + ": ID not found.";
-        global_logger_tagged().log("ProgramTracker::" + error, COLOR_RED);
-        return nullptr;
-    }
-
-    return &iter->second->program;
+    m_logger.log(error, COLOR_RED);
+    return nullptr;
 }
 TrackableConsole* ProgramTracker::get_console(
     std::string& error,
-    const std::string& header,
+    const std::string& error_header,
     uint64_t console_id
 ){
     auto iter = m_consoles.end();
     if (m_consoles.empty()){
-        error = header + ": No consoles found.";
-        global_logger_tagged().log("ProgramTracker::" + error, COLOR_RED);
+        error = error_header + ": No consoles found.";
+        m_logger.log(error, COLOR_RED);
         return nullptr;
-    }else if (console_id != (uint64_t)-1){
+    }else if (console_id != MAX_ID){
         iter = m_consoles.find(console_id);
     }else if (m_consoles.size() == 1){
         iter = m_consoles.begin();
     }else{
-        error = header + ": Multiple consoles found. Please specify an ID.";
-        global_logger_tagged().log("ProgramTracker::" + error, COLOR_RED);
+        error = error_header + ": Multiple consoles found. Please specify an ID.";
+        m_logger.log(error, COLOR_RED);
         return nullptr;
     }
     if (iter == m_consoles.end()){
-        error = header + ": ID not found.";
-        global_logger_tagged().log("ProgramTracker::" + error, COLOR_RED);
+        error = error_header + ": ID not found.";
+        m_logger.log(error, COLOR_RED);
         return nullptr;
     }
 
@@ -115,17 +133,17 @@ TrackableConsole* ProgramTracker::get_console(
 }
 ControllerSession* ProgramTracker::get_controller(
     std::string& error,
-    const std::string& header,
+    const std::string& error_header,
     uint64_t console_id,
     uint64_t controller_index
 ){
-    TrackableConsole* console = get_console(error, header, console_id);
+    TrackableConsole* console = get_console(error, error_header, console_id);
     if (console == nullptr){
         return nullptr;
     }
     if (controller_index >= console->controllers()){
         error = "reset_serial(" + std::to_string(console_id) + ") - Index out of bounds.";
-        global_logger_tagged().log("ProgramTracker::" + error, COLOR_RED);
+        m_logger.log(error, COLOR_RED);
         return nullptr;
     }
     return &console->controller(controller_index);
@@ -209,14 +227,14 @@ std::string ProgramTracker::run_controller_command(
             }
         );
     }catch (Exception& e){
-        e.log(global_logger_tagged());
+        e.log(m_logger);
         error = e.to_str();
     }
     if (error.empty()){
-        global_logger_tagged().log("ProgramTracker::" + header, COLOR_BLUE);
+        m_logger.log(header, COLOR_BLUE);
         return "";
     }else{
-        global_logger_tagged().log("ProgramTracker::" + header + ": " + error, COLOR_RED);
+        m_logger.log(header + ": " + error, COLOR_RED);
         return error;
     }
 }
@@ -225,63 +243,38 @@ std::string ProgramTracker::run_controller_command(
 
 
 
-uint64_t ProgramTracker::add_program(TrackableProgram& program){
+uint64_t ProgramTracker::new_panel_id(){
     std::lock_guard<Mutex> lg(m_lock);
-    m_program_instance_counter++;
-    m_programs.emplace(
-        m_program_instance_counter,
-        std::unique_ptr<ProgramData>(new ProgramData(0, program))
+    return ++m_panel_instance_counter;
+}
+void ProgramTracker::add_panel(
+    uint64_t panel_id,
+    std::string name,
+    TrackableProgram* program
+){
+    std::lock_guard<Mutex> lg(m_lock);
+    m_panels.insert_or_assign(
+        panel_id,
+        PanelData{std::move(name), program}
     );
-    return m_program_instance_counter;
 }
-void ProgramTracker::remove_program(uint64_t program_id){
+void ProgramTracker::remove_panel(uint64_t panel_id){
     std::lock_guard<Mutex> lg(m_lock);
-    m_programs.erase(program_id);
+    m_panels.erase(panel_id);
 }
-uint64_t ProgramTracker::add_console(uint64_t program_id, TrackableConsole& console){
+uint64_t ProgramTracker::add_console(uint64_t panel_id, TrackableConsole& console){
     std::lock_guard<Mutex> lg(m_lock);
     m_console_instance_counter++;
     m_consoles.emplace(
         std::piecewise_construct,
         std::forward_as_tuple(m_console_instance_counter),
-        std::forward_as_tuple(&console, program_id)
+        std::forward_as_tuple(&console, panel_id)
     );
-    auto iter = m_programs.find(program_id);
-    if (iter != m_programs.end()){
-        iter->second->console_ids.emplace_back(m_console_instance_counter);
-    }
     return m_console_instance_counter;
 }
 void ProgramTracker::remove_console(uint64_t console_id){
     std::lock_guard<Mutex> lg(m_lock);
-    auto iter0 = m_consoles.find(console_id);
-    if (iter0 == m_consoles.end()){
-        return;
-    }
-    uint64_t program_id = iter0->second.second;
-    m_consoles.erase(iter0);
-    auto iter1 = m_programs.find(program_id);
-    if (iter1 == m_programs.end()){
-        return;
-    }
-    std::vector<uint64_t>& consoles = iter1->second->console_ids;
-    for (auto iter = consoles.begin(); iter != consoles.end(); ++iter){
-        if (*iter == console_id){
-            consoles.erase(iter);
-            break;
-        }
-    }
-}
-std::optional<uint64_t> ProgramTracker::add_console(std::optional<uint64_t> program_id, TrackableConsole& console){
-    if (!program_id.has_value()){
-        return std::nullopt;
-    }
-    return add_console(program_id.value(), console);
-}
-void ProgramTracker::remove_console(std::optional<uint64_t> console_id){
-    if (console_id.has_value()){
-        remove_console(console_id.value());
-    }
+    m_consoles.erase(console_id);
 }
 
 

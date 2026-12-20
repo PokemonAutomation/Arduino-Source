@@ -74,7 +74,6 @@ public:
     virtual ~ProgramSession();
 
     const ProgramDescriptor& descriptor() const{ return m_descriptor; }
-    uint64_t instance_id() const{ return m_instance_id; }
     Logger& logger(){ return m_logger; }
 
 
@@ -162,7 +161,6 @@ private:
 private:
     const ProgramDescriptor& m_descriptor;
 
-    uint64_t m_instance_id = 0;
     TaggedLogger m_logger;
 
 
