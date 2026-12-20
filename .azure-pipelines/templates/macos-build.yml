@@ -22,6 +22,7 @@ parameters:
   versionMajor: 0
   versionMinor: 0
   versionPatch: 0
+  pkgTag: ''
   condition: ''
 
 stages:
@@ -73,8 +74,9 @@ stages:
 
       - script: |
           export PATH=$(macos_path)
+          echo "=== Checking out Packages repository at ${{ parameters.pkgTag }} ==="
           cd "$(Pipeline.Workspace)/Arduino-Source-Internal/Repository/Public/SerialPrograms"
-          cmake $(cmake_additional_param) $(cmake_version_params) --preset=$(cmake_preset)
+          cmake --preset=$(cmake_preset) $(cmake_additional_param) $(cmake_version_params)
         displayName: 'Configure CMake'
         condition: succeeded()
 
@@ -107,6 +109,7 @@ stages:
           FW_DIR="$APP_DIR/Contents/Frameworks"
           PLUGINS_DIR="$APP_DIR/Contents/PlugIns"
           BREW_PREFIX=$(brew --prefix)
+          LIPO_ARCH=""
 
           mkdir -p "$FW_DIR" "$PLUGINS_DIR"
 
@@ -121,7 +124,7 @@ stages:
 
           QT_LIB="$QT_ROOT/lib"
           QT_PLUGINS="$QT_ROOT/plugins"
-          QT_FRAMEWORKS="Core Gui Widgets Network SerialPort Multimedia MultimediaWidgets Concurrent DBus OpenGL OpenGLWidgets Svg PrintSupport"
+          QT_FRAMEWORKS="Core Gui Widgets Network SerialPort Multimedia MultimediaWidgets Concurrent OpenGL OpenGLWidgets Svg PrintSupport Qml Quick QuickWidgets"
 
           echo "=== Copying Qt frameworks $(architecture) ==="
           for fw in $QT_FRAMEWORKS; do
@@ -135,16 +138,30 @@ stages:
           done
 
           echo "=== Copying Qt plugins $(architecture) ==="
-          for plugin_type in imageformats platforms styles iconengines platforminputcontexts multimedia tls; do
+          for plugin_type in imageformats platforms styles iconengines platforminputcontexts multimedia tls qml quick quickwidgets; do
               [ -d "$QT_PLUGINS/$plugin_type" ] || continue
               mkdir -p "$PLUGINS_DIR/$plugin_type"
               for plugin in "$QT_PLUGINS/$plugin_type/"*.dylib; do
                   [ -f "$plugin" ] || continue
+                  # Re-add this if macOS build ever needs QT_MEDIA_BACKEND=ffmpeg.
+                  case "$(basename "$plugin")" in
+                      libffmpegmediaplugin.dylib)
+                          echo "  skipping ffmpeg media plugin (AVFoundation used on macOS)"
+                          continue;;
+                  esac
                   dest="$PLUGINS_DIR/$plugin_type/$(basename "$plugin")"
                   cp "$plugin" "$dest"
                   NUM_ARCHS=$(lipo -archs "$dest" 2>/dev/null | wc -w | tr -d ' ')
                   [ "$NUM_ARCHS" -gt 1 ] && lipo "$dest" -thin "$LIPO_ARCH" -output "$dest" || true
               done
+          done
+
+          echo "=== Thinning QML module dylibs to $(LIPO_ARCH) ==="
+          QML_DEST="$MACOS_DIR/qml"
+          [ -d "$QML_DEST" ] || { echo "ERROR: CMake did not deploy QML modules to $QML_DEST"; exit 1; }
+          find "$QML_DEST" -name "*.dylib" -type f -print0 | while IFS= read -r -d '' lib; do
+              NUM_ARCHS=$(lipo -archs "$lib" 2>/dev/null | wc -w | tr -d ' ')
+              [ "$NUM_ARCHS" -gt 1 ] && lipo "$lib" -thin "$LIPO_ARCH" -output "$lib" || true
           done
 
           echo "=== Recursively resolving all native dependencies ==="
@@ -171,14 +188,16 @@ stages:
                   [ -n "$rpath" ] || continue
                   [ -f "$rpath/$libname" ] && echo "$rpath/$libname" && return 0
               done <<< "$ALL_RPATHS"
-              return 0
+              # Without this the dependency is silently dropped and the app only fails at runtime with "Library not loaded" on a user machine.
+              echo "WARNING: unresolved @rpath dependency: $libname (will be missing from the package)" >&2
+              return 1
           }
 
           copy_dep() {
               local dep="$1"
 
               if echo "$dep" | grep -q '^@rpath/'; then
-                  dep=$(resolve_rpath "$dep")
+                  dep=$(resolve_rpath "$dep" || true)
                   [ -z "$dep" ] && return 0
               fi
               case "$dep" in @*|/usr/lib/*|/System/*|/Library/*) return 0 ;; esac
@@ -239,6 +258,12 @@ stages:
               resolve_deps "$plugin"
           done
 
+          # Pull in any non-Qt native dependencies of the QML plugins
+          find "$QML_DEST" -name "*.dylib" -type f -print0 | while IFS= read -r -d '' plugin; do
+              add_rpaths_from "$plugin"
+              resolve_deps "$plugin"
+          done
+
           echo "=== Copying ONNX Runtime ==="
           # Must match ONNXRUNTIME_VERSION in SerialPrograms/CMakeLists.txt. ONNX Runtime
           # stopped publishing Intel macOS builds after 1.23.
@@ -254,6 +279,11 @@ stages:
                   real=$(readlink -f "$lib" 2>/dev/null || echo "$lib")
                   [ -f "$real" ] || continue
                   real_name=$(basename "$real")
+                  case "$real_name" in
+                      *_providers_openvino*|*_providers_azure*)
+                          echo "  skipping unused ONNX provider plugin: $real_name"
+                          continue;;
+                  esac
                   cp "$real" "$FW_DIR/$real_name"
               done
           else
@@ -277,6 +307,24 @@ stages:
           else
               echo "WARNING: GCC runtime not found at $GCC_LIB_PATH"
           fi
+
+          echo "=== Copying Qt MultimediaQuick (QtMultimedia QML plugin dependency) ==="
+          if [ -d "$QT_LIB/QtMultimediaQuick.framework" ]; then
+              cp -R "$QT_LIB/QtMultimediaQuick.framework" "$FW_DIR/"
+              MMQ_BIN="$FW_DIR/QtMultimediaQuick.framework/Versions/A/QtMultimediaQuick"
+              if [ -f "$MMQ_BIN" ]; then
+                  NUM_ARCHS=$(lipo -archs "$MMQ_BIN" 2>/dev/null | wc -w | tr -d ' ')
+                  [ "$NUM_ARCHS" -gt 1 ] && lipo "$MMQ_BIN" -thin "$LIPO_ARCH" -output "$MMQ_BIN" || true
+              fi
+          elif [ -f "$QT_LIB/libQtMultimediaQuick.dylib" ]; then
+              cp "$QT_LIB/libQtMultimediaQuick.dylib" "$FW_DIR/"
+              NUM_ARCHS=$(lipo -archs "$FW_DIR/libQtMultimediaQuick.dylib" 2>/dev/null | wc -w | tr -d ' ')
+              [ "$NUM_ARCHS" -gt 1 ] && lipo "$FW_DIR/libQtMultimediaQuick.dylib" -thin "$LIPO_ARCH" -output "$FW_DIR/libQtMultimediaQuick.dylib" || true
+          else
+              echo "WARNING: QtMultimediaQuick not found in $QT_LIB"
+          fi
+
+          QT_FRAMEWORKS="$QT_FRAMEWORKS MultimediaQuick"
 
           echo "=== Fixing all install IDs and references ==="
           fix_refs() {
@@ -323,6 +371,11 @@ stages:
 
           echo "=== Fix plugin refs ==="
           find "$PLUGINS_DIR" -name "*.dylib" -type f -print0 | while IFS= read -r -d '' plugin; do
+              fix_refs "$plugin"
+          done
+
+          echo "=== Fix QML plugin refs ==="
+          find "$QML_DEST" -name "*.dylib" -type f -print0 | while IFS= read -r -d '' plugin; do
               fix_refs "$plugin"
           done
 
