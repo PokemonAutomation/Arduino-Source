@@ -6,9 +6,12 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include "Common/Cpp/PrettyPrint.h"
+#include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/PokemonBDSP_Settings.h"
+#include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.h"
 #include "PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP_TargetChase.h"
 
@@ -31,6 +34,13 @@ const double ALIGN_TRY_SECONDS = 100;
 static double dex_align_seconds(uint8_t humanoids){
     return humanoids > 1 ? 30.0 * (humanoids + 2) : 0;
 }
+
+//  In a Pokemon scene, the extra time each Pokedex trip leaves before the press:
+//  placing the scene takes longer than finding the state from a few blinks.
+const double SCENE_DEX_EXTRA_SECONDS = 60;
+
+//  How long after a trip a Pokemon scene may take to be placed again.
+const double SCENE_PLACE_SECONDS = 300;
 
 
 TargetChase::TargetChase(BlinkCollectionDisplay& collection_display, RngStateDisplay& state_display)
@@ -61,6 +71,9 @@ void TargetChase::reset_attempt(){
     m_blink_config = BlinkRecoveryConfig();
     m_recovery = BlinkRecovery();
     m_humanoids = 1;
+    m_in_scene = false;
+    m_scene = PokemonSceneRecovery();
+    m_scene_skip_before = 0;
     forget_target();
     m_failure.clear();
 }
@@ -82,7 +95,10 @@ void TargetChase::stop_watching(){
 
 bool TargetChase::renumber(uint64_t new_base){
     m_state_display.rebase(new_base);
-    m_state_display.set_advances(m_recovery.clock.anchor_advance);
+    m_state_display.set_advances(
+        m_in_scene ? m_scene.guesses[0].first_advance : m_recovery.clock.anchor_advance
+    );
+    m_scene_skip_before = m_scene_skip_before > new_base ? m_scene_skip_before - new_base : 0;
     if (m_press_advance < new_base){
         return false;
     }
@@ -94,9 +110,11 @@ bool TargetChase::renumber(uint64_t new_base){
 
 bool TargetChase::watch_player_eye(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const ImageFloatBox& eye_box, const std::function<ImageFloatBox()>& draw_box
+    const ImageFloatBox& eye_box, const std::function<ImageFloatBox()>& draw_box,
+    double minimum_steadiness
 ){
     m_eye_box = eye_box;
+    m_minimum_steadiness = minimum_steadiness;
     std::function<ImageFloatBox()> draw;
     if (draw_box){
         draw = [&](){
@@ -105,7 +123,9 @@ bool TargetChase::watch_player_eye(
         };
     }
     std::string failure;
-    if (!start_eye_watcher(env, context, eye_box, draw, m_watchers, m_callbacks, failure, m_other_eyes)){
+    if (!start_eye_watcher(
+        env, context, eye_box, draw, m_watchers, m_callbacks, failure, m_other_eyes, minimum_steadiness
+    )){
         m_failure = "could not watch the player's eye: " + failure;
         return false;
     }
@@ -515,7 +535,6 @@ bool TargetChase::dex_trip(
             return false;
         }
         m_dex_on_first = true;
-        m_dex.record_scroll(env.logger(), trip.passes, trip.moves, trip.added, trip.seconds);
     }else{
         trip = dex_step_trip(
             env, context, m_eye_box, m_watchers, m_callbacks, m_collection_display,
@@ -526,15 +545,11 @@ bool TargetChase::dex_trip(
             m_failure = trip.failure_reason;
             return false;
         }
-        if (!m_dex.open_measured()){
-            m_dex.record_open(env.logger(), trip.added, std::chrono::duration<double>(current_time() - start).count());
-        }else if (!m_dex.steps_measured()){
-            m_dex.record_steps(env.logger(), plan.count, trip.added, trip.seconds);
-        }else{
-            env.log("Expected " + tostr_default(m_dex.expected_steps(plan.count))
-                + " advances from the steps, opening and closing included.", COLOR_BLUE);
-        }
     }
+    record_dex_trip(
+        env.logger(), plan, trip.passes, trip.moves, trip.added, trip.seconds,
+        std::chrono::duration<double>(current_time() - start).count()
+    );
     if (!renumber(trip.new_base)){
         env.log("The " + STRING_POKEDEX + " went past the target. Looking for another.", COLOR_ORANGE);
         m_have_target = false;
@@ -560,6 +575,305 @@ bool TargetChase::hold_for_press(
         return false;
     }
     m_clock_trusted = hold.outcome == HoldOutcome::Ready;
+    return true;
+}
+
+
+void TargetChase::record_dex_trip(
+    Logger& logger, const DexPlan& plan, size_t passes, size_t moves,
+    int64_t added, double seconds, double trip_seconds
+){
+    if (plan.kind == DexPlan::Kind::Scroll){
+        m_dex.record_scroll(logger, passes, moves, added, seconds);
+    }else if (!m_dex.open_measured()){
+        m_dex.record_open(logger, added, trip_seconds);
+    }else if (!m_dex.steps_measured()){
+        m_dex.record_steps(logger, plan.count, added, seconds);
+    }else{
+        logger.log("Expected " + tostr_default(m_dex.expected_steps(plan.count))
+            + " advances from the steps, opening and closing included.", COLOR_BLUE);
+    }
+}
+
+
+
+//  Pokemon scenes.
+
+bool TargetChase::place_scene(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    const BlinkRecoveryConfig& config, const PokemonBlinkSceneModel& model,
+    const Xorshift128State& base_state, uint64_t search_min, uint64_t search_max
+){
+    m_scene_config = config;
+    m_scene_model = model;
+    m_collection_display.reset();
+    PokemonSceneRecovery scene = reidentify_pokemon_scene(
+        env, context, m_watchers, m_callbacks, m_collection_display,
+        m_scene_config, m_scene_model, base_state, search_min, search_max
+    );
+    if (!scene.success){
+        m_failure = "could not place the state where the " + STRING_POKEMON + " blinks: " + scene.failure_reason;
+        return false;
+    }
+    m_scene = std::move(scene);
+    m_in_scene = true;
+    forget_target();
+    m_failure.clear();
+    m_state_display.set_advances(m_scene.guesses[0].first_advance);
+    return true;
+}
+
+
+bool TargetChase::static_interact(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    uint64_t after_tick,
+    const ImageFloatBox& interacting_eye_box, const ImageFloatBox& interacting_search_box,
+    uint32_t least_rolls, uint32_t most_rolls, double none_chance
+){
+    if (m_watchers.size() != 1){
+        m_failure = "interacting only works with the player's eye alone";
+        return false;
+    }
+    //  Late enough that the tick's blink has been seen.
+    WallClock start = m_scene.tick_time(after_tick) + std::chrono::milliseconds(300);
+    if (current_time() + std::chrono::milliseconds(100) > start){
+        m_failure = "tick " + std::to_string(after_tick) + " passed before the interaction";
+        return false;
+    }
+    if (!follow_scene(env, context, start)){
+        return false;
+    }
+
+    context.wait_for_all_requests();
+    WallClock began = current_time();
+    //  The last B press closes the menu. Then interact.
+    pbf_press_button(context, BUTTON_B, 80ms, 700ms);
+    pbf_press_button(context, BUTTON_A, 80ms, 0ms);
+
+    //  The old watcher's samples are kept, so the blinks seen so far still count.
+    std::vector<BlinkMatchSample> earlier = m_watchers[0]->samples();
+    stop_watching();
+    m_eye_box = interacting_eye_box;
+    //  The eye sways more when zoomed in, so it is looked for in a larger box.
+    std::vector<BdspEyeTemplate> setups{
+        BdspEyeTemplate{"Player", interacting_eye_box, interacting_search_box, 0}
+    };
+
+    //  Wait for the dialogue box and for the player to hold still, without pressing anything more.
+    BlinkSceneConfig scene = dialog_blink_scene(3);
+    scene.retry_press = [](ProControllerContext&){};
+    scene.minimum_steadiness = m_minimum_steadiness;
+    if (!wait_for_blink_scene(env, context, setups, scene, "Interacting")){
+        m_failure = "the dialogue box did not come up with the player holding still";
+        return false;
+    }
+    //  The box is fixed, so the eye is recorded from it straight away.
+    //  Finding it from its blinks first would take too long here.
+    EyeCaptureResult captured = record_eye_templates(
+        env.logger(), env.console.video(), static_cast<CancellableScope&>(context), setups
+    );
+    if (!captured.success){
+        m_failure = "could not record the player's eye after the interaction: " + captured.failure_reason;
+        return false;
+    }
+    make_blink_watchers(env.console.overlay(), setups, captured.eyes, m_watchers, m_callbacks);
+    m_watchers[0]->add_earlier_samples(earlier);
+    context.wait_for_all_requests();
+    WallClock ended = current_time();
+
+    //  Blinks just after the eye is recorded again can be misread, so they are left out too.
+    //  The first tick after the interaction can also come up to a tick early, so about a tick more is left out.
+    m_scene.unwatched.emplace_back(began - std::chrono::milliseconds(100), ended + std::chrono::milliseconds(2500));
+    //  The zoomed eye's blinks can be read a little sooner or later than before.
+    m_scene.shifted_after = ended;
+    m_scene.shift_seconds = 0;
+    m_scene.model.extra_rolls.push_back({after_tick, least_rolls, most_rolls, none_chance});
+    m_scene.interaction_index = m_scene.model.extra_rolls.size() - 1;
+    m_scene.interaction_counted = m_scene.model.extra_rolls.back();
+    env.log(
+        "Closed the menu and interacted after tick " + std::to_string(after_tick) + ", taking "
+        + tostr_fixed(std::chrono::duration<double>(ended - began).count(), 2)
+        + "s. Counting " + std::to_string(least_rolls) + " to " + std::to_string(most_rolls)
+        + " rolls added, or none, until the blinks settle it.",
+        COLOR_BLUE
+    );
+    return true;
+}
+
+
+bool TargetChase::follow_scene(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context, WallClock until
+){
+    if (!follow_pokemon_scene(env, context, m_watchers, m_callbacks, m_scene_config, m_scene, until)){
+        m_failure = "the blinks stopped fitting the state where the " + STRING_POKEMON + " blinks";
+        return false;
+    }
+    return true;
+}
+
+
+void TargetChase::skip_scene_target(){
+    if (m_have_target){
+        m_scene_skip_before = std::max(m_scene_skip_before, m_target_advance + 1);
+    }
+    m_have_target = false;
+}
+
+
+void TargetChase::save_scene_record(SingleSwitchProgramEnvironment& env, const std::string& outcome){
+    if (m_in_scene){
+        save_pokemon_scene_record(env, m_watchers, m_scene, outcome);
+    }
+}
+
+
+bool TargetChase::reach_scene_target(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    const TargetChaseConfig& config, uint64_t span,
+    const TargetSearch& search,
+    const std::function<void(uint64_t target_advance)>& show_target
+){
+    if (!m_in_scene){
+        m_failure = "no scene was placed";
+        return false;
+    }
+    double advances_per_second = m_scene_model.advances_per_second();
+    uint64_t window = (uint64_t)(config.max_wait_seconds * advances_per_second);
+
+    size_t dex_trips = 0;
+    while (true){
+        bool use_dex = config.dex_scrolling && m_dex.worth_scrolling() && dex_trips < 200;
+
+        //  The soonest advance the aimed rolls can be on, leaving time to get to them.
+        //  The guesses may be ahead of each other, so the furthest ahead is used.
+        double since = std::chrono::duration<double>(
+            current_time() - m_scene.tick_time(m_scene.guesses[0].next_tick)
+        ).count();
+        uint64_t soonest = m_scene.highest_next_advance()
+            + (uint64_t)(std::max(0.0, since + config.lead_seconds) * advances_per_second) + 1;
+
+        if (m_have_target && m_press_advance < soonest){
+            env.log("Target advance " + std::to_string(m_target_advance)
+                + " can no longer be reached. Looking for another.", COLOR_ORANGE);
+            m_have_target = false;
+        }
+        if (!m_have_target){
+            uint64_t search_size = use_dex
+                ? std::max<uint64_t>(window, config.dex_search_advances)
+                : window;
+            uint64_t from = std::max(soonest + span, m_scene_skip_before);
+            std::vector<uint64_t> matches = search(m_scene.base_state, from, from + search_size);
+            if (matches.empty()){
+                m_failure = "no matching " + STRING_POKEMON + " within " + std::to_string(search_size) + " advances";
+                return false;
+            }
+            m_target_advance = matches.front();
+            m_press_advance = m_target_advance - span;
+            m_have_target = true;
+        }
+        if (show_target){
+            show_target(m_target_advance);
+        }
+
+        uint64_t distance = m_press_advance - soonest;
+        m_wait_seconds = (double)distance / advances_per_second + config.lead_seconds;
+        DexPlan plan;
+        if (use_dex){
+            plan = m_dex.plan(distance, advances_per_second, SCENE_DEX_EXTRA_SECONDS);
+        }
+        if (plan.kind == DexPlan::Kind::None){
+            if (!use_dex && m_wait_seconds > config.max_wait_seconds){
+                m_failure = "the nearest matching " + STRING_POKEMON + " is "
+                    + tostr_default(m_wait_seconds / 60) + " minutes away";
+                return false;
+            }
+            if (dex_trips > 0 || use_dex){
+                env.log("Target advance " + std::to_string(m_target_advance) + " is close enough to wait "
+                    + tostr_default(m_wait_seconds / 60) + " minutes for it.", COLOR_BLUE);
+            }
+            return true;
+        }
+
+        env.log("Target advance " + std::to_string(m_target_advance) + " is about "
+            + std::to_string(distance) + " advances away. "
+            + (plan.kind == DexPlan::Kind::Scroll
+                ? "Scrolling the " + STRING_POKEDEX + " " + std::to_string(plan.count) + " time(s)"
+                : plan.count == 0
+                    ? "Opening and closing the " + STRING_POKEDEX
+                    : "Stepping between two " + STRING_POKEDEX + " entries " + std::to_string(plan.count) + " time(s)")
+            + (plan.measure ? " to measure it." : " to get closer."), COLOR_BLUE);
+        if (!scene_dex_trip(env, context, config, plan)){
+            return false;
+        }
+        dex_trips++;
+    }
+}
+
+
+bool TargetChase::scene_dex_trip(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    const TargetChaseConfig& config, DexPlan plan
+){
+    WallClock start = current_time();
+    DexTripPresses presses;
+    bool pressed = plan.kind == DexPlan::Kind::Scroll
+        ? dex_scroll_presses(env, context, m_watchers, plan.count, config.dex_pair_entry, presses)
+        : dex_step_presses(env, context, m_watchers, plan.count, 500ms, m_dex_on_first, presses);
+    if (plan.kind == DexPlan::Kind::Scroll && presses.passes > 0){
+        m_dex_on_first = true;
+    }
+    if (!pressed){
+        m_failure = presses.failure_reason;
+        return false;
+    }
+
+    //  Every guess is past this advance, so the state is looked for from there.
+    uint64_t search_from = m_scene.lowest_next_advance();
+    Xorshift128 rng(m_scene.base_state);
+    rng.advance(search_from);
+    Xorshift128State from_state = rng.state();
+    uint64_t margin = plan.kind == DexPlan::Kind::Scroll
+        ? m_dex.scroll_search_margin(plan.count)
+        : m_dex.step_search_margin(plan.count);
+
+    if (!return_to_blinks(env, context, m_eye_box, m_watchers, m_minimum_steadiness)){
+        m_failure = "the dialogue box from Plus never came up after the " + STRING_POKEDEX;
+        return false;
+    }
+    double advances_per_second = m_scene_model.advances_per_second();
+    double by_rate = m_scene.advance_estimate(current_time()) - (double)search_from;
+    uint64_t search_max = (uint64_t)std::max(0.0, by_rate)
+        + (uint64_t)(SCENE_PLACE_SECONDS * advances_per_second) + margin;
+
+    m_collection_display.reset();
+    PokemonSceneRecovery placed = reidentify_pokemon_scene(
+        env, context, m_watchers, m_callbacks, m_collection_display,
+        m_scene_config, m_scene_model, from_state, 0, search_max
+    );
+    if (!placed.success){
+        m_failure = "could not place the state again after the " + STRING_POKEDEX + ": " + placed.failure_reason;
+        return false;
+    }
+
+    //  How many advances the trip added on top of the scene's own rolls, roughly.
+    WallClock now = current_time();
+    int64_t added = std::llround(
+        (double)search_from + placed.advance_estimate(now) - m_scene.advance_estimate(now)
+    );
+    env.log("After the " + STRING_POKEDEX + ", tick 0 is advance " + std::to_string(search_from + placed.guesses[0].first_advance)
+        + ": about " + std::to_string(added) + " advances more than the scene alone.", COLOR_BLUE);
+    record_dex_trip(
+        env.logger(), plan, presses.passes, presses.moves, added, presses.seconds,
+        std::chrono::duration<double>(now - start).count()
+    );
+
+    m_scene = std::move(placed);
+    env.log("RNG state: " + m_scene.base_state.to_string()
+        + ". Advances are counted from here from now on.", COLOR_BLUE);
+    if (!renumber(search_from)){
+        env.log("The " + STRING_POKEDEX + " went past the target. Looking for another.", COLOR_ORANGE);
+        m_have_target = false;
+    }
     return true;
 }
 

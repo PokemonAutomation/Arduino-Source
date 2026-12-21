@@ -21,6 +21,7 @@
 #include "PokemonBDSP/Programs/Eggs/PokemonBDSP_EggRoutines.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP_DaycareNavigation.h"
+#include "PokemonBDSP_MapTransition.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -176,22 +177,7 @@ static bool walk_through_door(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const JoystickPosition& direction
 ){
-    BlackScreenWatcher door_black(
-        COLOR_RED, {0.1, 0.1, 0.8, 0.8}, 100, 10,
-        BlackScreenWatcher::FinderType::PRESENT, 0ms
-    );
-    int ret = run_until<ProControllerContext>(
-        env.console, context,
-        [direction](ProControllerContext& context){
-            pbf_move_left_joystick(context, direction, 10000ms, 0ms);
-        },
-        {{door_black, 15ms}}
-    );
-    if (ret < 0){
-        env.log("The screen never went black at the Day Care door.", COLOR_ORANGE);
-        return false;
-    }
-    return true;
+    return walk_until_black(env, context, direction, "the Day Care door");
 }
 
 static double log_door_time(SingleSwitchProgramEnvironment& env, const std::string& side, WallClock black_time){
@@ -208,9 +194,7 @@ static bool enter_exit(
         return false;
     }
     WallClock black_time = current_time();
-    BlackScreenOverWatcher shown;
-    if (wait_until(env.console, context, 15000ms, {{shown, 15ms}}) < 0){
-        env.log("The screen stayed black at the Day Care door.", COLOR_ORANGE);
+    if (wait_until_shown(env, context, black_time, "the Day Care door") < 0){
         return false;
     }
     log_door_time(env, side, black_time);

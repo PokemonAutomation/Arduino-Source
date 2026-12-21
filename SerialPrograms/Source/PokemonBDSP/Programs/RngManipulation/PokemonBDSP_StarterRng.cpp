@@ -133,7 +133,7 @@ StarterRng::StarterRng()
         "Change the correction above during the run when several attempts in a row land early or late. "
         "The current value is shown under Target.",
         LockMode::LOCK_WHILE_RUNNING,
-        true
+        false
     )
     , COLLECTION_DISPLAY(true)
     , MAX_RESETS(

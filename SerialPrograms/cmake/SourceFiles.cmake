@@ -1785,10 +1785,16 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_FossilRng.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_MapTransition.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_MapTransition.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterNavigation.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterNavigation.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterRng.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterRng.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticRng.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticRng.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticScenes.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticScenes.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_WildRng.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_WildRng.h
     Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_LegendaryReset.cpp
@@ -1829,6 +1835,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery_Tests.h
     Source/PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_PokemonBlinkScene.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_PokemonBlinkScene.h
     Source/PokemonBDSP/Rng/PokemonBDSP_RngAttempt.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h
     Source/PokemonBDSP/Rng/PokemonBDSP_RngCalibration.cpp
