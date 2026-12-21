@@ -1932,6 +1932,8 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_PickupFarmer.h
     Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineFarmer.cpp
     Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineFarmer.h
+    Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineFarmer_Tests.cpp
+    Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineFarmer_Tests.h
     Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineLogic.h
     Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineSession.cpp
     Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineSession.h
