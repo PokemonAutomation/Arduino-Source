@@ -147,9 +147,11 @@ void open_registered_items(ProControllerContext& context){
 
 bool open_player_blinks(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const ImageFloatBox& eye_box
+    const ImageFloatBox& eye_box,
+    double minimum_steadiness
 ){
     BlinkSceneConfig scene = dialog_blink_scene(5);
+    scene.minimum_steadiness = minimum_steadiness;
     //  B first, in case the menu came up without its dialogue box.
     scene.retry_press = [](ProControllerContext& context){
         pbf_mash_button(context, BUTTON_B, 1s);
@@ -181,13 +183,14 @@ bool start_eye_watcher(
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     std::vector<PeriodicInferenceCallback>& callbacks,
     std::string& failure_reason,
-    const std::vector<BdspEyeTemplate>& other_eyes
+    const std::vector<BdspEyeTemplate>& other_eyes,
+    double minimum_steadiness
 ){
     //  Open the box, unless one is already up.
     ShortDialogDetector dialog;
     VideoSnapshot frame = env.console.video().snapshot();
     if (!frame || !dialog.detect(frame)){
-        if (!open_player_blinks(env, context, eye_box)){
+        if (!open_player_blinks(env, context, eye_box, minimum_steadiness)){
             failure_reason = "the dialogue box from Plus never came up with the player holding still";
             return false;
         }
@@ -201,9 +204,10 @@ bool start_eye_watcher(
 bool return_to_blinks(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const ImageFloatBox& eye_box,
-    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers
+    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    double minimum_steadiness
 ){
-    if (!open_player_blinks(env, context, eye_box)){
+    if (!open_player_blinks(env, context, eye_box, minimum_steadiness)){
         return false;
     }
     WallClock now = current_time();
@@ -700,24 +704,18 @@ static TripResult find_state_again(
 }
 
 
-TripResult dex_scroll_trip(
+bool dex_scroll_presses(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const ImageFloatBox& eye_box,
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
-    std::vector<PeriodicInferenceCallback>& callbacks,
-    BlinkCollectionDisplay& display,
-    const BlinkRecoveryConfig& blink_config, uint8_t player_slot,
-    size_t passes, size_t pair_entry, uint64_t search_margin,
-    BlinkRecovery& recovery
+    size_t passes, size_t pair_entry,
+    DexTripPresses& presses
 ){
-    TripResult ret;
-    WallClock left_at;
-    if (!leave_blinks(env, context, watchers, left_at, ret.failure_reason)){
-        return ret;
+    if (!leave_blinks(env, context, watchers, presses.left_at, presses.failure_reason)){
+        return false;
     }
     if (!open_pokedex(env.console, context)){
-        ret.failure_reason = "could not open the " + STRING_POKEDEX;
-        return ret;
+        presses.failure_reason = "could not open the " + STRING_POKEDEX;
+        return false;
     }
     WallClock scroll_start = current_time();
     bool positioned = false;
@@ -742,31 +740,88 @@ TripResult dex_scroll_trip(
     pbf_press_button(context, BUTTON_B, 160ms, 2000ms);
     pbf_press_button(context, BUTTON_B, 160ms, 1500ms);
     context.wait_for_all_requests();
+    presses.passes = done;
+    presses.moves = moves;
+    presses.seconds = scroll_seconds;
     if (done == 0){
-        ret.failure_reason = "could not scroll the " + STRING_POKEDEX;
+        presses.failure_reason = "could not scroll the " + STRING_POKEDEX;
+        return false;
+    }
+    if (positioned){
+        env.log("The " + STRING_POKEDEX + " list was moved to the top before scrolling.");
+    }
+    return true;
+}
+
+
+TripResult dex_scroll_trip(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    const ImageFloatBox& eye_box,
+    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    std::vector<PeriodicInferenceCallback>& callbacks,
+    BlinkCollectionDisplay& display,
+    const BlinkRecoveryConfig& blink_config, uint8_t player_slot,
+    size_t passes, size_t pair_entry, uint64_t search_margin,
+    BlinkRecovery& recovery
+){
+    TripResult ret;
+    DexTripPresses presses;
+    if (!dex_scroll_presses(env, context, watchers, passes, pair_entry, presses)){
+        ret.failure_reason = presses.failure_reason;
         return ret;
     }
 
     ret = find_state_again(
         env, context, eye_box, watchers, callbacks, display, blink_config, player_slot,
-        left_at, search_margin, 0, false, "the " + STRING_POKEDEX, recovery
+        presses.left_at, search_margin, 0, false, "the " + STRING_POKEDEX, recovery
     );
-    ret.passes = done;
-    ret.moves = moves;
-    ret.seconds = scroll_seconds;
+    ret.passes = presses.passes;
+    ret.moves = presses.moves;
+    ret.seconds = presses.seconds;
     if (!ret.success){
         return ret;
     }
     env.log(
-        "Scrolled the " + STRING_POKEDEX + " " + std::to_string(done) + " time(s) in "
-        + tostr_default(scroll_seconds) + "s" + (positioned ? ", after moving the list to the top" : "")
-        + ", and moved down " + std::to_string(moves) + " entries to the step pair: "
-        + std::to_string(ret.added) + " advances more than the blinks alone.",
+        "Scrolled the " + STRING_POKEDEX + " " + std::to_string(presses.passes) + " time(s) in "
+        + tostr_default(presses.seconds) + "s, and moved down " + std::to_string(presses.moves)
+        + " entries to the step pair: " + std::to_string(ret.added) + " advances more than the blinks alone.",
         COLOR_BLUE
     );
     env.log("RNG state: " + recovery.state.to_string()
         + ". Advances are counted from here from now on.", COLOR_BLUE);
     return ret;
+}
+
+
+bool dex_step_presses(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    size_t steps, std::chrono::milliseconds step_wait, bool& on_first,
+    DexTripPresses& presses
+){
+    if (!leave_blinks(env, context, watchers, presses.left_at, presses.failure_reason)){
+        return false;
+    }
+    if (!open_pokedex(env.console, context)){
+        presses.failure_reason = "could not open the " + STRING_POKEDEX;
+        return false;
+    }
+    //  Let the first entry finish loading before stepping.
+    pbf_wait(context, 1000ms);
+    context.wait_for_all_requests();
+    //  Down from the upper entry, up from the lower one.
+    WallClock step_start = current_time();
+    for (size_t c = 0; c < steps; c++){
+        pbf_press_dpad(context, on_first ? DPAD_DOWN : DPAD_UP, 80ms, step_wait);
+        on_first = !on_first;
+    }
+    context.wait_for_all_requests();
+    presses.seconds = seconds_since(step_start);
+    //  Back to the menu, then out of it.
+    pbf_press_button(context, BUTTON_B, 160ms, 2000ms);
+    pbf_press_button(context, BUTTON_B, 160ms, 1500ms);
+    context.wait_for_all_requests();
+    return true;
 }
 
 
@@ -781,41 +836,23 @@ TripResult dex_step_trip(
     BlinkRecovery& recovery
 ){
     TripResult ret;
-    WallClock left_at;
-    if (!leave_blinks(env, context, watchers, left_at, ret.failure_reason)){
+    DexTripPresses presses;
+    if (!dex_step_presses(env, context, watchers, steps, step_wait, on_first, presses)){
+        ret.failure_reason = presses.failure_reason;
         return ret;
     }
-    if (!open_pokedex(env.console, context)){
-        ret.failure_reason = "could not open the " + STRING_POKEDEX;
-        return ret;
-    }
-    //  Let the first entry finish loading before stepping.
-    pbf_wait(context, 1000ms);
-    context.wait_for_all_requests();
-    //  Down from the upper entry, up from the lower one.
-    WallClock step_start = current_time();
-    for (size_t c = 0; c < steps; c++){
-        pbf_press_dpad(context, on_first ? DPAD_DOWN : DPAD_UP, 80ms, step_wait);
-        on_first = !on_first;
-    }
-    context.wait_for_all_requests();
-    double step_seconds = seconds_since(step_start);
-    //  Back to the menu, then out of it.
-    pbf_press_button(context, BUTTON_B, 160ms, 2000ms);
-    pbf_press_button(context, BUTTON_B, 160ms, 1500ms);
-    context.wait_for_all_requests();
 
     ret = find_state_again(
         env, context, eye_box, watchers, callbacks, display, blink_config, player_slot,
-        left_at, search_margin, 0, false, "the " + STRING_POKEDEX, recovery
+        presses.left_at, search_margin, 0, false, "the " + STRING_POKEDEX, recovery
     );
-    ret.seconds = step_seconds;
+    ret.seconds = presses.seconds;
     if (!ret.success){
         return ret;
     }
     env.log(
         "Stepped between two " + STRING_POKEDEX + " entries " + std::to_string(steps)
-        + " time(s) in " + tostr_default(step_seconds) + "s: " + std::to_string(ret.added)
+        + " time(s) in " + tostr_default(presses.seconds) + "s: " + std::to_string(ret.added)
         + " advances more than the blinks alone"
         + (steps > 0 ? ", " + tostr_default((double)ret.added / (double)steps) + " per step" : "")
         + ".",

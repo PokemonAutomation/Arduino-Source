@@ -25,6 +25,7 @@
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeBlinkDetector.h"
 #include "PokemonBDSP_AdvanceClock.h"
+#include "PokemonBDSP_PokemonBlinkScene.h"
 #include "PokemonBDSP_RngDisplays.h"
 
 namespace PokemonAutomation{
@@ -76,6 +77,10 @@ struct BlinkRecoveryConfig{
     double reidentify_agreement_ticks = 0.5;                //  how far the eyes' placements may differ
     Seconds placement_memory = std::chrono::seconds(90);    //  how long one eye's placement waits for the other
     size_t reidentify_min_eyes = 2;
+
+    //  Placing a known state where Pokemon blink too (reidentify_pokemon_scene).
+    size_t pokemon_scene_min_blinks = 6;                    //  blinks before the first search
+    Seconds pokemon_scene_timeout = std::chrono::seconds(300);
 };
 
 
@@ -224,6 +229,100 @@ BlinkRecovery reidentify_state_from_blinks(
 );
 
 
+//  A scene where Pokemon blink too, placed against a known state.
+//  Advances are counted from "base_state".
+struct PokemonSceneRecovery{
+    bool success = false;
+    Pokemon::Xorshift128State base_state;
+    PokemonBlinkSceneModel model;           //  with the tick length the blinks show
+    WallClock tick_zero{};                  //  when tick 0 happened
+    uint64_t ticks = 0;                     //  the guesses fit every tick before this one
+    std::vector<PokemonSceneGuess> guesses;
+    std::vector<double> thresholds;
+    std::vector<uint8_t> slots;
+    uint64_t search_min = 0;
+    uint64_t search_max = 0;
+    std::string record_folder;
+    std::string failure_reason;
+
+    //  Times the eye was not watched, such as during the interaction. Anything fits the ticks then.
+    std::vector<std::pair<WallClock, WallClock>> unwatched;
+    //  Blinks after this, such as once the camera zooms in, are moved back onto the ticks by their average offset.
+    WallClock shifted_after = WallClock::max();
+    double shift_seconds = 0;       //  how far they were moved, last time
+    //  Where the interaction's rolls are in the model's extra rolls, and how they were first counted.
+    //  If the blinks stop fitting the count they settle on, it is counted as at first again.
+    size_t interaction_index = SIZE_MAX;
+    PokemonSceneExtraRolls interaction_counted;
+    //  When to next move the right joystick so the screen does not dim.
+    //  Kept here, since following is often called for only a few seconds at a time.
+    WallClock next_nudge = WallClock::min();
+
+    WallClock tick_time(uint64_t tick) const;
+    //  The first tick at or after "time".
+    uint64_t tick_after(WallClock time) const;
+
+    //  The lowest and highest next advance among the guesses.
+    uint64_t lowest_next_advance() const;
+    uint64_t highest_next_advance() const;
+    //  Roughly how far the state has advanced at "time", from the average rate.
+    double advance_estimate(WallClock time) const;
+};
+
+//  Seconds after the streams' origin where tick 0 falls,
+//  fitted to every blink, with the earliest blink on tick 0.
+double fit_tick_zero(const std::vector<std::vector<BlinkEvent>>& streams, double tick_seconds);
+
+//  Each stream's blinks as ticks counted from "tick_zero", for the scene search.
+//  "ticks" is set to one past the last blink's tick.
+//  Returns false if two blinks of one stream land on the same tick.
+bool scene_eyes(
+    const std::vector<std::vector<BlinkEvent>>& streams,
+    const std::vector<uint8_t>& slots,
+    WallClock origin,
+    WallClock tick_zero,
+    double tick_seconds,
+    std::vector<PokemonSceneEye>& eyes,
+    uint64_t& ticks
+);
+
+//  Find how far a known state has advanced, where Pokemon blink as well as humanoids.
+//  "model" gives the number of humanoids and Pokemon. The tick length is measured from the blinks.
+//  The search range is for the first roll of the first tick a blink is seen on.
+//  Single and double blinks are not told apart, since they are often misread.
+PokemonSceneRecovery reidentify_pokemon_scene(
+    SingleSwitchProgramEnvironment& env,
+    ProControllerContext& context,
+    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    std::vector<PeriodicInferenceCallback>& callbacks,
+    BlinkCollectionDisplay& display,
+    const BlinkRecoveryConfig& config,
+    const PokemonBlinkSceneModel& model,
+    const Pokemon::Xorshift128State& base_state,
+    uint64_t search_min,
+    uint64_t search_max
+);
+
+//  Keep watching until "until", and narrow the guesses with each new blink.
+//  Returns false if no guess fits the blinks any more, such as when the state moved.
+bool follow_pokemon_scene(
+    SingleSwitchProgramEnvironment& env,
+    ProControllerContext& context,
+    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    std::vector<PeriodicInferenceCallback>& callbacks,
+    const BlinkRecoveryConfig& config,
+    PokemonSceneRecovery& scene,
+    WallClock until
+);
+
+//  Save the scene's record with every blink seen so far.
+//  Does nothing if records are turned off.
+void save_pokemon_scene_record(
+    SingleSwitchProgramEnvironment& env,
+    const std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    const PokemonSceneRecovery& scene,
+    const std::string& outcome
+);
 
 }
 }

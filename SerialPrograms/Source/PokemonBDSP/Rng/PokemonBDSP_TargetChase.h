@@ -84,9 +84,13 @@ public:
     //  In the overworld, start watching the player's eye, and any eyes from set_other_eyes().
     //  "draw_box", if set, runs once the player is holding still
     //  and returns the box to use instead of "eye_box".
+    //  "minimum_steadiness" is how alike the eye must look from one check to the next
+    //  before it is watched, also after each Pokedex trip.
+    //  Lower it where something moves near the eye.
     bool watch_player_eye(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        const ImageFloatBox& eye_box, const std::function<ImageFloatBox()>& draw_box
+        const ImageFloatBox& eye_box, const std::function<ImageFloatBox()>& draw_box,
+        double minimum_steadiness = BlinkSceneConfig().minimum_steadiness
     );
     //  The same, from a program's eye box options.
     //  If "draw" is set, the user is asked to draw the box the first time in a run.
@@ -142,6 +146,58 @@ public:
     //  Stop watching the eye, such as when a menu is about to cover it.
     void stop_watching();
 
+
+    //  Pokemon scenes: where a Pokemon blinks too, and its eye isn't watched.
+    //  See PokemonBDSP_PokemonBlinkScene.h.
+    //  Advances are counted from the scene's base state, which each Pokedex trip moves on.
+
+    //  With the player's eye watched where the Pokemon blinks,
+    //  place a known state from the blinks, looking from "search_min" to "search_max".
+    //  The Pokedex trips that follow use "config" and "model" to find the state again.
+    bool place_scene(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        const BlinkRecoveryConfig& config, const PokemonBlinkSceneModel& model,
+        const Pokemon::Xorshift128State& base_state, uint64_t search_min, uint64_t search_max
+    );
+
+    //  In a placed scene: pick the soonest wanted advance, and scroll the Pokedex toward it.
+    //  "span" is the number of advances from the rolls aimed at to the advance "search" looks at.
+    //  "config.lead_seconds" is the time from leaving the blinks to when those rolls are taken.
+    //  Returns once no more scrolling is worth it, with the target in target_advance().
+    bool reach_scene_target(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        const TargetChaseConfig& config, uint64_t span,
+        const TargetSearch& search,
+        const std::function<void(uint64_t target_advance)>& show_target
+    );
+
+    //  Give up on the target, such as when its moment passed.
+    //  The next reach_scene_target() picks a later one.
+    void skip_scene_target();
+
+    //  Keep watching until just after tick "after_tick", then close the menu and interact with the Pokemon.
+    //  The camera may zoom in, so the eye is then watched in "interacting_search_box",
+    //  once the dialogue box is up and the eye in "interacting_eye_box" holds still.
+    //  The rolls the interaction adds are counted as any from "least_rolls" to "most_rolls",
+    //  or none with the chance "none_chance", until later blinks settle it.
+    bool static_interact(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        uint64_t after_tick,
+        const ImageFloatBox& interacting_eye_box, const ImageFloatBox& interacting_search_box,
+        uint32_t least_rolls, uint32_t most_rolls, double none_chance
+    );
+
+    //  Keep watching until "until", and narrow the guesses about the Pokemon's blinks.
+    //  False if the blinks stopped fitting the scene.
+    bool follow_scene(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context, WallClock until
+    );
+
+    //  Save the scene's blinks so far, if records are turned on.
+    void save_scene_record(SingleSwitchProgramEnvironment& env, const std::string& outcome);
+
+    const PokemonSceneRecovery& scene() const{ return m_scene; }
+
     const BlinkRecovery& recovery() const{ return m_recovery; }
     uint8_t humanoids() const{ return m_humanoids; }
     const ImageFloatBox& eye_box() const{ return m_eye_box; }
@@ -184,6 +240,17 @@ private:
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
         const TargetChaseConfig& config, DexPlan plan
     );
+    //  The same in a Pokemon scene.
+    bool scene_dex_trip(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        const TargetChaseConfig& config, DexPlan plan
+    );
+    //  Add what a trip did to what is known about trips.
+    //  "trip_seconds" is the whole trip, from leaving the blinks to finding the state again.
+    void record_dex_trip(
+        Logger& logger, const DexPlan& plan, size_t passes, size_t moves,
+        int64_t added, double seconds, double trip_seconds
+    );
 
 private:
     BlinkCollectionDisplay& m_collection_display;
@@ -198,6 +265,7 @@ private:
 
     //  Kept for one attempt.
     ImageFloatBox m_eye_box;
+    double m_minimum_steadiness = BlinkSceneConfig().minimum_steadiness;
     bool m_eye_box_drawn = false;
     std::vector<std::unique_ptr<EyeBlinkWatcher>> m_watchers;
     std::vector<PeriodicInferenceCallback> m_callbacks;
@@ -205,6 +273,13 @@ private:
     BlinkRecoveryConfig m_blink_config;
     BlinkRecovery m_recovery;
     uint8_t m_humanoids = 1;
+
+    //  Set once a Pokemon scene is placed.
+    bool m_in_scene = false;
+    uint64_t m_scene_skip_before = 0;   //  targets before this are not picked
+    PokemonSceneRecovery m_scene;
+    BlinkRecoveryConfig m_scene_config;
+    PokemonBlinkSceneModel m_scene_model;
 
     uint64_t m_first_press = 0;     //  the soonest advance a press can be on
     uint64_t m_target_advance = 0;

@@ -257,14 +257,15 @@ BdspHitIdentification identify_hit_advance(
     const BdspStaticTemplate& tmpl,
     uint64_t intended_advance,
     uint64_t radius,
-    const BdspObservedPokemon& observed
+    const BdspObservedPokemon& observed,
+    uint8_t synchronize_nature
 ){
     BdspHitIdentification ret;
 
     uint64_t first = intended_advance > radius ? intended_advance - radius : 0;
     uint64_t last = intended_advance + radius;
 
-    BdspStaticSearcher searcher(state, tmpl, 0);
+    BdspStaticSearcher searcher(state, tmpl, 0, synchronize_nature);
 
     std::vector<BdspRngHit> matches = searcher.scan(
         first, last,

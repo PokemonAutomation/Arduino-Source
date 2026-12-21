@@ -44,7 +44,8 @@ BdspHitIdentification identify_hit_advance(
     const Pokemon::BdspStaticTemplate& tmpl,
     uint64_t intended_advance,
     uint64_t radius,
-    const BdspObservedPokemon& observed
+    const BdspObservedPokemon& observed,
+    uint8_t synchronize_nature = Pokemon::BDSP_NO_SYNCHRONIZE
 );
 
 

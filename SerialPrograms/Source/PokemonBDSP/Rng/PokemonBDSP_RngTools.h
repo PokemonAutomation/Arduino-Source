@@ -81,9 +81,11 @@ void open_registered_items(ProControllerContext& context);
 //  and wait for the player to hold still.
 //  "eye_box" is around the player's eye.
 //  Then press B once, which leaves the box up but one press away from closing.
+//  "minimum_steadiness" is how alike the eye must look from one check to the next to count as still.
 bool open_player_blinks(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const ImageFloatBox& eye_box
+    const ImageFloatBox& eye_box,
+    double minimum_steadiness = BlinkSceneConfig().minimum_steadiness
 );
 
 //  In the overworld, start watching the player's eye.
@@ -97,7 +99,8 @@ bool start_eye_watcher(
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     std::vector<PeriodicInferenceCallback>& callbacks,
     std::string& failure_reason,
-    const std::vector<BdspEyeTemplate>& other_eyes = {}
+    const std::vector<BdspEyeTemplate>& other_eyes = {},
+    double minimum_steadiness = BlinkSceneConfig().minimum_steadiness
 );
 
 //  Back in the overworld after a menu: open the dialogue box again,
@@ -105,7 +108,8 @@ bool start_eye_watcher(
 bool return_to_blinks(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const ImageFloatBox& eye_box,
-    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers
+    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    double minimum_steadiness = BlinkSceneConfig().minimum_steadiness
 );
 
 //  With the player's blinks up, close the dialogue box and open the main menu right after,
@@ -237,6 +241,32 @@ struct TripResult{
     size_t passes = 0;          //  Pokedex scrolls: how many passes were made
     size_t moves = 0;           //  Pokedex scrolls: how many moves down to the step pair
 };
+
+//  The button presses of a Pokedex trip, from leaving the blinks to closing the Pokedex.
+//  The trips below are these, then finding the state again.
+struct DexTripPresses{
+    WallClock left_at{};        //  when the blinks were left
+    size_t passes = 0;          //  scrolls: how many passes were made
+    size_t moves = 0;           //  scrolls: how many moves down to the step pair
+    double seconds = 0;         //  how long the scrolling or the steps took
+    std::string failure_reason;
+};
+
+//  The presses of dex_scroll_trip(), without finding the state again.
+bool dex_scroll_presses(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    size_t passes, size_t pair_entry,
+    DexTripPresses& presses
+);
+
+//  The presses of dex_step_trip(), without finding the state again.
+bool dex_step_presses(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    size_t steps, std::chrono::milliseconds step_wait, bool& on_first,
+    DexTripPresses& presses
+);
 
 //  From the overworld with the player's eye watched:
 //  open the Pokedex and scroll the list "passes" times, an even number so it ends at the top,
