@@ -1815,6 +1815,14 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Rng/PokemonBDSP_StateReidentifier.h
     Source/PokemonBDSP/Rng/PokemonBDSP_StateSolver.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_StateSolver.h
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_TeamPreviewReader.cpp
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_TeamPreviewReader.h
+    Source/VideoGames/PokemonChampions/PokemonChampions_Panels.cpp
+    Source/VideoGames/PokemonChampions/PokemonChampions_Panels.h
+    Source/VideoGames/PokemonChampions/PokemonChampions_Tests.cpp
+    Source/VideoGames/PokemonChampions/PokemonChampions_Tests.h
+    Source/VideoGames/PokemonChampions/Programs/PokemonChampions_OpponentTeamReader.cpp
+    Source/VideoGames/PokemonChampions/Programs/PokemonChampions_OpponentTeamReader.h
     Source/VideoGames/PokemonFRLG/Inference/Box/PokemonFRLG_BoxCellOccupiedDetector.cpp
     Source/VideoGames/PokemonFRLG/Inference/Box/PokemonFRLG_BoxCellOccupiedDetector.h
     Source/VideoGames/PokemonFRLG/Inference/Box/PokemonFRLG_BoxCellReader.cpp

@@ -1,0 +1,22 @@
+/*  Pokemon Champions Tests
+ *
+ *  From: https://github.com/PokemonAutomation/
+ *
+ */
+
+#include "Inference/PokemonChampions_TeamPreviewReader.h"
+#include "PokemonChampions_Tests.h"
+
+namespace PokemonAutomation{
+namespace NintendoSwitch{
+namespace PokemonChampions{
+
+
+void add_tests(UnitTestDatabase& database){
+    add_tests_TeamPreviewReader(database);
+}
+
+
+}
+}
+}
