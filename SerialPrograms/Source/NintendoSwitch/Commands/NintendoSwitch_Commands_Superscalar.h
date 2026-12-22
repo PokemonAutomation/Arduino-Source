@@ -57,7 +57,7 @@ void ssf_mash2_button   (ProControllerContext& context, Button button0, Button b
 void ssf_mash_AZs       (ProControllerContext& context, Milliseconds duration);
 
 
-//  Diagonal scrolling seems to count as seperate events for each direction.
+//  Diagonal scrolling seems to count as separate events for each direction.
 //  In other words, they don't work.
 #define SSF_SCROLL_UP           DPAD_UP
 #define SSF_SCROLL_RIGHT        DPAD_RIGHT

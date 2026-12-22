@@ -16,7 +16,7 @@
 # build (-DPA_CORE_ONLY=ON). It requires ${CORE_LIBRARY_SOURCES} and Threads.
 #
 # It also defines cmake function:
-# `pa_apply_base_target_properties()`: sets up base properties (include directores
+# `pa_apply_base_target_properties()`: sets up base properties (include directories
 # and definitions) for every target (GUI or not) in this project.
 # `pa_apply_gui_free_target_properties()`: sets up properties for GUI-free targets.
 #   It calls `pa_apply_base_target_properties()` and sets properties to remove GUI
@@ -74,7 +74,7 @@ if (WIN32)
         # cl only: clang-cl ignores these, and /WX turns its unused-argument warning into an error.
         target_compile_options(CoreLib PRIVATE /MP /external:anglebrackets)
     endif()
-    target_compile_options(CoreLib PRIVATE /wd5054)  # Deprecated enum arithemtic
+    target_compile_options(CoreLib PRIVATE /wd5054)  # Deprecated enum arithmetic
     target_compile_options(CoreLib PRIVATE /wd4505)  # unreferenced local function has been removed
 
     # clang-cl, from Visual Studio's ClangCL toolset or from another generator such as Ninja.

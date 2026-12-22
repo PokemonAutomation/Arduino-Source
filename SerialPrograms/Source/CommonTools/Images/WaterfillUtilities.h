@@ -49,13 +49,13 @@ std::pair<PackedBinaryMatrix, size_t> remove_center_pixels(
 );
 
 // Given an image first run waterfill (aka use a color filter) on it to detect pixels of a
-// color range. Then for each connected componet of the detected pixel region (aka waterfill
+// color range. Then for each connected component of the detected pixel region (aka waterfill
 // object), we check if the object is close to an image template by checking aspect ratio
 // thresholds, area thresholds and RMSD threshold.
 // If a template match is found, call the function `check_matched_object()` on it.
 //
 // input_resolution: full screen resolution. Used as the input for an optional
-// `WaterfillTemplateMatcher::check_image()` call to do an addional custom image check.
+// `WaterfillTemplateMatcher::check_image()` call to do an additional custom image check.
 // image: the image to detect the object on.
 // matcher: the template matcher holding the template. It is also responsible for checking
 // aspect ratio thresholds.

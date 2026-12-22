@@ -55,7 +55,7 @@ static void fly_home(ProControllerContext& context, char from_overworld){
     pbf_mash_button(context, BUTTON_A, 3840ms);
 }
 
-//  Assume the selected app in the menu is Twon Map.
+//  Assume the selected app in the menu is Town Map.
 static void fly_home_goto_lady(ProControllerContext& context, char from_overworld){
     fly_home(context, from_overworld);
 
@@ -65,7 +65,7 @@ static void fly_home_goto_lady(ProControllerContext& context, char from_overworl
     ssf_press_left_joystick(context, {0, +1}, 720ms, 360ms);
 }
 
-//  Assume the selected app in the menu is Twon Map.
+//  Assume the selected app in the menu is Town Map.
 static void fly_home_collect_egg(ProControllerContext& context, char from_overworld){
     fly_home_goto_lady(context, from_overworld);
     collect_egg(context);

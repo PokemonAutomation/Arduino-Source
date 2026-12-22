@@ -26,7 +26,7 @@ struct SessionOptions{
     // Path to the .onnx model file.
     std::string model_path;
 
-    // Raw bytes of of the loaded model file from `model_path`.
+    // Raw bytes of the loaded model file from `model_path`.
     // If not empty, load the model from these bytes instead of reading `model_path`.
     // This can be useful if you want to query or edit the model beforehand and avoid
     // saving and re-reading the file.
@@ -41,7 +41,7 @@ struct SessionOptions{
     // See `OnnxDimension` in ML_ONNXModelParsing.h for more details.
     
     // Every run of the session must then use inputs of exactly these sizes.
-    // On macOS, the ML backedn CoreML could have issues runnding models with
+    // On macOS, the ML backend CoreML could have issues running models with
     // dynamic input dimensions. So we needs this.
     std::vector<std::pair<std::string, int64_t>> fixed_dimensions = {};
 

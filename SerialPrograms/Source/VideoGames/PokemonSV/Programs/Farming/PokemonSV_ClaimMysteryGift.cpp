@@ -96,7 +96,7 @@ ClaimMysteryGift::ClaimMysteryGift()
         "Ensure you are logged into a Nintendo account. This account does NOT need to have a subscription to Nintendo Switch Online."
     }
     , MULTISWITCH_NOTE{
-        "In the keyboard section below, you only need to adjust the option for Swtich 0. Ignore the options for the other Switches."
+        "In the keyboard section below, you only need to adjust the option for Switch 0. Ignore the options for the other Switches."
     }    
     , CODE(
         "<b>Mystery Gift Code:</b><br>Mystery Gift code. (not case sensitive)<br>"

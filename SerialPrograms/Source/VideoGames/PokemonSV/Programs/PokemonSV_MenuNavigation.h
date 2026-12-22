@@ -3,7 +3,7 @@
  *  From: https://github.com/PokemonAutomation/
  *
  *  Move between different game menu states: overworld, menu, box system, etc.
- *  The location of the player charater in the overworld is not moved
+ *  The location of the player character in the overworld is not moved
  */
 
 #ifndef PokemonAutomation_PokemonSV_MenuNavigation_H

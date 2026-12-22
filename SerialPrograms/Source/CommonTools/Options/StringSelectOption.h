@@ -161,7 +161,7 @@ private:
 
 
 //  Config option that creates a dropdown menu for users to select
-//  a sring. Different from StringSelectCell which is typically used 
+//  a string. Different from StringSelectCell which is typically used 
 //  in a table, StringSelectOption is considered a standalone option
 //  that comes with its own label.
 class StringSelectOption : public UiState<StringSelectOption, StringSelectCell>{

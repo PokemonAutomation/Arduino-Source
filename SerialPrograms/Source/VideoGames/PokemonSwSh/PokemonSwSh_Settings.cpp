@@ -61,13 +61,13 @@ GameSettings::GameSettings()
     )
     , GAME_TO_HOME_DELAY_FAST0(
         "<b>Game to Home Delay (fast):</b><br>"
-        "Delay from pressing home to entering the the Switch home menu. This affects the speed of date-spamming programs.",
+        "Delay from pressing home to entering the Switch home menu. This affects the speed of date-spamming programs.",
         LockMode::LOCK_WHILE_RUNNING,
         "800 ms"
     )
     , GAME_TO_HOME_DELAY_SAFE0(
         "<b>Game to Home Delay (safe):</b><br>"
-        "Delay from pressing home to entering the the Switch home menu. This affects the speed of date-spamming programs.",
+        "Delay from pressing home to entering the Switch home menu. This affects the speed of date-spamming programs.",
         LockMode::LOCK_WHILE_RUNNING,
         "1000 ms"
     )

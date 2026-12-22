@@ -50,7 +50,7 @@ public:
     virtual void make_overlays(VideoOverlaySet& items) const override;
     virtual bool detect(const ImageViewRGB32& screen) override;
 
-    // return detected location fround by calling `detect()`
+    // return detected location found by calling `detect()`
     BoxCursorCoordinates detected_location() const;
 
     // While in the box system view, move the cursor to the desired slot.

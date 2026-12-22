@@ -60,7 +60,7 @@ const std::set<std::string> WILD_NEARBY_POKEMON[] = {
 };
 
 // Focus on a pokemon, change focus if possible until one of the target pokemon is found.
-// Then thow the current item/pokemon to start a battle or catch/hit the pokemon.
+// Then throw the current item/pokemon to start a battle or catch/hit the pokemon.
 // 
 // If a target pokemon is focused, the function returns immediately when the item/pokemon is throw, with
 // return value: (true, target pokemon details).
@@ -229,7 +229,7 @@ AutoMultiSpawn::AutoMultiSpawn()
     )
     , PATH(
         false,
-        "<b>Multi-Spawn Path<b>:<br>e.g. \"A1|A1|A2|A2|A1|A1|A1|A2\".",
+        "<b>Multi-Spawn Path</b>:<br>e.g. \"A1|A1|A2|A2|A1|A1|A1|A2\".",
         LockMode::LOCK_WHILE_RUNNING,
         "", ""
     )
@@ -492,7 +492,7 @@ size_t AutoMultiSpawn::try_one_battle_to_remove_pokemon(
         if (ret == 0){  // battle ends
             env.log("Battle ends");
             if (num_initial_sprites == 0 || battle_menu_detectd == false){
-                // num_initial_sprites == 0: battle ends but no sprite detected. So there is only one pokmeon in the battle and it is removed
+                // num_initial_sprites == 0: battle ends but no sprite detected. So there is only one pokemon in the battle and it is removed
                 // battle_menu_detectd == false: we don't go to battle menu before battle ends. This means there is only skittish pokemon and
                 // it/they flee. Because skittish pokemon cannot be multi-battled, so there is only one skitish pokemon.
                 //
@@ -592,7 +592,7 @@ PokemonDetails AutoMultiSpawn::go_to_spawn_point_and_try_focusing_pokemon(
     //     pbf_press_button(context, BUTTON_PLUS, 160ms, 1200ms); // fall down again
     // }
     // In case the character hits a tree and change the Braviary mount state due to the hit,
-    // use visual feedback to makse sure the character is now dismounted.
+    // use visual feedback to make sure the character is now dismounted.
     change_mount(env.console, context, MountState::BRAVIARY_OFF);
     pbf_wait(context, 400ms);
     

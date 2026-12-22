@@ -112,7 +112,7 @@ void do_one_cafe_trip(
 
     AlertEyeDetector alert_eye_detector(COLOR_WHITE, &env.console.overlay());
     auto latest_frame = env.console.video().snapshot_latest_blocking();
-    // if there is the alert symbol of a white eye telling player they are being chased by wild pokmeon
+    // if there is the alert symbol of a white eye telling player they are being chased by wild pokemon
     const bool has_alert_eye = latest_frame ? alert_eye_detector.detect(latest_frame): false;
 
     if (!has_alert_eye){
@@ -190,7 +190,7 @@ void do_one_cafe_trip(
     switch (ret){
     case 0: // Found button A. Reached the gate.
         break;
-    case 1: // day night change happend
+    case 1: // day night change happened
         {
             const double cur_direction = get_facing_direction(env.console, context);
             const double direction_change = get_angle_between_facing_directions(starting_direction, cur_direction);

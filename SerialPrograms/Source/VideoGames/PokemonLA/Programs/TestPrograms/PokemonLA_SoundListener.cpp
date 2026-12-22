@@ -120,7 +120,7 @@ void SoundListener::program(SingleSwitchProgramEnvironment& env, CancellableScop
 
 
 // A function used to search for the alpha roar on LA audio dump.
-// But we didn't find the shound sound :P
+// But we didn't find the shiny sound :P
 void search_alpha_roar_from_audio_dump(){
 
     const size_t SAMPLE_RATE = 48000;

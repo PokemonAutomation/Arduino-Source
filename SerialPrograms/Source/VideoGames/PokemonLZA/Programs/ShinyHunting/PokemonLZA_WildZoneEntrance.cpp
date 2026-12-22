@@ -270,7 +270,7 @@ void leave_zone_and_reset_spawns(
 
     AlertEyeDetector alert_eye_detector(COLOR_WHITE, &env.console.overlay());
     auto latest_frame = env.console.video().snapshot_latest_blocking();
-    // if there is the alert symbol of a white eye telling player they are being chased by wild pokmeon
+    // if there is the alert symbol of a white eye telling player they are being chased by wild pokemon
     const bool has_alert_eye = latest_frame ? alert_eye_detector.detect(latest_frame): false;
 
     if (!has_alert_eye){

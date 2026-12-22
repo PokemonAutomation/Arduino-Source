@@ -90,7 +90,7 @@ private:
     // Return true if there is no error.
     bool update_to_new_spectrum(AudioSpectrum new_spectrum);
 
-    // Update internal data for the new specttrums.
+    // Update internal data for the new spectrums.
     // Return true if there is no error.
     bool update_to_new_spectrums(const std::vector<AudioSpectrum>& new_spectrums);
 
@@ -111,7 +111,7 @@ private:
     // Temporal ranges of the template to match with. Used when matching a subdivided template.
     // If there is no subdivision, it will store only one pair: <0, m_template.num_windows()>
     std::vector<std::pair<size_t, size_t>> m_template_range;
-    // For each subdivided template, store its sepctrogram matrix norm
+    // For each subdivided template, store its spectrogram matrix norm
     std::vector<float> m_template_norm;
 
     Mode m_mode = Mode::RAW;

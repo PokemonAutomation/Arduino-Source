@@ -18,7 +18,7 @@ namespace PokemonSwSh{
 namespace papkmnlib{
 
 
-// default iv values, the "average" IV is 26, since there'a a 4/6 chance to get 31 and 2/6 chance to get 0-31
+// default iv values, the "average" IV is 26, since there's a 4/6 chance to get 31 and 2/6 chance to get 0-31
 #define default_iv 26
 // default ev is 0, none of the pokemon are actually "trained"
 #define default_ev 0

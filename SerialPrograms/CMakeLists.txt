@@ -447,7 +447,7 @@ if (WIN32)
         # error. (Visual Studio's ClangCL toolset never passed them on to clang-cl.)
         target_compile_options(SerialProgramsLib PRIVATE /MP /external:anglebrackets)
     endif()
-    target_compile_options(SerialProgramsLib PRIVATE /wd5054)  # Deprecated enum arithemtic
+    target_compile_options(SerialProgramsLib PRIVATE /wd5054)  # Deprecated enum arithmetic
     target_compile_options(SerialProgramsLib PRIVATE /wd4505)  # unreferenced local function has been removed
 
     set(ARCH_FLAGS_09_Nehalem       /W4)    # Dummy parameter

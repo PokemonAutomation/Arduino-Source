@@ -45,9 +45,9 @@ public:
     // Enable or disable the wallpaper.
     // If enabled, set the wallpaper from an image at `path`.
     // If the path is one of the built-in wallpaper path, will overwrite the path
-    // with the path of a built-in wallaper that matches the current color theme.
+    // with the path of a built-in wallpaper that matches the current color theme.
     void set_image(bool enabled, const QString& path);
-    // Whether the wallpaer is enabled.
+    // Whether the wallpaper is enabled.
     bool active() const;
     QString take_error();
 

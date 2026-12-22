@@ -251,7 +251,7 @@ private:
     //  changing an option value re-enters us through `on_config_value_changed()`.
     mutable RecursiveMutex m_lock;
 
-    // manages overlay rendering that shows annotations overlayed on the image
+    // manages overlay rendering that shows annotations overlaid on the image
     std::unique_ptr<LabelImages_OverlayManager> m_overlay_manager;
 
     bool m_use_gpu_for_sam_anno;

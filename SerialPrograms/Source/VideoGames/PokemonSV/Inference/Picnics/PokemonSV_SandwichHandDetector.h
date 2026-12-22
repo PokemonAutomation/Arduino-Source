@@ -35,7 +35,7 @@ public:
 
     void make_overlays(VideoOverlaySet& items) const;
     
-    // - return detected hand cetner location on screen, (x, y) where
+    // - return detected hand center location on screen, (x, y) where
     // x: [0, 1), 0 left-most, 1 right-most, y: [0, 1), 0 top-most 1 bottom-most
     // - first search m_box, then search the entire screen
     // - If hand not detected, return (-1, -1).

@@ -24,7 +24,7 @@ enum class MapRegion;
 // Range of the orientation: [0, 360), or FLT_MAX if sth. wrong happens.
 //
 // Notes:
-// - The red arrow won't be occluded by lables on the map.
+// - The red arrow won't be occluded by labels on the map.
 // - Due to the lava being red on the map too, this function does not work if the player is inside
 //   the volcano area in the coastlands when viewing the map in zoom level 1 (whole region view).
 //   It also does not work if the player is near the volcano area when viewing the map in zoom level

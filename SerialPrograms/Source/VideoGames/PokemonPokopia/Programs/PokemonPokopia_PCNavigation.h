@@ -186,7 +186,7 @@ bool add_stamp(
 );
 
 // Replace the specified stamp slot with today's stamp by pressing "Add Stamp!" and navigating to the target
-// Stamp indicies follow the path from left to right
+// Stamp indices follow the path from left to right
 void replace_stamp(
     ConsoleHandle& console, 
     ProControllerContext& context, 

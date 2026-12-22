@@ -22,7 +22,7 @@ PA_FORCE_INLINE uint64x2_t bit_reverse(uint64x2_t x){
     // Use byte table lookup to swap the endianness of the two uint64_t
     uint8x16_t x_shuffled = vqtbl1q_u8(vreinterpretq_u8_u64(x), uint8x16_t{7, 6, 5, 4, 3, 2, 1, 0, 15, 14, 13, 12, 11, 10, 9, 8});
 
-    // If originaly one byte in `x` has the order (high to low) h, g, f, e, d, c, b, a:
+    // If originally one byte in `x` has the order (high to low) h, g, f, e, d, c, b, a:
     // right shift each byte by 4, r0 has (high to low) 0, 0, 0, 0, h, g, f, e
     r0 = vshrq_n_u8(x_shuffled, 4);
     // left shift each byte by 4, r1 has (high to low) d, c, b, a, 0, 0, 0, 0
@@ -32,7 +32,7 @@ PA_FORCE_INLINE uint64x2_t bit_reverse(uint64x2_t x){
 
     // after right shift, r0 now has 0, 0, d, c, b, a, h, g
     r0 = vshrq_n_u8(r1, 2);
-    // after left shif,t r1 now has b, a, h, g, f, e, 0, 0
+    // after left shift, r1 now has b, a, h, g, f, e, 0, 0
     r1 = vshlq_n_u8(r1, 2);
 
     // After logical AND with 0x00110011, r0 has 0, 0, d, c, 0, 0, h, g
@@ -230,7 +230,7 @@ static PA_FORCE_INLINE uint64_t row_or(const BinaryTile_64x8_arm64_NEON& tile){
 //  If found, (x, y) are set to its coordinates and returns true.
 //  If entire tile is zero, returns false.
 static PA_FORCE_INLINE bool find_bit(size_t& x, size_t& y, const BinaryTile_64x8_arm64_NEON& tile){
-    // Check whether thera are any 1-bits in the tile:
+    // Check whether there are any 1-bits in the tile:
     uint64x2_t anything = vec_or(tile);
     if ((vgetq_lane_u64(anything, 0) | vgetq_lane_u64(anything, 1)) == 0){
         return false;

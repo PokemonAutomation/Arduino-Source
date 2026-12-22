@@ -90,7 +90,7 @@ bool navigate_to_destination_within_page(
     const LocationItem& target_destination
 );
 
-// Special handling for lumiouse-sewers-1 and lumiouse-sewers-2 since they have the same OCR result
+// Special handling for lumiose-sewers-1 and lumiose-sewers-2 since they have the same OCR result
 // Disambiguate using a detector on the background map
 // Return true if the target destination is found, hover over the option
 // Return false if the target destination is not found

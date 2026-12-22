@@ -64,7 +64,7 @@ bool AppleSleepController::disable_sleep(CFStringRef prevention_type){
     );
     if (ret != kIOReturnSuccess){
         m_session_id = kIOPMNullAssertionID;
-        global_logger_tagged().log("Unable to disaable sleep. Error code " + std::to_string(ret), COLOR_RED);
+        global_logger_tagged().log("Unable to disable sleep. Error code " + std::to_string(ret), COLOR_RED);
         return false;
     }
     return true;

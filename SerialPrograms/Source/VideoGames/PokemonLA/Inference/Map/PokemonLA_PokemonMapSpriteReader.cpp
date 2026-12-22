@@ -988,7 +988,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
     
     // If color score is more confident in telling those two sprites apart
     if (std::fabs(color_diff) > result.gradient_lead * color_to_gradient_confidence_scale){ 
-        if (color_diff < 0){ // second gradient sprite is better in color matching than the first graident sprite:
+        if (color_diff < 0){ // second gradient sprite is better in color matching than the first gradient sprite:
             result.pick_gradient_second = true;
             std::swap(result.slug, result.second_slug);
             logger.log("Switch to more confident color result: " + result.slug, LogLevel::Debug);

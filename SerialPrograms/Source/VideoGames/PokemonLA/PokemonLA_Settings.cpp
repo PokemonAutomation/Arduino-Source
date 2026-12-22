@@ -29,7 +29,7 @@ GameSettings::GameSettings()
     )
     , m_menu_navigation("<font size=4><b>Menu Navigation Timings:</b></font>")
     , GAME_TO_HOME_DELAY0(
-        "<b>Game to Home Delay:</b><br>Delay from pressing home to entering the the Switch home menu.",
+        "<b>Game to Home Delay:</b><br>Delay from pressing home to entering the Switch home menu.",
         LockMode::LOCK_WHILE_RUNNING,
         "1000 ms"
     )

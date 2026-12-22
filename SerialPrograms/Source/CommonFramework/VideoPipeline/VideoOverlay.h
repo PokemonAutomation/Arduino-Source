@@ -51,7 +51,7 @@ public:
 
 
 public:
-    // Asychronously, add an inference box as part of the video overlay.
+    // Asynchronously, add an inference box as part of the video overlay.
     // Once added, `box` cannot be destroyed until after `VideoOverlay::remove_box()` is called to remove it.
     // If a `box` with the same address is added, it will override the old box's position, shape and color. You only need to
     // call `remove_box()` once to remove it.
@@ -60,12 +60,12 @@ public:
     // Can also use `VideoOverlayScopes.h:VideoOverlaySet` to manage multiple boxes.
     virtual void add_box(const OverlayBox& box) = 0;
 
-    // Asychronously, remove an added inference box.
+    // Asynchronously, remove an added inference box.
     // The box must be already added.
     // See `add_box()` for more info on managing boxes.
     virtual void remove_box(const OverlayBox& box) = 0;
 
-    // Asychronously, add a text, `OverlayText` as part of the video overlay.
+    // Asynchronously, add a text, `OverlayText` as part of the video overlay.
     // Once added, `text` cannot be destroyed until after `VideoOverlay::remove_text()` is called to remove it.
     // If a `text` with the same address is added, it will override the old text's position, content and color.
     // You only need to call `remove_text()` once to remove it.
@@ -73,18 +73,18 @@ public:
     // Can use `OverlayTextScope: public OverlayText` to handle text removal automatically when it's destroyed.
     virtual void add_text(const OverlayText& text) = 0;
 
-    // Asychronously, remove an added `OverlayText`.
+    // Asynchronously, remove an added `OverlayText`.
     // The OverlayText must be already added.
     // See `add_text()` for more info on managing texts.
     virtual void remove_text(const OverlayText& text) = 0;
 
-    // Asychronously, add an image, `OverlayImage` as part of the video overlay.
+    // Asynchronously, add an image, `OverlayImage` as part of the video overlay.
     // Allow transparency to create mask overlay.
     // Once added, `image` cannot be destroyed until after `VideoOverlay::remove_image()` is called to remove it.
     // If an `image` with the same address is added, it will override the old content. You only need
     // to call `remove_text()` once to remove it.
     virtual void add_image(const OverlayImage& image) = 0;
-    // Asychronously, remove an added `OverlayImage`.
+    // Asynchronously, remove an added `OverlayImage`.
     // The OverlayImage must be already added.
     // See `add_image()` for more info on managing overlay images.
     virtual void remove_image(const OverlayImage& image) = 0;

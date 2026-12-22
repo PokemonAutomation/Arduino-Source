@@ -35,7 +35,7 @@ public:
     //  Stop the currently running command.
     void stop_command();
 
-    //  Dispath a controller command function `lambda` asynchronously.
+    //  Dispatch a controller command function `lambda` asynchronously.
     //
     //  If some commands are already running (via a previous `dispatch()` call), they
     //  will be stopped and atomically replaced with the new one.

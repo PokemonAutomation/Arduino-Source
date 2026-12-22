@@ -712,7 +712,7 @@ void TestProgramComputer::program(ProgramEnvironment& env, CancellableScope& sco
     if (number_string.compare(0, expected_number_string.size(), expected_number_string) == 0){
         cout << "matches" << endl;
     }else{
-        cout << "does not matche" << endl;
+        cout << "does not match" << endl;
     }
 #endif
 

@@ -264,7 +264,7 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
                     {{battle_menu}}
                 );
                 if (ret == 0){
-                    env.log_info("Battle menu detecteed!");
+                    env.log_info("Battle menu detected!");
                 }else{
                     env.log_error("Battle menu was not detected.");
                     stats.errors++;

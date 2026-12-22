@@ -93,7 +93,7 @@ private:
     // float type and return the pointer and length of the converted data.
     std::pair<const char*, size_t> convert_raw_wav_samples();
 
-    // Send audio samples read fomr m_wav_file on m_timer.
+    // Send audio samples read from m_wav_file on m_timer.
     void send_buffer_from_wav_file_on_timer();
 
 private:

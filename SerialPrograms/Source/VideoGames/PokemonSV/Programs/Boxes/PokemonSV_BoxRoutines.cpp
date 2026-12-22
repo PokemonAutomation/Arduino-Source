@@ -198,7 +198,7 @@ void hold_one_column(const ProgramInfo& info, VideoStream& stream, ProController
         "TimeoutHoldingColumn", "Failed to enter box selection mode after 1 minute of Button Minus pressing."
     );
 
-    // Select rest of the pary
+    // Select rest of the party
     // Press down multiple times to make sure we select full party in case the game drops some presses
     for (int i = 0; i < 15; i++){
         ssf_press_dpad(context, DPAD_DOWN, 32ms);
@@ -238,7 +238,7 @@ void cancel_held_pokemon(const ProgramInfo& info, VideoStream& stream, ProContro
     );
 }
 
-// Assuming the current slot is not empy, press button Y to hold the current pokemon
+// Assuming the current slot is not empty, press button Y to hold the current pokemon
 void press_y_to_hold_pokemon(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
     context.wait_for_all_requests();
     stream.log("Press button Y to hold pokemon for swapping.");

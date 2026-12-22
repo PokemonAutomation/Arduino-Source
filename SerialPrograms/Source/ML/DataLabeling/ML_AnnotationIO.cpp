@@ -171,7 +171,7 @@ void export_image_annotations_to_yolo_dataset(
         line.clear();
     }
 
-    std::map<std::string, size_t> label_counts; // label name -> how many such label in the dataseet
+    std::map<std::string, size_t> label_counts; // label name -> how many such label in the dataset
     std::map<std::string, size_t> label_indices; // label name -> label ID
     cout << "Load dataset labels: " << endl;
     for (size_t i = 0; i < label_names.size(); i++){
@@ -243,7 +243,7 @@ void export_image_annotations_to_yolo_dataset(
             QMessageBox box;
             box.warning(nullptr, "Wrong JSON content",
                 QString::fromStdString("Wong JSON content in annotation file " + anno_file.string() + 
-                ". Probably older annotataion? Try loading and saving this annotation file."));
+                ". Probably older annotation? Try loading and saving this annotation file."));
             return;
         }
 

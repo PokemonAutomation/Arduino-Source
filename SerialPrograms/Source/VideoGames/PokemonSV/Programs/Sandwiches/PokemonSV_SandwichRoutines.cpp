@@ -66,7 +66,7 @@ bool enter_sandwich_recipe_list(
     context.wait_for_all_requests();
     stream.log("Opening sandwich menu at picnic table.");
 
-    // Firt, try pressing button A to bring up the menu to make sandwich
+    // First, try pressing button A to bring up the menu to make sandwich
     pbf_press_button(context, BUTTON_A, 160ms, 640ms);
 
     WallClock start = current_time();
@@ -98,7 +98,7 @@ bool enter_sandwich_recipe_list(
             pbf_press_button(context, BUTTON_A, 160ms, 640ms);
             continue;
         case 1:
-            stream.log("Detected \"make a sandwich\" menu item selection arrrow.");
+            stream.log("Detected \"make a sandwich\" menu item selection arrow.");
             stream.overlay().add_log("Open sandwich recipes", COLOR_WHITE);
             opened_table_menu = true;
             pbf_press_button(context, BUTTON_A, 160ms, 800ms);
@@ -180,7 +180,7 @@ bool select_sandwich_recipe(
                     break;
                 }
             }
-            if (target_cell == -1){ // not targe recipe found in this page, probably not enough ingredients
+            if (target_cell == -1){ // no target recipe found in this page, probably not enough ingredients
                 stream.log("Not enough ingredients for target recipe.", COLOR_RED);
                 stream.overlay().add_log("Not enough ingredients", COLOR_RED);
                 return false;

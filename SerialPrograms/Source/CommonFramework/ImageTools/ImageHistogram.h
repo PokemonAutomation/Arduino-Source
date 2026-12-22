@@ -27,7 +27,7 @@ public:
     uint64_t count() const{ return m_count; }
 
     // Return the percentile. 0 if no pixel were added.
-    // Given a `fraction` (0.0 to 1.0), it sorts the counted pixels from darkest to brightnest
+    // Given a `fraction` (0.0 to 1.0), it sorts the counted pixels from darkest to brightness
     // and return the brightness level so that the pixels having brightness smaller or equal
     // to that takes up this fraction of the total pixel count.
     // e.g. 0.5 gives the median and 1.0 gives the max brightness recorded.

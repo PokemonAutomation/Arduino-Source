@@ -33,7 +33,7 @@ public:
     // Debug color stats like those in:
     // - CommonFramework/ImageTools/ImageStats.cpp
     bool COLOR_CHECK = false;
-    // Debug image tempalte matching like those in:
+    // Debug image template matching like those in:
     // - CommonTools/ImageMatch/WaterfillTemplateMatcher.cpp
     bool IMAGE_TEMPLATE_MATCHING = false;
     // Debug image dictionary matching like those in:

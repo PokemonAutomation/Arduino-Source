@@ -165,7 +165,7 @@ RngHelper::RngHelper()
         "<b>In-Game Advances:</b>"
         "<br>The number of in-game RNG advances before triggering the gift/encounter.<br>"
         "These pass at double the rate compared to other consoles, where every frame results in 2 advances.<br>"
-        "<i>Warning: this needs to be long enough to accomodate all in-game button presses prior to the gift/encounter</i>",
+        "<i>Warning: this needs to be long enough to accommodate all in-game button presses prior to the gift/encounter</i>",
         LockMode::LOCK_WHILE_RUNNING,
         9800, 320 // default, min
     )

@@ -47,7 +47,7 @@ private:
     BooleanCheckBoxOption SKIP_SHINIES;
     EventNotificationsOption NOTIFICATIONS;
 
-    // Whether the box system view is judege or stats.
+    // Whether the box system view is judge or stats.
     bool m_in_judge_view = false;
 };
 

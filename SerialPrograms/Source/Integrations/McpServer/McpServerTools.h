@@ -35,7 +35,7 @@ extern const std::string MCP_TOOL_INSTRUCTIONS;
 //  - tool_scope: The scope that tool calls wait in, e.g. while controller
 //    commands play out. "McpServerHost::stop()" cancels it, which ends those
 //    waits at once. It must outlive the tools registered here.
-//  - close_app: Callback for for the "shutdown_app" tool call, which shuts down
+//  - close_app: Callback for the "shutdown_app" tool call, which shuts down
 //    the app. This callback must be safe to call from any thread.
 void register_mcp_tools(
     Mcp::ToolRegistry& tools,

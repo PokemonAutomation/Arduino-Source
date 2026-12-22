@@ -700,7 +700,7 @@ void ShinyHunt_HyperspaceLegendary::program(SingleSwitchProgramEnvironment& env,
     });
 
     bool use_switch1_only_timings = false;
-    // VIRIZION huntig requires different timings between Switch 1 and 2
+    // VIRIZION hunting requires different timings between Switch 1 and 2
     if (LEGENDARY == Legendary::VIRIZION){
         // check whether this is Switch 1 or 2.
         ConsoleType console_type = env.console.state().console_type();

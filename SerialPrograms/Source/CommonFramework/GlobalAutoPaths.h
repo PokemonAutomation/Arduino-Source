@@ -29,7 +29,7 @@ const std::string& DEBUG_PATH();
 // Folder path (end with "/") to hold error images and other related files here. Useful for debugging the errors.
 const std::string& ERROR_PATH();
 
-// Folder path (end with "/") that holds various user genereated files.
+// Folder path (end with "/") that holds various user generated files.
 // e.g. for a program that records and dumps screenshots, the saved images can go to USER_FILE_PATH()/ScreenshotDumper.
 const std::string& USER_FILE_PATH();
 

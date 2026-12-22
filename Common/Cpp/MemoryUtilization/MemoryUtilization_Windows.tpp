@@ -4,8 +4,8 @@
  *
  */
 
-#ifndef PokemonAutomation_MemoryUtilization_Mac_TPP
-#define PokemonAutomation_MemoryUtilization_Mac_TPP
+#ifndef PokemonAutomation_MemoryUtilization_Windows_TPP
+#define PokemonAutomation_MemoryUtilization_Windows_TPP
 
 #include <Windows.h>
 #include <psapi.h>

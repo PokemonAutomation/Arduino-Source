@@ -57,7 +57,7 @@ constexpr int ROOT_LOCK_TIMEOUT_MS = 60 * 1000; // 1 min
 // Call `lock()` to wait until the resource is available.
 // Long-term protection:
 // Call `setStaleLockTime(0ms)` and then `tryLock()` with a short timeout. When timeout, can
-// warn user the resoruce is unavailable.
+// warn user the resource is unavailable.
 //
 // If the process holding the lock crashes, the lock file stays on disk and can prevent any
 // other process from accessing it. So, QLockFile tries to detect such a "stale" lock file

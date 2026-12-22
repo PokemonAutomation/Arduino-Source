@@ -20,7 +20,7 @@ namespace Kernels{
 
 // Change color of an array of pixels based on values from a bitmap that corresponds to the pixel array.
 // If `replace_zero_bits` is true, change color of pixels that correspond to 0 bits.
-// Otherwise, chagne color of pixels that correspond to 1 bits.
+// Otherwise, change color of pixels that correspond to 1 bits.
 class FilterByMask_arm64_NEON{
 public:
     FilterByMask_arm64_NEON(uint32_t replacement, bool replace_zero_bits)

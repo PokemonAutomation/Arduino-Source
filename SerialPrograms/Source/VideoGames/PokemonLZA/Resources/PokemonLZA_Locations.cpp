@@ -226,7 +226,7 @@ const LocationItem& get_location_item_from_enum(const Location location){
 }
 
 // Get the whole LocationItem given a slug
-// WARNING: slugs can be shared for multiple entries, grab the first occurence
+// WARNING: slugs can be shared for multiple entries, grab the first occurrence
 const LocationItem& get_location_item_from_slug(const std::string& slug){
     auto iter = LOCATION_ITEM_HASH_MAP_BY_SLUG().find(slug);
     if (iter == LOCATION_ITEM_HASH_MAP_BY_SLUG().end()){

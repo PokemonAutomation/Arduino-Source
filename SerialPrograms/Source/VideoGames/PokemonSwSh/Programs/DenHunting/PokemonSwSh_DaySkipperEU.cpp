@@ -26,7 +26,7 @@ DaySkipperEU_Descriptor::DaySkipperEU_Descriptor()
         "PokemonSwSh:DaySkipperEU",
         STRING_POKEMON + " SwSh", "Day Skipper (EU)",
         "Programs/PokemonSwSh/DaySkipperEU.html",
-        "A day skipper for EU date format that.  (Switch 1: ~7500 skips/hour, Switch 2: 5655 skips/hour)",
+        "A day skipper for EU date format.  (Switch 1: ~7500 skips/hour, Switch 2: 5655 skips/hour)",
         PanelQualityStanding::OFFICIAL,
         ProgramControllerClass::StandardController_WithRestrictions,
         FeedbackType::NONE,

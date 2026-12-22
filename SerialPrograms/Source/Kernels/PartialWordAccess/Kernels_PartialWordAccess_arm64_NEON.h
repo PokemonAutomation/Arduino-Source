@@ -81,7 +81,7 @@ public:
         return vreinterpretq_f32_u8(load_int_no_read_past_end(ptr));
     }
 
-    // Load only `bytes` of bytes from `ptr` and place them at the lower end of of the
+    // Load only `bytes` of bytes from `ptr` and place them at the lower end of the
     // returned uint8x16_t.
     // `bytes` is defined at the constructor of `PartialWordAccess_arm64_NEON`.
     //

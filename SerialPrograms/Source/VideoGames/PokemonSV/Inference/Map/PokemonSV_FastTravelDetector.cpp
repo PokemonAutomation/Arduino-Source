@@ -30,7 +30,7 @@ public:
     /* 
     - selects for the white, wing-shaped component of the fast travel icon
     - Use Waterfilltemplate matcher to get your template so you get the correct area ratio
-    along with the blue background. You need the blue backgroun so you don't false positive
+    along with the blue background. You need the blue background so you don't false positive
     against the fly icon in Pokemon centers.
 
      */

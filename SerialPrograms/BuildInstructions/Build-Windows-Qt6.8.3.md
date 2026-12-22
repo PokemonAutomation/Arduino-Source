@@ -66,7 +66,7 @@ SDL support is disabled by default. Enable it with `-DPA_SDL=ON` when configurin
 5. Click on `File` -> `Open File or Project`.
 6. Navigate to `SerialPrograms` and select `CMakeLists.txt`.
 7. It will then ask you to configure the project. Ensure `Desktop Qt 6.8.3 MSVC2022 64bit` and `Release with Debug Information` are selected.
-   - Ensure the build directory for `Desktop_Qt_6_8_2_MSVC2022_64bit-RelWithDebInfo` is located in the root of the `Arduino-Source` repo, and not buried in subfolders (e.g. `build` or `SerialPrograms`).
+   - Ensure the build directory for `Desktop_Qt_6_8_3_MSVC2022_64bit-RelWithDebInfo` is located in the root of the `Arduino-Source` repo, and not buried in subfolders (e.g. `build` or `SerialPrograms`).
    - Click `Configure Project`.
 
 ![](Images/Windows-configure-project-qt-creator-13.png)
@@ -90,7 +90,7 @@ SDL support is disabled by default. Enable it with `-DPA_SDL=ON` when configurin
 
 ### Installing newer Qt version
 
-If you have already have older versions of Qt installed, but need to upgrade Qt components, you can use the Maintenance tool, which comes pre-instaled with Qt (C:\Qt\MaintenanceTool.exe).
+If you already have older versions of Qt installed, but need to upgrade Qt components, you can use the Maintenance tool, which comes pre-installed with Qt (C:\Qt\MaintenanceTool.exe).
 
 - When prompted, in `Maintenance Actions`, choose `Add or remove components`.
 - You may select the components needed, as per the instructions above, for the newer version. And de-select old versions to remove them, if you wish.

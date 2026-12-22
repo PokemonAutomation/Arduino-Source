@@ -149,7 +149,7 @@ TeraRollFilter::FilterResult TeraRollFilter::run_filter(
     // TODO: Add species filter
 
     if (!check_herba(data.species)){
-        stream.log("Raid cannot have all herbas. Skipping...");
+        stream.log("Raid cannot have all herbs. Skipping...");
         close_raid(info, stream, context);
         return FilterResult::FAILED;
     }

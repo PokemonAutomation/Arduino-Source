@@ -120,7 +120,7 @@ ImageViewHSV32 extract_box_reference(const ImageViewHSV32& image, const ImageFlo
 //      -   "inference_box" is a box within "original_image".
 //      -   "box" is a box within "inference_box".
 //
-//  Translate "box" into a new box in the orignal image.
+//  Translate "box" into a new box in the original image.
 //
 //  This is used for translating detection box within inference boxes back to
 //  the parent so it can be displayed in a VideoOverlay.

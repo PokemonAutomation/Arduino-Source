@@ -136,7 +136,7 @@ ImageMatchResult ExactImageDictionaryMatcher::match(
         return results;
     }
 
-    // Translate the input image area a bit to careate matching candidates.
+    // Translate the input image area a bit to create matching candidates.
     std::vector<ImageRGB32> image_set = make_image_set(image, box, m_width, m_height, tolerance);
     for (const auto& item : m_database){
 //        if (item.first != "linoone-galar"){
@@ -161,7 +161,7 @@ ImageMatchResult ExactImageDictionaryMatcher::subset_match(
         return results;
     }
 
-    // Translate the input image area a bit to careate matching candidates.
+    // Translate the input image area a bit to create matching candidates.
     std::vector<ImageRGB32> image_set = make_image_set(image, box,  m_width, m_height, tolerance);
     for (const auto& slug : subset){
         const auto& matcher = image_matcher(slug);

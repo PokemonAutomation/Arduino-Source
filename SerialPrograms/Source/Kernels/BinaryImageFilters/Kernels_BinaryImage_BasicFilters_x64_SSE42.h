@@ -61,7 +61,7 @@ private:
         // then XOR it, mask becomes the same, so it's the inverse of the original mask
         // ----
         // If constructor `replace_if_zero` is false: `m_replace_if_zero` is all 1-bits
-        // then XOR it, masks becomes the inverse, so it's the same as the original maask
+        // then XOR it, masks becomes the inverse, so it's the same as the original mask
         mask = _mm_xor_si128(mask, m_replace_if_zero);
         // If constructor `replace_if_zero` is true,
         //   If mask is non-zero, which means if original mask is zero, use m_replacement

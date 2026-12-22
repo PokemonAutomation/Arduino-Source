@@ -73,7 +73,7 @@ void AutoStory_Segment_33::run_segment(
 
 
 std::string AutoStory_Checkpoint_85::name() const{ return "085 - " + AutoStory_Segment_33().name(); }
-std::string AutoStory_Checkpoint_85::start_text() const{ return "Beat Alfornada gym challenge. Beat Alfornada gym. At Alfronada Pokecenter.";}
+std::string AutoStory_Checkpoint_85::start_text() const{ return "Beat Alfornada gym challenge. Beat Alfornada gym. At Alfornada Pokecenter.";}
 std::string AutoStory_Checkpoint_85::end_text() const{ return "Beat Clavell. At Academy fly point.";}
 void AutoStory_Checkpoint_85::run_checkpoint(SingleSwitchProgramEnvironment& env, ProControllerContext& context, AutoStoryOptions options, AutoStoryStats& stats) const{
     checkpoint_85(env, context, options.notif_status_update, options.notif_error_recoverable, stats, checkpoint_text());
@@ -321,7 +321,7 @@ void checkpoint_87(SingleSwitchProgramEnvironment& env, ProControllerContext& co
                 throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Invalid starter pokemon type. This shouldn't happen.");
                 break;
             }
-            size_t num_extra_clicks = attempt_number % 3;  // we add extra clicks when attempt_number > 0, to account for the fact that the user might not be enterint the correct starter.
+            size_t num_extra_clicks = attempt_number % 3;  // we add extra clicks when attempt_number > 0, to account for the fact that the user might not be entering the correct starter.
             for (size_t i = 0; i < num_extra_clicks; i++){
                 pbf_press_dpad(context, DPAD_DOWN, 104ms, 160ms);
             }

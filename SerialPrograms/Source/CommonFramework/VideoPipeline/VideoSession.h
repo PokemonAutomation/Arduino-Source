@@ -19,7 +19,7 @@ namespace PokemonAutomation{
 
 
 class VideoSession
-    : public VideoFeed  // interface class the automation programs have access to to query video snapshots
+    : public VideoFeed  // interface class the automation programs have access to query video snapshots
                         // and reset the video source
     , private VideoFrameListener  // listens to incoming frames from video source
     , private VideoSource::RenderedFrameListener  // listens to frames rendered to the screen.

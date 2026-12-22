@@ -71,7 +71,7 @@ public:
         }
 
         // Configure PSM before OCR (safe to call between images on same instance).
-        // PSM is page segmentation mode for Tessearct.
+        // PSM is page segmentation mode for Tesseract.
         instance->set_page_seg_mode(psm);
 
         // Perform OCR without holding the lock (allows concurrent OCR operations).

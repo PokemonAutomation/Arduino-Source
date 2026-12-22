@@ -97,7 +97,7 @@ public:
 
 public:
     // the copied `image` is moved into OverlayImageScope
-    // so after this constructer, the caller can freely modify or delete `image`.
+    // so after this constructor, the caller can freely modify or delete `image`.
     OverlayImageScope(
         VideoOverlay& overlay,
         ImageRGB32 image,

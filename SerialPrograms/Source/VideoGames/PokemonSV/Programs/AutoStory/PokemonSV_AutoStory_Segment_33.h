@@ -73,7 +73,7 @@ public:
 };
 
 
-// start: Beat Alfornada gym challenge. Beat Alfornada gym. At Alfronada Pokecenter.
+// start: Beat Alfornada gym challenge. Beat Alfornada gym. At Alfornada Pokecenter.
 // end: Beat Clavell. At Academy fly point.
 void checkpoint_85(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text);
 

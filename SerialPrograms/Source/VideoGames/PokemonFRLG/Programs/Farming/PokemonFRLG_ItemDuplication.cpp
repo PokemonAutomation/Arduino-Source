@@ -191,7 +191,7 @@ void ItemDuplication::program(SingleSwitchProgramEnvironment& env, ProController
         pbf_wait(context, 500ms); // Quick load screen
         context.wait_for_all_requests();
 
-        // Dectect "???" screen?
+        // Detect "???" screen?
 
         pbf_press_button(context, BUTTON_PLUS, 200ms, 100ms);
 

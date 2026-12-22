@@ -101,7 +101,7 @@ private:
 // wild_result.shiny_type and your_result.shiny_type can be ShinyType::NOT_SHINY or 
 // ShinyType::UNKNOWN_SHINY.
 // `overall_threshold` is the threshold for determining wild shiny and your shiny.
-// If there is wild shiny, `doubles_threshold` is the threshold to determine the shiniess
+// If there is wild shiny, `doubles_threshold` is the threshold to determine the shininess
 // of the left and right wild pokemon slot.
 //
 // Internally, we use the symbol alpha to denote how much shininess detected.
@@ -116,7 +116,7 @@ private:
 // `doubles_threshold`, it is considered a shiny on left. Same to the right slot.
 //
 // The function also use a shiny sound detector to improve its detection on wild pokemon.
-// When a shiny sound is detected, it adds 5.0 to the heighest overall alpha value.
+// When a shiny sound is detected, it adds 5.0 to the highest overall alpha value.
 void detect_shiny_battle(
     ProgramEnvironment& env,
     VideoStream& stream, CancellableScope& scope,

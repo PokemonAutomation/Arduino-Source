@@ -20,7 +20,7 @@ namespace PokemonLA{
 // Whether the current tab is the save game tab
 bool save_tab_selected(const ImageViewRGB32 &screen);
 
-// Whether the save game tab is disabled: a red "forbidden" synbol appears on the location of the save game tab icon.
+// Whether the save game tab is disabled: a red "forbidden" symbol appears on the location of the save game tab icon.
 bool save_tab_disabled(const ImageViewRGB32 &screen);
 
 // Open menu to save game. Return true if success.

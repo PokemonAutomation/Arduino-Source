@@ -4,8 +4,8 @@
  *
  */
 
-// NOTE: This file should only be inluded in OCR_Routines.h
-// This file should not be inluded in other files.
+// NOTE: This file should only be included in OCR_Routines.h
+// This file should not be included in other files.
 // Use OCR_Routines.h instead
 
 #ifndef PokemonAutomation_CommonTools_OCR_PaddleOCR_H
