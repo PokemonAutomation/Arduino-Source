@@ -36,17 +36,8 @@ using namespace Pokemon;
 using namespace std::chrono_literals;
 
 
-//  1 or 2 NPCs inside the daycare.
-const uint8_t MAX_HUMANOIDS = 3;
-
-//  Ticks from the pickup's B press to the door.
-const uint64_t PICKUP_TICKS_BEFORE_DOOR = 1;
-
 //  Advances from outside the door to the pickup (when height/weight is set).
 const uint16_t DEFAULT_PICKUP_ADVANCES = 435;
-
-//  The longest the egg is given to hatch.
-const std::chrono::minutes HATCH_TIMEOUT(10);
 
 //  Where the player's eye is inside the daycare. The player always stands in the same spot.
 const ImageFloatBox DAYCARE_EYE_BOX(0.4759, 0.5017, 0.0259, 0.0490);
@@ -319,7 +310,8 @@ BdspDaycare EggRng::selected_daycare(Logger& logger) const{
 TargetAdvancerConfig EggRng::advancer_config(double lead_seconds) const{
     TargetAdvancerConfig config;
     config.humanoids = 0;
-    config.max_auto_humanoids = MAX_HUMANOIDS;
+    //  The player and 1 or 2 NPCs inside the daycare.
+    config.max_auto_humanoids = 3;
     config.lead_seconds = lead_seconds;
     config.dex_scrolling = true;
     config.dex_search_advances = DEX_SEARCH_ADVANCES;
@@ -574,8 +566,9 @@ bool EggRng::pick_up_egg(
 
     //  1 second from leaving the blinks to the press.
     TargetAdvancerConfig config = advancer_config(1.0);
+    //  One tick from the pickup's B press to the door.
     //  Each tick advances once per character: 2 advances with 1 NPC, 3 with 2 NPCs.
-    uint64_t inside = PICKUP_TICKS_BEFORE_DOOR * m_advancer.humanoids();
+    uint64_t inside = m_advancer.humanoids();
     uint64_t outside = STATIC_GLOBALS.DEVELOPER_MODE ? PICKUP_ADVANCES : DEFAULT_PICKUP_ADVANCES;
     uint64_t span = inside + outside;
     bool pid_rolled = !attempt.target.pid_known;
@@ -769,8 +762,9 @@ BdspAttemptOutcome EggRng::run_attempt(
     if (!attempt.pickup_aimed){
         attempt.aimed = attempt.target.pokemon;
     }
+    //  The egg is given up to 10 minutes to hatch.
     attempt.shiny_heard = hatch_egg_listening_for_shiny(
-        env, context, BIKE_DIRECTION, HATCH_TIMEOUT, attempt.shiny_screenshot
+        env, context, BIKE_DIRECTION, 10min, attempt.shiny_screenshot
     );
     attempt.hatched = true;
     if (attempt.shiny_heard){

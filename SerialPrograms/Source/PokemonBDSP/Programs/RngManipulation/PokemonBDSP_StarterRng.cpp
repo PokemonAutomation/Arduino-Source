@@ -231,7 +231,7 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
     std::vector<std::unique_ptr<EyeBlinkWatcher>> watchers;
     std::vector<PeriodicInferenceCallback> callbacks;
     std::string watch_failure;
-    if (!start_blink_watchers(
+    if (!wait_and_watch_eyes(
         env, context, bedroom_eyes(), scene, "Bedroom blinks",
         watchers, callbacks, watch_failure
     )){
@@ -345,7 +345,7 @@ bool StarterRng::watch_lake_eyes(
     navigate_to_lake_blinks(env.logger(), context);
 
     //  The rival's dialogue box being up is what says the pair have stopped walking.
-    return start_blink_watchers(
+    return wait_and_watch_eyes(
         env, context, lake_eyes(), dialog_blink_scene(10), "Lake blinks",
         attempt.watchers, attempt.callbacks, attempt.failure
     );

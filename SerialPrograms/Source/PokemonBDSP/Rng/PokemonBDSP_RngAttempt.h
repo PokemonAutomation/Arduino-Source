@@ -129,10 +129,6 @@ bool reach_and_hold(
 //  Wait until "when". Returns false, without waiting, if it has already passed.
 bool wait_until_moment(ProControllerContext& context, Logger& logger, WallClock when);
 
-//  Press A now, then a couple more times right after in case the first press is missed.
-//  Returns when the first press was released.
-WallClock press_timed_a(ProControllerContext& context, size_t backups = 2);
-
 //  Wait until "press_time", then press A, or run "press" if it is set.
 //  "press" returns when the press was released.
 //  Returns the seconds from "press_time" to the release, or -1 if the moment had already passed.

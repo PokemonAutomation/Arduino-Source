@@ -165,11 +165,13 @@ bool wait_until_moment(ProControllerContext& context, Logger& logger, WallClock 
 }
 
 
-WallClock press_timed_a(ProControllerContext& context, size_t backups){
+//  Press A now, then twice more right after in case the first press is missed.
+//  Returns when the first press was released.
+static WallClock press_timed_a(ProControllerContext& context){
     pbf_press_button(context, BUTTON_A, 80ms, 0ms);
     context.wait_for_all_requests();
     WallClock released = current_time();
-    for (size_t c = 0; c < backups; c++){
+    for (size_t c = 0; c < 2; c++){
         pbf_press_button(context, BUTTON_A, 80ms, 100ms);
     }
     context.wait_for_all_requests();
