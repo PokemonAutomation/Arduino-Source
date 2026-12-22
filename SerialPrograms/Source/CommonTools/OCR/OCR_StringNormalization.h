@@ -25,7 +25,7 @@ std::u32string run_character_reductions(const std::u32string& text);
 
 // Convert UTF-8 string to UTF-32 and normalize it to make OCR matching against
 // a dictionary easier:
-// 1. Appy Unocide Compatibility Decomposition using QString, which decomposes
+// 1. Apply Unicode Compatibility Decomposition using QString, which decomposes
 //    each unicode into smaller easy-to-search components, e.g. '½' becomes "1/2".
 // 2. Call `remove_non_alphanumeric()` to remove punctuation, whitespace or math operators
 //    that are not part of any words or digits.

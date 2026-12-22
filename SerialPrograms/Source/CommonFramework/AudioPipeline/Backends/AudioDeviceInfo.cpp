@@ -62,7 +62,7 @@ AudioInputChoiceList build_input_choices(
     global_logger_tagged().log(native_formats_to_str(display_name, native.formats, native.current));
 
     //  Build input choice list:
-    //  Note A 1ch x 96000 entry will be appened by its two reinterpreted stereo
+    //  Note A 1ch x 96000 entry will be appended by its two reinterpreted stereo
     //  choices, "Interleaved Stereo L/R" then "Interleaved Stereo R/L".
     AudioInputChoiceList ret = input_choices(std::move(native.formats), native.current);
 

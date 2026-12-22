@@ -143,7 +143,7 @@ private:
     //  This is usually called by ResetOnExit.
     void reset_and_ready();
 
-    //  Set button to idle statle after whena program finishes running.
+    //  Set button to idle state when a program finishes running.
     //  This is usually called by ResetOnExit.
     void set_idle();
 

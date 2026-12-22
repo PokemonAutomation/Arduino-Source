@@ -354,7 +354,7 @@ void map_to_overworld(ConsoleHandle& console, ProControllerContext& context){
         console, context,
         [](ProControllerContext& context){
             pbf_mash_button(context, BUTTON_B, 2s);
-            pbf_wait(context, 40s); // wait a long time in case day/night change immidiately happens
+            pbf_wait(context, 40s); // wait a long time in case day/night change immediately happens
         },
         {{overworld_watcher}}
     );

@@ -282,8 +282,8 @@ bool route_hyperspace_wild_zone(
         // to have enough time to build up `ready_to_stop_counter` to have value 2 when we reach min_calorie.
         ready_to_stop_counter++;
     }else if (ready_to_stop_counter >= 2 && calorie_number <= min_calorie){
-        // We've built up the ready_to_stop_counter so we can stop immidiately when detected calorie is lower
-        // than the threshodl.
+        // We've built up the ready_to_stop_counter so we can stop immediately when detected calorie is lower
+        // than the threshold.
         return true;
     }else if (ready_to_stop_counter > 0 && calorie_number > min_calorie + 12){
         ready_to_stop_counter--;

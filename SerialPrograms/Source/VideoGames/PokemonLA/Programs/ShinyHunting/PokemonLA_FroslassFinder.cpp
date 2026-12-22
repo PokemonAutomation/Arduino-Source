@@ -31,7 +31,7 @@ FroslassFinder_Descriptor::FroslassFinder_Descriptor()
         "PokemonLA:AlphaFroslassFinder",
         STRING_POKEMON + " LA", "Alpha Froslass Hunter",
         "Programs/PokemonLA/AlphaFroslassHunter.html",
-        "Constantly reset to find a Alpha Froslass or any Shiny in the path.",
+        "Constantly reset to find an Alpha Froslass or any Shiny in the path.",
         PanelQualityStanding::OFFICIAL,
         ProgramControllerClass::StandardController_NoRestrictions,
         FeedbackType::VIDEO_AUDIO,
@@ -139,7 +139,7 @@ void FroslassFinder::run_iteration(
             env.console, context,
             [&](ProControllerContext& context){
                 //  Route to cave entrance
-                pbf_press_button(context, BUTTON_B, 2000ms, 80ms);  //Get some distance from the moutain
+                pbf_press_button(context, BUTTON_B, 2000ms, 80ms);  //Get some distance from the mountain
                 pbf_press_button(context, BUTTON_Y, 4000ms, 80ms);  //Descend
                 pbf_press_button(context, BUTTON_B, DASH_DURATION0, 80ms);  //Reach to the cave entrance
                 pbf_wait(context, 500ms);

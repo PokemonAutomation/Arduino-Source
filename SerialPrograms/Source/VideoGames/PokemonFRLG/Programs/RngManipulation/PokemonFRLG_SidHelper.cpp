@@ -179,7 +179,7 @@ void navigate_to_trainer_card(SingleSwitchProgramEnvironment& env, ProController
 
         open_start_menu(env.console, context);
 
-        // the positions are different before recieving a Pokemon and Pokedex
+        // the positions are different before receiving a Pokemon and Pokedex
         bool cursor = move_cursor_to_position(
             env.console, context, SelectionArrowPositionStartMenu(1)
         );

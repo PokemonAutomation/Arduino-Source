@@ -99,7 +99,7 @@ void place_marker_offset_from_flypoint(const ProgramInfo& info, VideoStream& str
 void move_cursor_to_position_offset_from_flypoint(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context, FlyPoint fly_point, ExpectedMarkerPosition marker_offset);
 
 // While in the current map zoom level, detect pokecenter icons and move the map cursor there.
-// Return true if succeed. Return false if no visible pokcenter on map
+// Return true if succeed. Return false if no visible pokecenter on map
 bool detect_closest_flypoint_and_move_map_cursor_there(
     const ProgramInfo& info,
     VideoStream& stream,

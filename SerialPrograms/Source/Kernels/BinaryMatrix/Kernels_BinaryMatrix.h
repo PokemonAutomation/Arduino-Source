@@ -22,7 +22,7 @@
 //  - Kernels_BinaryMatrix.cpp:
 //    Defines the basic functions to create BinaryMatrixType and the two matrices.
 //    Note the matrix creation functions are large switch-case code based on CPU architecture. In each case, it calls the
-//    functinos like make_PackedBinaryMatrix_<row>>x<col>_<cpu_arch>() which do the actual work. Those architecture-specific
+//    functions like make_PackedBinaryMatrix_<row>>x<col>_<cpu_arch>() which do the actual work. Those architecture-specific
 //    functions are defined in Kernels_BinaryMatrix_Core_<cpu_arch>.cpp.
 //
 //  - Kernels_BinaryMatrix_t.h:
@@ -36,7 +36,7 @@
 //  - Kernels_PackedBinaryMatrixCore.h:
 //    Defines PackedBinaryMatrixCore<Tile> wrapped by PackedBinaryMatrix_t. The native code in PackedBinaryMatrixCore is
 //    architecture-agnostic. It relies on the template parameter Tile for architecture-specific code.
-//    The Tiles are difined in Kernels_BinaryMatrix_Tile_<row>x<col>_<cpu_arch>.h.
+//    The Tiles are defined in Kernels_BinaryMatrix_Tile_<row>x<col>_<cpu_arch>.h.
 //
 //  - Kernels_PackedBinaryMatrixCore.tpp:
 //    Defines the functions in PackedBinaryMatrixCore<Tile>.
@@ -90,13 +90,13 @@ enum class BinaryMatrixType{
 // by waterfill functions and others.
 BinaryMatrixType get_BinaryMatrixType();
 
-// Abstract class for all implmentations of packed binary matrices.
+// Abstract class for all implementations of packed binary matrices.
 // Those binary matrices are memory-efficient: each binary element is stored as just one bit in memory.
 // The representation uses "tiles". So instead of having each row contiguous in memory, the space is
 // broken up into "tiles" that provide some vertical spatial locality.
 // This class is mainly used by the Waterfill algorithm which needs vertical locality in memory.
 //
-// Different implmenetations differ by using different shapes/sizes of tiles.
+// Different implementations differ by using different shapes/sizes of tiles.
 // To avoid propagating header info of all the implementations and tiles to the code that calls the
 // matrices, we use this abstract base class to have minimum exposure to the caller code.
 // See "Kernels_BinaryMatrix_t.h" for its derived class, `PackedBinaryMatrix_t`, which is a template

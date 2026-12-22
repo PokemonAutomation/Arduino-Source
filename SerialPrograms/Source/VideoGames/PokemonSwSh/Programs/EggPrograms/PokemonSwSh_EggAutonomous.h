@@ -98,7 +98,7 @@ private:
         bool fly_from_overworld
     );
 
-    // After detecting egg hatching, call this function to wait entil the end of the hatching.
+    // After detecting egg hatching, call this function to wait until the end of the hatching.
     // num_hatched_eggs: how many eggs hatched (including the current hatching one)
     void wait_for_egg_hatched(
         SingleSwitchProgramEnvironment& env,

@@ -27,7 +27,7 @@ def clean_onnx_metadata(model_path, output_path=None):
     # model.metadata_props: top-level metadata
     # model.graph.doc_string: graph doc string
     # model.graph.node[...].docstring: node's doc string
-    # model.graph.initializer[...].metadata_props: intializer (tensor)'s metadata
+    # model.graph.initializer[...].metadata_props: initializer (tensor)'s metadata
     # model.functions[...].doc_string: function doc string
 
     # Track what we're cleaning

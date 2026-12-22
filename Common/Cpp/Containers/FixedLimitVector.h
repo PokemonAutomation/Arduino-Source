@@ -10,7 +10,7 @@
  *  movable since they will stay in place.
  *
  *
- *      This file will compile with an imcomplete type for headers. But
+ *      This file will compile with an incomplete type for headers. But
  *  you need to include "FixedLimitVector.tpp" to really use it.
  *
  */

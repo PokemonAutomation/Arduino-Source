@@ -20,7 +20,7 @@ import os
 
 from typing import List, Tuple
 
-# Target path for the new flie, like 
+# Target path for the new file, like 
 target_path = ""
 if len (sys.argv) > 1:
 	target_path = sys.argv[1]
@@ -100,7 +100,7 @@ file_lines = file_lines[0:code_file_start] + code_file_lines + file_lines[code_f
 file_lines = [line + "\r\n" for line in file_lines]
 with open(cmake_file_path, "w") as f:
 	f.writelines(file_lines)
-print(f"Writed changes back to {cmake_file_path}")
+print(f"Wrote changes back to {cmake_file_path}")
 
 
 

@@ -96,7 +96,7 @@ MaterialFarmerOptions::MaterialFarmerOptions(
     )
     , SAVE_DEBUG_VIDEO(
         "<b>Save debug videos to Switch:</b><br>"
-        "Set this on to save a Switch video everytime an error occurs. You can send the video to developers to help them debug later.",
+        "Set this on to save a Switch video every time an error occurs. You can send the video to developers to help them debug later.",
         LockMode::UNLOCK_WHILE_RUNNING,
         false
     )

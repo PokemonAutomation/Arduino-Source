@@ -571,7 +571,7 @@ size_t EggAutonomous::hatch_routine(
             env.console, context,
             [](ProControllerContext& context){
                 //  Try move a little to hatch more:
-                //  We move toward lower-left so that it wont hit the lady or enter the Nursory.
+                //  We move toward lower-left so that it won't hit the lady or enter the Nursery.
                 //  Add 1 second of settle time to stop moving.
                 //  We need to not be moving before trying to fly or an egg will hatch during
                 //  that sequence when we cannot handle it.

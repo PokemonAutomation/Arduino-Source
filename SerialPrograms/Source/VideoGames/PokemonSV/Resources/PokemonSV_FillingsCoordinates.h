@@ -39,7 +39,7 @@ class FillingsCoordinates{
             {0.386, 0.507, 0.060, 0.055}, {0.470, 0.507, 0.060, 0.055}, {0.554, 0.507, 0.060, 0.055}, {0.386, 0.507, 0.060, 0.055}, {0.470, 0.507, 0.060, 0.055}, {0.554, 0.507, 0.060, 0.055} }},
     };
 
-    //Hamburger, potato salad, etc. Intended for recipe use. If you do 1 serving each of mutliple big items they'll end up stacking in the center.
+    //Hamburger, potato salad, etc. Intended for recipe use. If you do 1 serving each of multiple big items they'll end up stacking in the center.
     const std::map<int, std::vector<ImageFloatBox>> bigSingleFilling {
         {1, { {0.470, 0.507, 0.060, 0.055} }}, //One serving, one piece. If only one place in the center
         {2, { {0.386, 0.507, 0.060, 0.055}, {0.554, 0.507, 0.060, 0.055} }}, //Two pieces, left and right

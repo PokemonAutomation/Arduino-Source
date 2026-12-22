@@ -37,7 +37,7 @@ public:
     // After inference session ends, call `sprites_appeared() to access it.
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 
-    // Read whether a sprite appeared duing an inference session, where BattleSpriteWatcher::process_frame() is called.
+    // Read whether a sprite appeared during an inference session, where BattleSpriteWatcher::process_frame() is called.
     // Return a vector of `MAX_WILD_POKEMON_IN_MULTI_BATTLE` bools.
     // The sprites are indexed from right to left, with the rightmost sprite with index 0.
     const std::vector<bool>& sprites_appeared() const { return m_sprite_appeared; }

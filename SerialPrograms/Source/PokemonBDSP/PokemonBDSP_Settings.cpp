@@ -35,7 +35,7 @@ GameSettings::GameSettings()
         "2000 ms"
     )
     , GAME_TO_HOME_DELAY0(
-        "<b>Game to Home Delay:</b><br>Delay from pressing home to entering the the Switch home menu.",
+        "<b>Game to Home Delay:</b><br>Delay from pressing home to entering the Switch home menu.",
         LockMode::LOCK_WHILE_RUNNING,
         "1000 ms"
     )
@@ -248,7 +248,7 @@ GameSettings_Descriptor::GameSettings_Descriptor()
         "PokemonBDSP:GlobalSettings",
         STRING_POKEMON + " BDSP", "Game Settings",
         "Programs/PokemonBDSP/PokemonSettings.html",
-        "Global " + STRING_POKEMON + " Brilliant Diamond and Shing Pearl Settings",
+        "Global " + STRING_POKEMON + " Brilliant Diamond and Shining Pearl Settings",
         PanelQualityStanding::OFFICIAL
     )
 {}

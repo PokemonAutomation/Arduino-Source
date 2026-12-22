@@ -39,7 +39,7 @@ for i in range(3):
     add_infer_box_to_image(raw_image, 0.1125, 0.7745 + 0.046*i,0.005,0.013, image)
     # Number of a subtype-free power icon
     # add_infer_box_to_image(raw_image, 0.102, 0.77 + 0.046*i,0.011,0.02, image)
-    # Nummber of a subtype power icon
+    # Number of a subtype power icon
     # add_infer_box_to_image(raw_image, 0.108, 0.77 + 0.046*i,0.011,0.02, image)
     # add_infer_box_to_image(raw_image, 0.081, 0.764 + 0.045*i, 0.043, 0.034, image)
 
@@ -107,7 +107,7 @@ for i in range(3):
 # ==================================================================
 # LZA overworld party selection buttons
 # for i in range(6):
-	# loctions for the dpad up buttons to send party pokemon from ball to outside
+	# locations for the dpad up buttons to send party pokemon from ball to outside
 	# add_infer_box_to_image(raw_image, 0.048 + 0.0398*i, 0.954, 0.017, 0.030, image)
 	# locations for the dpad down buttons to retrieve outside pokemon back to ball while
 	# current party selection is on another in-ball pokemon

@@ -196,7 +196,7 @@ InstalledDir: /Library/Developer/CommandLineTools
 The exact version, target and installed directory may be different on your machine.
 But as long as your Clang version is higher than 13.0.0, you should be fine to proceed.
 
-If you find your Clang version is too low, check this [tutorial](UpdateClang.md) to address it.
+If you find your Clang version is too low, check this [tutorial](https://github.com/PokemonAutomation/pokemonautomation.github.io/blob/main/docs/Developer/UpdateClang.md) to address it.
 
 ## Part 3: Download Codebase
 

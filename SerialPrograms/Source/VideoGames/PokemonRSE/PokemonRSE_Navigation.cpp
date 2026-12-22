@@ -253,7 +253,7 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
             { {battle_menu} }
         );
         if (ret == 0){
-            console.log_info("Battle menu detecteed!");
+            console.log_info("Battle menu detected!");
         }else{
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,

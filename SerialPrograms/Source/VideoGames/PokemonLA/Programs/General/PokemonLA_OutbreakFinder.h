@@ -63,7 +63,7 @@ private:
         bool& fresh_from_reset
     );
     
-    //  Read the travel map from Jublilife village to find any desired pokemon or MMO events. 
+    //  Read the travel map from Jubilife village to find any desired pokemon or MMO events. 
     //  Return true if program should stop (match found).
     //  desired_events: the desired set of pokemon slugs and MMO events.
     std::set<std::string> read_travel_map_outbreaks(

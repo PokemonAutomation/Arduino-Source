@@ -34,7 +34,7 @@ public:
 
     // Match a substring from `image`.
     // max_log10p: Threshold for finding any valid match.
-    //   The raw OCR result gives a probability for each dictionary key. The probility p
+    //   The raw OCR result gives a probability for each dictionary key. The probability p
     //   is that if this key is matched by accident. The lower this value, the closer
     //   the match. Apply log10() to it to get log10p.
     //   If all keys' log10p is above this `max_log10p`, there will be no match.
@@ -57,7 +57,7 @@ public:
     //   removed. The text color range of attempt is specified by each element in
     //   `text_color_ranges`.
     // max_log10p: Threshold for finding any valid match.
-    //   The raw OCR result gives a probability for each dictionary key. The probility p
+    //   The raw OCR result gives a probability for each dictionary key. The probability p
     //   is that if this key is matched by accident. The lower this value, the closer
     //   the match. Apply log10() to it to get log10p.
     //   If all keys' log10p is above this `max_log10p`, there will be no match.
@@ -66,7 +66,7 @@ public:
     //   2nd best candidate's log10p for it to not be considered ambiguous.
     // min/max_text_ratio: min/max_text_ratio is the range where the ratio of text color
     //   pixel count to background color pixel count must fall into before the matcher
-    //   even attempts to OCR. This is useful for pruning images with no appearant texts to
+    //   even attempts to OCR. This is useful for pruning images with no apparent texts to
     //   reduce expensive OCR computation.
     // psm: Tesseract Page Segmentation mode. See
     //   SerialPrograms/Source/CommonTools/OCR/OCR_RawTesseractOCR.h:PageSegMode

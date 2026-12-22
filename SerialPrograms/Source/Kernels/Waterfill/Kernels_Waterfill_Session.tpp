@@ -34,7 +34,7 @@ namespace Waterfill{
 // For each SIMD implementation, there is this tile struct defined in header file
 // BinaryMatrix/Kernels_BinaryMatrixTile_<TILE_SHAPE>_<CPU_BRAND>_<CPU_ARCH>.h
 //
-// TileRoutines: the implmentation of tile specific waterfill routines include:
+// TileRoutines: the implementation of tile specific waterfill routines include:
 // - TileRoutines::find_bit(bit_x, bit_y, tile)
 // - TileRoutines::waterfill_expand(mask, tile)
 // - TileRoutines::waterfill_touch_bottom(mask, tile, border)
@@ -231,7 +231,7 @@ bool WaterfillSession_t<Tile, TileRoutines>::find_object(
         uint64_t rowC = tile.row(bit_y); // row "C"urrent
         uint64_t rowA = top_edge ? 0 : tile.row(bit_y - 1); // row "A"bove
         uint64_t rowB = bottom_edge ? 0 : tile.row(bit_y + 1);  // row "B"elow
-        // Find that within this tile, whether thera are any 4-nbring bits that are also 1.
+        // Find that within this tile, whether there are any 4-nbring bits that are also 1.
         uint64_t test = rowA | rowB | (rowC << 1) | (rowC >> 1);
         test &= (uint64_t)1 << bit_x;
 

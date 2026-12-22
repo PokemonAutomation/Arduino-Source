@@ -50,7 +50,7 @@ using namespace Pokemon;
 //   - Pre-battle dialog
 //   - <loop> ...
 // - If choose no thanks:
-//  - Flat white dialg
+//  - Flat white dialog
 //  - Selection arrow for two item: "let's keep going", "I'm done"
 //  - choose 2nd
 //  - Flat white dialog x3
@@ -164,7 +164,7 @@ bool JacintheInfiniteFarmer::talk_to_jacinthe(SingleSwitchProgramEnvironment& en
         case 0:
             // There cases where the function detects A button:
             // - At start of the program, press A to start talking to Jacinthe
-            // - When stopping the battle, the program fininshes all the dialog with Jacinethe and returns
+            // - When stopping the battle, the program finishes all the dialog with Jacinthe and returns
             //   to the overworld, where button A appears.
             // - When we lose to Jacinthe, we have some dialog after the battle and returns to the overworld.
             env.log_debug("Detected A button.");

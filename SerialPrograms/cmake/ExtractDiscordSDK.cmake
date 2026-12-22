@@ -6,7 +6,7 @@ function(extract_discord_sdk DISCORD_ZIP DISCORD_DIR)
         message(FATAL_ERROR "Discord SDK archive is missing: ${DISCORD_ZIP}")
     endif()
 
-    # Initialize the string for logging the reason for extracing the zip.
+    # Initialize the string for logging the reason for extracting the zip.
     set(EXTRACT_REASON "")
 
     # Directories are excluded by GLOB_RECURSE, so this is the list of real files.

@@ -31,7 +31,7 @@ public:
     // Load JSON object to build the dictionary for all languages stored in the JSON.
     // See the comments of 
     // `SmallDictionaryMatcher(const std::string& json_path, bool first_only = false)`
-    // to konw the usage of `first_only`.
+    // to know the usage of `first_only`.
     SmallDictionaryMatcher(const JsonObject& json, bool first_only = false);
 
     void save(const std::string& json_path) const;

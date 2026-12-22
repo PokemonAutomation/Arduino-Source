@@ -44,7 +44,7 @@ namespace PokemonSV{
 
 bool fly_to_overworld_from_map(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context, bool check_fly_menuitem){
     context.wait_for_all_requests();
-    // Press A to bring up the promp dialog on choosing "Fly here", "Set as destination", "Never mind".
+    // Press A to bring up the prompt dialog on choosing "Fly here", "Set as destination", "Never mind".
     pbf_press_button(context, BUTTON_A, 160ms, 1040ms);
 
     WallClock start = current_time();
@@ -82,7 +82,7 @@ bool fly_to_overworld_from_map(const ProgramInfo& info, VideoStream& stream, Pro
             return true;
         case 1: // map
             stream.log("Detected map. Pressing A to open map menu.");
-            // Press A to bring up the promp dialog on choosing "Fly here", "Set as destination", "Never mind".
+            // Press A to bring up the prompt dialog on choosing "Fly here", "Set as destination", "Never mind".
             pbf_press_button(context, BUTTON_A, 160ms, 1040ms);
             continue;
         case 2: // spot_dialog_watcher or flyMenuItemWatcher
@@ -438,7 +438,7 @@ void move_cursor_to_position_offset_from_flypoint(const ProgramInfo& info, Video
 }
 
 // While in the current map zoom level, detect pokecenter icons and move the map cursor there.
-// Return true if succeed. Return false if no visible pokcenter on map
+// Return true if succeed. Return false if no visible pokecenter on map
 bool detect_closest_flypoint_and_move_map_cursor_there(
     const ProgramInfo& info,
     VideoStream& stream,
@@ -504,7 +504,7 @@ bool detect_closest_flypoint_and_move_map_cursor_there(
 }
 
 // While in the current map zoom level, detect pokecenter icons and fly to the closest one.
-// Return true if succeed. Return false if no visible pokcenter on map
+// Return true if succeed. Return false if no visible pokecenter on map
 // Throw Operation failed Exception if detected pokecenter, but failed to fly there.
 bool fly_to_visible_closest_flypoint_cur_zoom_level(
     const ProgramInfo& info, 

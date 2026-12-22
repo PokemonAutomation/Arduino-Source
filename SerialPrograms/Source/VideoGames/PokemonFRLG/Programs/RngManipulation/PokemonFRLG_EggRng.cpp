@@ -169,7 +169,7 @@ EggRng::EggRng()
         "PokemonFRLG/EggSpeciesGen3.json"
         )
     , COMPATIBILITY(
-        "<b>Parent Compatiblity:</b>",
+        "<b>Parent Compatibility:</b>",
         {
             {AdvEggCompatibility::low, "low", "The two don't seem to like each other"},
             {AdvEggCompatibility::medium, "medium", "The two seem to get along"},

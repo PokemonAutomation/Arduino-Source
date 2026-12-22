@@ -772,7 +772,7 @@ void change_settings(SingleSwitchProgramEnvironment& env, ProControllerContext& 
         config_option(context, 1); // Send to Boxes: Automatic
         config_option(context, 1); // Give Nicknames: Off
         config_option(context, 0); // Vertical Camera Controls: Regular
-        config_option(context, 0); // Horiztontal Camera Controls: Regular
+        config_option(context, 0); // Horizontal Camera Controls: Regular
         config_option(context, 1); // Camera Support: Off
         config_option(context, 0); // Camera Interpolation: Normal
         config_option(context, 0); // Camera Distance: Close
@@ -840,7 +840,7 @@ void do_action_and_monitor_for_battles_early(
         },
         {no_minimap}
     );
-    if (ret == 0){  // if see no minimap. stop and see if we detect a battle. if so, throw Battl exception
+    if (ret == 0){  // if see no minimap. stop and see if we detect a battle. if so, throw Battle exception
         stream.log("do_action_and_monitor_for_battles_early: Detected no mini-map. Possibly caught in a battle.");
         do_action_and_monitor_for_battles(info, stream, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){

@@ -31,8 +31,8 @@
 // After pressing + to send the berries to Ansha:
 // - A white button dialog window, pressing A to clear
 // - An animation of Ansha making donut with Hoopa. End with her showing the donut. pressing A during
-//   the animatino clears the animation. Press A to end the fully played animation
-// - Ansha claps while the donut presenatation animation plays. Flavor power shows after a coupld of seconds
+//   the animation clears the animation. Press A to end the fully played animation
+// - Ansha claps while the donut presentation animation plays. Flavor power shows after a couple of seconds
 
 
 namespace PokemonAutomation {

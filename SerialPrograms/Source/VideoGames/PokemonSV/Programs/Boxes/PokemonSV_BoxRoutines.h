@@ -27,7 +27,7 @@ enum class BoxCursorLocation;
 //  Assuming the current slot in box system is a pokemon, not egg or empty space,
 //  try to change the view to the judge. However, it may land on the stats instead.
 //  If it can't land on either stats or judge and `throw_exception` is true, it will throw an exception.
-//  Return true if it successfully changed view to judge (or stats if judege is not found)
+//  Return true if it successfully changed view to judge (or stats if judge is not found)
 bool change_view_to_stats_or_judge(
     VideoStream& stream, ProControllerContext& context,
     bool throw_exception = true

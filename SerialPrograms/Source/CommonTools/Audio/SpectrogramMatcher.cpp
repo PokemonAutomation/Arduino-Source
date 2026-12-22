@@ -23,7 +23,7 @@ std::vector<float> build_spike_kernel(size_t num_frequencies, size_t half_sample
     std::vector<float> kernel;
     // We find a good kernel when sample rate is 48K and num_frequencies is 2048:
     // [-4.f, -3.f, -2.f, -1.f, 0.f, 1.f, 2.f, 3.f, 4.f, 4.f, 3.f, 2.f, 1.f, 0.f, -1.f, -2.f, -3.f, -4.f]
-    // This spans frenquency range of 17 * half_sample_rate / num_frequencies = 199.21875Hz, where 17 is the number of intervals in the above series.
+    // This spans frequency range of 17 * half_sample_rate / num_frequencies = 199.21875Hz, where 17 is the number of intervals in the above series.
     // For another sample rate and num_frequencies combination, the number of intervals is
     // 199.21875 * num_frequencies / half_sample_rate
     size_t num_kernel_intervals = int(199.21875 * num_frequencies / half_sample_rate + 0.5);

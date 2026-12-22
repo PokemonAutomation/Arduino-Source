@@ -286,7 +286,7 @@ void BerrySession::add_berries(
         // reverse the order so that we can pop back
         std::reverse(ordered_berries.begin(), ordered_berries.end());
     }else{
-        // Move cursr to bottom of the list
+        // Move cursor to bottom of the list
         pbf_press_dpad(context, DPAD_UP, 100ms, 500ms);
         context.wait_for_all_requests();
 

@@ -9,7 +9,7 @@
  *  But rather, this class receives the content widget from
  *  VideoSession.current_source()->make_display_QtWidget().
  * 
- *  VideoDisplayWidget is repsonsible for handling aspect ratio and passing key events
+ *  VideoDisplayWidget is responsible for handling aspect ratio and passing key events
  *  around. It also uses VideoDisplayWindow to pop up the stream view into a standalone
  *  QMainWindow.
  */

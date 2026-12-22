@@ -144,7 +144,7 @@ void filter_rgb32(
         size_t left = bit_width;
         while (left >= 64){
             // Modify some pixels in the 64-pixel-long area of the image,
-            // starting at pointr `img`
+            // starting at pointer `img`
             filter.filter64(matrix.word64(c, r), img);
             c++;
             img += 64;

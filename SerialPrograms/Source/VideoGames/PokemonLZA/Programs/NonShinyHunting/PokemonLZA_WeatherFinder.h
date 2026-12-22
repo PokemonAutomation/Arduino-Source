@@ -2,7 +2,7 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  Reset the weather by siting on a bench until reach the desired value
+ *  Reset the weather by sitting on a bench until reach the desired value
  */
 
 #ifndef PokemonAutomation_PokemonLZA_WeatherFinder_H

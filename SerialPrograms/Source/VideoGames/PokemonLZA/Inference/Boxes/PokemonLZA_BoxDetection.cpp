@@ -194,7 +194,7 @@ bool BoxDetector::detect_at_cell(uint8_t cell_idx, const ImageViewRGB32& screen)
     if (m_holding_pokemon){
         // If the box cursor is holding a pokemon, it will be a green downard arrow with white interior.
         // This green arrow may appear on top of the bottom part of a pokemon on the upper row of the box.
-        // If the pokemon above has white bottom part, like a regular-color Spewpa, the arrrow white interior
+        // If the pokemon above has white bottom part, like a regular-color Spewpa, the arrow white interior
         // blends in with the Spewpa white color and make it impossible to find the arrow interior using
         // waterfill. So we do a waterfill for the green part of the arrow against non-green background here.
         const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
@@ -223,7 +223,7 @@ bool BoxDetector::detect_at_cell(uint8_t cell_idx, const ImageViewRGB32& screen)
     if (m_holding_pokemon){
         // If the box cursor is holding a pokemon, it will be a green downward arrow with white interior.
         // This green arrow may appear on top of the bottom part of a pokemon on the upper row of the box.
-        // If the pokemon above has white bottom part, like a regular-color Spewpa, the arrrow white interior
+        // If the pokemon above has white bottom part, like a regular-color Spewpa, the arrow white interior
         // blends in with the Spewpa white color and make it impossible to find the arrow interior using
         // waterfill. If the held pokemon is green (e.g. shiny Scizor) it will blend with the green part of
         // the arrow, making waterfill impossible. So we have to use this alternative detection:
@@ -239,10 +239,10 @@ bool BoxDetector::detect_at_cell(uint8_t cell_idx, const ImageViewRGB32& screen)
     ImageViewRGB32 image_crop = extract_box_reference(screen, m_arrow_boxes[cell_idx]);
 #endif
 
-    // The box curosr either is not holding a pokemon, or it is holding a pokemon but the background of the cursor
+    // The box cursor either is not holding a pokemon, or it is holding a pokemon but the background of the cursor
     // happens to be green (bottom part of a green pokemon) failing the arrow green part waterfill detection.
     // In both cases, we try to use waterfill to find the white interior of the arrow and then match the full arrow
-    // tempalte image around the found white interior: 
+    // template image around the found white interior: 
 
     // The arrow's white interior has color between rgb [220, 220, 220] to [255, 255, 255]
     // The arrow's green border has color between rgb [170, 230, 50] to [190, 255, 80]

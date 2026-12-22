@@ -55,7 +55,7 @@ protected:
     //  Overwrite ConfigOption::Listener::on_config_visibility_changed().
     //  Called when the listened config option's visibility is changed.
     //  This function invokes this->update_visibility() on the Qt UI thread.
-    //  Note due to update_visibility() is unable to set READ_ONLY visbility state.
+    //  Note due to update_visibility() is unable to set READ_ONLY visibility state.
     //  It is up to the derived classes of ConfigWidget who have the functionality
     //  to set read-only (e.g. StringOptionWidget) to overwrite this function to
     //  handle read-only.

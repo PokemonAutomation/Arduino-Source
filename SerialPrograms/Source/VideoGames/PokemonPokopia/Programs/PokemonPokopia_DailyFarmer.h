@@ -36,7 +36,7 @@ public:
 
 enum class DateSkipMode{
     NEXT_FRIDAY,
-    TOMMORROW
+    TOMORROW
 };
 
 class DailyFarmer : public SingleSwitchProgramInstance{

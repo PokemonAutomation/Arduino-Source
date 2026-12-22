@@ -25,7 +25,7 @@ namespace PokemonSV{
 
 // Assuming at picnic table, press A to start making sandwich.
 // The function returns when the game shows the sandwich recipe menu.
-// Return true if it enters the recipe menu. Return false if there is no ingredients on the plyaer character so
+// Return true if it enters the recipe menu. Return false if there is no ingredients on the player character so
 // no sandwich can be made.
 bool enter_sandwich_recipe_list(
     const ProgramInfo& info,
@@ -50,7 +50,7 @@ void finish_sandwich_eating(
     VideoStream& stream, ProControllerContext& context
 );
 
-// Assuming at sanwich recipe list, press X to enter custom sandwich mode
+// Assuming at sandwich recipe list, press X to enter custom sandwich mode
 void enter_custom_sandwich_mode(
     const ProgramInfo& info,
     VideoStream& stream, ProControllerContext& context
@@ -69,7 +69,7 @@ enum class EggSandwichType{
 // if a herb is the last entry, set `xxx_herb_index_last` to 0;
 // if a herb is second to last, set `xxx_herb_index_last` to 1; ...
 // It will use the first sandwich pick in the sandwich pick selection list.
-// After entering sandiwich mini game, it will drop the filling to quickly make a two-herb only sandwich to gain egg power lv 3.
+// After entering sandwich mini game, it will drop the filling to quickly make a two-herb only sandwich to gain egg power lv 3.
 void make_two_herbs_sandwich(
     ProgramEnvironment& env,
     VideoStream& stream, ProControllerContext& context,
@@ -81,7 +81,7 @@ void make_two_herbs_sandwich(
 // Assuming starting at the custom sandwich mode,
 // select lettuce and two herbs (two sweets, bitter sweet or salty sweet according to `sandwich_type`).
 // It will use the first sandwich pick in the sandwich pick selection list.
-// After entering sandiwich mini game, it will drop the filling to quickly make a two-herb only sandwich to gain egg power lv 3.
+// After entering sandwich mini game, it will drop the filling to quickly make a two-herb only sandwich to gain egg power lv 3.
 void make_two_herbs_sandwich(
     ProgramEnvironment& env,
     VideoStream& stream, ProControllerContext& context,

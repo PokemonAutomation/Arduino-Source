@@ -36,7 +36,7 @@ bool filter_serial_port(const QSerialPortInfo& port){
     }
 
 #if defined(__APPLE__)
-    // exlude tty
+    // exclude tty
     if (port.portName().startsWith("tty.")){
         return false;
     }

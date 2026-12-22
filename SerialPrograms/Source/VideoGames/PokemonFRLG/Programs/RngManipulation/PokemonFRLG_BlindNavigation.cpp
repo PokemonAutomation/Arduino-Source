@@ -414,7 +414,7 @@ void use_registered_fishing_rod(ProControllerContext& context, uint64_t ingame_d
 void enter_safarizone(ProControllerContext& context, Language language){
     // walk up to initiate dialogue
     pbf_move_left_joystick(context, {0, +1}, 600ms, 400ms);
-    // Advance through the dialogue (waiting a little longer when Safari Balls are recieved)
+    // Advance through the dialogue (waiting a little longer when Safari Balls are received)
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);

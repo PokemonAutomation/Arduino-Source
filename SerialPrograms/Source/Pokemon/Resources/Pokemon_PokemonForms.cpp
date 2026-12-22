@@ -56,7 +56,7 @@ PokemonFormDatabase::PokemonFormDatabase(){
     const std::string no_shiny_pokemon_path = RESOURCE_PATH() + "Pokemon/SpecialPokemonWithNoShinyForm.txt";
     std::ifstream fin(no_shiny_pokemon_path);
     if (!fin.is_open()){
-        throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "canot open resource file: " + no_shiny_pokemon_path);
+        throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "cannot open resource file: " + no_shiny_pokemon_path);
     }
     std::string line;
     std::set<std::string> no_shiny_forms;
@@ -102,7 +102,7 @@ PokemonFormDatabase::PokemonFormDatabase(){
             m_slugs.push_back(form_slug);
             forms.push_back(it);
         }
-        if (!has_shiny_form){ // if no explict shiny form loaded, we build it our own
+        if (!has_shiny_form){ // if no explicit shiny form loaded, we build it our own
             for (const auto& it: forms){
                 const auto& form = it->second;   
                 if (no_shiny_forms.find(form.m_slug) != no_shiny_forms.end()){

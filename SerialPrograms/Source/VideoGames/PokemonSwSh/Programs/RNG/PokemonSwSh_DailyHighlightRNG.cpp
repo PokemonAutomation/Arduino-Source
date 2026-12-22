@@ -120,7 +120,7 @@ DailyHighlightRNG::DailyHighlightRNG()
         5
     )
     , CALIBRATION_THRESHOLD(
-        "<b>Calibration Treshold:</b><br>How many NPC counts need to be the same.<br>This needs to be less than or equal to Calibration Repeats.",
+        "<b>Calibration Threshold:</b><br>How many NPC counts need to be the same.<br>This needs to be less than or equal to Calibration Repeats.",
         LockMode::LOCK_WHILE_RUNNING,
         3
     )
@@ -203,7 +203,7 @@ void DailyHighlightRNG::interact_with_trader(SingleSwitchProgramEnvironment& env
         if (ret == 0 || ret == 1){
             pbf_press_button(context, BUTTON_A, 80ms, 80ms);
         }
-        // ret == -1: probably an inbetween screen; no a press
+        // ret == -1: probably an in-between screen; not a press
     }
 }
 

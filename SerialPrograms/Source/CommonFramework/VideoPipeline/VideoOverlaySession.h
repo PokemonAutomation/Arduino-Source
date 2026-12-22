@@ -3,7 +3,7 @@
  *  From: https://github.com/PokemonAutomation/
  *
  *  This class holds the real-time state of the video overlays. You can
- *  asychronously add/remove objects to it.
+ *  asynchronously add/remove objects to it.
  *
  *  This class is not responsible for any UI. However, any changes made to this
  *  class will be forwarded to any UI components that are attached to it.
@@ -32,7 +32,7 @@
 namespace PokemonAutomation{
 
 //  This class holds the real-time state of the video overlays. You can
-//  asychronously add/remove objects to it.
+//  asynchronously add/remove objects to it.
 //  This class is not responsible for any UI. However, any changes made to this
 //  class will be forwarded to any UI components that are attached to it.
 class VideoOverlaySession : public VideoOverlay{

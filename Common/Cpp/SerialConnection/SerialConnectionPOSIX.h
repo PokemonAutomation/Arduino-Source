@@ -264,7 +264,7 @@ private:
     // 1. The data is fully sent out. (in which it will return bytes)
     // 2. There is an error. (returns less than bytes)
     // 3. The SerialConnection instance is getting destructed from a different thread.
-    // If consecutive connection errors reache 100, throw ConnectionException.
+    // If consecutive connection errors reach 100, throw ConnectionException.
     virtual size_t unreliable_send(const void* data, size_t bytes) noexcept override{
         WriteSpinLock lg(m_send_lock, "SerialConnection::send()");
 
@@ -306,7 +306,7 @@ private:
     }
 
     // Dedicated receive thread that loops to block waiting for data. When data is 
-    // received on the serial port, the loop immidiately calls `on_recv` to notify
+    // received on the serial port, the loop immediately calls `on_recv` to notify
     // listeners attached to the class to process data.
     // This thread ends when the class is destructed.
     //

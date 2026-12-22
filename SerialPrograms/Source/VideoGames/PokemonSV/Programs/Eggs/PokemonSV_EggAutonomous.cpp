@@ -167,7 +167,7 @@ EggAutonomous::EggAutonomous()
     )
     , SAVE_DEBUG_VIDEO(
         "<b>Save debug videos to Switch:</b><br>"
-        "Set this on to save a Switch video everytime an error occurs. You can send the video to developers to help them debug later.",
+        "Set this on to save a Switch video every time an error occurs. You can send the video to developers to help them debug later.",
         LockMode::LOCK_WHILE_RUNNING,
         false
     )
@@ -504,7 +504,7 @@ void EggAutonomous::hatch_eggs_full_routine(SingleSwitchProgramEnvironment& env,
                 hatched_callback
             );
             reset_position_to_flying_spot(env, context);
-            //Clear spawns - over time floette/vivillon drift over past the fence (usually aroudn the 3rd batch)
+            //Clear spawns - over time floette/vivillon drift over past the fence (usually around the 3rd batch)
             picnic_from_overworld(env.program_info(), env.console, context);
             leave_picnic(env.program_info(), env.console, context);
         }

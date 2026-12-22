@@ -6,12 +6,13 @@ Source code for the "Computer Control" programs.
 
 ## How to Build
 
-Currently, we build with Qt 6.8.3.
+Currently, we build with Qt 6.10.2.
 
-***We cannot use Qt 6.9 and later due to: https://github.com/PokemonAutomation/Arduino-Source/issues/570***
+Qt versions newer than 6.8.3 have a thread bug on Windows that the code works around. See: https://github.com/PokemonAutomation/Arduino-Source/issues/570
 
 ### Windows:
 
+- [How to Build (Qt 6.10.0) - Windows](BuildInstructions/Build-Windows-Qt6.10.0.md) (incomplete)
 - [How to Build (Qt 6.8.3) - Windows](BuildInstructions/Build-Windows-Qt6.8.3.md)
 
 
@@ -23,7 +24,7 @@ This doesn't actually work. (flickering video display) But here are the instruct
 
 ### Mac:
 
-- [Compilling for Mac](BuildInstructions/CompilingForMac.md)
+- [Compiling for Mac](BuildInstructions/CompilingForMac.md)
 
 ## Developer guide
 

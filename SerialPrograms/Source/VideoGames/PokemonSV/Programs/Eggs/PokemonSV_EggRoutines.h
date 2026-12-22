@@ -49,7 +49,7 @@ void picnic_at_zero_gate(
 // Can choose:
 // - Great Peanut Butter Sandwich to gain egg power Lv 2, must have unlocked its recipe and have enough ingredients to make all
 //   the sandwiches for all the unlocked recipes.
-// - Two-sweet-herbs, bitter-sweet-herbs or salty-sweet-herbs custom sandwich to gain egg power Lv 3, must have enough ingredinets and
+// - Two-sweet-herbs, bitter-sweet-herbs or salty-sweet-herbs custom sandwich to gain egg power Lv 3, must have enough ingredients and
 //   provide game language for OCR ingredient lists.
 // Return false if no needed sandwich ingredients or recipe.
 bool eat_egg_sandwich_at_picnic(

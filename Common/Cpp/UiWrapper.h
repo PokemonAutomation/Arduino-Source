@@ -119,7 +119,7 @@ using UiFactory = UiWrapper (*)(UiStateType& state, void* params);
 //  of directly inheriting from ConfigOption or another option type.
 //
 //  This provides the per-type UI factory as well as the "make_ui_component"
-//  override. This saves a ton of copy-paste as those are the same eveywhere.
+//  override. This saves a ton of copy-paste as those are the same everywhere.
 //
 
 template <typename... Args>

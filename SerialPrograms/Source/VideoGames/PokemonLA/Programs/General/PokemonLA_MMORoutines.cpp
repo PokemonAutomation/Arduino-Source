@@ -126,7 +126,7 @@ std::set<std::string> enter_region_and_read_MMO(
     if (zoom_level < 0){
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
-            "Canot read map zoom level.",
+            "Cannot read map zoom level.",
             env.console
         );
     }

@@ -227,7 +227,7 @@ void DailyFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCont
                 access_pc_from_overworld(env.console, context, true);
                 add_todays_stamp(env, context);
                 if (i < 4){
-                    date_skip(env, context, DateSkipMode::TOMMORROW);
+                    date_skip(env, context, DateSkipMode::TOMORROW);
                 }
             }
         }

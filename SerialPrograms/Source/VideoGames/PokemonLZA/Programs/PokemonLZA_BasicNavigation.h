@@ -33,7 +33,7 @@ bool save_game_to_menu(ConsoleHandle& console, ProControllerContext& context);
 
 
 
-// retrun type of the function fly_from_map()
+// return type of the function fly_from_map()
 enum class FastTravelState{
     SUCCESS,      // Successfully did a fast travel
     PURSUED,      // Being spotted and pursued by wild pokemon
@@ -45,7 +45,7 @@ enum class FastTravelState{
 
 // Press button + to open the normal Lumiose map.
 // Will repeatedly pressing button + to ensure the map is opened.
-// Robust against day/night changes: if there is a day/night chane before opening the map,
+// Robust against day/night changes: if there is a day/night change before opening the map,
 // it will keep trying to open the map until day/night change finishes.
 // - zoom_to_max: whether to go to max zoom level after opening the map
 // - require_icons: will detect flyable fast travel icons on map to find out if you are being
@@ -95,7 +95,7 @@ void move_map_cursor_from_entrance_to_zone(ConsoleHandle& console, ProController
 void map_to_overworld(ConsoleHandle& console, ProControllerContext& context);
 
 
-// Assuming the player character is facing the bench with buton A available, this function
+// Assuming the player character is facing the bench with button A available, this function
 // presses button A repeated to initiate day/night change and returns when the game finishes
 // day/night change transition animation and is back to overworld.
 void sit_on_bench(ConsoleHandle& console, ProControllerContext& context);
@@ -109,7 +109,7 @@ void wait_until_overworld(
 // Read the minimap to get the direction the blue directional arrow is facing. The arrow
 // represents which direction the player character is facing.
 // If day/night change happens to appear during reading the minimap, it will wait until
-// the day/night hange finishes.
+// the day/night change finishes.
 // Return a float of [0.0, 360.0), the angle of the arrow using the clock setting, i.e.
 // - Pointing upwards is 0.0 degree.
 // - Pointing to the right is 90.0 degrees.

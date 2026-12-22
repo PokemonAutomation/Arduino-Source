@@ -19,7 +19,7 @@ namespace PokemonAutomation{
 // This wrapper is useful in making the usage of matrix as a locally-defined class: you can use it like
 // `PackedBinaryMatrix matrix;`
 // Otherwise, because of
-// `PackedBinaryMatrix_IB` being polymorphic, we have to write explictly
+// `PackedBinaryMatrix_IB` being polymorphic, we have to write explicitly
 // `std::unique_ptr<Kernels::PackedBinaryMatrix_IB>` to define a matrix.
 class PackedBinaryMatrix{
 public:

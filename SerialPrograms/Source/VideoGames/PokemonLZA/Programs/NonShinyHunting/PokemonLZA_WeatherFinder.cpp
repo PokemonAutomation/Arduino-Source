@@ -30,7 +30,7 @@ WeatherFinder_Descriptor::WeatherFinder_Descriptor()
         "PokemonLZA:WeatherFinder",
         STRING_POKEMON + " LZA", "Weather Finder",
         "Programs/PokemonLZA/WeatherFinder.html",
-        "Reset the weather by siting on a bench until reach the desired value",
+        "Reset the weather by sitting on a bench until reach the desired value",
         PanelQualityStanding::OFFICIAL_BETA,
         ProgramControllerClass::StandardController_NoRestrictions,
         FeedbackType::REQUIRED,

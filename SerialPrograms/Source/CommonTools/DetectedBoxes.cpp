@@ -37,7 +37,7 @@ void merge_overlapping_boxes(
             if (candidate->first > limit){
                 break;
             }
-            // candiate area <= limit, further testing there overlapped area
+            // candidate area <= limit, further testing there overlapped area
             size_t overlap_area = current->second.overlapping_area(candidate->second);
             if ((double)overlap_area * ratio > current_area){
                 current->second.merge_with(candidate->second);
@@ -79,7 +79,7 @@ void merge_overlapping_boxes(
             if (candidate->first > limit){
                 break;
             }
-            // candiate area <= limit, further testing there overlapped area
+            // candidate area <= limit, further testing there overlapped area
             double overlap_area = current->second.box.overlapping_area(candidate->second.box);
             if (overlap_area * ratio > current_area){
                 current->second.box.merge_with(candidate->second.box);

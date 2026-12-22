@@ -52,7 +52,7 @@ public:
     ) const;
 
     // Match on a subset of the templates.
-    // See match() for deatils on how the matching is done against a template.
+    // See match() for details on how the matching is done against a template.
     ImageMatchResult subset_match(
         const std::vector<std::string>& subset,
         const ImageViewRGB32& image, const ImageFloatBox& box,

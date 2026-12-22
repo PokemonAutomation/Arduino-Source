@@ -20,7 +20,7 @@ GameSettings::GameSettings()
     : BatchOption(LockMode::LOCK_WHILE_RUNNING)
     , m_menu_navigation("<font size=4><b>Menu Navigation Timings:</b></font>")
     , GAME_TO_HOME_DELAY0(
-        "<b>Game to Home Delay:</b><br>Delay from pressing home to entering the the Switch home menu.",
+        "<b>Game to Home Delay:</b><br>Delay from pressing home to entering the Switch home menu.",
         LockMode::LOCK_WHILE_RUNNING,
         "1000 ms"
     )
@@ -64,7 +64,7 @@ GameSettings_Descriptor::GameSettings_Descriptor()
         "ZeldaTotK:GlobalSettings",
         "Zelda: TotK", "Tears of the Kingdom Settings",
         "Programs/ZeldaTotK/TotKSettings.html",
-        "Global Zelda: Tears of the Kingom Settings",
+        "Global Zelda: Tears of the Kingdom Settings",
         PanelQualityStanding::OFFICIAL
     )
 {}

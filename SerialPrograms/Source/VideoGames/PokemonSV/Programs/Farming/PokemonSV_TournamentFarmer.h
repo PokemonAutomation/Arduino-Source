@@ -27,7 +27,7 @@ void return_to_academy_after_loss(
     ProControllerContext& context
 );
 
-// attempt to fly back to academy fly point from the West Mesogoza Pokecenter. Will attempt maxAttempts times.
+// attempt to fly back to academy fly point from the West Mesagoza Pokecenter. Will attempt maxAttempts times.
 void go_to_academy_fly_point(
     ProgramEnvironment& env,
     VideoStream& stream,

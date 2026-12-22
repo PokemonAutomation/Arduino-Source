@@ -145,7 +145,7 @@ Multiple agents can work in different worktrees in parallel. To set up a paralle
 4. Link any local agent files git ignores, such as `CLAUDE.md`.
 5. Create a build folder at the same path relative to the worktree root as the main
    checkout's build folder, and configure it with the same generator, build type and flags.
-   Those same settings lets ccache reuse the compiled artifacts from the main checkout.
+   Those same settings let ccache reuse the compiled artifacts from the main checkout.
 6. Set up the tests. The program looks for `CommandLineTests/` in its own folder and up to 4
    folders above it, so a worktree next to the main checkout finds the same test images;
    otherwise, link `CommandLineTests` into the build folder.

@@ -111,7 +111,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
     // Press A to select Path of Tenacity
     pbf_press_button(context, BUTTON_A, 160ms, 1600ms);
 
-    // Press A repeatedly to show the opponenet team selection menu box.
+    // Press A repeatedly to show the opponent team selection menu box.
     // Note: in different languages, there are different number of dialogue boxes to clear to show the team selection menu.
     // So we have to use a ButtonDetector to visually check when the team selection menu appears.
     {

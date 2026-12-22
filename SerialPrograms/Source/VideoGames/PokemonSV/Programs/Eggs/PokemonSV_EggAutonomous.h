@@ -119,7 +119,7 @@ private:
     uint8_t m_num_kept = 0;
     // How many sandwich spent so far
     size_t m_num_sandwich_spent = 0;
-    // The program first fetchs some eggs, then hatches them.
+    // The program first fetches some eggs, then hatches them.
     // If user selects AUTO_SAVING to be on, then during hatching, when a recoverable error happens, we reset game.
     // If we have saved the game after fetching phase, then when reloading the game, we may still have eggs in boxes
     // that need hatching.

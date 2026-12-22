@@ -30,7 +30,7 @@ size_t filter_rgb32_range(
 
 //  Same as above, but multiple filters.
 //  The purpose is to reduce passes over the entire image.
-//  All matricies must have the same dimensions.
+//  All matrices must have the same dimensions.
 struct FilterRgb32RangeFilter{
     uint32_t* data;       //  Pointer will be overwritten.
     const size_t bytes_per_row;
@@ -76,7 +76,7 @@ size_t to_blackwhite_rgb32_range(
 
 //  Same as above, but multiple filters.
 //  The purpose is to reduce passes over the entire image.
-//  All matricies must have the same dimensions.
+//  All matrices must have the same dimensions.
 struct ToBlackWhiteRgb32RangeFilter{
     uint32_t* const data;
     const size_t bytes_per_row;

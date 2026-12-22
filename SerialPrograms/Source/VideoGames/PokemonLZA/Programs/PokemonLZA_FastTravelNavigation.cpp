@@ -89,7 +89,7 @@ bool navigate_to_destination_page_in_fast_travel_menu_routine(
         LocationItem top_location = first_and_last_locations_on_page[0];
         LocationItem bottom_location = first_and_last_locations_on_page[1];
 
-        // Workaround: lumiouse-sewers-1 and lumiouse-sewers-2 have the same OCR result, dont use them for paging
+        // Workaround: lumiose-sewers-1 and lumiose-sewers-2 have the same OCR result, dont use them for paging
         if (top_location.location == Location::LUMIOSE_SEWERS_1 || top_location.location == Location::LUMIOSE_SEWERS_2){
             OCR::StringMatchResult result = location_name_reader.read_location_name(console.video().snapshot(), console.logger(), language, 1);
             result.clear_beyond_log10p(LocationNameOCR::MAX_LOG10P);

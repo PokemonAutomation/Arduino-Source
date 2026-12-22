@@ -34,9 +34,9 @@ extern const char* PA_ARCH_STRING;
 extern const CPU_Features CPU_CAPABILITY_NATIVE;
 // The CPU capability used to determine what Pokemon Automation code to run.
 // e.g. to run with or without Intel AVX instructions.
-// This capability is intialized to be the same as `CPU_CAPABILITY_NATIVE`.
+// This capability is initialized to be the same as `CPU_CAPABILITY_NATIVE`.
 // The reason we define two capability, native and current, is that at runtime
-// we can chagne the values in current to test the code that runs with weaker capability.
+// we can change the values in current to test the code that runs with weaker capability.
 extern CPU_Features CPU_CAPABILITY_CURRENT;
 
 // Struct for a set of CPU features.

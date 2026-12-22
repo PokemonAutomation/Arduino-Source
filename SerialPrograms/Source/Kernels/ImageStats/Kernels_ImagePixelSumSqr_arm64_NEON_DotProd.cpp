@@ -2,7 +2,7 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  Implemnt `pixel_sum_sqr()` with UDOT.
+ *  Implement `pixel_sum_sqr()` with UDOT.
  * 
  *  There are two NEON kernels:
  *  - `pixel_sum_sqr_arm64_NEON_NoDotProd()` defined in Kernels_ImagePixelSumSqr_arm64_NEON.cpp

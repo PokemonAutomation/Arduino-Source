@@ -28,9 +28,9 @@ public:
     // Note: to avoid freezing the UI while launching the GUI application, when instance() is
     // first called, it constructed a static GlobalMediaServices object and uses a separate
     // thread to query and load camera info. If you call `instance()::get_all_cameras()`
-    // the first time the thread does not finish immidiately and it may not give you all
+    // the first time the thread does not finish immediately and it may not give you all
     // the camera info.
-    // The proper usage is to call `instance()::get_all_cameras()` immidiately after
+    // The proper usage is to call `instance()::get_all_cameras()` immediately after
     // starting the program to give time for the thread to finish before the UI is constructed
     // and queries the cameras again.
     static GlobalMediaServices& instance(){
@@ -42,9 +42,9 @@ public:
     // Note: to avoid freezing the UI while launching the GUI application, when instance() is
     // first called, it constructed a static GlobalMediaServices object and uses a separate
     // thread to query and load camera info. If you call `instance()::get_all_cameras()`
-    // the first time the thread does not finish immidiately and it may not give you all
+    // the first time the thread does not finish immediately and it may not give you all
     // the camera info.
-    // The proper usage is to call `instance()::get_all_cameras()` immidiately after
+    // The proper usage is to call `instance()::get_all_cameras()` immediately after
     // starting the program to give time for the thread to finish before the UI is constructed
     // and queries the cameras again.
     QList<QCameraDevice> get_all_cameras(){

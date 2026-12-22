@@ -50,7 +50,7 @@ struct ModelCachePruneLimits{
 // suffix (see the constructor). Each variant then has its own cache folder, as
 // independent from the other variants as from any other model.
 //
-// Cache root folder structre:
+// Cache root folder structure:
 // ModelCache/
 // ├── cache_root.lock   <- locked while 
 // ├── A0-station-1-3f9c0a7d12e45b68/

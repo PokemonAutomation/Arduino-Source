@@ -121,8 +121,8 @@ private:
 
 
 // Run a group of WhiteObjectDetectors with a combined waterfill session on input image.
-// Each candiate waterfill object is passed to matching WhiteObjectDetectors by calling
-// WhiteObjectDetector::process_object(). After waterill session, call each
+// Each candidate waterfill object is passed to matching WhiteObjectDetectors by calling
+// WhiteObjectDetector::process_object(). After waterfill session, call each
 // WhiteObjectDetector::finish() to finalize white object detection.
 // - input_resolution: full screen resolution. Some WhiteObjectDetector may need this info.
 // - detectors: various WhiteObjectDetectors passed to WhiteObjectWatcher. The "bool" data

@@ -346,7 +346,7 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
                 { {battle_menu} }
             );
             if (ret2 == 0){
-                console.log("Battle menu detecteed!");
+                console.log("Battle menu detected!");
             }else{
                 OperationFailedExceptionWithScreenshot::fire(
                     ErrorReportMode::SEND_ERROR_REPORT,
@@ -392,7 +392,7 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
 
             switch (ret){
             case 0:
-                console.log("Battle menu detecteed!");
+                console.log("Battle menu detected!");
                 break;
             case 1:
                 console.log("Battle Advance arrow detected. This is likely due to an ability triggering at the start of battle.");
@@ -1016,7 +1016,7 @@ void fly_from_kanto_map(ConsoleHandle& console, ProControllerContext& context, K
         if (errors > 5){
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
-                "fly_from_kanto_map(): Failed to inititate Fly five times in a row.",
+                "fly_from_kanto_map(): Failed to initiate Fly five times in a row.",
                 console
             ); 
         }

@@ -250,7 +250,7 @@ bool BoxDexNumberDetector::detect(const ImageViewRGB32& screen){
         const bool text_inside_range = true;
         const bool prioritize_numeric_only_results = true;
         const size_t width_max = SIZE_MAX;
-        // To accomodate the dex number "No. xxx" for all language, we have to make the dex number crop to cover the "dot" character
+        // To accommodate the dex number "No. xxx" for all language, we have to make the dex number crop to cover the "dot" character
         // for some languages. We have to use `min_digit_area` to filter out the dot when doing OCR.
         // The min digit area computation is that any dot with size smaller than image_crop.height()/5 is filtered out when OCR.
         const size_t min_digit_area = dex_image_crop.height()*dex_image_crop.height() / 25;
