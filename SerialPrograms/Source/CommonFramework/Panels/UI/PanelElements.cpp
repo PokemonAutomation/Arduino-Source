@@ -9,6 +9,7 @@
 #include <QScrollArea>
 #include <QLabel>
 #include <QPushButton>
+#include <QShortcut>
 #include "Common/Cpp/ColoredText.h"
 #include "Common/Qt/Options/ConfigWidget.h"
 #include "CommonFramework/Panels/PanelSession.h"
@@ -232,6 +233,7 @@ RunnablePanelActionBar::RunnablePanelActionBar(
         QFont font = m_start_button->font();
         font.setPointSize(16);
         m_start_button->setFont(font);
+        m_start_button->setToolTip("Start or stop the program. Press F5 to start it.");
         action_layout->addWidget(m_start_button, 2);
     }
     {
@@ -262,6 +264,23 @@ RunnablePanelActionBar::RunnablePanelActionBar(
             }
         }
     );
+
+    // F5 only starts the program and never stops it
+    QShortcut* start_shortcut = new QShortcut(QKeySequence(Qt::Key_F5), this);
+    start_shortcut->setContext(Qt::ApplicationShortcut);
+    connect(
+        start_shortcut, &QShortcut::activated,
+        this, [&](){
+            if (program_session.current_state() != ProgramState::STOPPED){
+                return;
+            }
+            std::string error = program_session.start_program();
+            if (!error.empty()){
+                program_session.report_error(error);
+            }
+        }
+    );
+
     connect(
         m_default_button, &QPushButton::clicked,
         this, [&](bool){
