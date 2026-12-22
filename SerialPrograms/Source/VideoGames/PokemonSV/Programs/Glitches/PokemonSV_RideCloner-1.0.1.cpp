@@ -1,4 +1,4 @@
-/*  Egg Fetcher
+/*  Ride Cloner
  *
  *  From: https://github.com/PokemonAutomation/
  *

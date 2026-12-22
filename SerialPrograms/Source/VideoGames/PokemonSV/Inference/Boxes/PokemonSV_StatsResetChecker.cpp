@@ -1,4 +1,4 @@
-/*  Egg Routines
+/*  Stats Reset Checker
  *
  *  From: https://github.com/PokemonAutomation/
  *

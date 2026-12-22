@@ -1,4 +1,4 @@
-/*  Turbo Button
+/*  Push Joysticks
  *
  *  From: https://github.com/PokemonAutomation/
  *
@@ -15,9 +15,9 @@ namespace NintendoSwitch{
 PushJoySticks_Descriptor::PushJoySticks_Descriptor()
     : SingleSwitchProgramDescriptor(
         "NintendoSwitch:PushJoySticks",
-        "Nintendo Switch", "Push Joy Sticks",
+        "Nintendo Switch", "Push Joysticks",
         "Programs/NintendoSwitch/PushJoySticks.html",
-        "Push Joy Sticks continuously.",
+        "Push the joysticks continuously.",
         PanelQualityStanding::OFFICIAL,
         ProgramControllerClass::StandardController_NoRestrictions,
         FeedbackType::NONE,
@@ -45,22 +45,22 @@ PushJoySticks::PushJoySticks()
         0
     )
     , LEFT_X0(
-        "<b>Left Joy Stick X direction:</b><br>Range: [-1.0, 1.0.] -1: left, 0: neutral, +1: right.",
+        "<b>Left Joystick X direction:</b><br>Range: [-1.0, 1.0] -1: left, 0: neutral, +1: right.",
         LockMode::LOCK_WHILE_RUNNING,
         0, -1, 1
     )
     , LEFT_Y0(
-        "<b>Left Joy Stick Y direction:</b><br>Range:  [-1.0, 1.0.]. +1: up, 0: neutral, -1: down.",
+        "<b>Left Joystick Y direction:</b><br>Range:  [-1.0, 1.0]. +1: up, 0: neutral, -1: down.",
         LockMode::LOCK_WHILE_RUNNING,
         0, -1, 1
     )
     , RIGHT_X0(
-        "<b>Right Joy Stick X direction:</b><br>Range: [-1.0, 1.0.] -1: left, 0: neutral, +1: right.",
+        "<b>Right Joystick X direction:</b><br>Range: [-1.0, 1.0] -1: left, 0: neutral, +1: right.",
         LockMode::LOCK_WHILE_RUNNING,
         0, -1, 1
     )
     , RIGHT_Y0(
-        "<b>Right Joy Stick Y direction:</b><br>Range:  [-1.0, 1.0.]. +1: up, 0: neutral, -1: down.",
+        "<b>Right Joystick Y direction:</b><br>Range:  [-1.0, 1.0]. +1: up, 0: neutral, -1: down.",
         LockMode::LOCK_WHILE_RUNNING,
         0, -1, 1
     )

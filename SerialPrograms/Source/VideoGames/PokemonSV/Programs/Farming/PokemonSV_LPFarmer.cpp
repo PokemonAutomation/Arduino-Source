@@ -1,4 +1,4 @@
-/*  Mass Release
+/*  LP Farmer
  *
  *  From: https://github.com/PokemonAutomation/
  *

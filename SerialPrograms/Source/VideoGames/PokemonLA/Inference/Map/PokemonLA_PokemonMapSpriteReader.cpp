@@ -1,4 +1,4 @@
-/*  Selected Region Detector
+/*  Pokemon Map Sprite Reader
  *
  *  From: https://github.com/PokemonAutomation/
  *

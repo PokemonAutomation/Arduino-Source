@@ -1,4 +1,4 @@
-/*  Named Enum
+/*  Enum Database
  *
  *  From: https://github.com/PokemonAutomation/
  *

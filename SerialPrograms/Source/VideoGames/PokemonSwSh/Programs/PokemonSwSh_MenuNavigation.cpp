@@ -1,4 +1,4 @@
-/*  Start Game
+/*  Menu Navigation
  *
  *  From: https://github.com/PokemonAutomation/
  *

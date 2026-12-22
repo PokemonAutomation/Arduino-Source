@@ -1,4 +1,4 @@
-/*  Friend Delete
+/*  Menu Stability Tester
  *
  *  From: https://github.com/PokemonAutomation/
  *

@@ -1,4 +1,4 @@
-/*  Audio Device Info
+/*  Spectrograph
  *
  *  From: https://github.com/PokemonAutomation/
  *

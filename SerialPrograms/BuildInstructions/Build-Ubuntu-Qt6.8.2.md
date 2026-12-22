@@ -15,7 +15,7 @@ sudo apt install libopencv-dev
 
 ## Install SDL 3
 
-Install SDL 3.2 or newer with its development headers and CMake package. If available in your distribution, use `sudo apt install libsdl3-dev`; otherwise follow the [SDL installation instructions](https://wiki.libsdl.org/SDL3/Installation).
+Install SDL 3.2 or newer with its development headers and CMake package. If available in your distribution, use `sudo apt install libsdl3-dev`; otherwise follow the [SDL installation instructions](https://wiki.libsdl.org/SDL3/README-linux).
 
 SDL support is disabled by default. Enable it with `-DPA_SDL=ON` when configuring CMake.
 
