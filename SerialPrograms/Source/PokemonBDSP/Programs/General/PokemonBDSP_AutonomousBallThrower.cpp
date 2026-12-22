@@ -23,7 +23,7 @@ namespace PokemonBDSP{
 
 AutonomousBallThrower_Descriptor::AutonomousBallThrower_Descriptor()
     : SingleSwitchProgramDescriptor(
-        "PokemonBDSPh:AutonomousBallThrower",
+        "PokemonBDSP:AutonomousBallThrower",
         STRING_POKEMON + " BDSP", "Autonomous Ball Thrower",
         "Programs/PokemonBDSP/AutonomousBallThrower.html",
         "Repeatedly throw a ball and reset until you catch the pokemon.",
