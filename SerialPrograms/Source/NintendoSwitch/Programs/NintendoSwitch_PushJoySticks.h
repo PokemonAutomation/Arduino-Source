@@ -1,4 +1,4 @@
-/*  Push Joy Sticks
+/*  Push Joysticks
  *
  *  From: https://github.com/PokemonAutomation/
  *
