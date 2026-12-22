@@ -148,6 +148,10 @@ private:
 
 void add_tests_TeamPreviewReader(UnitTestDatabase& database){
     database.add<Test_TeamPreviewReader>(
+        "PokemonChampions/TeamPreviewReader/RankedDoubles_1.png",
+        std::array<std::string, TEAM_PREVIEW_SLOTS>{"heatran", "regidrago", "sneasler", "rillaboom", "farigiraf", "primarina"}
+    );
+    database.add<Test_TeamPreviewReader>(
         "PokemonChampions/TeamPreviewReader/RankedSingles_1.png",
         std::array<std::string, TEAM_PREVIEW_SLOTS>{"pelipper", "archaludon", "regice", "garchomp", "latios", "greninja"}
     );
