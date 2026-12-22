@@ -5,6 +5,7 @@
  */
 
 #include <algorithm>
+#include <optional>
 #include <atomic>
 #include <chrono>
 #include <memory>
@@ -361,14 +362,13 @@ struct FishingRng::Attempt{
     BdspFishingRoll rod_roll;
     WallClock rod_time;
     bool bite = false;
-    BdspPokemonResult planned;      //  the reel-in planned with the rod target
 
     //  The reel-in step, counted from the state found in the dialogue box.
     Xorshift128State reel_state;
     uint64_t reel_press = 0;
     uint64_t reel_target = 0;
     bool reel_aimed = false;        //  false if it was reeled in at any advance
-    BdspPokemonResult reel_result;
+    BdspTargetInfo reel_result;
 
     std::string failure;
 
@@ -433,7 +433,7 @@ bool FishingRng::reach_rod_target(
         }
         return ret;
     };
-    auto show_target = [&](uint64_t target_advance){
+    auto describe_target = [&](uint64_t target_advance) -> std::optional<BdspTargetInfo>{
         const Xorshift128State& state = m_advancer.recovery().state;
         Xorshift128 rng(state);
         rng.advance(target_advance);
@@ -450,18 +450,17 @@ bool FishingRng::reach_rod_target(
         );
         if (hits.empty()){
             TARGET_DISPLAY.set_note("No reel-in target after this rod target.");
-            return;
+            return std::nullopt;
         }
-        attempt.planned = hits[0].result;
-        TARGET_DISPLAY.set_target(attempt.planned, STATE_DISPLAY.from_first_state(target_advance));
-        env.log("Rod target advance " + std::to_string(target_advance) + ": " + species
-            + ". Reel-in target " + std::to_string(hits[0].advances) + ": " + attempt.planned.to_string() + ".",
-            COLOR_BLUE);
+        BdspTargetInfo planned(species, hits[0].result);
+        planned.log_note = "reel-in target advance " + std::to_string(hits[0].advances);
+        return planned;
     };
 
     //  The rod rolls 2 advances after it is used.
     if (!reach_and_hold(
-        env, context, m_advancer, config, 2, search, show_target, nullptr, "Using the rod",
+        env, context, m_advancer, config, 2, search,
+        TARGET_DISPLAY, STATE_DISPLAY, "Rod target", describe_target, "Using the rod",
         [this]{ return seconds_left_in_day(); }
     )){
         attempt.failure = m_advancer.failure();
@@ -520,9 +519,8 @@ bool FishingRng::reach_reel_target(
         return false;
     }
 
-    BdspStaticTemplate tmpl = fishing_reel_template(
-        bdsp_rng_stats(), attempt.rolled_species(attempt.rod_roll)
-    );
+    std::string species = attempt.rolled_species(attempt.rod_roll);
+    BdspStaticTemplate tmpl = fishing_reel_template(bdsp_rng_stats(), species);
 
     bool any_advance = false;
     TargetSearch wanted_search = static_target_search(
@@ -538,18 +536,11 @@ bool FishingRng::reach_reel_target(
         }
         return ret;
     };
-    auto show_target = [&](uint64_t target_advance){
+    auto describe_target = [&](uint64_t target_advance){
         BdspStaticSearcher searcher(m_advancer.recovery().state, tmpl, 0, attempt.lead.synchronize_nature);
-        attempt.reel_result = searcher.generate(target_advance);
-        TARGET_DISPLAY.set_target(attempt.reel_result, STATE_DISPLAY.from_first_state(target_advance));
-    };
-
-    auto describe_target = [&]{
-        return "Reel-in target advance " + std::to_string(m_advancer.target_advance()) + ": "
-            + attempt.reel_result.to_string()
-            + ", height " + std::to_string(attempt.reel_result.height)
-            + ", weight " + std::to_string(attempt.reel_result.weight)
-            + (any_advance ? " (not a target)" : "") + ".";
+        attempt.reel_result = BdspTargetInfo(species, searcher.generate(target_advance));
+        attempt.reel_result.log_note = any_advance ? "not a target" : "";
+        return attempt.reel_result;
     };
     auto seconds_left = [&]{
         double left = MAX_REEL_SECONDS
@@ -560,7 +551,8 @@ bool FishingRng::reach_reel_target(
 
     //  The reel-in rolls 85 advances after the press.
     while (!reach_and_hold(
-        env, context, m_advancer, reel_advancer_config(), 85, search, show_target, describe_target,
+        env, context, m_advancer, reel_advancer_config(), 85, search,
+        TARGET_DISPLAY, STATE_DISPLAY, "Reel-in target", describe_target,
         "Reeling in", seconds_left
     )){
         if (any_advance){
@@ -602,11 +594,11 @@ BdspAttemptOutcome FishingRng::check_outcome(
     BattleShinyCheck shiny = check_battle_shiny(
         env, context, true, 60s, true,
         NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny Fished " + STRING_POKEMON,
-        STATE_DISPLAY.notification_fields(attempt.reel_target, attempt.reel_result.to_string()),
+        STATE_DISPLAY.notification_fields(attempt.reel_target), attempt.reel_result,
         TAKE_VIDEO
     );
     //  Leave a shiny for the user to catch.
-    if (record_shiny(env.logger(), shiny.shiny, attempt.reel_result, stats.shinies, stats.hits)){
+    if (record_shiny(env.logger(), shiny.shiny, attempt.reel_result.pokemon, stats.shinies, stats.hits)){
         return BdspAttemptOutcome::Hit;
     }
 
@@ -632,7 +624,9 @@ BdspAttemptOutcome FishingRng::check_outcome(
     }
     const FishingStatsMatch& match = matches[0];
     std::string expected = attempt.rolled_species(attempt.rod_roll);
-    env.log("Caught " + match.species + " (expected " + expected + "): " + match.pokemon.to_string() + ".",
+    BdspTargetInfo caught(match.species, match.pokemon);
+    caught.level = match.level;
+    env.log("Caught (expected " + expected + "): " + caught.to_string() + ".",
         COLOR_BLUE);
     log_advance_offset(env.logger(), attempt.reel_target, match.advance);
     bool reel_hit = attempt.reel_aimed && match.advance == attempt.reel_target;
@@ -650,10 +644,8 @@ BdspAttemptOutcome FishingRng::check_outcome(
     if (species_wanted && bdsp_filter_wants(attempt.filters, match.pokemon)){
         env.log("It passes the filter, so this one will do. Stopping.", COLOR_BLUE);
         send_hit_notification(
-            env, NOTIFICATION_HIT, "Fishing Target Hit", STATE_DISPLAY, match.advance,
-            match.species + " Lv " + std::to_string(match.level) + ", " + match.pokemon.to_string()
-                + ", height " + std::to_string(match.pokemon.height)
-                + ", weight " + std::to_string(match.pokemon.weight)
+            env, NOTIFICATION_HIT, "Fishing Target Hit",
+            STATE_DISPLAY.notification_fields(match.advance), caught
         );
         return BdspAttemptOutcome::Hit;
     }

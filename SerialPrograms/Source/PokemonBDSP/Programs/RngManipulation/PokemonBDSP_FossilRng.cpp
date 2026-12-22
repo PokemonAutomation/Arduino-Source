@@ -207,7 +207,7 @@ struct FossilRng::Attempt{
     BdspStaticTemplate fossil;
     BdspRngFilterSnapshot filters;
 
-    BdspPokemonResult target;
+    BdspTargetInfo target;
 
     std::string failure;
 };
@@ -229,20 +229,17 @@ bool FossilRng::find_state(
 bool FossilRng::reach_target(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    auto show_target = [&](uint64_t target_advance){
+    auto describe_target = [&](uint64_t target_advance){
         BdspStaticSearcher searcher(m_advancer.recovery().state, attempt.fossil, 0);
-        attempt.target = searcher.generate(target_advance);
-        TARGET_DISPLAY.set_target(attempt.target, STATE_DISPLAY.from_first_state(target_advance));
-    };
-    auto describe_target = [&]{
-        return "Target advance " + std::to_string(m_advancer.target_advance()) + ": "
-            + attempt.target.to_string();
+        attempt.target = BdspTargetInfo(attempt.fossil.species, searcher.generate(target_advance));
+        return attempt.target;
     };
 
     if (!reach_and_hold(
         env, context, m_advancer, advancer_config(), accept_advances(),
         static_target_search(attempt.fossil, attempt.filters, context),
-        show_target, describe_target, "Accepting the fossil"
+        TARGET_DISPLAY, STATE_DISPLAY, "Target", describe_target,
+        "Accepting the fossil"
     )){
         attempt.failure = m_advancer.failure();
         return false;
@@ -289,11 +286,11 @@ BdspAttemptOutcome FossilRng::check_outcome(
     bool shiny = false;
     VideoSnapshot page;
     bool shiny_known = read_summary_shiny(env, context, shiny, &page);
-    if (record_shiny(env.logger(), shiny_known && shiny, attempt.target, stats.shinies, stats.hits)){
-        send_program_notification(
-            env, NOTIFICATION_SHINY, COLOR_STAR_SHINY, "Shiny Fossil",
-            STATE_DISPLAY.notification_fields(target_advance),
-            "", page ? (ImageViewRGB32)page : ImageViewRGB32(), true
+    if (record_shiny(env.logger(), shiny_known && shiny, attempt.target.pokemon, stats.shinies, stats.hits)){
+        send_shiny_notification(
+            env, NOTIFICATION_SHINY, "Shiny Fossil",
+            STATE_DISPLAY.notification_fields(target_advance), attempt.target,
+            page ? (ImageViewRGB32)page : ImageViewRGB32()
         );
         if (TAKE_VIDEO){
             pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 5000ms);
@@ -319,10 +316,10 @@ BdspAttemptOutcome FossilRng::check_outcome(
         env, NOTIFICATION_HIT, "Fossil Target Hit", STATE_DISPLAY,
         stats.hits, stats.missed,
         actual, observed, target_advance, attempt.target,
-        [&](uint64_t advance, BdspPokemonResult& made){
+        [&](uint64_t advance, BdspTargetInfo& made){
             BdspStaticSearcher searcher(m_advancer.recovery().state, attempt.fossil, 0);
-            made = searcher.generate(advance);
-            return bdsp_filter_wants(attempt.filters, made);
+            made = BdspTargetInfo(attempt.fossil.species, searcher.generate(advance));
+            return bdsp_filter_wants(attempt.filters, made.pokemon);
         }
     );
 }

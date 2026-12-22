@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include <atomic>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 #include "Common/Cpp/Time.h"
@@ -112,7 +113,9 @@ TargetSearch static_target_search(
 
 //  Pick a target and wait until it is time to leave the blinks for the press.
 //  If the state moves while waiting, aim again.
-//  "describe_target", if set, returns a line to log for each target.
+//  "describe_target" is given each target's advance and returns what is made there,
+//  which is shown under Target, and logged as "label" once it is in reach.
+//  If it returns nothing, it must update "target_display" itself.
 //  "action" is what the press does, such as "Using the Honey".
 //  The other parameters are the same as for TargetAdvancer::reach_target().
 //  Returns false if no target could be reached, with the reason in advancer.failure().
@@ -120,8 +123,9 @@ bool reach_and_hold(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     TargetAdvancer& advancer, const TargetAdvancerConfig& config, uint64_t span,
     const TargetSearch& search,
-    const std::function<void(uint64_t target_advance)>& show_target,
-    const std::function<std::string()>& describe_target,
+    RngTargetDisplay& target_display, const RngStateDisplay& state_display,
+    const std::string& label,
+    const std::function<std::optional<BdspTargetInfo>(uint64_t target_advance)>& describe_target,
     const std::string& action,
     const std::function<double()>& seconds_left = nullptr
 );
@@ -187,8 +191,8 @@ BdspAttemptOutcome judge_attempt(
     const RngStateDisplay& state,
     std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
     const BdspActualAdvance& actual, const BdspObservedPokemon& observed,
-    uint64_t target_advance, const Pokemon::BdspPokemonResult& target,
-    const std::function<bool(uint64_t advance, Pokemon::BdspPokemonResult& made)>& actual_wanted
+    uint64_t target_advance, const BdspTargetInfo& target,
+    const std::function<bool(uint64_t advance, BdspTargetInfo& made)>& actual_wanted
 );
 
 

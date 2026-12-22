@@ -473,6 +473,12 @@ struct WildRng::Attempt{
     BdspWildResult target;
 
     std::string failure;
+
+    BdspTargetInfo info(const BdspWildResult& result) const{
+        BdspTargetInfo ret(area.slots[result.slot].species, result.pokemon);
+        ret.log_note = "slot " + std::to_string(result.slot);
+        return ret;
+    }
 };
 
 
@@ -504,21 +510,15 @@ bool WildRng::reach_target(
         );
         return hit_advances(hits);
     };
-    auto show_target = [&](uint64_t target_advance){
+    auto describe_target = [&](uint64_t target_advance){
         BdspWildSearcher searcher(m_advancer.recovery().state, attempt.area, 0, attempt.lead);
         attempt.target = searcher.generate(target_advance);
-        TARGET_DISPLAY.set_target(attempt.target.pokemon, STATE_DISPLAY.from_first_state(target_advance));
-    };
-
-    auto describe_target = [&]{
-        return "Target advance " + std::to_string(m_advancer.target_advance()) + ": "
-            + attempt.area.slots[attempt.target.slot].species
-            + " (slot " + std::to_string(attempt.target.slot) + "), "
-            + attempt.target.pokemon.to_string();
+        return attempt.info(attempt.target);
     };
 
     if (!reach_and_hold(
-        env, context, m_advancer, advancer_config(), span, search, show_target, describe_target,
+        env, context, m_advancer, advancer_config(), span, search,
+        TARGET_DISPLAY, STATE_DISPLAY, "Target", describe_target,
         "Using the Honey", [this]{ return seconds_left_in_time_of_day(); }
     )){
         attempt.failure = m_advancer.failure();
@@ -555,7 +555,7 @@ BdspAttemptOutcome WildRng::check_outcome(
     BattleShinyCheck shiny = check_battle_shiny(
         env, context, true, 60s, true,
         NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny Wild " + STRING_POKEMON,
-        STATE_DISPLAY.notification_fields(m_advancer.target_advance(), target.pokemon.to_string()),
+        STATE_DISPLAY.notification_fields(m_advancer.target_advance()), attempt.info(target),
         TAKE_VIDEO
     );
     //  Leave a shiny for the user to catch.
@@ -589,11 +589,11 @@ BdspAttemptOutcome WildRng::check_outcome(
     return judge_attempt(
         env, NOTIFICATION_HIT, "Wild Target Hit", STATE_DISPLAY,
         stats.hits, stats.missed,
-        actual, observed, m_advancer.target_advance(), target.pokemon,
-        [&](uint64_t advance, BdspPokemonResult& made){
+        actual, observed, m_advancer.target_advance(), attempt.info(target),
+        [&](uint64_t advance, BdspTargetInfo& made){
             BdspWildSearcher searcher(m_advancer.recovery().state, attempt.area, 0, attempt.lead);
             BdspWildResult result = searcher.generate(advance);
-            made = result.pokemon;
+            made = attempt.info(result);
             return wanted(attempt.filters, attempt.area, attempt.species, result);
         }
     );

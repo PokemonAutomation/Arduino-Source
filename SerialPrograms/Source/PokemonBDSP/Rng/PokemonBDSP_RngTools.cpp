@@ -243,7 +243,8 @@ BattleShinyCheck check_battle_shiny(
     EventNotificationOption& error_notification,
     EventNotificationOption& shiny_notification,
     const std::string& title,
-    std::vector<std::pair<std::string, std::string>> details,
+    std::vector<std::pair<std::string, std::string>> fields,
+    const BdspTargetInfo& target,
     bool take_video
 ){
     DoublesShinyDetection wild_result;
@@ -266,11 +267,8 @@ BattleShinyCheck check_battle_shiny(
     if (!check.shiny){
         return check;
     }
-    send_program_notification(
-        env, shiny_notification,
-        COLOR_STAR_SHINY, title,
-        std::move(details),
-        "", result.get_best_screenshot()
+    send_shiny_notification(
+        env, shiny_notification, title, std::move(fields), target, result.get_best_screenshot()
     );
     if (take_video){
         PokemonBDSP::take_video(context);
@@ -280,15 +278,36 @@ BattleShinyCheck check_battle_shiny(
 }
 
 
+void send_shiny_notification(
+    SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
+    const std::string& title,
+    std::vector<std::pair<std::string, std::string>> fields,
+    const BdspTargetInfo& target, const ImageViewRGB32& image
+){
+    bool unexpected = target.shiny_known && target.pokemon.shiny == BdspShiny::None;
+    fields.emplace_back(unexpected ? "Target" : "Details", target.to_string("\n"));
+    if (unexpected){
+        fields.emplace_back("Note", "The target was not shiny, so this " + STRING_POKEMON + " is not the target.");
+    }
+    send_program_notification(
+        env, notification, COLOR_STAR_SHINY, title,
+        std::move(fields),
+        "", image, true
+    );
+}
+
+
 void send_hit_notification(
     SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
-    const std::string& title, const RngStateDisplay& state,
-    uint64_t advance, const std::string& details
+    const std::string& title,
+    std::vector<std::pair<std::string, std::string>> fields,
+    const BdspTargetInfo& made
 ){
+    fields.emplace_back("Details", made.to_string("\n"));
     VideoSnapshot screen = env.console.video().snapshot();
     send_program_notification(
         env, notification, COLOR_GREEN, title,
-        state.notification_fields(advance, details),
+        std::move(fields),
         "", screen ? (ImageViewRGB32)screen : ImageViewRGB32()
     );
 }
@@ -326,6 +345,13 @@ bool catch_wild(
 }
 
 
+
+void log_target(
+    Logger& logger, const std::string& label, uint64_t target_advance, const BdspTargetInfo& target
+){
+    logger.log(label + " advance " + std::to_string(target_advance) + ": " + target.to_string()
+        + (target.log_note.empty() ? "" : " (" + target.log_note + ")") + ".", COLOR_BLUE);
+}
 
 void log_advance_offset(Logger& logger, uint64_t target_advance, uint64_t actual_advance){
     if (actual_advance == target_advance){
