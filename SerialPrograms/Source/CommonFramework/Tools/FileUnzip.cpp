@@ -16,7 +16,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
-#include "miniz-3.1.1/miniz.h"
+#include "miniz-3.1.2/miniz.h"
 #include "Common/Cpp/ScopeExit.h"
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"

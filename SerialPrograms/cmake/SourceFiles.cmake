@@ -11,8 +11,8 @@ endif()
 # Note: Command-line executable sources are defined in Source/CommandLine/CommandLineExecutable.cmake
 
 file(GLOB CORE_LIBRARY_SOURCES
-    ../3rdParty-Core/miniz-3.1.1/miniz.c
-    ../3rdParty-Core/miniz-3.1.1/miniz.h
+    ../3rdParty-Core/miniz-3.1.2/miniz.c
+    ../3rdParty-Core/miniz-3.1.2/miniz.h
     ../Common/Compiler.h
     ../Common/ControllerStates/NintendoSwitch2_OemController_State.cpp
     ../Common/ControllerStates/NintendoSwitch2_OemController_State.h
