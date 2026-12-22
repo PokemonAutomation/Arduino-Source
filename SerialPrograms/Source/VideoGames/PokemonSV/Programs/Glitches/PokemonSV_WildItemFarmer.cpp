@@ -74,7 +74,7 @@ WildItemFarmer::WildItemFarmer()
     )
 #if 0
     , TRICK_MOVE_SLOT(
-        "<b>Trick Move Slot:",
+        "<b>Trick Move Slot:</b>",
         {
             {0, "slot1", "Slot 1"},
             {1, "slot2", "Slot 2"},

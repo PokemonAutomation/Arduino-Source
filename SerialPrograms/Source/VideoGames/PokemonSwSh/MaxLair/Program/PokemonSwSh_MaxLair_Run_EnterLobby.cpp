@@ -215,7 +215,7 @@ std::shared_ptr<const ImageRGB32> enter_lobby(
 #if 0
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
-                "obtain_starter(): No recognized state after 30 seconds.",
+                "enter_lobby(): No recognized state after 30 seconds.",
                 stream
             );
 #endif

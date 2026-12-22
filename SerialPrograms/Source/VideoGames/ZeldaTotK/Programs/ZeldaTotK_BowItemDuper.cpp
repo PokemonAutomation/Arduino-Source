@@ -51,7 +51,7 @@ BowItemDuper::BowItemDuper()
     , TICK_DELAY0(
         "<b>Menu Delay:</b><br>Adjustable delay for exiting and reentering the menu. "
         "This should not typically be lower than 5 nor exceed 25 for successful results. "
-        "Too low and the game will eat inputs and put the program in an irrecoverable state."
+        "Too low and the game will eat inputs and put the program in an irrecoverable state. "
         "Too high and the dupes will not be successful.",
         LockMode::UNLOCK_WHILE_RUNNING,
         "120 ms"

@@ -85,7 +85,7 @@ GlobalSettings::GlobalSettings()
     )
     , THEME(CONSTRUCT_TOKEN)
     , OCR_LIBRARY(
-        "<b>OCR library:",
+        "<b>OCR library:</b>",
         {
             {OcrLibrary::PADDLE_OCR,         "paddle-ocr",           "Paddle OCR"},
             {OcrLibrary::TESSERACT,            "tesseract",              "Tesseract"},

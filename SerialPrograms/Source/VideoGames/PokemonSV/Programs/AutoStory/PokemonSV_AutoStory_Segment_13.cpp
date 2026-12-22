@@ -266,7 +266,7 @@ void checkpoint_29(
             if (current_time() - start_to_cross_bridge > std::chrono::minutes(6)){
                 OperationFailedExceptionWithScreenshot::fire(
                     ErrorReportMode::SEND_ERROR_REPORT,
-                    "checkpoint_26(): Failed to cross bridge after 6 minutes.",
+                    "checkpoint_29(): Failed to cross bridge after 6 minutes.",
                     env.console
                 );
             }        

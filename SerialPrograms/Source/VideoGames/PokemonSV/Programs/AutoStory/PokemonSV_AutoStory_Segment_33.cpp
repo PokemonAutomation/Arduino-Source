@@ -512,7 +512,7 @@ std::string get_ride_pokemon_name(SingleSwitchProgramEnvironment& env, ProContro
     if (results.empty()){
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
-            "AutoStory_Segment_34::checkpoint_86(): Unable to read selected item. No valid results.\n" + language_warning(language),
+            "get_ride_pokemon_name(): Unable to read selected item. No valid results.\n" + language_warning(language),
             env.console
         );
     }
@@ -520,7 +520,7 @@ std::string get_ride_pokemon_name(SingleSwitchProgramEnvironment& env, ProContro
     if (results.size() > 1){
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
-            "AutoStory_Segment_34::checkpoint_86(): Unable to read selected item. Ambiguous or multiple results.\n" + language_warning(language),
+            "get_ride_pokemon_name(): Unable to read selected item. Ambiguous or multiple results.\n" + language_warning(language),
             env.console
         );
     }

@@ -208,7 +208,7 @@ DeferredStopButtonOption::DeferredStopButtonOption(
     int text_size
 )
     : ButtonOption(
-        "<b>Stop after current " + StringTools::uncapitalize(iteration_name) + ":",
+        "<b>Stop after current " + StringTools::uncapitalize(iteration_name) + ":</b>",
         ButtonCell::DISABLED,
         "Stop after Current " + StringTools::capitalize(iteration_name),
         button_height,

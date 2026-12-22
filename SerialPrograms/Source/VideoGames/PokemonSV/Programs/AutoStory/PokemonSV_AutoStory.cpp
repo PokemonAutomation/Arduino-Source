@@ -18,7 +18,6 @@
 #include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
-#include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonTools/StartupChecks/StartProgramChecks.h"
 #include "CommonTools/StartupChecks/VideoResolutionCheck.h"
@@ -369,7 +368,7 @@ AutoStory::AutoStory()
         true
     )
     , STORY_SECTION(
-        "<b>Story Section:",
+        "<b>Story Section:</b>",
         {
             {StorySection::TUTORIAL,    "tutorial",           "Tutorial"},
             {StorySection::MAIN_STORY,  "main-story",              "Main Story"},
@@ -433,7 +432,7 @@ AutoStory::AutoStory()
         "For Start Points that are at Pokecenters, ensure that you fly there so that your character is in the exactly correct start position."
     }    
     , MAINSTORY_NOTE{
-        "Ensure you have a level 100 Gardevoir with the moves in the following order: Moonblast, Mystical Fire, Psychic, Misty Terrain."
+        "Ensure you have a level 100 Gardevoir with the moves in the following order: Moonblast, Mystical Fire, Psychic, Misty Terrain. "
         "Ensure PP is maxed out (Moonblast should have 24 PP). Ensure Modest nature with max Special Attack and Speed EVs, with max IVs. "
         "After vitamins, mint and hypertraining, the stats should be as follows: HP 277, Attack [doesn't matter], Defense 167, Speed 259, Sp. Def 266, Sp. Atk 383.<br>"
         "Also, make sure you have two other strong pokemon (e.g. level 100 Talonflames), ideally with a strong first move (e.g. Acrobatics for Talonflame).<br>"
@@ -452,7 +451,7 @@ AutoStory::AutoStory()
         ""
     )    
     , STARTERCHOICE(
-        "<b>Starter " + STRING_POKEMON + ":",
+        "<b>Starter " + STRING_POKEMON + ":</b>",
         {
             {StarterChoice::SPRIGATITO,         "sprigatito",           "Sprigatito (Grass)"},
             {StarterChoice::FUECOCO,            "fuecoco",              "Fuecoco (Fire)"},

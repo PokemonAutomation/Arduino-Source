@@ -76,7 +76,7 @@ std::string PokemonMovesReader::read_move(Logger& logger, const ImageViewRGB32& 
     if (results.size() > 1){
         throw_and_log<OperationFailedException>(
             logger, ErrorReportMode::SEND_ERROR_REPORT,
-            "MenuOption::read_option(): Unable to read item. Ambiguous or multiple results.\n" + language_warning(m_language)
+            "PokemonMovesReader::read_move(): Unable to read item. Ambiguous or multiple results.\n" + language_warning(m_language)
         );
     }
 

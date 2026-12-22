@@ -572,7 +572,7 @@ void beat_team_star_fighting2(SingleSwitchProgramEnvironment& env, ProController
     if (ret < 0){
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
-            "checkpoint_48(): Failed to kill 30 pokemon with Let's go.",
+            "beat_team_star_fighting2(): Failed to kill 30 pokemon with Let's go.",
             env.console
         );            
     }

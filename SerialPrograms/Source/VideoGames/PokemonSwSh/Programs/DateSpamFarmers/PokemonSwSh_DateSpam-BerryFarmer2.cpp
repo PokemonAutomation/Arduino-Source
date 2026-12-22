@@ -117,7 +117,7 @@ BerryFarmer2::BerryFarmer2()
         "1920 ms"
     )
     , SOUND_THRESHOLD(
-        "<b>Maximum Sound Error Coefficient",
+        "<b>Maximum Sound Error Coefficient</b>",
         LockMode::UNLOCK_WHILE_RUNNING,
         0.75, 0, 1.0
     )

@@ -95,7 +95,7 @@ BoxSorter::BoxSorter()
           "box_order"
           )
     , DRY_RUN(
-          "<b>Dry Run:</b><br>Catalogue and make sorting plan without execution. Check output at <output_file>.json and <output_file>-sorted.json)",
+          "<b>Dry Run:</b><br>Catalogue and make sorting plan without execution. Check output at &lt;output_file&gt;.json and &lt;output_file&gt;-sorted.json.",
           LockMode::LOCK_WHILE_RUNNING,
           false
           )

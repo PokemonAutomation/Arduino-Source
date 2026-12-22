@@ -73,7 +73,7 @@ ClaimMysteryGift::ClaimMysteryGift()
         true
     )
     , STARTING_POINT(
-        "<b>Starting point:",
+        "<b>Starting point:</b>",
         {
             {StartingPoint::NEW_GAME,                "new-game",           "New Game: Start after you have selected your username and character appearance"},
             {StartingPoint::IN_MYSTERY_GIFT_CODE_WINDOW,         "in-mystery-gift-code-window",    "Start in Mystery Gift code window, with cursor on the “1” key."},
@@ -83,7 +83,7 @@ ClaimMysteryGift::ClaimMysteryGift()
         StartingPoint::NEW_GAME
     )
     , OBTAINING_METHOD(
-        "<b>Method for obtaining mystery gift:",
+        "<b>Method for obtaining mystery gift:</b>",
         {
             {ObtainingMethod::VIA_INTERNET_ALL, "via-internet-all",  "Via Internet: Get all mystery gifts from the \"Get via Internet\" screen."},
             {ObtainingMethod::VIA_INTERNET_NONE, "via-internet-one",  "Via Internet: Go to the Mystery Gift \"Get via Internet\" screen. Don't claim anything."},

@@ -346,7 +346,7 @@ void hunt_latias_check(
     if (ret < 0){
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
-            "hunt_latias(): Cannot detect ladder after 5 seconds",
+            "hunt_latias_check(): Cannot detect ladder after 5 seconds",
             env.console
         );
     }else{

@@ -145,7 +145,7 @@ DailyHighlightRNG::DailyHighlightRNG()
         false
     )
     , LOG_VALUES(
-        "<b>Log Animation Values:</br>",
+        "<b>Log Animation Values:</b>",
         LockMode::LOCK_WHILE_RUNNING,
         false
     )

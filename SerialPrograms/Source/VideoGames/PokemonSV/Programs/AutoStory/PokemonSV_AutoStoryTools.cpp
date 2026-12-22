@@ -1288,7 +1288,7 @@ void realign_player_from_landmark(
             if (try_count >= MAX_TRY_COUNT){
                 OperationFailedExceptionWithScreenshot::fire(
                     ErrorReportMode::SEND_ERROR_REPORT,
-                    "fly_to_closest_pokecenter_on_map(): At min warpable map level, pokecenter was detected, but failed to fly there.",
+                    "realign_player_from_landmark(): At min warpable map level, pokecenter was detected, but failed to fly there.",
                     stream
                 );                
             }
@@ -1473,7 +1473,7 @@ void checkpoint_reattempt_loop(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "Autostory checkpoint failed " + std::to_string(max_attempts) + " times.\n" +
                 checkpoint_text + "\n"
-                "Make sure you selected the correct Start Point, and your character is in the exactly correct starting position."
+                "Make sure you selected the correct Start Point, and your character is in the exactly correct starting position. "
                 "Also, make sure you have set the correct Language.\n" + e.message(),
                 env.console
             );
@@ -1532,7 +1532,7 @@ void checkpoint_reattempt_loop_tutorial(
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "Autostory checkpoint failed " + std::to_string(max_attempts) + " times.\n"
-                "Make sure you selected the correct Start Point, and your character is in the exactly correct starting position."
+                "Make sure you selected the correct Start Point, and your character is in the exactly correct starting position. "
                 "Also, make sure you have set the correct Language.\n" + e.message(),
                 env.console
             );

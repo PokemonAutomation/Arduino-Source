@@ -72,7 +72,7 @@ void detect_interactable(
     if (ret < 0){
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
-            "detect_interactable_pad(): Cannot detect interactable after 5 seconds",
+            "detect_interactable(): Cannot detect interactable after 5 seconds",
             console
         );
     }else{

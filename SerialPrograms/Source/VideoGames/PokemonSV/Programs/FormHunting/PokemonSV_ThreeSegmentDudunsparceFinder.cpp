@@ -59,7 +59,7 @@ ThreeSegmentDudunsparceFinder::ThreeSegmentDudunsparceFinder()
     , HAS_CLONE_RIDE_POKEMON(
         "<b>Cloned Ride Legendary 2nd in Party:</b><br>"
         "Ride legendary cannot be cloned after patch 1.0.1. To preserve the existing clone while hatching eggs, "
-        "place it as second in party before starting the program.</b>"
+        "place it as second in party before starting the program."
         "The program will skip the first row of eggs in the box as a result.",
         LockMode::LOCK_WHILE_RUNNING,
         false)

@@ -52,7 +52,7 @@ std::unique_ptr<EditableTableRow> DeviceAliasRow::clone() const{
 DeviceDropdownAliases::DeviceDropdownAliases()
     : EditableTableOption_t<DeviceAliasRow>(
         "<b>Device Aliases:</b><br>"
-        "Choose names for serial, cameras and audio devices."
+        "Choose names for serial, cameras and audio devices. "
         "Connected devices are added when Global Settings opens.<br>"
         "An empty alias uses the original name.",
         LockMode::UNLOCK_WHILE_RUNNING,

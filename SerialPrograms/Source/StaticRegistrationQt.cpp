@@ -43,7 +43,6 @@
 #include "CommonTools/Options/QtWidgets/StringSelectWidget.h"
 
 //  Common Tools
-#include "CommonTools/Options/QtWidgets/ScreenWatchWidget.h"
 #include "CommonTools/Options/QtWidgets/LanguageOCRWidget.h"
 #include "ComputerPrograms/Framework/ComputerProgramWidget.h"
 

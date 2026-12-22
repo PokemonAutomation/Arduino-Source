@@ -398,7 +398,7 @@ void travel_from_celio_to_kanto(ConsoleHandle& console, ProControllerContext& co
     if (ret < 0){        
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
-            "travel_from_celio_to_route2(): Failed to detect One Island sign.",
+            "travel_from_celio_to_kanto(): Failed to detect One Island sign.",
             console
         ); 
     }
@@ -420,7 +420,7 @@ void travel_from_celio_to_kanto(ConsoleHandle& console, ProControllerContext& co
     if (ret2 < 0){        
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
-            "travel_from_celio_to_route2(): Failed to initiate Seagallop ferry dialogue.",
+            "travel_from_celio_to_kanto(): Failed to initiate Seagallop ferry dialogue.",
             console
         ); 
     }
