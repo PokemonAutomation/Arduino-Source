@@ -116,7 +116,7 @@ void TextEditWidget::update_value(){
 void TextEditWidget::on_config_value_changed(void* object){
     //  This function gets called every time the contents changes.
     //  For large contents where the only update is an incremental append,
-    //  this is very efficient. Thus we supporess the full update if the
+    //  this is very efficient. Thus we suppress the full update if the
     //  previous update is an append.
     QMetaObject::invokeMethod(m_box, [this]{
         if (m_pending_append){

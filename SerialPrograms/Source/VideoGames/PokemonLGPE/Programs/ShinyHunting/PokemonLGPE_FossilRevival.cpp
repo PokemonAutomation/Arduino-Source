@@ -179,7 +179,7 @@ void FossilRevival::program(SingleSwitchProgramEnvironment& env, CancellableScop
     selection dialog still appears if only one fossil type
 
     Setup:
-    Stand in front of the scientist in cinnebar.
+    Stand in front of the scientist in cinnabar.
     Save the game.
     Start the program in-game.
     */

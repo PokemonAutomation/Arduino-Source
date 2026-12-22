@@ -568,7 +568,7 @@ bool StatsReset::check_stats(SingleSwitchProgramEnvironment& env, ProControllerC
 void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     //  This will only work for Pokemon that you press A to talk to.
     //  Regular static spawns will have the same stats, resetting won't work.
-    //  Won't apply to the former titan pokemon or the box legends + ogrepon either, as their IVs are locked.
+    //  Won't apply to the former titan pokemon or the box legends + ogerpon either, as their IVs are locked.
     //  So this really only applies to the ruinous quartet and loyal three
     //  Use first attack if target pokemon is invulnerable (Chi-Yu used Bounce)
 

@@ -202,7 +202,7 @@ CatchResults basic_catcher(
     //  Where there is no pokemon evolving, the order of events in BDSP is:
     //  exp screen -> lvl up and learn new move dialog -> new pokemon received screen if caught
     //  -> black screen -> return to overworld
-    //  Wthere there is pokemon evolving, the order becomes:
+    //  Where there is pokemon evolving, the order becomes:
     //  exp screen -> lvl up and learn new move dialog -> black screen -> pokemon evolving
     //  -> new pokemon received screen if caught.
     //  In this basic_catcher() we don't handle pokemon evolving.

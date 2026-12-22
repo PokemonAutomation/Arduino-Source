@@ -122,7 +122,7 @@ StatsResetEventBattle::StatsResetEventBattle()
         "poke-ball"
     )
     , TRY_TO_TERASTILLIZE(
-        "<b>Use Terastillization:</b><br>Tera at the start of battle.",
+        "<b>Use Terastallization:</b><br>Tera at the start of battle.",
         LockMode::UNLOCK_WHILE_RUNNING,
         false
     )
@@ -317,7 +317,7 @@ bool StatsResetEventBattle::run_battle(SingleSwitchProgramEnvironment& env, ProC
 
     //  Assuming the player has a charged orb
     if (TRY_TO_TERASTILLIZE){
-        env.log("Attempting to terastillize.");
+        env.log("Attempting to terastallize.");
         //Open move menu
         pbf_press_button(context, BUTTON_A, 80ms, 400ms);
         pbf_wait(context, 800ms);

@@ -340,7 +340,7 @@ void AudioDecoderWorker::internal_start(){
     );
 #endif
 
-    // Whenever a new buffer of audo frames decoded, save them by calling read_audio_decoder_buffer().
+    // Whenever a new buffer of audio frames decoded, save them by calling read_audio_decoder_buffer().
     connect(m_audio_decoder, &QAudioDecoder::bufferReady, this, &AudioDecoderWorker::read_audio_decoder_buffer);
 
     // When the decoder finishes decoding the entire file, launch a timer to send decoded audio

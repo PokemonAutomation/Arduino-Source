@@ -193,7 +193,7 @@ public:
     // The area covered by `tile` on the image is (+shift_x, +shift_y) from the area of this tile.
     //
     // The suffix "_pp" stands for positive (x), positive (y).
-    // The shifted values are first performend a logical OR with the values in `tile` before assigned to `tile`.
+    // The shifted values are first performed a logical OR with the values in `tile` before assigned to `tile`.
     // In this way the operation does not damage other un-assigned regions on `tile`.
     void copy_to_shift_pp(BinaryTile_64x8_arm64_NEON& tile, size_t shift_x, size_t shift_y) const{
         int64x2_t neg_shift_x_u64x2 = vmovq_n_s64(-(int64_t)shift_x);
@@ -219,7 +219,7 @@ public:
     // The area covered by `tile` on the image is (-shift_x, +shift_y) from the area of this tile.
     //
     // The suffix "_np" stands for negative (x), positive (y).
-    // The shifted values are first performend a logical OR with the values in `tile` before assigned to `tile`.
+    // The shifted values are first performed a logical OR with the values in `tile` before assigned to `tile`.
     // In this way it the operation does not damage other un-assigned regions on `tile`.
     void copy_to_shift_np(BinaryTile_64x8_arm64_NEON& tile, size_t shift_x, size_t shift_y) const{
         int64x2_t shift_x_s64x2 = vreinterpretq_s64_u64(vdupq_n_u64(shift_x));
@@ -244,7 +244,7 @@ public:
     // The area covered by `tile` on the image is (+shift_x, -shift_y) from the area of this tile.
     //
     // The suffix "_pn" stands for positive (x), negative (y).
-    // The shifted values are first performend a logical OR with the values in `tile` before assigned to `tile`.
+    // The shifted values are first performed a logical OR with the values in `tile` before assigned to `tile`.
     // In this way it the operation does not damage other un-assigned regions on `tile`.
     void copy_to_shift_pn(BinaryTile_64x8_arm64_NEON& tile, size_t shift_x, size_t shift_y) const{
         int64x2_t neg_shift_x_u64x2 = vmovq_n_s64(-(int64_t)shift_x);
@@ -272,7 +272,7 @@ public:
     // The area covered by `tile` on the image is (-shift_x, -shift_y) from the area of this tile.
     //
     // The suffix "_nn" stands for negative (x), negative (y).
-    // The shifted values are first performend a logical OR with the values in `tile` before assigned to `tile`.
+    // The shifted values are first performed a logical OR with the values in `tile` before assigned to `tile`.
     // In this way it the operation does not damage other un-assigned regions on `tile`.
     void copy_to_shift_nn(BinaryTile_64x8_arm64_NEON& tile, size_t shift_x, size_t shift_y) const{
         int64x2_t shift_x_s64x2 = vreinterpretq_s64_u64(vdupq_n_u64(shift_x));

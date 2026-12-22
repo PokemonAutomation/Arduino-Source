@@ -18,7 +18,7 @@ class ImageRGB32;
 struct VideoSnapshot;
 class VideoOverlaySet;
 
-//  Base class for a visual inference object to be called perioridically by
+//  Base class for a visual inference object to be called periodically by
 //  inference routines in InferenceRoutines.h.
 class VisualInferenceCallback : public InferenceCallback{
 public:

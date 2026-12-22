@@ -340,7 +340,7 @@ void checkpoint_44(
         pbf_move_left_joystick(context, {0, +1}, 3200ms, 800ms);
 
         // align to corner 7.3. lamp-post
-        // todo: adjust routine to get to lampost. go behind the sculpture and goat?
+        // todo: adjust routine to get to lamppost. go behind the sculpture and goat?
         direction.change_direction(env.program_info(), env.console, context, 0);
         pbf_move_left_joystick(context, {0, +1}, 960ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 1.75);

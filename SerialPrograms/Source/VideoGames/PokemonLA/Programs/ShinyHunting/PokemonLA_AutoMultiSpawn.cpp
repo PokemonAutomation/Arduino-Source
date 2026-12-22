@@ -494,7 +494,7 @@ size_t AutoMultiSpawn::try_one_battle_to_remove_pokemon(
             if (num_initial_sprites == 0 || battle_menu_detectd == false){
                 // num_initial_sprites == 0: battle ends but no sprite detected. So there is only one pokemon in the battle and it is removed
                 // battle_menu_detectd == false: we don't go to battle menu before battle ends. This means there is only skittish pokemon and
-                // it/they flee. Because skittish pokemon cannot be multi-battled, so there is only one skitish pokemon.
+                // it/they flee. Because skittish pokemon cannot be multi-battled, so there is only one skittish pokemon.
                 //
                 // Note we need `battle_menu_detectd == false` condition because if battle ends without entering battle menu, battle sprite
                 // watcher will have lots of false positives when the upper and lower dark borders gradually fade away.

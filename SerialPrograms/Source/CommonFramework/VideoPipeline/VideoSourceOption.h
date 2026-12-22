@@ -26,7 +26,7 @@ public:
         return m_descriptor;
     }
 
-    //  Use a cache to help create a VideoSoruceDescriptor.
+    //  Use a cache to help create a VideoSourceDescriptor.
     //  The cache remembers the last used descriptor for each interface type. That way when
     //  the user switches back-and-forth between two interfaces, it will reload the previous
     //  one and return faster.

@@ -3,7 +3,7 @@
  *  From: https://github.com/PokemonAutomation/
  *
  *  Various waterfill functions using NEON kernels instantiated with DotProd support.
- *  The krenel template is in Kernels_Waterfill_Core_64x8_arm64_NEON.h.
+ *  The kernel template is in Kernels_Waterfill_Core_64x8_arm64_NEON.h.
  *
  */
 

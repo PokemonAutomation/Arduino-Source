@@ -24,7 +24,7 @@ namespace Kernels{
 // For example, for AVX2 feature, the optimized shape is 64x16.
 // See Kernels_BinaryMatrix.h:BinaryMatrixType as enums of different matrix types.
 //
-// `PackedBinaryMatrix_t` serves as the template class for each different implmenentations
+// `PackedBinaryMatrix_t` serves as the template class for each different implementations
 // for each CPU feature set. It uses template class PackedBinaryMatrixCore<Tile> to
 // implement all the actual matrix functions.
 // Suffix "_t" stands for "template".

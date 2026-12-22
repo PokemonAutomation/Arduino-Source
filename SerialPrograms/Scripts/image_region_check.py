@@ -126,9 +126,9 @@ class RegionCheck:
 	name: str
 	# (x, y, w, h) denoting a resolution-independent region
 	region: Tuple[float, float, float, float]
-	# extpected the color ratio, all three values sum to one
+	# expected the color ratio, all three values sum to one
 	expected_color_ratio: Tuple[float, float, float]
-	# threshold for euclidendistance between the color aspect ratio (size-3 vecctor) of
+	# threshold for euclidendistance between the color aspect ratio (size-3 vector) of
 	# the current image and the expected ratio.
 	max_euclidean_distance: float
 	# threshold for sum of stddev from the three color channels.

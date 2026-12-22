@@ -54,7 +54,7 @@ IngredientSession::IngredientSession(
 // 5. Cross-reference OCR and sprite results for the selected item to remove redundancy
 //
 // Returns: PageIngredients with detected cursor position and ingredient slugs.
-//   It guarantees the cursor selected ingredient has no ambigurity (its line in PageIngredients::item[] has size of 1).
+//   It guarantees the cursor selected ingredient has no ambiguity (its line in PageIngredients::item[] has size of 1).
 PageIngredients IngredientSession::read_screen(std::shared_ptr<const ImageRGB32> screen) const{
     PageIngredients ret;
     ImageFloatBox box;

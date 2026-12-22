@@ -66,7 +66,7 @@ int8_t parse_pp(const std::string& current, const std::string& total){
     return (int8_t)num_current;
 }
 int8_t parse_pp(const std::string& str){
-    //  Clean up and split into tokens deliminated by '/'.
+    //  Clean up and split into tokens delimited by '/'.
     std::vector<std::string> tokens;
     tokens.emplace_back();
     for (char ch : str){

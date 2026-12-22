@@ -103,7 +103,7 @@ SpectrogramMatcher::SpectrogramMatcher(
     }
     case Mode::AVERAGE_5:
     {
-        // Avereage every 5 frequencies
+        // Average every 5 frequencies
         const size_t num_new_freq = (m_original_freq_end - m_original_freq_start) / 5;
 
         AudioTemplate avged_template(num_new_freq, num_template_windows);

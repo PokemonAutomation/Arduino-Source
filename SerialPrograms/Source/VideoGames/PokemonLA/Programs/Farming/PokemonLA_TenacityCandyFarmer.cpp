@@ -255,7 +255,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
 
             if (cur_battle == 1 && num_turns == 1){
                 // Change opponent to Froslass as Froslass is fast and Avalugg is slow.
-                // So better to finish Forslass first so that we may move immediately to finish Avalugg
+                // So better to finish Froslass first so that we may move immediately to finish Avalugg
                 // without taking damage.
                 pbf_press_button(context, BUTTON_ZL, 80ms, 800ms);
             }
@@ -269,7 +269,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
                 size_t target_move = target_battle_moves[cur_battle][std::min(num_turns, 2)];
 
                 if (FOURTH_MOVE_ON == FourthMoveOn::Mamoswine && cur_battle == 0 && num_turns == 1){
-                    env.console.log("Target fourth move on Mamonswine");
+                    env.console.log("Target fourth move on Mamoswine");
                     target_move = 3;
                     stats.fourth_moves++;
                     env.update_stats();

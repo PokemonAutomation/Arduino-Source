@@ -550,7 +550,7 @@ void hunt_virizion_balcony(
     }
 
     env.log_info("Move to check Virizion");
-    env.log_to_ui("To Check Virision");
+    env.log_to_ui("To Check Virizion");
     // We have done enough shuttle runs to refresh Virizion spawns.
     // Now run towards it to check shiny!
 

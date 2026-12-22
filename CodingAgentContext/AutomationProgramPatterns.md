@@ -124,7 +124,7 @@ while(true){
             continue;
         }
         // we cannot recover from the exception. Throw the exception to the higher level to
-        // trigger fatal error noticiation and cleanup.
+        // trigger fatal error notification and cleanup.
         throw;
     }
 }

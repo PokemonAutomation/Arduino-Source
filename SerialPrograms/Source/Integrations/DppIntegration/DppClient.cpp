@@ -83,7 +83,7 @@ void Client::connect(){
                 [&, this]{ run(token); }
             );
         }catch (std::exception& e){
-            Handler::log_dpp("DPP thew an exception: " + (std::string)e.what(), "connect()", ll_critical);
+            Handler::log_dpp("DPP threw an exception: " + (std::string)e.what(), "connect()", ll_critical);
         }
     }
 }
@@ -103,7 +103,7 @@ void Client::disconnect(){
         m_bot.reset();
         m_is_connected.store(false, std::memory_order_release);
     }catch (std::exception& e){
-        Handler::log_dpp("DPP thew an exception: " + (std::string)e.what(), "disconnect()", ll_critical);
+        Handler::log_dpp("DPP threw an exception: " + (std::string)e.what(), "disconnect()", ll_critical);
     }
 }
 
@@ -183,7 +183,7 @@ void Client::run(const std::string& token){
         m_is_connected.store(true, std::memory_order_release);
         GlobalSettings::instance().DISCORD->integration.register_slash_button.add_listener(*this);
     }catch (std::exception& e){
-        Handler::log_dpp("DPP thew an exception: " + (std::string)e.what(), "run()", ll_critical);
+        Handler::log_dpp("DPP threw an exception: " + (std::string)e.what(), "run()", ll_critical);
         m_handler.reset();
         m_bot.reset();
         m_is_connected.store(false, std::memory_order_release);

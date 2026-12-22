@@ -264,7 +264,7 @@ bool MoneyFarmerRoute212::heal_after_battle_and_return(
     uint8_t pp[4])
 {
     if (HEALING_METHOD == HealMethod::Hearthome){
-        // Go to Hearhome City Pokecenter to heal the party.
+        // Go to Hearthome City Pokecenter to heal the party.
         fly_to_center_heal_and_return(stream, context, pp);
         return false;
     }else{

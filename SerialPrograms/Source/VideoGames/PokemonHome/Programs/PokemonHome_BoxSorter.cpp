@@ -5,7 +5,7 @@
  */
 
 /* TODO ideas
-read pokemon name and store the slug (easier to detect missread than reading a number)
+read pokemon name and store the slug (easier to detect misread than reading a number)
 Optimise the swapping algo
 Add enum for ball ? Also, BDSP is reading from swsh data. Worth refactoring ?
 

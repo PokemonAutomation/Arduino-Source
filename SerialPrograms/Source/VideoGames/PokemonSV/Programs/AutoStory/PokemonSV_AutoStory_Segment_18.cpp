@@ -94,7 +94,7 @@ void checkpoint_39(
 
         DirectionDetector direction;
         // recently flew a significant distance, so minimap should be clear of Pokemon
-        // flew from Cascaraffa gym building to Porto Marinada Pokecenter
+        // flew from Cascarrafa gym building to Porto Marinada Pokecenter
         
         // section 1
         do_action_and_monitor_for_battles(env.program_info(), env.console, context,
