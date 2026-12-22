@@ -1,4 +1,4 @@
-/*  IV Checker Reader
+/*  Box Gender Detector
  *
  *  From: https://github.com/PokemonAutomation/
  *

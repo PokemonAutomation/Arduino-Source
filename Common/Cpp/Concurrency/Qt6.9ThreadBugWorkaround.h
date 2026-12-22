@@ -1,4 +1,4 @@
-/*  Mutex
+/*  Qt 6.9 Thread Bug Workaround
  *
  *  From: https://github.com/PokemonAutomation/
  *

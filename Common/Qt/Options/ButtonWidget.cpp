@@ -1,4 +1,4 @@
-/*  Boolean Option
+/*  Button Widget
  *
  *  From: https://github.com/PokemonAutomation/
  *

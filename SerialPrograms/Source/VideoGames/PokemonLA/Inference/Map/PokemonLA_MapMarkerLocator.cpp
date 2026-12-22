@@ -1,4 +1,4 @@
-/*  Item Compatibility Detector
+/*  Map Marker Locator
  *
  *  From: https://github.com/PokemonAutomation/
  *

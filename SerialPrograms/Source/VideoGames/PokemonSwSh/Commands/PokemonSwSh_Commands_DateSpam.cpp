@@ -1,4 +1,4 @@
-/*  Auto Host Routines
+/*  Date Spamming Routines
  * 
  *  From: https://github.com/PokemonAutomation/
  * 

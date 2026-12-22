@@ -1,4 +1,4 @@
-/*  Turbo Button
+/*  Push Joy Sticks
  *
  *  From: https://github.com/PokemonAutomation/
  *

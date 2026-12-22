@@ -53,7 +53,7 @@ public:
         : balls_thrown(m_stats["Balls Thrown"])
         , attacks_fired(m_stats["Attacks Launched"])
         , day_changes(m_stats["Day/Night Changes"])
-        , deaths(m_stats["Day/Night Changes"])
+        , deaths(m_stats["Deaths"])
         , shinies(m_stats["Shinies"])
         , errors(m_stats["Errors"])
     {
@@ -62,7 +62,7 @@ public:
         m_display_order.emplace_back("Day/Night Changes");
         m_display_order.emplace_back("Deaths", HIDDEN_IF_ZERO);
         m_display_order.emplace_back("Shinies", HIDDEN_IF_ZERO);
-        m_display_order.emplace_back("Deaths", HIDDEN_IF_ZERO);
+        m_display_order.emplace_back("Errors", HIDDEN_IF_ZERO);
     }
 
     std::atomic<uint64_t>& balls_thrown;

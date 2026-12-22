@@ -42,7 +42,7 @@ Note: `libopencv-dev` on 24.04 provides OpenCV 4.6, and `libtesseract-dev` provi
 
 ## Install SDL 3
 
-Install SDL 3.2 or newer with its development headers and CMake package. If available in your distribution, use `sudo apt install libsdl3-dev`; otherwise follow the [SDL installation instructions](https://wiki.libsdl.org/SDL3/Installation).
+Install SDL 3.2 or newer with its development headers and CMake package. If available in your distribution, use `sudo apt install libsdl3-dev`; otherwise follow the [SDL installation instructions](https://wiki.libsdl.org/SDL3/README-linux).
 
 SDL support is disabled by default. Enable it with `-DPA_SDL=ON` when configuring CMake.
 
@@ -50,7 +50,7 @@ SDL support is disabled by default. Enable it with `-DPA_SDL=ON` when configurin
 
 ```bash
 mkdir -p ~/src && cd ~/src
-wget https://download.qt.io/official_releases/qt/6.8/6.8.3/single/qt-everywhere-src-6.8.3.tar.xz
+wget https://download.qt.io/archive/qt/6.8/6.8.3/single/qt-everywhere-src-6.8.3.tar.xz
 tar xf qt-everywhere-src-6.8.3.tar.xz
 cd qt-everywhere-src-6.8.3
 
