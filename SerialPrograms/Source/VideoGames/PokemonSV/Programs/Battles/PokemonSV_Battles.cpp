@@ -39,7 +39,7 @@ void auto_heal_from_menu_or_overworld(
         if (current_time() - start > std::chrono::minutes(5)){
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
-                "auto_heal_from_menu(): Failed auto-heal after 5 minutes.",
+                "auto_heal_from_menu_or_overworld(): Failed auto-heal after 5 minutes.",
                 stream
             );
         }
@@ -81,7 +81,7 @@ void auto_heal_from_menu_or_overworld(
         default:
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
-                "auto_heal_from_menu(): No state detected after 60 seconds.",
+                "auto_heal_from_menu_or_overworld(): No state detected after 60 seconds.",
                 stream
             );
         }

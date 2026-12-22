@@ -46,7 +46,7 @@ SnapshotDumper::SnapshotDumper()
         1000
     )
     , SNAPSHOT_MODE(
-        "<b>Snapshot trigger:",
+        "<b>Snapshot trigger:</b>",
         {
             {SnapshotMode::KEYPRESS,    "key-press",    "Key Press. Press 'Page Down', while the screen is focused."},
             {SnapshotMode::MOUSE_CLICK, "mouse-click",  "Mouse click on the screen."},

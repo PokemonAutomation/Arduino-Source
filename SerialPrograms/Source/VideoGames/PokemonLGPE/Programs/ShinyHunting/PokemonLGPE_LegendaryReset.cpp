@@ -128,7 +128,7 @@ bool LegendaryReset::run_encounter(SingleSwitchProgramEnvironment& env, JoyconCo
                 env.update_stats();
                 OperationFailedExceptionWithScreenshot::fire(
                     ErrorReportMode::SEND_ERROR_REPORT,
-                    "run_battle(): Did not detect battle start.",
+                    "run_encounter(): Did not detect battle start.",
                     env.console
                 );
             }

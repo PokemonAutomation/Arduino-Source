@@ -230,7 +230,7 @@ void reset_and_perform_blind_sequence(
         if (attempts >= 5){
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
-                "RngHelper(): Failed to reset the game 5 times in a row.",
+                "reset_and_perform_blind_sequence(): Failed to reset the game 5 times in a row.",
                 console
             );  
         }

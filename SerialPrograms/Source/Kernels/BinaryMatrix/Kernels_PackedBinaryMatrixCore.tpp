@@ -106,7 +106,7 @@ void PackedBinaryMatrixCore<Tile>::set_zero(){
 }
 template <typename Tile>
 void PackedBinaryMatrixCore<Tile>::set_ones(){
-    //  This one is more complicated because because we need to leave the
+    //  This one is more complicated because we need to leave the
     //  padding its zero.
     size_t r = 0;
     size_t r_left = m_logical_height;
@@ -140,7 +140,7 @@ void PackedBinaryMatrixCore<Tile>::set_ones(){
 }
 template <typename Tile>
 void PackedBinaryMatrixCore<Tile>::invert(){
-    //  This one is more complicated because because we need to leave the
+    //  This one is more complicated because we need to leave the
     //  padding its zero.
     size_t r = 0;
     size_t r_left = m_logical_height;

@@ -505,7 +505,7 @@ public:
         const std::string& image,
         std::vector<std::string> words
     )
-        : ImageUnitTest("PokemonPLZA::BoxCellInfoDetector - " + image, {image})
+        : ImageUnitTest("PokemonLZA::BoxCellInfoDetector - " + image, {image})
         , m_words(std::move(words))
     {
         //  Plus the PaddleOCR (ONNX) recognition session and its working set, for the

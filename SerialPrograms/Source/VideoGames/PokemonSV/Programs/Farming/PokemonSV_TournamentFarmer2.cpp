@@ -74,7 +74,7 @@ std::unique_ptr<StatsTracker> TournamentFarmer2_Descriptor::make_stats() const{
 
 TournamentFarmer2::StopButton::StopButton()
     : ButtonOption(
-      "<b>Stop after Current Tournament:",
+      "<b>Stop after Current Tournament:</b>",
       "Stop after current Tournament",
       0, 16
     )
@@ -98,7 +98,7 @@ TournamentFarmer2::~TournamentFarmer2(){
 }
 TournamentFarmer2::TournamentFarmer2()
     : NUM_ROUNDS(
-        "<b>Number of Tournaments to run:",
+        "<b>Number of Tournaments to run:</b>",
         LockMode::UNLOCK_WHILE_RUNNING,
         100, 0
     )

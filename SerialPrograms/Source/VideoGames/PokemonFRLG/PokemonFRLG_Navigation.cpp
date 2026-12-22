@@ -564,7 +564,7 @@ void flee_battle(ConsoleHandle& console, ProControllerContext& context){
             continue;
         }
         else {
-            console.log("flee_battle(): failed to detect transition to overworld. Attempting to open start menu to verify successful flee..", COLOR_RED);
+            console.log("flee_battle(): failed to detect transition to overworld. Attempting to open start menu to verify successful flee.", COLOR_RED);
             
             open_start_menu(console, context);
             close_start_menu(console, context);

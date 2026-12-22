@@ -97,7 +97,7 @@ void enter_loading_game(
             }
         }
     }
-    stream.log("start_game_with_inference(): Game started.", COLOR_PURPLE);
+    stream.log("enter_loading_game(): Game started.", COLOR_PURPLE);
 
     if (post_wait_time != 0ms){
         pbf_wait(context, post_wait_time);

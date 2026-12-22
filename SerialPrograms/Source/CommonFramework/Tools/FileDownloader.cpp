@@ -11,7 +11,6 @@
 #include <QNetworkAccessManager>
 #include <QNetworkRequest>
 #include <QNetworkReply>
-#include <QObject>
 #include <QTimer>
 #include <QSslError>
 #include "Common/Cpp/Filesystem/FileIO.h"

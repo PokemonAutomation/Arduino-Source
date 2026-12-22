@@ -62,7 +62,7 @@ ShinySoundDetectedActionOption::ShinySoundDetectedActionOption(
         "You will still need to manually run around to see if any shinies spawned out-of-range. "
         "<br>"
         "2. Secondly, it may play multiple times for the same shiny, so it may overcount. "
-        "If a shiny spawns next to you, it may play the sound on every reset afterwards. <\font>"
+        "If a shiny spawns next to you, it may play the sound on every reset afterwards.</font>"
     )
 {
     if (!DESCRIPTION.text().empty()){

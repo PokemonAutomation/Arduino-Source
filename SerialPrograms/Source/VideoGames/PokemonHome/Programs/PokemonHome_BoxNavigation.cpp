@@ -357,7 +357,7 @@ void exit_menus(SingleSwitchProgramEnvironment& env, ProControllerContext& conte
     if (ret != 0){
         dump_image(env.console, ProgramInfo(), "SelectSquare", env.console.video().snapshot());
         OperationFailedExceptionWithScreenshot::fire(
-            ErrorReportMode::SEND_ERROR_REPORT, "HomeBoxNavigation_ExitMenus(): could not find box view after 20 attempts", env.console
+            ErrorReportMode::SEND_ERROR_REPORT, "exit_menus(): could not find box view after 20 attempts", env.console
         );
     }
 
@@ -378,7 +378,7 @@ void switch_selection_mode(SingleSwitchProgramEnvironment& env, ProControllerCon
             dump_image(env.console, ProgramInfo(), "SelectionArrow", env.console.video().snapshot());
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
-                "HomeBoxNavigation_SwitchSelectionMode(): could not find selection arrow after exiting menus",
+                "switch_selection_mode(): could not find selection arrow after exiting menus",
                 env.console
             );
         }

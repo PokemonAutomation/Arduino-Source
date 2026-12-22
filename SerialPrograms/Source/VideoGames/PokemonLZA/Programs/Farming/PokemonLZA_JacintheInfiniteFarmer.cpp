@@ -96,7 +96,7 @@ JacintheInfiniteFarmer::JacintheInfiniteFarmer()
     : STOP_AFTER_CURRENT("Round")
     , NUM_ROUNDS(
         "<b>Number of Rounds to Run:</b><br>"
-        "Zero will run until 'Stop after Current Round' is pressed or the program is manually stopped.</b>",
+        "Zero will run until 'Stop after Current Round' is pressed or the program is manually stopped.",
         LockMode::UNLOCK_WHILE_RUNNING,
         100,
         0
