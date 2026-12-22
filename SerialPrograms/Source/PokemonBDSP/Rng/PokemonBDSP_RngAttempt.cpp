@@ -278,7 +278,7 @@ std::optional<BdspAttemptOutcome> check_wild_battle(
 }
 
 void update_correction(
-    Logger& logger, AdvancesCorrection& correction, RngTargetDisplay& display,
+    Logger& logger, AdvancesCorrection& correction, RngAdvancesCorrectionOption& option,
     uint64_t target_advance, const BdspActualAdvance& actual,
     uint8_t humanoids, bool clock_trusted, bool auto_correct
 ){
@@ -287,7 +287,12 @@ void update_correction(
         logger.log("The clock was not confirmed before the press, so this attempt is left out of the correction.",
             COLOR_ORANGE);
     }else if (correction.record(logger, actual.offset, humanoids, auto_correct)){
-        display.set_correction(correction.value());
+        int64_t value = std::clamp<int64_t>(correction.value(), option.min_value(), option.max_value());
+        if (value != correction.value()){
+            logger.log("The correction is limited to " + std::to_string(value) + ".", COLOR_ORANGE);
+            correction.reset(value);
+        }
+        option.set((int8_t)value);
     }
 }
 
@@ -329,9 +334,9 @@ BdspAttemptOutcome judge_attempt(
 BdspAttemptOutcome judge_static_attempt(
     SingleSwitchProgramEnvironment& env,
     EventNotificationOption& notification, const std::string& title,
-    const RngStateDisplay& state, RngTargetDisplay& target_display,
+    const RngStateDisplay& state,
     std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
-    AdvancesCorrection& correction, bool auto_correct,
+    AdvancesCorrection& correction, RngAdvancesCorrectionOption& correction_option, bool auto_correct,
     const BdspRngFilterSnapshot& filters,
     const StaticAttempt& attempt, BdspObservedPokemon observed
 ){
@@ -346,7 +351,7 @@ BdspAttemptOutcome judge_static_attempt(
     );
     if (actual.success){
         update_correction(
-            env.logger(), correction, target_display, attempt.target_advance, actual,
+            env.logger(), correction, correction_option, attempt.target_advance, actual,
             attempt.humanoids, attempt.clock_trusted, auto_correct
         );
     }

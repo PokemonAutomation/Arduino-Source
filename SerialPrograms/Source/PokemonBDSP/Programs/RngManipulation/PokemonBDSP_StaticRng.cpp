@@ -82,29 +82,12 @@ StaticRng::StaticRng()
     : POKEMON(
         "<b>" + STRING_POKEMON + ":</b><br>"
         "Save the game outside the cave or Spear Pillar.",
-        {
-            {BdspRngTarget::Azelf,  "azelf",    "Azelf"},
-            {BdspRngTarget::Uxie,   "uxie",     "Uxie"},
-            {BdspRngTarget::Dialga, "dialga",   "Dialga"},
-            {BdspRngTarget::Palkia, "palkia",   "Palkia"},
-        },
-        LockMode::LOCK_WHILE_RUNNING,
-        BdspRngTarget::Azelf
+        std::vector<std::string>{"azelf", "uxie", "dialga", "palkia"},
+        "azelf"
     )
-    , EYE_BOX("Eye Box (outside)")
-    , DRAW_EYE_BOX("Draw the eye box outside at the start:")
     , USE_EYE_BOX("Eye Box Ready")
     , BALL_SELECT("master-ball")
     , ADVANCES_CORRECTION(-100, 60)
-    , DEX_SCROLLING(
-        "<b>Scroll the " + STRING_POKEDEX + " to reach far targets:</b>",
-        LockMode::LOCK_WHILE_RUNNING,
-        true
-    )
-    , DEX_SEARCH_ADVANCES(
-        "Without scrolling the " + STRING_POKEDEX + ", about 67 advances pass each minute.",
-        100
-    )
     , KEEP_GOING_AFTER_HIT(
         "<b>Keep going after a hit:</b> (developer mode)<br>"
         "Any shiny is lost on the reset.",
@@ -128,18 +111,17 @@ StaticRng::StaticRng()
     PA_ADD_OPTION(LEAD_SYNCHRONIZE);
     PA_ADD_OPTION(SYNCHRONIZE_NATURE);
     PA_ADD_OPTION(FILTERS);
-    PA_ADD_OPTION(EYE_BOX);
     PA_ADD_OPTION(DRAW_EYE_BOX);
     PA_ADD_OPTION(USE_EYE_BOX);
+    PA_ADD_OPTION(EYE_BOX);
     PA_ADD_OPTION(BALL_SELECT);
     PA_ADD_OPTION(ADVANCES_CORRECTION);
     PA_ADD_OPTION(AUTO_CORRECT);
-    PA_ADD_OPTION(DEX_SCROLLING);
-    PA_ADD_OPTION(DEX_SEARCH_ADVANCES);
     PA_ADD_OPTION(COLLECTION_DISPLAY);
     PA_ADD_OPTION(STATE_DISPLAY);
     PA_ADD_OPTION(TARGET_DISPLAY);
     PA_ADD_OPTION(MAX_RESETS);
+    PA_ADD_OPTION(DEX_SEARCH_ADVANCES);
     if (STATIC_GLOBALS.DEVELOPER_MODE){
         PA_ADD_OPTION(KEEP_GOING_AFTER_HIT);
     }
@@ -175,10 +157,8 @@ TargetAdvancerConfig StaticRng::inside_advancer_config() const{
     config.humanoids = m_encounter->humanoids;
     //  From leaving the blinks to the Pokemon being made, with a second to plan the press.
     config.lead_seconds = m_encounter->interact_ahead_seconds + 1 + m_encounter->battle_gap_seconds;
-    //  One limit for both: without scrolling, the wait it takes to get that far.
-    config.max_wait_seconds = (double)(uint32_t)DEX_SEARCH_ADVANCES / inside_model().advances_per_second();
-    config.dex_scrolling = DEX_SCROLLING;
-    config.dex_search_advances = DEX_SEARCH_ADVANCES;
+    config.dex_scrolling = true;
+    config.max_target_advances = DEX_SEARCH_ADVANCES;
     return config;
 }
 
@@ -491,7 +471,6 @@ bool StaticRng::aim_inside(
     //  Give up on the target and pick a later one, instead of abandoning the attempt.
     //  After a few in a row, something else is wrong.
     size_t target_tries = 1;
-    size_t state_tries = 0;
     auto pick_another = [&](const std::string& why) -> bool{
         //  With the Pokemon's dialogue box up, the Pokedex can't be used to reach another target.
         if (attempt.interacted){
@@ -575,13 +554,11 @@ bool StaticRng::aim_inside(
         if (!m_advancer.follow_state_with_pokemon(env, context, until)){
             //  Now and then, the state moves from something out of our control.
             //  Before interacting, the state can be found again from new blinks.
-            if (attempt.interacted || state_tries >= 2){
+            if (attempt.interacted){
                 attempt.failure = m_advancer.failure();
                 return false;
             }
-            state_tries++;
-            env.log("The state was lost. Finding it again from new blinks (try "
-                + std::to_string(state_tries) + " of 2).", COLOR_ORANGE);
+            env.log("The state was lost. Finding it again from new blinks.", COLOR_ORANGE);
             if (!m_advancer.find_state_again_with_pokemon(env, context)){
                 attempt.failure = m_advancer.failure();
                 return false;
@@ -677,8 +654,8 @@ BdspAttemptOutcome StaticRng::check_outcome(
     result.radius = 40;
     result.humanoids = m_encounter->humanoids;
     return judge_static_attempt(
-        env, NOTIFICATION_HIT, "Static Target Hit", STATE_DISPLAY, TARGET_DISPLAY,
-        stats.hits, stats.missed, m_correction, AUTO_CORRECT,
+        env, NOTIFICATION_HIT, "Static Target Hit", STATE_DISPLAY,
+        stats.hits, stats.missed, m_correction, ADVANCES_CORRECTION, AUTO_CORRECT,
         attempt.filters, result, observed
     );
 }
@@ -693,7 +670,7 @@ BdspAttemptOutcome StaticRng::run_attempt(SingleSwitchProgramEnvironment& env, P
     reset_displays(COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY);
 
     Attempt attempt(FILTERS.make_snapshot());
-    attempt.pokemon = bdsp_rng_target_info(POKEMON).pokemon;
+    attempt.pokemon = bdsp_rng_target_info(POKEMON.slug()).pokemon;
 
     if (!find_state_outside(env, context, attempt)
         || !walk_in(env, context, attempt)
@@ -722,12 +699,11 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     require_player(env.console, context, BUTTON_B);
 
     m_advancer.reset_run();
-    m_encounter = static_encounter(bdsp_rng_target_info(POKEMON).slug);
+    m_encounter = static_encounter(POKEMON.slug());
     if (m_encounter == nullptr){
         throw InternalProgramError(&env.logger(), PA_CURRENT_FUNCTION, "No encounter is set up for this target.");
     }
     m_correction.reset(ADVANCES_CORRECTION);
-    TARGET_DISPLAY.set_correction(m_correction.value());
 
     ResetLoopConfig loop;
     loop.max_resets = MAX_RESETS;

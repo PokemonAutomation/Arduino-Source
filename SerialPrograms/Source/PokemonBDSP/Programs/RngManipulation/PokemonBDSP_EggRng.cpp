@@ -285,7 +285,7 @@ TargetAdvancerConfig EggRng::advancer_config(double lead_seconds) const{
     config.max_auto_humanoids = 3;
     config.lead_seconds = lead_seconds;
     config.dex_scrolling = true;
-    config.dex_search_advances = DEX_SEARCH_ADVANCES;
+    config.max_target_advances = DEX_SEARCH_ADVANCES;
     return config;
 }
 
@@ -744,7 +744,7 @@ void EggRng::notify_outcome(SingleSwitchProgramEnvironment& env, const Attempt& 
     if (!hit){
         return;
     }
-    //  The seeds and advances aimed at, to look the egg up in PokeFinder.
+    //  The seeds and advances aimed at.
     std::vector<std::pair<std::string, std::string>> fields{
         {"Seeds", attempt.egg_seeds},
         {"Egg Advance", std::to_string(attempt.egg_advance)},

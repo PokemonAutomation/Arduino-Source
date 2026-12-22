@@ -44,12 +44,11 @@ struct TargetAdvancerConfig{
     //  Time from leaving the blinks to the press.
     double lead_seconds = 10;
 
-    //  The longest wait for a target, when not scrolling the Pokedex.
-    double max_wait_seconds = 30 * 60;
+    //  How far ahead to look for a target.
+    uint64_t max_target_advances = 1000000;
 
+    //  Whether to use the Pokedex to reach far targets.
     bool dex_scrolling = false;
-    //  How far ahead to look for a target when scrolling the Pokedex.
-    uint64_t dex_search_advances = 1000000;
     //  Where in the Pokedex list the upper of two seen entries next to each other is,
     //  counted from 1 at the top.
     //  The cursor is stepped between them.

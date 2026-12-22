@@ -407,8 +407,7 @@ bool AdvancesCorrection::record(Logger& logger, int64_t offset, uint8_t humanoid
     m_value += shift;
     logger.log(
         "The last " + std::to_string(m_offsets.size()) + " attempts were " + tostr_fixed(mean, 2)
-        + " advance(s) off on average. Correction is now " + std::to_string(m_value)
-        + ". Set \"Advances Correction\" to this to start from it next time.",
+        + " advance(s) off on average. Correction is now " + std::to_string(m_value) + ".",
         COLOR_BLUE
     );
     m_offsets.clear();

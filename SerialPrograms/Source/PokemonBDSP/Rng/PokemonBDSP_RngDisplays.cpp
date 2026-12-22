@@ -6,6 +6,7 @@
 #include "Common/Cpp/PrettyPrint.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "Pokemon/Resources/Pokemon_PokemonNames.h"
+#include "PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP_RngDisplays.h"
 
 namespace PokemonAutomation{
@@ -17,6 +18,15 @@ using namespace Pokemon;
 
 const char* const NOT_SET = "-";
 
+
+//  "ability" is 0 or 1, or 2 for the hidden ability.
+static std::string ability_name(const std::string& species, uint8_t ability){
+    const RngStats* stats = bdsp_rng_stats().get_nothrow(species);
+    if (stats != nullptr && ability < stats->abilities.size()){
+        return stats->abilities[ability];
+    }
+    return ability == 2 ? "Hidden" : std::to_string(ability + 1);
+}
 
 std::string BdspPokemonDetails::to_string(const std::string& separator) const{
     const PokemonNames* name = get_pokemon_name_nothrow(species);
@@ -31,9 +41,7 @@ std::string BdspPokemonDetails::to_string(const std::string& separator) const{
         ret += separator + (pokemon.gender == BdspGender::Male ? UNICODE_MALE : UNICODE_FEMALE);
     }
     ret += separator + "Nature: " + bdsp_nature_name(pokemon.nature);
-    ret += separator + (pokemon.ability == 2
-        ? std::string("Hidden Ability")
-        : "Ability " + std::to_string(pokemon.ability + 1));
+    ret += separator + "Ability: " + ability_name(species, pokemon.ability);
     ret += separator + "IVs: " + pokemon.ivs.to_string();
     if (size_known){
         ret += separator + "Height: " + std::to_string(pokemon.height);
@@ -45,23 +53,19 @@ std::string BdspPokemonDetails::to_string(const std::string& separator) const{
 
 RngStateDisplay::RngStateDisplay()
     : GroupOption("RNG State", LockMode::READ_ONLY)
-    , state(false, "<b>State:</b>", LockMode::READ_ONLY, NOT_SET, "")
-    , pokefinder_seeds(false, "<b>PokeFinder Seeds:</b>", LockMode::READ_ONLY, NOT_SET, "")
+    , state(false, "<b>Seeds:</b>", LockMode::READ_ONLY, NOT_SET, "")
     , advances(false, "<b>Last Recorded Advance:</b>", LockMode::READ_ONLY, NOT_SET, "")
 {
     PA_ADD_STATIC(state);
-    PA_ADD_STATIC(pokefinder_seeds);
     PA_ADD_STATIC(advances);
 }
 
 void RngStateDisplay::set_state(const Xorshift128State& value, uint64_t advance_count){
-    state.set(value.to_string());
-
     uint64_t seed0 = 0;
     uint64_t seed1 = 0;
     xorshift128_state_to_seed_pair(value, seed0, seed1);
     m_seeds = tostr_hex_padded(16, seed0) + " / " + tostr_hex_padded(16, seed1);
-    pokefinder_seeds.set(m_seeds);
+    state.set(m_seeds);
 
     m_offset = 0;
     set_advances(advance_count);
@@ -82,7 +86,6 @@ std::vector<std::pair<std::string, std::string>> RngStateDisplay::notification_f
 
 void RngStateDisplay::reset(){
     state.set(NOT_SET);
-    pokefinder_seeds.set(NOT_SET);
     advances.set(NOT_SET);
     m_seeds.clear();
     m_offset = 0;
@@ -113,11 +116,9 @@ RngTargetDisplay::RngTargetDisplay()
     : GroupOption("Target", LockMode::READ_ONLY)
     , target_advance(false, "<b>Target Advance:</b>", LockMode::READ_ONLY, NOT_SET, "")
     , details(false, "<b>Details:</b>", LockMode::READ_ONLY, NOT_SET, "")
-    , correction(false, "<b>Advances Correction:</b>", LockMode::READ_ONLY, NOT_SET, "")
 {
     PA_ADD_STATIC(target_advance);
     PA_ADD_STATIC(details);
-    PA_ADD_STATIC(correction);
 }
 
 
@@ -129,9 +130,6 @@ void RngTargetDisplay::set_target(const BdspPokemonDetails& target, uint64_t adv
 void RngTargetDisplay::set_note(const std::string& reason){
     target_advance.set("—");
     details.set(reason);
-}
-void RngTargetDisplay::set_correction(int64_t advances){
-    correction.set(std::to_string(advances) + " advance(s)");
 }
 void RngTargetDisplay::reset(){
     target_advance.set(NOT_SET);

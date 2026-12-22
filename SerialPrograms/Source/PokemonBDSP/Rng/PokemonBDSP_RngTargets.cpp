@@ -92,6 +92,14 @@ const BdspRngTargetInfo& bdsp_rng_target_info(BdspRngTarget target){
     }
     return list[index];
 }
+const BdspRngTargetInfo& bdsp_rng_target_info(const std::string& slug){
+    for (const BdspRngTargetInfo& info : target_list()){
+        if (slug == info.slug){
+            return info;
+        }
+    }
+    throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Unknown RNG target: " + slug);
+}
 
 
 const EnumDropdownDatabase<BdspRngTarget>& BdspRngTarget_Database(){

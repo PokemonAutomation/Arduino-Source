@@ -315,10 +315,12 @@ static TripResult find_state_again(
     Xorshift128 left_rng(recovery.state);
     left_rng.advance(search_from);
     Xorshift128State left_state = left_rng.state();
-    //  Allow up to 240 seconds from coming back to the blinks until the state is found.
-    uint64_t search_max = recovery.clock.advance_at(current_time()) - search_from
-        + (uint64_t)(240 * advances_per_second)
-        + search_margin;
+    //  Look as far as the state can get before a search that starts now times out.
+    auto search_max = [&](const BlinkRecoveryConfig& config) -> uint64_t{
+        return recovery.clock.advance_at(current_time()) - search_from
+            + (uint64_t)((double)config.reidentify_timeout.count() * advances_per_second)
+            + search_margin;
+    };
 
     BlinkRecoveryConfig place_config = blink_config;
     //  With more than one eye, each eye's slot in the tick.
@@ -349,7 +351,7 @@ static TripResult find_state_again(
         };
         placed = reidentify_state_from_blinks(
             env, context, watchers, callbacks, display, close_config,
-            left_state, 0, search_max, narrow
+            left_state, 0, search_max(close_config), narrow
         );
         if (!placed.success){
             env.log("State not found near where expected. Searching the full range.", COLOR_ORANGE);
@@ -359,7 +361,7 @@ static TripResult find_state_again(
     if (!placed.success){
         placed = reidentify_state_from_blinks(
             env, context, watchers, callbacks, display, place_config,
-            left_state, 0, search_max
+            left_state, 0, search_max(place_config)
         );
     }
     if (!placed.success){
@@ -390,11 +392,9 @@ static TripResult find_state_again(
         env.log(why + " Placing the state again from more blinks.", COLOR_ORANGE);
         uint64_t first_base = ret.new_base;
         display.reset();
-        uint64_t wide_max = recovery.clock.advance_at(current_time()) - search_from
-            + (uint64_t)(240 * advances_per_second) + search_margin;
         BlinkRecovery again = reidentify_state_from_blinks(
             env, context, watchers, callbacks, display, place_config,
-            left_state, 0, wide_max
+            left_state, 0, search_max(place_config)
         );
         if (!again.success || !measure(again)){
             ret.failure_reason = "could not place the state again"

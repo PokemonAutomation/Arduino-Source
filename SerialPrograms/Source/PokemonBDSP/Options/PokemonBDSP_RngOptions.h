@@ -105,7 +105,6 @@ public:
 class RngDexSearchAdvancesOption : public SimpleIntegerOption<uint32_t>{
 public:
     RngDexSearchAdvancesOption();
-    RngDexSearchAdvancesOption(const std::string& description, uint32_t min_value);
 };
 
 
