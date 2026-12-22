@@ -491,12 +491,14 @@ else() # macOS and Linux
     endif()
     if (APPLE)
         # prepare onnxruntime if needed
-        set(ONNXRUNTIME_VERSION "1.23.2")
         set(ONNXRUNTIME_WORK_DIR "${REPO_ROOT_DIR}/3rdPartyBinaries")
         if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "arm")
             set(ONNXRUNTIME_ARCH "arm64")
+            set(ONNXRUNTIME_VERSION "1.32.0")
         else()
             set(ONNXRUNTIME_ARCH "x86_64")
+            # ONNX Runtime stopped publishing Intel macOS builds after 1.23.
+            set(ONNXRUNTIME_VERSION "1.23.2")
         endif()
         set(ONNXRUNTIME_LIB_DIR "${ONNXRUNTIME_WORK_DIR}/onnxruntime-osx-${ONNXRUNTIME_ARCH}-${ONNXRUNTIME_VERSION}")
         set(ONNXRUNTIME_LIB_TAR "${ONNXRUNTIME_LIB_DIR}.tgz")
@@ -515,7 +517,7 @@ else() # macOS and Linux
         # NOTE: users can specify their own ONNX_ROOT_PATH (this is the base folder for ONNX) on the command line when evoking cmake.
         # this can be done via -DONNX_ROOT_PATH=/path/to/onnx
 
-        # If the path isn't provided, it'll automatically download the 1.23.0 release to the build folder,
+        # If the path isn't provided, it'll automatically download the 1.32.0 release to the build folder,
         # extract it, and then link it up
 
         # Set the ONNXRUNTIME version and arch, allows for quick updates
@@ -531,7 +533,7 @@ else() # macOS and Linux
             target_link_libraries(SerialProgramsLib PUBLIC ${ONNXRUNTIME_LIBRARIES})
 
         else() # linux, download onnxruntime
-            set(ONNXRUNTIME_VERSION "1.23.0")
+            set(ONNXRUNTIME_VERSION "1.32.0")
             if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "^(arm|arm64|aarch64)")
                 set(ONNXRUNTIME_ARCH "aarch64")
             else()
@@ -543,7 +545,7 @@ else() # macOS and Linux
             set(ONNXRUNTIME_URL "https://github.com/microsoft/onnxruntime/releases/download/v${ONNXRUNTIME_VERSION}/${ONNXRUNTIME_TGZ_NAME}")
 
             # Cache variable is editable by users *and* is properly stored
-            set(ONNX_ROOT_PATH "" CACHE PATH "Path to the root of a pre-installed ONNX Runtime (e.g., /path/to/onnxruntime-linux-x64-1.23.0)")
+            set(ONNX_ROOT_PATH "" CACHE PATH "Path to the root of a pre-installed ONNX Runtime (e.g., /path/to/onnxruntime-linux-x64-1.32.0)")
 
             # Download the onnxruntime if it doesn't exist or if the path is bad
             if(NOT ONNX_ROOT_PATH OR NOT EXISTS "${ONNX_ROOT_PATH}/include/onnxruntime_cxx_api.h")

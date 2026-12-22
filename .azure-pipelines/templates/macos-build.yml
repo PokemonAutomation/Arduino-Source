@@ -240,7 +240,13 @@ stages:
           done
 
           echo "=== Copying ONNX Runtime ==="
-          ONNX_VERSION="1.23.2"
+          # Must match ONNXRUNTIME_VERSION in SerialPrograms/CMakeLists.txt. ONNX Runtime
+          # stopped publishing Intel macOS builds after 1.23.
+          if [ "$LIPO_ARCH" = "arm64" ]; then
+              ONNX_VERSION="1.32.0"
+          else
+              ONNX_VERSION="1.23.2"
+          fi
           REPO_ROOT="$(Pipeline.Workspace)/Arduino-Source-Internal/Repository/Public"
           ONNX_LIB_DIR="$REPO_ROOT/3rdPartyBinaries/onnxruntime-osx-$LIPO_ARCH-$ONNX_VERSION/lib"
           if [ -d "$ONNX_LIB_DIR" ]; then
