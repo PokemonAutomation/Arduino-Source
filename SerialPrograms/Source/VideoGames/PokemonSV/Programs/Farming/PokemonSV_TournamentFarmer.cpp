@@ -104,7 +104,7 @@ TournamentFarmer::TournamentFarmer()
         100, 0
     )
     , TRY_TO_TERASTILLIZE(
-        "<b>Use Terastillization:</b><br>Tera at the start of battle. Will take longer to complete each tournament but may be worth the attack boost.<br>This setting is not necessary if you are running a set specifically made to farm the tournament.",
+        "<b>Use Terastallization:</b><br>Tera at the start of battle. Will take longer to complete each tournament but may be worth the attack boost.<br>This setting is not necessary if you are running a set specifically made to farm the tournament.",
         LockMode::UNLOCK_WHILE_RUNNING,
         false
     )
@@ -340,7 +340,7 @@ void TournamentFarmer::run_battle(SingleSwitchProgramEnvironment& env, ProContro
 
     //Assuming the player has a charged orb
     if (TRY_TO_TERASTILLIZE){
-        env.log("Attempting to terastillize.");
+        env.log("Attempting to terastallize.");
         //Open move menu
         pbf_press_button(context, BUTTON_A, 80ms, 400ms);
         pbf_wait(context, 800ms);
@@ -666,7 +666,7 @@ void TournamentFarmer::program(SingleSwitchProgramEnvironment& env, ProControlle
 
     /*
     Preconditions:
-    Last Pokemon Center visited is Mesagzoa West
+    Last Pokemon Center visited is Mesagoza West
     Sylveon only farming build - ideally with fairy tera
     stand in front of tournament entry man
     Ride legendary is not the solo pokemon (in case of loss)

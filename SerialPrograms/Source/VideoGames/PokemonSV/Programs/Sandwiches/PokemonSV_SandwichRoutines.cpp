@@ -340,7 +340,7 @@ bool move_then_recover_sandwich_hand_position(
         return true;
     }
 
-    // if still can't find the sandwich hand, throw a exception
+    // if still can't find the sandwich hand, throw an exception
     dump_image_and_throw_recoverable_exception(
         info, stream,
         SANDWICH_HAND_TYPE_NAMES(hand_type) + "SandwichHandNotDetected",

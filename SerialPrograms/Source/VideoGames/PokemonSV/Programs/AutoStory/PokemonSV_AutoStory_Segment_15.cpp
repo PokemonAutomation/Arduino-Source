@@ -33,7 +33,7 @@ std::string AutoStory_Segment_15::name() const{
 }
 
 std::string AutoStory_Segment_15::start_text() const{
-    return "Start: Defeated Bombirder. At West Province Area One North Pokecenter.";
+    return "Start: Defeated Bombirdier. At West Province Area One North Pokecenter.";
 }
 
 std::string AutoStory_Segment_15::end_text() const{

@@ -185,7 +185,7 @@ void checkpoint_38(
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
         mash_button_till_overworld(env.console, context, BUTTON_A, 360);
         
-        // Gym now defeated. now in Cascaraffa gym building
+        // Gym now defeated. now in Cascarrafa gym building
         context.wait_for_all_requests();
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);

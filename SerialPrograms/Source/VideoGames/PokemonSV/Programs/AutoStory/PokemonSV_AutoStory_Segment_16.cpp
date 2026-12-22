@@ -137,7 +137,7 @@ void checkpoint_36(
 
         // At this startpoint, no Pokemon show up on minimap/map
 
-        // fly from Cascaraffa Gym to Cascaraffa North Pokecenter
+        // fly from Cascarrafa Gym to Cascarrafa North Pokecenter
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::ZOOM_IN, -0.219, +1, 640ms});
 
         // section 1

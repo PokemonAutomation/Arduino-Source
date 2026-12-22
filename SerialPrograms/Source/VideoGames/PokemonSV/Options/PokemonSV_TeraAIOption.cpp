@@ -18,7 +18,7 @@ TeraAIOption::TeraAIOption()
         "There is no battle AI yet. It will always select the 1st move unless it is blocked by taunt, disable, torment, etc..."
     )
     , TRY_TO_TERASTILLIZE(
-        "<b>Try to Terastillize:</b><br>Try to terastillize if available. Add 4s per try but greatly increase win rate.",
+        "<b>Try to Terastallize:</b><br>Try to terastallize if available. Add 4s per try but greatly increase win rate.",
         LockMode::UNLOCK_WHILE_RUNNING, true
     )
 {

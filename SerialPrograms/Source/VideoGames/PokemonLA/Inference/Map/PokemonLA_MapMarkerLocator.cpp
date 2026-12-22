@@ -123,7 +123,7 @@ double get_orientation_on_map(const ImageViewRGB32& screen, bool avoid_lava_area
     }
 
     // so now the marker end with the index: min_angle_distance_index and (min_angle_distance_index+1)%3 form
-    // the smallest anglular distance between two ends. The other one, min_angle_distance_index+2)%3 must be
+    // the smallest angular distance between two ends. The other one, min_angle_distance_index+2)%3 must be
     // the end where the red marker points to!
     double red_marker_direction = end_angles[(min_angle_distance_index+2)%3];
     cout << "Found red marker direction " << red_marker_direction << endl;

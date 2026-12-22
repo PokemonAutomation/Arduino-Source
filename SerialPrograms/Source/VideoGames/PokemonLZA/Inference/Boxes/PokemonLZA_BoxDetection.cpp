@@ -192,7 +192,7 @@ bool BoxDetector::detect_at_cell(uint8_t cell_idx, const ImageViewRGB32& screen)
     ImageViewRGB32 image_crop = extract_box_reference(screen, box);
 
     if (m_holding_pokemon){
-        // If the box cursor is holding a pokemon, it will be a green downard arrow with white interior.
+        // If the box cursor is holding a pokemon, it will be a green downward arrow with white interior.
         // This green arrow may appear on top of the bottom part of a pokemon on the upper row of the box.
         // If the pokemon above has white bottom part, like a regular-color Spewpa, the arrow white interior
         // blends in with the Spewpa white color and make it impossible to find the arrow interior using

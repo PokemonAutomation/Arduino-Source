@@ -1,4 +1,4 @@
-/*  Sandwich Makter Option
+/*  Sandwich Maker Option
  *
  *  From: https://github.com/PokemonAutomation/
  *

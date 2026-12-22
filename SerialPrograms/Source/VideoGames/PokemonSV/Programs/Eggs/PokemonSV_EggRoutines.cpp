@@ -118,7 +118,7 @@ void handle_egg_hatching(
 }
 
 // Assuming on your legendary ride and camera facing the same direction as the player character,
-// Turning right to do circullar motion to hatch eggs.
+// Turning right to do circular motion to hatch eggs.
 // Function returns when a dialog is detected, meaning an egg is hatching.
 // Throw exception when no egg hatching detected after 10 minutes.
 bool do_egg_cycle_motion(

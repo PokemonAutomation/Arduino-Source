@@ -226,7 +226,7 @@ private:
 
     void remove_closest_point(std::vector<std::pair<size_t, size_t>>& points, double x, double y);
 
-    // call SAM model to compute mask from the given user box and inclusiong and exclusion points.
+    // call SAM model to compute mask from the given user box and inclusion and exclusion points.
     // if SAM session failed or no SAM model loaded, return false
     // if user box is empty or no mask is created, return false
     // return true when the mask is created successfully and saved to `mask_box` and `mask`.

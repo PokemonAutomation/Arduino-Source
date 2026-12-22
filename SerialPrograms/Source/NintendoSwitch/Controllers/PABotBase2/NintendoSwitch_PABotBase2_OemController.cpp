@@ -481,7 +481,7 @@ void PABotBase2_OemController::issue_report(
     };
 
 #if 0
-    //  Purturb results to show the Switch that they are not stuck.
+    //  Perturb results to show the Switch that they are not stuck.
     if (gyro3.time1.accel_x > 0){
         gyro3.time0.accel_x--;
         gyro3.time2.accel_x--;

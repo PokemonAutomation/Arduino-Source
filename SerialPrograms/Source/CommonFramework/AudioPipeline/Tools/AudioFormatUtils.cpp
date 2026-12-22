@@ -96,7 +96,7 @@ void convert_samples_to_float(const QAudioFormat& format, const char* data, size
         );
         break;
     default:
-        std::cout << "Error: Unkwnon sample format in convert_samples_to_float()" << std::endl;
+        std::cout << "Error: Unknown sample format in convert_samples_to_float()" << std::endl;
     }
 }
 

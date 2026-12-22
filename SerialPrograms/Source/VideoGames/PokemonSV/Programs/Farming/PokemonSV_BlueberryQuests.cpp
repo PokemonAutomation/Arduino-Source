@@ -1007,7 +1007,7 @@ void quest_hatch_egg(
     pbf_move_left_joystick(context, {-1, 0}, 160ms, 400ms);
     pbf_press_button(context, BUTTON_L, 160ms, 400ms);
 
-    //Do this after navigating to prevent egg from hatchining enroute
+    //Do this after navigating to prevent egg from hatching enroute
     //Enter box system, navigate to left box, find the first egg, swap it with first pokemon in party
     enter_box_system_from_overworld(env.program_info(), console, context);
     context.wait_for(std::chrono::milliseconds(400));

@@ -336,7 +336,7 @@ void LabelImages::load_image_related_data(const std::string& image_path, size_t 
 
     m_annotation_file_path = image_folder_path + anno_filename;
     if (!Filesystem::exists(m_annotation_file_path)){
-        m_system.logger().log("Annotataion output path, " + m_annotation_file_path + " does not exist yet");
+        m_system.logger().log("Annotation output path, " + m_annotation_file_path + " does not exist yet");
         return;
     }
     std::string json_content;

@@ -3,7 +3,7 @@
  *  From: https://github.com/PokemonAutomation/
  *
  *
- *  We disllow direct use of "std::filesystem" because it's too easy to mess up
+ *  We disallow direct use of "std::filesystem" because it's too easy to mess up
  *  Unicode support.
  *
  *  In this project, we define "char*" and "std::string" as UTF-8. But this is

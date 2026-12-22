@@ -16,7 +16,7 @@ namespace PokemonAutomation{
 class AudioSpectrum;
 class AudioFeed;
 
-//  Base class for an audio inference object to be called perioridically by
+//  Base class for an audio inference object to be called periodically by
 //  inference routines in InferenceRoutines.h.
 class AudioInferenceCallback : public InferenceCallback{
 public:

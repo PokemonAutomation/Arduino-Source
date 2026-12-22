@@ -23,7 +23,7 @@ namespace PokemonSV{
 extern ImageFloatBox MAP_READABLE_AREA;
 
 // Detect the orange arrow pointing up on the lower left corner of the map, when the map is in the fixed view mode.
-// This arrow is used to differentate the rotation view mode.
+// This arrow is used to differentiate the rotation view mode.
 class MapFixedViewDetector : public StaticScreenDetector{
 public:
     MapFixedViewDetector(Color color = COLOR_RED);
@@ -45,7 +45,7 @@ public:
 
 // Detect the orange double-direction arrows pointing sideways on the lower left corner of the map, when the map is
 // in the rotated view mode.
-// This arrow is used to differentate the fixed view mode.
+// This arrow is used to differentiate the fixed view mode.
 class MapRotatedViewDetector : public StaticScreenDetector{
 public:
     MapRotatedViewDetector(Color color = COLOR_RED);

@@ -47,7 +47,7 @@ int read_map_zoom_level(const ImageViewRGB32& screen){
             combine_rgb(0, 0, 0), combine_rgb(200, 200, 255), Color(0), replace_background
         );
         if (pixels_filtered == (size_t)region.width() * (size_t)region.height()){
-            // All pixels are filtered out, so no yellow color. In this case, this is defenitiely not the location
+            // All pixels are filtered out, so no yellow color. In this case, this is definitely not the location
             // of the yellow disk:
             // std::cout << "No yellow disk at " << i << std::endl;
             continue;

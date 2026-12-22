@@ -68,7 +68,7 @@ public:
     //  e.g. "PABotBase2-Pico1W (UART) (2026062701)"
     std::string raw_status_text() const;
 
-    //  It it not safe to call this until "is_ready()" is true.
+    //  It is not safe to call this until "is_ready()" is true.
     const std::vector<ControllerType>& controller_list() noexcept{
         return m_controller_list;
     }

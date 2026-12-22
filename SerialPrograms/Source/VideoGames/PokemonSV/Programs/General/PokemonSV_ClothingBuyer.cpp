@@ -75,7 +75,7 @@ void ClothingBuyer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
     * Can set num category higher or lower and will still work.
     * Lower - can buy only one category by setting to one and starting program on desired clothes type
     * Higher - will take longer to finish as it will repeat an already purchased category
-    * Stop conditions: Out of money/lp, hit catogory count
+    * Stop conditions: Out of money/lp, hit category count
     */
 
     uint8_t category_rotation_count = 0;

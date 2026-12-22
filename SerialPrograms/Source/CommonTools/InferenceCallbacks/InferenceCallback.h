@@ -21,7 +21,7 @@ enum class InferenceType{
     AUDIO,
 };
 
-//  Base class for an inference object to be called perioridically by
+//  Base class for an inference object to be called periodically by
 //  inference routines in InferenceRoutines.h.
 class InferenceCallback{
     //  Disable these to prevent accidental copying/slicing.
