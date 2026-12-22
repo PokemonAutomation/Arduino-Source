@@ -68,7 +68,7 @@ bool watch_eyes(
 }
 
 
-bool start_blink_watchers(
+bool wait_and_watch_eyes(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     std::vector<BdspEyeTemplate> setups,
     const BlinkSceneConfig& scene, const std::string& scene_name,
@@ -84,9 +84,6 @@ bool start_blink_watchers(
 }
 
 
-//  How many times the eyes are found and watched before giving up on a blink threshold.
-const size_t FIND_EYES_TRIES = 3;
-
 BlinkRecovery recover_state_or_find_eyes_again(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const std::vector<BdspEyeTemplate>& setups,
@@ -95,13 +92,15 @@ BlinkRecovery recover_state_or_find_eyes_again(
     BlinkCollectionDisplay& display,
     BlinkRecoveryConfig config
 ){
+    //  How many times the eyes are found and watched before giving up on a blink threshold.
+    const size_t tries = 3;
     for (size_t attempt = 1;; attempt++){
         //  The last try gets the full time.
-        config.give_up_if_noisy = attempt < FIND_EYES_TRIES;
+        config.give_up_if_noisy = attempt < tries;
         BlinkRecovery recovery = recover_state_from_blinks(
             env, context, watchers, callbacks, display, config
         );
-        if (recovery.success || !recovery.no_threshold || attempt >= FIND_EYES_TRIES){
+        if (recovery.success || !recovery.no_threshold || attempt >= tries){
             return recovery;
         }
         env.log("Could not read the blinks. Finding the eyes again.", COLOR_ORANGE);
@@ -152,7 +151,8 @@ bool open_player_blinks(
         if (!wait_for_blink_scene(env, context, player_eye(eye_box), scene, "Overworld blinks")){
             return false;
         }
-        //  The box takes two B presses to close. The first press is made now for a quicker close later
+        //  The box takes two B presses to close.
+        //  The first press is made now, so it closes quicker later.
         pbf_press_button(context, BUTTON_B, 80ms, 600ms);
         context.wait_for_all_requests();
         VideoSnapshot frame = env.console.video().snapshot();

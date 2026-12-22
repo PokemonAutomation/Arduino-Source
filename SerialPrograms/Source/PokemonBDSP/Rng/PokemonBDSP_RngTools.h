@@ -49,7 +49,7 @@ bool watch_eyes(
 );
 
 //  Wait for the scene to settle, then watch the eyes as above.
-bool start_blink_watchers(
+bool wait_and_watch_eyes(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     std::vector<BdspEyeTemplate> setups,
     const BlinkSceneConfig& scene, const std::string& scene_name,
