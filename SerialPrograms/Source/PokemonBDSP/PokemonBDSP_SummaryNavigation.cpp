@@ -129,14 +129,14 @@ void read_open_summary(
         + (nature_read
             ? Pokemon::NATURE_CHECKER_VALUE_STRINGS().get_string(observed.nature)
             : std::string("UNREAD"))
-        + ", gender "
+        //  Genderless species have no gender to read.
         + (observed.gender_known
-            ? std::string(Pokemon::bdsp_gender_name(observed.gender))
-            : std::string("UNREAD"))
+            ? ", gender " + std::string(Pokemon::bdsp_gender_name(observed.gender))
+            : std::string())
         + ", stats " + stat(observed.stats.hp) + "/" + stat(observed.stats.attack)
         + "/" + stat(observed.stats.defense) + "/" + stat(observed.stats.spatk)
         + "/" + stat(observed.stats.spdef) + "/" + stat(observed.stats.speed) + ".",
-        nature_read && observed.gender_known ? COLOR_BLUE : COLOR_ORANGE
+        nature_read ? COLOR_BLUE : COLOR_ORANGE
     );
 }
 

@@ -5,6 +5,7 @@
  */
 #include "Common/Cpp/PrettyPrint.h"
 #include "Pokemon/Pokemon_Strings.h"
+#include "Pokemon/Resources/Pokemon_PokemonNames.h"
 #include "PokemonBDSP_RngDisplays.h"
 
 namespace PokemonAutomation{
@@ -15,6 +16,31 @@ using namespace Pokemon;
 
 
 const char* const NOT_SET = "-";
+
+
+std::string BdspTargetInfo::to_string(const std::string& separator) const{
+    const PokemonNames* name = get_pokemon_name_nothrow(species);
+    std::string ret = name != nullptr ? name->display_name() : species;
+    if (level != 0){
+        ret += " Lv " + std::to_string(level);
+    }
+    if (shiny_known){
+        ret += separator + bdsp_shiny_name(pokemon.shiny);
+    }
+    if (pokemon.gender != BdspGender::Genderless){
+        ret += separator + (pokemon.gender == BdspGender::Male ? UNICODE_MALE : UNICODE_FEMALE);
+    }
+    ret += separator + "Nature: " + bdsp_nature_name(pokemon.nature);
+    ret += separator + (pokemon.ability == 2
+        ? std::string("Hidden Ability")
+        : "Ability " + std::to_string(pokemon.ability + 1));
+    ret += separator + "IVs: " + pokemon.ivs.to_string();
+    if (size_known){
+        ret += separator + "Height: " + std::to_string(pokemon.height);
+        ret += separator + "Weight: " + std::to_string(pokemon.weight);
+    }
+    return ret;
+}
 
 
 static std::string duration_to_string(double seconds){
@@ -58,17 +84,11 @@ void RngStateDisplay::rebase(uint64_t new_base){
     m_offset += new_base;
 }
 
-std::vector<std::pair<std::string, std::string>> RngStateDisplay::notification_fields(
-    uint64_t advance, const std::string& details
-) const{
-    std::vector<std::pair<std::string, std::string>> ret{
+std::vector<std::pair<std::string, std::string>> RngStateDisplay::notification_fields(uint64_t advance) const{
+    return {
         {"Seeds", m_seeds.empty() ? std::string(NOT_SET) : m_seeds},
         {"Advance", std::to_string(from_first_state(advance))},
     };
-    if (!details.empty()){
-        ret.emplace_back("Details", details);
-    }
-    return ret;
 }
 
 void RngStateDisplay::reset(){
@@ -112,28 +132,9 @@ RngTargetDisplay::RngTargetDisplay()
 }
 
 
-static std::string poke_info_str(const BdspPokemonResult& pokemon){
-    std::string ret;
-    if (pokemon.shiny != BdspShiny::None){
-        ret += bdsp_shiny_name(pokemon.shiny);
-        ret += " ";
-    }
-    switch (pokemon.gender){
-    case BdspGender::Male:   ret += UNICODE_MALE + " "; break;
-    case BdspGender::Female: ret += UNICODE_FEMALE + " "; break;
-    default: break;
-    }
-    ret += bdsp_nature_name(pokemon.nature);
-    ret += pokemon.ability == 2
-        ? std::string(" Hidden Ability")
-        : " Ability " + std::to_string(pokemon.ability + 1);
-    ret += " " + pokemon.ivs.to_string();
-    return ret;
-}
-
-void RngTargetDisplay::set_target(const BdspPokemonResult& pokemon, uint64_t advance_count){
+void RngTargetDisplay::set_target(const BdspTargetInfo& target, uint64_t advance_count){
     target_advance.set(tostr_u_commas((int64_t)advance_count));
-    details.set(poke_info_str(pokemon));
+    details.set(target.to_string());
 }
 
 void RngTargetDisplay::set_note(const std::string& reason){

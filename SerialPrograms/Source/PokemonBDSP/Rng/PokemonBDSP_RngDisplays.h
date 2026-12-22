@@ -22,6 +22,28 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
+//  A target, or the Pokemon that was made, as shown in the logs, the Target panel and notifications.
+struct BdspTargetInfo{
+    BdspTargetInfo() = default;
+    BdspTargetInfo(std::string p_species, const Pokemon::BdspPokemonResult& p_pokemon)
+        : species(std::move(p_species))
+        , pokemon(p_pokemon)
+    {}
+
+    std::string species;        //  slug
+    Pokemon::BdspPokemonResult pokemon;
+    uint8_t level = 0;          //  0 to leave it out
+    //  Whether "pokemon" has these set. They are left out if not.
+    bool shiny_known = true;
+    bool size_known = true;     //  height and weight
+    //  Added in parentheses when the target is logged, if not empty.
+    std::string log_note;
+
+    //  Genderless species have no gender in the list.
+    std::string to_string(const std::string& separator = ", ") const;
+};
+
+
 //  Shows the first state found, and counts every advance from it.
 //  When the program moves on to a later state, rebase() keeps the count going from the first state.
 //  It also keeps the first state's seeds and how far the program's current state is past it.
@@ -44,11 +66,9 @@ public:
     //  The first state's seeds.
     const std::string& seeds() const{ return m_seeds; }
     //  For a notification: the first state's seeds,
-    //  the advance counted from that state, then "details" if not empty.
+    //  and the advance counted from that state.
     //  Pass "advance" as the program counts it.
-    std::vector<std::pair<std::string, std::string>> notification_fields(
-        uint64_t advance, const std::string& details = ""
-    ) const;
+    std::vector<std::pair<std::string, std::string>> notification_fields(uint64_t advance) const;
 
     void reset();
 
@@ -82,7 +102,7 @@ class RngTargetDisplay : public GroupOption{
 public:
     RngTargetDisplay();
 
-    void set_target(const Pokemon::BdspPokemonResult& pokemon, uint64_t advances);
+    void set_target(const BdspTargetInfo& target, uint64_t advances);
     void set_note(const std::string& reason);
     void set_correction(int64_t advances);
 

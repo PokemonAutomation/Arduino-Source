@@ -20,6 +20,7 @@
 #include <vector>
 #include "CommonFramework/Language.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
+#include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 #include "CommonFramework/Notifications/EventNotificationOption.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.h"
@@ -129,7 +130,7 @@ struct BattleShinyCheck{
 
 //  At the start of a battle, check whether the wild Pokemon ("wild" true)
 //  or the player's own is shiny.
-//  A shiny sends "shiny_notification" with "title" and "details",
+//  A shiny sends "shiny_notification" with "title", "fields" and "target",
 //  and records a video if "take_video" is set.
 BattleShinyCheck check_battle_shiny(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
@@ -137,18 +138,28 @@ BattleShinyCheck check_battle_shiny(
     EventNotificationOption& error_notification,
     EventNotificationOption& shiny_notification,
     const std::string& title,
-    std::vector<std::pair<std::string, std::string>> details,
+    std::vector<std::pair<std::string, std::string>> fields,
+    const BdspTargetInfo& target,
     bool take_video
 );
 
+//  Send "notification" for a shiny, and save "image" to the screenshots folder.
+//  "fields" come first, such as from RngStateDisplay::notification_fields(). Then "target" is described.
+//  If the target was not shiny, a note says that the shiny is something else.
+void send_shiny_notification(
+    SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
+    const std::string& title,
+    std::vector<std::pair<std::string, std::string>> fields,
+    const BdspTargetInfo& target, const ImageViewRGB32& image
+);
+
 //  Send "notification" for a target hit, with a picture of the screen as it is now.
-//  Pass "advance" relative to the current state (not necessarily the original one).
-//  The notification applies an offset to show it relative to the first state found,
-//  and gives that state's seeds.
+//  "fields" come first, as above. Then "made", the Pokemon that was made, is described.
 void send_hit_notification(
     SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
-    const std::string& title, const RngStateDisplay& state,
-    uint64_t advance, const std::string& details
+    const std::string& title,
+    std::vector<std::pair<std::string, std::string>> fields,
+    const BdspTargetInfo& made
 );
 
 //  Catch the wild Pokemon with basic_catcher(), back to the overworld.
@@ -158,6 +169,11 @@ bool catch_wild(
     Language language, const std::string& ball_slug, std::string& failure_reason
 );
 
+
+//  Log the target aimed at. "label" is such as "Target" or "Reel-in target".
+void log_target(
+    Logger& logger, const std::string& label, uint64_t target_advance, const BdspTargetInfo& target
+);
 
 //  After an attempt, log the actual advance against the target.
 void log_advance_offset(Logger& logger, uint64_t target_advance, uint64_t actual_advance);

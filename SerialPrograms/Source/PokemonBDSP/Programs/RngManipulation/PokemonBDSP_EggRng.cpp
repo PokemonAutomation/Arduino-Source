@@ -72,6 +72,17 @@ static std::string hatched_species(const std::string& species, BdspGender gender
     return species;
 }
 
+//  "size_known" is whether the pickup, which decides the height and weight, is included in "egg".
+static BdspTargetInfo egg_info(const std::string& species, const BdspEggResult& egg, bool size_known){
+    BdspTargetInfo ret(hatched_species(species, egg.pokemon.gender), egg.pokemon);
+    ret.shiny_known = egg.pid_known;
+    ret.size_known = size_known;
+    if (!egg.pid_known){
+        ret.log_note = "PID decided at pickup";
+    }
+    return ret;
+}
+
 
 EggRng_Descriptor::EggRng_Descriptor()
     : SingleSwitchProgramDescriptor(
@@ -373,7 +384,8 @@ struct EggRng::Attempt{
     Xorshift128State egg_state;
     uint8_t humanoids = 1;
     bool pickup_aimed = false;
-    BdspPokemonResult aimed;
+    //  For notifications: the egg aimed at, or the one that hatched if it is known to be another.
+    BdspTargetInfo aimed;
     bool hatched = false;
     bool shiny_heard = false;
     VideoSnapshot shiny_screenshot;
@@ -490,20 +502,16 @@ bool EggRng::take_egg_step(
         );
         return hit_advances(hits);
     };
-    auto show_target = [&](uint64_t target_advance){
+    auto describe_target = [&](uint64_t target_advance){
         BdspEggSearcher searcher(m_advancer.recovery().state, attempt.daycare, attempt.tsv);
         searcher.generate(target_advance, attempt.target);
         attempt.target_shiny = attempt.target.pid_known
             && attempt.target.pokemon.shiny != BdspShiny::None;
-        TARGET_DISPLAY.set_target(attempt.target.pokemon, STATE_DISPLAY.from_first_state(target_advance));
-    };
-    auto describe_target = [&]{
-        return "Egg target advance " + std::to_string(m_advancer.target_advance()) + ": "
-            + attempt.target.pokemon.to_string()
-            + (attempt.target.pid_known ? "" : " (PID decided at pickup)");
+        return egg_info(SPECIES.slug(), attempt.target, false);
     };
     if (!reach_and_hold(
-        env, context, m_advancer, config, 2, search, show_target, describe_target,
+        env, context, m_advancer, config, 2, search,
+        TARGET_DISPLAY, STATE_DISPLAY, "Egg target", describe_target,
         "Taking the egg step"
     )){
         attempt.failure = m_advancer.failure();
@@ -572,7 +580,6 @@ bool EggRng::pick_up_egg(
     uint64_t outside = STATIC_GLOBALS.DEVELOPER_MODE ? PICKUP_ADVANCES : DEFAULT_PICKUP_ADVANCES;
     uint64_t span = inside + outside;
     bool pid_rolled = !attempt.target.pid_known;
-    BdspEggResult picked = attempt.target;
     TargetSearch search = [&](const Xorshift128State& state, uint64_t from, uint64_t to){
         BdspEggPickupSearcher searcher(state, pid_rolled, attempt.tsv);
         std::vector<BdspEggPickupHit> hits = searcher.scan(
@@ -586,25 +593,22 @@ bool EggRng::pick_up_egg(
         );
         return hit_advances(hits);
     };
-    auto show_target = [&](uint64_t target_advance){
+    auto describe_target = [&](uint64_t target_advance){
         BdspEggPickupSearcher searcher(m_advancer.recovery().state, pid_rolled, attempt.tsv);
-        picked = attempt.target;
+        BdspEggResult picked = attempt.target;
         bdsp_apply_egg_pickup(picked, searcher.generate(target_advance));
         attempt.target_shiny = picked.pokemon.shiny != BdspShiny::None;
-        TARGET_DISPLAY.set_target(picked.pokemon, STATE_DISPLAY.from_first_state(target_advance));
-    };
-    auto describe_target = [&]{
-        return "Pickup target advance " + std::to_string(m_advancer.target_advance()) + ": "
-            + picked.pokemon.to_string();
+        attempt.aimed = egg_info(SPECIES.slug(), picked, true);
+        return attempt.aimed;
     };
     if (!reach_and_hold(
-        env, context, m_advancer, config, span, search, show_target, describe_target,
+        env, context, m_advancer, config, span, search,
+        TARGET_DISPLAY, STATE_DISPLAY, "Pickup target", describe_target,
         "Leaving for the pickup"
     )){
         attempt.failure = "pickup: " + m_advancer.failure();
         return false;
     }
-    attempt.aimed = picked.pokemon;
     attempt.pickup_seeds = STATE_DISPLAY.seeds();
     attempt.pickup_advance = STATE_DISPLAY.from_first_state(m_advancer.target_advance());
 
@@ -704,6 +708,10 @@ BdspAttemptOutcome EggRng::check_outcome(
             searcher.generate(fits[0], egg);
             if (possible_target_match(attempt.filters, egg) && !pickup_matters(attempt.filters, egg)){
                 env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
+                //  Report the egg that hatched, not the target.
+                attempt.egg_advance = attempt.egg_advance - attempt.target_advance + fits[0];
+                attempt.pickup_aimed = false;
+                attempt.aimed = egg_info(SPECIES.slug(), egg, false);
                 return BdspAttemptOutcome::Hit;
             }
         }
@@ -760,7 +768,7 @@ BdspAttemptOutcome EggRng::run_attempt(
         return abandon_attempt(env.logger(), TARGET_DISPLAY, attempt.failure);
     }
     if (!attempt.pickup_aimed){
-        attempt.aimed = attempt.target.pokemon;
+        attempt.aimed = egg_info(SPECIES.slug(), attempt.target, false);
     }
     //  The egg is given up to 10 minutes to hatch.
     attempt.shiny_heard = hatch_egg_listening_for_shiny(
@@ -778,11 +786,6 @@ void EggRng::notify_outcome(SingleSwitchProgramEnvironment& env, const Attempt& 
     if (!hit){
         return;
     }
-    //  The height and weight are never read, so only what was aimed for can be shown.
-    std::string size = attempt.pickup_aimed
-        ? "\nAimed for a height value of " + std::to_string(attempt.aimed.height)
-            + " and a weight value of " + std::to_string(attempt.aimed.weight) + "."
-        : "";
     //  The seeds and advances aimed at, to look the egg up in PokeFinder.
     std::vector<std::pair<std::string, std::string>> fields{
         {"Seeds", attempt.egg_seeds},
@@ -795,25 +798,19 @@ void EggRng::notify_outcome(SingleSwitchProgramEnvironment& env, const Attempt& 
         fields.emplace_back("Pickup Advance", std::to_string(attempt.pickup_advance));
     }
     if (attempt.shiny_heard){
-        //  A shiny means the egg step hit, so the IVs are the target's.
         const VideoSnapshot& screenshot = attempt.shiny_screenshot;
-        fields.emplace_back("Details", "IVs: " + attempt.aimed.ivs.to_string() + size);
-        send_program_notification(
-            env, NOTIFICATION_SHINY, COLOR_STAR_SHINY, "Shiny Egg Hatched",
-            std::move(fields),
-            "",
-            screenshot ? (ImageViewRGB32)screenshot : ImageViewRGB32(),
-            true
+        send_shiny_notification(
+            env, NOTIFICATION_SHINY, "Shiny Egg Hatched",
+            std::move(fields), attempt.aimed,
+            screenshot ? (ImageViewRGB32)screenshot : ImageViewRGB32()
         );
         return;
     }
-    fields.emplace_back("Details", (attempt.hit_unchecked
-        ? std::string("The egg step hit. Check the shininess by hand.")
-        : std::string("The egg matches the target.")) + size);
-    send_program_notification(
-        env, NOTIFICATION_HIT, COLOR_GREEN, "Egg Target Hatched",
-        std::move(fields),
-        ""
+    if (attempt.hit_unchecked){
+        fields.emplace_back("Note", "The egg step hit. Check the shininess by hand.");
+    }
+    send_hit_notification(
+        env, NOTIFICATION_HIT, "Egg Target Hatched", std::move(fields), attempt.aimed
     );
 }
 

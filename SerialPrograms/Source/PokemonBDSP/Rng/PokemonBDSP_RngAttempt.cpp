@@ -129,17 +129,25 @@ bool reach_and_hold(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     TargetAdvancer& advancer, const TargetAdvancerConfig& config, uint64_t span,
     const TargetSearch& search,
-    const std::function<void(uint64_t target_advance)>& show_target,
-    const std::function<std::string()>& describe_target,
+    RngTargetDisplay& target_display, const RngStateDisplay& state_display,
+    const std::string& label,
+    const std::function<std::optional<BdspTargetInfo>(uint64_t target_advance)>& describe_target,
     const std::string& action,
     const std::function<double()>& seconds_left
 ){
+    std::optional<BdspTargetInfo> target;
+    auto show_target = [&](uint64_t target_advance){
+        target = describe_target(target_advance);
+        if (target){
+            target_display.set_target(*target, state_display.from_first_state(target_advance));
+        }
+    };
     do{
         if (!advancer.reach_target(env, context, config, span, search, seconds_left, show_target)){
             return false;
         }
-        if (describe_target){
-            env.log(describe_target(), COLOR_BLUE);
+        if (target){
+            log_target(env.logger(), label, advancer.target_advance(), *target);
         }
         env.log(action + " at advance " + std::to_string(advancer.press_advance())
             + ", in " + tostr_default(advancer.wait_seconds()) + "s.", COLOR_BLUE);
@@ -258,13 +266,13 @@ BdspAttemptOutcome judge_attempt(
     const RngStateDisplay& state,
     std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
     const BdspActualAdvance& actual, const BdspObservedPokemon& observed,
-    uint64_t target_advance, const BdspPokemonResult& target,
-    const std::function<bool(uint64_t advance, BdspPokemonResult& made)>& actual_wanted
+    uint64_t target_advance, const BdspTargetInfo& target,
+    const std::function<bool(uint64_t advance, BdspTargetInfo& made)>& actual_wanted
 ){
     bool on_target = actual.success && actual.offset == 0;
     if (!actual.success){
         env.log("Could not tell which advance that was: " + actual.failure_reason, COLOR_ORANGE);
-        on_target = consistent_with(target, observed);
+        on_target = consistent_with(target.pokemon, observed);
         env.log(on_target
             ? "What was read matches the target. Counting it as a hit."
             : "What was read is not the target. Counting it as a miss.",
@@ -273,15 +281,15 @@ BdspAttemptOutcome judge_attempt(
     }
     if (on_target){
         hits++;
-        send_hit_notification(env, notification, title, state, target_advance, target.to_string());
+        send_hit_notification(env, notification, title, state.notification_fields(target_advance), target);
         return BdspAttemptOutcome::Hit;
     }
     missed++;
 
-    BdspPokemonResult made;
+    BdspTargetInfo made;
     if (actual.success && actual_wanted(actual.advance, made)){
         env.log("It passes the filters anyway. Stopping.", COLOR_BLUE);
-        send_hit_notification(env, notification, title, state, actual.advance, made.to_string());
+        send_hit_notification(env, notification, title, state.notification_fields(actual.advance), made);
         return BdspAttemptOutcome::Hit;
     }
     return BdspAttemptOutcome::Missed;
