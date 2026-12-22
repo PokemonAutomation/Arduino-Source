@@ -8,12 +8,21 @@
 #define PokemonAutomation_PokemonBDSP_AdvanceClock_H
 
 #include <stdint.h>
+#include <chrono>
 #include "Common/Cpp/Time.h"
 #include "PokemonBDSP_BlinkModel.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonBDSP{
+
+
+inline WallDuration to_duration(double seconds){
+    return std::chrono::duration_cast<WallDuration>(std::chrono::duration<double>(seconds));
+}
+inline double seconds_between(WallClock from, WallClock to){
+    return std::chrono::duration<double>(to - from).count();
+}
 
 
 struct AdvanceClock{

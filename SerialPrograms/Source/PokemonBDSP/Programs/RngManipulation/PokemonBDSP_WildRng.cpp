@@ -368,8 +368,8 @@ struct WildRng::Attempt{
 
     std::string failure;
 
-    BdspTargetInfo info(const BdspWildResult& result) const{
-        BdspTargetInfo ret(area.slots[result.slot].species, result.pokemon);
+    BdspPokemonDetails info(const BdspWildResult& result) const{
+        BdspPokemonDetails ret(area.slots[result.slot].species, result.pokemon);
         ret.log_note = "slot " + std::to_string(result.slot);
         return ret;
     }
@@ -446,21 +446,15 @@ BdspAttemptOutcome WildRng::check_outcome(
     WildRng_Descriptor::Stats& stats = env.current_stats<WildRng_Descriptor::Stats>();
     const BdspWildResult& target = attempt.target;
 
-    BattleShinyCheck shiny = check_battle_shiny(
-        env, context, true, 60s, true,
-        NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny Wild " + STRING_POKEMON,
-        STATE_DISPLAY.notification_fields(m_advancer.target_advance()), attempt.info(target),
-        TAKE_VIDEO
-    );
-    //  Leave a shiny for the user to catch.
-    if (record_shiny(env.logger(), shiny.shiny, target.pokemon, stats.shinies, stats.hits)){
-        return BdspAttemptOutcome::Hit;
-    }
-
     BdspObservedPokemon observed;
-    if (!catch_and_read(env, context, LANGUAGE, BALL_SELECT.slug(), shiny.known, observed)){
-        stats.errors++;
-        return BdspAttemptOutcome::Unverifiable;
+    std::optional<BdspAttemptOutcome> ended = check_wild_battle(
+        env, context, LANGUAGE, BALL_SELECT.slug(),
+        NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny Wild " + STRING_POKEMON,
+        STATE_DISPLAY, m_advancer.target_advance(), attempt.info(target), TAKE_VIDEO,
+        stats.shinies, stats.hits, stats.errors, observed
+    );
+    if (ended){
+        return *ended;
     }
 
     BdspActualAdvance actual = identify_wild_actual_advance(
@@ -474,17 +468,14 @@ BdspAttemptOutcome WildRng::check_outcome(
         );
     }else{
         //  To compare what was read with the target.
-        const RngStats* target_stats = bdsp_rng_stats().get_nothrow(attempt.area.slots[target.slot].species);
-        if (target_stats != nullptr){
-            observed.base_stats = target_stats->base_stats;
-            observed.level = target.pokemon.level;
-        }
+        observed.base_stats = bdsp_species_stats(attempt.area.slots[target.slot].species).base_stats;
+        observed.level = target.pokemon.level;
     }
     return judge_attempt(
         env, NOTIFICATION_HIT, "Wild Target Hit", STATE_DISPLAY,
         stats.hits, stats.missed,
         actual, observed, m_advancer.target_advance(), attempt.info(target),
-        [&](uint64_t advance, BdspTargetInfo& made){
+        [&](uint64_t advance, BdspPokemonDetails& made){
             BdspWildSearcher searcher(m_advancer.recovery().state, attempt.area, 0, attempt.lead);
             BdspWildResult result = searcher.generate(advance);
             made = attempt.info(result);
@@ -495,9 +486,7 @@ BdspAttemptOutcome WildRng::check_outcome(
 
 
 BdspAttemptOutcome WildRng::run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    COLLECTION_DISPLAY.reset();
-    STATE_DISPLAY.reset();
-    TARGET_DISPLAY.reset();
+    reset_displays(COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY);
 
     Attempt attempt(FILTERS.make_snapshot());
     attempt.area = selected_area(env.logger());

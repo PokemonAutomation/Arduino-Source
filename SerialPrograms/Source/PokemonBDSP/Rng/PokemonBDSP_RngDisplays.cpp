@@ -18,7 +18,7 @@ using namespace Pokemon;
 const char* const NOT_SET = "-";
 
 
-std::string BdspTargetInfo::to_string(const std::string& separator) const{
+std::string BdspPokemonDetails::to_string(const std::string& separator) const{
     const PokemonNames* name = get_pokemon_name_nothrow(species);
     std::string ret = name != nullptr ? name->display_name() : species;
     if (level != 0){
@@ -42,17 +42,6 @@ std::string BdspTargetInfo::to_string(const std::string& separator) const{
     return ret;
 }
 
-
-static std::string duration_to_string(double seconds){
-    if (!(seconds >= 0.0)){
-        return NOT_SET;
-    }
-    uint64_t total = (uint64_t)(seconds + 0.5);
-    if (total < 60){
-        return std::to_string(total) + "s";
-    }
-    return std::to_string(total / 60) + "m " + std::to_string(total % 60) + "s";
-}
 
 RngStateDisplay::RngStateDisplay()
     : GroupOption("RNG State", LockMode::READ_ONLY)
@@ -101,7 +90,7 @@ void RngStateDisplay::reset(){
 
 
 
-BlinkCollectionDisplay::BlinkCollectionDisplay(bool blinks_only)
+BlinkCollectionDisplay::BlinkCollectionDisplay()
     : GroupOption("Blink Collection", LockMode::READ_ONLY)
     , progress(false, "<b>Blinks:</b>", LockMode::READ_ONLY, NOT_SET, "")
 {
@@ -132,7 +121,7 @@ RngTargetDisplay::RngTargetDisplay()
 }
 
 
-void RngTargetDisplay::set_target(const BdspTargetInfo& target, uint64_t advance_count){
+void RngTargetDisplay::set_target(const BdspPokemonDetails& target, uint64_t advance_count){
     target_advance.set(tostr_u_commas((int64_t)advance_count));
     details.set(target.to_string());
 }
@@ -150,6 +139,13 @@ void RngTargetDisplay::reset(){
 }
 
 
+void reset_displays(
+    BlinkCollectionDisplay& collection, RngStateDisplay& state, RngTargetDisplay& target
+){
+    collection.reset();
+    state.reset();
+    target.reset();
+}
 
 
 }

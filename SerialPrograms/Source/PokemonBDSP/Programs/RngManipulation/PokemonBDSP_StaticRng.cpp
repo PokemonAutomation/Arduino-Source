@@ -40,17 +40,6 @@ const double PLAN_AHEAD_SECONDS = 55;
 const double PRESS_LEAD_SECONDS = 0.5;
 
 
-static WallDuration to_duration(double seconds){
-    return std::chrono::duration_cast<WallDuration>(std::chrono::duration<double>(seconds));
-}
-
-static double seconds_between(WallClock from, WallClock to){
-    return std::chrono::duration<double>(to - from).count();
-}
-
-
-
-
 StaticRng_Descriptor::StaticRng_Descriptor()
     : SingleSwitchProgramDescriptor(
         "PokemonBDSP:StaticRng",
@@ -228,7 +217,7 @@ struct StaticRng::Attempt{
     uint64_t leave_advance = 0;
 
     uint64_t target = 0;
-    BdspTargetInfo target_result;
+    BdspPokemonDetails target_result;
     //  The rolls taken when the Pokemon is made, for it to be made on the target.
     uint64_t rolls_wanted = 0;
 
@@ -307,7 +296,7 @@ bool StaticRng::choose_target(
                 m_advancer.pokemon_state().base_state, attempt.pokemon, 0, synchronize_nature()
             );
             TARGET_DISPLAY.set_target(
-                BdspTargetInfo(attempt.pokemon.species, searcher.generate(target)),
+                BdspPokemonDetails(attempt.pokemon.species, searcher.generate(target)),
                 STATE_DISPLAY.from_first_state(target)
             );
         }
@@ -323,7 +312,7 @@ bool StaticRng::choose_target(
     attempt.have_press = false;
     attempt.interact_times_logged = false;
     BdspStaticSearcher searcher(attempt.base_state, attempt.pokemon, 0, synchronize_nature());
-    attempt.target_result = BdspTargetInfo(attempt.pokemon.species, searcher.generate(attempt.target));
+    attempt.target_result = BdspPokemonDetails(attempt.pokemon.species, searcher.generate(attempt.target));
     TARGET_DISPLAY.set_target(attempt.target_result, STATE_DISPLAY.from_first_state(attempt.target));
     log_target(env.logger(), "Target", attempt.target, attempt.target_result);
     env.log("Pressing in about " + tostr_default(seconds_between(current_time(), estimate_press_time(attempt))) + "s.",
@@ -669,53 +658,29 @@ BdspAttemptOutcome StaticRng::check_outcome(
 ){
     StaticRng_Descriptor::Stats& stats = env.current_stats<StaticRng_Descriptor::Stats>();
 
-    BattleShinyCheck shiny = check_battle_shiny(
-        env, context, true, 60s, true,
-        NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny " + STRING_POKEMON,
-        STATE_DISPLAY.notification_fields(attempt.target), attempt.target_result,
-        TAKE_VIDEO
-    );
-    //  Leave a shiny for the user to catch.
-    if (record_shiny(env.logger(), shiny.shiny, attempt.target_result.pokemon, stats.shinies, stats.hits)){
-        return BdspAttemptOutcome::Hit;
-    }
-
     BdspObservedPokemon observed;
-    if (!catch_and_read(env, context, LANGUAGE, BALL_SELECT.slug(), shiny.known, observed)){
-        stats.errors++;
-        return BdspAttemptOutcome::Unverifiable;
-    }
-    const RngStats* species = bdsp_rng_stats().get_nothrow(attempt.pokemon.species);
-    if (species == nullptr){
-        throw InternalProgramError(
-            &env.logger(), PA_CURRENT_FUNCTION, "No species data for " + attempt.pokemon.species + "."
-        );
-    }
-    observed.base_stats = species->base_stats;
-    observed.level = attempt.pokemon.level;
-
-    BdspActualAdvance actual = identify_actual_advance(
-        attempt.base_state, attempt.pokemon, attempt.target, 40, observed, synchronize_nature()
+    std::optional<BdspAttemptOutcome> ended = check_wild_battle(
+        env, context, LANGUAGE, BALL_SELECT.slug(),
+        NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny " + STRING_POKEMON,
+        STATE_DISPLAY, attempt.target, attempt.target_result, TAKE_VIDEO,
+        stats.shinies, stats.hits, stats.errors, observed
     );
-    if (actual.success){
-        int64_t taken = (int64_t)actual.advance - (int64_t)start_advances();
-        env.log("The " + STRING_POKEMON + " was made with " + std::to_string(taken)
-            + " rolls taken (aimed at " + std::to_string(attempt.rolls_wanted) + ").",
-            COLOR_BLUE);
-        update_correction(
-            env.logger(), m_correction, TARGET_DISPLAY, attempt.target, actual,
-            m_encounter->humanoids, true, AUTO_CORRECT
-        );
+    if (ended){
+        return *ended;
     }
-    return judge_attempt(
-        env, NOTIFICATION_HIT, "Static Target Hit", STATE_DISPLAY,
-        stats.hits, stats.missed,
-        actual, observed, attempt.target, attempt.target_result,
-        [&](uint64_t advance, BdspTargetInfo& made){
-            BdspStaticSearcher searcher(attempt.base_state, attempt.pokemon, 0, synchronize_nature());
-            made = BdspTargetInfo(attempt.pokemon.species, searcher.generate(advance));
-            return bdsp_filter_wants(attempt.filters, made.pokemon);
-        }
+
+    StaticAttempt result;
+    result.base_state = attempt.base_state;
+    result.pokemon = attempt.pokemon;
+    result.synchronize_nature = synchronize_nature();
+    result.target_advance = attempt.target;
+    result.target = attempt.target_result;
+    result.radius = 40;
+    result.humanoids = m_encounter->humanoids;
+    return judge_static_attempt(
+        env, NOTIFICATION_HIT, "Static Target Hit", STATE_DISPLAY, TARGET_DISPLAY,
+        stats.hits, stats.missed, m_correction, AUTO_CORRECT,
+        attempt.filters, result, observed
     );
 }
 
@@ -726,9 +691,7 @@ bool StaticRng::keep_going_after_hit() const{
 
 
 BdspAttemptOutcome StaticRng::run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    COLLECTION_DISPLAY.reset();
-    STATE_DISPLAY.reset();
-    TARGET_DISPLAY.reset();
+    reset_displays(COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY);
 
     Attempt attempt(FILTERS.make_snapshot());
     attempt.pokemon = bdsp_rng_target_info(POKEMON).pokemon;

@@ -139,7 +139,7 @@ BattleShinyCheck check_battle_shiny(
     EventNotificationOption& shiny_notification,
     const std::string& title,
     std::vector<std::pair<std::string, std::string>> fields,
-    const BdspTargetInfo& target,
+    const BdspPokemonDetails& target,
     bool take_video
 );
 
@@ -150,7 +150,7 @@ void send_shiny_notification(
     SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
     const std::string& title,
     std::vector<std::pair<std::string, std::string>> fields,
-    const BdspTargetInfo& target, const ImageViewRGB32& image
+    const BdspPokemonDetails& target, const ImageViewRGB32& image
 );
 
 //  Send "notification" for a target hit, with a picture of the screen as it is now.
@@ -159,7 +159,7 @@ void send_hit_notification(
     SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
     const std::string& title,
     std::vector<std::pair<std::string, std::string>> fields,
-    const BdspTargetInfo& made
+    const BdspPokemonDetails& made
 );
 
 //  Catch the wild Pokemon with basic_catcher(), back to the overworld.
@@ -172,7 +172,7 @@ bool catch_wild(
 
 //  Log the target aimed at. "label" is such as "Target" or "Reel-in target".
 void log_target(
-    Logger& logger, const std::string& label, uint64_t target_advance, const BdspTargetInfo& target
+    Logger& logger, const std::string& label, uint64_t target_advance, const BdspPokemonDetails& target
 );
 
 //  After an attempt, log the actual advance against the target.

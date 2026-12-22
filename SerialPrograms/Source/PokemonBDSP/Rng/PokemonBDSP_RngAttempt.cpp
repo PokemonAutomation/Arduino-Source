@@ -18,6 +18,7 @@
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/Programs/PokemonBDSP_GameEntry.h"
 #include "PokemonBDSP_RngAttempt.h"
+#include "PokemonBDSP_RngDatabases.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -131,11 +132,11 @@ bool reach_and_hold(
     const TargetSearch& search,
     RngTargetDisplay& target_display, const RngStateDisplay& state_display,
     const std::string& label,
-    const std::function<std::optional<BdspTargetInfo>(uint64_t target_advance)>& describe_target,
+    const std::function<std::optional<BdspPokemonDetails>(uint64_t target_advance)>& describe_target,
     const std::string& action,
     const std::function<double()>& seconds_left
 ){
-    std::optional<BdspTargetInfo> target;
+    std::optional<BdspPokemonDetails> target;
     auto show_target = [&](uint64_t target_advance){
         target = describe_target(target_advance);
         if (target){
@@ -227,7 +228,10 @@ bool record_shiny(
 }
 
 
-bool catch_and_read(
+//  In a wild battle, catch the Pokemon, which must not be shiny, and read its summary.
+//  "shiny_known" is whether the shiny check could tell that.
+//  Returns false if it was not caught or its summary could not be reached.
+static bool catch_and_read(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     Language language, const std::string& ball_slug, bool shiny_known,
     BdspObservedPokemon& observed
@@ -244,6 +248,33 @@ bool catch_and_read(
     }
     read_open_summary(env, context, language, false, shiny_known, observed);
     return true;
+}
+
+std::optional<BdspAttemptOutcome> check_wild_battle(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    Language language, const std::string& ball_slug,
+    EventNotificationOption& error_notification,
+    EventNotificationOption& shiny_notification,
+    const std::string& title, const RngStateDisplay& state,
+    uint64_t target_advance, const BdspPokemonDetails& target,
+    bool take_video,
+    std::atomic<uint64_t>& shinies, std::atomic<uint64_t>& hits, std::atomic<uint64_t>& errors,
+    BdspObservedPokemon& observed
+){
+    BattleShinyCheck shiny = check_battle_shiny(
+        env, context, true, 60s, true,
+        error_notification, shiny_notification, title,
+        state.notification_fields(target_advance), target,
+        take_video
+    );
+    if (record_shiny(env.logger(), shiny.shiny, target.pokemon, shinies, hits)){
+        return BdspAttemptOutcome::Hit;
+    }
+    if (!catch_and_read(env, context, language, ball_slug, shiny.known, observed)){
+        errors++;
+        return BdspAttemptOutcome::Unverifiable;
+    }
+    return std::nullopt;
 }
 
 void update_correction(
@@ -266,8 +297,8 @@ BdspAttemptOutcome judge_attempt(
     const RngStateDisplay& state,
     std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
     const BdspActualAdvance& actual, const BdspObservedPokemon& observed,
-    uint64_t target_advance, const BdspTargetInfo& target,
-    const std::function<bool(uint64_t advance, BdspTargetInfo& made)>& actual_wanted
+    uint64_t target_advance, const BdspPokemonDetails& target,
+    const std::function<bool(uint64_t advance, BdspPokemonDetails& made)>& actual_wanted
 ){
     bool on_target = actual.success && actual.offset == 0;
     if (!actual.success){
@@ -286,13 +317,48 @@ BdspAttemptOutcome judge_attempt(
     }
     missed++;
 
-    BdspTargetInfo made;
+    BdspPokemonDetails made;
     if (actual.success && actual_wanted(actual.advance, made)){
         env.log("It passes the filters anyway. Stopping.", COLOR_BLUE);
         send_hit_notification(env, notification, title, state.notification_fields(actual.advance), made);
         return BdspAttemptOutcome::Hit;
     }
     return BdspAttemptOutcome::Missed;
+}
+
+BdspAttemptOutcome judge_static_attempt(
+    SingleSwitchProgramEnvironment& env,
+    EventNotificationOption& notification, const std::string& title,
+    const RngStateDisplay& state, RngTargetDisplay& target_display,
+    std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
+    AdvancesCorrection& correction, bool auto_correct,
+    const BdspRngFilterSnapshot& filters,
+    const StaticAttempt& attempt, BdspObservedPokemon observed
+){
+    //  The target's species, since the starters share one template.
+    const std::string& species = attempt.target.species;
+    observed.base_stats = bdsp_species_stats(species).base_stats;
+    observed.level = attempt.pokemon.level;
+
+    BdspActualAdvance actual = identify_actual_advance(
+        attempt.base_state, attempt.pokemon, attempt.target_advance, attempt.radius,
+        observed, attempt.synchronize_nature
+    );
+    if (actual.success){
+        update_correction(
+            env.logger(), correction, target_display, attempt.target_advance, actual,
+            attempt.humanoids, attempt.clock_trusted, auto_correct
+        );
+    }
+    return judge_attempt(
+        env, notification, title, state, hits, missed,
+        actual, observed, attempt.target_advance, attempt.target,
+        [&](uint64_t advance, BdspPokemonDetails& made){
+            BdspStaticSearcher searcher(attempt.base_state, attempt.pokemon, 0, attempt.synchronize_nature);
+            made = BdspPokemonDetails(species, searcher.generate(advance));
+            return bdsp_filter_wants(filters, made.pokemon);
+        }
+    );
 }
 
 

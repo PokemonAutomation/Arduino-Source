@@ -18,6 +18,7 @@
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_Superscalar.h"
+#include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_Notification.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
@@ -72,8 +73,8 @@ static std::string hatched_species(const std::string& species, BdspGender gender
 }
 
 //  "size_known" is whether the pickup, which decides the height and weight, is included in "egg".
-static BdspTargetInfo egg_info(const std::string& species, const BdspEggResult& egg, bool size_known){
-    BdspTargetInfo ret(hatched_species(species, egg.pokemon.gender), egg.pokemon);
+static BdspPokemonDetails egg_info(const std::string& species, const BdspEggResult& egg, bool size_known){
+    BdspPokemonDetails ret(hatched_species(species, egg.pokemon.gender), egg.pokemon);
     ret.shiny_known = egg.pid_known;
     ret.size_known = size_known;
     if (!egg.pid_known){
@@ -270,11 +271,7 @@ BdspDaycare EggRng::selected_daycare(Logger& logger) const{
     }
 
     const std::string& species = SPECIES.slug();
-    const RngStats* stats = bdsp_rng_stats().get_nothrow(species);
-    if (stats == nullptr){
-        throw UserSetupError(logger, "No species data for " + species + ".");
-    }
-    daycare.gender_ratio = (uint8_t)stats->gender_threshold;
+    daycare.gender_ratio = (uint8_t)bdsp_species_stats(species).gender_threshold;
     daycare.species_from_gender = species_from_gender(species);
 
     daycare.masuda = MASUDA;
@@ -349,7 +346,7 @@ struct EggRng::Attempt{
     uint8_t humanoids = 1;
     bool pickup_aimed = false;
     //  For notifications: the egg aimed at, or the one that hatched if it is known to be another.
-    BdspTargetInfo aimed;
+    BdspPokemonDetails aimed;
     bool hatched = false;
     bool shiny_heard = false;
     VideoSnapshot shiny_screenshot;
@@ -444,7 +441,7 @@ bool EggRng::take_egg_step(
     if (m_state_kept){
         m_state_kept = false;
         WallClock last_press = m_advancer.press_time();
-        double seconds = std::chrono::duration<double>(current_time() - last_press).count();
+        double seconds = seconds_between(last_press, current_time());
         uint64_t margin = (uint64_t)(std::max(seconds, 0.0) * 100) + 10000;
         env.log("Finding the state again from the last egg's.", COLOR_BLUE);
         if (!find_state_again(env, context, attempt, margin)){
@@ -718,9 +715,7 @@ BdspAttemptOutcome EggRng::shiny_hatched(
 BdspAttemptOutcome EggRng::run_attempt(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    COLLECTION_DISPLAY.reset();
-    STATE_DISPLAY.reset();
-    TARGET_DISPLAY.reset();
+    reset_displays(COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY);
 
     attempt.daycare = selected_daycare(env.logger());
     attempt.tsv = (uint16_t)(TID ^ SID);
@@ -781,6 +776,8 @@ void EggRng::notify_outcome(SingleSwitchProgramEnvironment& env, const Attempt& 
 
 void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     EggRng_Descriptor::Stats& stats = env.current_stats<EggRng_Descriptor::Stats>();
+
+    require_player(env.console, context, BUTTON_B);
 
     //  Fail now rather than after the first walk.
     selected_daycare(env.logger());

@@ -291,7 +291,7 @@ struct FishingRng::Attempt{
     uint64_t reel_press = 0;
     uint64_t reel_target = 0;
     bool reel_aimed = false;        //  false if it was reeled in at any advance
-    BdspTargetInfo reel_result;
+    BdspPokemonDetails reel_result;
 
     std::string failure;
 
@@ -356,7 +356,7 @@ bool FishingRng::reach_rod_target(
         }
         return ret;
     };
-    auto describe_target = [&](uint64_t target_advance) -> std::optional<BdspTargetInfo>{
+    auto describe_target = [&](uint64_t target_advance) -> std::optional<BdspPokemonDetails>{
         const Xorshift128State& state = m_advancer.recovery().state;
         Xorshift128 rng(state);
         rng.advance(target_advance);
@@ -375,7 +375,7 @@ bool FishingRng::reach_rod_target(
             TARGET_DISPLAY.set_note("No reel-in target after this rod target.");
             return std::nullopt;
         }
-        BdspTargetInfo planned(species, hits[0].result);
+        BdspPokemonDetails planned(species, hits[0].result);
         planned.log_note = "reel-in target advance " + std::to_string(hits[0].advances);
         return planned;
     };
@@ -461,13 +461,13 @@ bool FishingRng::reach_reel_target(
     };
     auto describe_target = [&](uint64_t target_advance){
         BdspStaticSearcher searcher(m_advancer.recovery().state, tmpl, 0, attempt.lead.synchronize_nature);
-        attempt.reel_result = BdspTargetInfo(species, searcher.generate(target_advance));
+        attempt.reel_result = BdspPokemonDetails(species, searcher.generate(target_advance));
         attempt.reel_result.log_note = any_advance ? "not a target" : "";
         return attempt.reel_result;
     };
     auto seconds_left = [&]{
         double left = MAX_REEL_SECONDS
-            - std::chrono::duration<double>(current_time() - attempt.rod_time).count();
+            - seconds_between(attempt.rod_time, current_time());
         //  Always look at least a little way ahead.
         return std::max(left, 30.0);
     };
@@ -514,21 +514,15 @@ BdspAttemptOutcome FishingRng::check_outcome(
 ){
     FishingRng_Descriptor::Stats& stats = env.current_stats<FishingRng_Descriptor::Stats>();
 
-    BattleShinyCheck shiny = check_battle_shiny(
-        env, context, true, 60s, true,
-        NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny Fished " + STRING_POKEMON,
-        STATE_DISPLAY.notification_fields(attempt.reel_target), attempt.reel_result,
-        TAKE_VIDEO
-    );
-    //  Leave a shiny for the user to catch.
-    if (record_shiny(env.logger(), shiny.shiny, attempt.reel_result.pokemon, stats.shinies, stats.hits)){
-        return BdspAttemptOutcome::Hit;
-    }
-
     BdspObservedPokemon observed;
-    if (!catch_and_read(env, context, LANGUAGE, BALL_SELECT.slug(), shiny.known, observed)){
-        stats.errors++;
-        return BdspAttemptOutcome::Unverifiable;
+    std::optional<BdspAttemptOutcome> ended = check_wild_battle(
+        env, context, LANGUAGE, BALL_SELECT.slug(),
+        NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny Fished " + STRING_POKEMON,
+        STATE_DISPLAY, attempt.reel_target, attempt.reel_result, TAKE_VIDEO,
+        stats.shinies, stats.hits, stats.errors, observed
+    );
+    if (ended){
+        return *ended;
     }
 
     //  Which advance near the reel-in made it.
@@ -547,7 +541,7 @@ BdspAttemptOutcome FishingRng::check_outcome(
     }
     const FishingStatsMatch& match = matches[0];
     std::string expected = attempt.rolled_species(attempt.rod_roll);
-    BdspTargetInfo caught(match.species, match.pokemon);
+    BdspPokemonDetails caught(match.species, match.pokemon);
     caught.level = match.level;
     env.log("Caught (expected " + expected + "): " + caught.to_string() + ".",
         COLOR_BLUE);
@@ -577,9 +571,7 @@ BdspAttemptOutcome FishingRng::check_outcome(
 
 
 BdspAttemptOutcome FishingRng::run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    COLLECTION_DISPLAY.reset();
-    STATE_DISPLAY.reset();
-    TARGET_DISPLAY.reset();
+    reset_displays(COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY);
 
     Attempt attempt(FILTERS.make_snapshot());
     attempt.area = selected_area(env.logger());
