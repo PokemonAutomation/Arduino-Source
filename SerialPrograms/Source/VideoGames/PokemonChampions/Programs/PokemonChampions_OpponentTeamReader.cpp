@@ -10,6 +10,7 @@
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "Pokemon/Pokemon_Strings.h"
+#include "VideoGames/PokemonChampions/Inference/PokemonChampions_BattleFormatReader.h"
 #include "VideoGames/PokemonChampions/Inference/PokemonChampions_TeamPreviewReader.h"
 #include "PokemonChampions_OpponentTeamReader.h"
 
@@ -55,6 +56,7 @@ void OpponentTeamReader::program(SingleSwitchProgramEnvironment& env, ProControl
 
     VideoSnapshot screen = env.console.video().snapshot();
     std::array<std::string, TEAM_PREVIEW_SLOTS> team = read_opponent_team(env.console.logger(), screen);
+    const BattleFormat format = read_battle_format(env.console.logger(), screen);
 
     bool any_read = false;
     for (const std::string& slug : team){
@@ -81,7 +83,9 @@ void OpponentTeamReader::program(SingleSwitchProgramEnvironment& env, ProControl
         }
         opponents += team[slot];
     }
-    const std::string rotomlabs_url = std::format("{}?opp={}", ROTOMLABS_URL, opponents);
+
+    const std::string format_slug = battle_format_slug(format);
+    const std::string rotomlabs_url = std::format("{}?opp={}&format={}", ROTOMLABS_URL, opponents, format_slug);
     env.console.log("RotomLabs: " + rotomlabs_url);
     ROTOMLABS_LINK.set_text(std::format(
         "<a href=\"{}\"><b>Open RotomLabs</b></a> (in your browser)",
@@ -93,6 +97,7 @@ void OpponentTeamReader::program(SingleSwitchProgramEnvironment& env, ProControl
         COLOR_BLUE,
         "Opponent Team",
         {
+            {"Format", battle_format_name(format)},
             {"Opponent Team", summary},
             {"RotomLabs", std::format("[Open RotomLabs]({})", rotomlabs_url)},
         },
