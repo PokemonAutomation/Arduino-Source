@@ -4,59 +4,38 @@
  *
  */
 
+#include <atomic>
 #include <chrono>
+#include <vector>
+#include "Common/Cpp/CancellableScope.h"
 #include "Common/Cpp/PrettyPrint.h"
 #include "Common/Cpp/Time.h"
+#include "CommonFramework/Exceptions/FatalProgramException.h"
+#include "CommonFramework/Exceptions/OperationFailedException.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonTools/Async/InferenceRoutines.h"
+#include "CommonTools/Async/InferenceSession.h"
 #include "CommonTools/VisualDetectors/BlackScreenDetector.h"
 #include "CommonTools/VisualDetectors/FrozenImageDetector.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_Superscalar.h"
+#include "Pokemon/Pokemon_Strings.h"
+#include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_ItemWheelDetector.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_SelectionArrow.h"
-#include "PokemonBDSP/Inference/BoxSystem/PokemonBDSP_BoxDetector.h"
-#include "PokemonBDSP/PokemonBDSP_Navigation.h"
+#include "PokemonBDSP/Inference/Sounds/PokemonBDSP_ShinySoundDetector.h"
+#include "PokemonBDSP/Programs/PokemonBDSP_GameNavigation.h"
+#include "PokemonBDSP/Programs/Eggs/PokemonBDSP_EggFeedback.h"
 #include "PokemonBDSP/Programs/Eggs/PokemonBDSP_EggRoutines.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP_DaycareNavigation.h"
-#include "PokemonBDSP_MapTransition.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 using namespace std::chrono_literals;
-
-
-bool use_first_bag_item(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context, BagPocket pocket
-){
-    if (!open_menu_to(env.console, context, MenuCursorPosition::BAG)){
-        env.log("Could not move the menu cursor to the bag.", COLOR_ORANGE);
-        pbf_mash_button(context, BUTTON_B, 2s);
-        return false;
-    }
-    pbf_press_button(context, BUTTON_A, 160ms, 2000ms);
-    if (!bag_navigate_to_pocket(env.console, context, pocket)
-        || !bag_select_first_item(env.console, context)
-    ){
-        env.log("Could not find the first item in the bag pocket.", COLOR_ORANGE);
-        pbf_mash_button(context, BUTTON_B, 3s);
-        return false;
-    }
-    //  The item's options, then "Use". Its message shows in the bag, which stays open.
-    pbf_press_button(context, BUTTON_A, 160ms, 1000ms);
-    pbf_press_button(context, BUTTON_A, 160ms, 2500ms);
-    //  Close the message, the bag and the menu.
-    pbf_mash_button(context, BUTTON_B, 5s);
-    if (!close_overworld_dialog(env.console, context)){
-        env.log("The item's message did not close.", COLOR_ORANGE);
-        return false;
-    }
-    return true;
-}
 
 
 const ImageFloatBox YES_NO_BOX{0.50, 0.55, 0.40, 0.25};
@@ -168,47 +147,18 @@ bool close_repel_messages(SingleSwitchProgramEnvironment& env, ProControllerCont
 }
 
 
-static double seconds_between(WallClock from, WallClock to){
-    return std::chrono::duration<double>(to - from).count();
-}
-
-//  Returns false if the screen never goes black.
+//  Walk through the door, and wait for the other side to show.
 static bool walk_through_door(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const JoystickPosition& direction
 ){
-    return walk_until_black(env, context, direction, "the Day Care door");
-}
-
-static double log_door_time(SingleSwitchProgramEnvironment& env, const std::string& side, WallClock black_time){
-    double seconds = seconds_between(black_time, current_time());
-    env.log("The " + side + " showed " + tostr_default(seconds) + "s after the screen went black.");
-    return seconds;
-}
-
-static bool enter_exit(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const JoystickPosition& direction, const std::string& side
-){
-    if (!walk_through_door(env, context, direction)){
+    if (!walk_until_faded(env.console, context, direction)
+        || wait_until_shown(env.console, context, current_time()) < 0
+    ){
         return false;
     }
-    WallClock black_time = current_time();
-    if (wait_until_shown(env, context, black_time, "the Day Care door") < 0){
-        return false;
-    }
-    log_door_time(env, side, black_time);
     pbf_wait(context, 500ms);
     return true;
-}
-
-void line_up_with_door(ProControllerContext& context){
-    pbf_press_dpad(context, DPAD_RIGHT, 4000ms, 300ms);
-    pbf_press_dpad(context, DPAD_LEFT, 300ms, 300ms);
-}
-
-bool exit_daycare(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    return enter_exit(env, context, {0, -1}, "outside");
 }
 
 bool line_up_and_exit_daycare(
@@ -219,8 +169,10 @@ bool line_up_and_exit_daycare(
             env.log("Walking back up to the counter to line up again.", COLOR_ORANGE);
             pbf_press_dpad(context, DPAD_UP, 5000ms, 300ms);
         }
-        line_up_with_door(context);
-        if (exit_daycare(env, context)){
+        //  Line up with the door.
+        pbf_press_dpad(context, DPAD_RIGHT, 4000ms, 300ms);
+        pbf_press_dpad(context, DPAD_LEFT, 300ms, 300ms);
+        if (walk_through_door(env, context, {0, -1})){
             return true;
         }
     }
@@ -228,7 +180,7 @@ bool line_up_and_exit_daycare(
 }
 
 bool enter_daycare(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    if (!enter_exit(env, context, {0, 1}, "inside")){
+    if (!walk_through_door(env, context, {0, 1})){
         return false;
     }
     pbf_press_dpad(context, DPAD_UP, 5000ms, 300ms);
@@ -238,7 +190,7 @@ bool enter_daycare(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 bool walk_to_daycare_man(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, double* black_seconds
 ){
-    if (!walk_through_door(env, context, {0, -1})){
+    if (!walk_until_faded(env.console, context, {0, -1})){
         return false;
     }
     WallClock black_time = current_time();
@@ -251,18 +203,19 @@ bool walk_to_daycare_man(
         {{shown, 15ms}}
     );
     if (ret < 0){
-        env.log("The screen stayed black at the Day Care door.", COLOR_ORANGE);
+        env.log("The screen never faded back in.", COLOR_ORANGE);
         return false;
     }
-    double seconds = log_door_time(env, "outside", black_time);
     if (black_seconds != nullptr){
-        *black_seconds = seconds;
+        *black_seconds = std::chrono::duration<double>(current_time() - black_time).count();
     }
     pbf_move_left_joystick(context, {1, -1}, 800ms, 0ms); //  controls are locked for a moment
     return true;
 }
 
-bool reach_egg_selection(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
+//  Talk to the day care man until the Yes/No box appears.
+//  Returns false if he never offers an egg.
+static bool reach_egg_selection(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     //  A short press each box up, then a longer one makes its text print faster.
     pbf_press_button(context, BUTTON_A, 120ms, 80ms);
     pbf_press_button(context, BUTTON_A, 250ms, 150ms);  //  box 1
@@ -290,30 +243,24 @@ bool collect_egg(
         return false;
     }
     if (b_time != WallClock::min()){
-        double asked = seconds_between(b_time, current_time());
+        double asked = std::chrono::duration<double>(current_time() - b_time).count();
         double yes = std::chrono::duration<double>(yes_after_b).count();
         if (asked > yes){
-            env.log("The Day Care Man asked about the egg " + tostr_default(asked)
-                + "s after the B press, later than the yes at " + tostr_default(yes)
-                + "s. The pickup is late too.", COLOR_ORANGE);
+            env.log("The Day Care Man asked too late for the pickup's timing.", COLOR_ORANGE);
         }else{
-            env.log("The Day Care Man asked about the egg " + tostr_default(asked)
-                + "s after the B press. Answering at " + tostr_default(yes) + "s.");
             context.wait_until(b_time + yes_after_b);
         }
     }
-    take_egg(context);
+    //  Take the egg.
+    pbf_mash_button(context, BUTTON_A, 1500ms);
+    pbf_mash_button(context, BUTTON_B, 8000ms);
     return true;
 }
 
 
-void take_egg(ProControllerContext& context){
-    pbf_mash_button(context, BUTTON_A, 1500ms);
-    pbf_mash_button(context, BUTTON_B, 8000ms);
-}
-
-
-bool get_on_bike(
+//  Open the registered item wheel and pick the bike, which is in the "bike" slot.
+//  Returns false if the wheel never opened or closed.
+static bool get_on_bike(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     ShortcutDirection bike, std::string& failure
 ){
@@ -389,7 +336,7 @@ bool hatch_egg(
             return false;
         }
         pbf_wait(context, 500ms);
-        if (!exit_daycare(env, context)){
+        if (!walk_through_door(env, context, {0, -1})){
             failure = "Could not walk back out after the spin went into the Day Care.";
             return false;
         }
@@ -416,7 +363,7 @@ bool return_to_daycare_counter(
     };
 
     walk_to_door();
-    if (!enter_exit(env, context, {0, 1}, "inside") || !walk_to_daycare_man(env, context)){
+    if (!walk_through_door(env, context, {0, 1}) || !walk_to_daycare_man(env, context)){
         failure = "Could not get to the Day Care Man.";
         return false;
     }
@@ -461,40 +408,81 @@ bool pick_up_parent(SingleSwitchProgramEnvironment& env, ProControllerContext& c
 }
 
 
-bool open_box(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    if (!open_menu_to(env.console, context, MenuCursorPosition::POKEMON)){
-        env.log("Could not move the menu cursor to the party.", COLOR_ORANGE);
+bool hatch_egg_listening_for_shiny(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    ShortcutDirection bike, Milliseconds timeout, VideoSnapshot& shiny_screenshot
+){
+    env.log("Getting on the bike and hatching the egg.", COLOR_BLUE);
+
+    //  Listen for the shiny sound the whole time.
+    std::atomic<bool> heard(false);
+    ShinySoundDetector detector(env.console.logger(), [&](float){
+        if (!heard.exchange(true)){
+            shiny_screenshot = env.console.video().snapshot();
+        }
         return false;
+    });
+    std::vector<PeriodicInferenceCallback> callbacks;
+    callbacks.emplace_back(detector);
+
+    try{
+        CancellableHolder<CancellableScope> scope(static_cast<CancellableScope&>(context));
+        InferenceSession session(scope, env.console, callbacks);
+        std::string failure;
+        if (!hatch_egg(env, context, bike, timeout, failure)){
+            //  Stop instead of resetting, so the egg and the screen can be looked at.
+            throw FatalProgramException(
+                ErrorReportMode::SEND_ERROR_REPORT,
+                "The egg did not hatch: " + failure,
+                env.console
+            );
+        }
+        //  The hatch has started, so this only finishes it.
+        hatch_egg(env.console, context, timeout);
+    }catch (OperationFailedException& e){
+        //  Stop instead of resetting, so the egg and the screen can be looked at.
+        throw FatalProgramException(
+            ErrorReportMode::SEND_ERROR_REPORT,
+            "The egg did not hatch: " + e.message(),
+            env.console
+        );
     }
-    pbf_press_button(context, BUTTON_A, 160ms, 1500ms);
-    pbf_press_button(context, BUTTON_R, 160ms, 0ms);
-    context.wait_for_all_requests();
-    BoxWatcher box;
-    if (wait_until(env.console, context, 10s, {{box}}) < 0){
-        env.log("The box never opened.", COLOR_ORANGE);
-        return false;
-    }
-    context.wait_for(500ms);
-    return true;
+    env.log(heard.load()
+        ? "Heard the shiny sound while hatching."
+        : "No shiny sound while hatching.",
+        COLOR_BLUE
+    );
+    return heard.load();
 }
 
 
-bool save_from_menu(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    if (!open_menu(env.console, context)){
-        return false;
+void keep_hatched_pokemon(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    ShortcutDirection bike, uint8_t box_slot
+){
+    env.log("Putting the hatched " + STRING_POKEMON + " in box slot " + std::to_string(box_slot + 1)
+        + ", turning down the next egg, taking the parent back and saving.", COLOR_BLUE);
+    //  Back to the overworld, from the summary if it was read.
+    pbf_mash_button(context, BUTTON_B, 5000ms);
+    overworld_to_box(env.console, context);
+    deposit_party_slot_to_coordinate(context, 1, box_slot / 6, box_slot % 6);
+    box_to_overworld(env.console, context);
+
+    std::string failure;
+    if (!return_to_daycare_counter(env, context, bike, failure)){
+        throw FatalProgramException(ErrorReportMode::SEND_ERROR_REPORT, failure, env.console);
     }
-    pbf_press_button(context, BUTTON_R, 160ms, 0ms);
-    context.wait_for_all_requests();
-    SelectionArrowFinder arrow(env.console.overlay(), YES_NO_BOX, COLOR_YELLOW);
-    if (wait_until(env.console, context, 5000ms, {{arrow}}) < 0){
-        env.log("The save question never came up.", COLOR_ORANGE);
-        pbf_mash_button(context, BUTTON_B, 3s);
-        return false;
+    if (!pick_up_parent(env, context)){
+        throw FatalProgramException(
+            ErrorReportMode::SEND_ERROR_REPORT,
+            "Could not take the parent back from the Day Care Lady.",
+            env.console
+        );
     }
-    pbf_press_button(context, BUTTON_A, 160ms, 0ms);
-    pbf_mash_button(context, BUTTON_B, 5s);
+    save_game(env.console, context);
+    //  Back to the overworld.
+    pbf_mash_button(context, BUTTON_B, 2000ms);
     context.wait_for_all_requests();
-    return true;
 }
 
 

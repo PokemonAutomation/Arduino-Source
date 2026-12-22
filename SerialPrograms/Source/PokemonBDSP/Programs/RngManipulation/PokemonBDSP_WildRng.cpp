@@ -19,15 +19,14 @@
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_LocationsDatabase.h"
 #include "Pokemon/Pokemon_Strings.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/PokemonBDSP_Settings.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
+#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
-#include "PokemonBDSP/Rng/PokemonBDSP_RngExecution.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
-#include "PokemonBDSP/Rng/PokemonBDSP_TargetChase.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_TargetAdvancer.h"
 #include "PokemonBDSP_WildRng.h"
 
 namespace PokemonAutomation{
@@ -36,11 +35,6 @@ namespace PokemonBDSP{
 
 using namespace Pokemon;
 using namespace std::chrono_literals;
-
-
-const uint8_t MAX_AUTO_HUMANOIDS = 100;
-
-const uint8_t DEFAULT_HONEY_DELAY = 3;
 
 
 WildRng_Descriptor::WildRng_Descriptor()
@@ -173,21 +167,20 @@ WildRng::WildRng()
     , HUMANOIDS(
         "<b>Characters that blink:</b><br>"
         "How many people at this location roll for blinks, including the player and ones "
-        "off screen. Zero finds the number from the blinks (up to "
-        + std::to_string(MAX_AUTO_HUMANOIDS) + ").",
+        "off screen. Zero finds the number from the blinks (up to 100).",
         LockMode::LOCK_WHILE_RUNNING,
-        0, 0, MAX_AUTO_HUMANOIDS
+        0, 0, 100
     )
     , ADVANCES_CORRECTION(
         "<b>Advances Correction:</b><br>"
-        "Raise this if attempts keep landing late, and lower it if they land early. "
+        "Raise this if attempts keep coming out late, and lower it if they come out early. "
         "This can change from place to place.",
         LockMode::LOCK_WHILE_RUNNING,
-        0, (int8_t)(-(int)DEFAULT_HONEY_DELAY), 20
+        0, -3, 20
     )
     , AUTO_CORRECT(
         "<b>Correct automatically:</b><br>"
-        "Change the correction above during the run when several attempts in a row land early or late. "
+        "Change the correction above during the run when several attempts in a row come out early or late. "
         "The current value is shown under Target.",
         LockMode::LOCK_WHILE_RUNNING,
         false
@@ -244,7 +237,7 @@ WildRng::WildRng()
         &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
-    , m_chase(COLLECTION_DISPLAY, STATE_DISPLAY)
+    , m_advancer(COLLECTION_DISPLAY, STATE_DISPLAY)
 {
     PA_ADD_OPTION(LANGUAGE);
     PA_ADD_OPTION(GAME_VERSION);
@@ -380,11 +373,8 @@ double WildRng::seconds_left_in_time_of_day() const{
         return -1;
     }
     BdspHourRange hours = time_of_day_hours();
-    double elapsed = std::chrono::duration_cast<std::chrono::duration<double>>(
-        current_time() - m_clock_set_at
-    ).count();
-    double left = (double)(hours.end - hours.start) * 3600 - elapsed - 600;
-    return left > 0 ? left : 0;
+    //  Stop 10 minutes early.
+    return m_clock.seconds_left(hours.end - hours.start, 600);
 }
 
 
@@ -432,20 +422,16 @@ static bool bag_on_honey(SingleSwitchProgramEnvironment& env, ProControllerConte
 //  The game keeps the bag's cursor where it was,
 //  so getting the Honey ready later takes only a few presses.
 static bool leave_bag_on_honey(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    if (!open_menu_to(env.console, context, MenuCursorPosition::BAG)){
-        env.log("Could not move the menu cursor to the bag.", COLOR_ORANGE);
-        pbf_mash_button(context, BUTTON_B, 1s);
+    if (!open_bag_on_first_item(env.console, context, BagPocket::OtherItems)){
+        pbf_mash_button(context, BUTTON_B, 3s);
+        context.wait_for_all_requests();
         return false;
     }
-    //  Open the bag.
-    pbf_press_button(context, BUTTON_A, 160ms, 2000ms);
-    bool ready = bag_navigate_to_pocket(env.console, context, BagPocket::OtherItems)
-        && bag_select_first_item(env.console, context);
     //  Out of the bag, then out of the menu.
     pbf_press_button(context, BUTTON_B, 160ms, 2000ms);
     pbf_press_button(context, BUTTON_B, 160ms, 1500ms);
     context.wait_for_all_requests();
-    return ready;
+    return true;
 }
 
 //  Open the bag and leave the cursor on the Honey, ready to use it.
@@ -490,10 +476,10 @@ struct WildRng::Attempt{
 };
 
 
-TargetChaseConfig WildRng::chase_config() const{
-    TargetChaseConfig config;
+TargetAdvancerConfig WildRng::advancer_config() const{
+    TargetAdvancerConfig config;
     config.humanoids = HUMANOIDS;
-    config.max_auto_humanoids = MAX_AUTO_HUMANOIDS;
+    config.max_auto_humanoids = 100;
     config.lead_seconds = 10;
     config.dex_scrolling = true;
     config.dex_search_advances = DEX_SEARCH_ADVANCES;
@@ -504,8 +490,8 @@ TargetChaseConfig WildRng::chase_config() const{
 bool WildRng::reach_target(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    int64_t honey_delay = std::max<int64_t>(0, DEFAULT_HONEY_DELAY + m_correction.value());
-    uint64_t span = (uint64_t)honey_delay;
+    //  The Honey's encounter is made 3 advances after it is used.
+    uint64_t span = m_correction.apply(3);
 
     TargetSearch search = [&](const Xorshift128State& state, uint64_t from, uint64_t to){
         BdspWildSearcher scanner(state, attempt.area, 0, attempt.lead);
@@ -519,23 +505,23 @@ bool WildRng::reach_target(
         return hit_advances(hits);
     };
     auto show_target = [&](uint64_t target_advance){
-        BdspWildSearcher searcher(m_chase.recovery().state, attempt.area, 0, attempt.lead);
+        BdspWildSearcher searcher(m_advancer.recovery().state, attempt.area, 0, attempt.lead);
         attempt.target = searcher.generate(target_advance);
         TARGET_DISPLAY.set_target(attempt.target.pokemon, STATE_DISPLAY.from_first_state(target_advance));
     };
 
     auto describe_target = [&]{
-        return "Target advance " + std::to_string(m_chase.target_advance()) + ": "
+        return "Target advance " + std::to_string(m_advancer.target_advance()) + ": "
             + attempt.area.slots[attempt.target.slot].species
             + " (slot " + std::to_string(attempt.target.slot) + "), "
             + attempt.target.pokemon.to_string();
     };
 
     if (!reach_and_hold(
-        env, context, m_chase, chase_config(), span, search, show_target, describe_target,
+        env, context, m_advancer, advancer_config(), span, search, show_target, describe_target,
         "Using the Honey", [this]{ return seconds_left_in_time_of_day(); }
     )){
-        attempt.failure = m_chase.failure();
+        attempt.failure = m_advancer.failure();
         return false;
     }
     return true;
@@ -545,14 +531,14 @@ bool WildRng::reach_target(
 bool WildRng::use_honey(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    m_chase.stop_watching();
+    m_advancer.stop_watching();
 
     if (!ready_honey(env, context)){
         attempt.failure = "could not get the Honey ready in the bag";
         return false;
     }
 
-    if (!press_on_time(env, context, m_chase, "Honey used")){
+    if (!press_on_time(env, context, m_advancer, "Honey used")){
         attempt.failure = "getting the Honey ready took past the moment to use it";
         return false;
     }
@@ -569,16 +555,11 @@ BdspAttemptOutcome WildRng::check_outcome(
     BattleShinyCheck shiny = check_battle_shiny(
         env, context, true, 60s, true,
         NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny Wild " + STRING_POKEMON,
-        STATE_DISPLAY.notification_fields(m_chase.target_advance(), target.pokemon.to_string()),
+        STATE_DISPLAY.notification_fields(m_advancer.target_advance(), target.pokemon.to_string()),
         TAKE_VIDEO
     );
-    if (shiny.shiny){
-        //  Leave the shiny for the user to catch.
-        stats.shinies++;
-        if (target.pokemon.shiny != BdspShiny::None){
-            stats.hits++;
-        }
-        env.log("The " + STRING_POKEMON + " is shiny. Stopping without catching it.", COLOR_BLUE);
+    //  Leave a shiny for the user to catch.
+    if (record_shiny(env.logger(), shiny.shiny, target.pokemon, stats.shinies, stats.hits)){
         return BdspAttemptOutcome::Hit;
     }
 
@@ -588,14 +569,14 @@ BdspAttemptOutcome WildRng::check_outcome(
         return BdspAttemptOutcome::Unverifiable;
     }
 
-    BdspHitIdentification hit = identify_wild_hit_advance(
-        m_chase.recovery().state, attempt.area, attempt.lead, bdsp_rng_stats(),
-        m_chase.target_advance(), 20 + 4 * (uint64_t)m_chase.humanoids(), observed
+    BdspActualAdvance actual = identify_wild_actual_advance(
+        m_advancer.recovery().state, attempt.area, attempt.lead, bdsp_rng_stats(),
+        m_advancer.target_advance(), 20 + 4 * (uint64_t)m_advancer.humanoids(), observed
     );
-    if (hit.success){
-        record_landing(
-            env.logger(), m_correction, TARGET_DISPLAY, m_chase.target_advance(), hit,
-            m_chase.humanoids(), m_chase.clock_trusted(), AUTO_CORRECT
+    if (actual.success){
+        update_correction(
+            env.logger(), m_correction, TARGET_DISPLAY, m_advancer.target_advance(), actual,
+            m_advancer.humanoids(), m_advancer.clock_trusted(), AUTO_CORRECT
         );
     }else{
         //  To compare what was read with the target.
@@ -605,14 +586,14 @@ BdspAttemptOutcome WildRng::check_outcome(
             observed.level = target.pokemon.level;
         }
     }
-    return judge_landing(
+    return judge_attempt(
         env, NOTIFICATION_HIT, "Wild Target Hit", STATE_DISPLAY,
         stats.hits, stats.missed,
-        hit, observed, m_chase.target_advance(), target.pokemon,
-        [&](uint64_t advance, BdspPokemonResult& landed){
-            BdspWildSearcher searcher(m_chase.recovery().state, attempt.area, 0, attempt.lead);
+        actual, observed, m_advancer.target_advance(), target.pokemon,
+        [&](uint64_t advance, BdspPokemonResult& made){
+            BdspWildSearcher searcher(m_advancer.recovery().state, attempt.area, 0, attempt.lead);
             BdspWildResult result = searcher.generate(advance);
-            landed = result.pokemon;
+            made = result.pokemon;
             return wanted(attempt.filters, attempt.area, attempt.species, result);
         }
     );
@@ -633,12 +614,8 @@ BdspAttemptOutcome WildRng::run_attempt(SingleSwitchProgramEnvironment& env, Pro
         env.log("Could not leave the bag on the Honey. It will be found when it is needed.",
             COLOR_ORANGE);
     }
-    m_chase.reset_attempt();
-    if (!m_chase.watch_player_eye(env, context, EYE_BOX, DRAW_EYE_BOX, USE_EYE_BOX)){
-        return abandon_attempt(env.logger(), TARGET_DISPLAY, m_chase.failure());
-    }
-    if (!m_chase.solve_state(env, context, chase_config())){
-        return abandon_attempt(env.logger(), TARGET_DISPLAY, m_chase.failure());
+    if (!m_advancer.start_attempt(env, context, EYE_BOX, DRAW_EYE_BOX, USE_EYE_BOX, advancer_config())){
+        return abandon_attempt(env.logger(), TARGET_DISPLAY, m_advancer.failure());
     }
     if (!reach_target(env, context, attempt)
         || !use_honey(env, context, attempt)
@@ -657,7 +634,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
     //  Fail now rather than after the first state recovery.
     selected_area(env.logger());
 
-    m_chase.reset_run();
+    m_advancer.reset_run();
     m_correction.reset(ADVANCES_CORRECTION);
     TARGET_DISPLAY.set_correction(m_correction.value());
 
@@ -668,12 +645,11 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
 
     ResetLoopConfig loop;
     loop.max_resets = MAX_RESETS;
-    loop.chase = &m_chase;
+    loop.advancer = &m_advancer;
     if (set_clock){
         loop.reset_first = true;
         loop.before_reset = [&]{
-            set_clock_hour_from_home(env, context, time_of_day_hours().start);
-            m_clock_set_at = current_time();
+            m_clock.set(env, context, time_of_day_hours().start);
         };
     }
     bool hit = run_reset_loop(

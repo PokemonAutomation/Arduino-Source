@@ -11,7 +11,6 @@
 #include <string>
 #include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "Common/Cpp/Options/EnumDropdownOption.h"
-#include "Common/Cpp/Options/GroupOption.h"
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
 #include "CommonTools/Options/LanguageOCROption.h"
@@ -21,8 +20,10 @@
 #include "Pokemon/Pokemon_BdspEggRng.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
 #include "PokemonBDSP/Options/PokemonBDSP_ShortcutDirection.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
-#include "PokemonBDSP/Rng/PokemonBDSP_TargetChase.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_TargetAdvancer.h"
+#include "PokemonBDSP_EggParentOption.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -38,47 +39,10 @@ public:
 };
 
 
-enum class BdspEggParentItem{
-    None,
-    Everstone,
-    DestinyKnot,
-};
-
 enum class BdspEggCompatibility{
     Low,        //  "The two don't really seem to like each other."
     Medium,     //  "The two seem to get along."
     High,       //  "The two seem to get along very well."
-};
-
-enum class BdspEggOutcome{
-    Abandoned,
-    Missed,
-    Hit,
-    //  The egg seed was hit, but what the pickup decides cannot be checked here.
-    HitUnchecked,
-    //  A shiny hatched. The game is not saved, so the program stops here.
-    ShinyHatched,
-};
-
-
-//  One parent, as it is in the party.
-class BdspEggParentOption : public GroupOption{
-public:
-    explicit BdspEggParentOption(std::string label);
-
-    Pokemon::BdspEggParent parent() const;
-
-public:
-    EnumDropdownOption<Pokemon::BdspEggParentKind> KIND;
-    SimpleIntegerOption<uint8_t> IV_HP;
-    SimpleIntegerOption<uint8_t> IV_ATK;
-    SimpleIntegerOption<uint8_t> IV_DEF;
-    SimpleIntegerOption<uint8_t> IV_SPATK;
-    SimpleIntegerOption<uint8_t> IV_SPDEF;
-    SimpleIntegerOption<uint8_t> IV_SPEED;
-    IntegerEnumDropdownOption ABILITY;
-    IntegerEnumDropdownOption NATURE;
-    EnumDropdownOption<BdspEggParentItem> ITEM;
 };
 
 
@@ -93,7 +57,7 @@ private:
     //  One attempt: what is known so far, passed between its steps.
     struct Attempt;
 
-    BdspEggOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
+    BdspAttemptOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 
     //  The steps of an attempt, in order.
     //  Each returns false with a reason in Attempt::failure if the attempt should be abandoned.
@@ -106,26 +70,25 @@ private:
     //  Pick up the egg, timed to a target advance
     //  if the pickup decides something the filters care about.
     bool pick_up_egg(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-    //  Throws if the egg does not hatch.
-    void hatch(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-    BdspEggOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
+    BdspAttemptOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     //  A shiny hatched: count it, and take a screenshot and video.
-    BdspEggOutcome shiny_hatched(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
+    BdspAttemptOutcome shiny_hatched(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 
-    BdspEggOutcome abandon(SingleSwitchProgramEnvironment& env, const std::string& reason);
+    //  After an attempt, send a notification for a hit or a shiny.
+    void notify_outcome(SingleSwitchProgramEnvironment& env, const Attempt& attempt, bool hit);
 
-    //  After a hatch: put the hatched Pokemon in "box_slot" of the box,
-    //  counted from 0 across each row, go back into the Day Care, take the parent back and save.
-    //  This is where the program starts.
-    //  Throws if any of that fails.
-    void keep_egg(SingleSwitchProgramEnvironment& env, ProControllerContext& context, uint8_t box_slot);
 
     Pokemon::BdspDaycare selected_daycare(Logger& logger) const;
-    uint16_t tsv() const;
-    TargetChaseConfig chase_config(double lead_seconds) const;
+    TargetAdvancerConfig advancer_config(double lead_seconds) const;
 
     //  Watch the eye and find the state. The player must face the camera.
     bool find_state(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
+    //  After a press, find the state again from a few blinks,
+    //  or from scratch if that fails.
+    bool find_state_again(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt,
+        uint64_t margin
+    );
 
     //  With the blinks up, stop watching them
     //  and wait until just before the pickup's B press, when down starts being held.
@@ -172,7 +135,7 @@ private:
     EventNotificationsOption NOTIFICATIONS;
 
     //  After the options, since it keeps references to the displays.
-    TargetChase m_chase;
+    TargetAdvancer m_advancer;
 };
 
 

@@ -15,6 +15,7 @@
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_TargetAdvancer.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -44,6 +45,9 @@ private:
     RngStateDisplay STATE_DISPLAY;
 
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;
+
+    //  After the options, since it keeps references to the displays.
+    TargetAdvancer m_advancer;
 };
 
 

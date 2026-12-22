@@ -14,6 +14,7 @@
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "CommonTools/Async/InferenceRoutines.h"
+#include "CommonTools/VisualDetectors/BlackScreenDetector.h"
 #include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/DateManip/NintendoSwitch_DateManip.h"
@@ -319,6 +320,87 @@ bool bag_select_first_item(VideoStream& stream, ProControllerContext& context){
     }
     stream.log("The bag cursor never wrapped around to the last item.", COLOR_ORANGE);
     return false;
+}
+
+
+bool open_bag_on_first_item(
+    VideoStream& stream, ProControllerContext& context, BagPocket pocket
+){
+    if (!open_menu_to(stream, context, MenuCursorPosition::BAG)){
+        stream.log("Could not move the menu cursor to the bag.", COLOR_ORANGE);
+        return false;
+    }
+    pbf_press_button(context, BUTTON_A, 160ms, 2000ms);
+    if (!bag_navigate_to_pocket(stream, context, pocket)
+        || !bag_select_first_item(stream, context)
+    ){
+        stream.log("Could not find the first item in the bag pocket.", COLOR_ORANGE);
+        return false;
+    }
+    return true;
+}
+
+bool use_first_bag_item(
+    VideoStream& stream, ProControllerContext& context, BagPocket pocket
+){
+    if (!open_bag_on_first_item(stream, context, pocket)){
+        pbf_mash_button(context, BUTTON_B, 3s);
+        return false;
+    }
+    //  The item's options, then "Use". Its message shows in the bag, which stays open.
+    pbf_press_button(context, BUTTON_A, 160ms, 1000ms);
+    pbf_press_button(context, BUTTON_A, 160ms, 2500ms);
+    //  Close the message, the bag and the menu.
+    pbf_mash_button(context, BUTTON_B, 5s);
+    if (!close_overworld_dialog(stream, context)){
+        stream.log("The item's message did not close.", COLOR_ORANGE);
+        return false;
+    }
+    return true;
+}
+
+bool walk_until_faded(
+    VideoStream& stream, ProControllerContext& context,
+    const JoystickPosition& direction, ScreenFade fade, Milliseconds timeout
+){
+    BlackScreenWatcher black(
+        COLOR_RED, {0.1, 0.1, 0.8, 0.8}, 100, 10,
+        BlackScreenWatcher::FinderType::PRESENT, 0ms
+    );
+    DetectorToFinder<WhiteScreenDetector> white(
+        "WhiteScreenWatcher", DetectorToFinder<WhiteScreenDetector>::FinderType::PRESENT, 0ms
+    );
+    VisualInferenceCallback& faded = fade == ScreenFade::White
+        ? static_cast<VisualInferenceCallback&>(white)
+        : static_cast<VisualInferenceCallback&>(black);
+    int ret = run_until<ProControllerContext>(
+        stream, context,
+        [direction, timeout](ProControllerContext& context){
+            pbf_move_left_joystick(context, direction, timeout, 0ms);
+        },
+        {{faded, 15ms}}
+    );
+    if (ret < 0){
+        stream.log("The screen never faded out.", COLOR_ORANGE);
+        return false;
+    }
+    return true;
+}
+
+double wait_until_shown(
+    VideoStream& stream, ProControllerContext& context,
+    WallClock faded_time, ScreenFade fade, Milliseconds timeout
+){
+    BlackScreenOverWatcher black_over;
+    WhiteScreenOverWatcher white_over;
+    VisualInferenceCallback& shown = fade == ScreenFade::White
+        ? static_cast<VisualInferenceCallback&>(white_over)
+        : static_cast<VisualInferenceCallback&>(black_over);
+    if (wait_until(stream, context, timeout, {{shown, 15ms}}) < 0){
+        stream.log("The screen never faded back in.", COLOR_ORANGE);
+        return -1;
+    }
+    return std::chrono::duration<double>(current_time() - faded_time).count();
 }
 
 

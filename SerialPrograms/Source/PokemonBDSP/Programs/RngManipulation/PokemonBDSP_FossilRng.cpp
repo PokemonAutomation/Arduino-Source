@@ -18,11 +18,10 @@
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_Notification.h"
 #include "Pokemon/Pokemon_Strings.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
+#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
-#include "PokemonBDSP/Rng/PokemonBDSP_RngExecution.h"
 #include "PokemonBDSP_FossilRng.h"
 
 namespace PokemonAutomation{
@@ -33,8 +32,6 @@ using namespace Pokemon;
 using namespace std::chrono_literals;
 
 
-const uint8_t MUSEUM_HUMANOIDS = 6;
-
 //  the player's eye box
 const ImageFloatBox MUSEUM_EYE_BOX(0.4766, 0.4630, 0.0260, 0.0490);
 
@@ -43,10 +40,6 @@ static BdspEyeTemplate museum_npc_eye(){
     ImageFloatBox box(0.3104, 0.3269, 0.0219, 0.0417);
     return BdspEyeTemplate{"NPC", box, box, 1};
 }
-
-//  Advances from the last A press to the fossil being made.
-const uint8_t DEFAULT_ACCEPT_ADVANCES = 7;
-
 
 FossilRng_Descriptor::FossilRng_Descriptor()
     : SingleSwitchProgramDescriptor(
@@ -109,13 +102,13 @@ FossilRng::FossilRng()
     )
     , ADVANCES_CORRECTION(
         "<b>Advances Correction:</b><br>"
-        "Raise this if attempts keep landing late, and lower it if they land early.",
+        "Raise this if attempts keep coming out late, and lower it if they come out early.",
         LockMode::LOCK_WHILE_RUNNING,
-        0, (int8_t)(-(int)DEFAULT_ACCEPT_ADVANCES), 60
+        0, -7, 60
     )
     , AUTO_CORRECT(
         "<b>Correct automatically:</b><br>"
-        "Change the correction above during the run when several attempts in a row land early or late. "
+        "Change the correction above during the run when several attempts in a row come out early or late. "
         "The current value is shown under Target.",
         LockMode::LOCK_WHILE_RUNNING,
         false
@@ -157,7 +150,7 @@ FossilRng::FossilRng()
         &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
-    , m_chase(COLLECTION_DISPLAY, STATE_DISPLAY)
+    , m_advancer(COLLECTION_DISPLAY, STATE_DISPLAY)
 {
     PA_ADD_OPTION(LANGUAGE);
     PA_ADD_OPTION(FOSSIL);
@@ -190,9 +183,10 @@ BdspStaticTemplate FossilRng::selected_fossil(Logger& logger) const{
     return tmpl;
 }
 
-TargetChaseConfig FossilRng::chase_config() const{
-    TargetChaseConfig config;
-    config.humanoids = MUSEUM_HUMANOIDS;
+TargetAdvancerConfig FossilRng::advancer_config() const{
+    TargetAdvancerConfig config;
+    //  Six characters blink at the museum, the player included.
+    config.humanoids = 6;
     config.lead_seconds = 10;
     config.dex_scrolling = true;
     config.dex_search_advances = DEX_SEARCH_ADVANCES;
@@ -200,7 +194,8 @@ TargetChaseConfig FossilRng::chase_config() const{
 }
 
 uint64_t FossilRng::accept_advances() const{
-    return (uint64_t)std::max<int64_t>(0, (int64_t)DEFAULT_ACCEPT_ADVANCES + m_correction.value());
+    //  The fossil is made 7 advances after the last A press.
+    return m_correction.apply(7);
 }
 
 
@@ -223,11 +218,8 @@ bool FossilRng::find_state(
 ){
     pbf_press_dpad(context, DPAD_UP, 40ms, 460ms);
     pbf_press_dpad(context, DPAD_DOWN, 40ms, 460ms);
-    m_chase.reset_attempt();
-    if (!m_chase.watch_player_eye(env, context, MUSEUM_EYE_BOX, nullptr)
-        || !m_chase.solve_state(env, context, chase_config())
-    ){
-        attempt.failure = m_chase.failure();
+    if (!m_advancer.start_attempt(env, context, MUSEUM_EYE_BOX, advancer_config())){
+        attempt.failure = m_advancer.failure();
         return false;
     }
     return true;
@@ -238,21 +230,21 @@ bool FossilRng::reach_target(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
     auto show_target = [&](uint64_t target_advance){
-        BdspStaticSearcher searcher(m_chase.recovery().state, attempt.fossil, 0);
+        BdspStaticSearcher searcher(m_advancer.recovery().state, attempt.fossil, 0);
         attempt.target = searcher.generate(target_advance);
         TARGET_DISPLAY.set_target(attempt.target, STATE_DISPLAY.from_first_state(target_advance));
     };
     auto describe_target = [&]{
-        return "Target advance " + std::to_string(m_chase.target_advance()) + ": "
+        return "Target advance " + std::to_string(m_advancer.target_advance()) + ": "
             + attempt.target.to_string();
     };
 
     if (!reach_and_hold(
-        env, context, m_chase, chase_config(), accept_advances(),
+        env, context, m_advancer, advancer_config(), accept_advances(),
         static_target_search(attempt.fossil, attempt.filters, context),
         show_target, describe_target, "Accepting the fossil"
     )){
-        attempt.failure = m_chase.failure();
+        attempt.failure = m_advancer.failure();
         return false;
     }
     return true;
@@ -262,7 +254,7 @@ bool FossilRng::reach_target(
 bool FossilRng::accept_fossil(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    m_chase.stop_watching();
+    m_advancer.stop_watching();
 
     pbf_press_button(context, BUTTON_B, 80ms, 150ms);
     pbf_press_dpad(context, DPAD_UP, 40ms, 300ms);
@@ -271,7 +263,7 @@ bool FossilRng::accept_fossil(
     }
     context.wait_for_all_requests();
 
-    if (!press_on_time(env, context, m_chase, "Fossil accepted")){
+    if (!press_on_time(env, context, m_advancer, "Fossil accepted")){
         attempt.failure = "the talk took past the moment to accept the fossil";
         return false;
     }
@@ -283,7 +275,7 @@ BdspAttemptOutcome FossilRng::check_outcome(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
     FossilRng_Descriptor::Stats& stats = env.current_stats<FossilRng_Descriptor::Stats>();
-    uint64_t target_advance = m_chase.target_advance();
+    uint64_t target_advance = m_advancer.target_advance();
 
     pbf_mash_button(context, BUTTON_B, 10s);
     context.wait_for_all_requests();
@@ -297,12 +289,7 @@ BdspAttemptOutcome FossilRng::check_outcome(
     bool shiny = false;
     VideoSnapshot page;
     bool shiny_known = read_summary_shiny(env, context, shiny, &page);
-    if (shiny_known && shiny){
-        stats.shinies++;
-        if (attempt.target.shiny != BdspShiny::None){
-            stats.hits++;
-        }
-        env.log("The " + STRING_POKEMON + " is shiny. Stopping.", COLOR_BLUE);
+    if (record_shiny(env.logger(), shiny_known && shiny, attempt.target, stats.shinies, stats.hits)){
         send_program_notification(
             env, NOTIFICATION_SHINY, COLOR_STAR_SHINY, "Shiny Fossil",
             STATE_DISPLAY.notification_fields(target_advance),
@@ -318,24 +305,24 @@ BdspAttemptOutcome FossilRng::check_outcome(
     observed.base_stats = bdsp_rng_stats().get_nothrow(attempt.fossil.species)->base_stats;
     observed.level = 1;
 
-    BdspHitIdentification hit = identify_hit_advance(
-        m_chase.recovery().state, attempt.fossil, target_advance,
-        20 + 4 * (uint64_t)m_chase.humanoids(), observed
+    BdspActualAdvance actual = identify_actual_advance(
+        m_advancer.recovery().state, attempt.fossil, target_advance,
+        20 + 4 * (uint64_t)m_advancer.humanoids(), observed
     );
-    if (hit.success){
-        record_landing(
-            env.logger(), m_correction, TARGET_DISPLAY, target_advance, hit,
-            m_chase.humanoids(), m_chase.clock_trusted(), AUTO_CORRECT
+    if (actual.success){
+        update_correction(
+            env.logger(), m_correction, TARGET_DISPLAY, target_advance, actual,
+            m_advancer.humanoids(), m_advancer.clock_trusted(), AUTO_CORRECT
         );
     }
-    return judge_landing(
+    return judge_attempt(
         env, NOTIFICATION_HIT, "Fossil Target Hit", STATE_DISPLAY,
         stats.hits, stats.missed,
-        hit, observed, target_advance, attempt.target,
-        [&](uint64_t advance, BdspPokemonResult& landed){
-            BdspStaticSearcher searcher(m_chase.recovery().state, attempt.fossil, 0);
-            landed = searcher.generate(advance);
-            return bdsp_filter_wants(attempt.filters, landed);
+        actual, observed, target_advance, attempt.target,
+        [&](uint64_t advance, BdspPokemonResult& made){
+            BdspStaticSearcher searcher(m_advancer.recovery().state, attempt.fossil, 0);
+            made = searcher.generate(advance);
+            return bdsp_filter_wants(attempt.filters, made);
         }
     );
 }
@@ -367,14 +354,14 @@ void FossilRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     //  Fail now rather than after the first state recovery.
     selected_fossil(env.logger());
 
-    m_chase.reset_run();
-    m_chase.set_other_eyes({museum_npc_eye()});
+    m_advancer.reset_run();
+    m_advancer.set_other_eyes({museum_npc_eye()});
     m_correction.reset(ADVANCES_CORRECTION);
     TARGET_DISPLAY.set_correction(m_correction.value());
 
     ResetLoopConfig loop;
     loop.max_resets = MAX_RESETS;
-    loop.chase = &m_chase;
+    loop.advancer = &m_advancer;
     bool hit = run_reset_loop(
         env, context, loop, stats.resets, stats.errors,
         [&]{ return run_attempt(env, context); }

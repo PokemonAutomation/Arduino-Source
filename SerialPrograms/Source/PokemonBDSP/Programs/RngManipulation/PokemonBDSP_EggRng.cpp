@@ -8,34 +8,22 @@
 #include <atomic>
 #include <chrono>
 #include <functional>
+#include <memory>
 #include <vector>
-#include "Common/Cpp/CancellableScope.h"
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/PrettyPrint.h"
-#include "CommonFramework/Exceptions/FatalProgramException.h"
-#include "CommonFramework/Exceptions/OperationFailedException.h"
+#include "CommonFramework/StaticGlobals.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
-#include "CommonFramework/StaticGlobals.h"
-#include "CommonTools/Async/InferenceSession.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_Superscalar.h"
-#include "NintendoSwitch/NintendoSwitch_Settings.h"
-#include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_Notification.h"
 #include "Pokemon/Pokemon_Strings.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
-#include "PokemonBDSP/Inference/Sounds/PokemonBDSP_ShinySoundDetector.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
-#include "PokemonBDSP/Programs/PokemonBDSP_GameEntry.h"
-#include "PokemonBDSP/Programs/PokemonBDSP_GameNavigation.h"
-#include "PokemonBDSP/Programs/Eggs/PokemonBDSP_EggFeedback.h"
-#include "PokemonBDSP/Programs/Eggs/PokemonBDSP_EggRoutines.h"
-#include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
+#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
-#include "PokemonBDSP/Rng/PokemonBDSP_RngExecution.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP_DaycareNavigation.h"
 #include "PokemonBDSP_EggRng.h"
@@ -73,14 +61,6 @@ static const StringSelectDatabase& species_database(){
         }
         return ret;
     }();
-    return database;
-}
-
-static IntegerEnumDropdownDatabase make_ability_database(){
-    IntegerEnumDropdownDatabase database;
-    database.add(EnumEntry{0, "1", "Ability 1"});
-    database.add(EnumEntry{1, "2", "Ability 2"});
-    database.add(EnumEntry{2, "hidden", "Hidden Ability"});
     return database;
 }
 
@@ -137,77 +117,6 @@ struct EggRng_Descriptor::Stats : public StatsTracker{
 };
 std::unique_ptr<StatsTracker> EggRng_Descriptor::make_stats() const{
     return std::unique_ptr<StatsTracker>(new Stats());
-}
-
-
-BdspEggParentOption::BdspEggParentOption(std::string label)
-    : GroupOption(std::move(label), LockMode::LOCK_WHILE_RUNNING)
-    , KIND(
-        "<b>Gender:</b>",
-        {
-            {BdspEggParentKind::Male,       "male",       "Male"},
-            {BdspEggParentKind::Female,     "female",     "Female"},
-            {BdspEggParentKind::Genderless, "genderless", "Genderless"},
-            {BdspEggParentKind::Ditto,      "ditto",      "Ditto"},
-        },
-        LockMode::LOCK_WHILE_RUNNING,
-        BdspEggParentKind::Male
-    )
-    , IV_HP     ("<b>HP IV:</b>",      LockMode::LOCK_WHILE_RUNNING, 31, 0, 31)
-    , IV_ATK    ("<b>Atk IV:</b>",     LockMode::LOCK_WHILE_RUNNING, 31, 0, 31)
-    , IV_DEF    ("<b>Def IV:</b>",     LockMode::LOCK_WHILE_RUNNING, 31, 0, 31)
-    , IV_SPATK  ("<b>SpAtk IV:</b>",   LockMode::LOCK_WHILE_RUNNING, 31, 0, 31)
-    , IV_SPDEF  ("<b>SpDef IV:</b>",   LockMode::LOCK_WHILE_RUNNING, 31, 0, 31)
-    , IV_SPEED  ("<b>Speed IV:</b>",   LockMode::LOCK_WHILE_RUNNING, 31, 0, 31)
-    , ABILITY(
-        "<b>Ability:</b>",
-        make_ability_database(),
-        LockMode::LOCK_WHILE_RUNNING,
-        0
-    )
-    , NATURE(
-        "<b>Nature:</b>",
-        bdsp_nature_database(),
-        LockMode::LOCK_WHILE_RUNNING,
-        0
-    )
-    , ITEM(
-        "<b>Held item:</b>",
-        {
-            {BdspEggParentItem::None,        "none",         "None of these"},
-            {BdspEggParentItem::Everstone,   "everstone",    "Everstone"},
-            {BdspEggParentItem::DestinyKnot, "destiny-knot", "Destiny Knot"},
-        },
-        LockMode::LOCK_WHILE_RUNNING,
-        BdspEggParentItem::None
-    )
-{
-    PA_ADD_OPTION(KIND);
-    PA_ADD_OPTION(IV_HP);
-    PA_ADD_OPTION(IV_ATK);
-    PA_ADD_OPTION(IV_DEF);
-    PA_ADD_OPTION(IV_SPATK);
-    PA_ADD_OPTION(IV_SPDEF);
-    PA_ADD_OPTION(IV_SPEED);
-    PA_ADD_OPTION(ABILITY);
-    PA_ADD_OPTION(NATURE);
-    PA_ADD_OPTION(ITEM);
-}
-
-BdspEggParent BdspEggParentOption::parent() const{
-    BdspEggParent parent;
-    parent.kind = KIND;
-    parent.ivs.hp = IV_HP;
-    parent.ivs.attack = IV_ATK;
-    parent.ivs.defense = IV_DEF;
-    parent.ivs.spatk = IV_SPATK;
-    parent.ivs.spdef = IV_SPDEF;
-    parent.ivs.speed = IV_SPEED;
-    parent.ability = (uint8_t)ABILITY.current_value();
-    parent.nature = (uint8_t)NATURE.current_value();
-    parent.everstone = ITEM == BdspEggParentItem::Everstone;
-    parent.destiny_knot = ITEM == BdspEggParentItem::DestinyKnot;
-    return parent;
 }
 
 
@@ -333,7 +242,7 @@ EggRng::EggRng()
         &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
-    , m_chase(COLLECTION_DISPLAY, STATE_DISPLAY)
+    , m_advancer(COLLECTION_DISPLAY, STATE_DISPLAY)
 {
     PA_ADD_OPTION(LANGUAGE);
     PA_ADD_OPTION(TID);
@@ -407,12 +316,8 @@ BdspDaycare EggRng::selected_daycare(Logger& logger) const{
     return daycare;
 }
 
-uint16_t EggRng::tsv() const{
-    return (uint16_t)(TID ^ SID);
-}
-
-TargetChaseConfig EggRng::chase_config(double lead_seconds) const{
-    TargetChaseConfig config;
+TargetAdvancerConfig EggRng::advancer_config(double lead_seconds) const{
+    TargetAdvancerConfig config;
     config.humanoids = 0;
     config.max_auto_humanoids = MAX_HUMANOIDS;
     config.lead_seconds = lead_seconds;
@@ -475,43 +380,48 @@ struct EggRng::Attempt{
     uint64_t pickup_advance = 0;
     Xorshift128State egg_state;
     uint8_t humanoids = 1;
-    WallClock step_time;    //  when the egg step's B press was planned
     bool pickup_aimed = false;
     BdspPokemonResult aimed;
     bool hatched = false;
     bool shiny_heard = false;
     VideoSnapshot shiny_screenshot;
     bool target_shiny = false;
+    //  The egg step hit, but what the pickup decided cannot be checked here.
+    bool hit_unchecked = false;
     std::string failure;
 };
-
-
-BdspEggOutcome EggRng::abandon(SingleSwitchProgramEnvironment& env, const std::string& reason){
-    env.log("Abandoning this attempt: " + reason, COLOR_ORANGE);
-    TARGET_DISPLAY.set_note(reason);
-    return BdspEggOutcome::Abandoned;
-}
 
 
 bool EggRng::find_state(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    m_chase.reset_attempt();
-    if (!m_chase.watch_player_eye(env, context, DAYCARE_EYE_BOX, nullptr)
-        || !m_chase.solve_state(env, context, chase_config(1.0))
-    ){
-        attempt.failure = m_chase.failure();
+    if (!m_advancer.start_attempt(env, context, DAYCARE_EYE_BOX, advancer_config(1.0))){
+        attempt.failure = m_advancer.failure();
         return false;
     }
     return true;
 }
 
 
+bool EggRng::find_state_again(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt,
+    uint64_t margin
+){
+    if (m_advancer.find_state_after_press(env, context, margin)){
+        return true;
+    }
+    env.log("Could not find the state again (" + m_advancer.failure() + "). Finding it from scratch.",
+        COLOR_ORANGE);
+    m_advancer.stop_watching();
+    return find_state(env, context, attempt);
+}
+
+
 bool EggRng::wait_for_press(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    m_chase.stop_watching();
-    WallClock press_time = m_chase.press_time();
+    m_advancer.stop_watching();
+    WallClock press_time = m_advancer.press_time();
     if (!wait_until_moment(context, env.logger(), press_time - 200ms)){
         attempt.failure = "the moment to press had already passed";
         return false;
@@ -527,7 +437,7 @@ bool EggRng::prepare_egg_step(
     pbf_press_dpad(context, DPAD_UP, 160ms, 300ms);
     pbf_press_dpad(context, DPAD_DOWN, 160ms, 300ms);
     //  Super Repel must be at the top.
-    if (!use_first_bag_item(env, context, BagPocket::OtherItems)){
+    if (!use_first_bag_item(env.console, context, BagPocket::OtherItems)){
         attempt.failure = "could not use the Super Repel";
         return false;
     }
@@ -563,27 +473,21 @@ bool EggRng::take_egg_step(
     context.wait_for_all_requests();
 
     //  Without a reset since the last egg, its state is still known.
-    bool found = false;
     if (m_state_kept){
         m_state_kept = false;
-        WallClock last_press = m_chase.press_time();
+        WallClock last_press = m_advancer.press_time();
         double seconds = std::chrono::duration<double>(current_time() - last_press).count();
         uint64_t margin = (uint64_t)(std::max(seconds, 0.0) * 100) + 10000;
-        env.log("Finding the state again from the last egg's, " + tostr_default(seconds)
-            + "s after its last press.", COLOR_BLUE);
-        found = m_chase.find_state_after_press(env, context, last_press, margin);
-        if (!found){
-            env.log("Could not find the state again (" + m_chase.failure()
-                + "). Finding it from scratch.", COLOR_ORANGE);
-            m_chase.stop_watching();
+        env.log("Finding the state again from the last egg's.", COLOR_BLUE);
+        if (!find_state_again(env, context, attempt, margin)){
+            return false;
         }
-    }
-    if (!found && !find_state(env, context, attempt)){
+    }else if (!find_state(env, context, attempt)){
         return false;
     }
 
     //  1 second from leaving the blinks to the press.
-    TargetChaseConfig config = chase_config(1.0);
+    TargetAdvancerConfig config = advancer_config(1.0);
     //  The egg check 2 advances after the press (not based on number of NPCs present).
     TargetSearch search = [&](const Xorshift128State& state, uint64_t from, uint64_t to){
         BdspEggSearcher searcher(state, attempt.daycare, attempt.tsv);
@@ -595,22 +499,22 @@ bool EggRng::take_egg_step(
         return hit_advances(hits);
     };
     auto show_target = [&](uint64_t target_advance){
-        BdspEggSearcher searcher(m_chase.recovery().state, attempt.daycare, attempt.tsv);
+        BdspEggSearcher searcher(m_advancer.recovery().state, attempt.daycare, attempt.tsv);
         searcher.generate(target_advance, attempt.target);
         attempt.target_shiny = attempt.target.pid_known
             && attempt.target.pokemon.shiny != BdspShiny::None;
         TARGET_DISPLAY.set_target(attempt.target.pokemon, STATE_DISPLAY.from_first_state(target_advance));
     };
     auto describe_target = [&]{
-        return "Egg target advance " + std::to_string(m_chase.target_advance()) + ": "
+        return "Egg target advance " + std::to_string(m_advancer.target_advance()) + ": "
             + attempt.target.pokemon.to_string()
             + (attempt.target.pid_known ? "" : " (PID decided at pickup)");
     };
     if (!reach_and_hold(
-        env, context, m_chase, config, 2, search, show_target, describe_target,
+        env, context, m_advancer, config, 2, search, show_target, describe_target,
         "Taking the egg step"
     )){
-        attempt.failure = m_chase.failure();
+        attempt.failure = m_advancer.failure();
         return false;
     }
 
@@ -622,14 +526,13 @@ bool EggRng::take_egg_step(
     ssf_press_button(context, BUTTON_B, 0ms, 80ms, 0ms);
     pbf_wait(context, 800ms);
     context.wait_for_all_requests();
-    env.log("Egg step taken at advance " + std::to_string(m_chase.press_advance()) + ".", COLOR_BLUE);
+    env.log("Egg step taken at advance " + std::to_string(m_advancer.press_advance()) + ".", COLOR_BLUE);
 
-    attempt.target_advance = m_chase.target_advance();
+    attempt.target_advance = m_advancer.target_advance();
     attempt.egg_seeds = STATE_DISPLAY.seeds();
     attempt.egg_advance = STATE_DISPLAY.from_first_state(attempt.target_advance);
-    attempt.egg_state = m_chase.recovery().state;
-    attempt.humanoids = m_chase.humanoids();
-    attempt.step_time = m_chase.press_time();
+    attempt.egg_state = m_advancer.recovery().state;
+    attempt.humanoids = m_advancer.humanoids();
     return true;
 }
 
@@ -665,24 +568,16 @@ bool EggRng::pick_up_egg(
     //  Face the camera without taking a step.
     pbf_press_dpad(context, DPAD_DOWN, 40ms, 200ms);
     //  The state from before the step is known, so a few blinks find it again.
-    if (!m_chase.find_state_after_press(env, context, attempt.step_time, 5000)){
-        env.log("Could not find the state again from before the step ("
-            + m_chase.failure() + "). Finding it from scratch.", COLOR_ORANGE);
-        m_chase.stop_watching();
-        if (!find_state(env, context, attempt)){
-            return false;
-        }
+    if (!find_state_again(env, context, attempt, 5000)){
+        return false;
     }
 
     //  1 second from leaving the blinks to the press.
-    TargetChaseConfig config = chase_config(1.0);
+    TargetAdvancerConfig config = advancer_config(1.0);
     //  Each tick advances once per character: 2 advances with 1 NPC, 3 with 2 NPCs.
-    uint64_t inside = PICKUP_TICKS_BEFORE_DOOR * m_chase.humanoids();
+    uint64_t inside = PICKUP_TICKS_BEFORE_DOOR * m_advancer.humanoids();
     uint64_t outside = STATIC_GLOBALS.DEVELOPER_MODE ? PICKUP_ADVANCES : DEFAULT_PICKUP_ADVANCES;
     uint64_t span = inside + outside;
-    env.log("Aiming the pickup " + std::to_string(span) + " advances after the B press: "
-        + std::to_string(inside) + " inside with " + std::to_string(m_chase.humanoids())
-        + " character(s), and " + std::to_string(outside) + " from the door.");
     bool pid_rolled = !attempt.target.pid_known;
     BdspEggResult picked = attempt.target;
     TargetSearch search = [&](const Xorshift128State& state, uint64_t from, uint64_t to){
@@ -699,33 +594,33 @@ bool EggRng::pick_up_egg(
         return hit_advances(hits);
     };
     auto show_target = [&](uint64_t target_advance){
-        BdspEggPickupSearcher searcher(m_chase.recovery().state, pid_rolled, attempt.tsv);
+        BdspEggPickupSearcher searcher(m_advancer.recovery().state, pid_rolled, attempt.tsv);
         picked = attempt.target;
         bdsp_apply_egg_pickup(picked, searcher.generate(target_advance));
         attempt.target_shiny = picked.pokemon.shiny != BdspShiny::None;
         TARGET_DISPLAY.set_target(picked.pokemon, STATE_DISPLAY.from_first_state(target_advance));
     };
     auto describe_target = [&]{
-        return "Pickup target advance " + std::to_string(m_chase.target_advance()) + ": "
+        return "Pickup target advance " + std::to_string(m_advancer.target_advance()) + ": "
             + picked.pokemon.to_string();
     };
     if (!reach_and_hold(
-        env, context, m_chase, config, span, search, show_target, describe_target,
+        env, context, m_advancer, config, span, search, show_target, describe_target,
         "Leaving for the pickup"
     )){
-        attempt.failure = "pickup: " + m_chase.failure();
+        attempt.failure = "pickup: " + m_advancer.failure();
         return false;
     }
     attempt.aimed = picked.pokemon;
     attempt.pickup_seeds = STATE_DISPLAY.seeds();
-    attempt.pickup_advance = STATE_DISPLAY.from_first_state(m_chase.target_advance());
+    attempt.pickup_advance = STATE_DISPLAY.from_first_state(m_advancer.target_advance());
 
     if (!wait_for_press(env, context, attempt)){
         return false;
     }
     //  Pickup timing starts from here.
     //  Hold the stick down over the B press so the run starts right away.
-    WallClock b_time = m_chase.press_time();
+    WallClock b_time = m_advancer.press_time();
     ssf_press_left_joystick(context, {0, -1}, 200ms, 500ms, 0ms);
     ssf_press_button(context, BUTTON_B, 0ms, 80ms, 0ms);
     double black_seconds = 1.10;
@@ -747,55 +642,7 @@ bool EggRng::pick_up_egg(
 }
 
 
-void EggRng::hatch(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
-){
-    env.log("Getting on the bike and hatching the egg.", COLOR_BLUE);
-
-    //  Listen for the shiny sound the whole time.
-    std::atomic<bool> heard(false);
-    ShinySoundDetector detector(env.console.logger(), [&](float){
-        if (!heard.exchange(true)){
-            attempt.shiny_screenshot = env.console.video().snapshot();
-        }
-        return false;
-    });
-    std::vector<PeriodicInferenceCallback> callbacks;
-    callbacks.emplace_back(detector);
-
-    try{
-        CancellableHolder<CancellableScope> scope(static_cast<CancellableScope&>(context));
-        InferenceSession session(scope, env.console, callbacks);
-        std::string failure;
-        if (!hatch_egg(env, context, BIKE_DIRECTION, HATCH_TIMEOUT, failure)){
-            //  Stop instead of resetting, so the egg and the screen can be looked at.
-            throw FatalProgramException(
-                ErrorReportMode::SEND_ERROR_REPORT,
-                "The egg did not hatch: " + failure,
-                env.console
-            );
-        }
-        //  The hatch has started, so this only finishes it.
-        hatch_egg(env.console, context, HATCH_TIMEOUT);
-    }catch (OperationFailedException& e){
-        //  Stop instead of resetting, so the egg and the screen can be looked at.
-        throw FatalProgramException(
-            ErrorReportMode::SEND_ERROR_REPORT,
-            "The egg did not hatch: " + e.message(),
-            env.console
-        );
-    }
-    attempt.hatched = true;
-    attempt.shiny_heard = heard.load();
-    env.log(attempt.shiny_heard
-        ? "Heard the shiny sound while hatching."
-        : "No shiny sound while hatching.",
-        COLOR_BLUE
-    );
-}
-
-
-BdspEggOutcome EggRng::check_outcome(
+BdspAttemptOutcome EggRng::check_outcome(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
     EggRng_Descriptor::Stats& stats = env.current_stats<EggRng_Descriptor::Stats>();
@@ -803,7 +650,9 @@ BdspEggOutcome EggRng::check_outcome(
     BdspObservedPokemon observed;
     if (!navigate_to_party_summary(env, context, 0)){
         stats.errors++;
-        return abandon(env, "could not reach the hatched " + STRING_POKEMON + "'s summary");
+        return abandon_attempt(
+            env.logger(), TARGET_DISPLAY, "could not reach the hatched " + STRING_POKEMON + "'s summary"
+        );
     }
     read_open_summary(env, context, LANGUAGE, false, false, observed);
     observed.level = 1;
@@ -836,7 +685,7 @@ BdspEggOutcome EggRng::check_outcome(
     bool target_fits = std::find(fits.begin(), fits.end(), attempt.target_advance) != fits.end();
     bool hit = false;
     if (fits.size() == 1){
-        log_landing(env.logger(), attempt.target_advance, fits[0]);
+        log_advance_offset(env.logger(), attempt.target_advance, fits[0]);
         hit = target_fits;
     }else if (fits.empty()){
         env.log("No advance within " + std::to_string(radius) + " of the target makes this egg.",
@@ -862,23 +711,22 @@ BdspEggOutcome EggRng::check_outcome(
             searcher.generate(fits[0], egg);
             if (possible_target_match(attempt.filters, egg) && !pickup_matters(attempt.filters, egg)){
                 env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
-                return BdspEggOutcome::Hit;
+                return BdspAttemptOutcome::Hit;
             }
         }
-        return BdspEggOutcome::Missed;
+        return BdspAttemptOutcome::Missed;
     }
 
     stats.hits++;
     if (attempt.pickup_aimed){
-        env.log("The egg step hit. What the pickup decided (height, weight, and shininess "
-            "without the Masuda method or Shiny Charm) cannot be checked here.", COLOR_BLUE);
-        return BdspEggOutcome::HitUnchecked;
+        env.log("The egg step hit. The pickup cannot be checked here.", COLOR_BLUE);
+        attempt.hit_unchecked = true;
     }
-    return BdspEggOutcome::Hit;
+    return BdspAttemptOutcome::Hit;
 }
 
 
-BdspEggOutcome EggRng::shiny_hatched(
+BdspAttemptOutcome EggRng::shiny_hatched(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
     EggRng_Descriptor::Stats& stats = env.current_stats<EggRng_Descriptor::Stats>();
@@ -898,11 +746,11 @@ BdspEggOutcome EggRng::shiny_hatched(
         pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 5000ms);
         context.wait_for_all_requests();
     }
-    return BdspEggOutcome::ShinyHatched;
+    return BdspAttemptOutcome::Hit;
 }
 
 
-BdspEggOutcome EggRng::run_attempt(
+BdspAttemptOutcome EggRng::run_attempt(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
     COLLECTION_DISPLAY.reset();
@@ -910,18 +758,21 @@ BdspEggOutcome EggRng::run_attempt(
     TARGET_DISPLAY.reset();
 
     attempt.daycare = selected_daycare(env.logger());
-    attempt.tsv = tsv();
+    attempt.tsv = (uint16_t)(TID ^ SID);
 
     if (!prepare_egg_step(env, context, attempt)
         || !take_egg_step(env, context, attempt)
         || !pick_up_egg(env, context, attempt)
     ){
-        return abandon(env, attempt.failure);
+        return abandon_attempt(env.logger(), TARGET_DISPLAY, attempt.failure);
     }
     if (!attempt.pickup_aimed){
         attempt.aimed = attempt.target.pokemon;
     }
-    hatch(env, context, attempt);
+    attempt.shiny_heard = hatch_egg_listening_for_shiny(
+        env, context, BIKE_DIRECTION, HATCH_TIMEOUT, attempt.shiny_screenshot
+    );
+    attempt.hatched = true;
     if (attempt.shiny_heard){
         return shiny_hatched(env, context, attempt);
     }
@@ -929,39 +780,47 @@ BdspEggOutcome EggRng::run_attempt(
 }
 
 
-void EggRng::keep_egg(SingleSwitchProgramEnvironment& env, ProControllerContext& context, uint8_t box_slot){
-    env.log("Putting the hatched " + STRING_POKEMON + " in box slot " + std::to_string(box_slot + 1)
-        + ", turning down the next egg, taking the parent back and saving.", COLOR_BLUE);
-    //  Back to the overworld, from the summary if it was read.
-    pbf_mash_button(context, BUTTON_B, 5000ms);
-    if (!open_box(env, context)){
-        throw FatalProgramException(
-            ErrorReportMode::SEND_ERROR_REPORT,
-            "Could not open the box to put the hatched " + STRING_POKEMON + " away.",
-            env.console
+void EggRng::notify_outcome(SingleSwitchProgramEnvironment& env, const Attempt& attempt, bool hit){
+    if (!hit){
+        return;
+    }
+    //  The height and weight are never read, so only what was aimed for can be shown.
+    std::string size = attempt.pickup_aimed
+        ? "\nAimed for a height value of " + std::to_string(attempt.aimed.height)
+            + " and a weight value of " + std::to_string(attempt.aimed.weight) + "."
+        : "";
+    //  The seeds and advances aimed at, to look the egg up in PokeFinder.
+    std::vector<std::pair<std::string, std::string>> fields{
+        {"Seeds", attempt.egg_seeds},
+        {"Egg Advance", std::to_string(attempt.egg_advance)},
+    };
+    if (attempt.pickup_aimed){
+        if (attempt.pickup_seeds != attempt.egg_seeds){
+            fields.emplace_back("Pickup Seeds", attempt.pickup_seeds);
+        }
+        fields.emplace_back("Pickup Advance", std::to_string(attempt.pickup_advance));
+    }
+    if (attempt.shiny_heard){
+        //  A shiny means the egg step hit, so the IVs are the target's.
+        const VideoSnapshot& screenshot = attempt.shiny_screenshot;
+        fields.emplace_back("Details", "IVs: " + attempt.aimed.ivs.to_string() + size);
+        send_program_notification(
+            env, NOTIFICATION_SHINY, COLOR_STAR_SHINY, "Shiny Egg Hatched",
+            std::move(fields),
+            "",
+            screenshot ? (ImageViewRGB32)screenshot : ImageViewRGB32(),
+            true
         );
+        return;
     }
-    deposit_party_slot_to_coordinate(context, 1, box_slot / 6, box_slot % 6);
-    box_to_overworld(env.console, context);
-
-    std::string failure;
-    if (!return_to_daycare_counter(env, context, BIKE_DIRECTION, failure)){
-        throw FatalProgramException(ErrorReportMode::SEND_ERROR_REPORT, failure, env.console);
-    }
-    if (!pick_up_parent(env, context)){
-        throw FatalProgramException(
-            ErrorReportMode::SEND_ERROR_REPORT,
-            "Could not take the parent back from the Day Care Lady.",
-            env.console
-        );
-    }
-    if (!save_from_menu(env, context)){
-        throw FatalProgramException(
-            ErrorReportMode::SEND_ERROR_REPORT,
-            "Could not save the game.",
-            env.console
-        );
-    }
+    fields.emplace_back("Details", (attempt.hit_unchecked
+        ? std::string("The egg step hit. Check the shininess by hand.")
+        : std::string("The egg matches the target.")) + size);
+    send_program_notification(
+        env, NOTIFICATION_HIT, COLOR_GREEN, "Egg Target Hatched",
+        std::move(fields),
+        ""
+    );
 }
 
 
@@ -971,128 +830,66 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
     //  Fail now rather than after the first walk.
     selected_daycare(env.logger());
 
-    m_chase.reset_run();
+    m_advancer.reset_run();
     m_state_kept = false;
+
+    std::unique_ptr<Attempt> attempt;
+    uint16_t kept = 0;
+    uint16_t hits = 0;
+    std::string stopped = "Reached the attempt limit.";
 
     //  The first attempt starts from where the user left the game.
     //  After a hatched egg is kept and the game saved, the next one starts from there too.
-    bool reset = false;
-    uint64_t attempts = 0;
-    uint16_t kept = 0;
-    uint16_t hits = 0;
-    std::string stopped;
-    while (true){
-        if (MAX_RESETS != 0 && attempts >= MAX_RESETS){
-            stopped = "Reached the attempt limit.";
-            env.log(stopped, COLOR_ORANGE);
-            break;
-        }
-        attempts++;
-
-        bool started = true;
-        if (reset){
-            stats.resets++;
-            env.update_stats();
-            go_home(env.console, context);
-            started = reset_game_from_home(
-                env, env.console, context,
-                ConsoleSettings::instance().TOLERATE_SYSTEM_UPDATE_MENU_FAST
-            );
-            m_chase.game_reloaded();
-        }
-
-        Attempt attempt(FILTERS.make_snapshot());
-        BdspEggOutcome outcome = BdspEggOutcome::Abandoned;
-        if (started){
-            try{
-                outcome = run_attempt(env, context, attempt);
-            }catch (OperationFailedException& e){
-                stats.errors++;
-                env.log("Attempt failed: " + e.message(), COLOR_RED);
-            }catch (...){
-                //  The program is stopping: take the eye boxes off the screen.
-                m_chase.stop_watching();
-                throw;
-            }
-            //  The attempt is over, so take the eye boxes off the screen.
-            m_chase.stop_watching();
-        }
-
-        bool hit = outcome == BdspEggOutcome::Hit
-            || outcome == BdspEggOutcome::HitUnchecked
-            || outcome == BdspEggOutcome::ShinyHatched;
-        //  The height and weight are never read, so only what was aimed for can be shown.
-        std::string size = attempt.pickup_aimed
-            ? "\nAimed for a height value of " + std::to_string(attempt.aimed.height)
-                + " and a weight value of " + std::to_string(attempt.aimed.weight) + "."
-            : "";
-        //  The seeds and advances aimed at, to look the egg up in PokeFinder.
-        std::vector<std::pair<std::string, std::string>> fields{
-            {"Seeds", attempt.egg_seeds},
-            {"Egg Advance", std::to_string(attempt.egg_advance)},
-        };
-        if (attempt.pickup_aimed){
-            if (attempt.pickup_seeds != attempt.egg_seeds){
-                fields.emplace_back("Pickup Seeds", attempt.pickup_seeds);
-            }
-            fields.emplace_back("Pickup Advance", std::to_string(attempt.pickup_advance));
-        }
-        if (outcome == BdspEggOutcome::ShinyHatched){
-            //  A shiny means the egg step hit, so the IVs are the target's.
-            const VideoSnapshot& screenshot = attempt.shiny_screenshot;
-            fields.emplace_back("Details", "IVs: " + attempt.aimed.ivs.to_string() + size);
-            send_program_notification(
-                env, NOTIFICATION_SHINY, COLOR_STAR_SHINY, "Shiny Egg Hatched",
-                std::move(fields),
-                "",
-                screenshot ? (ImageViewRGB32)screenshot : ImageViewRGB32(),
-                true
-            );
-        }else if (hit){
-            fields.emplace_back("Details", (outcome == BdspEggOutcome::Hit
-                ? std::string("The egg matches the target.")
-                : std::string("The egg step hit. Check the shininess by hand.")) + size);
-            send_program_notification(
-                env, NOTIFICATION_HIT, COLOR_GREEN, "Egg Target Hatched",
-                std::move(fields),
-                ""
-            );
-        }
+    ResetLoopConfig loop;
+    loop.max_resets = MAX_RESETS;
+    loop.advancer = &m_advancer;
+    //  An attempt can start without a reset, so only the resets themselves are counted.
+    loop.before_reset = [&]{
+        stats.resets++;
+        env.update_stats();
+    };
+    loop.after_attempt = [&](BdspAttemptOutcome outcome, bool& reset){
+        bool hit = outcome == BdspAttemptOutcome::Hit;
+        notify_outcome(env, *attempt, hit);
         if (hit){
             hits++;
         }
 
         //  Keep every egg that hatched, and never reset past one.
-        reset = true;
         m_state_kept = false;
-        if (attempt.hatched){
-            uint8_t box_slot = (uint8_t)(BOX_SLOTS_USED + kept);
-            keep_egg(env, context, box_slot);
+        if (attempt->hatched){
+            keep_hatched_pokemon(env, context, BIKE_DIRECTION, (uint8_t)(BOX_SLOTS_USED + kept));
             kept++;
             reset = false;
             m_state_kept = true;
         }
-
         env.update_stats();
 
         if (hits >= HITS_TO_COLLECT){
             stopped = "Collected " + std::to_string(hits) + " hit(s).";
             env.log(stopped, COLOR_BLUE);
-            break;
+            return true;
         }
         if (BOX_SLOTS_USED + kept >= 30){
             stopped = "The box is full.";
             env.log(stopped, COLOR_ORANGE);
-            break;
+            return true;
         }
-    }
+        return false;
+    };
+    std::atomic<uint64_t> attempts(0);
+    run_reset_loop(
+        env, context, loop, attempts, stats.errors,
+        [&]{
+            attempt.reset(new Attempt(FILTERS.make_snapshot()));
+            return run_attempt(env, context, *attempt);
+        }
+    );
 
     env.update_stats();
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH, stopped);
     GO_HOME_WHEN_DONE.run_end_of_program(context);
 }
-
-
 }
 }
 }
