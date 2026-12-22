@@ -52,8 +52,8 @@ enum class BdspStaticLead{
     Synchronize,
 };
 
-//  RNG for a Pokemon met in the overworld: Azelf or Uxie.
-//  The state is found outside the cave, and the player walks in right away.
+//  RNG for a Pokemon met in the overworld: Azelf, Uxie, Dialga or Palkia.
+//  The state is found outside the cave or Spear Pillar, and the player walks in right away.
 //  Inside, the Pokemon blinks as well, and its eye can't be watched,
 //  so the state is placed again from the player's blinks alone (see PokemonBDSP_PokemonStateReidentifier).
 //  A far target is brought closer by scrolling the Pokedex inside, as in the other programs.
@@ -86,6 +86,9 @@ private:
     bool aim_inside(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     //  Close the menu and interact with the Pokemon, then keep watching the blinks with its dialogue box up.
     bool interact_with_pokemon(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
+    //  Close the menu and step up to the Pokemon, leaving the blinks.
+    //  Once its dialogue box is up, press A once, ready for the press that starts the battle.
+    bool step_up_to_pokemon(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     //  With the Pokemon's dialogue box up, press A on time to start the battle.
     bool start_battle(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     //  Check for a shiny, catch the Pokemon otherwise, and see which advance made it.

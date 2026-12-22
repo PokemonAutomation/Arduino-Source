@@ -98,10 +98,12 @@ StaticRng::StaticRng()
     )
     , POKEMON(
         "<b>" + STRING_POKEMON + ":</b><br>"
-        "Save the game outside the cave it is in, with the eye box below on the player's eye.",
+        "Save the game outside the cave or Spear Pillar it is in, with the eye box below on the player's eye.",
         {
             {BdspRngTarget::Azelf,  "azelf",    "Azelf"},
             {BdspRngTarget::Uxie,   "uxie",     "Uxie"},
+            {BdspRngTarget::Dialga, "dialga",   "Dialga"},
+            {BdspRngTarget::Palkia, "palkia",   "Palkia"},
         },
         LockMode::LOCK_WHILE_RUNNING,
         BdspRngTarget::Azelf
@@ -427,7 +429,8 @@ WallClock StaticRng::estimate_press_time(const Attempt& attempt) const{
 PokemonBlinkModel StaticRng::model_with_interaction(
     const PokemonBlinkModel& model, const Attempt& attempt, WallClock press_time
 ) const{
-    if (attempt.interacted){
+    //  Stepping up adds no rolls, since the step starts as the menu closes.
+    if (attempt.interacted || m_encounter->interaction == StaticInteraction::StepUp){
         return model;
     }
     return model_with_interaction_at(
@@ -450,9 +453,12 @@ PokemonBlinkModel StaticRng::model_with_interaction_at(const PokemonBlinkModel& 
 double StaticRng::plan_from_seconds(const Attempt& attempt, WallClock now) const{
     double now_seconds = seconds_between(m_advancer.pokemon_state().tick_zero, now);
     //  Leave time to close the menu and interact with the Pokemon before the press, or just to press after.
-    //  Talking takes about 4 s.
+    //  Talking takes about 4 s. Stepping up is always done its full time ahead.
+    double interact_seconds = m_encounter->interaction == StaticInteraction::StepUp
+        ? m_encounter->interact_ahead_seconds
+        : 4;
     double from_seconds = now_seconds
-        + (attempt.interacted ? PRESS_LEAD_SECONDS : 4) + m_encounter->battle_gap_seconds;
+        + (attempt.interacted ? PRESS_LEAD_SECONDS : interact_seconds) + m_encounter->battle_gap_seconds;
     //  The press already planned may move a little sooner, since it was planned with that time left.
     if (attempt.have_press){
         from_seconds = std::min(from_seconds, attempt.moment.seconds - 0.5);
@@ -606,13 +612,18 @@ bool StaticRng::aim_inside(
             double from_seconds = plan_from_seconds(attempt, now);
             switch (plan_press(env, attempt, from_seconds)){
             case PressPlan::Ready:{
-                if (!attempt.interacted && !attempt.interact_times_logged){
+                bool talk = m_encounter->interaction == StaticInteraction::Talk;
+                if (talk && !attempt.interacted && !attempt.interact_times_logged){
                     attempt.interact_times_logged = true;
                     log_odds_by_interact_time(env, attempt, from_seconds);
                 }
                 if (!attempt.interacted){
                     WallClock interact_time = attempt.press_time - to_duration(m_encounter->interact_ahead_seconds);
                     if (interact_time <= now + 200ms){
+                        if (!talk){
+                            //  Nothing more can be learned after stepping up, so the press stays as planned.
+                            return step_up_to_pokemon(env, context, attempt);
+                        }
                         if (!interact_with_pokemon(env, context, attempt)){
                             return false;
                         }
@@ -699,11 +710,25 @@ bool StaticRng::interact_with_pokemon(
 }
 
 
+bool StaticRng::step_up_to_pokemon(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
+){
+    //  The player's eye can't be seen from here on.
+    m_advancer.save_record_with_pokemon(env, "aimed");
+    m_advancer.stop_watching();
+    attempt.interacted = true;
+    return step_up_to_static_pokemon(env, context, attempt.press_time - 1s, attempt.failure);
+}
+
+
 bool StaticRng::start_battle(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    m_advancer.save_record_with_pokemon(env, "aimed");
-    m_advancer.stop_watching();
+    //  After stepping up, the blinks were saved and left already.
+    if (m_encounter->interaction == StaticInteraction::Talk){
+        m_advancer.save_record_with_pokemon(env, "aimed");
+        m_advancer.stop_watching();
+    }
 
     //  The Pokemon's dialogue box has been up since interacting with it.
     ShortDialogDetector dialog;
@@ -798,7 +823,10 @@ BdspAttemptOutcome StaticRng::run_attempt(SingleSwitchProgramEnvironment& env, P
     }
     if (!aim_inside(env, context, attempt)){
         //  Keep the blinks next to the Pokemon, to use as test data.
-        m_advancer.save_record_with_pokemon(env, "abandoned");
+        //  After stepping up, they were saved already.
+        if (!(attempt.interacted && m_encounter->interaction == StaticInteraction::StepUp)){
+            m_advancer.save_record_with_pokemon(env, "abandoned");
+        }
         return abandon_attempt(env.logger(), TARGET_DISPLAY, attempt.failure);
     }
     if (!start_battle(env, context, attempt)){

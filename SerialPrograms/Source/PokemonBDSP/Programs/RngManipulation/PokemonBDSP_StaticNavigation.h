@@ -8,6 +8,7 @@
 #define PokemonAutomation_PokemonBDSP_StaticNavigation_H
 
 #include <string>
+#include "Common/Cpp/Time.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.h"
 #include "PokemonBDSP_StaticEncounters.h"
@@ -23,6 +24,13 @@ bool walk_to_static_pokemon(
     const StaticEncounter& encounter, std::string& failure
 );
 
+//  With the menu's last B press to come, close the menu and step up to the Pokemon.
+//  Once its dialogue box is up, press A once, ready for the press that starts the battle.
+//  Fails if either dialogue box is not seen by "deadline".
+bool step_up_to_static_pokemon(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    WallClock deadline, std::string& failure
+);
 
 
 
