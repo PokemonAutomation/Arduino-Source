@@ -2090,8 +2090,6 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonLA/Inference/Objects/PokemonLA_ArcDetector.h
     Source/VideoGames/PokemonLA/Inference/Objects/PokemonLA_ArcPhoneDetector.cpp
     Source/VideoGames/PokemonLA/Inference/Objects/PokemonLA_ArcPhoneDetector.h
-    Source/VideoGames/PokemonLA/Inference/Objects/PokemonLA_BattleSpriteArrowDetector.cpp
-    Source/VideoGames/PokemonLA/Inference/Objects/PokemonLA_BattleSpriteArrowDetector.h
     Source/VideoGames/PokemonLA/Inference/Objects/PokemonLA_BubbleDetector.cpp
     Source/VideoGames/PokemonLA/Inference/Objects/PokemonLA_BubbleDetector.h
     Source/VideoGames/PokemonLA/Inference/Objects/PokemonLA_ButtonDetector.cpp

@@ -13,7 +13,6 @@
 #include "Inference/Objects/PokemonLA_DialogYellowArrowDetector.h"
 #include "Inference/Objects/PokemonLA_FlagTracker.h"
 #include "Inference/Objects/PokemonLA_MMOQuestionMarkDetector.h"
-#include "Inference/Objects/PokemonLA_BattleSpriteArrowDetector.h"
 #include "Inference/Map/PokemonLA_MapZoomLevelReader.h"
 #include "Inference/Map/PokemonLA_PokemonMapSpriteReader.h"
 #include "Inference/Map/PokemonLA_MapMarkerLocator.h"
@@ -44,7 +43,6 @@ void add_tests(UnitTestDatabase& database){
     add_tests_DialogYellowArrowDetector(database);
     add_tests_FlagTracker(database);
     add_tests_MMOQuestionMarkDetector(database);
-    add_tests_BattleSpriteArrowDetector(database);
 
     add_tests_MapZoomLevelReader(database);
     add_tests_PokemonMapSpriteReader(database);
