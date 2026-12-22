@@ -9,11 +9,9 @@
 
 #include <stdint.h>
 #include <vector>
-#include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "Common/Cpp/Options/EnumDropdownOption.h"
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
-#include "CommonTools/Options/LanguageOCROption.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
 #include "Pokemon/Pokemon_BdspRng.h"
@@ -21,6 +19,7 @@
 #include "Pokemon/Options/Pokemon_NameSelectOption.h"
 #include "Pokemon/Options/Pokemon_StatsHuntFilter.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
+#include "PokemonBDSP/Options/PokemonBDSP_RngOptions.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
@@ -89,28 +88,28 @@ private:
     AdvancesCorrection m_correction;
 
 private:
-    OCR::LanguageOCROption LANGUAGE;
+    RngLanguageOption LANGUAGE;
     EnumDropdownOption<BdspStartPoint> START_POINT;
     Pokemon::PokemonNameSelectOption STARTER;
 
-    BdspRngFilterTable FILTERS;
+    RngStopConditionsOption FILTERS;
 
-    SimpleIntegerOption<int8_t> ADVANCES_CORRECTION;
-    BooleanCheckBoxOption AUTO_CORRECT;
+    RngAdvancesCorrectionOption ADVANCES_CORRECTION;
+    RngAutoCorrectOption AUTO_CORRECT;
 
     BlinkCollectionDisplay COLLECTION_DISPLAY;
     RngStateDisplay STATE_DISPLAY;
     RngTargetDisplay TARGET_DISPLAY;
 
-    SimpleIntegerOption<uint16_t> MAX_RESETS;
+    RngMaxResetsOption MAX_RESETS;
     SimpleIntegerOption<uint16_t> MAX_TARGET_WAIT_MINUTES;
     SimpleIntegerOption<uint16_t> MAX_SKIP_MINUTES;
 
-    BooleanCheckBoxOption TAKE_VIDEO;
+    RngTakeVideoOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;
 
-    EventNotificationOption NOTIFICATION_HIT;
-    EventNotificationOption NOTIFICATION_SHINY;
+    RngNotificationOption NOTIFICATION_HIT;
+    RngNotificationOption NOTIFICATION_SHINY;
     EventNotificationsOption NOTIFICATIONS;
 };
 

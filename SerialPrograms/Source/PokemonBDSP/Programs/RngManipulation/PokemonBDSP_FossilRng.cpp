@@ -19,7 +19,6 @@
 #include "Pokemon/Pokemon_Notification.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP_FossilRng.h"
@@ -80,69 +79,18 @@ std::unique_ptr<StatsTracker> FossilRng_Descriptor::make_stats() const{
 
 
 FossilRng::FossilRng()
-    : LANGUAGE(
-        "<b>Game Language:</b>",
-        summary_nature_languages(),
-        LockMode::LOCK_WHILE_RUNNING, true
-    )
-    , FOSSIL(
+    : FOSSIL(
         "<b>Fossil " + STRING_POKEMON + ":</b>",
         std::vector<std::string>{
             "omanyte", "kabuto", "aerodactyl", "lileep", "anorith", "cranidos", "shieldon",
         },
         "cranidos"
     )
-    , FILTERS(
-        "<b>Stop Conditions:</b><br>"
-        "If the " + STRING_POKEMON + " matches any one of these filters, the program will "
-        "stop.<br>",
-        StatsHuntMiscFeatureFlags{
-            /*action*/ false, /*shiny*/ true, /*gender*/ true, /*nature*/ true
-        }
-    )
-    , ADVANCES_CORRECTION(
-        "<b>Advances Correction:</b><br>"
-        "Raise this if attempts keep coming out late, and lower it if they come out early.",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, -7, 60
-    )
-    , AUTO_CORRECT(
-        "<b>Correct automatically:</b><br>"
-        "Change the correction above during the run when several attempts in a row come out early or late. "
-        "The current value is shown under Target.",
-        LockMode::LOCK_WHILE_RUNNING,
-        false
-    )
+    , ADVANCES_CORRECTION(-7, 60)
     , COLLECTION_DISPLAY(true)
-    , MAX_RESETS(
-        "<b>Maximum resets:</b><br>"
-        "Set this to zero to keep going until a target is received.",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 1000
-    )
-    , DEX_SEARCH_ADVANCES(
-        "<b>Search this many advances ahead for a target:</b><br>"
-        "Far targets are reached by scrolling the " + STRING_POKEDEX + ".",
-        LockMode::UNLOCK_WHILE_RUNNING,
-        1000000, 1000, 100000000
-    )
-    , TAKE_VIDEO(
-        "<b>Take Video:</b><br>"
-        "Record a video when the shiny is found.",
-        LockMode::LOCK_WHILE_RUNNING,
-        true
-    )
     , GO_HOME_WHEN_DONE(false)
-    , NOTIFICATION_HIT(
-        "Fossil Target Hit",
-        true, true, ImageAttachmentMode::JPG,
-        {"Notifs", "Showcase"}
-    )
-    , NOTIFICATION_SHINY(
-        "Shiny Fossil",
-        true, true, ImageAttachmentMode::JPG,
-        {"Notifs", "Showcase"}
-    )
+    , NOTIFICATION_HIT("Fossil Target Hit")
+    , NOTIFICATION_SHINY("Shiny Fossil")
     , NOTIFICATIONS({
         &NOTIFICATION_HIT,
         &NOTIFICATION_SHINY,

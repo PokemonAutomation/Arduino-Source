@@ -22,7 +22,6 @@
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/PokemonBDSP_Settings.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
@@ -76,12 +75,7 @@ std::unique_ptr<StatsTracker> WildRng_Descriptor::make_stats() const{
 
 
 WildRng::WildRng()
-    : LANGUAGE(
-        "<b>Game Language:</b>",
-        summary_nature_languages(),
-        LockMode::LOCK_WHILE_RUNNING, true
-    )
-    , GAME_VERSION(
+    : GAME_VERSION(
         "<b>Game:</b>",
         BdspGameVersion_Database(),
         LockMode::LOCK_WHILE_RUNNING,
@@ -96,7 +90,7 @@ WildRng::WildRng()
     )
     , ENCOUNTER(
         "<b>Encounter:</b><br>"
-        "Grass also covers caves.",
+        "Grass includes caves.",
         {
             {BdspWildEncounter::Grass,   "grass",   "Grass"},
             {BdspWildEncounter::Surfing, "surfing", "Surfing"},
@@ -105,8 +99,7 @@ WildRng::WildRng()
         BdspWildEncounter::Grass
     )
     , TIME_OF_DAY(
-        "<b>Time of day:</b><br>"
-        "Some grass encounters change with the time of day.",
+        "<b>Time of day:</b>",
         {
             {BdspTimeOfDay::Morning, "morning", "Morning"},
             {BdspTimeOfDay::Day,     "day",     "Day"},
@@ -116,25 +109,9 @@ WildRng::WildRng()
         BdspTimeOfDay::Day
     )
     , SWARM(
-        "<b>Swarm:</b><br>"
-        "Check this if there is a swarm at this location.",
+        "<b>Swarm:</b>",
         LockMode::LOCK_WHILE_RUNNING,
         false
-    )
-    , LEAD(
-        "<b>Lead " + STRING_POKEMON + "'s ability:</b>",
-        {
-            {BdspWildLead::None,        "none",        "None of these"},
-            {BdspWildLead::Synchronize, "synchronize", "Synchronize"},
-        },
-        LockMode::LOCK_WHILE_RUNNING,
-        BdspWildLead::None
-    )
-    , SYNCHRONIZE_NATURE(
-        "<b>Synchronize nature:</b>",
-        bdsp_nature_database(),
-        LockMode::LOCK_WHILE_RUNNING,
-        0
     )
     , SPECIES_DATABASE(make_slot_species_database(nullptr))
     , SPECIES(
@@ -143,93 +120,20 @@ WildRng::WildRng()
         LockMode::LOCK_WHILE_RUNNING,
         BDSP_SPECIES_ANY
     )
-    , FILTERS(
-        "<b>Stop Conditions:</b><br>"
-        "If the " + STRING_POKEMON + " matches any one of these filters, the program will "
-        "stop.<br>",
-        StatsHuntMiscFeatureFlags{
-            /*action*/ false, /*shiny*/ true, /*gender*/ true, /*nature*/ true
-        }
-    )
-    , EYE_BOX(
-        "Eye Box",
-        LockMode::LOCK_WHILE_RUNNING,
-        BoxOption::EnableMode::ALWAYS_ENABLED,
-        false,
-        {0.475, 0.440, 0.025, 0.045}
-    )
-    , DRAW_EYE_BOX(
-        "<b>Draw the eye box when the program starts:</b>",
-        LockMode::LOCK_WHILE_RUNNING,
-        true
-    )
     , USE_EYE_BOX("Eye Box Ready")
-    , HUMANOIDS(
-        "<b>Characters that blink:</b><br>"
-        "How many people at this location roll for blinks, including the player and ones "
-        "off screen. Zero finds the number from the blinks (up to 100).",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 100
-    )
-    , ADVANCES_CORRECTION(
-        "<b>Advances Correction:</b><br>"
-        "Raise this if attempts keep coming out late, and lower it if they come out early. "
-        "This can change from place to place.",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, -3, 20
-    )
-    , AUTO_CORRECT(
-        "<b>Correct automatically:</b><br>"
-        "Change the correction above during the run when several attempts in a row come out early or late. "
-        "The current value is shown under Target.",
-        LockMode::LOCK_WHILE_RUNNING,
-        false
-    )
-    , BALL_SELECT(
-        "<b>Ball to catch with:</b><br>"
-        "Used to catch each " + STRING_POKEMON + " that is not shiny, so its stats can be read "
-        "to use for calibration. Since the game is reset afterward, this does not use up the ball.",
-        LockMode::LOCK_WHILE_RUNNING,
-        "poke-ball"
-    )
+    , ADVANCES_CORRECTION(-3, 20, "This varies by location.")
+    , BALL_SELECT("poke-ball")
     , COLLECTION_DISPLAY(true)
-    , MAX_RESETS(
-        "<b>Maximum resets:</b><br>"
-        "Set this to zero to keep going until a target is caught.",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 1000
-    )
-    , DEX_SEARCH_ADVANCES(
-        "<b>Search this many advances ahead for a target:</b><br>"
-        "Far targets are reached by scrolling the " + STRING_POKEDEX + ".",
-        LockMode::UNLOCK_WHILE_RUNNING,
-        1000000, 1000, 100000000
-    )
     , SET_CLOCK(
         "<b>Set the Switch's clock at each reset:</b><br>"
-        "Before each reset, set the clock to the start of the chosen time of day "
-        "to ensure the target is available.<br>"
-        "\"Synchronize Clock via Internet\" must be off in the Switch's settings.",
+        "Sets it to the start of the chosen time of day.<br>"
+        "\"Synchronize Clock via Internet\" must be off.",
         LockMode::LOCK_WHILE_RUNNING,
         false
     )
-    , TAKE_VIDEO(
-        "<b>Take Video:</b><br>"
-        "Record a video when the shiny is found.",
-        LockMode::LOCK_WHILE_RUNNING,
-        true
-    )
     , GO_HOME_WHEN_DONE(false)
-    , NOTIFICATION_HIT(
-        "Wild Target Hit",
-        true, true, ImageAttachmentMode::JPG,
-        {"Notifs", "Showcase"}
-    )
-    , NOTIFICATION_SHINY(
-        "Shiny found",
-        true, true, ImageAttachmentMode::JPG,
-        {"Notifs", "Showcase"}
-    )
+    , NOTIFICATION_HIT("Wild Target Hit")
+    , NOTIFICATION_SHINY("Shiny found")
     , NOTIFICATIONS({
         &NOTIFICATION_HIT,
         &NOTIFICATION_SHINY,
@@ -245,7 +149,7 @@ WildRng::WildRng()
     PA_ADD_OPTION(ENCOUNTER);
     PA_ADD_OPTION(TIME_OF_DAY);
     PA_ADD_OPTION(SWARM);
-    PA_ADD_OPTION(LEAD);
+    PA_ADD_OPTION(LEAD_SYNCHRONIZE);
     PA_ADD_OPTION(SYNCHRONIZE_NATURE);
     PA_ADD_OPTION(SPECIES);
     PA_ADD_OPTION(FILTERS);
@@ -271,14 +175,14 @@ WildRng::WildRng()
     ENCOUNTER.add_listener(*this);
     TIME_OF_DAY.add_listener(*this);
     SWARM.add_listener(*this);
-    LEAD.add_listener(*this);
+    LEAD_SYNCHRONIZE.add_listener(*this);
     WildRng::on_config_value_changed(this);
 }
 
 
 void WildRng::on_config_value_changed(void*){
     SYNCHRONIZE_NATURE.set_visibility(
-        LEAD == BdspWildLead::Synchronize ? ConfigOptionState::ENABLED : ConfigOptionState::HIDDEN
+        LEAD_SYNCHRONIZE ? ConfigOptionState::ENABLED : ConfigOptionState::HIDDEN
     );
     ConfigOptionState grass = ENCOUNTER == BdspWildEncounter::Grass
         ? ConfigOptionState::ENABLED
@@ -375,16 +279,6 @@ double WildRng::seconds_left_in_time_of_day() const{
     BdspHourRange hours = time_of_day_hours();
     //  Stop 10 minutes early.
     return m_clock.seconds_left(hours.end - hours.start, 600);
-}
-
-
-BdspLead WildRng::selected_lead() const{
-    BdspLead lead;
-    if (LEAD == BdspWildLead::Synchronize){
-        lead.kind = BdspLeadKind::Synchronize;
-        lead.synchronize_nature = (uint8_t)SYNCHRONIZE_NATURE.current_value();
-    }
-    return lead;
 }
 
 
@@ -607,7 +501,7 @@ BdspAttemptOutcome WildRng::run_attempt(SingleSwitchProgramEnvironment& env, Pro
 
     Attempt attempt(FILTERS.make_snapshot());
     attempt.area = selected_area(env.logger());
-    attempt.lead = selected_lead();
+    attempt.lead = SYNCHRONIZE_NATURE.lead(LEAD_SYNCHRONIZE);
     attempt.species = SPECIES.slug();
 
     if (!leave_bag_on_honey(env, context)){

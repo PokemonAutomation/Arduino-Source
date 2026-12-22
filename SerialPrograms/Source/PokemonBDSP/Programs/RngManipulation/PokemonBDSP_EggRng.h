@@ -13,12 +13,12 @@
 #include "Common/Cpp/Options/EnumDropdownOption.h"
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
-#include "CommonTools/Options/LanguageOCROption.h"
 #include "CommonTools/Options/StringSelectOption.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
 #include "Pokemon/Pokemon_BdspEggRng.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
+#include "PokemonBDSP/Options/PokemonBDSP_RngOptions.h"
 #include "PokemonBDSP/Options/PokemonBDSP_ShortcutDirection.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
@@ -99,7 +99,7 @@ private:
     bool m_state_kept = false;      //  no reset since the last egg, so its state still holds
 
 private:
-    OCR::LanguageOCROption LANGUAGE;
+    RngLanguageOption LANGUAGE;
     SimpleIntegerOption<uint16_t> TID;
     SimpleIntegerOption<uint16_t> SID;
 
@@ -112,7 +112,7 @@ private:
     BooleanCheckBoxOption MASUDA;
     BooleanCheckBoxOption SHINY_CHARM;
 
-    BdspRngFilterTable FILTERS;
+    RngStopConditionsOption FILTERS;
 
     //  Developer mode only, for calibrating.
     SimpleIntegerOption<uint16_t> PICKUP_ADVANCES;
@@ -121,17 +121,17 @@ private:
     RngStateDisplay STATE_DISPLAY;
     RngTargetDisplay TARGET_DISPLAY;
 
-    SimpleIntegerOption<uint16_t> MAX_RESETS;
+    RngMaxResetsOption MAX_RESETS;
     SimpleIntegerOption<uint16_t> HITS_TO_COLLECT;
     SimpleIntegerOption<uint8_t> BOX_SLOTS_USED;
     EnumDropdownOption<ShortcutDirection> BIKE_DIRECTION;
-    SimpleIntegerOption<uint32_t> DEX_SEARCH_ADVANCES;
+    RngDexSearchAdvancesOption DEX_SEARCH_ADVANCES;
 
-    BooleanCheckBoxOption TAKE_VIDEO;
+    RngTakeVideoOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;
 
-    EventNotificationOption NOTIFICATION_HIT;
-    EventNotificationOption NOTIFICATION_SHINY;
+    RngNotificationOption NOTIFICATION_HIT;
+    RngNotificationOption NOTIFICATION_SHINY;
     EventNotificationsOption NOTIFICATIONS;
 
     //  After the options, since it keeps references to the displays.

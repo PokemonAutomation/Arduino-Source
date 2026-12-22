@@ -14,23 +14,20 @@
 #include <vector>
 #include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "Common/Cpp/Options/EnumDropdownOption.h"
-#include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
-#include "CommonFramework/Options/BoxOption.h"
-#include "CommonTools/Options/LanguageOCROption.h"
 #include "CommonTools/Options/StringSelectOption.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
 #include "Pokemon/Pokemon_BdspRng.h"
 #include "Pokemon/Pokemon_EncountersDatabase.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
+#include "PokemonBDSP/Options/PokemonBDSP_RngOptions.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_TargetAdvancer.h"
-#include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
 
 namespace PokemonAutomation{
     class Logger;
@@ -64,11 +61,6 @@ struct BdspHourRange{
     uint8_t end;
 };
 
-enum class BdspWildLead{
-    None,
-    Synchronize,
-};
-
 class WildRng : public SingleSwitchProgramInstance, public ConfigOption::Listener{
 public:
     using Descriptor = WildRng_Descriptor;
@@ -94,7 +86,6 @@ private:
     const std::vector<Pokemon::EncounterSlot>* find_slots(BdspTimeOfDay time_of_day) const;
     //  The encounter table the options pick out. Throws if the location has none.
     Pokemon::BdspWildArea selected_area(Logger& logger) const;
-    Pokemon::BdspLead selected_lead() const;
 
     //  Handling targets where time of day matters
     BdspHourRange time_of_day_hours() const;
@@ -111,7 +102,7 @@ private:
     const std::vector<Pokemon::EncounterSlot>* m_species_slots = nullptr;
 
 private:
-    OCR::LanguageOCROption LANGUAGE;
+    RngLanguageOption LANGUAGE;
     EnumDropdownOption<BdspGameVersion> GAME_VERSION;
 
     StringSelectDatabase LOCATIONS_DATABASE;
@@ -120,35 +111,35 @@ private:
     EnumDropdownOption<BdspTimeOfDay> TIME_OF_DAY;
     BooleanCheckBoxOption SWARM;
 
-    EnumDropdownOption<BdspWildLead> LEAD;
-    IntegerEnumDropdownOption SYNCHRONIZE_NATURE;
+    RngSynchronizeOption LEAD_SYNCHRONIZE;
+    RngSynchronizeNatureOption SYNCHRONIZE_NATURE;
 
     StringSelectDatabase SPECIES_DATABASE;
     StringSelectOption SPECIES;
-    BdspRngFilterTable FILTERS;
+    RngStopConditionsOption FILTERS;
 
-    BoxOption EYE_BOX;
-    BooleanCheckBoxOption DRAW_EYE_BOX;
+    RngEyeBoxOption EYE_BOX;
+    RngDrawEyeBoxOption DRAW_EYE_BOX;
     BoxConfirmButton USE_EYE_BOX;
-    SimpleIntegerOption<uint8_t> HUMANOIDS;
-    SimpleIntegerOption<int8_t> ADVANCES_CORRECTION;
-    BooleanCheckBoxOption AUTO_CORRECT;
+    RngHumanoidsOption HUMANOIDS;
+    RngAdvancesCorrectionOption ADVANCES_CORRECTION;
+    RngAutoCorrectOption AUTO_CORRECT;
 
-    PokemonSwSh::PokemonBallSelectOption BALL_SELECT;
+    RngBallSelectOption BALL_SELECT;
 
     BlinkCollectionDisplay COLLECTION_DISPLAY;
     RngStateDisplay STATE_DISPLAY;
     RngTargetDisplay TARGET_DISPLAY;
 
-    SimpleIntegerOption<uint16_t> MAX_RESETS;
-    SimpleIntegerOption<uint32_t> DEX_SEARCH_ADVANCES;
+    RngMaxResetsOption MAX_RESETS;
+    RngDexSearchAdvancesOption DEX_SEARCH_ADVANCES;
 
     BooleanCheckBoxOption SET_CLOCK;
-    BooleanCheckBoxOption TAKE_VIDEO;
+    RngTakeVideoOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;
 
-    EventNotificationOption NOTIFICATION_HIT;
-    EventNotificationOption NOTIFICATION_SHINY;
+    RngNotificationOption NOTIFICATION_HIT;
+    RngNotificationOption NOTIFICATION_SHINY;
     EventNotificationsOption NOTIFICATIONS;
 
     //  After the options, since it keeps references to the displays.

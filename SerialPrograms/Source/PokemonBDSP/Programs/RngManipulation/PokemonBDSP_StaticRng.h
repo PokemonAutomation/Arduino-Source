@@ -13,14 +13,12 @@
 #include <vector>
 #include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "Common/Cpp/Options/EnumDropdownOption.h"
-#include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
-#include "CommonFramework/Options/BoxOption.h"
-#include "CommonTools/Options/LanguageOCROption.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
 #include "Pokemon/Pokemon_BdspRng.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
+#include "PokemonBDSP/Options/PokemonBDSP_RngOptions.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
@@ -29,7 +27,6 @@
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTargets.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_TargetAdvancer.h"
-#include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
 #include "PokemonBDSP_StaticEncounters.h"
 #include "PokemonBDSP_StaticNavigation.h"
 
@@ -46,11 +43,6 @@ public:
     virtual std::unique_ptr<StatsTracker> make_stats() const override;
 };
 
-
-enum class BdspStaticLead{
-    None,
-    Synchronize,
-};
 
 //  RNG for a Pokemon met in the overworld: Azelf, Uxie, Dialga or Palkia.
 //  The state is found outside the cave or Spear Pillar, and the player walks in right away.
@@ -138,36 +130,36 @@ private:
     const StaticEncounter* m_encounter = nullptr;
 
 private:
-    OCR::LanguageOCROption LANGUAGE;
+    RngLanguageOption LANGUAGE;
 
     EnumDropdownOption<BdspRngTarget> POKEMON;
-    EnumDropdownOption<BdspStaticLead> LEAD;
-    IntegerEnumDropdownOption SYNCHRONIZE_NATURE;
-    BdspRngFilterTable FILTERS;
+    RngSynchronizeOption LEAD_SYNCHRONIZE;
+    RngSynchronizeNatureOption SYNCHRONIZE_NATURE;
+    RngStopConditionsOption FILTERS;
 
-    BoxOption EYE_BOX;
-    BooleanCheckBoxOption DRAW_EYE_BOX;
+    RngEyeBoxOption EYE_BOX;
+    RngDrawEyeBoxOption DRAW_EYE_BOX;
     BoxConfirmButton USE_EYE_BOX;
 
-    PokemonSwSh::PokemonBallSelectOption BALL_SELECT;
+    RngBallSelectOption BALL_SELECT;
 
-    SimpleIntegerOption<int8_t> ADVANCES_CORRECTION;
-    BooleanCheckBoxOption AUTO_CORRECT;
+    RngAdvancesCorrectionOption ADVANCES_CORRECTION;
+    RngAutoCorrectOption AUTO_CORRECT;
     BooleanCheckBoxOption DEX_SCROLLING;
-    SimpleIntegerOption<uint32_t> DEX_SEARCH_ADVANCES;
+    RngDexSearchAdvancesOption DEX_SEARCH_ADVANCES;
 
     BlinkCollectionDisplay COLLECTION_DISPLAY;
     RngStateDisplay STATE_DISPLAY;
     RngTargetDisplay TARGET_DISPLAY;
 
-    SimpleIntegerOption<uint16_t> MAX_RESETS;
+    RngMaxResetsOption MAX_RESETS;
     BooleanCheckBoxOption KEEP_GOING_AFTER_HIT;     //  developer mode only
 
-    BooleanCheckBoxOption TAKE_VIDEO;
+    RngTakeVideoOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;
 
-    EventNotificationOption NOTIFICATION_HIT;
-    EventNotificationOption NOTIFICATION_SHINY;
+    RngNotificationOption NOTIFICATION_HIT;
+    RngNotificationOption NOTIFICATION_SHINY;
     EventNotificationsOption NOTIFICATIONS;
 
     //  After the options, since it keeps references to the displays.

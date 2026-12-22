@@ -21,7 +21,6 @@
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/PokemonBDSP_Settings.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BlinkHold.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
@@ -87,14 +86,9 @@ std::unique_ptr<StatsTracker> StarterRng_Descriptor::make_stats() const{
 
 
 StarterRng::StarterRng()
-    : LANGUAGE(
-        "<b>Game Language:</b>",
-        summary_nature_languages(),
-        LockMode::LOCK_WHILE_RUNNING, true
-    )
-    , START_POINT(
+    : START_POINT(
         "<b>Start point:</b><br>"
-        "Where you have saved your game. Starting from the bedroom makes it possible to skip advances quickly.",
+        "Where the game is saved. Advances can be skipped quickly from the bedroom.",
         {
             {BdspStartPoint::Bedroom,   "bedroom",   "Bedroom"},
             {BdspStartPoint::Lakefront, "lakefront", "Verity Lakefront"},
@@ -107,64 +101,23 @@ StarterRng::StarterRng()
         std::vector<std::string>{"turtwig", "chimchar", "piplup"},
         "turtwig"
     )
-    , FILTERS(
-        "<b>Stop Conditions:</b><br>"
-        "If the " + STRING_POKEMON + " matches any one of these filters, the program will "
-        "stop.<br>",
-        StatsHuntMiscFeatureFlags{
-            /*action*/ false, /*shiny*/ true, /*gender*/ true, /*nature*/ true
-        }
-    )
-    , ADVANCES_CORRECTION(
-        "<b>Advances Correction:</b><br>"
-        "Raise this if attempts keep coming out late, and lower it if they come out early.",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, -20, 20
-    )
-    , AUTO_CORRECT(
-        "<b>Correct automatically:</b><br>"
-        "Change the correction above during the run when several attempts in a row come out early or late. "
-        "The current value is shown under Target.",
-        LockMode::LOCK_WHILE_RUNNING,
-        false
-    )
+    , ADVANCES_CORRECTION(-20, 20)
     , COLLECTION_DISPLAY(true)
-    , MAX_RESETS(
-        "<b>Maximum resets:</b><br>"
-        "Set this to zero to keep going until a target is hit.",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 1000
-    )
     , MAX_TARGET_WAIT_MINUTES(
         "<b>Wait at most (minutes) for a target:</b><br>"
-        "Time limit for waiting at Verity Lake. Rarer targets will require longer "
-        "wait times.",
+        "At Verity Lake. Rarer targets need longer waits.",
         LockMode::LOCK_WHILE_RUNNING,
         30, 5, 1440
     )
     , MAX_SKIP_MINUTES(
         "<b>Skip at most (minutes):</b><br>"
-        "Time limit for skipping advances in Twinleaf Town.",
+        "In Twinleaf Town.",
         LockMode::LOCK_WHILE_RUNNING,
         30, 5, 1440
     )
-    , TAKE_VIDEO(
-        "<b>Take Video:</b><br>"
-        "Record a video when the shiny is found.",
-        LockMode::LOCK_WHILE_RUNNING,
-        true
-    )
     , GO_HOME_WHEN_DONE(false)
-    , NOTIFICATION_HIT(
-        "Starter Target Hit",
-        true, true, ImageAttachmentMode::JPG,
-        {"Notifs", "Showcase"}
-    )
-    , NOTIFICATION_SHINY(
-        "Shiny Starter",
-        true, true, ImageAttachmentMode::JPG,
-        {"Notifs", "Showcase"}
-    )
+    , NOTIFICATION_HIT("Starter Target Hit")
+    , NOTIFICATION_SHINY("Shiny Starter")
     , NOTIFICATIONS({
         &NOTIFICATION_HIT,
         &NOTIFICATION_SHINY,

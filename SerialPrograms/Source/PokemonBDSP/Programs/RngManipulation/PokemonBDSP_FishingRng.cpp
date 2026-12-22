@@ -20,7 +20,6 @@
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP_FishingRng.h"
 
@@ -79,12 +78,7 @@ std::unique_ptr<StatsTracker> FishingRng_Descriptor::make_stats() const{
 
 
 FishingRng::FishingRng()
-    : LANGUAGE(
-        "<b>Game Language:</b>",
-        summary_nature_languages(),
-        LockMode::LOCK_WHILE_RUNNING, true
-    )
-    , GAME_VERSION(
+    : GAME_VERSION(
         "<b>Game:</b>",
         BdspGameVersion_Database(),
         LockMode::LOCK_WHILE_RUNNING,
@@ -93,8 +87,7 @@ FishingRng::FishingRng()
     , LOCATIONS_DATABASE(make_fishing_locations_database())
     , LOCATION(
         "<b>Location:</b><br>"
-        "There must be no other characters here, since only the player's blinks can be "
-        "watched while reeling in.",
+        "There must be no other characters here.",
         LOCATIONS_DATABASE,
         LockMode::LOCK_WHILE_RUNNING,
         FEEBAS_LOCATION
@@ -110,22 +103,20 @@ FishingRng::FishingRng()
         BdspFishingRod::SuperRod
     )
     , FEEBAS_TILE(
-        "<b>Fishing on a Feebas tile:</b><br>"
-        "Feebas can take the place of any " + STRING_POKEMON + " here.",
+        "<b>Fishing on a Feebas tile:</b>",
         LockMode::LOCK_WHILE_RUNNING,
         false
     )
     , ROD_DIRECTION(
         "<b>Rod in the registered item wheel:</b><br>"
-        "Where the rod is in the wheel that Plus opens. The up slot must be empty.",
+        "The up slot must be empty.",
         ShortcutDirection_NotUp(),
         LockMode::LOCK_WHILE_RUNNING,
         ShortcutDirection::RIGHT
     )
     , LEAD(
         "<b>Lead " + STRING_POKEMON + "'s ability:</b><br>"
-        "With No Guard, something always bites. Without it, the program only uses the rod when "
-        "something will bite.",
+        "With No Guard, something always bites.",
         {
             {BdspFishingLead::None,         "none",         "None of these"},
             {BdspFishingLead::Synchronize,  "synchronize",  "Synchronize"},
@@ -134,85 +125,26 @@ FishingRng::FishingRng()
         LockMode::LOCK_WHILE_RUNNING,
         BdspFishingLead::None
     )
-    , SYNCHRONIZE_NATURE(
-        "<b>Synchronize nature:</b>",
-        bdsp_nature_database(),
-        LockMode::LOCK_WHILE_RUNNING,
-        0
-    )
     , SPECIES_DATABASE(make_fishing_species_database(nullptr, false))
     , SPECIES(
-        "<b>Target " + STRING_POKEMON + ":</b><br>"
-        "Decided when the rod is used.",
+        "<b>Target " + STRING_POKEMON + ":</b>",
         SPECIES_DATABASE,
         LockMode::LOCK_WHILE_RUNNING,
         BDSP_SPECIES_ANY
     )
-    , FILTERS(
-        "<b>Stop Conditions:</b><br>"
-        "Decided when the " + STRING_POKEMON + " is reeled in. If it matches any one of these "
-        "filters, the program will stop.<br>",
-        StatsHuntMiscFeatureFlags{
-            /*action*/ false, /*shiny*/ true, /*gender*/ true, /*nature*/ true
-        }
-    )
-    , EYE_BOX(
-        "Eye Box",
-        LockMode::LOCK_WHILE_RUNNING,
-        BoxOption::EnableMode::ALWAYS_ENABLED,
-        false,
-        {0.475, 0.440, 0.025, 0.045}
-    )
-    , DRAW_EYE_BOX(
-        "<b>Draw the eye box when the program starts:</b>",
-        LockMode::LOCK_WHILE_RUNNING,
-        true
-    )
     , USE_EYE_BOX("Eye Box Ready")
-    , BALL_SELECT(
-        "<b>Ball to catch with:</b><br>"
-        "Used to catch each " + STRING_POKEMON + " that is not shiny, so its stats can be read "
-        "to use for calibration. Since the game is reset afterward, this does not use up the ball.",
-        LockMode::LOCK_WHILE_RUNNING,
-        "poke-ball"
-    )
+    , BALL_SELECT("poke-ball")
     , COLLECTION_DISPLAY(true)
-    , MAX_RESETS(
-        "<b>Maximum resets:</b><br>"
-        "Set this to zero to keep going until a target is caught.",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 1000
-    )
-    , DEX_SEARCH_ADVANCES(
-        "<b>Search this many advances ahead for a target:</b><br>"
-        "Far targets are reached by scrolling the " + STRING_POKEDEX + ".",
-        LockMode::UNLOCK_WHILE_RUNNING,
-        1000000, 1000, 100000000
-    )
     , SET_CLOCK(
         "<b>Set the Switch's clock to midnight at each reset:</b><br>"
-        "This prevents Feebas tiles from changing.<br>"
-        "\"Synchronize Clock via Internet\" must be off in the Switch's settings.",
+        "Keeps the Feebas tiles from changing.<br>"
+        "\"Synchronize Clock via Internet\" must be off.",
         LockMode::LOCK_WHILE_RUNNING,
         false
     )
-    , TAKE_VIDEO(
-        "<b>Take Video:</b><br>"
-        "Record a video when the shiny is found.",
-        LockMode::LOCK_WHILE_RUNNING,
-        true
-    )
     , GO_HOME_WHEN_DONE(false)
-    , NOTIFICATION_HIT(
-        "Fishing Target Hit",
-        true, true, ImageAttachmentMode::JPG,
-        {"Notifs", "Showcase"}
-    )
-    , NOTIFICATION_SHINY(
-        "Shiny found",
-        true, true, ImageAttachmentMode::JPG,
-        {"Notifs", "Showcase"}
-    )
+    , NOTIFICATION_HIT("Fishing Target Hit")
+    , NOTIFICATION_SHINY("Shiny found")
     , NOTIFICATIONS({
         &NOTIFICATION_HIT,
         &NOTIFICATION_SHINY,
@@ -293,15 +225,6 @@ double FishingRng::seconds_left_in_day() const{
     }
     //  Stop 5 minutes early.
     return m_clock.seconds_left(24, 300);
-}
-
-BdspLead FishingRng::selected_lead() const{
-    BdspLead lead;
-    if (LEAD == BdspFishingLead::Synchronize){
-        lead.kind = BdspLeadKind::Synchronize;
-        lead.synchronize_nature = (uint8_t)SYNCHRONIZE_NATURE.current_value();
-    }
-    return lead;
 }
 
 BdspWildArea FishingRng::selected_area(Logger& logger) const{
@@ -660,7 +583,7 @@ BdspAttemptOutcome FishingRng::run_attempt(SingleSwitchProgramEnvironment& env, 
 
     Attempt attempt(FILTERS.make_snapshot());
     attempt.area = selected_area(env.logger());
-    attempt.lead = selected_lead();
+    attempt.lead = SYNCHRONIZE_NATURE.lead(LEAD == BdspFishingLead::Synchronize);
     attempt.feebas = feebas_possible();
     attempt.bite_rate = LEAD == BdspFishingLead::NoGuard ? (uint8_t)100 : rod_info(ROD).bite_rate;
     attempt.species = SPECIES.slug();
