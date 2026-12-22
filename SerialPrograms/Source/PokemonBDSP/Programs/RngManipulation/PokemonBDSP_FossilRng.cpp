@@ -86,7 +86,6 @@ FossilRng::FossilRng()
         "cranidos"
     )
     , ADVANCES_CORRECTION(-7, 60)
-    , COLLECTION_DISPLAY(true)
     , GO_HOME_WHEN_DONE(false)
     , NOTIFICATION_HIT("Fossil Target Hit")
     , NOTIFICATION_SHINY("Shiny Fossil")

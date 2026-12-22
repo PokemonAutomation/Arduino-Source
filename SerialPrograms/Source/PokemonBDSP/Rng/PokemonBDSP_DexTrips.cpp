@@ -18,6 +18,7 @@
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_DexListDetector.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_MenuCursorDetector.h"
+#include "PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP_RngTools.h"
 #include "PokemonBDSP_DexTrips.h"
 

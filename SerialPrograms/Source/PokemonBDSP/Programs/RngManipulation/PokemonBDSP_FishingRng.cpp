@@ -134,7 +134,6 @@ FishingRng::FishingRng()
     )
     , USE_EYE_BOX("Eye Box Ready")
     , BALL_SELECT("poke-ball")
-    , COLLECTION_DISPLAY(true)
     , SET_CLOCK(
         "<b>Set the Switch's clock to midnight at each reset:</b><br>"
         "Keeps the Feebas tiles from changing.<br>"

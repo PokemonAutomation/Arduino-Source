@@ -34,7 +34,6 @@ StateRecovery::StateRecovery()
         "Drag a box around the player's eye on the video, then press the button below."
     )
     , USE_EYE_BOX("Eye Box Ready")
-    , COLLECTION_DISPLAY(true)
     , GO_HOME_WHEN_DONE(false)
     , m_advancer(COLLECTION_DISPLAY, STATE_DISPLAY)
 {

@@ -102,7 +102,6 @@ StarterRng::StarterRng()
         "turtwig"
     )
     , ADVANCES_CORRECTION(-20, 20)
-    , COLLECTION_DISPLAY(true)
     , MAX_TARGET_WAIT_MINUTES(
         "<b>Wait at most (minutes) for a target:</b><br>"
         "At Verity Lake. Rarer targets need longer waits.",

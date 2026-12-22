@@ -9,6 +9,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <chrono>
 #include <string>
 #include "Common/Cpp/Time.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
@@ -71,7 +72,7 @@ bool pick_up_parent(SingleSwitchProgramEnvironment& env, ProControllerContext& c
 //  Throws if the egg does not hatch.
 bool hatch_egg_listening_for_shiny(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    ShortcutDirection bike, Milliseconds timeout, VideoSnapshot& shiny_screenshot
+    ShortcutDirection bike, std::chrono::minutes timeout, VideoSnapshot& shiny_screenshot
 );
 
 //  After a hatch: put the hatched Pokemon in "box_slot" of the box,

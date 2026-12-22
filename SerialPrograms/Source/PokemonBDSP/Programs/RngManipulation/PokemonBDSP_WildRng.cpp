@@ -123,7 +123,6 @@ WildRng::WildRng()
     , USE_EYE_BOX("Eye Box Ready")
     , ADVANCES_CORRECTION(-3, 20, "This varies by location.")
     , BALL_SELECT("poke-ball")
-    , COLLECTION_DISPLAY(true)
     , SET_CLOCK(
         "<b>Set the Switch's clock at each reset:</b><br>"
         "Sets it to the start of the chosen time of day.<br>"

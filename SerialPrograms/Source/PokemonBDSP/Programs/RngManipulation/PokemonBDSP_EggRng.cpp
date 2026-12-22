@@ -179,7 +179,6 @@ EggRng::EggRng()
         LockMode::LOCK_WHILE_RUNNING,
         DEFAULT_PICKUP_ADVANCES, 0, 10000
     )
-    , COLLECTION_DISPLAY(true)
     , MAX_RESETS("Maximum attempts:")
     , HITS_TO_COLLECT(
         "<b>Hits to collect:</b>",
