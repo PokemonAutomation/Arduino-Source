@@ -294,7 +294,7 @@ TargetAdvancerConfig EggRng::advancer_config(double lead_seconds) const{
 static bool possible_target_match(const BdspRngFilterSnapshot& filters, const BdspEggResult& egg){
     const BdspPokemonResult& pokemon = egg.pokemon;
     return filters.could_match(
-        pokemon.shiny != BdspShiny::None, egg.pid_known,
+        pokemon.shiny, egg.pid_known,
         bdsp_gender_filter(pokemon.gender),
         bdsp_nature_to_checker_value(pokemon.nature),
         bdsp_ability_filter(pokemon.ability),
@@ -309,7 +309,7 @@ static bool pickup_matters(const BdspRngFilterSnapshot& filters, const BdspEggRe
     if (egg.pid_known){
         shinies.emplace_back(pokemon.shiny);
     }else{
-        shinies = {BdspShiny::None, BdspShiny::Star};
+        shinies = {BdspShiny::None, BdspShiny::Star, BdspShiny::Square};
     }
     for (BdspShiny shiny : shinies){
         pokemon.shiny = shiny;
