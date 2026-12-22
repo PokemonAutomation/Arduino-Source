@@ -9,16 +9,14 @@
 
 #include <stdint.h>
 #include <string>
-#include "Common/Cpp/Options/BooleanCheckBoxOption.h"
-#include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
-#include "CommonTools/Options/LanguageOCROption.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
 #include "Pokemon/Pokemon_BdspRng.h"
 #include "Pokemon/Options/Pokemon_NameSelectOption.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
+#include "PokemonBDSP/Options/PokemonBDSP_RngOptions.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
@@ -74,25 +72,25 @@ private:
     AdvancesCorrection m_correction;
 
 private:
-    OCR::LanguageOCROption LANGUAGE;
+    RngLanguageOption LANGUAGE;
     Pokemon::PokemonNameSelectOption FOSSIL;
-    BdspRngFilterTable FILTERS;
+    RngStopConditionsOption FILTERS;
 
-    SimpleIntegerOption<int8_t> ADVANCES_CORRECTION;
-    BooleanCheckBoxOption AUTO_CORRECT;
+    RngAdvancesCorrectionOption ADVANCES_CORRECTION;
+    RngAutoCorrectOption AUTO_CORRECT;
 
     BlinkCollectionDisplay COLLECTION_DISPLAY;
     RngStateDisplay STATE_DISPLAY;
     RngTargetDisplay TARGET_DISPLAY;
 
-    SimpleIntegerOption<uint16_t> MAX_RESETS;
-    SimpleIntegerOption<uint32_t> DEX_SEARCH_ADVANCES;
+    RngMaxResetsOption MAX_RESETS;
+    RngDexSearchAdvancesOption DEX_SEARCH_ADVANCES;
 
-    BooleanCheckBoxOption TAKE_VIDEO;
+    RngTakeVideoOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;
 
-    EventNotificationOption NOTIFICATION_HIT;
-    EventNotificationOption NOTIFICATION_SHINY;
+    RngNotificationOption NOTIFICATION_HIT;
+    RngNotificationOption NOTIFICATION_SHINY;
     EventNotificationsOption NOTIFICATIONS;
 
     //  After the options, since it keeps references to the displays.

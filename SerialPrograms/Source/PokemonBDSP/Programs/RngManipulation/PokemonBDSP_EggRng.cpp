@@ -21,7 +21,6 @@
 #include "Pokemon/Pokemon_Notification.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
@@ -123,14 +122,9 @@ std::unique_ptr<StatsTracker> EggRng_Descriptor::make_stats() const{
 
 
 EggRng::EggRng()
-    : LANGUAGE(
-        "<b>Game Language:</b>",
-        summary_nature_languages(),
-        LockMode::LOCK_WHILE_RUNNING, true
-    )
-    , TID(
+    : TID(
         "<b>Trainer ID (TID):</b><br>"
-        "The 16-bit TID, <i>not</i> the 6-digit ID displayed in game.",
+        "The 16-bit TID, <i>not</i> the 6-digit ID shown in game.",
         LockMode::LOCK_WHILE_RUNNING,
         0, 0, 65535
     )
@@ -142,15 +136,14 @@ EggRng::EggRng()
     , PARENT_0("Parent 1")
     , PARENT_1("Parent 2")
     , SPECIES(
-        "<b>Egg " + STRING_POKEMON + ":</b><br>"
-        "The species that hatches from the egg.",
+        "<b>Egg " + STRING_POKEMON + ":</b>",
         species_database(),
         LockMode::LOCK_WHILE_RUNNING,
         bdsp_rng_stats().begin()->first
     )
     , COMPATIBILITY(
         "<b>Compatibility:</b><br>"
-        "What the Day Care Man says about the parents.",
+        "What the Day Care Man says.",
         {
             {BdspEggCompatibility::Low,    "low",    "\"The two don't really seem to like each other.\""},
             {BdspEggCompatibility::Medium, "medium", "\"The two seem to get along.\""},
@@ -166,7 +159,7 @@ EggRng::EggRng()
     )
     , MASUDA(
         "<b>Masuda method:</b><br>"
-        "The parents come from games in different languages.",
+        "The parents are from games in different languages.",
         LockMode::LOCK_WHILE_RUNNING,
         false
     )
@@ -176,26 +169,17 @@ EggRng::EggRng()
         false
     )
     , FILTERS(
-        "<b>Stop Conditions:</b><br>"
-        "If the egg matches any one of these filters, the program will stop.",
-        StatsHuntMiscFeatureFlags{
-            /*action*/ false, /*shiny*/ true, /*gender*/ true, /*nature*/ true
-        },
+        "Stop if the egg matches any of these filters.",
         /*allow_hidden_ability*/ true
     )
     , PICKUP_ADVANCES(
         "<b>Advances from the door to the pickup:</b> (developer mode)<br>"
-        "The advances inside, from the B press to the door, are added to this.",
+        "Not counting the advances inside.",
         LockMode::LOCK_WHILE_RUNNING,
         DEFAULT_PICKUP_ADVANCES, 0, 10000
     )
     , COLLECTION_DISPLAY(true)
-    , MAX_RESETS(
-        "<b>Maximum attempts:</b><br>"
-        "Set this to zero to keep going until a target hatches.",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 1000
-    )
+    , MAX_RESETS("Maximum attempts:")
     , HITS_TO_COLLECT(
         "<b>Hits to collect:</b>",
         LockMode::LOCK_WHILE_RUNNING,
@@ -203,40 +187,20 @@ EggRng::EggRng()
     )
     , BOX_SLOTS_USED(
         "<b>Box slots already used:</b><br>"
-        "Rows should be filled from left to right, top to bottom.",
+        "Filled from left to right, top to bottom.",
         LockMode::LOCK_WHILE_RUNNING,
         0, 0, 29
     )
     , BIKE_DIRECTION(
         "<b>Bike in the registered item wheel:</b><br>"
-        "Where the bike is in the wheel that Plus opens. The up slot must be empty.",
+        "The up slot must be empty.",
         ShortcutDirection_NotUp(),
         LockMode::LOCK_WHILE_RUNNING,
         ShortcutDirection::LEFT
     )
-    , DEX_SEARCH_ADVANCES(
-        "<b>Search this many advances ahead for a target:</b><br>"
-        "Far targets are reached by scrolling the " + STRING_POKEDEX + ".",
-        LockMode::UNLOCK_WHILE_RUNNING,
-        1000000, 1000, 100000000
-    )
-    , TAKE_VIDEO(
-        "<b>Take Video:</b><br>"
-        "Record a video when a shiny hatches.",
-        LockMode::LOCK_WHILE_RUNNING,
-        true
-    )
     , GO_HOME_WHEN_DONE(false)
-    , NOTIFICATION_HIT(
-        "Egg Target Hatched",
-        true, true, ImageAttachmentMode::JPG,
-        {"Notifs", "Showcase"}
-    )
-    , NOTIFICATION_SHINY(
-        "Shiny Egg Hatched",
-        true, true, ImageAttachmentMode::JPG,
-        {"Notifs", "Showcase"}
-    )
+    , NOTIFICATION_HIT("Egg Target Hatched")
+    , NOTIFICATION_SHINY("Shiny Egg Hatched")
     , NOTIFICATIONS({
         &NOTIFICATION_HIT,
         &NOTIFICATION_SHINY,

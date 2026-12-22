@@ -21,7 +21,6 @@
 #include "PokemonBDSP/PokemonBDSP_Settings.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTargets.h"
 #include "PokemonBDSP_StaticRng.h"
@@ -91,14 +90,9 @@ std::unique_ptr<StatsTracker> StaticRng_Descriptor::make_stats() const{
 
 
 StaticRng::StaticRng()
-    : LANGUAGE(
-        "<b>Game Language:</b>",
-        summary_nature_languages(),
-        LockMode::LOCK_WHILE_RUNNING, true
-    )
-    , POKEMON(
+    : POKEMON(
         "<b>" + STRING_POKEMON + ":</b><br>"
-        "Save the game outside the cave or Spear Pillar it is in, with the eye box below on the player's eye.",
+        "Save the game outside the cave or Spear Pillar.",
         {
             {BdspRngTarget::Azelf,  "azelf",    "Azelf"},
             {BdspRngTarget::Uxie,   "uxie",     "Uxie"},
@@ -108,107 +102,30 @@ StaticRng::StaticRng()
         LockMode::LOCK_WHILE_RUNNING,
         BdspRngTarget::Azelf
     )
-    , LEAD(
-        "<b>Lead " + STRING_POKEMON + "'s ability:</b>",
-        {
-            {BdspStaticLead::None,          "none",         "None of these"},
-            {BdspStaticLead::Synchronize,   "synchronize",  "Synchronize"},
-        },
-        LockMode::LOCK_WHILE_RUNNING,
-        BdspStaticLead::None
-    )
-    , SYNCHRONIZE_NATURE(
-        "<b>Synchronize nature:</b>",
-        bdsp_nature_database(),
-        LockMode::LOCK_WHILE_RUNNING,
-        0
-    )
-    , FILTERS(
-        "<b>Stop Conditions:</b><br>"
-        "If the " + STRING_POKEMON + " matches any one of these filters, the program will "
-        "stop.<br>",
-        StatsHuntMiscFeatureFlags{
-            /*action*/ false, /*shiny*/ true, /*gender*/ true, /*nature*/ true
-        }
-    )
-    , EYE_BOX(
-        "Eye Box (outside)",
-        LockMode::LOCK_WHILE_RUNNING,
-        BoxOption::EnableMode::ALWAYS_ENABLED,
-        false,
-        {0.475, 0.440, 0.025, 0.045}
-    )
-    , DRAW_EYE_BOX(
-        "<b>Draw the eye box outside when the program starts:</b>",
-        LockMode::LOCK_WHILE_RUNNING,
-        true
-    )
+    , EYE_BOX("Eye Box (outside)")
+    , DRAW_EYE_BOX("Draw the eye box outside at the start:")
     , USE_EYE_BOX("Eye Box Ready")
-    , BALL_SELECT(
-        "<b>Ball to catch with:</b><br>"
-        "Used to catch each " + STRING_POKEMON + " that is not shiny, so its stats can be read "
-        "to use for calibration. Since the game is reset afterward, this does not use up the ball.",
-        LockMode::LOCK_WHILE_RUNNING,
-        "master-ball"
-    )
-    , ADVANCES_CORRECTION(
-        "<b>Advances Correction:</b><br>"
-        "Raise this if attempts keep coming out late, and lower it if they come out early.",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, -100, 60
-    )
-    , AUTO_CORRECT(
-        "<b>Correct automatically:</b><br>"
-        "Change the correction above during the run when several attempts in a row come out early or late. "
-        "The current value is shown under Target.",
-        LockMode::LOCK_WHILE_RUNNING,
-        false
-    )
+    , BALL_SELECT("master-ball")
+    , ADVANCES_CORRECTION(-100, 60)
     , DEX_SCROLLING(
-        "<b>Scroll the " + STRING_POKEDEX + " to reach far targets:</b><br>"
-        "Next to the " + STRING_POKEMON + ", the " + STRING_POKEDEX + " is scrolled toward a far target, "
-        "and the state is found again from the blinks after each time.",
+        "<b>Scroll the " + STRING_POKEDEX + " to reach far targets:</b>",
         LockMode::LOCK_WHILE_RUNNING,
         true
     )
     , DEX_SEARCH_ADVANCES(
-        "<b>Search this many advances ahead for a target:</b><br>"
-        "With only the player and one " + STRING_POKEMON + " blinking, about 67 advances pass each minute "
-        "without scrolling the " + STRING_POKEDEX + ".",
-        LockMode::UNLOCK_WHILE_RUNNING,
-        1000000, 100, 100000000
+        "Without scrolling the " + STRING_POKEDEX + ", about 67 advances pass each minute.",
+        100
     )
     , COLLECTION_DISPLAY(true)
-    , MAX_RESETS(
-        "<b>Maximum resets:</b><br>"
-        "Set this to zero to keep going until a target is caught.",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 1000
-    )
     , KEEP_GOING_AFTER_HIT(
         "<b>Keep going after a hit:</b> (developer mode)<br>"
-        "Reset and try again after hitting the target, to collect data over many attempts. "
-        "A shiny is left uncaught and lost on the reset.",
+        "Any shiny is lost on the reset.",
         LockMode::LOCK_WHILE_RUNNING,
         false
     )
-    , TAKE_VIDEO(
-        "<b>Take Video:</b><br>"
-        "Record a video when the shiny is found.",
-        LockMode::LOCK_WHILE_RUNNING,
-        true
-    )
     , GO_HOME_WHEN_DONE(false)
-    , NOTIFICATION_HIT(
-        "Static Target Hit",
-        true, true, ImageAttachmentMode::JPG,
-        {"Notifs", "Showcase"}
-    )
-    , NOTIFICATION_SHINY(
-        "Shiny found",
-        true, true, ImageAttachmentMode::JPG,
-        {"Notifs", "Showcase"}
-    )
+    , NOTIFICATION_HIT("Static Target Hit")
+    , NOTIFICATION_SHINY("Shiny found")
     , NOTIFICATIONS({
         &NOTIFICATION_HIT,
         &NOTIFICATION_SHINY,
@@ -220,7 +137,7 @@ StaticRng::StaticRng()
 {
     PA_ADD_OPTION(LANGUAGE);
     PA_ADD_OPTION(POKEMON);
-    PA_ADD_OPTION(LEAD);
+    PA_ADD_OPTION(LEAD_SYNCHRONIZE);
     PA_ADD_OPTION(SYNCHRONIZE_NATURE);
     PA_ADD_OPTION(FILTERS);
     PA_ADD_OPTION(EYE_BOX);
@@ -242,22 +159,20 @@ StaticRng::StaticRng()
     PA_ADD_OPTION(GO_HOME_WHEN_DONE);
     PA_ADD_OPTION(NOTIFICATIONS);
 
-    LEAD.add_listener(*this);
+    LEAD_SYNCHRONIZE.add_listener(*this);
     StaticRng::on_config_value_changed(this);
 }
 
 
 void StaticRng::on_config_value_changed(void*){
     SYNCHRONIZE_NATURE.set_visibility(
-        LEAD == BdspStaticLead::Synchronize ? ConfigOptionState::ENABLED : ConfigOptionState::HIDDEN
+        LEAD_SYNCHRONIZE ? ConfigOptionState::ENABLED : ConfigOptionState::HIDDEN
     );
 }
 
 
 uint8_t StaticRng::synchronize_nature() const{
-    return LEAD == BdspStaticLead::Synchronize
-        ? (uint8_t)SYNCHRONIZE_NATURE.current_value()
-        : BDSP_NO_SYNCHRONIZE;
+    return SYNCHRONIZE_NATURE.lead(LEAD_SYNCHRONIZE).synchronize_nature;
 }
 
 TargetAdvancerConfig StaticRng::outside_advancer_config() const{

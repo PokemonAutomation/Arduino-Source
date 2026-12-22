@@ -1709,6 +1709,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Options/PokemonBDSP_LearnMove.h
     Source/PokemonBDSP/Options/PokemonBDSP_RngFilter.cpp
     Source/PokemonBDSP/Options/PokemonBDSP_RngFilter.h
+    Source/PokemonBDSP/Options/PokemonBDSP_RngOptions.cpp
+    Source/PokemonBDSP/Options/PokemonBDSP_RngOptions.h
     Source/PokemonBDSP/Options/PokemonBDSP_ShortcutDirection.cpp
     Source/PokemonBDSP/Options/PokemonBDSP_ShortcutDirection.h
     Source/PokemonBDSP/PokemonBDSP_Navigation.cpp

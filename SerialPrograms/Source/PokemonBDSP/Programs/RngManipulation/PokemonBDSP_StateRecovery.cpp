@@ -29,28 +29,11 @@ StateRecovery_Descriptor::StateRecovery_Descriptor()
 
 
 StateRecovery::StateRecovery()
-    : EYE_BOX(
-        "Eye Box",
-        LockMode::LOCK_WHILE_RUNNING,
-        BoxOption::EnableMode::ALWAYS_ENABLED,
-        false,
-        {0.475, 0.440, 0.025, 0.045}
-    )
-    , DRAW_EYE_BOX(
-        "<b>Draw the eye box when the program starts:</b><br>"
-        "Once the player is standing still, wait for you to drag a box around the eye on "
-        "the video and press the button below. Turn this off to use the box above as it is.",
-        LockMode::LOCK_WHILE_RUNNING,
-        true
+    : DRAW_EYE_BOX(
+        "Draw the eye box at the start:",
+        "Drag a box around the player's eye on the video, then press the button below."
     )
     , USE_EYE_BOX("Eye Box Ready")
-    , HUMANOIDS(
-        "<b>Characters that blink:</b><br>"
-        "How many people at this location roll for blinks, including the player and ones "
-        "off screen. Zero finds the number from the blinks (up to 100).",
-        LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 100
-    )
     , COLLECTION_DISPLAY(true)
     , GO_HOME_WHEN_DONE(false)
     , m_advancer(COLLECTION_DISPLAY, STATE_DISPLAY)

@@ -13,16 +13,14 @@
 #include <vector>
 #include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "Common/Cpp/Options/EnumDropdownOption.h"
-#include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
-#include "CommonFramework/Options/BoxOption.h"
-#include "CommonTools/Options/LanguageOCROption.h"
 #include "CommonTools/Options/StringSelectOption.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
 #include "Pokemon/Pokemon_BdspRng.h"
 #include "Pokemon/Pokemon_EncountersDatabase.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
+#include "PokemonBDSP/Options/PokemonBDSP_RngOptions.h"
 #include "PokemonBDSP/Options/PokemonBDSP_ShortcutDirection.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BoxDrawing.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
@@ -30,7 +28,6 @@
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_TargetAdvancer.h"
-#include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
 #include "PokemonBDSP_FishingNavigation.h"
 
 namespace PokemonAutomation{
@@ -97,7 +94,6 @@ private:
     Pokemon::BdspWildArea selected_area(Logger& logger) const;
     //  Whether Feebas can take the place of any slot.
     bool feebas_possible() const;
-    Pokemon::BdspLead selected_lead() const;
 
     //  Seconds until the Feebas tiles change, or -1 if the clock is not being set.
     double seconds_left_in_day() const;
@@ -121,7 +117,7 @@ private:
     ResetClock m_clock;
 
 private:
-    OCR::LanguageOCROption LANGUAGE;
+    RngLanguageOption LANGUAGE;
     EnumDropdownOption<BdspGameVersion> GAME_VERSION;
 
     StringSelectDatabase LOCATIONS_DATABASE;
@@ -131,31 +127,31 @@ private:
     EnumDropdownOption<ShortcutDirection> ROD_DIRECTION;
 
     EnumDropdownOption<BdspFishingLead> LEAD;
-    IntegerEnumDropdownOption SYNCHRONIZE_NATURE;
+    RngSynchronizeNatureOption SYNCHRONIZE_NATURE;
 
     StringSelectDatabase SPECIES_DATABASE;
     StringSelectOption SPECIES;
-    BdspRngFilterTable FILTERS;
+    RngStopConditionsOption FILTERS;
 
-    BoxOption EYE_BOX;
-    BooleanCheckBoxOption DRAW_EYE_BOX;
+    RngEyeBoxOption EYE_BOX;
+    RngDrawEyeBoxOption DRAW_EYE_BOX;
     BoxConfirmButton USE_EYE_BOX;
 
-    PokemonSwSh::PokemonBallSelectOption BALL_SELECT;
+    RngBallSelectOption BALL_SELECT;
 
     BlinkCollectionDisplay COLLECTION_DISPLAY;
     RngStateDisplay STATE_DISPLAY;
     RngTargetDisplay TARGET_DISPLAY;
 
-    SimpleIntegerOption<uint16_t> MAX_RESETS;
-    SimpleIntegerOption<uint32_t> DEX_SEARCH_ADVANCES;
+    RngMaxResetsOption MAX_RESETS;
+    RngDexSearchAdvancesOption DEX_SEARCH_ADVANCES;
 
     BooleanCheckBoxOption SET_CLOCK;
-    BooleanCheckBoxOption TAKE_VIDEO;
+    RngTakeVideoOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;
 
-    EventNotificationOption NOTIFICATION_HIT;
-    EventNotificationOption NOTIFICATION_SHINY;
+    RngNotificationOption NOTIFICATION_HIT;
+    RngNotificationOption NOTIFICATION_SHINY;
     EventNotificationsOption NOTIFICATIONS;
 
     //  After the options, since it keeps references to the displays.
