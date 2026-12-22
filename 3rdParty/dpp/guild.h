@@ -29,6 +29,7 @@
 #include <dpp/permissions.h>
 #include <string>
 #include <unordered_map>
+#include <dpp/thread_safe_unordered_map.h>
 #include <dpp/json_interface.h>
 
 namespace dpp {
@@ -804,10 +805,22 @@ public:
 	 */
 	welcome_screen() = default;
 
+	/** Copy constructor */
+	welcome_screen(const welcome_screen&) = default;
+
+	/** Move constructor */
+	welcome_screen(welcome_screen&&) = default;
+
+	/** Copy assignment operator */
+	welcome_screen& operator=(const welcome_screen&) = default;
+
+	/** Move assignment operator */
+	welcome_screen& operator=(welcome_screen&&) = default;
+
 	/**
 	 * @brief Destroy the welcome screen object
 	 */
-	virtual ~welcome_screen() = default;
+	virtual ~welcome_screen();
 
 	/**
 	 * @brief Set the server description for this welcome screen object shown in the welcome screen
@@ -991,7 +1004,7 @@ enum guild_afk_timeout_t : uint8_t {
 /**
  * @brief Guild members container
  */
-typedef std::unordered_map<snowflake, guild_member> members_container;
+typedef thread_safe_unordered_map<snowflake, guild_member> members_container;
 
 /**
  * @brief Represents a guild on Discord (AKA a server)
@@ -1212,10 +1225,22 @@ public:
 	/** Default constructor, zeroes all values */
 	guild();
 
+	/** Copy constructor */
+	guild(const guild&);
+
+	/** Move constructor */
+	guild(guild&&);
+
+	/** Copy assignment operator */
+	guild& operator=(const guild&);
+
+	/** Move assignment operator */
+	guild& operator=(guild&&);
+
 	/**
 	 * @brief Destroy the guild object
 	 */
-	virtual ~guild() = default;
+	~guild() override;
 
 	/** Read class values from json object
 	 * @param shard originating shard
@@ -1992,6 +2017,18 @@ public:
 	 * @brief Construct a new onboarding object
 	 */
 	onboarding();
+
+	/** Copy constructor */
+	onboarding(const onboarding&) = default;
+
+	/** Move constructor */
+	onboarding(onboarding&&) = default;
+
+	/** Copy assignment operator */
+	onboarding& operator=(const onboarding&) = default;
+
+	/** Move assignment operator */
+	onboarding& operator=(onboarding&&) = default;
 
 	/**
 	 * @brief Destroy the onboarding object

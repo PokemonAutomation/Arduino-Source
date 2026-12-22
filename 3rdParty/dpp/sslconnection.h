@@ -63,17 +63,17 @@ DPP_EXPORT bool set_nonblocking(dpp::socket sockfd, bool non_blocking);
  * SSL_read in non-blocking mode will only read 16k at a time. There's no point in a bigger buffer as
  * it'd go unused.
  */
-constexpr uint16_t DPP_BUFSIZE{16 * 1024};
+inline constexpr uint16_t DPP_BUFSIZE{16 * 1024};
 
 /**
  * @brief Represents a failed socket system call, e.g. connect() failure
  */
-constexpr int ERROR_STATUS{-1};
+inline constexpr int ERROR_STATUS{-1};
 
 /**
  * @brief Maximum number of internal connect() retries on TCP connections
  */
-constexpr int MAX_RETRIES{4};
+inline constexpr int MAX_RETRIES{4};
 
 /**
  * @brief Implements a simple non-blocking SSL stream connection.
@@ -236,6 +236,11 @@ protected:
 	 * need to, as it will be very noisy.
 	 */
 	bool raw_trace{false};
+
+	/**
+	 * @brief Error message from an asynchronous connection failure.
+	 */
+	std::string error_message;
 
 	/**
 	 * @brief If raw_trace is set to true, log a debug message for this connection
@@ -406,6 +411,13 @@ public:
 	 * @param error_code Error code
 	 */
 	void on_error(dpp::socket fd, const struct dpp::socket_events&, int error_code);
+
+	/**
+	 * @brief Get the error message from an asynchronous connection failure.
+	 *
+	 * @return Error message, or an empty string if no error occurred.
+	 */
+	const std::string& get_error() const;
 };
 
 }
