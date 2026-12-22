@@ -1,15 +1,16 @@
-/*  BDSP Target Chase
+/*  BDSP Target Advancer
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  For programs that press once in the overworld, such as using Honey or taking a
- *  step: find the RNG state from the player's blinks, pick a wanted advance, bring it
- *  within reach, and wait until it is time to leave for the press.
+ *  For the programs that aim presses in the overworld:
+ *  find the RNG state from the player's blinks, pick a wanted advance, bring it within reach,
+ *  and wait until it is time to leave for the press.
+ *  The "with_pokemon" versions do the same where a Pokemon blinks too.
  *
  */
 
-#ifndef PokemonAutomation_PokemonBDSP_TargetChase_H
-#define PokemonAutomation_PokemonBDSP_TargetChase_H
+#ifndef PokemonAutomation_PokemonBDSP_TargetAdvancer_H
+#define PokemonAutomation_PokemonBDSP_TargetAdvancer_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -20,9 +21,12 @@
 #include <vector>
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
+#include "NintendoSwitch/Controllers/NintendoSwitch_ControllerButtons.h"
 #include "Pokemon/Pokemon_Xorshift128.h"
 #include "PokemonBDSP_BlinkRecovery.h"
 #include "PokemonBDSP_BoxDrawing.h"
+#include "PokemonBDSP_DexTrips.h"
+#include "PokemonBDSP_PokemonBlinkRecovery.h"
 #include "PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP_RngTools.h"
 
@@ -31,7 +35,7 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
-struct TargetChaseConfig{
+struct TargetAdvancerConfig{
     //  How many characters blink.
     //  0 finds the number from the blinks, up to "max_auto_humanoids".
     uint8_t humanoids = 0;
@@ -60,9 +64,9 @@ using TargetSearch = std::function<std::vector<uint64_t>(
 )>;
 
 
-class TargetChase{
+class TargetAdvancer{
 public:
-    TargetChase(BlinkCollectionDisplay& collection_display, RngStateDisplay& state_display);
+    TargetAdvancer(BlinkCollectionDisplay& collection_display, RngStateDisplay& state_display);
 
     //  Forget what earlier attempts learned: the number of characters that blink,
     //  what Pokedex trips added, and that the eye box was drawn.
@@ -78,7 +82,7 @@ public:
 
     //  Other characters' eyes to watch with the player's, for more blinks.
     //  Their slots in the tick are found from the blinks the first time, then kept for the run.
-    //  The humanoid count must be set in TargetChaseConfig.
+    //  The humanoid count must be set in TargetAdvancerConfig.
     void set_other_eyes(std::vector<BdspEyeTemplate> eyes);
 
     //  In the overworld, start watching the player's eye, and any eyes from set_other_eyes().
@@ -96,13 +100,26 @@ public:
     //  If "draw" is set, the user is asked to draw the box the first time in a run.
     bool watch_player_eye(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        BoxOption& eye_box, bool draw, BoxConfirmButton& use_box
+        BoxOption& eye_box, bool draw, BoxConfirmButton& use_box,
+        double minimum_steadiness = BlinkSceneConfig().minimum_steadiness
     );
 
     //  Find the state from the blinks.
     bool solve_state(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        const TargetChaseConfig& config
+        const TargetAdvancerConfig& config
+    );
+
+    //  Start an attempt: reset_attempt(), then watch the player's eye and solve the state.
+    bool start_attempt(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        const ImageFloatBox& eye_box, const TargetAdvancerConfig& config
+    );
+    //  The same, from a program's eye box options.
+    bool start_attempt(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        BoxOption& eye_box, bool draw, BoxConfirmButton& use_box, const TargetAdvancerConfig& config,
+        double minimum_steadiness = BlinkSceneConfig().minimum_steadiness
     );
 
     //  After the press, with the player moved and the blinks left,
@@ -112,7 +129,7 @@ public:
     //  False if it was not found, and then solve_state() can still find it from scratch.
     bool find_state_after_press(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        WallClock pressed_at, uint64_t margin
+        uint64_t margin
     );
 
     //  The same, when the press leaves a dialogue box up that must stay open,
@@ -120,7 +137,7 @@ public:
     //  Nothing is pressed.
     bool find_state_in_dialog(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        WallClock pressed_at, uint64_t margin
+        uint64_t margin
     );
 
     //  Pick the soonest wanted advance a press can reach,
@@ -130,7 +147,7 @@ public:
     //  "show_target" is told each target that is picked or renumbered.
     bool reach_target(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        const TargetChaseConfig& config, uint64_t span,
+        const TargetAdvancerConfig& config, uint64_t span,
         const TargetSearch& search,
         const std::function<double()>& seconds_left,
         const std::function<void(uint64_t target_advance)>& show_target
@@ -140,63 +157,69 @@ public:
     //  Returns false if the state moved meanwhile, which means calling reach_target() again.
     bool hold_for_press(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        const TargetChaseConfig& config
+        const TargetAdvancerConfig& config
     );
 
     //  Stop watching the eye, such as when a menu is about to cover it.
     void stop_watching();
 
 
-    //  Pokemon scenes: where a Pokemon blinks too, and its eye isn't watched.
-    //  See PokemonBDSP_PokemonBlinkScene.h.
-    //  Advances are counted from the scene's base state, which each Pokedex trip moves on.
+    //  "with_pokemon" versions: where a Pokemon blinks too, and its eye isn't watched.
+    //  They keep guesses about the Pokemon's blinks along with the state.
+    //  See PokemonBDSP_PokemonStateReidentifier.h.
+    //  Advances are counted from the base state found, which each Pokedex trip moves on.
 
     //  With the player's eye watched where the Pokemon blinks,
     //  place a known state from the blinks, looking from "search_min" to "search_max".
     //  The Pokedex trips that follow use "config" and "model" to find the state again.
-    bool place_scene(
+    bool find_state_with_pokemon(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        const BlinkRecoveryConfig& config, const PokemonBlinkSceneModel& model,
+        const BlinkRecoveryConfig& config, const PokemonBlinkModel& model,
         const Pokemon::Xorshift128State& base_state, uint64_t search_min, uint64_t search_max
     );
 
-    //  In a placed scene: pick the soonest wanted advance, and scroll the Pokedex toward it.
+    //  Once the state is found: pick the soonest wanted advance, and scroll the Pokedex toward it.
     //  "span" is the number of advances from the rolls aimed at to the advance "search" looks at.
     //  "config.lead_seconds" is the time from leaving the blinks to when those rolls are taken.
     //  Returns once no more scrolling is worth it, with the target in target_advance().
-    bool reach_scene_target(
+    bool reach_target_with_pokemon(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        const TargetChaseConfig& config, uint64_t span,
+        const TargetAdvancerConfig& config, uint64_t span,
         const TargetSearch& search,
         const std::function<void(uint64_t target_advance)>& show_target
     );
 
     //  Give up on the target, such as when its moment passed.
-    //  The next reach_scene_target() picks a later one.
-    void skip_scene_target();
+    //  The next reach_target_with_pokemon() picks a later one.
+    void skip_target_with_pokemon();
 
     //  Keep watching until just after tick "after_tick", then close the menu and interact with the Pokemon.
+    //  "toward_pokemon" is held from closing the menu until after interacting.
     //  The camera may zoom in, so the eye is then watched in "interacting_search_box",
     //  once the dialogue box is up and the eye in "interacting_eye_box" holds still.
     //  The rolls the interaction adds are counted as any from "least_rolls" to "most_rolls",
     //  or none with the chance "none_chance", until later blinks settle it.
     bool static_interact(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        uint64_t after_tick,
+        uint64_t after_tick, DpadPosition toward_pokemon,
         const ImageFloatBox& interacting_eye_box, const ImageFloatBox& interacting_search_box,
         uint32_t least_rolls, uint32_t most_rolls, double none_chance
     );
 
     //  Keep watching until "until", and narrow the guesses about the Pokemon's blinks.
-    //  False if the blinks stopped fitting the scene.
-    bool follow_scene(
+    //  False if the blinks stopped fitting the state.
+    bool follow_state_with_pokemon(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context, WallClock until
     );
+    //  After the blinks stopped fitting, find the state again from new blinks,
+    //  the same way as after a Pokedex trip.
+    //  The target is kept if it can still be reached.
+    bool find_state_again_with_pokemon(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
-    //  Save the scene's blinks so far, if records are turned on.
-    void save_scene_record(SingleSwitchProgramEnvironment& env, const std::string& outcome);
+    //  Save the blinks since the state was found, if records are turned on.
+    void save_record_with_pokemon(SingleSwitchProgramEnvironment& env, const std::string& outcome);
 
-    const PokemonSceneRecovery& scene() const{ return m_scene; }
+    const PokemonBlinkRecovery& pokemon_state() const{ return m_pokemon_state; }
 
     const BlinkRecovery& recovery() const{ return m_recovery; }
     uint8_t humanoids() const{ return m_humanoids; }
@@ -216,13 +239,13 @@ public:
 
 private:
     //  Both versions of finding the state after a press. "watch" starts the eye watchers.
-    bool find_state_again(
+    bool find_state_from_press(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        WallClock pressed_at, uint64_t margin, const std::function<bool()>& watch
+        uint64_t margin, const std::function<bool()>& watch
     );
 
     bool find_target(
-        const TargetChaseConfig& config, uint64_t span,
+        const TargetAdvancerConfig& config, uint64_t span,
         const TargetSearch& search, uint64_t search_size, bool use_dex
     );
 
@@ -238,12 +261,19 @@ private:
     //  A step trip with no steps measures opening and closing alone.
     bool dex_trip(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        const TargetChaseConfig& config, DexPlan plan
+        const TargetAdvancerConfig& config, DexPlan plan
     );
-    //  The same in a Pokemon scene.
-    bool scene_dex_trip(
+    //  The same where a Pokemon blinks.
+    bool dex_trip_with_pokemon(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        const TargetChaseConfig& config, DexPlan plan
+        const TargetAdvancerConfig& config, DexPlan plan
+    );
+    //  Find the state again from new blinks, searching from "search_from" on,
+    //  up to where the rate of advances says it is, plus time to find it and "margin".
+    //  "added" is set to how many advances there were on top of the expected ones.
+    bool find_pokemon_state_from(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        uint64_t search_from, uint64_t margin, int64_t& added
     );
     //  Add what a trip did to what is known about trips.
     //  "trip_seconds" is the whole trip, from leaving the blinks to finding the state again.
@@ -274,12 +304,12 @@ private:
     BlinkRecovery m_recovery;
     uint8_t m_humanoids = 1;
 
-    //  Set once a Pokemon scene is placed.
-    bool m_in_scene = false;
-    uint64_t m_scene_skip_before = 0;   //  targets before this are not picked
-    PokemonSceneRecovery m_scene;
-    BlinkRecoveryConfig m_scene_config;
-    PokemonBlinkSceneModel m_scene_model;
+    //  Set once the state is found where a Pokemon blinks.
+    bool m_pokemon_found = false;
+    uint64_t m_pokemon_skip_before = 0;   //  targets before this are not picked
+    PokemonBlinkRecovery m_pokemon_state;
+    BlinkRecoveryConfig m_pokemon_config;
+    PokemonBlinkModel m_pokemon_model;
 
     uint64_t m_first_press = 0;     //  the soonest advance a press can be on
     uint64_t m_target_advance = 0;

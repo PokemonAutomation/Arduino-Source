@@ -28,11 +28,6 @@ static std::string duration_to_string(double seconds){
     return std::to_string(total / 60) + "m " + std::to_string(total % 60) + "s";
 }
 
-static std::string milliseconds_to_string(double seconds){
-    return std::to_string((int64_t)(seconds * 1000.0 + (seconds < 0 ? -0.5 : 0.5))) + " ms";
-}
-
-
 RngStateDisplay::RngStateDisplay()
     : GroupOption("RNG State", LockMode::READ_ONLY)
     , state(false, "<b>State:</b>", LockMode::READ_ONLY, NOT_SET, "")

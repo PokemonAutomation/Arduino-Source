@@ -22,7 +22,7 @@
 #include "PokemonBDSP/Rng/PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
-#include "PokemonBDSP/Rng/PokemonBDSP_TargetChase.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_TargetAdvancer.h"
 
 namespace PokemonAutomation{
     class Logger;
@@ -66,7 +66,7 @@ private:
 
     //  The selected fossil. Throws if there is no data for it.
     Pokemon::BdspStaticTemplate selected_fossil(Logger& logger) const;
-    TargetChaseConfig chase_config() const;
+    TargetAdvancerConfig advancer_config() const;
     //  Advances from the last A press to the Pokemon being made, with the correction.
     uint64_t accept_advances() const;
 
@@ -96,7 +96,7 @@ private:
     EventNotificationsOption NOTIFICATIONS;
 
     //  After the options, since it keeps references to the displays.
-    TargetChase m_chase;
+    TargetAdvancer m_advancer;
 };
 
 

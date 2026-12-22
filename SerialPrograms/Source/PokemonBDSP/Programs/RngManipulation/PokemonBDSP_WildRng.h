@@ -29,7 +29,7 @@
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
-#include "PokemonBDSP/Rng/PokemonBDSP_TargetChase.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_TargetAdvancer.h"
 #include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
 
 namespace PokemonAutomation{
@@ -83,7 +83,7 @@ private:
 
     BdspAttemptOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
-    TargetChaseConfig chase_config() const;
+    TargetAdvancerConfig advancer_config() const;
 
     bool reach_target(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     bool use_honey(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
@@ -105,7 +105,7 @@ private:
         const std::string& species, const Pokemon::BdspWildResult& result) const;
 
 private:
-    WallClock m_clock_set_at;
+    ResetClock m_clock;
     AdvancesCorrection m_correction;
     std::mutex m_species_lock;
     const std::vector<Pokemon::EncounterSlot>* m_species_slots = nullptr;
@@ -152,7 +152,7 @@ private:
     EventNotificationsOption NOTIFICATIONS;
 
     //  After the options, since it keeps references to the displays.
-    TargetChase m_chase;
+    TargetAdvancer m_advancer;
 };
 
 

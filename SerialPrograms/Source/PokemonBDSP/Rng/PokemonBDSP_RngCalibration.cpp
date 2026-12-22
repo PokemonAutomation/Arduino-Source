@@ -37,46 +37,39 @@ NatureAdjustment bdsp_nature_adjustment(uint8_t nature, size_t stat_index){
 }
 
 
-//  The nature index orders stats [Atk, Def, Spe, SpA, SpD];
-static const size_t NATURE_INDEX_ATTACK  = 0;
-static const size_t NATURE_INDEX_DEFENSE = 1;
-static const size_t NATURE_INDEX_SPEED   = 2;
-static const size_t NATURE_INDEX_SPATK   = 3;
-static const size_t NATURE_INDEX_SPDEF   = 4;
-
-
 StatReads bdsp_expected_stats(
     const BdspPokemonResult& generated,
     const BaseStats& base_stats,
     uint8_t level
 ){
+    //  Natures order the stats Atk, Def, Spe, SpA, SpD.
     StatReads ret;
     ret.hp = (int16_t)calc_stats_hp(base_stats.hp, level, generated.ivs.hp, 0);
     ret.attack = (int16_t)calc_stats_nonhp(
         base_stats.attack, level, generated.ivs.attack, 0,
-        bdsp_nature_adjustment(generated.nature, NATURE_INDEX_ATTACK)
+        bdsp_nature_adjustment(generated.nature, 0)
     );
     ret.defense = (int16_t)calc_stats_nonhp(
         base_stats.defense, level, generated.ivs.defense, 0,
-        bdsp_nature_adjustment(generated.nature, NATURE_INDEX_DEFENSE)
+        bdsp_nature_adjustment(generated.nature, 1)
     );
     ret.spatk = (int16_t)calc_stats_nonhp(
         base_stats.spatk, level, generated.ivs.spatk, 0,
-        bdsp_nature_adjustment(generated.nature, NATURE_INDEX_SPATK)
+        bdsp_nature_adjustment(generated.nature, 3)
     );
     ret.spdef = (int16_t)calc_stats_nonhp(
         base_stats.spdef, level, generated.ivs.spdef, 0,
-        bdsp_nature_adjustment(generated.nature, NATURE_INDEX_SPDEF)
+        bdsp_nature_adjustment(generated.nature, 4)
     );
     ret.speed = (int16_t)calc_stats_nonhp(
         base_stats.speed, level, generated.ivs.speed, 0,
-        bdsp_nature_adjustment(generated.nature, NATURE_INDEX_SPEED)
+        bdsp_nature_adjustment(generated.nature, 2)
     );
     return ret;
 }
 
 
-BdspHitIdentification identify_wild_hit_advance(
+BdspActualAdvance identify_wild_actual_advance(
     const Xorshift128State& state,
     const BdspWildArea& area,
     const BdspLead& lead,
@@ -85,7 +78,7 @@ BdspHitIdentification identify_wild_hit_advance(
     uint64_t radius,
     const BdspObservedPokemon& observed
 ){
-    BdspHitIdentification ret;
+    BdspActualAdvance ret;
     uint64_t first = intended_advance > radius ? intended_advance - radius : 0;
     uint64_t last = intended_advance + radius;
     BdspWildSearcher searcher(state, area, 0, lead);
@@ -252,7 +245,7 @@ bool consistent_with(
 }
 
 
-BdspHitIdentification identify_hit_advance(
+BdspActualAdvance identify_actual_advance(
     const Xorshift128State& state,
     const BdspStaticTemplate& tmpl,
     uint64_t intended_advance,
@@ -260,7 +253,7 @@ BdspHitIdentification identify_hit_advance(
     const BdspObservedPokemon& observed,
     uint8_t synchronize_nature
 ){
-    BdspHitIdentification ret;
+    BdspActualAdvance ret;
 
     uint64_t first = intended_advance > radius ? intended_advance - radius : 0;
     uint64_t last = intended_advance + radius;

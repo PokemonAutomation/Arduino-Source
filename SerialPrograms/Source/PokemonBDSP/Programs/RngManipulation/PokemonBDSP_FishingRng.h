@@ -29,8 +29,9 @@
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDatabases.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
-#include "PokemonBDSP/Rng/PokemonBDSP_TargetChase.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_TargetAdvancer.h"
 #include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
+#include "PokemonBDSP_FishingNavigation.h"
 
 namespace PokemonAutomation{
     class Logger;
@@ -46,12 +47,6 @@ public:
     virtual std::unique_ptr<StatsTracker> make_stats() const override;
 };
 
-
-enum class BdspFishingRod{
-    OldRod,
-    GoodRod,
-    SuperRod,
-};
 
 enum class BdspFishingLead{
     None,
@@ -88,7 +83,6 @@ private:
     //  Use the rod on time from the item wheel, and wait until something bites or nothing does.
     //  Attempt::bite says which.
     bool use_rod(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-    bool hook_bite(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     //  In "Landed a Pokemon!", find the state again and wait for the reel-in advance.
     bool reach_reel_target(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     bool reel_in(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
@@ -108,8 +102,8 @@ private:
     //  Seconds until the Feebas tiles change, or -1 if the clock is not being set.
     double seconds_left_in_day() const;
 
-    TargetChaseConfig rod_chase_config() const;
-    TargetChaseConfig reel_chase_config() const;
+    TargetAdvancerConfig rod_advancer_config() const;
+    TargetAdvancerConfig reel_advancer_config() const;
 
     //  The reel-in advances can be from "low" to "high" after the rod's,
     //  counting from the advances each step rolls on.
@@ -124,7 +118,7 @@ private:
     const std::vector<Pokemon::EncounterSlot>* m_species_slots = nullptr;
     bool m_species_feebas = false;
 
-    WallClock m_clock_set_at;
+    ResetClock m_clock;
 
 private:
     OCR::LanguageOCROption LANGUAGE;
@@ -165,7 +159,7 @@ private:
     EventNotificationsOption NOTIFICATIONS;
 
     //  After the options, since it keeps references to the displays.
-    TargetChase m_chase;
+    TargetAdvancer m_advancer;
 };
 
 

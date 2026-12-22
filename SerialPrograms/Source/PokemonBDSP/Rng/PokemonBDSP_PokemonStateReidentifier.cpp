@@ -1,4 +1,4 @@
-/*  BDSP Pokemon Blink Scene
+/*  BDSP State Reidentifier, Where a Pokemon Blinks
  *
  *  From: https://github.com/PokemonAutomation/
  *
@@ -9,7 +9,7 @@
 #include <map>
 #include <set>
 #include <tuple>
-#include "PokemonBDSP_PokemonBlinkScene.h"
+#include "PokemonBDSP_PokemonStateReidentifier.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -18,30 +18,30 @@ namespace PokemonBDSP{
 using namespace Pokemon;
 
 
-double PokemonBlinkSceneModel::advances_per_second() const{
+double PokemonBlinkModel::advances_per_second() const{
     double pokemon_seconds = (BDSP_POKEMON_BLINK_MIN_SECONDS + BDSP_POKEMON_BLINK_MAX_SECONDS) / 2
         + BDSP_POKEMON_BLINK_OFFSET_SECONDS;
     return humanoids / tick_seconds + pokemon / pokemon_seconds;
 }
-uint64_t PokemonBlinkSceneModel::extra_rolls_after(uint64_t tick) const{
+uint64_t PokemonBlinkModel::extra_rolls_after(uint64_t tick) const{
     uint64_t total = 0;
-    for (const PokemonSceneExtraRolls& extra : extra_rolls){
+    for (const PokemonBlinkExtraRolls& extra : extra_rolls){
         if (extra.after_tick == tick){
             total += extra.least;
         }
     }
     return total;
 }
-const PokemonSceneExtraRolls* PokemonBlinkSceneModel::unsettled_rolls(uint64_t tick) const{
-    for (const PokemonSceneExtraRolls& extra : extra_rolls){
+const PokemonBlinkExtraRolls* PokemonBlinkModel::unsettled_rolls(uint64_t tick) const{
+    for (const PokemonBlinkExtraRolls& extra : extra_rolls){
         if (extra.after_tick == tick && !extra.settled()){
             return &extra;
         }
     }
     return nullptr;
 }
-bool PokemonBlinkSceneModel::interacted_after(uint64_t tick) const{
-    for (const PokemonSceneExtraRolls& extra : extra_rolls){
+bool PokemonBlinkModel::interacted_after(uint64_t tick) const{
+    for (const PokemonBlinkExtraRolls& extra : extra_rolls){
         if (extra.after_tick == tick){
             return true;
         }
@@ -54,8 +54,6 @@ namespace{
 
 //  Starts found before the search stops: more than one already means it failed.
 const size_t MAX_STARTS = 8;
-//  Starts at most this far apart can be the same place, if they reach the same advances.
-const uint64_t MERGE_START_SPAN = 3;
 
 
 //  Rolls from the known state, made as they are needed.
@@ -78,30 +76,30 @@ private:
 };
 
 
-//  What each eye showed on each tick.
-const int8_t SEEN_NOTHING = -1;
-const int8_t SEEN_EITHER = 2;   //  a blink, single or double not known
-const int8_t SEEN_UNWATCHED = 3;    //  not watched, so anything fits
-
 struct TickObservations{
+    //  What each eye showed on each tick, besides a BlinkType.
+    static constexpr int8_t NOTHING = -1;
+    static constexpr int8_t EITHER = 2;     //  a blink, single or double not known
+    static constexpr int8_t UNWATCHED = 3;  //  not watched, so anything fits
+
     std::vector<uint8_t> slots;
-    std::vector<std::vector<int8_t>> seen;  //  [eye][tick]: SEEN_NOTHING, a BlinkType, or SEEN_EITHER
+    std::vector<std::vector<int8_t>> seen;  //  [eye][tick]
     uint64_t ticks = 0;
 };
 
 
 bool make_observations(
-    const PokemonBlinkSceneModel& model,
-    const std::vector<PokemonSceneEye>& eyes,
+    const PokemonBlinkModel& model,
+    const std::vector<PokemonBlinkEye>& eyes,
     uint64_t ticks,
     TickObservations& observations,
     std::string& failure_reason,
-    const std::vector<PokemonSceneUnwatched>& unwatched = {}
+    const std::vector<PokemonBlinkUnwatched>& unwatched = {}
 ){
     observations.slots.clear();
     observations.seen.clear();
     observations.ticks = ticks;
-    for (const PokemonSceneEye& eye : eyes){
+    for (const PokemonBlinkEye& eye : eyes){
         if (eye.slot >= model.humanoids){
             failure_reason = "An eye's slot is not one of the humanoids' slots.";
             return false;
@@ -110,7 +108,7 @@ bool make_observations(
             failure_reason = "An eye has a different number of blink types than blinks.";
             return false;
         }
-        std::vector<int8_t> seen((size_t)ticks, SEEN_NOTHING);
+        std::vector<int8_t> seen((size_t)ticks, TickObservations::NOTHING);
         for (size_t c = 0; c < eye.blink_ticks.size(); c++){
             uint64_t tick = eye.blink_ticks[c];
             if (tick >= ticks){
@@ -121,12 +119,12 @@ bool make_observations(
                 failure_reason = "An eye's blinks are not in order, or two share a tick.";
                 return false;
             }
-            seen[(size_t)tick] = eye.types.empty() ? SEEN_EITHER : (int8_t)eye.types[c];
+            seen[(size_t)tick] = eye.types.empty() ? TickObservations::EITHER : (int8_t)eye.types[c];
         }
-        for (const PokemonSceneUnwatched& span : unwatched){
+        for (const PokemonBlinkUnwatched& span : unwatched){
             for (uint64_t tick = span.first; tick <= span.last && tick < ticks; tick++){
-                if (seen[(size_t)tick] == SEEN_NOTHING){
-                    seen[(size_t)tick] = SEEN_UNWATCHED;
+                if (seen[(size_t)tick] == TickObservations::NOTHING){
+                    seen[(size_t)tick] = TickObservations::UNWATCHED;
                 }
             }
         }
@@ -137,13 +135,13 @@ bool make_observations(
 }
 
 
-bool check_model(const PokemonBlinkSceneModel& model, std::string& failure_reason){
+bool check_model(const PokemonBlinkModel& model, std::string& failure_reason){
     if (model.humanoids == 0){
         failure_reason = "There must be at least one humanoid.";
         return false;
     }
-    if (model.pokemon > BDSP_MAX_SCENE_POKEMON){
-        failure_reason = "At most " + std::to_string(BDSP_MAX_SCENE_POKEMON)
+    if (model.pokemon > BDSP_MAX_POKEMON){
+        failure_reason = "At most " + std::to_string(BDSP_MAX_POKEMON)
             + " blinking Pokemon can be followed.";
         return false;
     }
@@ -158,8 +156,8 @@ bool check_model(const PokemonBlinkSceneModel& model, std::string& failure_reaso
 //  Whether the drawn Pokemon could have blinked in this order.
 //  One that surely blinked before another can't come after it.
 bool order_possible(
-    const std::array<PokemonBlinkWindow, BDSP_MAX_SCENE_POKEMON>& windows,
-    const std::array<size_t, BDSP_MAX_SCENE_POKEMON>& order,
+    const std::array<PokemonBlinkWindow, BDSP_MAX_POKEMON>& windows,
+    const std::array<size_t, BDSP_MAX_POKEMON>& order,
     size_t drawn
 ){
     for (size_t a = 0; a < drawn; a++){
@@ -187,10 +185,10 @@ bool humanoids_fit(
         int8_t seen = observations->seen[e][(size_t)tick];
         uint32_t roll = rolls[position + observations->slots[e]];
         bool blinked = humanoid_blinks(roll);
-        if (seen == SEEN_UNWATCHED){
+        if (seen == TickObservations::UNWATCHED){
             continue;
         }
-        if (seen == SEEN_NOTHING){
+        if (seen == TickObservations::NOTHING){
             if (blinked){
                 return false;
             }
@@ -199,7 +197,7 @@ bool humanoids_fit(
         if (!blinked){
             return false;
         }
-        if (seen != SEEN_EITHER && (int8_t)humanoid_blink_type(roll) != seen){
+        if (seen != TickObservations::EITHER && (int8_t)humanoid_blink_type(roll) != seen){
             return false;
         }
     }
@@ -227,10 +225,10 @@ double share_before(const PokemonBlinkWindow& window, double boundary, double ed
 //  Step one guess through its next tick, adding each way that fits to "out".
 void step_tick(
     RollSource& rolls,
-    const PokemonBlinkSceneModel& model,
+    const PokemonBlinkModel& model,
     const TickObservations* observations,
-    const PokemonSceneGuess& guess,
-    std::vector<PokemonSceneGuess>& out
+    const PokemonBlinkGuess& guess,
+    std::vector<PokemonBlinkGuess>& out
 ){
     uint64_t tick = guess.next_tick;
     double boundary = (double)tick * model.tick_seconds;
@@ -238,9 +236,9 @@ void step_tick(
 
     //  A Pokemon may blink before this tick, wait until after it, or either when its window crosses the tick.
     //  Nothing blinks before tick 0: a blink just before it is already counted in the start.
-    std::array<bool, BDSP_MAX_SCENE_POKEMON> may_draw{};
-    std::array<bool, BDSP_MAX_SCENE_POKEMON> may_wait{};
-    std::array<size_t, BDSP_MAX_SCENE_POKEMON> undecided{};
+    std::array<bool, BDSP_MAX_POKEMON> may_draw{};
+    std::array<bool, BDSP_MAX_POKEMON> may_wait{};
+    std::array<size_t, BDSP_MAX_POKEMON> undecided{};
     size_t undecided_count = 0;
     for (size_t i = 0; i < count; i++){
         const PokemonBlinkWindow& window = guess.windows[i];
@@ -255,8 +253,8 @@ void step_tick(
     }
 
     for (uint32_t mask = 0; mask < ((uint32_t)1 << undecided_count); mask++){
-        std::array<PokemonBlinkWindow, BDSP_MAX_SCENE_POKEMON> windows = guess.windows;
-        std::array<bool, BDSP_MAX_SCENE_POKEMON> draws{};
+        std::array<PokemonBlinkWindow, BDSP_MAX_POKEMON> windows = guess.windows;
+        std::array<bool, BDSP_MAX_POKEMON> draws{};
         for (size_t i = 0; i < count; i++){
             draws[i] = may_draw[i] && !may_wait[i];
         }
@@ -277,7 +275,7 @@ void step_tick(
             continue;
         }
 
-        std::array<size_t, BDSP_MAX_SCENE_POKEMON> order{};
+        std::array<size_t, BDSP_MAX_POKEMON> order{};
         size_t drawn = 0;
         for (size_t i = 0; i < count; i++){
             if (draws[i]){
@@ -298,7 +296,7 @@ void step_tick(
             if (!order_possible(windows, order, drawn)){
                 continue;
             }
-            PokemonSceneGuess next = guess;
+            PokemonBlinkGuess next = guess;
             next.windows = windows;
             next.weight = weight / (double)orders;
             uint64_t position = guess.next_advance;
@@ -323,17 +321,17 @@ void step_tick(
             }
             std::sort(next.windows.begin(), next.windows.begin() + count);
             //  When the rolls added here are not settled, follow each count they may be.
-            const PokemonSceneExtraRolls* unsettled = model.unsettled_rolls(tick);
+            const PokemonBlinkExtraRolls* unsettled = model.unsettled_rolls(tick);
             if (unsettled != nullptr){
                 double each = (1 - unsettled->none_chance) / (unsettled->most - unsettled->least + 1);
                 for (uint32_t more = 1; more <= unsettled->most - unsettled->least; more++){
-                    PokemonSceneGuess other = next;
+                    PokemonBlinkGuess other = next;
                     other.next_advance += more;
                     other.weight *= each;
                     out.emplace_back(other);
                 }
                 if (unsettled->none_chance > 0){
-                    PokemonSceneGuess other = next;
+                    PokemonBlinkGuess other = next;
                     other.next_advance -= unsettled->least;
                     other.weight *= unsettled->none_chance;
                     out.emplace_back(other);
@@ -347,11 +345,11 @@ void step_tick(
 
 
 //  Guesses in the same place, whatever their weights.
-bool guess_same(const PokemonSceneGuess& a, const PokemonSceneGuess& b){
+bool guess_same(const PokemonBlinkGuess& a, const PokemonBlinkGuess& b){
     return a.first_advance == b.first_advance && a.next_advance == b.next_advance
         && a.next_tick == b.next_tick && a.pokemon == b.pokemon && a.windows == b.windows;
 }
-bool guess_less(const PokemonSceneGuess& a, const PokemonSceneGuess& b){
+bool guess_less(const PokemonBlinkGuess& a, const PokemonBlinkGuess& b){
     return std::tie(a.first_advance, a.next_advance, a.next_tick, a.pokemon, a.windows)
         < std::tie(b.first_advance, b.next_advance, b.next_tick, b.pokemon, b.windows);
 }
@@ -361,17 +359,17 @@ bool guess_less(const PokemonSceneGuess& a, const PokemonSceneGuess& b){
 //  Returns false if they grow past "max_guesses".
 bool step_until(
     RollSource& rolls,
-    const PokemonBlinkSceneModel& model,
+    const PokemonBlinkModel& model,
     const TickObservations* observations,
     uint64_t until_tick,
-    std::vector<PokemonSceneGuess>& guesses,
-    std::vector<PokemonSceneGuess>& buffer,
+    std::vector<PokemonBlinkGuess>& guesses,
+    std::vector<PokemonBlinkGuess>& buffer,
     size_t max_guesses
 ){
     while (!guesses.empty()){
         bool stepped = false;
         buffer.clear();
-        for (const PokemonSceneGuess& guess : guesses){
+        for (const PokemonBlinkGuess& guess : guesses){
             if (guess.next_tick < until_tick){
                 step_tick(rolls, model, observations, guess, buffer);
                 stepped = true;
@@ -396,11 +394,11 @@ bool step_until(
         //  Only the weights compared with each other matter.
         //  Scale them so the likeliest is 1, so many splits don't shrink them to nothing.
         double heaviest = 0;
-        for (const PokemonSceneGuess& guess : buffer){
+        for (const PokemonBlinkGuess& guess : buffer){
             heaviest = std::max(heaviest, guess.weight);
         }
         if (heaviest > 0){
-            for (PokemonSceneGuess& guess : buffer){
+            for (PokemonBlinkGuess& guess : buffer){
                 guess.weight /= heaviest;
             }
         }
@@ -420,10 +418,10 @@ bool step_until(
 }  //  namespace
 
 
-PokemonSceneResult reidentify_with_pokemon(const PokemonSceneRequest& request){
-    PokemonSceneResult result;
+PokemonReidentifyResult reidentify_advances_with_pokemon(const PokemonReidentifyRequest& request){
+    PokemonReidentifyResult result;
 
-    const PokemonBlinkSceneModel& model = request.model;
+    const PokemonBlinkModel& model = request.model;
     if (!check_model(model, result.failure_reason)){
         return result;
     }
@@ -446,7 +444,7 @@ PokemonSceneResult reidentify_with_pokemon(const PokemonSceneRequest& request){
     }
 
     //  At first a Pokemon's next blink can be anywhere up to its longest gap.
-    PokemonSceneGuess initial;
+    PokemonBlinkGuess initial;
     initial.pokemon = model.pokemon;
     for (size_t i = 0; i < model.pokemon; i++){
         initial.windows[i].earliest = 0;
@@ -455,8 +453,8 @@ PokemonSceneResult reidentify_with_pokemon(const PokemonSceneRequest& request){
     }
 
     RollSource rolls(request.base_state);
-    std::vector<PokemonSceneGuess> guesses;
-    std::vector<PokemonSceneGuess> buffer;
+    std::vector<PokemonBlinkGuess> guesses;
+    std::vector<PokemonBlinkGuess> buffer;
 
     for (uint64_t start = request.search_min; start <= request.search_max; start++){
         initial.first_advance = start;
@@ -487,10 +485,10 @@ PokemonSceneResult reidentify_with_pokemon(const PokemonSceneRequest& request){
     //  so the latest start is kept.
     if (result.starts_found > 1 && result.starts_found < MAX_STARTS){
         auto future = [&](uint64_t start){
-            std::vector<PokemonSceneGuess> ret;
-            for (const PokemonSceneGuess& guess : result.guesses){
+            std::vector<PokemonBlinkGuess> ret;
+            for (const PokemonBlinkGuess& guess : result.guesses){
                 if (guess.first_advance == start){
-                    PokemonSceneGuess copy = guess;
+                    PokemonBlinkGuess copy = guess;
                     copy.first_advance = 0;
                     copy.weight = 1;
                     ret.emplace_back(copy);
@@ -501,21 +499,21 @@ PokemonSceneResult reidentify_with_pokemon(const PokemonSceneRequest& request){
             return ret;
         };
         uint64_t latest = 0;
-        for (const PokemonSceneGuess& guess : result.guesses){
+        for (const PokemonBlinkGuess& guess : result.guesses){
             latest = std::max(latest, guess.first_advance);
         }
-        std::vector<PokemonSceneGuess> kept = future(latest);
+        std::vector<PokemonBlinkGuess> kept = future(latest);
         bool same = true;
-        for (const PokemonSceneGuess& guess : result.guesses){
-            std::vector<PokemonSceneGuess> other = future(guess.first_advance);
+        for (const PokemonBlinkGuess& guess : result.guesses){
+            std::vector<PokemonBlinkGuess> other = future(guess.first_advance);
             if (other.size() != kept.size() || !std::equal(other.begin(), other.end(), kept.begin(), guess_same)){
                 same = false;
                 break;
             }
         }
         if (same){
-            std::vector<PokemonSceneGuess> only;
-            for (const PokemonSceneGuess& guess : result.guesses){
+            std::vector<PokemonBlinkGuess> only;
+            for (const PokemonBlinkGuess& guess : result.guesses){
                 if (guess.first_advance == latest){
                     only.emplace_back(guess);
                 }
@@ -533,12 +531,13 @@ PokemonSceneResult reidentify_with_pokemon(const PokemonSceneRequest& request){
         uint64_t lowest = UINT64_MAX;
         uint64_t highest = 0;
         std::map<uint64_t, std::set<uint64_t>> reached;
-        for (const PokemonSceneGuess& guess : result.guesses){
+        for (const PokemonBlinkGuess& guess : result.guesses){
             lowest = std::min(lowest, guess.first_advance);
             highest = std::max(highest, guess.first_advance);
             reached[guess.first_advance].insert(guess.next_advance);
         }
-        bool same = highest - lowest <= MERGE_START_SPAN;
+        //  Starts at most 3 apart can be the same place, if they reach the same advances.
+        bool same = highest - lowest <= 3;
         for (const auto& item : reached){
             if (item.second != reached.begin()->second){
                 same = false;
@@ -570,22 +569,22 @@ PokemonSceneResult reidentify_with_pokemon(const PokemonSceneRequest& request){
 }
 
 
-bool pick_pokemon_scene_moment(
+bool pick_pokemon_blink_moment(
     const Xorshift128State& base_state,
-    const PokemonBlinkSceneModel& model,
-    const std::vector<PokemonSceneGuess>& guesses,
+    const PokemonBlinkModel& model,
+    const std::vector<PokemonBlinkGuess>& guesses,
     uint64_t rolls,
     double from_seconds,
     double to_seconds,
     double margin_seconds,
-    PokemonSceneMoment& moment,
+    PokemonBlinkMoment& moment,
     size_t max_guesses,
     bool* cut_short,
     double spread_seconds
 ){
     const double STEP_SECONDS = 0.02;
 
-    moment = PokemonSceneMoment();
+    moment = PokemonBlinkMoment();
     if (cut_short != nullptr){
         *cut_short = false;
     }
@@ -600,13 +599,13 @@ bool pick_pokemon_scene_moment(
 
     //  Start from the tick the first moment comes after.
     uint64_t tick = look_from < 0 ? 0 : (uint64_t)std::floor(look_from / model.tick_seconds);
-    for (const PokemonSceneGuess& guess : guesses){
+    for (const PokemonBlinkGuess& guess : guesses){
         tick = std::max(tick, guess.next_tick == 0 ? 0 : guess.next_tick - 1);
     }
 
     RollSource source(base_state);
-    std::vector<PokemonSceneGuess> current = guesses;
-    std::vector<PokemonSceneGuess> buffer;
+    std::vector<PokemonBlinkGuess> current = guesses;
+    std::vector<PokemonBlinkGuess> buffer;
     if (!step_until(source, model, nullptr, tick + 1, current, buffer, max_guesses)){
         return false;
     }
@@ -636,7 +635,7 @@ bool pick_pokemon_scene_moment(
             //  A roll at a tick can come up to the tick's edge allowance either side of it.
             bool near_tick = seconds - tick_start < margin_seconds + model.edge_seconds
                 || tick_end - seconds < margin_seconds + model.edge_seconds;
-            for (const PokemonSceneGuess& guess : current){
+            for (const PokemonBlinkGuess& guess : current){
                 uint64_t taken = guess.next_advance;
                 bool sure = !near_tick;
                 for (size_t i = 0; i < guess.pokemon; i++){
@@ -679,7 +678,7 @@ bool pick_pokemon_scene_moment(
         }
         //  Past the wanted roll in every guess: nothing later can agree.
         uint64_t oldest = UINT64_MAX;
-        for (const PokemonSceneGuess& guess : current){
+        for (const PokemonBlinkGuess& guess : current){
             oldest = std::min(oldest, guess.next_advance);
         }
         if (oldest > rolls){

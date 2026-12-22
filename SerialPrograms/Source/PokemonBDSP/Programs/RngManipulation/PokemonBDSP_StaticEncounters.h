@@ -1,11 +1,11 @@
-/*  BDSP Static Scenes
+/*  BDSP Static Encounters
  *
  *  From: https://github.com/PokemonAutomation/
  *
  */
 
-#ifndef PokemonAutomation_PokemonBDSP_StaticScenes_H
-#define PokemonAutomation_PokemonBDSP_StaticScenes_H
+#ifndef PokemonAutomation_PokemonBDSP_StaticEncounters_H
+#define PokemonAutomation_PokemonBDSP_StaticEncounters_H
 
 #include <stdint.h>
 #include <string>
@@ -13,6 +13,7 @@
 #include "Common/Cpp/Time.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "NintendoSwitch/Controllers/NintendoSwitch_ControllerButtons.h"
+#include "PokemonBDSP/PokemonBDSP_Navigation.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -20,7 +21,7 @@ namespace PokemonBDSP{
 
 
 //  One d-pad press.
-struct StaticSceneStep{
+struct StaticEncounterStep{
     DpadPosition direction;
     Milliseconds hold;
     Milliseconds release;
@@ -30,7 +31,7 @@ struct StaticSceneStep{
 //  Each target the program supports has an entry in the table in the .cpp file.
 //  The eye boxes are fixed, so nobody has to draw them while an attempt is running.
 //  They are for a 16:9 picture of the whole screen.
-struct StaticScene{
+struct StaticEncounter{
     const char* target_slug;    //  the slug in the RNG target table
 
     //  The characters that blink next to the Pokemon: humanoids, the player included,
@@ -38,19 +39,29 @@ struct StaticScene{
     uint8_t humanoids;
     uint8_t pokemon;
 
-    //  From where the map changes, to standing next to the Pokemon and facing it.
-    std::vector<StaticSceneStep> walk_to_pokemon;
+    //  How alike the player's eye must look from one check to the next to be holding still outside.
+    //  Lower when something moves near the eye.
+    double outside_eye_steadiness;
 
-    //  The player's eye next to the Pokemon, with the registered item's dialogue box up.
+    //  The color the screen fades to on entering the Pokemon's area.
+    ScreenFade entrance_fade;
+    //  From where the map changes, to where the blinks are watched near the Pokemon.
+    std::vector<StaticEncounterStep> walk_to_pokemon;
+
+    //  The player's eye near the Pokemon, with the registered item's dialogue box up.
     ImageFloatBox beside_eye_box;
+    //  How alike the player's eye must look from one check to the next to be holding still.
+    //  Lower when something moves near the eye.
+    double eye_steadiness;
+
+    //  How long before the press to talk to the Pokemon.
+    double interact_ahead_seconds;
+
     //  The player's eye after interacting with the Pokemon.
     //  The camera zooms in when interacting, so the eye moves and grows.
     ImageFloatBox interacting_eye_box;
     //  A larger box around it that the eye is found and followed in, since it sways more when zoomed.
     ImageFloatBox interacting_search_box;
-    //  How alike the player's eye must look from one check to the next to be holding still.
-    //  Lower when something moves near the eye.
-    double eye_steadiness;
 
     //  The rolls closing the menu and interacting add, such as by an idle animation while the camera zooms in.
     //  Until the blinks settle it, each count from the least to the most is as likely,
@@ -67,8 +78,8 @@ struct StaticScene{
     double battle_gap_spread_seconds;
 };
 
-//  The scene for a target, or nullptr if Static RNG does not support it.
-const StaticScene* static_scene(const std::string& target_slug);
+//  The encounter for a target, or nullptr if Static RNG does not support it.
+const StaticEncounter* static_encounter(const std::string& target_slug);
 
 
 }

@@ -25,6 +25,7 @@
 #include "Pokemon/Pokemon_Xorshift128.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.h"
 #include "PokemonBDSP_BlinkRecovery.h"
+#include "PokemonBDSP_PokemonBlinkRecovery.h"
 #include "PokemonBDSP_RngTools.h"
 #include "PokemonBDSP_StateSolver.h"
 #include "PokemonBDSP_BlinkRecovery_Tests.h"
@@ -48,7 +49,7 @@ const char* const RECORDS[] = {
 };
 
 //  Records where a Pokemon blinks too, with its eye not watched.
-//  Their summary.txt also has the scene's "pokemon" count, the "search_min" and "search_max" it was placed in,
+//  Their summary.txt also has the "pokemon" count, the "search_min" and "search_max" it was placed in,
 //  and "first_advance", where tick 0 was placed.
 //  Where a Pokemon was caught afterward, "landed" is the advance it was made on, after a press on "press_tick".
 //  Otherwise the placement was confirmed by every later blink fitting it.
@@ -433,42 +434,6 @@ public:
 };
 
 
-class Test_NumberFromTickStart : public UnitTest{
-public:
-    Test_NumberFromTickStart()
-        : UnitTest("PokemonBDSP::RngTools - NumberFromTickStart")
-    {}
-
-    virtual UnitTestResult run(Logger&, CancellableScope&) const override{
-        const Xorshift128State STATE(0x12345678, 0x9abcdef0, 0x0fedcba9, 0x87654321);
-
-        //  The player rolls last of 6, so the tick starts 1 advance after the player's roll.
-        BlinkRecovery recovery;
-        recovery.state = STATE;
-        recovery.clock.humanoids = 6;
-        recovery.clock.anchor_advance = 100;
-        number_from_tick_start(recovery, 5);
-        Xorshift128 rng(STATE);
-        rng.advance(1);
-        if (recovery.state != rng.state() || recovery.clock.anchor_advance != 99){
-            return std::format(
-                "Player in slot 5 of 6: expected the state 1 advance on and anchor 99, got {} and {}.",
-                recovery.state.to_string(), recovery.clock.anchor_advance
-            );
-        }
-
-        //  The player rolls first: nothing changes.
-        recovery.state = STATE;
-        recovery.clock.anchor_advance = 100;
-        number_from_tick_start(recovery, 0);
-        if (recovery.state != STATE || recovery.clock.anchor_advance != 100){
-            return "Player in slot 0: the state and anchor should not change.";
-        }
-        return true;
-    }
-};
-
-
 //  Each record's match scores are read again and must give the same blinks, tick and state the program found live.
 //  Then each blink is hidden in turn, as if the eye watcher missed it.
 //  The solver allows one missed blink, so the same state must be solved, with the hidden blink reported as missed.
@@ -597,7 +562,7 @@ private:
 };
 
 
-//  Pokemon blink scenes.
+//  Where a Pokemon blinks too.
 
 //  A number from the record's summary.txt, or -1 if it has none.
 int64_t summary_number(const BlinkRecord& record, const std::string& key){
@@ -605,13 +570,13 @@ int64_t summary_number(const BlinkRecord& record, const std::string& key){
     return iter == record.summary.end() ? -1 : std::stoll(iter->second);
 }
 
-//  The scene search the program makes from a record's match scores, with the first "max_blinks" blinks.
+//  The search the program makes from a record's match scores, with the first "max_blinks" blinks.
 //  Returns an error message, or "" if the request was made.
-std::string scene_request(const BlinkRecord& record, size_t max_blinks, PokemonSceneRequest& request){
+std::string pokemon_request(const BlinkRecord& record, size_t max_blinks, PokemonReidentifyRequest& request){
     if (summary_number(record, "pokemon") < 1 || summary_number(record, "search_min") < 0
         || summary_number(record, "search_max") < 0 || summary_number(record, "first_advance") < 0
     ){
-        return "The record's summary.txt has no Pokemon scene.";
+        return "The record's summary.txt has no blinking Pokemon.";
     }
     std::vector<std::vector<BlinkEvent>> streams =
         build_blink_streams(record.matches, record.thresholds, record.origin);
@@ -631,14 +596,14 @@ std::string scene_request(const BlinkRecord& record, size_t max_blinks, PokemonS
         std::chrono::duration<double>(fit_tick_zero(streams, fit.period_seconds))
     );
 
-    request = PokemonSceneRequest();
+    request = PokemonReidentifyRequest();
     request.base_state = record.state;
     request.search_min = (uint64_t)summary_number(record, "search_min");
     request.search_max = (uint64_t)summary_number(record, "search_max");
     request.model.humanoids = record.humanoids;
     request.model.pokemon = (uint8_t)summary_number(record, "pokemon");
     request.model.tick_seconds = fit.period_seconds;
-    if (!scene_eyes(
+    if (!pokemon_blink_eyes(
         streams, record.slots, record.origin, tick_zero, fit.period_seconds, request.eyes, request.ticks
     )){
         return "Two blinks were read on one tick.";
@@ -647,7 +612,7 @@ std::string scene_request(const BlinkRecord& record, size_t max_blinks, PokemonS
 }
 
 //  "" if the search placed tick 0 where the record says, alone.
-std::string check_placed(const BlinkRecord& record, const PokemonSceneResult& result){
+std::string check_placed(const BlinkRecord& record, const PokemonReidentifyResult& result){
     //  Starts next to each other that can't be told apart may all be kept.
     //  A record gives them as "first_advance" up to "first_advance_max".
     uint64_t expected = (uint64_t)summary_number(record, "first_advance");
@@ -656,7 +621,7 @@ std::string check_placed(const BlinkRecord& record, const PokemonSceneResult& re
     if (!result.success){
         return "Not placed: " + result.failure_reason;
     }
-    for (const PokemonSceneGuess& guess : result.guesses){
+    for (const PokemonBlinkGuess& guess : result.guesses){
         if (guess.first_advance < expected || guess.first_advance > highest){
             return std::format("Placed at {}, expected {} to {}.", guess.first_advance, expected, highest);
         }
@@ -665,12 +630,12 @@ std::string check_placed(const BlinkRecord& record, const PokemonSceneResult& re
 }
 
 
-//  The scene is placed where it was confirmed,
+//  The state is placed where it was confirmed,
 //  with every blink and with the few the program placed it from.
-class Test_PokemonScenePlace : public UnitTest{
+class Test_PokemonPlace : public UnitTest{
 public:
-    Test_PokemonScenePlace(std::string record)
-        : UnitTest("PokemonBDSP::PokemonBlinkScene - Place - " + record)
+    Test_PokemonPlace(std::string record)
+        : UnitTest("PokemonBDSP::PokemonStateReidentifier - Place - " + record)
         , m_record(std::move(record))
     {}
 
@@ -681,10 +646,10 @@ public:
             return error;
         }
         for (size_t blinks : {(size_t)6, SIZE_MAX}){
-            PokemonSceneRequest request;
-            error = scene_request(record, blinks, request);
+            PokemonReidentifyRequest request;
+            error = pokemon_request(record, blinks, request);
             if (error.empty()){
-                error = check_placed(record, reidentify_with_pokemon(request));
+                error = check_placed(record, reidentify_advances_with_pokemon(request));
             }
             if (!error.empty()){
                 return (blinks == SIZE_MAX ? "With every blink: " : std::format("With {} blinks: ", blinks)) + error;
@@ -698,11 +663,11 @@ private:
 };
 
 
-//  A missed blink may stop the scene from being placed, but must never place it somewhere else.
-class Test_PokemonSceneMissedBlink : public UnitTest{
+//  A missed blink may stop the state from being placed, but must never place it somewhere else.
+class Test_PokemonMissedBlink : public UnitTest{
 public:
-    Test_PokemonSceneMissedBlink(std::string record)
-        : UnitTest("PokemonBDSP::PokemonBlinkScene - MissedBlink - " + record)
+    Test_PokemonMissedBlink(std::string record)
+        : UnitTest("PokemonBDSP::PokemonStateReidentifier - MissedBlink - " + record)
         , m_record(std::move(record))
     {}
 
@@ -712,8 +677,8 @@ public:
         if (!error.empty()){
             return error;
         }
-        PokemonSceneRequest full;
-        error = scene_request(record, SIZE_MAX, full);
+        PokemonReidentifyRequest full;
+        error = pokemon_request(record, SIZE_MAX, full);
         if (!error.empty()){
             return error;
         }
@@ -722,11 +687,11 @@ public:
         std::vector<std::string> failures;
         for (size_t eye = 0; eye < full.eyes.size(); eye++){
             for (size_t hidden = 1; hidden < full.eyes[eye].blink_ticks.size(); hidden++){
-                PokemonSceneRequest request = full;
+                PokemonReidentifyRequest request = full;
                 std::vector<uint64_t>& ticks = request.eyes[eye].blink_ticks;
                 uint64_t tick = ticks[hidden];
                 ticks.erase(ticks.begin() + (ptrdiff_t)hidden);
-                PokemonSceneResult result = reidentify_with_pokemon(request);
+                PokemonReidentifyResult result = reidentify_advances_with_pokemon(request);
                 if (result.success){
                     error = check_placed(record, result);
                     if (!error.empty()){
@@ -752,10 +717,10 @@ private:
 
 //  The Pokemon caught afterward was made a fixed time after the press, about 10.3 s.
 //  The moment its rolls were taken is found within the times the guesses allow for that.
-class Test_PokemonSceneMoment : public UnitTest{
+class Test_PokemonMoment : public UnitTest{
 public:
-    Test_PokemonSceneMoment(std::string record)
-        : UnitTest("PokemonBDSP::PokemonBlinkScene - Moment - " + record)
+    Test_PokemonMoment(std::string record)
+        : UnitTest("PokemonBDSP::PokemonStateReidentifier - Moment - " + record)
         , m_record(std::move(record))
     {}
 
@@ -773,12 +738,12 @@ public:
             //  Nothing was caught after this record, so there is nothing to check.
             return true;
         }
-        PokemonSceneRequest request;
-        error = scene_request(record, SIZE_MAX, request);
+        PokemonReidentifyRequest request;
+        error = pokemon_request(record, SIZE_MAX, request);
         if (!error.empty()){
             return error;
         }
-        PokemonSceneResult placed = reidentify_with_pokemon(request);
+        PokemonReidentifyResult placed = reidentify_advances_with_pokemon(request);
         error = check_placed(record, placed);
         if (!error.empty()){
             return error;
@@ -788,9 +753,9 @@ public:
         double tick_seconds = request.model.tick_seconds;
         double pressed = (double)press_tick * tick_seconds + BDSP_PRESS_DELAY_SECONDS - tick_seconds / 2;
 
-        PokemonSceneMoment moment;
+        PokemonBlinkMoment moment;
         bool cut_short = false;
-        if (!pick_pokemon_scene_moment(
+        if (!pick_pokemon_blink_moment(
             request.base_state, request.model, placed.guesses, (uint64_t)landed - START_ADVANCES,
             pressed, pressed + 30, 0.1, moment, 20000, &cut_short
         )){
@@ -811,13 +776,13 @@ private:
 };
 
 
-//  The interaction's rolls are found from the blinks after it, as the program follows the scene:
+//  The interaction's rolls are found from the blinks after it, as the program follows the state:
 //  the blinks during the interaction are left out, those after it are moved by their average offset from the ticks,
 //  and each count is tried alone.
-class Test_PokemonSceneInteract : public UnitTest{
+class Test_PokemonInteract : public UnitTest{
 public:
-    Test_PokemonSceneInteract(std::string record)
-        : UnitTest("PokemonBDSP::PokemonBlinkScene - Interact - " + record)
+    Test_PokemonInteract(std::string record)
+        : UnitTest("PokemonBDSP::PokemonStateReidentifier - Interact - " + record)
         , m_record(std::move(record))
     {}
 
@@ -877,18 +842,18 @@ public:
                 }
             }
 
-            PokemonSceneRequest request;
+            PokemonReidentifyRequest request;
             request.base_state = record.state;
             request.search_min = (uint64_t)summary_number(record, "first_advance");
             request.search_max = request.search_min;
             request.model.humanoids = record.humanoids;
             request.model.pokemon = (uint8_t)summary_number(record, "pokemon");
             request.model.tick_seconds = tick_seconds;
-            if (!scene_eyes({used}, record.slots, record.origin, tick_zero, tick_seconds, request.eyes, request.ticks)){
+            if (!pokemon_blink_eyes({used}, record.slots, record.origin, tick_zero, tick_seconds, request.eyes, request.ticks)){
                 return "Two blinks were read on one tick.";
             }
             //  The ticks within half a tick of the interaction were not watched, as the program counts them.
-            PokemonSceneUnwatched unwatched;
+            PokemonBlinkUnwatched unwatched;
             unwatched.first = (uint64_t)std::ceil(std::max((began_seconds - zero_seconds) / tick_seconds - 0.5, 0.0));
             unwatched.last = std::min<uint64_t>(
                 (uint64_t)std::floor((ended_seconds - zero_seconds) / tick_seconds + 0.5), request.ticks - 1
@@ -898,9 +863,9 @@ public:
             std::string fits;
             bool expected_fits = false;
             for (uint32_t rolls = 0; rolls <= 16; rolls++){
-                PokemonSceneRequest other = request;
+                PokemonReidentifyRequest other = request;
                 other.model.extra_rolls.push_back({interact_tick, rolls, rolls, 0});
-                if (reidentify_with_pokemon(other).success){
+                if (reidentify_advances_with_pokemon(other).success){
                     fits += (fits.empty() ? "" : ", ") + std::to_string(rolls);
                     expected_fits |= rolls == (uint32_t)expected;
                 }
@@ -931,17 +896,16 @@ void add_tests_BlinkRecovery(UnitTestDatabase& database){
     database.add<Test_TooFewDips>();
     database.add<Test_LightAndCover>();
     database.add<Test_BuildSamples>();
-    database.add<Test_NumberFromTickStart>();
     for (const char* record : RECORDS){
         database.add<Test_RecordReplay>(record);
     }
     for (const char* record : SCENE_RECORDS){
-        database.add<Test_PokemonScenePlace>(record);
-        database.add<Test_PokemonSceneMissedBlink>(record);
-        database.add<Test_PokemonSceneMoment>(record);
+        database.add<Test_PokemonPlace>(record);
+        database.add<Test_PokemonMissedBlink>(record);
+        database.add<Test_PokemonMoment>(record);
     }
     for (const char* record : INTERACT_RECORDS){
-        database.add<Test_PokemonSceneInteract>(record);
+        database.add<Test_PokemonInteract>(record);
     }
 }
 

@@ -14,19 +14,13 @@
 #include "Common/Cpp/Exceptions.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
-#include "CommonTools/Async/InferenceRoutines.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
-#include "Pokemon/Pokemon_LocationsDatabase.h"
 #include "Pokemon/Pokemon_Strings.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_ItemWheelDetector.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_MarkFinder.h"
-#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
+#include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
-#include "PokemonBDSP/Rng/PokemonBDSP_RngExecution.h"
 #include "PokemonBDSP_FishingRng.h"
 
 namespace PokemonAutomation{
@@ -44,65 +38,6 @@ static const char* const FEEBAS_LOCATION = "mt_coronet_upper_b1f";
 //  A rare target usually ends up near this,
 //  which leaves time to cast again a few times if nothing bites.
 const double MAX_REEL_SECONDS = 600;
-
-//  Advances from using the rod to its first roll.
-const uint64_t ROD_ROLL_DELAY = 2;
-//  Advances from reeling in to the rolls that make the Pokemon.
-const uint64_t REEL_ROLL_DELAY = 85;
-
-
-static const char* rod_table(BdspFishingRod rod){
-    switch (rod){
-    case BdspFishingRod::OldRod:    return "oldrod";
-    case BdspFishingRod::GoodRod:   return "goodrod";
-    case BdspFishingRod::SuperRod:  return "superrod";
-    }
-    return "oldrod";
-}
-
-static BdspEncounterType rod_type(BdspFishingRod rod){
-    switch (rod){
-    case BdspFishingRod::OldRod:    return BdspEncounterType::OldRod;
-    case BdspFishingRod::GoodRod:   return BdspEncounterType::GoodRod;
-    case BdspFishingRod::SuperRod:  return BdspEncounterType::SuperRod;
-    }
-    return BdspEncounterType::OldRod;
-}
-
-//  The chance of a bite, out of 100.
-static uint8_t bite_rate(BdspFishingRod rod){
-    switch (rod){
-    case BdspFishingRod::OldRod:    return 25;
-    case BdspFishingRod::GoodRod:   return 50;
-    case BdspFishingRod::SuperRod:  return 75;
-    }
-    return 25;
-}
-
-//  Only the locations with fishing.
-static StringSelectDatabase make_fishing_locations_database(){
-    StringSelectDatabase all = make_locations_database("PokemonBDSP/Rng/Locations.json");
-    const auto* fishing = bdsp_encounters(BdspGameVersion::BrilliantDiamond).get_nothrow("oldrod");
-    StringSelectDatabase database;
-    for (const StringSelectEntry& entry : all.case_list()){
-        if (fishing != nullptr && fishing->find(entry.slug) != fishing->end()){
-            database.add_entry(entry);
-        }
-    }
-    return database;
-}
-
-static StringSelectDatabase make_species_database(const std::vector<EncounterSlot>* slots, bool feebas){
-    StringSelectDatabase database = make_slot_species_database(slots);
-    if (feebas){
-        add_species_entry(database, BDSP_FEEBAS);
-    }
-    return database;
-}
-
-
-
-
 
 FishingRng_Descriptor::FishingRng_Descriptor()
     : SingleSwitchProgramDescriptor(
@@ -204,7 +139,7 @@ FishingRng::FishingRng()
         LockMode::LOCK_WHILE_RUNNING,
         0
     )
-    , SPECIES_DATABASE(make_species_database(nullptr, false))
+    , SPECIES_DATABASE(make_fishing_species_database(nullptr, false))
     , SPECIES(
         "<b>Target " + STRING_POKEMON + ":</b><br>"
         "Decided when the rod is used.",
@@ -284,7 +219,7 @@ FishingRng::FishingRng()
         &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
-    , m_chase(COLLECTION_DISPLAY, STATE_DISPLAY)
+    , m_advancer(COLLECTION_DISPLAY, STATE_DISPLAY)
 {
     PA_ADD_OPTION(LANGUAGE);
     PA_ADD_OPTION(GAME_VERSION);
@@ -336,7 +271,7 @@ void FishingRng::on_config_value_changed(void*){
         m_species_slots = slots;
         m_species_feebas = feebas;
         SPECIES.set_database(
-            std::make_shared<const StringSelectDatabase>(make_species_database(slots, feebas)),
+            std::make_shared<const StringSelectDatabase>(make_fishing_species_database(slots, feebas)),
             BDSP_SPECIES_ANY
         );
     }
@@ -344,7 +279,7 @@ void FishingRng::on_config_value_changed(void*){
 
 
 const std::vector<EncounterSlot>* FishingRng::find_slots() const{
-    return find_encounter_slots(GAME_VERSION, rod_table(ROD), LOCATION.slug());
+    return find_encounter_slots(GAME_VERSION, rod_info(ROD).table, LOCATION.slug());
 }
 
 bool FishingRng::feebas_possible() const{
@@ -356,9 +291,7 @@ double FishingRng::seconds_left_in_day() const{
         return -1;
     }
     //  Stop 5 minutes early.
-    double left = 24 * 3600 - 300
-        - std::chrono::duration<double>(current_time() - m_clock_set_at).count();
-    return std::max(left, 0.0);
+    return m_clock.seconds_left(24, 300);
 }
 
 BdspLead FishingRng::selected_lead() const{
@@ -375,12 +308,12 @@ BdspWildArea FishingRng::selected_area(Logger& logger) const{
     if (slots == nullptr){
         throw UserSetupError(logger, "This location has no fishing encounters for this rod.");
     }
-    return make_wild_area(rod_type(ROD), *slots);
+    return make_wild_area(rod_info(ROD).type, *slots);
 }
 
 
-TargetChaseConfig FishingRng::rod_chase_config() const{
-    TargetChaseConfig config;
+TargetAdvancerConfig FishingRng::rod_advancer_config() const{
+    TargetAdvancerConfig config;
     config.humanoids = 1;
     //  Closing the dialogue box and opening the item wheel.
     config.lead_seconds = 5;
@@ -389,8 +322,8 @@ TargetChaseConfig FishingRng::rod_chase_config() const{
     return config;
 }
 
-TargetChaseConfig FishingRng::reel_chase_config() const{
-    TargetChaseConfig config;
+TargetAdvancerConfig FishingRng::reel_advancer_config() const{
+    TargetAdvancerConfig config;
     config.humanoids = 1;
     config.lead_seconds = 1;
     config.max_wait_seconds = MAX_REEL_SECONDS;
@@ -399,8 +332,9 @@ TargetChaseConfig FishingRng::reel_chase_config() const{
 }
 
 FishingRng::ReelWindow FishingRng::reel_window() const{
-    double advances_per_second = 1 / m_chase.recovery().clock.tick_seconds;
-    uint64_t shift = REEL_ROLL_DELAY - ROD_ROLL_DELAY;
+    double advances_per_second = 1 / m_advancer.recovery().clock.tick_seconds;
+    //  The reel-in rolls 85 advances after its press, and the rod 2 after its press.
+    uint64_t shift = 85 - 2;
     //  At least 180 seconds, enough for the bite and for finding the state again in the dialogue box.
     ReelWindow window;
     window.low = (uint64_t)(180 * advances_per_second) + shift;
@@ -447,7 +381,7 @@ struct FishingRng::Attempt{
 bool FishingRng::reach_rod_target(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    TargetChaseConfig config = rod_chase_config();
+    TargetAdvancerConfig config = rod_advancer_config();
 
     auto rod_wanted = [&](const BdspFishingRoll& roll){
         return roll.bite < attempt.bite_rate
@@ -500,7 +434,7 @@ bool FishingRng::reach_rod_target(
         return ret;
     };
     auto show_target = [&](uint64_t target_advance){
-        const Xorshift128State& state = m_chase.recovery().state;
+        const Xorshift128State& state = m_advancer.recovery().state;
         Xorshift128 rng(state);
         rng.advance(target_advance);
         attempt.rod_roll = bdsp_roll_fishing_rod(rng, attempt.area.type);
@@ -520,23 +454,18 @@ bool FishingRng::reach_rod_target(
         }
         attempt.planned = hits[0].result;
         TARGET_DISPLAY.set_target(attempt.planned, STATE_DISPLAY.from_first_state(target_advance));
-        env.log("Rod target advance " + std::to_string(target_advance) + ": "
-            + species + ". Reel-in target " + std::to_string(hits[0].advances) + " ("
-            + "+" + std::to_string(hits[0].advances - target_advance) + "): "
-            + attempt.planned.to_string() + ", height " + std::to_string(attempt.planned.height)
-            + ", weight " + std::to_string(attempt.planned.weight) + ".", COLOR_BLUE);
+        env.log("Rod target advance " + std::to_string(target_advance) + ": " + species
+            + ". Reel-in target " + std::to_string(hits[0].advances) + ": " + attempt.planned.to_string() + ".",
+            COLOR_BLUE);
     };
 
+    //  The rod rolls 2 advances after it is used.
     if (!reach_and_hold(
-        env, context, m_chase, config, ROD_ROLL_DELAY, search, show_target, nullptr, "Using the rod",
+        env, context, m_advancer, config, 2, search, show_target, nullptr, "Using the rod",
         [this]{ return seconds_left_in_day(); }
     )){
-        attempt.failure = m_chase.failure();
+        attempt.failure = m_advancer.failure();
         return false;
-    }
-
-    if (!m_chase.clock_trusted()){
-        env.log("The clock could not be confirmed before this press, so its offset may be off.", COLOR_ORANGE);
     }
     return true;
 }
@@ -545,23 +474,15 @@ bool FishingRng::reach_rod_target(
 bool FishingRng::use_rod(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    m_chase.stop_watching();
+    m_advancer.stop_watching();
 
     //  Close the dialogue box the blinks were watched in, and open the item wheel.
-    if (!close_overworld_dialog(env.console, context)){
-        attempt.failure = "could not close the dialogue box";
-        return false;
-    }
-    pbf_mash_button(context, BUTTON_PLUS, 1000ms);
-    context.wait_for_all_requests();
-    ItemWheelWatcher wheel_open(true);
-    if (wait_until(env.console, context, 3000ms, {wheel_open}) < 0){
-        attempt.failure = "the registered item wheel never opened";
+    if (!open_item_wheel(env, context, attempt.failure)){
         return false;
     }
 
-    attempt.rod_time = m_chase.press_time();
-    if (!press_on_time(env, context, m_chase, "Rod used", [&]{
+    attempt.rod_time = m_advancer.press_time();
+    if (!press_on_time(env, context, m_advancer, "Rod used", [&]{
         pbf_move_right_joystick(context, shortcut_joystick(ROD_DIRECTION), 80ms, 0ms);
         context.wait_for_all_requests();
         return current_time();
@@ -569,38 +490,7 @@ bool FishingRng::use_rod(
         attempt.failure = "opening the item wheel took past the moment to use the rod";
         return false;
     }
-
-    ItemWheelWatcher wheel_closed(false);
-    if (wait_until(env.console, context, 2000ms, {wheel_closed}) < 0){
-        attempt.failure = "the item wheel stayed open, so the rod was not used";
-        return false;
-    }
-
-    //  A dialogue box without a bite first means that nothing bit.
-    MarkDetector mark(env.console, {0.4, 0.2, 0.2, 0.5});
-    ShortDialogWatcher no_bite;
-    int ret = wait_until(env.console, context, 30000ms, {mark, no_bite});
-    if (ret < 0){
-        attempt.failure = "never saw how the cast ended";
-        return false;
-    }
-    attempt.bite = ret == 0;
-    return true;
-}
-
-
-bool FishingRng::hook_bite(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
-){
-    pbf_press_button(context, BUTTON_A, 80ms, 0ms);
-    context.wait_for_all_requests();
-
-    ShortDialogWatcher landed;
-    if (wait_until(env.console, context, 5000ms, {landed}) != 0){
-        attempt.failure = "\"Landed a " + STRING_POKEMON + "!\" never came up";
-        return false;
-    }
-    return true;
+    return wait_for_cast(env, context, attempt.bite, attempt.failure);
 }
 
 
@@ -614,8 +504,8 @@ bool FishingRng::find_state_after_cast(
     //  Time to put the rod away.
     pbf_wait(context, 1500ms);
     context.wait_for_all_requests();
-    if (!m_chase.find_state_after_press(env, context, attempt.rod_time, 1000)){
-        attempt.failure = m_chase.failure();
+    if (!m_advancer.find_state_after_press(env, context, 1000)){
+        attempt.failure = m_advancer.failure();
         return false;
     }
     return true;
@@ -625,8 +515,8 @@ bool FishingRng::find_state_after_cast(
 bool FishingRng::reach_reel_target(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    if (!m_chase.find_state_in_dialog(env, context, attempt.rod_time, 1000)){
-        attempt.failure = m_chase.failure();
+    if (!m_advancer.find_state_in_dialog(env, context, 1000)){
+        attempt.failure = m_advancer.failure();
         return false;
     }
 
@@ -649,13 +539,13 @@ bool FishingRng::reach_reel_target(
         return ret;
     };
     auto show_target = [&](uint64_t target_advance){
-        BdspStaticSearcher searcher(m_chase.recovery().state, tmpl, 0, attempt.lead.synchronize_nature);
+        BdspStaticSearcher searcher(m_advancer.recovery().state, tmpl, 0, attempt.lead.synchronize_nature);
         attempt.reel_result = searcher.generate(target_advance);
         TARGET_DISPLAY.set_target(attempt.reel_result, STATE_DISPLAY.from_first_state(target_advance));
     };
 
     auto describe_target = [&]{
-        return "Reel-in target advance " + std::to_string(m_chase.target_advance()) + ": "
+        return "Reel-in target advance " + std::to_string(m_advancer.target_advance()) + ": "
             + attempt.reel_result.to_string()
             + ", height " + std::to_string(attempt.reel_result.height)
             + ", weight " + std::to_string(attempt.reel_result.weight)
@@ -668,27 +558,25 @@ bool FishingRng::reach_reel_target(
         return std::max(left, 30.0);
     };
 
+    //  The reel-in rolls 85 advances after the press.
     while (!reach_and_hold(
-        env, context, m_chase, reel_chase_config(), REEL_ROLL_DELAY, search, show_target, describe_target,
+        env, context, m_advancer, reel_advancer_config(), 85, search, show_target, describe_target,
         "Reeling in", seconds_left
     )){
         if (any_advance){
-            attempt.failure = "reel-in: " + m_chase.failure();
+            attempt.failure = "reel-in: " + m_advancer.failure();
             return false;
         }
         //  Reel in anyway, which still shows whether the rod step hit.
-        env.log("No reel-in target in reach (" + m_chase.failure()
+        env.log("No reel-in target in reach (" + m_advancer.failure()
             + "). Reeling in at the next advance instead.", COLOR_ORANGE);
         any_advance = true;
     }
 
-    if (!m_chase.clock_trusted()){
-        env.log("The clock could not be confirmed before this press, so its offset may be off.", COLOR_ORANGE);
-    }
     attempt.reel_aimed = !any_advance;
-    attempt.reel_state = m_chase.recovery().state;
-    attempt.reel_press = m_chase.press_advance();
-    attempt.reel_target = m_chase.target_advance();
+    attempt.reel_state = m_advancer.recovery().state;
+    attempt.reel_press = m_advancer.press_advance();
+    attempt.reel_target = m_advancer.target_advance();
     return true;
 }
 
@@ -696,9 +584,9 @@ bool FishingRng::reach_reel_target(
 bool FishingRng::reel_in(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    m_chase.stop_watching();
+    m_advancer.stop_watching();
 
-    if (!press_on_time(env, context, m_chase, "Reeled in")){
+    if (!press_on_time(env, context, m_advancer, "Reeled in")){
         attempt.failure = "the moment to reel in had already passed";
         return false;
     }
@@ -717,13 +605,8 @@ BdspAttemptOutcome FishingRng::check_outcome(
         STATE_DISPLAY.notification_fields(attempt.reel_target, attempt.reel_result.to_string()),
         TAKE_VIDEO
     );
-    if (shiny.shiny){
-        //  Leave the shiny for the user to catch.
-        stats.shinies++;
-        if (attempt.reel_result.shiny != BdspShiny::None){
-            stats.hits++;
-        }
-        env.log("The " + STRING_POKEMON + " is shiny. Stopping without catching it.", COLOR_BLUE);
+    //  Leave a shiny for the user to catch.
+    if (record_shiny(env.logger(), shiny.shiny, attempt.reel_result, stats.shinies, stats.hits)){
         return BdspAttemptOutcome::Hit;
     }
 
@@ -749,11 +632,9 @@ BdspAttemptOutcome FishingRng::check_outcome(
     }
     const FishingStatsMatch& match = matches[0];
     std::string expected = attempt.rolled_species(attempt.rod_roll);
-    env.log("Caught " + match.species + " Lv " + std::to_string(match.level) + ", "
-        + match.pokemon.to_string() + ", height " + std::to_string(match.pokemon.height)
-        + ", weight " + std::to_string(match.pokemon.weight) + ". Expected " + expected + ".",
+    env.log("Caught " + match.species + " (expected " + expected + "): " + match.pokemon.to_string() + ".",
         COLOR_BLUE);
-    log_landing(env.logger(), attempt.reel_target, match.advance);
+    log_advance_offset(env.logger(), attempt.reel_target, match.advance);
     bool reel_hit = attempt.reel_aimed && match.advance == attempt.reel_target;
     //  Only the species counts, since the level is not predicted.
     bool rod_hit = match.species == expected;
@@ -789,18 +670,14 @@ BdspAttemptOutcome FishingRng::run_attempt(SingleSwitchProgramEnvironment& env, 
     attempt.area = selected_area(env.logger());
     attempt.lead = selected_lead();
     attempt.feebas = feebas_possible();
-    attempt.bite_rate = LEAD == BdspFishingLead::NoGuard ? (uint8_t)100 : bite_rate(ROD);
+    attempt.bite_rate = LEAD == BdspFishingLead::NoGuard ? (uint8_t)100 : rod_info(ROD).bite_rate;
     attempt.species = SPECIES.slug();
     attempt.reel_species = attempt.species != BDSP_SPECIES_ANY
         ? attempt.species
         : attempt.area.slots[0].species;
 
-    m_chase.reset_attempt();
-    if (!m_chase.watch_player_eye(env, context, EYE_BOX, DRAW_EYE_BOX, USE_EYE_BOX)){
-        return abandon_attempt(env.logger(), TARGET_DISPLAY, m_chase.failure());
-    }
-    if (!m_chase.solve_state(env, context, rod_chase_config())){
-        return abandon_attempt(env.logger(), TARGET_DISPLAY, m_chase.failure());
+    if (!m_advancer.start_attempt(env, context, EYE_BOX, DRAW_EYE_BOX, USE_EYE_BOX, rod_advancer_config())){
+        return abandon_attempt(env.logger(), TARGET_DISPLAY, m_advancer.failure());
     }
     for (size_t cast = 1;; cast++){
         if (!reach_rod_target(env, context, attempt) || !use_rod(env, context, attempt)){
@@ -818,7 +695,7 @@ BdspAttemptOutcome FishingRng::run_attempt(SingleSwitchProgramEnvironment& env, 
         }
     }
 
-    if (!hook_bite(env, context, attempt)
+    if (!hook_bite(env, context, attempt.failure)
         || !reach_reel_target(env, context, attempt)
         || !reel_in(env, context, attempt)
     ){
@@ -846,16 +723,15 @@ void FishingRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         }
     }
 
-    m_chase.reset_run();
+    m_advancer.reset_run();
 
     ResetLoopConfig loop;
     loop.max_resets = MAX_RESETS;
-    loop.chase = &m_chase;
+    loop.advancer = &m_advancer;
     if (SET_CLOCK && feebas_possible()){
         loop.reset_first = true;
         loop.before_reset = [&]{
-            set_clock_hour_from_home(env, context, 0);
-            m_clock_set_at = current_time();
+            m_clock.set(env, context, 0);
         };
     }
     bool hit = run_reset_loop(

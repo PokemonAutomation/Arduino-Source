@@ -4,6 +4,7 @@
  *
  */
 
+#include <algorithm>
 #include <chrono>
 #include <vector>
 #include "Common/Cpp/CancellableScope.h"
@@ -11,10 +12,11 @@
 #include "Common/Cpp/Logging/AbstractLogger.h"
 #include "CommonFramework/Exceptions/OperationFailedException.h"
 #include "NintendoSwitch/NintendoSwitch_Settings.h"
+#include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_Strings.h"
+#include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/Programs/PokemonBDSP_GameEntry.h"
-#include "PokemonBDSP_RngExecution.h"
 #include "PokemonBDSP_RngAttempt.h"
 
 namespace PokemonAutomation{
@@ -22,6 +24,7 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 using namespace Pokemon;
+using namespace std::chrono_literals;
 
 
 bool run_reset_loop(
@@ -31,8 +34,8 @@ bool run_reset_loop(
     const std::function<BdspAttemptOutcome()>& attempt
 ){
     auto stop_watching = [&]{
-        if (config.chase != nullptr){
-            config.chase->stop_watching();
+        if (config.advancer != nullptr){
+            config.advancer->stop_watching();
         }
     };
 
@@ -48,8 +51,8 @@ bool run_reset_loop(
                 env, env.console, context,
                 ConsoleSettings::instance().TOLERATE_SYSTEM_UPDATE_MENU_FAST
             );
-            if (config.chase != nullptr){
-                config.chase->game_reloaded();
+            if (config.advancer != nullptr){
+                config.advancer->game_reloaded();
             }
         }
 
@@ -73,7 +76,11 @@ bool run_reset_loop(
         resets++;
         env.update_stats();
 
-        if (outcome == BdspAttemptOutcome::Hit){
+        if (config.after_attempt){
+            if (started && config.after_attempt(outcome, reset)){
+                return true;
+            }
+        }else if (outcome == BdspAttemptOutcome::Hit){
             return true;
         }
     }
@@ -87,6 +94,17 @@ BdspAttemptOutcome abandon_attempt(
     logger.log("Abandoning this attempt: " + reason, COLOR_ORANGE);
     display.set_note(reason);
     return BdspAttemptOutcome::Abandoned;
+}
+
+
+void ResetClock::set(SingleSwitchProgramEnvironment& env, ProControllerContext& context, uint8_t hour){
+    set_clock_hour_from_home(env, context, hour);
+    m_set_at = current_time();
+}
+
+double ResetClock::seconds_left(double hours, double margin_seconds) const{
+    double elapsed = std::chrono::duration<double>(current_time() - m_set_at).count();
+    return std::max(hours * 3600 - margin_seconds - elapsed, 0.0);
 }
 
 
@@ -109,7 +127,7 @@ TargetSearch static_target_search(
 
 bool reach_and_hold(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    TargetChase& chase, const TargetChaseConfig& config, uint64_t span,
+    TargetAdvancer& advancer, const TargetAdvancerConfig& config, uint64_t span,
     const TargetSearch& search,
     const std::function<void(uint64_t target_advance)>& show_target,
     const std::function<std::string()>& describe_target,
@@ -117,38 +135,84 @@ bool reach_and_hold(
     const std::function<double()>& seconds_left
 ){
     do{
-        if (!chase.reach_target(env, context, config, span, search, seconds_left, show_target)){
+        if (!advancer.reach_target(env, context, config, span, search, seconds_left, show_target)){
             return false;
         }
         if (describe_target){
             env.log(describe_target(), COLOR_BLUE);
         }
-        env.log(action + " at advance " + std::to_string(chase.press_advance())
-            + ", in " + tostr_default(chase.wait_seconds()) + "s.", COLOR_BLUE);
-    }while (!chase.hold_for_press(env, context, config));
+        env.log(action + " at advance " + std::to_string(advancer.press_advance())
+            + ", in " + tostr_default(advancer.wait_seconds()) + "s.", COLOR_BLUE);
+    }while (!advancer.hold_for_press(env, context, config));
     return true;
+}
+
+bool wait_until_moment(ProControllerContext& context, Logger& logger, WallClock when){
+    context.wait_for_all_requests();
+
+    WallClock now = current_time();
+    if (when < now){
+        double late = std::chrono::duration_cast<std::chrono::duration<double>>(
+            now - when
+        ).count();
+        logger.log("The press time passed " + tostr_fixed(late, 3) + "s ago.", COLOR_ORANGE);
+        return false;
+    }
+
+    Milliseconds wait = std::chrono::duration_cast<Milliseconds>(when - now);
+    pbf_wait(context, wait);
+    return true;
+}
+
+
+WallClock press_timed_a(ProControllerContext& context, size_t backups){
+    pbf_press_button(context, BUTTON_A, 80ms, 0ms);
+    context.wait_for_all_requests();
+    WallClock released = current_time();
+    for (size_t c = 0; c < backups; c++){
+        pbf_press_button(context, BUTTON_A, 80ms, 100ms);
+    }
+    context.wait_for_all_requests();
+    return released;
+}
+
+
+double press_at(
+    ProControllerContext& context, Logger& logger, WallClock press_time,
+    const std::function<WallClock()>& press
+){
+    if (!wait_until_moment(context, logger, press_time)){
+        return -1;
+    }
+    WallClock released = press ? press() : press_timed_a(context);
+    return std::chrono::duration<double>(released - press_time).count();
 }
 
 bool press_on_time(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const TargetChase& chase, const std::string& done,
+    const TargetAdvancer& advancer, const std::string& done,
     const std::function<WallClock()>& press
 ){
-    const AdvanceClock& clock = chase.recovery().clock;
-    WallClock press_time = chase.press_time();
-    if (!wait_until_moment(context, env.logger(), press_time)){
+    if (press_at(context, env.logger(), advancer.press_time(), press) < 0){
         return false;
     }
-    WallClock released = press ? press() : press_timed_a(context);
-    env.log(done + " at advance " + std::to_string(chase.press_advance()) + ".", COLOR_BLUE);
-    //  Where in the tick the press was aimed, and how long after that the press finished.
-    double finished_after = std::chrono::duration_cast<std::chrono::duration<double>>(
-        released - press_time
-    ).count();
-    env.log("The press was aimed " + tostr_fixed(clock.seconds_since_tick(press_time), 3)
-        + "s after a tick (ticks are " + tostr_fixed(clock.tick_seconds, 3)
-        + "s, press delay " + tostr_fixed(clock.press_delay_seconds, 3)
-        + "s), and finished " + tostr_fixed(finished_after, 3) + "s after that.", COLOR_BLUE);
+    env.log(done + " at advance " + std::to_string(advancer.press_advance()) + ".", COLOR_BLUE);
+    return true;
+}
+
+
+bool record_shiny(
+    Logger& logger, bool shiny, const BdspPokemonResult& target,
+    std::atomic<uint64_t>& shinies, std::atomic<uint64_t>& hits
+){
+    if (!shiny){
+        return false;
+    }
+    shinies++;
+    if (target.shiny != BdspShiny::None){
+        hits++;
+    }
+    logger.log("The " + STRING_POKEMON + " is shiny. Stopping.", COLOR_BLUE);
     return true;
 }
 
@@ -172,36 +236,36 @@ bool catch_and_read(
     return true;
 }
 
-void record_landing(
+void update_correction(
     Logger& logger, AdvancesCorrection& correction, RngTargetDisplay& display,
-    uint64_t target_advance, const BdspHitIdentification& hit,
+    uint64_t target_advance, const BdspActualAdvance& actual,
     uint8_t humanoids, bool clock_trusted, bool auto_correct
 ){
-    log_landing(logger, target_advance, hit.advance);
+    log_advance_offset(logger, target_advance, actual.advance);
     if (!clock_trusted){
-        logger.log("The clock could not be confirmed before the press, so this landing does not "
-            "count toward the correction.", COLOR_ORANGE);
-    }else if (correction.record(logger, hit.offset, humanoids, auto_correct)){
+        logger.log("The clock was not confirmed before the press, so this attempt is left out of the correction.",
+            COLOR_ORANGE);
+    }else if (correction.record(logger, actual.offset, humanoids, auto_correct)){
         display.set_correction(correction.value());
     }
 }
 
-BdspAttemptOutcome judge_landing(
+BdspAttemptOutcome judge_attempt(
     SingleSwitchProgramEnvironment& env,
     EventNotificationOption& notification, const std::string& title,
     const RngStateDisplay& state,
     std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
-    const BdspHitIdentification& hit, const BdspObservedPokemon& observed,
+    const BdspActualAdvance& actual, const BdspObservedPokemon& observed,
     uint64_t target_advance, const BdspPokemonResult& target,
-    const std::function<bool(uint64_t advance, BdspPokemonResult& landed)>& landed_wanted
+    const std::function<bool(uint64_t advance, BdspPokemonResult& made)>& actual_wanted
 ){
-    bool on_target = hit.success && hit.offset == 0;
-    if (!hit.success){
-        env.log("Could not tell which advance that was: " + hit.failure_reason, COLOR_ORANGE);
+    bool on_target = actual.success && actual.offset == 0;
+    if (!actual.success){
+        env.log("Could not tell which advance that was: " + actual.failure_reason, COLOR_ORANGE);
         on_target = consistent_with(target, observed);
         env.log(on_target
-            ? "What was read matches the target, so it counts as a hit."
-            : "What was read is not the target, so it counts as a miss.",
+            ? "What was read matches the target. Counting it as a hit."
+            : "What was read is not the target. Counting it as a miss.",
             on_target ? COLOR_BLUE : COLOR_ORANGE
         );
     }
@@ -212,10 +276,10 @@ BdspAttemptOutcome judge_landing(
     }
     missed++;
 
-    BdspPokemonResult landed;
-    if (hit.success && landed_wanted(hit.advance, landed)){
-        env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
-        send_hit_notification(env, notification, title, state, hit.advance, landed.to_string());
+    BdspPokemonResult made;
+    if (actual.success && actual_wanted(actual.advance, made)){
+        env.log("It passes the filters anyway. Stopping.", COLOR_BLUE);
+        send_hit_notification(env, notification, title, state, actual.advance, made.to_string());
         return BdspAttemptOutcome::Hit;
     }
     return BdspAttemptOutcome::Missed;

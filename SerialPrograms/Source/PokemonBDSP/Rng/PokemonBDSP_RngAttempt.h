@@ -24,7 +24,7 @@
 #include "PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP_RngTools.h"
-#include "PokemonBDSP_TargetChase.h"
+#include "PokemonBDSP_TargetAdvancer.h"
 
 namespace PokemonAutomation{
     class CancellableScope;
@@ -49,13 +49,19 @@ struct ResetLoopConfig{
     //  If set, runs in the Home menu before each reset.
     std::function<void()> before_reset;
     //  If set, it is told about each reset, and stops watching after each attempt.
-    TargetChase* chase = nullptr;
+    TargetAdvancer* advancer = nullptr;
+    //  If set, runs after each attempt that started, outside the error handling,
+    //  so anything it throws stops the program.
+    //  It returns true to stop, in place of stopping on a hit.
+    //  Setting "reset" to false starts the next attempt where this one left off.
+    std::function<bool(BdspAttemptOutcome outcome, bool& reset)> after_attempt;
 };
 
-//  Run "attempt" until it returns Hit, resetting the game in between.
+//  Run "attempt" until it returns Hit, or until "after_attempt" says to stop,
+//  resetting the game in between.
 //  An attempt that throws OperationFailedException is counted in "errors", and the next one starts.
 //  Every attempt is counted in "resets".
-//  Returns false if the limit was reached without a hit.
+//  Returns false if the limit was reached first.
 bool run_reset_loop(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const ResetLoopConfig& config,
@@ -67,6 +73,22 @@ bool run_reset_loop(
 BdspAttemptOutcome abandon_attempt(
     Logger& logger, RngTargetDisplay& display, const std::string& reason
 );
+
+
+//  The Switch's clock, set to a fixed hour before each reset,
+//  so the time of day stays the same from one attempt to the next.
+class ResetClock{
+public:
+    //  From the Home menu, set the clock to "hour":00.
+    void set(SingleSwitchProgramEnvironment& env, ProControllerContext& context, uint8_t hour);
+
+    //  Seconds until "hours" have passed since the clock was last set, less "margin_seconds".
+    //  Never below 0.
+    double seconds_left(double hours, double margin_seconds) const;
+
+private:
+    WallClock m_set_at;
+};
 
 
 //  The advances of the hits from a searcher's scan().
@@ -92,11 +114,11 @@ TargetSearch static_target_search(
 //  If the state moves while waiting, aim again.
 //  "describe_target", if set, returns a line to log for each target.
 //  "action" is what the press does, such as "Using the Honey".
-//  The other parameters are the same as for TargetChase::reach_target().
-//  Returns false if no target could be reached, with the reason in chase.failure().
+//  The other parameters are the same as for TargetAdvancer::reach_target().
+//  Returns false if no target could be reached, with the reason in advancer.failure().
 bool reach_and_hold(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    TargetChase& chase, const TargetChaseConfig& config, uint64_t span,
+    TargetAdvancer& advancer, const TargetAdvancerConfig& config, uint64_t span,
     const TargetSearch& search,
     const std::function<void(uint64_t target_advance)>& show_target,
     const std::function<std::string()>& describe_target,
@@ -104,16 +126,38 @@ bool reach_and_hold(
     const std::function<double()>& seconds_left = nullptr
 );
 
-//  Wait until the press is due, then press A, or run "press" if it is set.
+//  Wait until "when". Returns false, without waiting, if it has already passed.
+bool wait_until_moment(ProControllerContext& context, Logger& logger, WallClock when);
+
+//  Press A now, then a couple more times right after in case the first press is missed.
+//  Returns when the first press was released.
+WallClock press_timed_a(ProControllerContext& context, size_t backups = 2);
+
+//  Wait until "press_time", then press A, or run "press" if it is set.
 //  "press" returns when the press was released.
+//  Returns the seconds from "press_time" to the release, or -1 if the moment had already passed.
+double press_at(
+    ProControllerContext& context, Logger& logger, WallClock press_time,
+    const std::function<WallClock()>& press = nullptr
+);
+
+//  The same for the press "advancer" aimed.
 //  "done" is logged after it, such as "Honey used".
 //  Returns false if the moment had already passed.
 bool press_on_time(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const TargetChase& chase, const std::string& done,
+    const TargetAdvancer& advancer, const std::string& done,
     const std::function<WallClock()>& press = nullptr
 );
 
+
+//  If "shiny" is set, count it in "shinies", and in "hits" if "target" was shiny too,
+//  and log that the program stops.
+//  Returns "shiny".
+bool record_shiny(
+    Logger& logger, bool shiny, const Pokemon::BdspPokemonResult& target,
+    std::atomic<uint64_t>& shinies, std::atomic<uint64_t>& hits
+);
 
 //  In a wild battle, catch the Pokemon and read its summary.
 //  It must not be shiny.
@@ -126,29 +170,29 @@ bool catch_and_read(
     BdspObservedPokemon& observed
 );
 
-//  Log where an attempt landed, and use it to update the correction,
+//  Log the actual advance against the target, and use it to update the correction,
 //  unless the clock could not be confirmed before the press.
-void record_landing(
+void update_correction(
     Logger& logger, AdvancesCorrection& correction, RngTargetDisplay& display,
-    uint64_t target_advance, const BdspHitIdentification& hit,
+    uint64_t target_advance, const BdspActualAdvance& actual,
     uint8_t humanoids, bool clock_trusted, bool auto_correct
 );
 
 //  Whether an attempt aimed at "target" on "target_advance" hit,
-//  from "hit", the advance that made what was read.
+//  from "actual", the advance that made what was read.
 //  If that could not be told, it is a hit when what was read fits the target.
 //  A miss still stops the program
-//  if "landed_wanted" says the Pokemon made on the advance it landed on passes the filters.
+//  if "actual_wanted" says the Pokemon made on the actual advance passes the filters.
 //  Logs which, counts it in "hits" or "missed",
 //  and sends "notification" when the program stops, with the seeds and advance from "state".
-BdspAttemptOutcome judge_landing(
+BdspAttemptOutcome judge_attempt(
     SingleSwitchProgramEnvironment& env,
     EventNotificationOption& notification, const std::string& title,
     const RngStateDisplay& state,
     std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
-    const BdspHitIdentification& hit, const BdspObservedPokemon& observed,
+    const BdspActualAdvance& actual, const BdspObservedPokemon& observed,
     uint64_t target_advance, const Pokemon::BdspPokemonResult& target,
-    const std::function<bool(uint64_t advance, Pokemon::BdspPokemonResult& landed)>& landed_wanted
+    const std::function<bool(uint64_t advance, Pokemon::BdspPokemonResult& made)>& actual_wanted
 );
 
 

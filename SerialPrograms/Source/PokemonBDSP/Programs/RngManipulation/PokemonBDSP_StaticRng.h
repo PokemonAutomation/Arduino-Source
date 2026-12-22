@@ -17,7 +17,6 @@
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
 #include "CommonFramework/Options/BoxOption.h"
 #include "CommonTools/Options/LanguageOCROption.h"
-#include "PokemonBDSP_StaticScenes.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
 #include "Pokemon/Pokemon_BdspRng.h"
@@ -29,8 +28,10 @@
 #include "PokemonBDSP/Rng/PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTargets.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
-#include "PokemonBDSP/Rng/PokemonBDSP_TargetChase.h"
+#include "PokemonBDSP/Rng/PokemonBDSP_TargetAdvancer.h"
 #include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
+#include "PokemonBDSP_StaticEncounters.h"
+#include "PokemonBDSP_StaticNavigation.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -51,10 +52,10 @@ enum class BdspStaticLead{
     Synchronize,
 };
 
-//  RNG for a Pokemon met in the overworld: Azelf at Lake Valor or Uxie at Lake Acuity.
+//  RNG for a Pokemon met in the overworld: Azelf or Uxie.
 //  The state is found outside the cave, and the player walks in right away.
 //  Inside, the Pokemon blinks as well, and its eye can't be watched,
-//  so the state is placed again from the player's blinks alone (see PokemonBDSP_PokemonBlinkScene).
+//  so the state is placed again from the player's blinks alone (see PokemonBDSP_PokemonStateReidentifier).
 //  A far target is brought closer by scrolling the Pokedex inside, as in the other programs.
 class StaticRng : public SingleSwitchProgramInstance, public ConfigOption::Listener{
 public:
@@ -76,7 +77,7 @@ private:
 
     //  Outside the cave, find the state from the blinks.
     bool find_state_outside(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-    //  Walk into the cave and up to the Pokemon.
+    //  Walk in and up to the Pokemon.
     bool walk_in(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     //  With the registered item menu up, place the state again from the player's blinks.
     bool find_state_inside(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
@@ -96,12 +97,12 @@ private:
     //  Roughly when the press for the target is due, from how fast the state advances.
     WallClock estimate_press_time(const Attempt& attempt) const;
     //  "model" with the rolls the interaction adds, if it is still to come.
-    //  It is counted INTERACT_AHEAD_SECONDS before "press_time".
-    PokemonBlinkSceneModel model_with_interaction(
-        const PokemonBlinkSceneModel& model, const Attempt& attempt, WallClock press_time
+    //  It is counted the encounter's "interact_ahead_seconds" before "press_time".
+    PokemonBlinkModel model_with_interaction(
+        const PokemonBlinkModel& model, const Attempt& attempt, WallClock press_time
     ) const;
     //  "model" with the interaction's rolls counted after the first tick from "interact_time".
-    PokemonBlinkSceneModel model_with_interaction_at(const PokemonBlinkSceneModel& model, WallClock interact_time) const;
+    PokemonBlinkModel model_with_interaction_at(const PokemonBlinkModel& model, WallClock interact_time) const;
     //  Log the odds the press would have if the interaction came at other times.
     //  This does not change when the program interacts.
     void log_odds_by_interact_time(SingleSwitchProgramEnvironment& env, const Attempt& attempt, double from_seconds) const;
@@ -121,17 +122,17 @@ private:
 
     uint8_t synchronize_nature() const;
     bool keep_going_after_hit() const;
-    TargetChaseConfig outside_chase_config() const;
-    TargetChaseConfig inside_chase_config() const;
+    TargetAdvancerConfig outside_advancer_config() const;
+    TargetAdvancerConfig inside_advancer_config() const;
     BlinkRecoveryConfig inside_blink_config() const;
-    PokemonBlinkSceneModel inside_model() const;
+    PokemonBlinkModel inside_model() const;
     //  Advances from the press to the Pokemon being made, with the correction.
     uint64_t start_advances() const;
 
 private:
     AdvancesCorrection m_correction;
     //  Where the target is met: the walk to it and the fixed eye boxes.
-    const StaticScene* m_static_scene = nullptr;
+    const StaticEncounter* m_encounter = nullptr;
 
 private:
     OCR::LanguageOCROption LANGUAGE;
@@ -147,10 +148,10 @@ private:
 
     PokemonSwSh::PokemonBallSelectOption BALL_SELECT;
 
-    SimpleIntegerOption<int16_t> ADVANCES_CORRECTION;
+    SimpleIntegerOption<int8_t> ADVANCES_CORRECTION;
     BooleanCheckBoxOption AUTO_CORRECT;
     BooleanCheckBoxOption DEX_SCROLLING;
-    SimpleIntegerOption<uint32_t> SEARCH_ADVANCES;
+    SimpleIntegerOption<uint32_t> DEX_SEARCH_ADVANCES;
 
     BlinkCollectionDisplay COLLECTION_DISPLAY;
     RngStateDisplay STATE_DISPLAY;
@@ -167,7 +168,7 @@ private:
     EventNotificationsOption NOTIFICATIONS;
 
     //  After the options, since it keeps references to the displays.
-    TargetChase m_chase;
+    TargetAdvancer m_advancer;
 };
 
 

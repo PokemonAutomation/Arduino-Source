@@ -13,20 +13,17 @@
 #include <vector>
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/PrettyPrint.h"
+#include "CommonFramework/StaticGlobals.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
-#include "CommonFramework/StaticGlobals.h"
-#include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/PokemonBDSP_Settings.h"
+#include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h"
-#include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
-#include "PokemonBDSP/Rng/PokemonBDSP_RngExecution.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTargets.h"
-#include "PokemonBDSP_MapTransition.h"
 #include "PokemonBDSP_StaticRng.h"
 
 namespace PokemonAutomation{
@@ -37,9 +34,6 @@ using namespace Pokemon;
 using namespace std::chrono_literals;
 
 
-//  Interact with the Pokemon this long before the press, then keep watching the blinks with its dialogue box up.
-//  The blinks then show how many rolls the interaction added.
-const double INTERACT_AHEAD_SECONDS = 45;
 //  The press is planned once it is this far away, leaving time to interact before it.
 //  Further ahead, the guesses split at each of the Pokemon's blinks near a tick, and grow too many to follow.
 const double PLAN_AHEAD_SECONDS = 55;
@@ -55,11 +49,6 @@ static double seconds_between(WallClock from, WallClock to){
     return std::chrono::duration<double>(to - from).count();
 }
 
-//  The odds of a moment, and how many guesses they come from at that moment.
-static std::string odds_text(const PokemonSceneMoment& moment){
-    return tostr_fixed(100 * moment.odds, 0) + "% odds (" + std::to_string(moment.agreeing)
-        + " of " + std::to_string(moment.guesses) + " ways the " + STRING_POKEMON + "'s blinks could go by then)";
-}
 
 
 
@@ -68,7 +57,7 @@ StaticRng_Descriptor::StaticRng_Descriptor()
         "PokemonBDSP:StaticRng",
         STRING_POKEMON + " BDSP", "Static RNG",
         "",
-        "RNG manipulation for " + STRING_POKEMON + " met in the overworld: Azelf at Lake Valor or Uxie at Lake Acuity.",
+        "RNG manipulation for stationary, single-encounter " + STRING_POKEMON + ".",
         PanelQualityStanding::OFFICIAL_BETA,
         ProgramControllerClass::StandardController_RequiresPrecision,
         FeedbackType::REQUIRED,
@@ -111,8 +100,8 @@ StaticRng::StaticRng()
         "<b>" + STRING_POKEMON + ":</b><br>"
         "Save the game outside the cave it is in, with the eye box below on the player's eye.",
         {
-            {BdspRngTarget::Azelf,  "azelf",    "Azelf (Lake Valor)"},
-            {BdspRngTarget::Uxie,   "uxie",     "Uxie (Lake Acuity)"},
+            {BdspRngTarget::Azelf,  "azelf",    "Azelf"},
+            {BdspRngTarget::Uxie,   "uxie",     "Uxie"},
         },
         LockMode::LOCK_WHILE_RUNNING,
         BdspRngTarget::Azelf
@@ -141,14 +130,14 @@ StaticRng::StaticRng()
         }
     )
     , EYE_BOX(
-        "Eye Box (outside the cave)",
+        "Eye Box (outside)",
         LockMode::LOCK_WHILE_RUNNING,
         BoxOption::EnableMode::ALWAYS_ENABLED,
         false,
         {0.475, 0.440, 0.025, 0.045}
     )
     , DRAW_EYE_BOX(
-        "<b>Draw the eye box outside the cave when the program starts:</b>",
+        "<b>Draw the eye box outside when the program starts:</b>",
         LockMode::LOCK_WHILE_RUNNING,
         true
     )
@@ -162,13 +151,13 @@ StaticRng::StaticRng()
     )
     , ADVANCES_CORRECTION(
         "<b>Advances Correction:</b><br>"
-        "Raise this if attempts keep landing late, and lower it if they land early.",
+        "Raise this if attempts keep coming out late, and lower it if they come out early.",
         LockMode::LOCK_WHILE_RUNNING,
         0, -100, 60
     )
     , AUTO_CORRECT(
         "<b>Correct automatically:</b><br>"
-        "Change the correction above during the run when several attempts in a row land early or late. "
+        "Change the correction above during the run when several attempts in a row come out early or late. "
         "The current value is shown under Target.",
         LockMode::LOCK_WHILE_RUNNING,
         false
@@ -180,7 +169,7 @@ StaticRng::StaticRng()
         LockMode::LOCK_WHILE_RUNNING,
         true
     )
-    , SEARCH_ADVANCES(
+    , DEX_SEARCH_ADVANCES(
         "<b>Search this many advances ahead for a target:</b><br>"
         "With only the player and one " + STRING_POKEMON + " blinking, about 67 advances pass each minute "
         "without scrolling the " + STRING_POKEDEX + ".",
@@ -225,7 +214,7 @@ StaticRng::StaticRng()
         &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
-    , m_chase(COLLECTION_DISPLAY, STATE_DISPLAY)
+    , m_advancer(COLLECTION_DISPLAY, STATE_DISPLAY)
 {
     PA_ADD_OPTION(LANGUAGE);
     PA_ADD_OPTION(POKEMON);
@@ -239,7 +228,7 @@ StaticRng::StaticRng()
     PA_ADD_OPTION(ADVANCES_CORRECTION);
     PA_ADD_OPTION(AUTO_CORRECT);
     PA_ADD_OPTION(DEX_SCROLLING);
-    PA_ADD_OPTION(SEARCH_ADVANCES);
+    PA_ADD_OPTION(DEX_SEARCH_ADVANCES);
     PA_ADD_OPTION(COLLECTION_DISPLAY);
     PA_ADD_OPTION(STATE_DISPLAY);
     PA_ADD_OPTION(TARGET_DISPLAY);
@@ -269,44 +258,42 @@ uint8_t StaticRng::synchronize_nature() const{
         : BDSP_NO_SYNCHRONIZE;
 }
 
-TargetChaseConfig StaticRng::outside_chase_config() const{
-    TargetChaseConfig config;
+TargetAdvancerConfig StaticRng::outside_advancer_config() const{
+    TargetAdvancerConfig config;
     config.humanoids = 0;       //  found from the blinks
     config.dex_scrolling = false;
     return config;
 }
 
-TargetChaseConfig StaticRng::inside_chase_config() const{
-    TargetChaseConfig config;
-    config.humanoids = m_static_scene->humanoids;
+TargetAdvancerConfig StaticRng::inside_advancer_config() const{
+    TargetAdvancerConfig config;
+    config.humanoids = m_encounter->humanoids;
     //  From leaving the blinks to the Pokemon being made, with a second to plan the press.
-    config.lead_seconds = INTERACT_AHEAD_SECONDS + 1 + m_static_scene->battle_gap_seconds;
+    config.lead_seconds = m_encounter->interact_ahead_seconds + 1 + m_encounter->battle_gap_seconds;
     //  One limit for both: without scrolling, the wait it takes to get that far.
-    config.max_wait_seconds = (double)(uint32_t)SEARCH_ADVANCES / inside_model().advances_per_second();
+    config.max_wait_seconds = (double)(uint32_t)DEX_SEARCH_ADVANCES / inside_model().advances_per_second();
     config.dex_scrolling = DEX_SCROLLING;
-    config.dex_search_advances = SEARCH_ADVANCES;
+    config.dex_search_advances = DEX_SEARCH_ADVANCES;
     return config;
 }
 
 BlinkRecoveryConfig StaticRng::inside_blink_config() const{
     BlinkRecoveryConfig config;
-    config.humanoids = m_static_scene->humanoids;
+    config.humanoids = m_encounter->humanoids;
     config.slots = {0};
-    config.tick_seconds = GameSettings::instance().BLINK_TICK_SECONDS;
-    config.press_delay_seconds = GameSettings::instance().press_delay_seconds();
     return config;
 }
 
-PokemonBlinkSceneModel StaticRng::inside_model() const{
-    PokemonBlinkSceneModel model;
-    model.humanoids = m_static_scene->humanoids;
-    model.pokemon = m_static_scene->pokemon;
+PokemonBlinkModel StaticRng::inside_model() const{
+    PokemonBlinkModel model;
+    model.humanoids = m_encounter->humanoids;
+    model.pokemon = m_encounter->pokemon;
     model.tick_seconds = GameSettings::instance().BLINK_TICK_SECONDS;
     return model;
 }
 
 uint64_t StaticRng::start_advances() const{
-    return (uint64_t)std::max<int64_t>(0, (int64_t)m_static_scene->start_advances + m_correction.value());
+    return m_correction.apply(m_encounter->start_advances);
 }
 
 struct StaticRng::Attempt{
@@ -322,7 +309,6 @@ struct StaticRng::Attempt{
     //  the one found outside, then the one after the last Pokedex trip inside.
     Xorshift128State base_state;
     uint64_t leave_advance = 0;
-    WallClock left_at{};
 
     uint64_t target = 0;
     BdspPokemonResult target_result;
@@ -330,7 +316,7 @@ struct StaticRng::Attempt{
     uint64_t rolls_wanted = 0;
 
     bool have_press = false;
-    PokemonSceneMoment moment;      //  when the Pokemon should be made
+    PokemonBlinkMoment moment;      //  when the Pokemon should be made
     WallClock press_time{};
     bool interacted = false;            //  the menu is closed and the Pokemon's dialogue box is up
     bool interact_times_logged = false; //  the odds by interaction time were logged for this target
@@ -342,11 +328,11 @@ struct StaticRng::Attempt{
 bool StaticRng::find_state_outside(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    m_chase.reset_attempt();
-    if (!m_chase.watch_player_eye(env, context, EYE_BOX, DRAW_EYE_BOX, USE_EYE_BOX)
-        || !m_chase.solve_state(env, context, outside_chase_config())
-    ){
-        attempt.failure = m_chase.failure();
+    if (!m_advancer.start_attempt(
+        env, context, EYE_BOX, DRAW_EYE_BOX, USE_EYE_BOX, outside_advancer_config(),
+        m_encounter->outside_eye_steadiness
+    )){
+        attempt.failure = m_advancer.failure();
         return false;
     }
     return true;
@@ -356,65 +342,38 @@ bool StaticRng::find_state_outside(
 bool StaticRng::walk_in(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    const BlinkRecovery& recovery = m_chase.recovery();
+    const BlinkRecovery& recovery = m_advancer.recovery();
     attempt.base_state = recovery.state;
-    attempt.left_at = current_time();
-    attempt.leave_advance = recovery.clock.advance_at(attempt.left_at);
+    attempt.leave_advance = recovery.clock.advance_at(current_time());
     env.log("Leaving the blinks outside at advance " + std::to_string(attempt.leave_advance) + ".", COLOR_BLUE);
-    m_chase.stop_watching();
-
-    //  The dialogue box takes two B presses to close. The first was made when it opened.
-    pbf_press_button(context, BUTTON_B, 80ms, 700ms);
-    context.wait_for_all_requests();
-
-    if (!walk_until_black(env, context, {0, +1}, "the cave entrance")){
-        attempt.failure = "the screen never went black at the cave entrance";
-        return false;
-    }
-    WallClock black_time = current_time();
-    double black_seconds = wait_until_shown(env, context, black_time, "the cave entrance");
-    if (black_seconds < 0){
-        attempt.failure = "the screen stayed black at the cave entrance";
-        return false;
-    }
-    env.log("The cave showed " + tostr_default(black_seconds) + "s after the screen went black.");
-
-    for (const StaticSceneStep& step : m_static_scene->walk_to_pokemon){
-        pbf_press_dpad(context, step.direction, step.hold, step.release);
-    }
-    context.wait_for_all_requests();
-    return true;
+    m_advancer.stop_watching();
+    return walk_to_static_pokemon(env, context, *m_encounter, attempt.failure);
 }
 
 
 bool StaticRng::find_state_inside(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    if (!m_chase.watch_player_eye(
-        env, context, m_static_scene->beside_eye_box, nullptr, m_static_scene->eye_steadiness
+    if (!m_advancer.watch_player_eye(
+        env, context, m_encounter->beside_eye_box, nullptr, m_encounter->eye_steadiness
     )){
-        attempt.failure = m_chase.failure();
+        attempt.failure = m_advancer.failure();
         return false;
     }
 
     //  The walk in takes a few hundred advances at most.
     uint64_t search_min = attempt.leave_advance;
-    if (!m_chase.place_scene(
+    if (!m_advancer.find_state_with_pokemon(
         env, context, inside_blink_config(), inside_model(), attempt.base_state,
         search_min, search_min + 5000
     )){
-        attempt.failure = m_chase.failure();
+        attempt.failure = m_advancer.failure();
         return false;
     }
 
     //  How far the walk in moved the state.
-    const PokemonSceneRecovery& scene = m_chase.scene();
-    uint64_t first = scene.guesses[0].first_advance;
-    env.log("Next to the " + STRING_POKEMON + ", tick 0 is advance " + std::to_string(first) + ": "
-        + std::to_string(first - attempt.leave_advance) + " advances after leaving the blinks outside, "
-        + tostr_default(seconds_between(attempt.left_at, scene.tick_zero)) + "s later. "
-        + std::to_string(scene.guesses.size()) + " way(s) the " + STRING_POKEMON + "'s blinks could go.",
-        COLOR_BLUE);
+    uint64_t first = m_advancer.pokemon_state().guesses[0].first_advance;
+    env.log("The walk in added " + std::to_string(first - attempt.leave_advance) + " advances.", COLOR_BLUE);
     return true;
 }
 
@@ -424,22 +383,22 @@ bool StaticRng::choose_target(
 ){
     //  The Pokemon is made "delay" advances after the rolls aimed at.
     uint64_t delay = start_advances();
-    if (!m_chase.reach_scene_target(
-        env, context, inside_chase_config(), delay, attempt.search,
+    if (!m_advancer.reach_target_with_pokemon(
+        env, context, inside_advancer_config(), delay, attempt.search,
         [&](uint64_t target){
             TARGET_DISPLAY.set_target(
-                BdspStaticSearcher(m_chase.scene().base_state, attempt.pokemon, 0, synchronize_nature()).generate(target),
+                BdspStaticSearcher(m_advancer.pokemon_state().base_state, attempt.pokemon, 0, synchronize_nature()).generate(target),
                 STATE_DISPLAY.from_first_state(target)
             );
         }
     )){
-        attempt.failure = m_chase.failure();
+        attempt.failure = m_advancer.failure();
         return false;
     }
 
     //  Pokedex trips may have moved the state advances are counted from.
-    attempt.base_state = m_chase.scene().base_state;
-    attempt.target = m_chase.target_advance();
+    attempt.base_state = m_advancer.pokemon_state().base_state;
+    attempt.target = m_advancer.target_advance();
     attempt.rolls_wanted = attempt.target - delay;
     attempt.have_press = false;
     attempt.interact_times_logged = false;
@@ -447,64 +406,65 @@ bool StaticRng::choose_target(
     attempt.target_result = searcher.generate(attempt.target);
     TARGET_DISPLAY.set_target(attempt.target_result, STATE_DISPLAY.from_first_state(attempt.target));
     env.log("Target advance " + std::to_string(attempt.target) + ": " + attempt.target_result.to_string()
-        + ". The " + STRING_POKEMON + " should be made with " + std::to_string(attempt.rolls_wanted)
-        + " rolls taken, so the press is about "
-        + tostr_default(seconds_between(current_time(), estimate_press_time(attempt))) + "s from now.",
+        + ", in about " + tostr_default(seconds_between(current_time(), estimate_press_time(attempt))) + "s.",
         COLOR_BLUE);
     return true;
 }
 
 
 WallClock StaticRng::estimate_press_time(const Attempt& attempt) const{
-    const PokemonSceneRecovery& scene = m_chase.scene();
+    const PokemonBlinkRecovery& pokemon_state = m_advancer.pokemon_state();
     //  Before interacting, its rolls are still to come.
-    uint64_t oldest = scene.lowest_next_advance()
-        + (attempt.interacted ? 0 : (m_static_scene->interact_least_rolls + m_static_scene->interact_most_rolls) / 2);
+    uint64_t oldest = pokemon_state.lowest_next_advance()
+        + (attempt.interacted ? 0 : (m_encounter->interact_least_rolls + m_encounter->interact_most_rolls) / 2);
     double seconds = attempt.rolls_wanted > oldest
-        ? (double)(attempt.rolls_wanted - oldest) / scene.model.advances_per_second()
+        ? (double)(attempt.rolls_wanted - oldest) / pokemon_state.model.advances_per_second()
         : 0;
-    return scene.tick_time(scene.guesses[0].next_tick) + to_duration(seconds - m_static_scene->battle_gap_seconds);
+    return pokemon_state.tick_time(pokemon_state.guesses[0].next_tick) + to_duration(seconds - m_encounter->battle_gap_seconds);
 }
 
 
-PokemonBlinkSceneModel StaticRng::model_with_interaction(
-    const PokemonBlinkSceneModel& model, const Attempt& attempt, WallClock press_time
+PokemonBlinkModel StaticRng::model_with_interaction(
+    const PokemonBlinkModel& model, const Attempt& attempt, WallClock press_time
 ) const{
     if (attempt.interacted){
         return model;
     }
-    return model_with_interaction_at(model, std::max(current_time() + 200ms, press_time - to_duration(INTERACT_AHEAD_SECONDS)));
+    return model_with_interaction_at(
+        model, std::max(current_time() + 200ms, press_time - to_duration(m_encounter->interact_ahead_seconds))
+    );
 }
 
-PokemonBlinkSceneModel StaticRng::model_with_interaction_at(const PokemonBlinkSceneModel& model, WallClock interact_time) const{
-    PokemonBlinkSceneModel with_interaction = model;
-    const PokemonSceneRecovery& scene = m_chase.scene();
-    uint64_t tick = std::max(scene.ticks, scene.tick_after(interact_time));
+PokemonBlinkModel StaticRng::model_with_interaction_at(const PokemonBlinkModel& model, WallClock interact_time) const{
+    PokemonBlinkModel with_interaction = model;
+    const PokemonBlinkRecovery& pokemon_state = m_advancer.pokemon_state();
+    uint64_t tick = std::max(pokemon_state.ticks, pokemon_state.tick_after(interact_time));
     with_interaction.extra_rolls.push_back({
-        tick, m_static_scene->interact_least_rolls, m_static_scene->interact_most_rolls,
-        m_static_scene->interact_none_chance
+        tick, m_encounter->interact_least_rolls, m_encounter->interact_most_rolls,
+        m_encounter->interact_none_chance
     });
     return with_interaction;
 }
 
 
 double StaticRng::plan_from_seconds(const Attempt& attempt, WallClock now) const{
-    double now_seconds = seconds_between(m_chase.scene().tick_zero, now);
-    //  Leave about 4 s to close the menu and interact with the Pokemon before the press, or just to press after.
+    double now_seconds = seconds_between(m_advancer.pokemon_state().tick_zero, now);
+    //  Leave time to close the menu and interact with the Pokemon before the press, or just to press after.
+    //  Talking takes about 4 s.
     double from_seconds = now_seconds
-        + (attempt.interacted ? PRESS_LEAD_SECONDS : 4) + m_static_scene->battle_gap_seconds;
+        + (attempt.interacted ? PRESS_LEAD_SECONDS : 4) + m_encounter->battle_gap_seconds;
     //  The press already planned may move a little sooner, since it was planned with that time left.
     if (attempt.have_press){
         from_seconds = std::min(from_seconds, attempt.moment.seconds - 0.5);
     }
     //  But never so soon that the press can't be sent in time.
-    return std::max(from_seconds, now_seconds + 0.3 + m_static_scene->battle_gap_seconds);
+    return std::max(from_seconds, now_seconds + 0.3 + m_encounter->battle_gap_seconds);
 }
 
 double StaticRng::plan_to_seconds(const Attempt& attempt, double from_seconds) const{
     //  A little past when the Pokemon is expected to be made, in case the estimate is early.
-    const PokemonSceneRecovery& scene = m_chase.scene();
-    double expected = seconds_between(scene.tick_zero, estimate_press_time(attempt)) + m_static_scene->battle_gap_seconds;
+    const PokemonBlinkRecovery& pokemon_state = m_advancer.pokemon_state();
+    double expected = seconds_between(pokemon_state.tick_zero, estimate_press_time(attempt)) + m_encounter->battle_gap_seconds;
     return std::max(from_seconds, expected) + 20;
 }
 
@@ -512,23 +472,23 @@ double StaticRng::plan_to_seconds(const Attempt& attempt, double from_seconds) c
 void StaticRng::log_odds_by_interact_time(
     SingleSwitchProgramEnvironment& env, const Attempt& attempt, double from_seconds
 ) const{
-    const PokemonSceneRecovery& scene = m_chase.scene();
+    const PokemonBlinkRecovery& pokemon_state = m_advancer.pokemon_state();
     double to_seconds = plan_to_seconds(attempt, from_seconds);
     WallClock now = current_time();
-    WallClock planned = attempt.press_time - to_duration(INTERACT_AHEAD_SECONDS);
+    WallClock planned = attempt.press_time - to_duration(m_encounter->interact_ahead_seconds);
 
     //  Each interaction from a second from now to 20 s before the press, about 2 s apart.
     //  The press is planned again for each, so it may move.
     std::string compared;
     for (double lead = seconds_between(now + 1s, attempt.press_time); lead >= 20; lead -= 2){
         WallClock interact_time = attempt.press_time - to_duration(lead);
-        PokemonSceneMoment moment;
+        PokemonBlinkMoment moment;
         bool cut_short = false;
-        bool ok = pick_pokemon_scene_moment(
-            scene.base_state, model_with_interaction_at(scene.model, interact_time),
-            scene.guesses, attempt.rolls_wanted,
+        bool ok = pick_pokemon_blink_moment(
+            pokemon_state.base_state, model_with_interaction_at(pokemon_state.model, interact_time),
+            pokemon_state.guesses, attempt.rolls_wanted,
             from_seconds, to_seconds, 0.1, moment, 20000, &cut_short,
-            m_static_scene->battle_gap_spread_seconds
+            m_encounter->battle_gap_spread_seconds
         );
         compared += compared.empty() ? "" : ", ";
         compared += tostr_fixed(lead, 0) + "s: ";
@@ -549,7 +509,7 @@ void StaticRng::log_odds_by_interact_time(
     }
     env.log(
         "Odds by how long before the press the interaction comes (" + compared + "). "
-        "The interaction is still made " + tostr_fixed(INTERACT_AHEAD_SECONDS, 0) + "s before.",
+        "The interaction is still made " + tostr_fixed(m_encounter->interact_ahead_seconds, 0) + "s before.",
         COLOR_BLUE
     );
 }
@@ -558,29 +518,29 @@ void StaticRng::log_odds_by_interact_time(
 StaticRng::PressPlan StaticRng::plan_press(
     SingleSwitchProgramEnvironment& env, Attempt& attempt, double from_seconds
 ){
-    const PokemonSceneRecovery& scene = m_chase.scene();
+    const PokemonBlinkRecovery& pokemon_state = m_advancer.pokemon_state();
 
     double to_seconds = plan_to_seconds(attempt, from_seconds);
 
     //  Before interacting, its rolls are counted at the interaction planned for this press.
     //  The interaction moves with the press, so plan again until it stays on the same tick.
     WallClock press_guess = attempt.have_press ? attempt.press_time : estimate_press_time(attempt);
-    PokemonSceneMoment moment;
+    PokemonBlinkMoment moment;
     for (size_t tries = 0; tries < 3; tries++){
         bool cut_short = false;
-        if (!pick_pokemon_scene_moment(
-            scene.base_state, model_with_interaction(scene.model, attempt, press_guess),
-            scene.guesses, attempt.rolls_wanted,
+        if (!pick_pokemon_blink_moment(
+            pokemon_state.base_state, model_with_interaction(pokemon_state.model, attempt, press_guess),
+            pokemon_state.guesses, attempt.rolls_wanted,
             from_seconds, to_seconds, 0.1, moment, 20000, &cut_short,
-            m_static_scene->battle_gap_spread_seconds
+            m_encounter->battle_gap_spread_seconds
         )){
             return PressPlan::TooManyGuesses;
         }
         if (attempt.interacted || !moment.found || moment.passed){
             break;
         }
-        WallClock press = scene.tick_zero + to_duration(moment.seconds - m_static_scene->battle_gap_seconds);
-        if (std::abs(seconds_between(press_guess, press)) < scene.model.tick_seconds / 2){
+        WallClock press = pokemon_state.tick_zero + to_duration(moment.seconds - m_encounter->battle_gap_seconds);
+        if (std::abs(seconds_between(press_guess, press)) < pokemon_state.model.tick_seconds / 2){
             break;
         }
         press_guess = press;
@@ -598,13 +558,10 @@ StaticRng::PressPlan StaticRng::plan_press(
         || moment.guesses != attempt.moment.guesses;
     attempt.have_press = true;
     attempt.moment = moment;
-    attempt.press_time = scene.tick_zero + to_duration(moment.seconds - m_static_scene->battle_gap_seconds);
+    attempt.press_time = pokemon_state.tick_zero + to_duration(moment.seconds - m_encounter->battle_gap_seconds);
     if (changed){
         env.log("Pressing in " + tostr_default(seconds_between(current_time(), attempt.press_time))
-            + "s, for the " + STRING_POKEMON + " to be made " + tostr_fixed(moment.seconds, 2)
-            + "s after tick 0: " + odds_text(moment) + " that " + std::to_string(attempt.rolls_wanted)
-            + " rolls are taken then, with " + tostr_fixed(moment.slack_seconds, 2) + "s to spare either way. "
-            + std::to_string(scene.guesses.size()) + " way(s) the " + STRING_POKEMON + "'s blinks could have gone so far.",
+            + "s, with " + tostr_fixed(100 * moment.odds, 0) + "% odds.",
             moment.agreeing == moment.guesses ? COLOR_BLUE : COLOR_ORANGE);
     }
     return PressPlan::Ready;
@@ -622,6 +579,7 @@ bool StaticRng::aim_inside(
     //  Give up on the target and pick a later one, instead of abandoning the attempt.
     //  After a few in a row, something else is wrong.
     size_t target_tries = 1;
+    size_t state_tries = 0;
     auto pick_another = [&](const std::string& why) -> bool{
         //  With the Pokemon's dialogue box up, the Pokedex can't be used to reach another target.
         if (attempt.interacted){
@@ -634,7 +592,7 @@ bool StaticRng::aim_inside(
         }
         target_tries++;
         env.log("Target advance " + std::to_string(attempt.target) + ": " + why + ". Picking another.", COLOR_ORANGE);
-        m_chase.skip_scene_target();
+        m_advancer.skip_target_with_pokemon();
         return choose_target(env, context, attempt);
     };
 
@@ -653,7 +611,7 @@ bool StaticRng::aim_inside(
                     log_odds_by_interact_time(env, attempt, from_seconds);
                 }
                 if (!attempt.interacted){
-                    WallClock interact_time = attempt.press_time - to_duration(INTERACT_AHEAD_SECONDS);
+                    WallClock interact_time = attempt.press_time - to_duration(m_encounter->interact_ahead_seconds);
                     if (interact_time <= now + 200ms){
                         if (!interact_with_pokemon(env, context, attempt)){
                             return false;
@@ -697,9 +655,24 @@ bool StaticRng::aim_inside(
             until = std::min(until, expected - to_duration(PLAN_AHEAD_SECONDS));
         }
 
-        if (!m_chase.follow_scene(env, context, until)){
-            attempt.failure = m_chase.failure();
-            return false;
+        if (!m_advancer.follow_state_with_pokemon(env, context, until)){
+            //  Now and then, the state moves from something out of our control.
+            //  Before interacting, the state can be found again from new blinks.
+            if (attempt.interacted || state_tries >= 2){
+                attempt.failure = m_advancer.failure();
+                return false;
+            }
+            state_tries++;
+            env.log("The state was lost. Finding it again from new blinks (try "
+                + std::to_string(state_tries) + " of 2).", COLOR_ORANGE);
+            if (!m_advancer.find_state_again_with_pokemon(env, context)){
+                attempt.failure = m_advancer.failure();
+                return false;
+            }
+            //  Keeps the target if it can still be reached.
+            if (!choose_target(env, context, attempt)){
+                return false;
+            }
         }
     }
 }
@@ -709,13 +682,14 @@ bool StaticRng::interact_with_pokemon(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
     //  Interact after the next tick, so its blink is seen first.
-    uint64_t tick = m_chase.scene().tick_after(current_time() + 200ms);
-    if (!m_chase.static_interact(
-        env, context, tick,
-        m_static_scene->interacting_eye_box, m_static_scene->interacting_search_box,
-        m_static_scene->interact_least_rolls, m_static_scene->interact_most_rolls, m_static_scene->interact_none_chance
+    uint64_t tick = m_advancer.pokemon_state().tick_after(current_time() + 200ms);
+    //  The walk in ends with a step toward the Pokemon, so that direction faces it.
+    if (!m_advancer.static_interact(
+        env, context, tick, m_encounter->walk_to_pokemon.back().direction,
+        m_encounter->interacting_eye_box, m_encounter->interacting_search_box,
+        m_encounter->interact_least_rolls, m_encounter->interact_most_rolls, m_encounter->interact_none_chance
     )){
-        attempt.failure = m_chase.failure();
+        attempt.failure = m_advancer.failure();
         return false;
     }
     attempt.interacted = true;
@@ -728,8 +702,8 @@ bool StaticRng::interact_with_pokemon(
 bool StaticRng::start_battle(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    m_chase.save_scene_record(env, "aimed");
-    m_chase.stop_watching();
+    m_advancer.save_record_with_pokemon(env, "aimed");
+    m_advancer.stop_watching();
 
     //  The Pokemon's dialogue box has been up since interacting with it.
     ShortDialogDetector dialog;
@@ -738,18 +712,11 @@ bool StaticRng::start_battle(
         env.log("The " + STRING_POKEMON + "'s dialogue box was not seen. Pressing on time anyway.", COLOR_ORANGE);
     }
 
-    if (!wait_until_moment(context, env.logger(), attempt.press_time)){
+    if (press_at(context, env.logger(), attempt.press_time) < 0){
         attempt.failure = "the moment to start the battle passed before the press";
         return false;
     }
-    WallClock released = press_timed_a(context);
-    env.log("Started the battle, for the " + STRING_POKEMON + " to be made with "
-        + std::to_string(attempt.rolls_wanted) + " rolls taken ("
-        + odds_text(attempt.moment) + "). The press was aimed "
-        + tostr_fixed(seconds_between(m_chase.scene().tick_zero, attempt.press_time), 3)
-        + "s after tick 0, and finished "
-        + tostr_fixed(seconds_between(attempt.press_time, released), 3) + "s after that.",
-        COLOR_BLUE);
+    env.log("Started the battle.", COLOR_BLUE);
     return true;
 }
 
@@ -765,17 +732,8 @@ BdspAttemptOutcome StaticRng::check_outcome(
         STATE_DISPLAY.notification_fields(attempt.target, attempt.target_result.to_string()),
         TAKE_VIDEO
     );
-    if (shiny.shiny){
-        //  Leave the shiny for the user to catch.
-        stats.shinies++;
-        if (attempt.target_result.shiny != BdspShiny::None){
-            stats.hits++;
-        }
-        env.log(
-            "The " + STRING_POKEMON + " is shiny. "
-            + (keep_going_after_hit() ? "Keeping going without catching it." : "Stopping without catching it."),
-            COLOR_BLUE
-        );
+    //  Leave a shiny for the user to catch.
+    if (record_shiny(env.logger(), shiny.shiny, attempt.target_result, stats.shinies, stats.hits)){
         return BdspAttemptOutcome::Hit;
     }
 
@@ -784,30 +742,36 @@ BdspAttemptOutcome StaticRng::check_outcome(
         stats.errors++;
         return BdspAttemptOutcome::Unverifiable;
     }
-    observed.base_stats = bdsp_rng_stats().get_nothrow(attempt.pokemon.species)->base_stats;
+    const RngStats* species = bdsp_rng_stats().get_nothrow(attempt.pokemon.species);
+    if (species == nullptr){
+        throw InternalProgramError(
+            &env.logger(), PA_CURRENT_FUNCTION, "No species data for " + attempt.pokemon.species + "."
+        );
+    }
+    observed.base_stats = species->base_stats;
     observed.level = attempt.pokemon.level;
 
-    BdspHitIdentification hit = identify_hit_advance(
+    BdspActualAdvance actual = identify_actual_advance(
         attempt.base_state, attempt.pokemon, attempt.target, 40, observed, synchronize_nature()
     );
-    if (hit.success){
-        int64_t taken = (int64_t)hit.advance - (int64_t)start_advances();
+    if (actual.success){
+        int64_t taken = (int64_t)actual.advance - (int64_t)start_advances();
         env.log("The " + STRING_POKEMON + " was made with " + std::to_string(taken)
             + " rolls taken (aimed at " + std::to_string(attempt.rolls_wanted) + ").",
             COLOR_BLUE);
-        record_landing(
-            env.logger(), m_correction, TARGET_DISPLAY, attempt.target, hit,
-            m_static_scene->humanoids, true, AUTO_CORRECT
+        update_correction(
+            env.logger(), m_correction, TARGET_DISPLAY, attempt.target, actual,
+            m_encounter->humanoids, true, AUTO_CORRECT
         );
     }
-    return judge_landing(
+    return judge_attempt(
         env, NOTIFICATION_HIT, "Static Target Hit", STATE_DISPLAY,
         stats.hits, stats.missed,
-        hit, observed, attempt.target, attempt.target_result,
-        [&](uint64_t advance, BdspPokemonResult& landed){
+        actual, observed, attempt.target, attempt.target_result,
+        [&](uint64_t advance, BdspPokemonResult& made){
             BdspStaticSearcher searcher(attempt.base_state, attempt.pokemon, 0, synchronize_nature());
-            landed = searcher.generate(advance);
-            return bdsp_filter_wants(attempt.filters, landed);
+            made = searcher.generate(advance);
+            return bdsp_filter_wants(attempt.filters, made);
         }
     );
 }
@@ -830,13 +794,11 @@ BdspAttemptOutcome StaticRng::run_attempt(SingleSwitchProgramEnvironment& env, P
         || !walk_in(env, context, attempt)
         || !find_state_inside(env, context, attempt)
     ){
-        m_chase.stop_watching();
         return abandon_attempt(env.logger(), TARGET_DISPLAY, attempt.failure);
     }
     if (!aim_inside(env, context, attempt)){
         //  Keep the blinks next to the Pokemon, to use as test data.
-        m_chase.save_scene_record(env, "abandoned");
-        m_chase.stop_watching();
+        m_advancer.save_record_with_pokemon(env, "abandoned");
         return abandon_attempt(env.logger(), TARGET_DISPLAY, attempt.failure);
     }
     if (!start_battle(env, context, attempt)){
@@ -851,22 +813,21 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
 
     require_player(env.console, context, BUTTON_B);
 
-    m_chase.reset_run();
-    m_static_scene = static_scene(bdsp_rng_target_info(POKEMON).slug);
-    if (m_static_scene == nullptr){
-        throw InternalProgramError(&env.logger(), PA_CURRENT_FUNCTION, "No scene is set up for this target.");
+    m_advancer.reset_run();
+    m_encounter = static_encounter(bdsp_rng_target_info(POKEMON).slug);
+    if (m_encounter == nullptr){
+        throw InternalProgramError(&env.logger(), PA_CURRENT_FUNCTION, "No encounter is set up for this target.");
     }
     m_correction.reset(ADVANCES_CORRECTION);
     TARGET_DISPLAY.set_correction(m_correction.value());
 
     ResetLoopConfig loop;
     loop.max_resets = MAX_RESETS;
-    loop.chase = &m_chase;
+    loop.advancer = &m_advancer;
     bool hit = run_reset_loop(
         env, context, loop, stats.resets, stats.errors,
         [&]{
             BdspAttemptOutcome outcome = run_attempt(env, context);
-            m_chase.stop_watching();
             if (outcome == BdspAttemptOutcome::Hit && keep_going_after_hit()){
                 env.log("Hit. Keeping going to collect more attempts.", COLOR_BLUE);
                 return BdspAttemptOutcome::Missed;
@@ -874,7 +835,6 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
             return outcome;
         }
     );
-    m_chase.stop_watching();
 
     env.update_stats();
     if (!hit){

@@ -30,7 +30,7 @@ Pokemon::StatReads bdsp_expected_stats(
 );
 
 
-struct BdspHitIdentification{
+struct BdspActualAdvance{
     bool success = false;
     uint64_t advance = 0;
     int64_t offset = 0;
@@ -39,7 +39,7 @@ struct BdspHitIdentification{
 };
 
 
-BdspHitIdentification identify_hit_advance(
+BdspActualAdvance identify_actual_advance(
     const Pokemon::Xorshift128State& state,
     const Pokemon::BdspStaticTemplate& tmpl,
     uint64_t intended_advance,
@@ -52,7 +52,7 @@ BdspHitIdentification identify_hit_advance(
 //  The same for a wild Pokemon.
 //  Each advance is checked against the species and level its own encounter slot gives,
 //  so "observed" needs no base stats or level.
-BdspHitIdentification identify_wild_hit_advance(
+BdspActualAdvance identify_wild_actual_advance(
     const Pokemon::Xorshift128State& state,
     const Pokemon::BdspWildArea& area,
     const Pokemon::BdspLead& lead,
