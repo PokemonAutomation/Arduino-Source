@@ -35,6 +35,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonBDSP{
 
+using namespace Pokemon;
 using namespace std::chrono_literals;
 
 
@@ -410,7 +411,7 @@ bool pick_up_parent(SingleSwitchProgramEnvironment& env, ProControllerContext& c
 
 bool hatch_egg_listening_for_shiny(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    ShortcutDirection bike, Milliseconds timeout, VideoSnapshot& shiny_screenshot
+    ShortcutDirection bike, std::chrono::minutes timeout, VideoSnapshot& shiny_screenshot
 ){
     env.log("Getting on the bike and hatching the egg.", COLOR_BLUE);
 

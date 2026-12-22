@@ -105,7 +105,6 @@ StaticRng::StaticRng()
         "Without scrolling the " + STRING_POKEDEX + ", about 67 advances pass each minute.",
         100
     )
-    , COLLECTION_DISPLAY(true)
     , KEEP_GOING_AFTER_HIT(
         "<b>Keep going after a hit:</b> (developer mode)<br>"
         "Any shiny is lost on the reset.",
