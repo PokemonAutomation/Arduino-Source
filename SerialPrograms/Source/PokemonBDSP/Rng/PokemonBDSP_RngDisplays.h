@@ -74,7 +74,6 @@ public:
 
 public:
     StringOption state;
-    StringOption pokefinder_seeds;
     StringOption advances;
 
 private:
@@ -104,15 +103,11 @@ public:
 
     void set_target(const BdspPokemonDetails& target, uint64_t advances);
     void set_note(const std::string& reason);
-    void set_correction(int64_t advances);
-
-    //  Clears the target, but not the correction, which carries over between attempts.
     void reset();
 
 public:
     StringOption target_advance;
     StringOption details;
-    StringOption correction;
 };
 
 

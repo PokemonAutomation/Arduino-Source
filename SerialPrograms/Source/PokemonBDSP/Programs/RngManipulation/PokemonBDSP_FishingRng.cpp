@@ -163,9 +163,9 @@ FishingRng::FishingRng()
     PA_ADD_OPTION(SYNCHRONIZE_NATURE);
     PA_ADD_OPTION(SPECIES);
     PA_ADD_OPTION(FILTERS);
-    PA_ADD_OPTION(EYE_BOX);
     PA_ADD_OPTION(DRAW_EYE_BOX);
     PA_ADD_OPTION(USE_EYE_BOX);
+    PA_ADD_OPTION(EYE_BOX);
     PA_ADD_OPTION(BALL_SELECT);
     PA_ADD_OPTION(COLLECTION_DISPLAY);
     PA_ADD_OPTION(STATE_DISPLAY);
@@ -241,7 +241,7 @@ TargetAdvancerConfig FishingRng::rod_advancer_config() const{
     //  Closing the dialogue box and opening the item wheel.
     config.lead_seconds = 5;
     config.dex_scrolling = true;
-    config.dex_search_advances = DEX_SEARCH_ADVANCES;
+    config.max_target_advances = DEX_SEARCH_ADVANCES;
     return config;
 }
 
@@ -249,7 +249,6 @@ TargetAdvancerConfig FishingRng::reel_advancer_config() const{
     TargetAdvancerConfig config;
     config.humanoids = 1;
     config.lead_seconds = 1;
-    config.max_wait_seconds = MAX_REEL_SECONDS;
     config.dex_scrolling = false;
     return config;
 }

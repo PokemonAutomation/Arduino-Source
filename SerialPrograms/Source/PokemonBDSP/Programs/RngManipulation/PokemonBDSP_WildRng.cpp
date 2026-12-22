@@ -152,9 +152,9 @@ WildRng::WildRng()
     PA_ADD_OPTION(SYNCHRONIZE_NATURE);
     PA_ADD_OPTION(SPECIES);
     PA_ADD_OPTION(FILTERS);
-    PA_ADD_OPTION(EYE_BOX);
     PA_ADD_OPTION(DRAW_EYE_BOX);
     PA_ADD_OPTION(USE_EYE_BOX);
+    PA_ADD_OPTION(EYE_BOX);
     PA_ADD_OPTION(HUMANOIDS);
     PA_ADD_OPTION(ADVANCES_CORRECTION);
     PA_ADD_OPTION(AUTO_CORRECT);
@@ -381,7 +381,7 @@ TargetAdvancerConfig WildRng::advancer_config() const{
     config.max_auto_humanoids = 100;
     config.lead_seconds = 10;
     config.dex_scrolling = true;
-    config.dex_search_advances = DEX_SEARCH_ADVANCES;
+    config.max_target_advances = DEX_SEARCH_ADVANCES;
     return config;
 }
 
@@ -462,7 +462,7 @@ BdspAttemptOutcome WildRng::check_outcome(
     );
     if (actual.success){
         update_correction(
-            env.logger(), m_correction, TARGET_DISPLAY, m_advancer.target_advance(), actual,
+            env.logger(), m_correction, ADVANCES_CORRECTION, m_advancer.target_advance(), actual,
             m_advancer.humanoids(), m_advancer.clock_trusted(), AUTO_CORRECT
         );
     }else{
@@ -518,7 +518,6 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
 
     m_advancer.reset_run();
     m_correction.reset(ADVANCES_CORRECTION);
-    TARGET_DISPLAY.set_correction(m_correction.value());
 
     bool set_clock = SET_CLOCK && time_of_day_matters();
     if (SET_CLOCK && !set_clock){

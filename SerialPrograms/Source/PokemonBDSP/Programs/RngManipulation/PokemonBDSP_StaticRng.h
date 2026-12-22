@@ -12,11 +12,11 @@
 #include <string>
 #include <vector>
 #include "Common/Cpp/Options/BooleanCheckBoxOption.h"
-#include "Common/Cpp/Options/EnumDropdownOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
 #include "Pokemon/Pokemon_BdspRng.h"
+#include "Pokemon/Options/Pokemon_NameSelectOption.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngOptions.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.h"
@@ -132,7 +132,7 @@ private:
 private:
     RngLanguageOption LANGUAGE;
 
-    EnumDropdownOption<BdspRngTarget> POKEMON;
+    Pokemon::PokemonNameSelectOption POKEMON;
     RngSynchronizeOption LEAD_SYNCHRONIZE;
     RngSynchronizeNatureOption SYNCHRONIZE_NATURE;
     RngStopConditionsOption FILTERS;
@@ -145,14 +145,13 @@ private:
 
     RngAdvancesCorrectionOption ADVANCES_CORRECTION;
     RngAutoCorrectOption AUTO_CORRECT;
-    BooleanCheckBoxOption DEX_SCROLLING;
-    RngDexSearchAdvancesOption DEX_SEARCH_ADVANCES;
 
     BlinkCollectionDisplay COLLECTION_DISPLAY;
     RngStateDisplay STATE_DISPLAY;
     RngTargetDisplay TARGET_DISPLAY;
 
     RngMaxResetsOption MAX_RESETS;
+    RngDexSearchAdvancesOption DEX_SEARCH_ADVANCES;
     BooleanCheckBoxOption KEEP_GOING_AFTER_HIT;     //  developer mode only
 
     RngTakeVideoOption TAKE_VIDEO;

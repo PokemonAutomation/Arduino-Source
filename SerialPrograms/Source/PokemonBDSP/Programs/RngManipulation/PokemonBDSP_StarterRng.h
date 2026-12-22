@@ -55,7 +55,7 @@ public:
 };
 
 
-class StarterRng : public SingleSwitchProgramInstance, public ConfigOption::Listener{
+class StarterRng : public SingleSwitchProgramInstance{
 public:
     using Descriptor = StarterRng_Descriptor;
     StarterRng();
@@ -63,8 +63,6 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 private:
-    virtual void on_config_value_changed(void* object) override;
-
     //  One attempt: what is known so far, passed between its steps.
     struct Attempt;
 
@@ -80,6 +78,9 @@ private:
     bool run_timeline(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     BdspAttemptOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 
+    //  How much of the maximum wait to leave for the lake when starting in the bedroom:
+    //  enough to reach the target after the longest skip.
+    double lake_minutes_after_skip() const;
     BdspSkipResult skip_advances_from_bedroom(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context
     );
@@ -102,8 +103,7 @@ private:
     RngTargetDisplay TARGET_DISPLAY;
 
     RngMaxResetsOption MAX_RESETS;
-    SimpleIntegerOption<uint16_t> MAX_TARGET_WAIT_MINUTES;
-    SimpleIntegerOption<uint16_t> MAX_SKIP_MINUTES;
+    SimpleIntegerOption<uint16_t> MAX_WAIT_MINUTES;
 
     RngTakeVideoOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;

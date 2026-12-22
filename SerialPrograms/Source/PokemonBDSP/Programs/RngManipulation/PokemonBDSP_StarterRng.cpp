@@ -4,6 +4,7 @@
  *
  */
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <memory>
@@ -102,17 +103,11 @@ StarterRng::StarterRng()
         "turtwig"
     )
     , ADVANCES_CORRECTION(-20, 20)
-    , MAX_TARGET_WAIT_MINUTES(
-        "<b>Wait at most (minutes) for a target:</b><br>"
-        "At Verity Lake. Rarer targets need longer waits.",
+    , MAX_WAIT_MINUTES(
+        "<b>Maximum wait for a target (minutes):</b><br>"
+        "Reset if no target is this close. Rarer targets need longer waits.",
         LockMode::LOCK_WHILE_RUNNING,
-        30, 5, 1440
-    )
-    , MAX_SKIP_MINUTES(
-        "<b>Skip at most (minutes):</b><br>"
-        "In Twinleaf Town.",
-        LockMode::LOCK_WHILE_RUNNING,
-        30, 5, 1440
+        60, 15, 1440
     )
     , GO_HOME_WHEN_DONE(false)
     , NOTIFICATION_HIT("Starter Target Hit")
@@ -135,23 +130,18 @@ StarterRng::StarterRng()
     PA_ADD_OPTION(STATE_DISPLAY);
     PA_ADD_OPTION(TARGET_DISPLAY);
     PA_ADD_OPTION(MAX_RESETS);
-    PA_ADD_OPTION(MAX_TARGET_WAIT_MINUTES);
-    PA_ADD_OPTION(MAX_SKIP_MINUTES);
+    PA_ADD_OPTION(MAX_WAIT_MINUTES);
     PA_ADD_OPTION(TAKE_VIDEO);
     PA_ADD_OPTION(GO_HOME_WHEN_DONE);
     PA_ADD_OPTION(NOTIFICATIONS);
-
-    START_POINT.add_listener(*this);
-    StarterRng::on_config_value_changed(this);
 }
 
 
-void StarterRng::on_config_value_changed(void*){
-    MAX_SKIP_MINUTES.set_visibility(
-        START_POINT == BdspStartPoint::Bedroom
-            ? ConfigOptionState::ENABLED
-            : ConfigOptionState::HIDDEN
-    );
+double StarterRng::lake_minutes_after_skip() const{
+    //  The player and Barry blink at the lake, so each tick is 2 advances.
+    double longest_skip = MAX_WAIT_MINUTES * BDSP_SKIP_ADVANCES_PER_MINUTE;
+    return (double)bdsp_lake_advances_needed(longest_skip)
+        * GameSettings::instance().BLINK_TICK_SECONDS / (2 * 60.0);
 }
 
 
@@ -160,18 +150,6 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
 ){
     BdspSkipResult skip;
     const BdspRngTargetInfo& target_info = bdsp_rng_target_info(BdspRngTarget::Starter);
-
-    //  Expected wait duration at the lake after a long skip, with the player and Barry blinking
-    double longest_skip = MAX_SKIP_MINUTES * BDSP_SKIP_ADVANCES_PER_MINUTE;
-    double lake_minutes = bdsp_lake_advances_needed(longest_skip)
-        * GameSettings::instance().BLINK_TICK_SECONDS / (2 * 60.0);
-    if (lake_minutes > MAX_TARGET_WAIT_MINUTES){
-        throw UserSetupError(env.logger(),
-            "The skip limit can leave up to " + tostr_fixed(lake_minutes, 1)
-            + " minutes of waiting at the lake. Raise the target wait to at least "
-            + std::to_string((uint16_t)std::ceil(lake_minutes)) + " minutes, or lower the skip limit."
-        );
-    }
 
     env.log("Starting in the bedroom.");
     pbf_press_button(context, BUTTON_A, 100ms, 2000ms); //  open dialogue box
@@ -215,8 +193,10 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
     //  take into account remaining navigation time and the desired buffer
     uint64_t soonest = recovery.clock.advance_at(current_time())
         + (uint64_t)BDSP_SKIP_NAVIGATION_ADVANCES + bdsp_skip_buffer(0);
+    //  The rest of the wait is spent at the lake.
+    double max_skip_minutes = std::max(MAX_WAIT_MINUTES - lake_minutes_after_skip(), 0.0);
     uint64_t furthest = soonest
-        + (uint64_t)(MAX_SKIP_MINUTES * BDSP_SKIP_ADVANCES_PER_MINUTE);
+        + (uint64_t)(max_skip_minutes * BDSP_SKIP_ADVANCES_PER_MINUTE);
 
     BdspStaticSearcher searcher(recovery.state, target_info.pokemon, 0);
     BdspRngFilterSnapshot filters = FILTERS.make_snapshot();
@@ -226,7 +206,7 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
         true, &context
     );
     if (hits.empty()){
-        skip.failure_reason = "no target within " + std::to_string((uint16_t)MAX_SKIP_MINUTES)
+        skip.failure_reason = "no target within " + tostr_fixed(max_skip_minutes, 1)
             + " minutes of skipping";
         return skip;
     }
@@ -371,8 +351,9 @@ bool StarterRng::choose_target(SingleSwitchProgramEnvironment& env, Attempt& att
     search.humanoids = recovery.clock.humanoids;
     search.tick_seconds = recovery.clock.tick_seconds;
     search.first_press = recovery.clock.advance_at(current_time()) + lead_advances;
+    double max_wait_minutes = attempt.skip.success ? lake_minutes_after_skip() : (double)MAX_WAIT_MINUTES;
     search.window_advances = (uint64_t)(
-        (double)MAX_TARGET_WAIT_MINUTES * 60 * recovery.clock.humanoids / recovery.clock.tick_seconds
+        max_wait_minutes * 60 * recovery.clock.humanoids / recovery.clock.tick_seconds
     );
     search.max_schedules = 8;
     const BdspRngFilterSnapshot& filters = attempt.filters;
@@ -490,8 +471,8 @@ BdspAttemptOutcome StarterRng::check_outcome(
     result.humanoids = 1;
     result.clock_trusted = attempt.clock_trusted;
     return judge_static_attempt(
-        env, NOTIFICATION_HIT, "Starter Target Hit", STATE_DISPLAY, TARGET_DISPLAY,
-        stats.hits, stats.missed, m_correction, AUTO_CORRECT,
+        env, NOTIFICATION_HIT, "Starter Target Hit", STATE_DISPLAY,
+        stats.hits, stats.missed, m_correction, ADVANCES_CORRECTION, AUTO_CORRECT,
         attempt.filters, result, observed
     );
 }
@@ -534,7 +515,6 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
     require_player(env.console, context, BUTTON_B);
 
     m_correction.reset(ADVANCES_CORRECTION);
-    TARGET_DISPLAY.set_correction(m_correction.value());
 
     ResetLoopConfig loop;
     loop.max_resets = MAX_RESETS;

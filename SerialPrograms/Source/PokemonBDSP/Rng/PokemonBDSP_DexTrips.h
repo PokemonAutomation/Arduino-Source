@@ -68,9 +68,6 @@ class DexHistory{
 public:
     void clear();
 
-    //  False once scrolling was measured to add too few advances to be worth it.
-    bool worth_scrolling() const{ return !m_too_few; }
-
     //  Whether all three kinds of trip have been measured.
     bool measured() const{ return m_open_measured && m_steps_measured && !m_scrolls.empty(); }
     bool open_measured() const{ return m_open_measured; }

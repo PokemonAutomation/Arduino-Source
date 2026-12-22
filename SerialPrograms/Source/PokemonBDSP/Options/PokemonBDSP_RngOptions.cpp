@@ -76,9 +76,13 @@ RngEyeBoxOption::RngEyeBoxOption(std::string label)
         LockMode::LOCK_WHILE_RUNNING,
         BoxOption::EnableMode::ALWAYS_ENABLED,
         false,
-        {0.475, 0.440, 0.025, 0.045}
+        {0.475, 0.440, 0.025, 0.045},
+        false       //  Most users draw the box instead.
     )
-{}
+{
+    //  Only useful to developers. Text that is not a box would reset the eye box to zeros.
+    BOX_COORDINATES.set_visibility(ConfigOptionState::HIDDEN);
+}
 
 RngDrawEyeBoxOption::RngDrawEyeBoxOption(const std::string& label, const std::string& description)
     : BooleanCheckBoxOption(
@@ -142,16 +146,11 @@ RngMaxResetsOption::RngMaxResetsOption(const std::string& label)
 
 
 RngDexSearchAdvancesOption::RngDexSearchAdvancesOption()
-    : RngDexSearchAdvancesOption(
-        "Far away targets are reached by scrolling the " + STRING_POKEDEX + ".",
-        1000
-    )
-{}
-RngDexSearchAdvancesOption::RngDexSearchAdvancesOption(const std::string& description, uint32_t min_value)
     : SimpleIntegerOption<uint32_t>(
-        "<b>Advances to search for a target:</b><br>" + description,
+        "<b>Maximum target advances:</b><br>"
+        "Far away targets are reached by scrolling the " + STRING_POKEDEX + ".",
         LockMode::UNLOCK_WHILE_RUNNING,
-        1000000, min_value, 100000000
+        1000000, 1000, 100000000
     )
 {}
 

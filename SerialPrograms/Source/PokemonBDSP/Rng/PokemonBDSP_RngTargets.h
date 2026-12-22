@@ -9,6 +9,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string>
 #include "Common/Cpp/Options/EnumDropdownDatabase.h"
 #include "Pokemon/Pokemon_BdspRng.h"
 
@@ -66,6 +67,7 @@ struct BdspRngTargetInfo{
 
 
 const BdspRngTargetInfo& bdsp_rng_target_info(BdspRngTarget target);
+const BdspRngTargetInfo& bdsp_rng_target_info(const std::string& slug);
 
 const EnumDropdownDatabase<BdspRngTarget>& BdspRngTarget_Database();
 

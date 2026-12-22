@@ -277,16 +277,17 @@ bool TargetAdvancer::find_state_from_press(
         return false;
     }
 
-    //  Allow up to 240 seconds from now until the state is found.
-    uint64_t by_clock = before.clock.advance_at(current_time());
-    uint64_t search_max = (by_clock > search_from ? by_clock - search_from : 0)
-        + (uint64_t)(240 * advances_per_second) + margin;
-
     BlinkRecoveryConfig config = m_blink_config;
     config.reidentify_min_eyes = 1;
     config.reidentify_blinks = 8;
     config.max_reidentify_blinks = 24;
     config.reidentify_timeout = std::chrono::seconds(300);
+
+    //  Look as far as the state can get before the timeout.
+    uint64_t by_clock = before.clock.advance_at(current_time());
+    uint64_t search_max = (by_clock > search_from ? by_clock - search_from : 0)
+        + (uint64_t)((double)config.reidentify_timeout.count() * advances_per_second) + margin;
+
     m_collection_display.reset();
     BlinkRecovery placed = reidentify_state_from_blinks(
         env, context, m_watchers, m_callbacks, m_collection_display, config,
@@ -327,15 +328,18 @@ static uint64_t soonest_press(const BlinkRecovery& recovery, uint8_t humanoids, 
     return recovery.clock.advance_at(current_time()) + lead_advances;
 }
 
+//  About how long one try at lining a target up with a press takes.
+const double LINE_UP_SECONDS = 100;
+
 bool TargetAdvancer::find_target(
     const TargetAdvancerConfig& config, uint64_t span,
     const TargetSearch& search, uint64_t search_size, bool use_dex
 ){
     double advances_per_second = m_humanoids / m_recovery.clock.tick_seconds;
     m_first_press = soonest_press(m_recovery, m_humanoids, config.lead_seconds);
-    //  The soonest press that leaves time to line up its target first: three tries of 100 seconds each.
+    //  The soonest press that leaves time for a try at lining up its target first.
     uint64_t first_align_press = m_first_press
-        + (uint64_t)(3 * 100 * advances_per_second);
+        + (uint64_t)(LINE_UP_SECONDS * advances_per_second) + 1;
 
     uint64_t scan_from = m_first_press + span;
     std::vector<uint64_t> matches = search(m_recovery.state, scan_from, scan_from + search_size);
@@ -383,17 +387,13 @@ bool TargetAdvancer::reach_target(
 
     uint8_t humanoids = m_humanoids;
     double advances_per_second = humanoids / m_recovery.clock.tick_seconds;
-    uint64_t window = (uint64_t)(config.max_wait_seconds * advances_per_second);
+    const bool use_dex = config.dex_scrolling;
 
-    size_t dex_trips = 0;
     Step step = m_have_target ? Step::CheckTarget : Step::FindTarget;
     while (true){
-        bool use_dex = config.dex_scrolling && m_dex.worth_scrolling() && dex_trips < 200;
         switch (step){
         case Step::FindTarget:{
-            uint64_t search_size = use_dex
-                ? std::max<uint64_t>(window, config.dex_search_advances)
-                : window;
+            uint64_t search_size = config.max_target_advances;
 
             //  Only look as far as can be reached in the time left.
             //  Before the first trip is measured, how many advances each trip adds is unknown, so the search is not limited yet.
@@ -449,14 +449,8 @@ bool TargetAdvancer::reach_target(
                 if (!dex_trip(env, context, config, plan)){
                     return false;
                 }
-                dex_trips++;
                 step = m_have_target ? Step::CheckTarget : Step::FindTarget;
                 break;
-            }
-            if (!use_dex && m_wait_seconds > config.max_wait_seconds){
-                m_failure = "the nearest matching " + STRING_POKEMON + " is "
-                    + tostr_default(m_wait_seconds / 60) + " minutes away";
-                return false;
             }
 
             //  Each tick advances once per humanoid, and a press falls between ticks.
@@ -468,9 +462,8 @@ bool TargetAdvancer::reach_target(
                 }
                 return true;
             }
-            //  A try at lining it up takes about 100 seconds.
             //  If the state moved while waiting, try even with less time, since the target is lost without a try.
-            double try_seconds = m_realigning ? 40 : 100;
+            double try_seconds = m_realigning ? 40 : LINE_UP_SECONDS;
             if ((double)distance / advances_per_second < try_seconds){
                 env.log("A press cannot reach target advance " + std::to_string(m_target_advance)
                     + ", and it cannot be lined up in time. Looking for another.", COLOR_ORANGE);
@@ -734,9 +727,9 @@ bool TargetAdvancer::find_pokemon_state_from(
     Xorshift128State from_state = rng.state();
     double advances_per_second = m_pokemon_model.advances_per_second();
     double by_rate = m_pokemon_state.advance_estimate(current_time()) - (double)search_from;
-    //  Allow up to 300 seconds from now until the state is found.
+    //  Look as far as the state can get before the timeout.
     uint64_t search_max = (uint64_t)std::max(0.0, by_rate)
-        + (uint64_t)(300 * advances_per_second) + margin;
+        + (uint64_t)((double)m_pokemon_config.pokemon_timeout.count() * advances_per_second) + margin;
 
     m_collection_display.reset();
     PokemonBlinkRecovery placed = reidentify_state_from_pokemon_blinks(
@@ -790,12 +783,9 @@ bool TargetAdvancer::reach_target_with_pokemon(
         return false;
     }
     double advances_per_second = m_pokemon_model.advances_per_second();
-    uint64_t window = (uint64_t)(config.max_wait_seconds * advances_per_second);
+    const bool use_dex = config.dex_scrolling;
 
-    size_t dex_trips = 0;
     while (true){
-        bool use_dex = config.dex_scrolling && m_dex.worth_scrolling() && dex_trips < 200;
-
         //  The soonest advance the aimed rolls can be on, leaving time to get to them.
         //  The guesses may be ahead of each other, so the furthest ahead is used.
         double since = std::chrono::duration<double>(
@@ -810,9 +800,7 @@ bool TargetAdvancer::reach_target_with_pokemon(
             m_have_target = false;
         }
         if (!m_have_target){
-            uint64_t search_size = use_dex
-                ? std::max<uint64_t>(window, config.dex_search_advances)
-                : window;
+            uint64_t search_size = config.max_target_advances;
             uint64_t from = std::max(soonest + span, m_pokemon_skip_before);
             std::vector<uint64_t> matches = search(m_pokemon_state.base_state, from, from + search_size);
             if (matches.empty()){
@@ -835,12 +823,7 @@ bool TargetAdvancer::reach_target_with_pokemon(
         plan = m_dex.plan(distance, advances_per_second, 60);
         }
         if (plan.kind == DexPlan::Kind::None){
-            if (!use_dex && m_wait_seconds > config.max_wait_seconds){
-                m_failure = "the nearest matching " + STRING_POKEMON + " is "
-                    + tostr_default(m_wait_seconds / 60) + " minutes away";
-                return false;
-            }
-            if (dex_trips > 0 || use_dex){
+            if (use_dex){
                 env.log("Target advance " + std::to_string(m_target_advance) + " is close enough to wait "
                     + tostr_default(m_wait_seconds / 60) + " minutes for it.", COLOR_BLUE);
             }
@@ -852,7 +835,6 @@ bool TargetAdvancer::reach_target_with_pokemon(
         if (!dex_trip_with_pokemon(env, context, config, plan)){
             return false;
         }
-        dex_trips++;
     }
 }
 

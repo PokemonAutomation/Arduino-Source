@@ -131,7 +131,7 @@ TargetAdvancerConfig FossilRng::advancer_config() const{
     config.humanoids = 6;
     config.lead_seconds = 10;
     config.dex_scrolling = true;
-    config.dex_search_advances = DEX_SEARCH_ADVANCES;
+    config.max_target_advances = DEX_SEARCH_ADVANCES;
     return config;
 }
 
@@ -251,8 +251,8 @@ BdspAttemptOutcome FossilRng::check_outcome(
     result.humanoids = m_advancer.humanoids();
     result.clock_trusted = m_advancer.clock_trusted();
     return judge_static_attempt(
-        env, NOTIFICATION_HIT, "Fossil Target Hit", STATE_DISPLAY, TARGET_DISPLAY,
-        stats.hits, stats.missed, m_correction, AUTO_CORRECT,
+        env, NOTIFICATION_HIT, "Fossil Target Hit", STATE_DISPLAY,
+        stats.hits, stats.missed, m_correction, ADVANCES_CORRECTION, AUTO_CORRECT,
         attempt.filters, result, observed
     );
 }
@@ -282,7 +282,6 @@ void FossilRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     m_advancer.reset_run();
     m_advancer.set_other_eyes({museum_npc_eye()});
     m_correction.reset(ADVANCES_CORRECTION);
-    TARGET_DISPLAY.set_correction(m_correction.value());
 
     ResetLoopConfig loop;
     loop.max_resets = MAX_RESETS;

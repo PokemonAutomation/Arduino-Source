@@ -22,6 +22,7 @@
 #include "Pokemon/Pokemon_BdspRng.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
 #include "PokemonBDSP/Options/PokemonBDSP_RngFilter.h"
+#include "PokemonBDSP/Options/PokemonBDSP_RngOptions.h"
 #include "PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP_RngDisplays.h"
 #include "PokemonBDSP_RngTools.h"
@@ -179,8 +180,9 @@ std::optional<BdspAttemptOutcome> check_wild_battle(
 
 //  Log the actual advance against the target, and use it to update the correction,
 //  unless the clock could not be confirmed before the press.
+//  A changed correction is kept within the limits of "option", and shown and saved there.
 void update_correction(
-    Logger& logger, AdvancesCorrection& correction, RngTargetDisplay& display,
+    Logger& logger, AdvancesCorrection& correction, RngAdvancesCorrectionOption& option,
     uint64_t target_advance, const BdspActualAdvance& actual,
     uint8_t humanoids, bool clock_trusted, bool auto_correct
 );
@@ -226,9 +228,9 @@ struct StaticAttempt{
 BdspAttemptOutcome judge_static_attempt(
     SingleSwitchProgramEnvironment& env,
     EventNotificationOption& notification, const std::string& title,
-    const RngStateDisplay& state, RngTargetDisplay& target_display,
+    const RngStateDisplay& state,
     std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
-    AdvancesCorrection& correction, bool auto_correct,
+    AdvancesCorrection& correction, RngAdvancesCorrectionOption& correction_option, bool auto_correct,
     const BdspRngFilterSnapshot& filters,
     const StaticAttempt& attempt, BdspObservedPokemon observed
 );
