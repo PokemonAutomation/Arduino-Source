@@ -22,8 +22,8 @@ using namespace Pokemon;
 
 SoundListener_Descriptor::SoundListener_Descriptor()
     : SingleSwitchProgramDescriptor(
-        "PokemonLA:SoundListener",
-        STRING_POKEMON + " LA", "Sound Listener",
+        "PokemonSV:SoundListener",
+        STRING_POKEMON + " SV", "Sound Listener",
         "",
         "Test sound detectors listening to audio stream.",
         PanelQualityStanding::DEVELOPER,
