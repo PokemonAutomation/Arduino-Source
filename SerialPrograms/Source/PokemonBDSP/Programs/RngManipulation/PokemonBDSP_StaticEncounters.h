@@ -27,6 +27,17 @@ struct StaticEncounterStep{
     Milliseconds release;
 };
 
+//  How the encounter is started from where the blinks are watched.
+enum class StaticInteraction{
+    //  Press A to talk to the Pokemon.
+    //  The player's eye can still be watched afterward, and its blinks show the rolls the talk added.
+    Talk,
+    //  Step up to the Pokemon.
+    //  The player's eye can't be seen afterward, so the press is timed from the blinks before the step.
+    //  A dialogue box comes up, which takes one A press before the one that starts the battle.
+    StepUp,
+};
+
 //  What Static RNG needs to know about where one target is met.
 //  Each target the program supports has an entry in the table in the .cpp file.
 //  The eye boxes are fixed, so nobody has to draw them while an attempt is running.
@@ -54,8 +65,11 @@ struct StaticEncounter{
     //  Lower when something moves near the eye.
     double eye_steadiness;
 
-    //  How long before the press to talk to the Pokemon.
+    StaticInteraction interaction;
+    //  How long before the press to start the interaction.
     double interact_ahead_seconds;
+
+    //  The rest of the interaction values are for Talk only.
 
     //  The player's eye after interacting with the Pokemon.
     //  The camera zooms in when interacting, so the eye moves and grows.
