@@ -23,7 +23,6 @@
 #include "PokemonBDSP/Rng/PokemonBDSP_TargetAdvancer.h"
 
 namespace PokemonAutomation{
-    class Logger;
 namespace NintendoSwitch{
 namespace PokemonBDSP{
 
@@ -63,7 +62,7 @@ private:
     BdspAttemptOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 
     //  The selected fossil. Throws if there is no data for it.
-    Pokemon::BdspStaticTemplate selected_fossil(Logger& logger) const;
+    Pokemon::BdspStaticTemplate selected_fossil() const;
     TargetAdvancerConfig advancer_config() const;
     //  Advances from the last A press to the Pokemon being made, with the correction.
     uint64_t accept_advances() const;

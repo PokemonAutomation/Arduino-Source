@@ -207,7 +207,7 @@ bool walk_to_daycare_man(
         return false;
     }
     if (black_seconds != nullptr){
-        *black_seconds = std::chrono::duration<double>(current_time() - black_time).count();
+        *black_seconds = seconds_between(black_time, current_time());
     }
     pbf_move_left_joystick(context, {1, -1}, 800ms, 0ms); //  controls are locked for a moment
     return true;
@@ -243,7 +243,7 @@ bool collect_egg(
         return false;
     }
     if (b_time != WallClock::min()){
-        double asked = std::chrono::duration<double>(current_time() - b_time).count();
+        double asked = seconds_between(b_time, current_time());
         double yes = std::chrono::duration<double>(yes_after_b).count();
         if (asked > yes){
             env.log("The Day Care Man asked too late for the pickup's timing.", COLOR_ORANGE);

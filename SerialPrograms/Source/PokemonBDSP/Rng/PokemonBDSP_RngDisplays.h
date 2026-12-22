@@ -23,9 +23,9 @@ namespace PokemonBDSP{
 
 
 //  A target, or the Pokemon that was made, as shown in the logs, the Target panel and notifications.
-struct BdspTargetInfo{
-    BdspTargetInfo() = default;
-    BdspTargetInfo(std::string p_species, const Pokemon::BdspPokemonResult& p_pokemon)
+struct BdspPokemonDetails{
+    BdspPokemonDetails() = default;
+    BdspPokemonDetails(std::string p_species, const Pokemon::BdspPokemonResult& p_pokemon)
         : species(std::move(p_species))
         , pokemon(p_pokemon)
     {}
@@ -86,7 +86,7 @@ private:
 //  Progress through a blink capture.
 class BlinkCollectionDisplay : public GroupOption{
 public:
-    explicit BlinkCollectionDisplay(bool blinks_only = false);
+    BlinkCollectionDisplay();
 
     void set_progress(size_t collected, size_t wanted);
     void set_note(const std::string& text);
@@ -102,7 +102,7 @@ class RngTargetDisplay : public GroupOption{
 public:
     RngTargetDisplay();
 
-    void set_target(const BdspTargetInfo& target, uint64_t advances);
+    void set_target(const BdspPokemonDetails& target, uint64_t advances);
     void set_note(const std::string& reason);
     void set_correction(int64_t advances);
 
@@ -114,6 +114,13 @@ public:
     StringOption details;
     StringOption correction;
 };
+
+
+//  At the start of an attempt.
+void reset_displays(
+    BlinkCollectionDisplay& collection, RngStateDisplay& state, RngTargetDisplay& target
+);
+
 
 }
 }

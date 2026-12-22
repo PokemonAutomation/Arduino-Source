@@ -210,7 +210,7 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
         return skip;
     }
     skip.state = recovery.state;
-    env.log("Bedroom RNG state: " + recovery.state.to_string(), COLOR_BLUE);
+    log_rng_state(env.logger(), recovery);
     STATE_DISPLAY.set_state(recovery.state, recovery.clock.anchor_advance);
 
     //  take into account remaining navigation time and the desired buffer
@@ -233,7 +233,7 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
     }
     const BdspRngHit& hit = hits[0];
     skip.target_advance = hit.advances;
-    BdspTargetInfo target(STARTER.slug(), hit.result);
+    BdspPokemonDetails target(STARTER.slug(), hit.result);
     TARGET_DISPLAY.set_target(target, STATE_DISPLAY.from_first_state(hit.advances));
 
     uint64_t start = recovery.clock.advance_at(current_time());
@@ -254,9 +254,7 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
 
     navigate_bedroom_to_skip_spot(env.logger(), context);
 
-    WallClock leave_at = current_time() + std::chrono::duration_cast<WallDuration>(
-        std::chrono::duration<double>(wait_seconds)
-    );
+    WallClock leave_at = current_time() + to_duration(wait_seconds);
     //  If the walk took longer than the skip, leave right away.
     context.wait_for_all_requests();
     context.wait_until(leave_at);
@@ -388,10 +386,10 @@ bool StarterRng::choose_target(SingleSwitchProgramEnvironment& env, Attempt& att
         return false;
     }
 
-    double wait_seconds = std::chrono::duration_cast<std::chrono::duration<double>>(
-        recovery.clock.time_of_advance(selection.press_advance) - current_time()
-    ).count();
-    BdspTargetInfo target(STARTER.slug(), selection.target);
+    double wait_seconds = seconds_between(
+        current_time(), recovery.clock.time_of_advance(selection.press_advance)
+    );
+    BdspPokemonDetails target(STARTER.slug(), selection.target);
     log_target(env.logger(), "Target", selection.target_advance, target);
     env.log("Pressing at advance " + std::to_string(selection.press_advance) + ", in "
         + tostr_default(wait_seconds) + "s.", COLOR_BLUE);
@@ -457,9 +455,8 @@ BdspAttemptOutcome StarterRng::check_outcome(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
     StarterRng_Descriptor::Stats& stats = env.current_stats<StarterRng_Descriptor::Stats>();
-    const BdspRngTargetInfo& target_info = bdsp_rng_target_info(BdspRngTarget::Starter);
     const TargetSelectionResult& selection = attempt.selection;
-    BdspTargetInfo target(STARTER.slug(), selection.target);
+    BdspPokemonDetails target(STARTER.slug(), selection.target);
     uint64_t target_advance = selection.target_advance;
 
     BattleShinyCheck shiny = check_battle_shiny(
@@ -484,34 +481,19 @@ BdspAttemptOutcome StarterRng::check_outcome(
         return BdspAttemptOutcome::Unverifiable;
     }
     read_open_summary(env, context, LANGUAGE, false, shiny.known, observed);
-    const RngStats* species = bdsp_rng_stats().get_nothrow(STARTER.slug());
-    if (species == nullptr){
-        throw InternalProgramError(
-            &env.logger(), PA_CURRENT_FUNCTION, "No species data for " + STARTER.slug() + "."
-        );
-    }
-    observed.base_stats = species->base_stats;
-    observed.level = 5;
 
-    BdspActualAdvance actual = identify_actual_advance(
-        attempt.recovery.state, target_info.pokemon, target_advance, 20, observed
-    );
-    if (actual.success){
-        //  The final presses are timed in seconds rather than ticks, so every advance counts.
-        update_correction(
-            env.logger(), m_correction, TARGET_DISPLAY, target_advance, actual,
-            1, attempt.clock_trusted, AUTO_CORRECT
-        );
-    }
-    return judge_attempt(
-        env, NOTIFICATION_HIT, "Starter Target Hit", STATE_DISPLAY,
-        stats.hits, stats.missed,
-        actual, observed, target_advance, target,
-        [&](uint64_t advance, BdspTargetInfo& made){
-            BdspStaticSearcher searcher(attempt.recovery.state, target_info.pokemon, 0);
-            made = BdspTargetInfo(STARTER.slug(), searcher.generate(advance));
-            return bdsp_filter_wants(attempt.filters, made.pokemon);
-        }
+    StaticAttempt result;
+    result.base_state = attempt.recovery.state;
+    result.pokemon = bdsp_rng_target_info(BdspRngTarget::Starter).pokemon;
+    result.target_advance = target_advance;
+    result.target = target;
+    //  The final presses are timed in seconds rather than ticks, so every advance counts.
+    result.humanoids = 1;
+    result.clock_trusted = attempt.clock_trusted;
+    return judge_static_attempt(
+        env, NOTIFICATION_HIT, "Starter Target Hit", STATE_DISPLAY, TARGET_DISPLAY,
+        stats.hits, stats.missed, m_correction, AUTO_CORRECT,
+        attempt.filters, result, observed
     );
 }
 
@@ -519,9 +501,7 @@ BdspAttemptOutcome StarterRng::check_outcome(
 BdspAttemptOutcome StarterRng::run_attempt(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context
 ){
-    COLLECTION_DISPLAY.reset();
-    STATE_DISPLAY.reset();
-    TARGET_DISPLAY.reset();
+    reset_displays(COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY);
 
     Attempt attempt(FILTERS.make_snapshot());
     attempt.starter = starter_from_slug(STARTER.slug());

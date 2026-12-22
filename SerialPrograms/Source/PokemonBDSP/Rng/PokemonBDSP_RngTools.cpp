@@ -244,7 +244,7 @@ BattleShinyCheck check_battle_shiny(
     EventNotificationOption& shiny_notification,
     const std::string& title,
     std::vector<std::pair<std::string, std::string>> fields,
-    const BdspTargetInfo& target,
+    const BdspPokemonDetails& target,
     bool take_video
 ){
     DoublesShinyDetection wild_result;
@@ -282,7 +282,7 @@ void send_shiny_notification(
     SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
     const std::string& title,
     std::vector<std::pair<std::string, std::string>> fields,
-    const BdspTargetInfo& target, const ImageViewRGB32& image
+    const BdspPokemonDetails& target, const ImageViewRGB32& image
 ){
     bool unexpected = target.shiny_known && target.pokemon.shiny == BdspShiny::None;
     fields.emplace_back(unexpected ? "Target" : "Details", target.to_string("\n"));
@@ -301,7 +301,7 @@ void send_hit_notification(
     SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
     const std::string& title,
     std::vector<std::pair<std::string, std::string>> fields,
-    const BdspTargetInfo& made
+    const BdspPokemonDetails& made
 ){
     fields.emplace_back("Details", made.to_string("\n"));
     VideoSnapshot screen = env.console.video().snapshot();
@@ -347,7 +347,7 @@ bool catch_wild(
 
 
 void log_target(
-    Logger& logger, const std::string& label, uint64_t target_advance, const BdspTargetInfo& target
+    Logger& logger, const std::string& label, uint64_t target_advance, const BdspPokemonDetails& target
 ){
     logger.log(label + " advance " + std::to_string(target_advance) + ": " + target.to_string()
         + (target.log_note.empty() ? "" : " (" + target.log_note + ")") + ".", COLOR_BLUE);

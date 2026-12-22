@@ -10,7 +10,6 @@
 #include <memory>
 #include <vector>
 #include "Common/Cpp/CancellableScope.h"
-#include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/PrettyPrint.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
@@ -116,18 +115,14 @@ FossilRng::FossilRng()
 }
 
 
-BdspStaticTemplate FossilRng::selected_fossil(Logger& logger) const{
+BdspStaticTemplate FossilRng::selected_fossil() const{
     const std::string& species = FOSSIL.slug();
-    const RngStats* stats = bdsp_rng_stats().get_nothrow(species);
-    if (stats == nullptr){
-        throw UserSetupError(logger, "No species data for " + species + ".");
-    }
     BdspStaticTemplate tmpl;
     tmpl.species = species;
     tmpl.level = 1;
     tmpl.guaranteed_ivs = 3;
     tmpl.ability_kind = 3;      //  either regular ability
-    tmpl.gender_ratio = (uint8_t)stats->gender_threshold;
+    tmpl.gender_ratio = (uint8_t)bdsp_species_stats(species).gender_threshold;
     return tmpl;
 }
 
@@ -155,7 +150,7 @@ struct FossilRng::Attempt{
     BdspStaticTemplate fossil;
     BdspRngFilterSnapshot filters;
 
-    BdspTargetInfo target;
+    BdspPokemonDetails target;
 
     std::string failure;
 };
@@ -179,7 +174,7 @@ bool FossilRng::reach_target(
 ){
     auto describe_target = [&](uint64_t target_advance){
         BdspStaticSearcher searcher(m_advancer.recovery().state, attempt.fossil, 0);
-        attempt.target = BdspTargetInfo(attempt.fossil.species, searcher.generate(target_advance));
+        attempt.target = BdspPokemonDetails(attempt.fossil.species, searcher.generate(target_advance));
         return attempt.target;
     };
 
@@ -247,39 +242,28 @@ BdspAttemptOutcome FossilRng::check_outcome(
         return BdspAttemptOutcome::Hit;
     }
     read_open_summary(env, context, LANGUAGE, shiny, shiny_known, observed);
-    observed.base_stats = bdsp_rng_stats().get_nothrow(attempt.fossil.species)->base_stats;
-    observed.level = 1;
 
-    BdspActualAdvance actual = identify_actual_advance(
-        m_advancer.recovery().state, attempt.fossil, target_advance,
-        20 + 4 * (uint64_t)m_advancer.humanoids(), observed
-    );
-    if (actual.success){
-        update_correction(
-            env.logger(), m_correction, TARGET_DISPLAY, target_advance, actual,
-            m_advancer.humanoids(), m_advancer.clock_trusted(), AUTO_CORRECT
-        );
-    }
-    return judge_attempt(
-        env, NOTIFICATION_HIT, "Fossil Target Hit", STATE_DISPLAY,
-        stats.hits, stats.missed,
-        actual, observed, target_advance, attempt.target,
-        [&](uint64_t advance, BdspTargetInfo& made){
-            BdspStaticSearcher searcher(m_advancer.recovery().state, attempt.fossil, 0);
-            made = BdspTargetInfo(attempt.fossil.species, searcher.generate(advance));
-            return bdsp_filter_wants(attempt.filters, made.pokemon);
-        }
+    StaticAttempt result;
+    result.base_state = m_advancer.recovery().state;
+    result.pokemon = attempt.fossil;
+    result.target_advance = target_advance;
+    result.target = attempt.target;
+    result.radius = 20 + 4 * (uint64_t)m_advancer.humanoids();
+    result.humanoids = m_advancer.humanoids();
+    result.clock_trusted = m_advancer.clock_trusted();
+    return judge_static_attempt(
+        env, NOTIFICATION_HIT, "Fossil Target Hit", STATE_DISPLAY, TARGET_DISPLAY,
+        stats.hits, stats.missed, m_correction, AUTO_CORRECT,
+        attempt.filters, result, observed
     );
 }
 
 
 BdspAttemptOutcome FossilRng::run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    COLLECTION_DISPLAY.reset();
-    STATE_DISPLAY.reset();
-    TARGET_DISPLAY.reset();
+    reset_displays(COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY);
 
     Attempt attempt(FILTERS.make_snapshot());
-    attempt.fossil = selected_fossil(env.logger());
+    attempt.fossil = selected_fossil();
 
     if (!find_state(env, context, attempt)
         || !reach_target(env, context, attempt)
@@ -295,9 +279,6 @@ void FossilRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     FossilRng_Descriptor::Stats& stats = env.current_stats<FossilRng_Descriptor::Stats>();
 
     require_player(env.console, context, BUTTON_B);
-
-    //  Fail now rather than after the first state recovery.
-    selected_fossil(env.logger());
 
     m_advancer.reset_run();
     m_advancer.set_other_eyes({museum_npc_eye()});

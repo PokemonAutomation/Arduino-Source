@@ -125,7 +125,7 @@ bool reach_and_hold(
     const TargetSearch& search,
     RngTargetDisplay& target_display, const RngStateDisplay& state_display,
     const std::string& label,
-    const std::function<std::optional<BdspTargetInfo>(uint64_t target_advance)>& describe_target,
+    const std::function<std::optional<BdspPokemonDetails>(uint64_t target_advance)>& describe_target,
     const std::string& action,
     const std::function<double()>& seconds_left = nullptr
 );
@@ -159,14 +159,21 @@ bool record_shiny(
     std::atomic<uint64_t>& shinies, std::atomic<uint64_t>& hits
 );
 
-//  In a wild battle, catch the Pokemon and read its summary.
-//  It must not be shiny.
-//  "shiny_known" is whether the shiny check could tell that.
-//  Leaves base_stats and level for the caller.
-//  Returns false if it was not caught or its summary could not be reached.
-bool catch_and_read(
+//  At the start of a wild battle, check whether the Pokemon is shiny.
+//  A shiny is recorded, sends "shiny_notification" with "title", and is left for the user to catch.
+//  Otherwise, catch the Pokemon and read its summary into "observed",
+//  leaving base_stats and level for the caller.
+//  Returns the outcome if the attempt ends here: Hit for a shiny,
+//  or Unverifiable, counted in "errors", if the summary could not be read.
+std::optional<BdspAttemptOutcome> check_wild_battle(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    Language language, const std::string& ball_slug, bool shiny_known,
+    Language language, const std::string& ball_slug,
+    EventNotificationOption& error_notification,
+    EventNotificationOption& shiny_notification,
+    const std::string& title, const RngStateDisplay& state,
+    uint64_t target_advance, const BdspPokemonDetails& target,
+    bool take_video,
+    std::atomic<uint64_t>& shinies, std::atomic<uint64_t>& hits, std::atomic<uint64_t>& errors,
     BdspObservedPokemon& observed
 );
 
@@ -191,8 +198,39 @@ BdspAttemptOutcome judge_attempt(
     const RngStateDisplay& state,
     std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
     const BdspActualAdvance& actual, const BdspObservedPokemon& observed,
-    uint64_t target_advance, const BdspTargetInfo& target,
-    const std::function<bool(uint64_t advance, BdspTargetInfo& made)>& actual_wanted
+    uint64_t target_advance, const BdspPokemonDetails& target,
+    const std::function<bool(uint64_t advance, BdspPokemonDetails& made)>& actual_wanted
+);
+
+
+//  What an attempt at a Pokemon from a BdspStaticTemplate aimed at.
+struct StaticAttempt{
+    //  The state "target_advance" is counted from.
+    Pokemon::Xorshift128State base_state;
+    Pokemon::BdspStaticTemplate pokemon;
+    uint8_t synchronize_nature = Pokemon::BDSP_NO_SYNCHRONIZE;
+
+    uint64_t target_advance = 0;
+    BdspPokemonDetails target;
+    //  How far from the target to look for the actual advance.
+    uint64_t radius = 20;
+
+    //  For update_correction().
+    uint8_t humanoids = 1;
+    bool clock_trusted = true;
+};
+
+//  Find the actual advance of "attempt" from "observed", update the correction,
+//  then judge the attempt as above.
+//  "observed" needs no base stats or level.
+BdspAttemptOutcome judge_static_attempt(
+    SingleSwitchProgramEnvironment& env,
+    EventNotificationOption& notification, const std::string& title,
+    const RngStateDisplay& state, RngTargetDisplay& target_display,
+    std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
+    AdvancesCorrection& correction, bool auto_correct,
+    const BdspRngFilterSnapshot& filters,
+    const StaticAttempt& attempt, BdspObservedPokemon observed
 );
 
 
