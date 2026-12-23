@@ -39,6 +39,19 @@ inline int circular_distance(int a, int b){
     return std::min(d, N - d);
 }
 
+//  Press offsets one reel turn (63 frames) apart give the same presses, so keep the offset in one turn's
+//  range: [-turn + 150 ms, 150 ms). Real latencies are negative offsets well inside that.
+inline double normalize_offset_ms(double offset_ms, double fps){
+    const double turn_ms = NUM_STATES * 1000.0 / fps;
+    while (offset_ms >= 150.0){
+        offset_ms -= turn_ms;
+    }
+    while (offset_ms < 150.0 - turn_ms){
+        offset_ms += turn_ms;
+    }
+    return offset_ms;
+}
+
 //  Coins paid at bet 3 (all five lines).
 inline int slot_payout(const int stop[3]){
     //  Payout ranks: 0 none, 1 cherry2, 2 cherry3, 3 magnemite/shellder, 4 pikachu/psyduck, 5 rocket, 6 seven
