@@ -3,7 +3,7 @@
  *  From: https://github.com/PokemonAutomation/
  *
  *  Each tool finds its console through `ProgramTracker`, which tracks the
- *  consoles of the program open in the main window.
+ *  program panel open in the main window and its consoles.
  *
  *  The controller tool sends command strings, like "A" or "B|JSL:0:1", to a
  *  console's controller. The tool sends them one at a time, waits for them
@@ -48,8 +48,8 @@ const std::string MCP_TOOL_INSTRUCTIONS =
     "You control a Nintendo Switch through SerialPrograms (Pokemon Automation). "
     "A microcontroller acts as the Switch's controller, and a capture card shows the Switch's screen.\n"
     "\n"
-    "- Call get_status first. It lists the open program, its consoles, "
-    "and whether the program is running.\n"
+    "- Call get_status first. It names the panel open in SerialPrograms and lists its consoles. "
+    "If the panel is a program, it also says whether the program is running.\n"
     "- Call screenshot to see the screen. run_controller_commands also returns a screenshot, "
     "taken settle_ms after its commands finish.\n"
     "- run_controller_commands is refused while a program runs on the console. "
@@ -114,18 +114,15 @@ int64_t get_integer_argument(const JsonObject& arguments, const std::string& nam
 }
 
 
-//  Return each tracked console's ID mapped to the ID of the program that owns
-//  it, e.g. {3: 2} for program 2 with console 3. `ProgramTracker` only tracks
-//  the consoles of programs, so a panel without a program, like the Virtual
-//  Console, adds none.
-std::map<uint64_t, uint64_t> program_consoles(const std::map<uint64_t, ProgramTrackingState>& programs){
-    std::map<uint64_t, uint64_t> console_to_program;
-    for (const auto& [program_id, program] : programs){
-        for (uint64_t console_id : program.console_ids){
-            console_to_program[console_id] = program_id;
+//  Return map: console ID -> parent panel ID
+std::map<uint64_t, uint64_t> panel_consoles(const std::map<uint64_t, ProgramTrackingState>& panels){
+    std::map<uint64_t, uint64_t> console_to_panel;
+    for (const auto& [panel_id, panel] : panels){
+        for (uint64_t console_id : panel.console_ids){
+            console_to_panel[console_id] = panel_id;
         }
     }
-    return console_to_program;
+    return console_to_panel;
 }
 
 
@@ -134,48 +131,49 @@ std::map<uint64_t, uint64_t> program_consoles(const std::map<uint64_t, ProgramTr
 //  Throw `std::runtime_error` if no console is open, if several are open and
 //  "console_id" is absent, or if no console has that ID.
 uint64_t resolve_console_id(const JsonObject& arguments){
-    const std::map<uint64_t, uint64_t> console_to_program =
-        program_consoles(ProgramTracker::instance().all_programs());
+    const std::map<uint64_t, uint64_t> console_to_panel =
+        panel_consoles(ProgramTracker::instance().all_panels());
     if (arguments.get_value("console_id") != nullptr){
         uint64_t console_id = (uint64_t)get_integer_argument(arguments, "console_id");
-        if (!console_to_program.contains(console_id)){
+        if (!console_to_panel.contains(console_id)){
             throw std::runtime_error(std::format(
                 "No console has ID {}. Call get_status to see the open consoles.", console_id
             ));
         }
         return console_id;
     }
-    if (console_to_program.empty()){
-        throw std::runtime_error("No console is open. Ask the user to open a program in SerialPrograms.");
+    if (console_to_panel.empty()){
+        throw std::runtime_error(
+            "No console is open. Ask the user to open a program or the Virtual Console in SerialPrograms."
+        );
     }
-    if (console_to_program.size() > 1){
+    if (console_to_panel.size() > 1){
         throw std::runtime_error("Several consoles are open. Pass console_id; get_status lists them.");
     }
-    return console_to_program.begin()->first;
+    return console_to_panel.begin()->first;
 }
 
 
 //  Given a console ID, return an error message for the agent if a program is
 //  running on that console, otherwise an empty string.
 std::string running_program_error(uint64_t console_id){
-    const std::map<uint64_t, ProgramTrackingState> programs = ProgramTracker::instance().all_programs();
-    const std::map<uint64_t, uint64_t> console_to_program = program_consoles(programs);
-    auto console_iter = console_to_program.find(console_id);
-    if (console_iter == console_to_program.end()){
+    const std::map<uint64_t, ProgramTrackingState> panels = ProgramTracker::instance().all_panels();
+    const std::map<uint64_t, uint64_t> console_to_panel = panel_consoles(panels);
+    auto console_iter = console_to_panel.find(console_id);
+    if (console_iter == console_to_panel.end()){
         return "";
     }
-    const uint64_t program_id = console_iter->second;
-    auto program_iter = programs.find(program_id);
-    if (program_iter == programs.end()){
+    auto panel_iter = panels.find(console_iter->second);
+    if (panel_iter == panels.end() || !panel_iter->second.has_program){
         return "";
     }
-    const ProgramState state = program_iter->second.state;
+    const ProgramState state = panel_iter->second.state;
     if (state != ProgramState::RUNNING && state != ProgramState::STOPPING){
         return "";
     }
     return std::format(
-        "Program {} is {} on console {}. Ask the user to stop it in SerialPrograms, or wait for it to finish.",
-        program_id, program_state_name(state), console_id
+        "The program \"{}\" is {} on console {}. Ask the user to stop it in SerialPrograms, or wait for it to finish.",
+        panel_iter->second.name, program_state_name(state), console_id
     );
 }
 
@@ -305,10 +303,10 @@ McpContent take_screenshot(uint64_t console_id, size_t max_width){
 }
 
 
-//  Given a console ID and the program that owns it, return a line about the
-//  console for get_status, e.g. "Console 3 (program 2): video 1920x1080".
-std::string describe_console(uint64_t console_id, uint64_t program_id){
-    std::string description = std::format("Console {} (program {})", console_id, program_id);
+//  Given a console ID and the panel it belongs to, return a line about the
+//  console for get_status, e.g. "Console 3 (panel 2): video 1920x1080".
+std::string describe_console(uint64_t console_id, uint64_t panel_id){
+    std::string description = std::format("Console {} (panel {})", console_id, panel_id);
     std::shared_ptr<const ImageRGB32> frame;
     const std::string error = ProgramTracker::instance().grab_screenshot(console_id, frame);
     if (!error.empty()){
@@ -321,31 +319,44 @@ std::string describe_console(uint64_t console_id, uint64_t program_id){
 }
 
 
-//  Return the get_status text: SerialPrograms' version, the open programs and
-//  their states, and each console's video size.
-std::string describe_status(){
-    const std::map<uint64_t, ProgramTrackingState> programs = ProgramTracker::instance().all_programs();
-    const std::map<uint64_t, uint64_t> console_to_program = program_consoles(programs);
-
-    std::string status = "SerialPrograms " + PROGRAM_VERSION + "\n\nPrograms:\n";
-    if (programs.empty()){
-        status += "- None. The open panel is not a program, or no panel is open.\n";
+//  Given a panel ID and its state, return a line about the panel for
+//  get_status, e.g. "Panel 2: GameConsole:VirtualConsole, no program" or
+//  "Panel 4: NintendoSwitch:TurboA, program running".
+std::string describe_panel(uint64_t panel_id, const ProgramTrackingState& panel){
+    std::string description = std::format("Panel {}: ", panel_id);
+    //  Global Settings is the one panel without an identifier.
+    description += panel.name.empty() ? "(no name)" : panel.name;
+    if (!panel.has_program){
+        return description + ", no program";
     }
-    for (const auto& [program_id, program] : programs){
-        status += std::format(
-            "- Program {}: {} ({})\n", program_id, program.program_name, program_state_name(program.state)
-        );
-        if (!program.stats.empty()){
-            status += "  Stats: " + program.stats + "\n";
+    return description + ", program " + program_state_name(panel.state);
+}
+
+
+//  Return the get_status text: SerialPrograms' version, the open panel with
+//  its program's state and stats if it has a program, and each console's
+//  video size.
+std::string describe_status(){
+    const std::map<uint64_t, ProgramTrackingState> panels = ProgramTracker::instance().all_panels();
+    const std::map<uint64_t, uint64_t> console_to_panel = panel_consoles(panels);
+
+    std::string status = "SerialPrograms " + PROGRAM_VERSION + "\n\nOpen programs:\n";
+    if (panels.empty()){
+        status += "- None. Ask the user to open a panel in SerialPrograms.\n";
+    }
+    for (const auto& [panel_id, panel] : panels){
+        status += "- " + describe_panel(panel_id, panel) + "\n";
+        if (panel.has_program && !panel.stats.empty()){
+            status += "  Stats: " + panel.stats + "\n";
         }
     }
 
     status += "\nConsoles:\n";
-    if (console_to_program.empty()){
-        status += "- None. Ask the user to open a program in SerialPrograms.\n";
+    if (console_to_panel.empty()){
+        status += "- None. Ask the user to open a program or the Virtual Console in SerialPrograms.\n";
     }
-    for (const auto& [console_id, program_id] : console_to_program){
-        status += "- " + describe_console(console_id, program_id) + "\n";
+    for (const auto& [console_id, panel_id] : console_to_panel){
+        status += "- " + describe_console(console_id, panel_id) + "\n";
     }
     status += "\nrun_controller_commands uses controller 0 unless you pass controller_index.";
     return status;
@@ -379,8 +390,8 @@ void register_mcp_tools(
 
     tools.add_tool(
         "get_status",
-        "List the open program and its consoles: the program's state and stats, "
-        "and each console's video size.",
+        "Name the open program panels in SerialPrograms, give their states and stats, "
+        "and list its consoles with their video sizes.",
         parse_json(no_arguments_schema),
         [](const JsonValue&){
             return McpToolResult::text(describe_status());

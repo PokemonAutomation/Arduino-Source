@@ -70,7 +70,7 @@ public:
         ConsoleSystemOption& option,
         bool allow_commands_while_locked,
         size_t console_number,
-        std::optional<uint64_t> program_tracking_id = {}
+        uint64_t panel_tracking_id
     );
 
 
@@ -118,7 +118,7 @@ private:
 
     //  The console # within a program.
     const size_t m_console_number;
-    std::optional<uint64_t> m_console_tracking_id;
+    uint64_t m_console_tracking_id = 0;
 
     TaggedLogger m_logger;
     ConsoleSystemOption& m_option;

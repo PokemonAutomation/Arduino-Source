@@ -27,6 +27,9 @@ public:
 
     const PanelDescriptor& descriptor() const{ return m_descriptor; }
 
+    //  A unique ID generated when a `PanelSession` is created.
+    uint64_t tracking_id() const{ return m_tracking_id; }
+
     void save_settings() const;
 
 
@@ -39,6 +42,9 @@ public:
 
 protected:
     const PanelDescriptor& m_descriptor;
+
+private:
+    const uint64_t m_tracking_id;
 };
 
 

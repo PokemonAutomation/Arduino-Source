@@ -34,7 +34,7 @@ void pai_status(DllSafeString& description){
     std::string str;
     for (const auto& item : ProgramTracker::instance().all_programs()){
         str += "__**Program " + std::to_string(item.first) + "**__\n";
-        str += "* **Name:** " + item.second.program_name + "\n";
+        str += "* **Name:** " + item.second.name + "\n";
         str += "* **State:** ";
         WallClock now = current_time();
         switch (item.second.state){

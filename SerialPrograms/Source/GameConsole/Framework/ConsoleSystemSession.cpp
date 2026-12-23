@@ -53,7 +53,7 @@ ConsoleSystemSession::ConsoleSystemSession(
     ConsoleSystemOption& option,
     bool allow_commands_while_locked,
     size_t console_number,
-    std::optional<uint64_t> program_tracking_id
+    uint64_t panel_tracking_id
 )
     : m_allow_commands_while_locked(allow_commands_while_locked)
     , m_console_number(console_number)
@@ -99,7 +99,7 @@ ConsoleSystemSession::ConsoleSystemSession(
         throw;
     }
 
-    m_console_tracking_id = ProgramTracker::instance().add_console(program_tracking_id, *this);
+    m_console_tracking_id = ProgramTracker::instance().add_console(panel_tracking_id, *this);
 }
 
 

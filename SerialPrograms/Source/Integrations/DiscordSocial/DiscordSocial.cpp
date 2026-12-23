@@ -121,8 +121,8 @@ void DiscordSocial::update_rich_presence(){
                 }
             }
 
-            if (item.second.program_name != details){
-                details = item.second.program_name;
+            if (item.second.name != details){
+                details = item.second.name;
             }
 
             m_timestamps.SetStart(
