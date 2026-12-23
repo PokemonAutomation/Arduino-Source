@@ -8,7 +8,6 @@
 #include "CommonTools/Async/InferenceRoutines.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_Superscalar.h"
-#include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/PokemonBDSP_Settings.h"
 #include "PokemonBDSP/Inference/Battles/PokemonBDSP_BattleMenuDetector.h"
 #include "PokemonBDSP/Inference/Battles/PokemonBDSP_StartBattleDetector.h"
@@ -130,13 +129,6 @@ bool OverworldTrigger::find_encounter(VideoStream& stream, ProControllerContext&
         stream.overlay().add_log("Using Sweet Scent", COLOR_CYAN);
         //  Use Sweet Scent to trigger encounter.
         overworld_to_menu(stream, context);
-        if (!move_menu_cursor_to(stream, context, MenuCursorPosition::POKEMON)){
-            OperationFailedExceptionWithScreenshot::fire(
-                ErrorReportMode::SEND_ERROR_REPORT,
-                "Could not move the menu cursor to the party.",
-                stream
-            );
-        }
 
         //  Go to pokemon page
         const Milliseconds MENU_TO_POKEMON_DELAY = GameSettings::instance().MENU_TO_POKEMON_DELAY0;
