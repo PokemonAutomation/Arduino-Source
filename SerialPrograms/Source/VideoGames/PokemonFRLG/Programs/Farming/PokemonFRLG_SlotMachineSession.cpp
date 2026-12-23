@@ -346,13 +346,16 @@ SlotSessionResult run_slot_session(
 
         //  ---- Payout animation. ----
         if (coins > 0 && config.fast_payout){
-            //  Holding A counts coins 4x faster; START adds the rest at once after the fanfare.
-            double until = io.now() + (coins >= 100 ? 7.0 : 3.0);
+            //  START pays out everything at once, but only after the win fanfare (250 frames for the two big wins,
+            //  150 for the others). Tap it from just before the fanfare ends; bets are accepted right after.
+            const double fanfare = coins >= 100 ? 4.17 : 2.50;
+            io.wait(fanfare - 0.15);
+            double until = io.now() + 0.75;
             while (io.now() < until){
-                io.press(SlotButton::A_PLUS, 80);
-                io.press(SlotButton::A, 320);
+                io.press(SlotButton::A_PLUS, 50);
+                io.wait(0.05);
             }
-            io.wait(0.8);
+            io.wait(0.25);
         }else if (coins > 0){
             io.wait(coins >= 100 ? 50.0 : 4.0);
         }else{
