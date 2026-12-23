@@ -140,6 +140,7 @@ void register_all_statics(){
     //  Controllers
 //    RegisterUiStateQtWidget<NullControllerWidget>();
     RegisterUiStateQtWidget<ControllerSelectorWidget>();
+    RegisterUiStateQtWidget<SerialPABotBase::SerialPABotBase2_SelectorWidget>();
     RegisterUiStateQtWidget<KeyboardHidBindingCellWidget>();
 
     //  Consoles
@@ -151,6 +152,7 @@ void register_all_statics(){
     RegisterUiStateQtWidget<GameConsole::MultiConsoleProgramWidget>();
 
     //  Nintendo Switch
+    RegisterUiStateQtWidget<SysbotBase::TcpSysbotBase_SelectorWidget>();
 
     //  Pokemon LA
     RegisterUiStateQtWidget<NintendoSwitch::PokemonLA::CustomPathTableWidget>();

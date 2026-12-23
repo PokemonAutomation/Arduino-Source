@@ -27,6 +27,12 @@ class TcpSysbotBase_SelectorWidget
     , public UiComponentQtWidget
 {
 public:
+    using ParentState = TcpSysbotBase_SelectorSession;
+
+    TcpSysbotBase_SelectorWidget(
+        QWidget& parent,
+        TcpSysbotBase_SelectorSession& session
+    );
     TcpSysbotBase_SelectorWidget(
         ControllerSelectorWidget& parent,
         const ControllerDescriptor* current

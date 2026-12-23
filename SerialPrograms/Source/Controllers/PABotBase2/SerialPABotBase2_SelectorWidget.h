@@ -31,6 +31,12 @@ class SerialPABotBase2_SelectorWidget
     , public SerialPortPoller::Listener
 {
 public:
+    using ParentState = SerialPABotBase2_SelectorSession;
+
+    SerialPABotBase2_SelectorWidget(
+        QWidget& parent,
+        SerialPABotBase2_SelectorSession& session
+    );
     SerialPABotBase2_SelectorWidget(
         ControllerSelectorWidget& parent,
         const ControllerDescriptor* current

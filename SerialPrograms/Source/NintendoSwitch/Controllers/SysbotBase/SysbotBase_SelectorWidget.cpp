@@ -8,6 +8,8 @@
 
 namespace PokemonAutomation{
 
+template class RegisterUiStateQtWidget<SysbotBase::TcpSysbotBase_SelectorWidget>;
+
 namespace SysbotBase{
 
 
@@ -54,13 +56,12 @@ TcpSysbotBase_SelectorWidget::TcpSysbotBase_SelectorWidget(
 }
 
 
-UiWrapper TcpSysbotBase_SelectorSession::make_ui_component(void* params){
-    QWidget* parent = (QWidget*)params;
-    return UiWrapper(
-        parent == nullptr,  //  Do not take ownership if it has a parent.
-        new TcpSysbotBase_SelectorWidget(static_cast<ControllerSelectorWidget&>(*parent), &m_descriptor)
-    );
-}
+TcpSysbotBase_SelectorWidget::TcpSysbotBase_SelectorWidget(
+    QWidget& parent,
+    TcpSysbotBase_SelectorSession& session
+)
+    : TcpSysbotBase_SelectorWidget(static_cast<ControllerSelectorWidget&>(parent), &session.descriptor())
+{}
 
 
 std::unique_ptr<ControllerDescriptorSession> TcpSysbotBase_SelectorSession::make_session(

@@ -56,14 +56,17 @@ private:
 //  Transient UI session that spawns the SerialPABotBase2 selector widget. It is
 //  the registered session factory for ControllerInterface::SerialPABotBase2.
 //
-class SerialPABotBase2_SelectorSession : public ControllerDescriptorSession{
+class SerialPABotBase2_SelectorSession
+    : public UiState<SerialPABotBase2_SelectorSession, ControllerDescriptorSession>{
 public:
     SerialPABotBase2_SelectorSession(const ControllerDescriptor& descriptor)
-        : ControllerDescriptorSession(descriptor)
+        : UiState<SerialPABotBase2_SelectorSession, ControllerDescriptorSession>(descriptor)
     {}
-    virtual UiWrapper make_ui_component(void* params) override;
 
-private:
+    //  make_ui_component() is provided by UiState<>; the widget factory is
+    //  registered by RegisterUiStateQtWidget<the selector widget>.
+
+    //  Session-creation factory for the interface_type registry.
     static std::unique_ptr<ControllerDescriptorSession> make_session(const ControllerDescriptor& descriptor);
     static int register_session_factory();
     static int initializer;
