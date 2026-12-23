@@ -66,10 +66,16 @@ AudioSession::~AudioSession(){
 
 
 void AudioSession::save(AudioOption& option) const{
-    std::lock_guard<Mutex> lg(m_lock);
+    //  Pure m_option copy; short lock, no state change.
+    ReadSpinLock lg(m_option_lock);
     option = m_option;
 }
 void AudioSession::load(const AudioOption& option){
+    //  ConsoleSystemSession passes m_option.m_audio here, so `option` is m_option
+    //  itself. Snapshot the fields the device configuration and listeners need
+    //  under m_option_lock, work off the snapshot, and persist the (possibly
+    //  sanitized) input choice with a single locked write. The listeners run
+    //  outside both locks.
     std::shared_ptr<const AudioSourceDescriptor> input_source;
     AudioInputChoice input_choice;
     AudioDeviceInfo output_device;
@@ -79,27 +85,30 @@ void AudioSession::load(const AudioOption& option){
         std::lock_guard<Mutex> lg(m_lock);
         signal_pre_input_change();
 
-        m_option = option;
+        {
+            ReadSpinLock olg(m_option_lock);
+            input_source = option.m_input_source;
+            input_choice = option.m_input_choice;
+            output_device = option.m_output_device;
+            volume = option.m_volume;
+            display_type = option.m_display_type;
+        }
 
-        if (sanitize_choice()){
-            m_devices->set_audio_source(
-                m_option.m_input_source,
-                m_option.m_input_choice
-            );
+        bool ok = input_source &&
+            input_source->sanitize_desired_format(m_logger, input_choice);
+        if (ok){
+            m_devices->set_audio_source(input_source, input_choice);
         }else{
             m_devices->clear_audio_source();
         }
 
-        m_devices->set_audio_sink(m_option.m_output_device, m_option.m_volume);
+        m_devices->set_audio_sink(output_device, volume);
 
-        //  Snapshot the values for the listeners below. They run outside of the
-        //  lock, so they must not read m_option directly. This is why load()
-        //  does not use signal_post_input_change()/signal_post_output_change().
-        input_source = m_option.m_input_source;
-        input_choice = m_option.m_input_choice;
-        output_device = m_option.m_output_device;
-        volume = m_option.m_volume;
-        display_type = m_option.m_display_type;
+        //  Persist the sanitized input choice: the only m_option mutation here.
+        {
+            WriteSpinLock olg(m_option_lock);
+            m_option.m_input_choice = input_choice;
+        }
     }
 
     m_listeners.run_method(&StateListener::post_input_change, input_source, input_choice);
@@ -108,23 +117,23 @@ void AudioSession::load(const AudioOption& option){
     m_listeners.run_method(&StateListener::post_display_change, display_type);
 }
 std::shared_ptr<const AudioSourceDescriptor> AudioSession::input_source() const{
-    std::lock_guard<Mutex> lg(m_lock);
+    ReadSpinLock lg(m_option_lock);
     return m_option.input_source();
 }
 AudioInputChoice AudioSession::input_choice() const{
-    std::lock_guard<Mutex> lg(m_lock);
+    ReadSpinLock lg(m_option_lock);
     return m_option.m_input_choice;
 }
 AudioDeviceInfo AudioSession::output_device() const{
-    std::lock_guard<Mutex> lg(m_lock);
+    ReadSpinLock lg(m_option_lock);
     return m_option.m_output_device;
 }
 double AudioSession::output_volume() const{
-    std::lock_guard<Mutex> lg(m_lock);
+    ReadSpinLock lg(m_option_lock);
     return m_option.m_volume;
 }
 AudioOption::AudioDisplayType AudioSession::display_type() const{
-    std::lock_guard<Mutex> lg(m_lock);
+    ReadSpinLock lg(m_option_lock);
     return m_option.m_display_type;
 }
 
@@ -139,12 +148,19 @@ void AudioSession::set_audio_input(const std::shared_ptr<const AudioSourceDescri
 
 //    cout << "set_audio_input(): " << (int)source->type << endl;
 
-    m_option.set_input(source);
-    m_option.m_input_source = source;
-    m_option.m_input_choice = AudioInputChoice();
-
-    if (source->sanitize_desired_format(m_logger, m_option.m_input_choice)){
-        m_devices->set_audio_source(source, m_option.m_input_choice);
+    bool ok;
+    AudioInputChoice choice;
+    {
+        WriteSpinLock olg(m_option_lock);
+        m_option.set_input(source);
+        m_option.m_input_source = source;
+        m_option.m_input_choice = AudioInputChoice();
+        ok = source->sanitize_desired_format(m_logger, m_option.m_input_choice);
+        choice = m_option.m_input_choice;
+    }
+    //  The device call below runs outside m_option_lock (it can be slow).
+    if (ok){
+        m_devices->set_audio_source(source, choice);
     }else{
         m_devices->clear_audio_source();
     }
@@ -162,12 +178,20 @@ void AudioSession::set_audio_input(const std::shared_ptr<const AudioSourceDescri
 void AudioSession::set_input_choice(const AudioInputChoice& choice){
     std::lock_guard<Mutex> lg(m_lock);
     signal_pre_input_change();
-    m_option.m_input_choice = choice;
-    if (sanitize_choice()){
-        m_devices->set_audio_source(
-            m_option.m_input_source,
-            m_option.m_input_choice
-        );
+    //  Set the choice and sanitize it under m_option_lock, then snapshot the
+    //  (sanitized) values for the device call, which runs outside the lock.
+    std::shared_ptr<const AudioSourceDescriptor> source;
+    AudioInputChoice sanitized_choice;
+    bool ok;
+    {
+        WriteSpinLock olg(m_option_lock);
+        m_option.m_input_choice = choice;
+        ok = sanitize_choice();
+        source = m_option.m_input_source;
+        sanitized_choice = m_option.m_input_choice;
+    }
+    if (ok){
+        m_devices->set_audio_source(source, sanitized_choice);
     }else{
         m_devices->clear_audio_source();
     }
@@ -177,39 +201,62 @@ void AudioSession::clear_audio_output(){
     std::lock_guard<Mutex> lg(m_lock);
     m_logger.log("Clearing audio output...");
     m_devices->clear_audio_sink();
-    m_option.m_output_device = AudioDeviceInfo();
+    {
+        WriteSpinLock olg(m_option_lock);
+        m_option.m_output_device = AudioDeviceInfo();
+    }
     signal_post_output_change();
 }
 void AudioSession::set_audio_output(AudioDeviceInfo info){
     std::lock_guard<Mutex> lg(m_lock);
     m_logger.log("Setting audio output to: " + info.display_name());
-    m_devices->set_audio_sink(info, m_option.m_volume);
-    m_option.m_output_device = std::move(info);
+    double volume;
+    {
+        ReadSpinLock olg(m_option_lock);
+        volume = m_option.m_volume;
+    }
+    m_devices->set_audio_sink(info, volume);
+    {
+        WriteSpinLock olg(m_option_lock);
+        m_option.m_output_device = std::move(info);
+    }
     signal_post_output_change();
 }
 void AudioSession::set_volume(double volume){
     {
         std::lock_guard<Mutex> lg(m_lock);
-        if (m_option.m_volume == volume){
-            return;
+        {
+            ReadSpinLock olg(m_option_lock);
+            if (m_option.m_volume == volume){
+                return;
+            }
         }
         m_devices->set_sink_volume(volume);
-        m_option.m_volume = volume;
+        {
+            WriteSpinLock olg(m_option_lock);
+            m_option.m_volume = volume;
+        }
     }
     m_listeners.run_method(&StateListener::post_volume_change, volume);
 }
 void AudioSession::set_display(AudioOption::AudioDisplayType display){
     {
         std::lock_guard<Mutex> lg(m_lock);
-        if (m_option.m_display_type == display){
-            return;
+        {
+            ReadSpinLock olg(m_option_lock);
+            if (m_option.m_display_type == display){
+                return;
+            }
         }
-        m_option.m_display_type = display;
+        {
+            WriteSpinLock olg(m_option_lock);
+            m_option.m_display_type = display;
+        }
     }
     m_listeners.run_method(&StateListener::post_display_change, display);
 }
 
-//  The helpers below read m_option, so the caller must hold m_lock.
+//  The helpers below read/write m_option, so the caller must hold m_option_lock.
 bool AudioSession::sanitize_choice(){
     return m_option.m_input_source &&
         m_option.m_input_source->sanitize_desired_format(m_logger, m_option.m_input_choice);
@@ -218,14 +265,28 @@ void AudioSession::signal_pre_input_change(){
     m_listeners.run_method(&StateListener::pre_input_change);
 }
 void AudioSession::signal_post_input_change(){
+    //  Snapshot m_option under m_option_lock, then run the listeners outside it
+    //  (m_option_lock is not held across a listener callback).
+    std::shared_ptr<const AudioSourceDescriptor> source;
+    AudioInputChoice choice;
+    {
+        ReadSpinLock lg(m_option_lock);
+        source = m_option.m_input_source;
+        choice = m_option.m_input_choice;
+    }
     m_listeners.run_method(
         &StateListener::post_input_change,
-        m_option.m_input_source,
-        m_option.m_input_choice
+        source,
+        choice
     );
 }
 void AudioSession::signal_post_output_change(){
-    m_listeners.run_method(&StateListener::post_output_change, m_option.output_device());
+    AudioDeviceInfo device;
+    {
+        ReadSpinLock lg(m_option_lock);
+        device = m_option.output_device();
+    }
+    m_listeners.run_method(&StateListener::post_output_change, device);
 }
 
 
@@ -234,10 +295,22 @@ void AudioSession::reset(){
     std::lock_guard<Mutex> lg(m_lock);
     m_logger.log("AudioSession::reset()");
     signal_pre_input_change();
+    //  Snapshot m_option under m_option_lock; m_devices->reset() runs outside it.
+    std::shared_ptr<const AudioSourceDescriptor> input_source;
+    AudioInputChoice input_choice;
+    AudioDeviceInfo output_device;
+    double volume;
+    {
+        ReadSpinLock olg(m_option_lock);
+        input_source = m_option.m_input_source;
+        input_choice = m_option.m_input_choice;
+        output_device = m_option.m_output_device;
+        volume = m_option.m_volume;
+    }
     m_devices->reset(
-        m_option.m_input_source,
-        m_option.m_input_choice,
-        m_option.m_output_device, m_option.m_volume
+        input_source,
+        input_choice,
+        output_device, volume
     );
     signal_post_input_change();
 }
@@ -258,10 +331,11 @@ void AudioSession::on_fft(size_t sample_rate, std::shared_ptr<const AlignedVecto
 }
 void AudioSession::on_watchdog_timeout(){
 //    m_logger.log("AudioSession::on_watchdog_timeout()", COLOR_RED);
-    //  This runs on the watchdog thread, so m_option must be read under m_lock.
-    //  (reset() takes the lock itself, so the check is in its own scope.)
+    //  This runs on the watchdog thread, so m_option must be read under
+    //  m_option_lock. (reset() takes the locks itself, so the check is in its own
+    //  scope.)
     {
-        std::lock_guard<Mutex> lg(m_lock);
+        ReadSpinLock lg(m_option_lock);
         if (m_option.m_input_source == nullptr ||
             m_option.m_input_source->type == AudioSourceType::None
         ){
