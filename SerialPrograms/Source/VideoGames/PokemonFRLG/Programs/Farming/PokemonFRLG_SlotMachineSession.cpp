@@ -72,6 +72,19 @@ SlotSessionResult run_slot_session(
     //  each spin.
     int rest[3] = {read_rest_state(io, reader), -1, -1};
 
+    {
+        double normalized = normalize_offset_ms(offset_ms, INITIAL_FPS);
+        if (std::lround(normalized) != std::lround(offset_ms)){
+            io.log(
+                "Press offset " + itos(std::lround(offset_ms)) + " ms is one or more reel turns away from the "
+                "equivalent " + itos(std::lround(normalized)) + " ms; using that.",
+                SlotLogLevel::CALIBRATION
+            );
+            offset_ms = normalized;
+            io.offset_changed((int)std::lround(offset_ms));
+        }
+    }
+
     int64_t coins_estimate = config.start_coins;
     uint32_t consecutive_errors = 0;
 
@@ -169,9 +182,10 @@ SlotSessionResult run_slot_session(
 
             bool stopped = false;
             for (int attempt = 0; attempt < 4 && !stopped; attempt++){
-                //  Schedule the press for the next time the reel passes the target state, at least 0.3 s away.
+                //  Schedule the press for the next time the reel passes the target state, with the press itself
+                //  (offset included) at least 0.3 s away.
                 double now = io.now();
-                int f_min = (int)std::ceil(fit.frames_at(now) + 0.30 * fit.fps());
+                int f_min = (int)std::ceil(fit.frames_at(now + 0.30 - offset_ms / 1000.0)) - aim;
                 int f_target = f_min + slot_state_wrap((rest[r] - want_state) - f_min);
                 double t_press = fit.time_of(f_target + aim) + offset_ms / 1000.0;
                 io.press_at(SlotButton::A, t_press, 40);
@@ -323,7 +337,7 @@ SlotSessionResult run_slot_session(
         if (calibrate){
             int correction_frames = calibrator.report(k1);
             if (correction_frames != 0){
-                offset_ms += correction_frames * 1000.0 / fit.fps();
+                offset_ms = normalize_offset_ms(offset_ms + correction_frames * 1000.0 / fit.fps(), fit.fps());
                 io.log("Calibration: offset now " + itos(std::lround(offset_ms)) + " ms.", SlotLogLevel::CALIBRATION);
                 io.offset_changed((int)std::lround(offset_ms));
             }

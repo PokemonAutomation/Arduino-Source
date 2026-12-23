@@ -166,6 +166,8 @@ public:
 
 //  OffsetCalibrator converges from a wrong press offset. Simulated reel 2: it stops on target when the
 //  press lands within the 3-frame window, one position later per 3 frames late, and occasionally slips.
+//  Starts from the default offset, and from anywhere in the option's range (-1000..1000 ms). Offsets one reel
+//  turn apart are equivalent, so the error is measured modulo a turn; the offset must stay normalized.
 class Test_SlotMachine_Calibrator : public UnitTest{
 public:
     Test_SlotMachine_Calibrator() : UnitTest("PokemonFRLG::SlotMachine_Calibrator") {}
@@ -173,29 +175,39 @@ public:
     virtual UnitTestResult run(Logger& logger, CancellableScope&) const override{
         std::mt19937 rng(11);
         std::uniform_real_distribution<double> u01(0, 1);
-        const double frame_ms = 1000.0 / 60.0;
+        const double fps = 60.0;
+        const double frame_ms = 1000.0 / fps;
+        const double turn_frames = NUM_STATES;
         const int runs = 200;
-        int converged = 0;
-        for (int run = 0; run < runs; run++){
-            double true_offset = -180.0 + u01(rng) * 200;
-            double offset = -100;
-            OffsetCalibrator calibrator;
-            for (int spin = 0; spin < 120 && calibrator.phase() != OffsetCalibrator::Phase::DONE; spin++){
-                double error_frames = (offset - true_offset) / frame_ms + calibrator.aim_frames();
-                int k = (int)std::floor((error_frames + 1.5) / 3.0);
-                if (u01(rng) < 0.05){
-                    k += 1 + (int)(u01(rng) * 3);
+        for (int scenario = 0; scenario < 2; scenario++){
+            int converged = 0;
+            for (int run = 0; run < runs; run++){
+                double true_offset = -180.0 + u01(rng) * 200;
+                double offset = scenario == 0 ? -100.0 : -1000.0 + u01(rng) * 2000;
+                offset = normalize_offset_ms(offset, fps);
+                OffsetCalibrator calibrator;
+                bool in_range = true;
+                for (int spin = 0; spin < 120 && calibrator.phase() != OffsetCalibrator::Phase::DONE; spin++){
+                    double error_frames = (offset - true_offset) / frame_ms + calibrator.aim_frames();
+                    int k = (int)std::floor((error_frames + 1.5) / 3.0);
+                    if (u01(rng) < 0.05){
+                        k += 1 + (int)(u01(rng) * 3);
+                    }
+                    offset = normalize_offset_ms(offset + calibrator.report(wrap21(k)) * frame_ms, fps);
+                    if (offset >= 150.0 || offset < 150.0 - turn_frames * frame_ms){
+                        in_range = false;
+                    }
                 }
-                offset += calibrator.report(wrap21(k)) * frame_ms;
+                double final_error = std::abs(std::remainder((offset - true_offset) / frame_ms, turn_frames));
+                if (calibrator.phase() == OffsetCalibrator::Phase::DONE && final_error <= 1.0 && in_range){
+                    converged++;
+                }
             }
-            double final_error = std::abs((offset - true_offset) / frame_ms);
-            if (calibrator.phase() == OffsetCalibrator::Phase::DONE && final_error <= 1.0){
-                converged++;
+            const std::string name = scenario == 0 ? "default start" : "start anywhere in -1000..1000 ms";
+            logger.log("Calibrator, " + name + ": " + std::to_string(converged) + "/" + std::to_string(runs) + " runs within 1 frame");
+            if (converged < runs * 9 / 10){
+                return "Calibrator, " + name + ": only " + std::to_string(converged) + "/" + std::to_string(runs) + " converged.";
             }
-        }
-        logger.log("Calibrator: " + std::to_string(converged) + "/" + std::to_string(runs) + " runs within 1 frame");
-        if (converged < runs * 9 / 10){
-            return "Only " + std::to_string(converged) + "/" + std::to_string(runs) + " calibrations converged.";
         }
         return true;
     }
