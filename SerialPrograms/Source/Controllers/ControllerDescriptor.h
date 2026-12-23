@@ -62,9 +62,7 @@ public:
         return std::make_unique<DescriptorType>();
     }
     virtual std::unique_ptr<ControllerDescriptor> make(const JsonValue& json) const override{
-        std::unique_ptr<DescriptorType> ptr(new DescriptorType());
-        ptr->load_json(json);
-        return ptr;
+        return DescriptorType::from_json(json);
     }
 
 private:
@@ -103,7 +101,6 @@ public:
 
 public:
     virtual JsonValue to_json() const = 0;
-    virtual void load_json(const JsonValue& json) = 0;
 
 public:
     virtual std::unique_ptr<ControllerConnection> open_connection(Logger& logger) const = 0;
