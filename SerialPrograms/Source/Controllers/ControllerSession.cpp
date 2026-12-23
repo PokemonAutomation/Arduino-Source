@@ -281,6 +281,7 @@ bool ControllerSession::set_interface(ControllerInterface controller_interface){
         connection.reset();
 
         make_controller({}, false);
+        device = m_descriptor;
     }
 //    cout << "ControllerSession::set_interface() - signal"<< endl;
     signal_descriptor_changed(device);
