@@ -31,6 +31,11 @@ template class InterfaceType_t<SerialPABotBase::SerialPABotBase2_Descriptor>;
 namespace SerialPABotBase{
 
 
+std::unique_ptr<ControllerDescriptorSession> SerialPABotBase2_Descriptor::make_session() const{
+    return std::make_unique<SerialPABotBase2_SelectorSession>(*this);
+}
+
+
 
 
 bool SerialPABotBase2_Descriptor::operator==(const ControllerDescriptor& x) const{

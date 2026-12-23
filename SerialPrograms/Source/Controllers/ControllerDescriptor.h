@@ -21,6 +21,7 @@ class InterfaceType;
 class ControllerDescriptor;
 class ControllerConnection;
 class ControllerSelectorWidget;
+class ControllerDescriptorSession;
 
 
 
@@ -86,7 +87,7 @@ int InterfaceType_t<DescriptorType>::initializer = register_class();
 //  "Controller" dropdown, every item in that list corresponds to an instance
 //  of this class.
 //
-class ControllerDescriptor : public UiState<>{
+class ControllerDescriptor{
 public:
     const ControllerInterface interface_type;
 
@@ -109,7 +110,45 @@ public:
         ControllerConnection& connection,
         ControllerType controller_type
     ) const = 0;
+
+    //  Creates the transient UI session for this descriptor, which spawns the
+    //  selector widget. Each concrete descriptor provides this, so no external
+    //  registry is needed to map interface_type -> session.
+    virtual std::unique_ptr<ControllerDescriptorSession> make_session() const = 0;
 };
+
+
+//
+//  UI anchor for a controller descriptor.
+//
+//  A session is a transient object that spawns the selector widget for the
+//  current descriptor. It is created on demand (when the selector builds its
+//  per-interface widget), used once, and then discarded -- the controller may
+//  have changed by the next time it is needed. A session never owns the
+//  descriptor; the ControllerOption cache does. This keeps the descriptor a
+//  pure data type with no UI dependency.
+//
+class ControllerDescriptorSession : public UiState<>{
+public:
+    ControllerDescriptorSession(const ControllerDescriptor& descriptor)
+        : m_descriptor(descriptor)
+    {}
+    virtual ~ControllerDescriptorSession() = default;
+
+    //  The selector widget is spawned via make_ui_component(), inherited from
+    //  UiState<>: params is the QWidget* parent (or null). If parent is
+    //  non-null, the returned component is owned by the parent (Qt
+    //  parent-child) and the wrapper does not take ownership.
+
+    const ControllerDescriptor& descriptor() const{
+        return m_descriptor;
+    }
+
+protected:
+    const ControllerDescriptor& m_descriptor;  //  Non-owning reference.
+};
+
+
 
 
 

@@ -56,6 +56,14 @@ TcpSysbotBase_SelectorWidget::TcpSysbotBase_SelectorWidget(
 }
 
 
+TcpSysbotBase_SelectorWidget::TcpSysbotBase_SelectorWidget(
+    QWidget& parent,
+    TcpSysbotBase_SelectorSession& session
+)
+    : TcpSysbotBase_SelectorWidget(static_cast<ControllerSelectorWidget&>(parent), &session.descriptor())
+{}
+
+
 
 
 

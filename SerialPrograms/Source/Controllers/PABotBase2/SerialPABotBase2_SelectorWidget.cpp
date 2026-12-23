@@ -161,6 +161,14 @@ void SerialPABotBase2_SelectorWidget::refresh_devices(const QList<QSerialPortInf
 }
 
 
+SerialPABotBase2_SelectorWidget::SerialPABotBase2_SelectorWidget(
+    QWidget& parent,
+    SerialPABotBase2_SelectorSession& session
+)
+    : SerialPABotBase2_SelectorWidget(static_cast<ControllerSelectorWidget&>(parent), &session.descriptor())
+{}
+
+
 
 
 }

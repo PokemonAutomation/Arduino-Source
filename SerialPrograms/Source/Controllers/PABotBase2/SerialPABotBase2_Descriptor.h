@@ -14,17 +14,17 @@ namespace SerialPABotBase{
 
 
 
-class SerialPABotBase2_Descriptor : public UiState<const SerialPABotBase2_Descriptor&, ControllerDescriptor>{
+class SerialPABotBase2_Descriptor : public ControllerDescriptor{
 public:
     static constexpr ControllerInterface INTERFACE_NAME = ControllerInterface::SerialPABotBase2;
 
 
 public:
     SerialPABotBase2_Descriptor()
-        : UiState<const SerialPABotBase2_Descriptor&, ControllerDescriptor>(INTERFACE_NAME)
+        : ControllerDescriptor(INTERFACE_NAME)
     {}
     SerialPABotBase2_Descriptor(std::string name)
-        : UiState<const SerialPABotBase2_Descriptor&, ControllerDescriptor>(INTERFACE_NAME)
+        : ControllerDescriptor(INTERFACE_NAME)
         , m_name(std::move(name))
     {}
 
@@ -47,8 +47,28 @@ public:
         ControllerType controller_type
     ) const override;
 
+    //  Creates the transient UI session that spawns this interface's selector widget.
+    virtual std::unique_ptr<ControllerDescriptorSession> make_session() const override;
+
 private:
     std::string m_name;
+};
+
+
+//
+//  Transient UI session that spawns the SerialPABotBase2 selector widget. It is
+//  the registered session factory for ControllerInterface::SerialPABotBase2.
+//
+class SerialPABotBase2_SelectorSession
+    : public UiState<SerialPABotBase2_SelectorSession, ControllerDescriptorSession>{
+public:
+    SerialPABotBase2_SelectorSession(const ControllerDescriptor& descriptor)
+        : UiState<SerialPABotBase2_SelectorSession, ControllerDescriptorSession>(descriptor)
+    {}
+
+    //  make_ui_component() is provided by UiState<>; the widget factory is
+    //  registered by RegisterUiStateQtWidget<the selector widget>. The session
+    //  itself is created by the descriptor's make_session().
 };
 
 
