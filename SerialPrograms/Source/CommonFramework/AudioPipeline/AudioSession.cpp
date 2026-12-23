@@ -71,28 +71,21 @@ void AudioSession::save(AudioOption& option) const{
     option = m_option;
 }
 void AudioSession::load(const AudioOption& option){
-    //  ConsoleSystemSession passes m_option.m_audio here, so `option` is m_option
-    //  itself. Snapshot the fields the device configuration and listeners need
-    //  under m_option_lock, work off the snapshot, and persist the (possibly
-    //  sanitized) input choice with a single locked write. The listeners run
-    //  outside both locks.
-    std::shared_ptr<const AudioSourceDescriptor> input_source;
-    AudioInputChoice input_choice;
-    AudioDeviceInfo output_device;
-    double volume;
-    AudioOption::AudioDisplayType display_type;
+    //  `option` is an independent external source, stable for the lifetime of this
+    //  call, so it is read without m_option_lock (which only protects the internal
+    //  m_option). m_lock is the state-change lock: it serializes this load against
+    //  other state changes and is held across the (potentially slow) device
+    //  configuration. m_option_lock is taken only for the single locked write that
+    //  persists the result into m_option. The listeners run outside both locks.
+    std::shared_ptr<const AudioSourceDescriptor> input_source = option.m_input_source;
+    AudioInputChoice input_choice = option.m_input_choice;
+    AudioDeviceInfo output_device = option.m_output_device;
+    double volume = option.m_volume;
+    AudioOption::AudioDisplayType display_type = option.m_display_type;
+
     {
         std::lock_guard<Mutex> lg(m_lock);
         signal_pre_input_change();
-
-        {
-            ReadSpinLock olg(m_option_lock);
-            input_source = option.m_input_source;
-            input_choice = option.m_input_choice;
-            output_device = option.m_output_device;
-            volume = option.m_volume;
-            display_type = option.m_display_type;
-        }
 
         bool ok = input_source &&
             input_source->sanitize_desired_format(m_logger, input_choice);
@@ -104,9 +97,11 @@ void AudioSession::load(const AudioOption& option){
 
         m_devices->set_audio_sink(output_device, volume);
 
-        //  Persist the sanitized input choice: the only m_option mutation here.
+        //  Persist the loaded option (with the sanitized input choice) into the
+        //  session: the single locked write.
         {
             WriteSpinLock olg(m_option_lock);
+            m_option = option;
             m_option.m_input_choice = input_choice;
         }
     }
