@@ -110,6 +110,8 @@ migrate a file to the wrappers when you're already touching it and it's straight
   `SerialPrograms/CMakePresets.json` (Ninja, C++23, automoc on), e.g. `cmake --preset default`
   then `cmake --build --preset default`; platform-specific setup is documented in
   `SerialPrograms/BuildInstructions/`.
+- Before updating a dependency, read `SerialPrograms/BuildInstructions/UpdatingDependencies.md`:
+  some updates need work on the Azure build agents, which a green PR does not show.
 - `-DPA_CORE_ONLY=ON` builds only the GUI-free core (no Qt/OpenCV) — a quick way to
   compile-check `Common/Cpp` changes.
 - New source files must be added to the explicit list in
