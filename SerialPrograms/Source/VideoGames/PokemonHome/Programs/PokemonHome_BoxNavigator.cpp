@@ -35,6 +35,7 @@ using Pokemon::BOX_COLS;
 using Pokemon::BOX_ROWS;
 
 constexpr size_t BOX_SPACES_COLUMNS = 4;
+constexpr size_t MAX_NAVIGATION_ATTEMPTS = 10;
 
 enum class Input{
     Left, Right, Up, Down, L, R, A,
@@ -222,7 +223,7 @@ std::vector<Step> plan_route(Position from, size_t capacity, Goal goal, RouteInp
 }
 
 // Each checkpoint is the number of route inputs to send before reading the screen.
-std::vector<size_t> route_checkpoints(const Position& start, const std::vector<Step>& route){
+std::vector<size_t> route_checkpoints(const Position& start, const std::vector<Step>& route, bool verify_each_bumper){
     std::vector<size_t> checkpoints;
     bool unread_page_turn = false;
     for (size_t index = 0; index < route.size(); index++){
@@ -238,11 +239,13 @@ std::vector<size_t> route_checkpoints(const Position& start, const std::vector<S
             checkpoints.push_back(index);
             unread_page_turn = false;
         }
-        if (next.page_view && (step.input == Input::L || step.input == Input::R)){
+        const bool bumper = step.input == Input::L || step.input == Input::R;
+        if (next.page_view && bumper){
             unread_page_turn = true;
         }
+        // After a mismatch, confirm each box or page change before sending more inputs.
         const bool reveals_page_title = !previous.page_number_verified && next.page_number_verified;
-        if (switches_view || reveals_page_title || index + 1 == route.size()){
+        if (switches_view || reveals_page_title || (verify_each_bumper && bumper) || index + 1 == route.size()){
             checkpoints.push_back(index + 1);
             unread_page_turn = false;
         }
@@ -466,7 +469,7 @@ private:
     Observation read_box_view(std::optional<HandState> expected_hand = std::nullopt);
     void navigate_from(Position current, const Position& target, size_t capacity, std::optional<HandState> expected_hand);
     void press_y_and_verify(const Position& slot, HandState expected_hand);
-    void press(Input input);
+    void press(Input input, bool page_view);
     Position read_page_position(Observation observed, size_t capacity);
     Position verify_in_box_spaces(Position current, size_t capacity);
     [[noreturn]] void fail(const std::string& message){
@@ -484,7 +487,7 @@ private:
     size_t m_presses = 0;
 };
 
-void Navigator::press(Input input){
+void Navigator::press(Input input, bool page_view){
     // Blind inputs need a release interval between presses, especially when
     // bumpers animate a box or page change. A is followed by a screen check.
     switch (input){
@@ -500,11 +503,9 @@ void Navigator::press(Input input){
     case Input::Down:  
         pbf_press_dpad(m_context, DPAD_DOWN, 80ms, 80ms); 
         break;
-    case Input::L:     
-        pbf_press_button(m_context, BUTTON_L, 80ms, 240ms); 
-        break;
-    case Input::R:     
-        pbf_press_button(m_context, BUTTON_R, 80ms, 240ms);
+    case Input::L:
+    case Input::R:
+        pbf_press_button(m_context, input == Input::L ? BUTTON_L : BUTTON_R, 80ms, page_view ? 480ms : 300ms);
         break;
     case Input::A:     
         pbf_press_button(m_context, BUTTON_A, 80ms, 0ms); 
@@ -518,7 +519,7 @@ Position Navigator::read_page_position(Observation observed, size_t capacity){
         size_t row = observed.row;
         if (!page_title_is_clear(observed.location, row)){
             // Moving down clears the title without turning the page.
-            press(Input::Down);
+            press(Input::Down, observed.page_view);
             row++;
         }
         const auto numbered = observe(std::nullopt, true, true);
@@ -538,13 +539,13 @@ Position Navigator::verify_in_box_spaces(Position current, size_t capacity){
     constexpr auto on_box_spaces = [](const Position& position){
         return position.location() == BoxSelectionLocation::BoxSpaces;
     };
-    for (size_t attempt = 0; attempt < 3 && !on_box_spaces(current); attempt++){
+    for (size_t attempt = 0; attempt < MAX_NAVIGATION_ATTEMPTS && !on_box_spaces(current); attempt++){
         const auto route = plan_route(current, capacity, on_box_spaces, RouteInputs::Dpad);
         if (route.empty()){
             fail("Could not find a route to the Box Spaces control.");
         }
         for (const Step& step : route){
-            press(step.input);
+            press(step.input, current.page_view);
         }
         const Position& footer = route.back().destination;
         const auto observed = observe(footer, false);
@@ -559,7 +560,7 @@ Position Navigator::verify_in_box_spaces(Position current, size_t capacity){
 
     // Opening Box Spaces highlights the box that was showing. Keep that cell
     // with the page reading even if we have to move the highlight to see the title.
-    press(Input::A);
+    press(Input::A, current.page_view);
     const auto observed = observe(std::nullopt, false, true);
     if (!observed || !observed->page_view || observed->location != BoxSelectionLocation::Grid){
         fail("Could not identify the highlighted box when opening Box Spaces.");
@@ -606,7 +607,7 @@ void Navigator::navigate_from(Position current, const Position& target, size_t c
     std::optional<size_t> presses_at_mismatch;
     bool recovering_box_number = false;
     bool box_verified_in_page_view = false;
-    for (size_t attempt = 0; attempt < 3; attempt++){
+    for (size_t attempt = 0; attempt < MAX_NAVIGATION_ATTEMPTS; attempt++){
         m_context.throw_if_cancelled();
         auto route = plan_route(current, capacity, goal);
         if (!current.page_view && std::any_of(route.begin(), route.end(), [](const Step& step){ return step.input == Input::A; })){
@@ -619,7 +620,7 @@ void Navigator::navigate_from(Position current, const Position& target, size_t c
             fail("Could not plan a route from " + describe(current) + " to " + describe(target) + ".");
         }
 
-        const auto checkpoints = route_checkpoints(current, route);
+        const auto checkpoints = route_checkpoints(current, route, presses_at_mismatch.has_value());
         std::ostringstream log;
         log << "HOME navigation from " << describe(current) << " to " << describe(target)
             << " (" << route.size() << " presses, " << checkpoints.size() << " checkpoints)";
@@ -643,7 +644,7 @@ void Navigator::navigate_from(Position current, const Position& target, size_t c
                 ? page_title_is_clear(expected.location(), expected.row) : !box_verified_in_page_view;
 
             while (next_input < checkpoint){
-                press(route[next_input].input);
+                press(route[next_input].input, current.page_view);
                 next_input++;
             }
             const auto observed = observe(expected, read_number, false, expected_hand);
@@ -755,7 +756,7 @@ public:
             }
             return message.str();
         }
-        if (route_checkpoints(m_start, route) != m_checkpoints){
+        if (route_checkpoints(m_start, route, false) != m_checkpoints){
             return "The route verified at unexpected input boundaries.";
         }
         return true;
@@ -852,6 +853,18 @@ public:
         const Observation unnumbered_box{false, BoxSelectionLocation::Grid, 0, 0, std::nullopt};
         if (choose_recovery(top_row_page, destination_box, unnumbered_box, true) != RecoveryAction::RecheckBoxNumber){
             return "An unreadable box number after leaving Box Spaces should trigger an independent box reading.";
+        }
+
+        // Box 184 to box 42 uses two R presses in Box View and five L presses in Box Spaces.
+        const Position start{false, 183, 1, 1};
+        const auto route = plan_route(start, MAX_HOME_BOXES, [](const Position& position){
+            return position == Position{false, 41, 4, 0};
+        });
+        if (route_checkpoints(start, route, false) != std::vector<size_t>{5, 6, 7, 12, 13, 16}){
+            return "The first attempt should batch consecutive box and page changes.";
+        }
+        if (route_checkpoints(start, route, true) != std::vector<size_t>{4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16}){
+            return "Recovery should check each L and R press while still batching D-pad movement.";
         }
         return true;
     }
