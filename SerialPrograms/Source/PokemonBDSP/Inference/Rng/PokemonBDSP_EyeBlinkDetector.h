@@ -94,8 +94,8 @@ public:
 
     void discard_before(WallClock keep_from);
 
-    //  Remove the tracking box from the overlay, for while the eye is covered. It comes
-    //  back once the eye is matched again.
+    //  Remove the tracking box from the overlay, for while the eye is covered.
+    //  It comes back once the eye is matched again.
     void hide_tracking_box();
 
     //  Developer aid: also save every frame's search region, at reference scale,

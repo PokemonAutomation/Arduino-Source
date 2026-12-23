@@ -26,8 +26,6 @@ namespace PokemonBDSP{
     using namespace Pokemon;
 
 
-const size_t CONFIRMATION_BLINKS = 6;
-
 const double TOLERANCE_SECONDS = 0.10;
 
 //  Where Munchlax's eye sits in the intro.
@@ -93,15 +91,9 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
     COLLECTION_DISPLAY.reset();
 
     double fps = env.console.video().fps_source();
-    if (fps > 0){
-        env.log("Capture is running at " + tostr_default(fps) + " fps.");
-        if (fps < 25){
-            env.log(
-                "That is low for this. A gap has to be measured to about a tenth of a second, "
-                "and below roughly 30 fps the timing error alone approaches that.",
-                COLOR_ORANGE
-            );
-        }
+    if (0 < fps && fps < 25){
+        env.log("Capture is at " + tostr_default(fps) + " fps, which may be too slow to time the blinks.",
+            COLOR_ORANGE);
     }
 
     BdspEyeTemplate munchlax = MUNCHLAX_EYE;
@@ -112,8 +104,8 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
     );
     if (!captured.success){
         throw UserSetupError(env.logger(),
-            "Could not record Munchlax's eye: " + captured.failure_reason + " Start the "
-            "program with Munchlax already on screen."
+            "Could not record Munchlax's eye: " + captured.failure_reason
+            + " Start the program with Munchlax on screen."
         );
     }
     EyeBlinkWatcher watcher(
@@ -127,9 +119,7 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
     InferenceSession session(subcontext, env.console, callbacks);
 
     size_t expected = recommended_pokemon_blink_count(TOLERANCE_SECONDS);
-    env.log("Watching Munchlax. Around " + std::to_string(expected)
-        + " blinks are usually enough, but this stops when the answer is confirmed rather "
-        "than at a fixed count.");
+    env.log("Watching Munchlax blink.");
 
     //  how many blinks are needed comes down to luck
     WallClock deadline = current_time() + 1500s;
@@ -147,9 +137,7 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
     while (true){
         if (current_time() >= deadline){
             throw UserSetupError(env.logger(),
-                "Gave up after 1500 seconds without a "
-                "confirmed seed. Check the overlay box is on Munchlax's eye and that the log "
-                "shows blinks arriving every few seconds."
+                "No seed confirmed after 1500 seconds. Check the overlay box is on Munchlax's eye."
             );
         }
 
@@ -184,19 +172,14 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
         size_t usable = count_usable(intervals, TOLERANCE_SECONDS);
 
         COLLECTION_DISPLAY.set_progress(blinks.size(), expected);
+        env.log(std::to_string(blinks.size()) + " blinks, " + std::to_string(usable) + " usable.");
 
         //  Each usable gap pins four bits, so 128 bits needs 32 of them.
         if (usable < 32){
-            env.log(std::to_string(blinks.size()) + " blinks, " + std::to_string(usable)
-                + " of 32 confident gaps needed before "
-                "solving is worth trying.");
             continue;
         }
-        if (have_candidate && blinks.size() < candidate_blinks + CONFIRMATION_BLINKS){
-            env.log(std::to_string(blinks.size()) + " blinks, " + std::to_string(usable)
-                + " usable. Waiting for "
-                + std::to_string(candidate_blinks + CONFIRMATION_BLINKS - blinks.size())
-                + " more to confirm.");
+        //  A candidate is confirmed by 6 more blinks.
+        if (have_candidate && blinks.size() < candidate_blinks + 6){
             continue;
         }
 
@@ -205,8 +188,6 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
         request.tolerance_seconds = TOLERANCE_SECONDS;
         PokemonBlinkSolveResult result = solve_state_from_pokemon_blinks(request, nullptr);
         if (!result.success){
-            env.log(std::to_string(blinks.size()) + " blinks, " + std::to_string(usable)
-                + " usable, no solution yet.");
             continue;
         }
 
@@ -217,16 +198,9 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
         }
         if (have_candidate){
             //  Two different answers means at least one came from a bad reading
-            env.log(
-                "The recovered state changed as more blinks arrived, so the earlier one was "
-                "wrong. Continuing.",
-                COLOR_ORANGE
-            );
+            env.log("The provisional state changed. Confirming again.", COLOR_ORANGE);
         }else{
-            env.log("Provisional state " + result.state.to_string()
-                + " from " + std::to_string(result.observations_used)
-                + " gaps. Collecting " + std::to_string(CONFIRMATION_BLINKS)
-                + " more blinks to confirm it.");
+            env.log("Provisional state " + result.state.to_string() + ". Confirming.");
         }
         have_candidate = true;
         candidate = result.state;
@@ -237,16 +211,8 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
     uint64_t seed1 = 0;
     xorshift128_state_to_seed_pair(confirmed.state, seed0, seed1);
 
-    env.log("--------");
-    env.log("Seed confirmed over " + std::to_string(confirmed_blinks) + " blinks.", COLOR_BLUE);
-    env.log("State: " + confirmed.state.to_string(), COLOR_BLUE);
-    env.log("PokeFinder seeds: " + tostr_hex_padded(16, seed0)
-        + " " + tostr_hex_padded(16, seed1), COLOR_BLUE);
-    env.log("Used " + std::to_string(confirmed.observations_used) + " gaps over "
-        + std::to_string(confirmed.attempts) + " attempt(s); worst residual "
-        + tostr_default(confirmed.worst_residual_seconds) + "s, weakest reading had "
-        + tostr_default(confirmed.weakest_margin_used) + "s of room, "
-        + std::to_string(confirmed.mistimed_intervals) + " gaps disagreed.", COLOR_BLUE);
+    env.log("Seed confirmed. State: " + confirmed.state.to_string() + " (PokeFinder seeds "
+        + tostr_hex_padded(16, seed0) + " " + tostr_hex_padded(16, seed1) + ").", COLOR_BLUE);
 
     STATE_DISPLAY.set_state(confirmed.state, confirmed_blinks);
     COLLECTION_DISPLAY.set_progress(confirmed_blinks, confirmed_blinks);

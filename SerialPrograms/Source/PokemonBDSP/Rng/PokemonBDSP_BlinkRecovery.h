@@ -13,11 +13,14 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include "Common/Cpp/CancellableScope.h"
 #include "Common/Cpp/Time.h"
+#include "Common/Cpp/Logging/AbstractLogger.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
+#include "CommonTools/Async/InferenceSession.h"
 #include "CommonTools/InferenceCallbacks/InferenceCallback.h"
-#include "NintendoSwitch/Controllers/NintendoSwitch_ControllerButtons.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
+#include "NintendoSwitch/Controllers/NintendoSwitch_ControllerButtons.h"
 #include "Pokemon/Pokemon_Xorshift128.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeBlinkDetector.h"
@@ -32,10 +35,13 @@ namespace PokemonBDSP{
 
 
 struct BlinkRecoveryConfig{
+    //  The tick length and press delay start from the game settings.
+    BlinkRecoveryConfig();
+
     uint8_t humanoids = 1;
     uint8_t max_humanoids = 0;
-    double tick_seconds = BDSP_HUMANOID_TICK_SECONDS;
-    double press_delay_seconds = BDSP_PRESS_DELAY_SECONDS;
+    double tick_seconds;
+    double press_delay_seconds;
     std::vector<uint8_t> slots;
     bool find_other_slots = false;
     size_t min_rolls_to_try = 44;
@@ -62,7 +68,6 @@ struct BlinkRecoveryConfig{
 
     size_t max_failed_with_candidate = 40;
     size_t max_candidate_drops = 3;
-    size_t report_struggling_after = 25;
 
     //  Placing a known state (reidentify_state_from_blinks) from a few blinks per eye.
     size_t reidentify_blinks = 6;                           //  blinks per eye to start with
@@ -129,13 +134,6 @@ void make_blink_watchers(
 std::vector<uint8_t> eye_slots(const std::vector<BdspEyeTemplate>& eyes);
 
 
-bool collect_blink_matches(
-    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
-    std::vector<std::vector<BlinkMatchSample>>& matches,
-    WallClock& origin
-);
-
-
 std::vector<std::vector<BlinkEvent>> build_blink_streams(
     const std::vector<std::vector<BlinkMatchSample>>& matches,
     const std::vector<double>& thresholds,
@@ -144,6 +142,60 @@ std::vector<std::vector<BlinkEvent>> build_blink_streams(
 
 
 void keep_awake_if_due(ProControllerContext& context, WallClock& next, Seconds interval);
+
+
+//  Watches the eyes for as long as it exists, and reads their blinks.
+//  It also keeps the screen from dimming while it waits.
+class BlinkReader{
+public:
+    enum class Status{
+        NoSamples,      //  an eye has not been seen yet
+        NoThreshold,    //  an eye's threshold is not set yet
+        Ready,
+    };
+
+    //  "thresholds", if given, are used as they are. If not, each is set from its eye's first blinks.
+    BlinkReader(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+        std::vector<PeriodicInferenceCallback>& callbacks,
+        const BlinkRecoveryConfig& config,
+        std::vector<double> thresholds = {}
+    );
+
+    //  Wait one poll, or until "until" if that is sooner.
+    void wait(WallClock until = WallClock::max());
+
+    //  Read every blink seen so far into streams().
+    Status read();
+
+    //  True when any stream has grown since the last call.
+    bool any_new_blinks();
+
+    //  Log each blink once, after it can no longer turn from a single into a double.
+    void log_new_blinks();
+
+    std::vector<std::vector<BlinkEvent>>& streams(){ return m_streams; }
+    WallClock origin() const{ return m_origin; }
+    const std::vector<double>& thresholds() const{ return m_thresholds; }
+    const std::vector<BlinkThresholdStats>& threshold_stats() const{ return m_threshold_stats; }
+
+private:
+    SingleSwitchProgramEnvironment& m_env;
+    ProControllerContext& m_context;
+    std::vector<std::unique_ptr<EyeBlinkWatcher>>& m_watchers;
+    const BlinkRecoveryConfig& m_config;
+    WallClock m_next_nudge;
+    std::vector<double> m_thresholds;
+    std::vector<BlinkThresholdStats> m_threshold_stats;
+    std::vector<std::vector<BlinkEvent>> m_streams;
+    WallClock m_origin = WallClock::max();
+    std::vector<WallClock> m_newest_blink;
+    std::vector<WallClock> m_last_logged;
+    std::vector<size_t> m_logged_count;
+    CancellableHolder<CancellableScope> m_subcontext;
+    InferenceSession m_session;
+};
 
 
 BlinkRecovery recover_state_from_blinks(
@@ -155,7 +207,8 @@ BlinkRecovery recover_state_from_blinks(
     const BlinkRecoveryConfig& config
 );
 
-//  Find how far a known state has advanced. Requires fewer blinks than starting over.
+//  Find how far a known state has advanced.
+//  Requires fewer blinks than starting over.
 //  "narrow", if set, can shrink the search range for a chain based on the previously identified state.
 BlinkRecovery reidentify_state_from_blinks(
     SingleSwitchProgramEnvironment& env,
@@ -170,31 +223,6 @@ BlinkRecovery reidentify_state_from_blinks(
     const std::function<void(WallClock first_blink, uint64_t& search_min, uint64_t& search_max)>& narrow = nullptr
 );
 
-
-enum class HoldOutcome{
-    Ready,              //  time to leave for the press
-    ReadyUnconfirmed,   //  time to leave, but the newest blinks did not fit the clock
-    StateMoved,         //  "recovery" is renumbered, so the press has to be chosen again
-};
-
-struct HoldResult{
-    HoldOutcome outcome = HoldOutcome::Ready;
-    uint64_t new_base = 0;
-};
-
-//  Hold position, re-anchoring periodically, until the press is close enough.
-//  Returns early if the state is found to have moved
-HoldResult hold_and_reanchor(
-    SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
-    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
-    std::vector<PeriodicInferenceCallback>& callbacks,
-    BlinkRecovery& recovery,
-    const BlinkRecoveryConfig& config,
-    uint64_t press_advance,
-    double lead_seconds,
-    RngStateDisplay& display
-);
 
 
 }

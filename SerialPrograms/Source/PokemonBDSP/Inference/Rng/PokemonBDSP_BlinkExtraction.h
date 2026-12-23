@@ -93,12 +93,6 @@ bool last_blink_anchor(
     size_t& stream_index
 );
 
-void blink_stream_phases(
-    const std::vector<std::vector<BlinkEvent>>& streams,
-    double period_seconds,
-    std::vector<double>& phases
-);
-
 //  Gaps between consecutive blinks in one stream, from "first" to the end.
 //  One phase is fitted across the whole chain, so one gap near half a tick can't shift every later position.
 //  Fails if two blinks land on one tick.

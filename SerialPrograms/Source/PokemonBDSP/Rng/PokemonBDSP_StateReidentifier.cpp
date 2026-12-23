@@ -14,8 +14,6 @@ namespace PokemonBDSP{
 
 using namespace Pokemon;
 
-const size_t MAX_MATCHES_TRACKED = 8;
-
 
 //  bits 1-3 say whether a blink happened, bit 0 says which kind.
 static std::vector<uint8_t> generate_nibbles(const Xorshift128State& base_state, uint64_t count){
@@ -29,9 +27,6 @@ static std::vector<uint8_t> generate_nibbles(const Xorshift128State& base_state,
 }
 static bool nibble_blinked(uint8_t nibble){
     return (nibble & 0x0e) == 0;
-}
-static BlinkType nibble_type(uint8_t nibble){
-    return (BlinkType)(nibble & 1);
 }
 
 
@@ -87,7 +82,7 @@ static ReidentifyResult reidentify_by_intervals(
             first_match = start;
         }
         result.match_count++;
-        if (result.match_count >= MAX_MATCHES_TRACKED){
+        if (result.match_count >= 8){
             break;
         }
     }
@@ -147,7 +142,7 @@ static ReidentifyResult reidentify_by_types(
         for (uint64_t index = phase; index < nibbles.size(); index += stride){
             if (nibble_blinked(nibbles[(size_t)index])){
                 positions.emplace_back(index);
-                observed_types.emplace_back(nibble_type(nibbles[(size_t)index]));
+                observed_types.emplace_back((BlinkType)(nibbles[(size_t)index] & 1));
             }
         }
         if (positions.size() < observed){
@@ -175,7 +170,7 @@ static ReidentifyResult reidentify_by_types(
             }
             result.match_count++;
         }
-        if (result.match_count >= MAX_MATCHES_TRACKED){
+        if (result.match_count >= 8){
             break;
         }
     }

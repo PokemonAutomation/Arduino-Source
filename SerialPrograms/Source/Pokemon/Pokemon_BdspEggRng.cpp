@@ -101,8 +101,8 @@ BdspEggResult bdsp_generate_egg_from_seed(uint32_t seed, const BdspDaycare& dayc
         break;
     }
 
-    //  Pick which IVs are inherited, and from which parent. A stat that was
-    //  already picked is rolled again.
+    //  Pick which IVs are inherited, and from which parent.
+    //  A stat that was already picked is rolled again.
     size_t inherit_count = parent0.destiny_knot || parent1.destiny_knot ? 5 : 3;
     egg.iv_sources.fill(BdspEggIvSource::Random);
     for (size_t c = 0; c < inherit_count;){

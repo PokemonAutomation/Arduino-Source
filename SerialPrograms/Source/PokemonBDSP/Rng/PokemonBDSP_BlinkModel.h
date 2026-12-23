@@ -17,8 +17,9 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
-const double BDSP_HUMANOID_TICK_SECONDS = 1.019;    //  measured, might vary slightly between consoles
-const double BDSP_PRESS_DELAY_SECONDS = 0.4;        //  chosen to consistently land within a tick, avoiding its edges
+//  Defaults for the blink tick and press delay settings.
+const double BDSP_HUMANOID_TICK_SECONDS = 1.019;
+const double BDSP_PRESS_DELAY_SECONDS = 0.4;        //  keeps a press away from a tick's edges
 const double BDSP_POKEMON_BLINK_MIN_SECONDS = 3.0;
 const double BDSP_POKEMON_BLINK_MAX_SECONDS = 12.0;
 const double BDSP_POKEMON_BLINK_OFFSET_SECONDS = 0.285;

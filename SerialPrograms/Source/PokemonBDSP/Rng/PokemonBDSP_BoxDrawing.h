@@ -12,9 +12,9 @@
 #include <string>
 #include <utility>
 #include "Common/Cpp/Color.h"
+#include "Common/Cpp/Time.h"
 #include "Common/Cpp/Concurrency/Mutex.h"
 #include "Common/Cpp/Options/ButtonOption.h"
-#include "Common/Cpp/Time.h"
 #include "CommonFramework/Options/BoxOption.h"
 #include "CommonFramework/VideoPipeline/VideoOverlay.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"

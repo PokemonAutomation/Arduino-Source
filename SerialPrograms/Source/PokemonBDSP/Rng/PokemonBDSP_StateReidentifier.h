@@ -57,8 +57,8 @@ struct PlacementCheck{
 
 //  A missed blink merges two gaps into one, and the merged chain can fit the RNG somewhere else.
 //  Checking every tick the stream covers, in both directions, catches that.
-//  "ticks" are the tick offsets of the observed blinks (ticks[0] == 0), and
-//  "first_advance" is the advance of the first one.
+//  "ticks" are the tick offsets of the observed blinks (ticks[0] == 0),
+//  and "first_advance" is the advance of the first one.
 PlacementCheck check_placement_against_stream(
     const Pokemon::Xorshift128State& base_state,
     uint64_t first_advance,

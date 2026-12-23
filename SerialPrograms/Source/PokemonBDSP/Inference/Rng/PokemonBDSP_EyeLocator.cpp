@@ -214,8 +214,7 @@ cv::Mat EyeLocator::align(const cv::Mat& grey) const{
         );
     }
     //  Cut out the template-sized patch at the refined match position (x, y)
-    //  by shifting the image left by x and up by y using a 2x3 affine matrix
-    //  [1 0 -x; 0 1 -y]
+    //  by shifting the image left by x and up by y using a 2x3 affine matrix [1 0 -x; 0 1 -y]
     cv::Matx23d shift(1, 0, -(where.x + dx), 0, 1, -(where.y + dy));
     cv::Mat aligned;
     cv::warpAffine(

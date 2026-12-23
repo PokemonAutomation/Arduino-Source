@@ -12,7 +12,6 @@
 #include <vector>
 #include "Common/Cpp/Exceptions.h"
 #include "Pokemon/Pokemon_Strings.h"
-#include "PokemonBDSP/PokemonBDSP_Settings.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
 #include "PokemonBDSP_StateRecovery.h"
@@ -111,8 +110,6 @@ void StateRecovery::program(SingleSwitchProgramEnvironment& env, ProControllerCo
 
     BlinkRecoveryConfig config;
     config.slots = {PLAYER_SLOT};
-    config.tick_seconds = GameSettings::instance().BLINK_TICK_SECONDS;
-    config.press_delay_seconds = GameSettings::instance().press_delay_seconds();
     if (HUMANOIDS != 0){
         config.humanoids = HUMANOIDS;
     }else{
