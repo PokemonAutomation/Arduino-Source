@@ -149,7 +149,7 @@ ControllerConnection::Status ControllerSession::connection_status() const{
     return m_connection->status();
 }
 
-std::shared_ptr<ControllerDescriptor> ControllerSession::descriptor() const{
+std::shared_ptr<const ControllerDescriptor> ControllerSession::descriptor() const{
     ReadSpinLock lg(m_state_lock);
     return m_descriptor;
 }
@@ -287,7 +287,7 @@ bool ControllerSession::set_interface(ControllerInterface controller_interface){
     signal_status_text_changed(status_text());
     return true;
 }
-bool ControllerSession::set_device(const std::shared_ptr<ControllerDescriptor>& device){
+bool ControllerSession::set_device(const std::shared_ptr<const ControllerDescriptor>& device){
 //    cout << "ControllerSession::set_device() = " << device->display_name() << endl;
     {
         std::lock_guard<Mutex> lg0(m_reset_lock);

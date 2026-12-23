@@ -74,7 +74,7 @@ public:
     bool ready() const;
     ControllerConnection::Status connection_status() const;
 
-    std::shared_ptr<ControllerDescriptor> descriptor() const;
+    std::shared_ptr<const ControllerDescriptor> descriptor() const;
     ControllerClass controller_class() const noexcept;
     ControllerType controller_type() const noexcept;
     std::string status_text() const;
@@ -100,7 +100,7 @@ public:
 
 public:
     bool set_interface(ControllerInterface controller_interface);
-    bool set_device(const std::shared_ptr<ControllerDescriptor>& device);
+    bool set_device(const std::shared_ptr<const ControllerDescriptor>& device);
     bool set_controller(ControllerType controller_type);
 
 
@@ -185,7 +185,7 @@ private:
     //  Next Reset
     std::optional<ControllerType> m_change_controller_on_ready;
 
-    std::shared_ptr<ControllerDescriptor> m_descriptor;
+    std::shared_ptr<const ControllerDescriptor> m_descriptor;
     std::unique_ptr<ControllerConnection> m_connection;
     std::unique_ptr<AbstractController> m_controller;
 
