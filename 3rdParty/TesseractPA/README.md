@@ -1,7 +1,7 @@
 # Windows Tesseract wrapper
 
 SerialPrograms links the x64 import library and deploys the matching DLL from
-`3rdPartyBinaries/`. Both artifacts are built from Tesseract 5.5.5 and
+`3rdPartyBinaries/`. Both artifacts are built from Tesseract 5.5.6 and
 Leptonica 1.85.0. The DLL exports the C interface in `TesseractPA.h`. Windows
 File Properties shows the engine version under **Details → Product version**.
 
@@ -18,10 +18,10 @@ Run these commands from the Arduino-Source root, substituting your source and
 dependency paths. The resulting DLL includes Tesseract and its dependencies.
 
 ```bat
-cmake -S 3rdParty/TesseractPA -B build/tesseract-5.5.5 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TRY_COMPILE_CONFIGURATION=Release -DTESSERACT_SOURCE_DIR=C:/src/tesseract-5.5.5 -DCMAKE_PREFIX_PATH=C:/deps/leptonica
-cmake --build build/tesseract-5.5.5 --target tesseractPA
-copy /Y build\tesseract-5.5.5\tesseractPA.dll 3rdPartyBinaries\
-copy /Y build\tesseract-5.5.5\tesseractPA.lib 3rdPartyBinaries\
+cmake -S 3rdParty/TesseractPA -B build/tesseract-5.5.6 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TRY_COMPILE_CONFIGURATION=Release -DTESSERACT_SOURCE_DIR=C:/src/tesseract-5.5.6 -DCMAKE_PREFIX_PATH=C:/deps/leptonica
+cmake --build build/tesseract-5.5.6 --target tesseractPA
+copy /Y build\tesseract-5.5.6\tesseractPA.dll 3rdPartyBinaries\
+copy /Y build\tesseract-5.5.6\tesseractPA.lib 3rdPartyBinaries\
 ```
 
 The app loads its language files from `DownloadedResources/Tesseract/`.
