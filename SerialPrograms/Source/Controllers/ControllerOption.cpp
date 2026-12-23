@@ -60,14 +60,14 @@ void ControllerOption::set_interface(ControllerInterface interface_type){
         m_descriptor = ALL_CONTROLLER_INTERFACES().find(interface_type)->second->make();
     }
 }
-void ControllerOption::set_descriptor(std::shared_ptr<ControllerDescriptor> descriptor){
+void ControllerOption::set_descriptor(std::shared_ptr<const ControllerDescriptor> descriptor){
     m_sanitizer.check_scope();
 
     m_descriptor_cache[descriptor->interface_type] = descriptor;
     m_descriptor = std::move(descriptor);
 }
 
-std::shared_ptr<ControllerDescriptor> ControllerOption::get_descriptor_from_cache(ControllerInterface interface_type) const{
+std::shared_ptr<const ControllerDescriptor> ControllerOption::get_descriptor_from_cache(ControllerInterface interface_type) const{
     m_sanitizer.check_scope();
 
     auto iter = m_descriptor_cache.find(interface_type);
@@ -82,7 +82,7 @@ std::shared_ptr<ControllerDescriptor> ControllerOption::get_descriptor_from_cach
 void ControllerOption::load_json(const JsonValue& json){
     m_sanitizer.check_scope();
 
-    std::shared_ptr<ControllerDescriptor> descriptor;
+    std::shared_ptr<const ControllerDescriptor> descriptor;
     do{
         if (json.is_null()){
             break;

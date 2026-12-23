@@ -62,7 +62,7 @@ public:
 
 private:
     ControllerSelectorWidget& m_parent;
-    std::vector<std::shared_ptr<ControllerDescriptor>> m_ports;
+    std::vector<std::shared_ptr<const ControllerDescriptor>> m_ports;
 };
 
 
