@@ -18,15 +18,6 @@ namespace PokemonBDSP{
 using namespace Pokemon;
 
 
-//  Bits 3, 2, 1 and 0, which is what a humanoid blink reveals.
-const size_t BLINK_BIT_ROW_FIRST = 124;
-
-//  Bits 22, 21, 20 and 19: the top of the fraction a Pokemon blink interval encodes.
-const size_t POKEMON_BLINK_BIT_ROW_FIRST = 105;
-
-
-const size_t MAX_ENUMERATED_BITS = 12;
-
 
 template <typename Verifier>
 static size_t count_verified_candidates(
@@ -134,14 +125,15 @@ BlinkSolveResult solve_state_from_samples(const std::vector<BlinkSample>& sample
         }
         blinks++;
 
+        //  Rows 124 to 127 are bits 3 to 0, which is what a humanoid blink reveals.
         //  Bits 3, 2 and 1 are zero whenever a blink happens at all.
         for (size_t bit = 0; bit < 3; bit++){
-            equations.emplace_back(transition[BLINK_BIT_ROW_FIRST + bit]);
+            equations.emplace_back(transition[124 + bit]);
             constants.emplace_back(false);
         }
         //  Bit 0 is the single/double distinction, which the detector may not have.
         if (sample.type.has_value()){
-            equations.emplace_back(transition[BLINK_BIT_ROW_FIRST + 3]);
+            equations.emplace_back(transition[127]);
             constants.emplace_back(*sample.type == BlinkType::Double);
         }
     }
@@ -162,7 +154,8 @@ BlinkSolveResult solve_state_from_samples(const std::vector<BlinkSample>& sample
             "The observations contradict each other. A blink was probably missed or invented.";
         return result;
     }
-    if (solved.null_space_dimension > MAX_ENUMERATED_BITS){
+    //  Each unknown bit doubles the states to check.
+    if (solved.null_space_dimension > 12){
         result.failure_reason = "The observations leave "
             + std::to_string(solved.null_space_dimension)
             + " unknown bits, too many to resolve by checking. Collect more blinks.";
@@ -253,8 +246,8 @@ static bool verify_pokemon_solution(
     worst_residual_seconds = 0;
     mistimed = 0;
 
-    //  One in eight, and never fewer than two, so that a short capture is not held
-    //  to a stricter standard than a long one.
+    //  One in eight, and never fewer than two,
+    //  so that a short capture is not held to a stricter standard than a long one.
     size_t allowed = intervals.size() / 8;
     allowed = allowed < 2 ? 2 : allowed;
 
@@ -265,8 +258,8 @@ static bool verify_pokemon_solution(
             mistimed++;
             continue;
         }
-        //  Reported over the agreeing intervals only, so that it measures the
-        //  timing precision rather than the size of an outlier.
+        //  Reported over the agreeing intervals only,
+        //  so that it measures the timing precision rather than the size of an outlier.
         if (residual > worst_residual_seconds){
             worst_residual_seconds = residual;
         }
@@ -355,8 +348,7 @@ PokemonBlinkSolveResult solve_state_from_pokemon_blinks(
         }
     }
 
-    //  Try the whole confident set, and if that fails, try leaving out one
-    //  observation at a time.
+    //  Try the whole confident set, and if that fails, try leaving out one observation at a time.
 
     std::string last_failure;
     for (size_t trial = 0; trial < request.max_attempts; trial++){
@@ -383,8 +375,9 @@ PokemonBlinkSolveResult solve_state_from_pokemon_blinks(
             const Reading& reading = readings[c];
             const Gf2Matrix128& transition = transitions[reading.index];
             //  The bucket's bits, most significant first, matching the row order.
+            //  Row 105 is bit 22, the top of the fraction the interval encodes.
             for (size_t bit = 0; bit < BDSP_POKEMON_BLINK_KNOWN_BITS; bit++){
-                equations.emplace_back(transition[POKEMON_BLINK_BIT_ROW_FIRST + bit]);
+                equations.emplace_back(transition[105 + bit]);
                 size_t shift = BDSP_POKEMON_BLINK_KNOWN_BITS - 1 - bit;
                 constants.emplace_back(((reading.bucket >> shift) & 1) != 0);
             }
@@ -398,7 +391,7 @@ PokemonBlinkSolveResult solve_state_from_pokemon_blinks(
             last_failure = "The intervals contradict each other.";
             continue;
         }
-        if (solved.null_space_dimension > MAX_ENUMERATED_BITS){
+        if (solved.null_space_dimension > 12){
             //  Leaving more out can only make this worse.
             result.null_space_dimension = solved.null_space_dimension;
             last_failure = "The intervals leave " + std::to_string(solved.null_space_dimension)

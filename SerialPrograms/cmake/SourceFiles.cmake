@@ -1799,6 +1799,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Resources/PokemonBDSP_NameDatabase.h
     Source/PokemonBDSP/Rng/PokemonBDSP_AdvanceClock.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_AdvanceClock.h
+    Source/PokemonBDSP/Rng/PokemonBDSP_BlinkHold.cpp
+    Source/PokemonBDSP/Rng/PokemonBDSP_BlinkHold.h
     Source/PokemonBDSP/Rng/PokemonBDSP_BlinkModel.cpp
     Source/PokemonBDSP/Rng/PokemonBDSP_BlinkModel.h
     Source/PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.cpp

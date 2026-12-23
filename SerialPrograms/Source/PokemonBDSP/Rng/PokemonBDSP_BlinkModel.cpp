@@ -13,15 +13,7 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
-//  The fraction is 23 bits over 2^23 - 1.
-static const double POKEMON_BLINK_FRACTION_SCALE = 8388607.0;
 static const uint32_t POKEMON_BLINK_FRACTION_MASK = 0x7fffff;
-
-//  Longest and shortest gap the game can produce, and the span between them.
-static const double POKEMON_BLINK_LONGEST_SECONDS =
-    BDSP_POKEMON_BLINK_MAX_SECONDS + BDSP_POKEMON_BLINK_OFFSET_SECONDS;
-static const double POKEMON_BLINK_SPAN_SECONDS =
-    BDSP_POKEMON_BLINK_MAX_SECONDS - BDSP_POKEMON_BLINK_MIN_SECONDS;
 
 
 const char* blink_type_name(BlinkType type){
@@ -34,7 +26,7 @@ const char* blink_type_name(BlinkType type){
 
 double bdsp_range_float(uint32_t roll, double minimum, double maximum){
     //  23 bits of mantissa divided by 2^23 - 1, not 2^23.
-    double fraction = (double)(roll & POKEMON_BLINK_FRACTION_MASK) / POKEMON_BLINK_FRACTION_SCALE;
+    double fraction = (double)(roll & POKEMON_BLINK_FRACTION_MASK) / 8388607.0;
     return fraction * minimum + (1.0 - fraction) * maximum;
 }
 
@@ -46,7 +38,9 @@ double bdsp_pokemon_blink_interval(uint32_t roll){
 
 bool bdsp_pokemon_blink_fraction(double interval_seconds, uint32_t& fraction){
     //  bdsp_range_float runs backwards, so a longer gap means a smaller fraction.
-    double scaled = (POKEMON_BLINK_LONGEST_SECONDS - interval_seconds) / POKEMON_BLINK_SPAN_SECONDS;
+    double longest = BDSP_POKEMON_BLINK_MAX_SECONDS + BDSP_POKEMON_BLINK_OFFSET_SECONDS;
+    double span = BDSP_POKEMON_BLINK_MAX_SECONDS - BDSP_POKEMON_BLINK_MIN_SECONDS;
+    double scaled = (longest - interval_seconds) / span;
 
     //  The two extreme intervals are not exactly representable
     const double SLACK = 1e-9;
@@ -56,7 +50,7 @@ bool bdsp_pokemon_blink_fraction(double interval_seconds, uint32_t& fraction){
     }
     scaled = scaled < 0.0 ? 0.0 : scaled;
 
-    double value = scaled * POKEMON_BLINK_FRACTION_SCALE;
+    double value = scaled * 8388607.0;
     fraction = value >= (double)POKEMON_BLINK_FRACTION_MASK
         ? POKEMON_BLINK_FRACTION_MASK
         : (uint32_t)value;
@@ -75,8 +69,8 @@ bool bdsp_pokemon_blink_bucket_with_margin(
     const uint32_t BUCKET_WIDTH = (uint32_t)1 << SHIFT;
     bucket = fraction >> SHIFT;
 
-    //  Distance to whichever end of the bucket is nearer, converted from fraction
-    //  units back into seconds of timing error.
+    //  Distance to whichever end of the bucket is nearer,
+    //  converted from fraction units back into seconds of timing error.
     uint32_t into_bucket = fraction - (bucket << SHIFT);
     uint32_t to_next = BUCKET_WIDTH - into_bucket;
     uint32_t nearest = into_bucket < to_next ? into_bucket : to_next;
@@ -87,7 +81,7 @@ bool bdsp_pokemon_blink_bucket_with_margin(
 
     //  An interval near either end of the range has nowhere to be wrong towards,
     //  so cap the margin by the distance to the range itself.
-    double to_longest = POKEMON_BLINK_LONGEST_SECONDS - interval_seconds;
+    double to_longest = BDSP_POKEMON_BLINK_MAX_SECONDS + BDSP_POKEMON_BLINK_OFFSET_SECONDS - interval_seconds;
     double to_shortest = interval_seconds
         - (BDSP_POKEMON_BLINK_MIN_SECONDS + BDSP_POKEMON_BLINK_OFFSET_SECONDS);
     margin_seconds = std::min(margin_seconds, std::min(to_longest, to_shortest));

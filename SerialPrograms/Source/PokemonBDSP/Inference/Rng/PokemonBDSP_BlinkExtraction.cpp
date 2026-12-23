@@ -40,8 +40,7 @@ static std::vector<double> local_resting_levels(const std::vector<BlinkMatchSamp
         ).count();
     };
     double span = seconds_of(samples.size() - 1);
-    //  Blocks of 10 seconds, so gradual lighting changes (e.g. sunset) do not ruin the
-    //  template.
+    //  Blocks of 10 seconds, so gradual lighting changes (e.g. sunset) do not ruin the template.
     size_t blocks = (size_t)(span / 10.0);
     if (blocks < 2){
         std::fill(levels.begin(), levels.end(), blink_resting_match(samples));
@@ -332,30 +331,6 @@ static std::vector<uint64_t> assign_tick_indices(
         ticks.emplace_back(index < 0 ? 0 : (uint64_t)index);
     }
     return ticks;
-}
-
-
-void blink_stream_phases(
-    const std::vector<std::vector<BlinkEvent>>& streams,
-    double period_seconds,
-    std::vector<double>& phases
-){
-    phases.assign(streams.size(), 0.0);
-    if (!(period_seconds > 0) || streams.empty()){
-        return;
-    }
-    double earliest = streams[0].empty() ? 0 : streams[0][0].seconds;
-    for (const std::vector<BlinkEvent>& stream : streams){
-        if (stream.empty()){
-            return;
-        }
-        earliest = std::min(earliest, stream[0].seconds);
-    }
-    for (size_t c = 0; c < streams.size(); c++){
-        double phase = 0;
-        assign_tick_indices(streams[c], period_seconds, earliest, phase);
-        phases[c] = phase;
-    }
 }
 
 

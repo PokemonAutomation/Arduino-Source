@@ -11,16 +11,15 @@
 #include "Common/Cpp/Logging/AbstractLogger.h"
 #include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
-#include "CommonTools/Async/InferenceSession.h"
-#include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
+#include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
+#include "PokemonBDSP/PokemonBDSP_Settings.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeLocator.h"
-#include "PokemonBDSP/PokemonBDSP_Settings.h"
-#include "PokemonBDSP_BlinkRecovery.h"
 #include "PokemonBDSP_BlinkRecoveryRecord.h"
 #include "PokemonBDSP_StateReidentifier.h"
 #include "PokemonBDSP_StateSolver.h"
+#include "PokemonBDSP_BlinkRecovery.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -28,6 +27,12 @@ namespace PokemonBDSP{
 
 using namespace Pokemon;
 using namespace std::chrono_literals;
+
+
+BlinkRecoveryConfig::BlinkRecoveryConfig()
+    : tick_seconds(GameSettings::instance().BLINK_TICK_SECONDS)
+    , press_delay_seconds(GameSettings::instance().press_delay_seconds())
+{}
 
 
 //  watches for movement where eyes will be, and returns ready when things are reasonably still
@@ -67,12 +72,11 @@ static bool blink_scene_ready(
             continue;
         }
         if (++streak >= config.required_streak){
-            env.log("Characters in position, worst eye steadiness "
-                + tostr_default(worst) + ".");
+            env.log("Characters in position.");
             return true;
         }
     }
-    env.log("Not settled yet; best worst-eye steadiness was " + tostr_default(best_seen) + ".");
+    env.log("Not settled yet. Best steadiness: " + tostr_default(best_seen) + ".");
     return false;
 }
 
@@ -83,6 +87,14 @@ bool wait_for_blink_scene(
     const BlinkSceneConfig& config,
     const std::string& scene_name
 ){
+    //  Show where each eye is checked, so it can be seen while waiting.
+    std::vector<std::unique_ptr<OverlayBoxScope>> showing;
+    for (const BdspEyeTemplate& setup : setups){
+        showing.emplace_back(std::make_unique<OverlayBoxScope>(
+            env.console.overlay(), COLOR_YELLOW, setup.search_box, "Waiting on " + setup.label
+        ));
+    }
+
     //  Recover from possible dropped button presses
     for (size_t attempt = 0; attempt < config.press_retries; attempt++){
         bool filter_seen = false;
@@ -90,14 +102,10 @@ bool wait_for_blink_scene(
             return true;
         }
         if (config.frame_filter && filter_seen){
-            env.log(scene_name + " reached but not holding still yet. Waiting again ("
-                + std::to_string(attempt + 1) + " of " + std::to_string(config.press_retries)
-                + ") without pressing.", COLOR_ORANGE);
+            env.log(scene_name + " reached but not still yet. Waiting again.", COLOR_ORANGE);
             continue;
         }
-        env.log(scene_name + " position not reached. A press was probably dropped. "
-            "Pressing again (" + std::to_string(attempt + 1) + " of "
-            + std::to_string(config.press_retries) + ").", COLOR_ORANGE);
+        env.log(scene_name + " not reached. Pressing again.", COLOR_ORANGE);
         if (config.retry_press){
             config.retry_press(context);
         }else{
@@ -105,8 +113,7 @@ bool wait_for_blink_scene(
         }
         context.wait_for_all_requests();
     }
-    env.log("Never reached the " + scene_name + " position. Giving up on this attempt.",
-        COLOR_RED);
+    env.log(scene_name + " never reached.", COLOR_RED);
     return false;
 }
 
@@ -179,8 +186,8 @@ bool locate_scene_eyes(
             }
             return true;
         }
-        //  Three tries. A try can miss when the few blinks it sees happen to land in
-        //  different places.
+        //  Three tries.
+        //  A try can miss when the few blinks it sees happen to fall in different places.
         if (attempt >= 3){
             return false;
         }
@@ -217,7 +224,9 @@ std::vector<uint8_t> eye_slots(const std::vector<BdspEyeTemplate>& eyes){
 }
 
 
-bool collect_blink_matches(
+//  Each watcher's samples, and the time of the earliest.
+//  False if a watcher has none yet.
+static bool collect_blink_matches(
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     std::vector<std::vector<BlinkMatchSample>>& matches,
     WallClock& origin
@@ -254,8 +263,7 @@ std::vector<std::vector<BlinkEvent>> build_blink_streams(
         }
         //  A blink's time is the middle of the eye closing. The roll happens when it starts.
         for (BlinkEvent& event : stream){
-            //  The eye starts to close about 0.08s earlier. Measured on the lakefront: 0.074s for
-            //  the player and 0.091s for Barry.
+            //  The eye starts to close about 0.08s earlier.
             event.seconds -= 0.08;
         }
         streams.emplace_back(std::move(stream));
@@ -263,8 +271,8 @@ std::vector<std::vector<BlinkEvent>> build_blink_streams(
     return streams;
 }
 
-//  If enough samples have been collected, 
-//  drop old ones in case a misread is preventing a solution
+//  If enough samples have been collected,
+//  drop old ones in case a misread is preventing a solution.
 static void trim_to_window(
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     const std::vector<std::vector<BlinkEvent>>& streams,
@@ -312,40 +320,18 @@ static bool set_thresholds(
     return all_set;
 }
 
+//  Each watcher's threshold, for the log.
 static std::string threshold_report(
     const std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
-    const std::vector<double>& thresholds,
-    const std::vector<BlinkThresholdStats>& stats
+    const std::vector<double>& thresholds
 ){
     std::string report;
     for (size_t w = 0; w < watchers.size(); w++){
-        report += (report.empty() ? "" : ", ") + watchers[w]->label() + " "
-            + tostr_fixed(thresholds[w], 3) + " (blinks " + tostr_fixed(stats[w].typical_depth, 3) + " deep)";
+        report += (report.empty() ? "" : ", ") + watchers[w]->label() + " " + tostr_fixed(thresholds[w], 3);
     }
     return report;
 }
 
-//  Why the watchers still without a threshold do not have one.
-static std::string no_threshold_report(
-    const std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
-    const std::vector<double>& thresholds,
-    const std::vector<BlinkThresholdStats>& stats
-){
-    std::string report;
-    for (size_t w = 0; w < watchers.size(); w++){
-        if (thresholds[w] > 0){
-            continue;
-        }
-        report += (report.empty() ? "" : "; ") + watchers[w]->label()
-            + ": noise " + tostr_fixed(stats[w].noise, 3)
-            + ", dips counted past " + tostr_fixed(stats[w].threshold, 3)
-            + ", deepest " + tostr_fixed(stats[w].deepest, 3)
-            + ", " + std::to_string(stats[w].dips) + " dip(s)";
-    }
-    return report;
-}
-
-//  Whether a watcher still without a threshold is too noisy for blinks to stand out.
 static bool too_noisy(
     const std::vector<double>& thresholds,
     const std::vector<BlinkThresholdStats>& stats,
@@ -360,9 +346,7 @@ static bool too_noisy(
 }
 
 //  Total blinks held, and which stream holds the most of them.
-static size_t summarize_streams(
-    const std::vector<std::vector<BlinkEvent>>& streams, size_t& longest
-){
+static size_t summarize_streams(const std::vector<std::vector<BlinkEvent>>& streams, size_t& longest){
     longest = 0;
     size_t events = 0;
     for (size_t c = 0; c < streams.size(); c++){
@@ -374,75 +358,90 @@ static size_t summarize_streams(
     return events;
 }
 
-//  returns true when any stream has grown since the last call
-//  used to only resolve when there is new information
-static bool any_new_blinks(
-    const std::vector<std::vector<BlinkEvent>>& streams,
-    WallClock origin,
-    std::vector<WallClock>& newest_blink
-){
+BlinkReader::BlinkReader(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    std::vector<PeriodicInferenceCallback>& callbacks,
+    const BlinkRecoveryConfig& config,
+    std::vector<double> thresholds
+)
+    : m_env(env)
+    , m_context(context)
+    , m_watchers(watchers)
+    , m_config(config)
+    , m_next_nudge(current_time() + config.keep_awake_interval)
+    , m_thresholds(std::move(thresholds))
+    , m_threshold_stats(watchers.size())
+    , m_newest_blink(watchers.size(), WallClock::min())
+    , m_last_logged(watchers.size(), WallClock::min())
+    , m_logged_count(watchers.size(), 0)
+    , m_subcontext(static_cast<CancellableScope&>(context))
+    , m_session(m_subcontext, env.console, callbacks)
+{
+    if (m_thresholds.size() != watchers.size()){
+        m_thresholds.assign(watchers.size(), -1);
+    }
+}
+
+void BlinkReader::wait(WallClock until){
+    m_subcontext.wait_until(std::min(until, current_time() + m_config.poll_interval));
+    keep_awake_if_due(m_context, m_next_nudge, m_config.keep_awake_interval);
+}
+
+BlinkReader::Status BlinkReader::read(){
+    std::vector<std::vector<BlinkMatchSample>> matches;
+    if (!collect_blink_matches(m_watchers, matches, m_origin)){
+        return Status::NoSamples;
+    }
+    if (!set_thresholds(matches, m_thresholds, m_threshold_stats)){
+        return Status::NoThreshold;
+    }
+    m_streams = build_blink_streams(matches, m_thresholds, m_origin);
+    return Status::Ready;
+}
+
+bool BlinkReader::any_new_blinks(){
     bool fresh = false;
-    for (size_t w = 0; w < streams.size(); w++){
-        if (streams[w].empty()){
+    for (size_t w = 0; w < m_streams.size(); w++){
+        if (m_streams[w].empty()){
             continue;
         }
-        WallClock newest = origin + std::chrono::duration_cast<WallDuration>(
-            std::chrono::duration<double>(streams[w].back().seconds)
+        WallClock newest = m_origin + std::chrono::duration_cast<WallDuration>(
+            std::chrono::duration<double>(m_streams[w].back().seconds)
         );
-        if (newest > newest_blink[w] + std::chrono::seconds(1)){
+        if (newest > m_newest_blink[w] + std::chrono::seconds(1)){
             fresh = true;
         }
-        newest_blink[w] = std::max(newest_blink[w], newest);
+        m_newest_blink[w] = std::max(m_newest_blink[w], newest);
     }
     return fresh;
 }
 
-
-//  Logs each blink once, after it can no longer turn from a single into a double.
-class BlinkLogger{
-public:
-    explicit BlinkLogger(size_t watchers)
-        : m_last(watchers, WallClock::min())
-        , m_count(watchers, 0)
-    {}
-
-    void log_new(
-        Logger& logger,
-        const std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
-        const std::vector<std::vector<BlinkEvent>>& streams,
-        WallClock origin
-    ){
-        //  A blink's time moves a little each time the streams are rebuilt, so anything
-        //  this close to the last one logged is that same blink.
-        const WallDuration SAME_BLINK = 300ms;
-        WallClock settled = current_time() - 800ms;
-        for (size_t w = 0; w < streams.size() && w < m_last.size(); w++){
-            for (const BlinkEvent& event : streams[w]){
-                WallClock when = origin + std::chrono::duration_cast<WallDuration>(
-                    std::chrono::duration<double>(event.seconds)
-                );
-                if (when > settled || when <= m_last[w] + SAME_BLINK){
-                    continue;
-                }
-                m_count[w]++;
-                std::string text = watchers[w]->label() + " blink #" + std::to_string(m_count[w])
-                    + ": " + (event.type == BlinkType::Double ? "double" : "single");
-                if (m_last[w] != WallClock::min()){
-                    double gap = std::chrono::duration<double>(when - m_last[w]).count();
-                    text += ", " + tostr_fixed(gap, 2) + "s after the last (about "
-                        + std::to_string((long long)std::llround(gap / BDSP_HUMANOID_TICK_SECONDS))
-                        + " ticks)";
-                }
-                logger.log(text + ".");
-                m_last[w] = when;
+void BlinkReader::log_new_blinks(){
+    //  A blink's time moves a little each time the streams are rebuilt,
+    //  so anything this close to the last one logged is that same blink.
+    const WallDuration SAME_BLINK = 300ms;
+    WallClock settled = current_time() - 800ms;
+    for (size_t w = 0; w < m_streams.size(); w++){
+        for (const BlinkEvent& event : m_streams[w]){
+            WallClock when = m_origin + std::chrono::duration_cast<WallDuration>(
+                std::chrono::duration<double>(event.seconds)
+            );
+            if (when > settled || when <= m_last_logged[w] + SAME_BLINK){
+                continue;
             }
+            m_logged_count[w]++;
+            std::string text = m_watchers[w]->label() + " blink " + std::to_string(m_logged_count[w])
+                + ": " + (event.type == BlinkType::Double ? "double" : "single");
+            if (m_last_logged[w] != WallClock::min()){
+                double gap = std::chrono::duration<double>(when - m_last_logged[w]).count();
+                text += ", " + tostr_fixed(gap, 2) + "s after the last";
+            }
+            m_env.log(text + ".");
+            m_last_logged[w] = when;
         }
     }
-
-private:
-    std::vector<WallClock> m_last;
-    std::vector<size_t> m_count;
-};
+}
 
 
 //  prevent the screen from dimming with the right joystick
@@ -492,19 +491,12 @@ BlinkRecovery recover_state_from_blinks(
     size_t failed_solves = 0;
     size_t candidate_drops = 0;
 
-    bool reported_struggling = false;
 
-    std::vector<double> thresholds(watchers.size(), -1);
-    std::vector<BlinkThresholdStats> threshold_stats(watchers.size());
     bool reported_thresholds = false;
 
     bool have_candidate = false;
     Xorshift128State candidate;
     size_t candidate_events = 0;
-    std::vector<WallClock> newest_blink(watchers.size(), WallClock::min());
-    BlinkLogger blink_log(watchers.size());
-
-    WallClock next_nudge = current_time() + config.keep_awake_interval;
 
     //  Only trips if blinks stop arriving entirely, since no blink means no failed solve
     WallClock deadline = current_time() + config.liveness_timeout;
@@ -513,8 +505,8 @@ BlinkRecovery recover_state_from_blinks(
     std::string record_folder = start_recovery_record(env, watchers);
     RecoveryTrace trace;
     std::vector<uint8_t> candidate_slots;
-    //  The humanoid count the candidate solved with. Fixed unless config.max_humanoids asks
-    //  for the count to be found.
+    //  The humanoid count the candidate solved with.
+    //  Fixed unless config.max_humanoids asks for the count to be found.
     uint8_t humanoids = config.humanoids;
     bool ever_candidate = false;
     auto finish = [&](const std::string& outcome){
@@ -527,9 +519,7 @@ BlinkRecovery recover_state_from_blinks(
         );
     };
 
-    //  Held across the whole loop
-    CancellableHolder<CancellableScope> subcontext(static_cast<CancellableScope&>(context));
-    InferenceSession session(subcontext, env.console, callbacks);
+    BlinkReader reader(env, context, watchers, callbacks, config);
 
     while (true){
         if (failed_solves >= give_up_after){
@@ -544,27 +534,21 @@ BlinkRecovery recover_state_from_blinks(
             finish("failed");
             return ret;
         }
-        subcontext.wait_until(current_time() + config.poll_interval);
-
-        keep_awake_if_due(context, next_nudge, config.keep_awake_interval);
-
-        std::vector<std::vector<BlinkMatchSample>> matches;
-        WallClock origin = WallClock::max();
-        if (!collect_blink_matches(watchers, matches, origin)){
+        reader.wait();
+        BlinkReader::Status status = reader.read();
+        if (status == BlinkReader::Status::NoSamples){
             continue;
         }
-
-        if (!set_thresholds(matches, thresholds, threshold_stats)){
+        const std::vector<double>& thresholds = reader.thresholds();
+        if (status == BlinkReader::Status::NoThreshold){
             WallDuration waited = current_time() - threshold_start;
             bool noisy = config.give_up_if_noisy && waited > config.noisy_timeout
-                && too_noisy(thresholds, threshold_stats, config.noisy_threshold);
+                && too_noisy(thresholds, reader.threshold_stats(), config.noisy_threshold);
             if (noisy || waited > config.threshold_timeout){
                 Seconds limit = noisy ? config.noisy_timeout : config.threshold_timeout;
                 ret.no_threshold = true;
                 ret.failure_reason = "no blink threshold could be set in "
-                    + std::to_string(limit.count())
-                    + " seconds, so the eye was probably not found in the right place ("
-                    + no_threshold_report(watchers, thresholds, threshold_stats) + ")";
+                    + std::to_string(limit.count()) + " seconds, so the eye box is probably not on the eye";
                 finish("failed");
                 return ret;
             }
@@ -573,11 +557,11 @@ BlinkRecovery recover_state_from_blinks(
         }
         if (!reported_thresholds){
             reported_thresholds = true;
-            env.log("Blink thresholds: " + threshold_report(watchers, thresholds, threshold_stats) + ".");
+            env.log("Blink thresholds: " + threshold_report(watchers, thresholds) + ".");
         }
-        std::vector<std::vector<BlinkEvent>> streams =
-            build_blink_streams(matches, thresholds, origin);
-        blink_log.log_new(env.logger(), watchers, streams, origin);
+        const std::vector<std::vector<BlinkEvent>>& streams = reader.streams();
+        WallClock origin = reader.origin();
+        reader.log_new_blinks();
 
         size_t longest = 0;
         size_t events = summarize_streams(streams, longest);
@@ -589,7 +573,7 @@ BlinkRecovery recover_state_from_blinks(
         }
 
         //  the count doesn't change once the window is full, so growth is the signal
-        if (!any_new_blinks(streams, origin, newest_blink)){
+        if (!reader.any_new_blinks()){
             continue;
         }
         if (streams[longest].size() < 3){
@@ -614,8 +598,8 @@ BlinkRecovery recover_state_from_blinks(
             continue;
         }
 
-        //  Humanoid counts to try: the candidate's, the configured one, or each count up
-        //  to config.max_humanoids when the count is being found.
+        //  Humanoid counts to try: the candidate's, the configured one,
+        //  or each count up to config.max_humanoids when the count is being found.
         uint8_t lowest_count = config.humanoids;
         uint8_t highest_count = config.humanoids;
         if (have_candidate){
@@ -630,7 +614,8 @@ BlinkRecovery recover_state_from_blinks(
         std::string last_failure;
         for (uint8_t count = lowest_count; count <= highest_count && !solved.success; count++){
             //  The scene's slot order first, then every other rotation in case it is wrong.
-            //  There may be more humanoids than watchers. Unwatched NPCs add no equations.
+            //  There may be more humanoids than watchers.
+            //  Unwatched NPCs add no equations.
             std::vector<std::vector<uint8_t>> slot_orders;
             if (config.find_other_slots){
                 //  The candidate's slots first, then every way to place the watchers in the tick.
@@ -694,32 +679,14 @@ BlinkRecovery recover_state_from_blinks(
                     COLOR_ORANGE
                 );
             }
-            if (!reported_struggling && failed_solves >= config.report_struggling_after){
-                reported_struggling = true;
-                env.log(
-                    "Still no solution after " + std::to_string(failed_solves)
-                    + " tries. Reading with: "
-                    + threshold_report(watchers, thresholds, threshold_stats)
-                    + ", tick " + tostr_default(fit.period_seconds) + "s.",
-                    COLOR_ORANGE
-                );
-            }
             if (have_candidate && failed_solves >= config.max_failed_with_candidate){
                 candidate_drops++;
                 if (candidate_drops >= config.max_candidate_drops){
-                    ret.failure_reason = "every state solved from these blinks was then "
-                        "contradicted by the next ones (" + std::to_string(candidate_drops)
-                        + " dropped), so they cannot be read reliably";
+                    ret.failure_reason = "every state solved was contradicted by later blinks";
                     finish("failed");
                     return ret;
                 }
-                env.log(
-                    "No solution in " + std::to_string(failed_solves) + " tries while "
-                    "holding a state, so that state was probably wrong. Dropping it so "
-                    "old blinks can age out again (drop " + std::to_string(candidate_drops)
-                    + " of " + std::to_string(config.max_candidate_drops) + ").",
-                    COLOR_ORANGE
-                );
+                env.log("The provisional state stopped fitting. Dropping it.", COLOR_ORANGE);
                 have_candidate = false;
                 candidate_events = 0;
             }
@@ -731,19 +698,11 @@ BlinkRecovery recover_state_from_blinks(
             env.log("The state solved with a different slot order than the scene lists.", COLOR_ORANGE);
         }
         if (solved.missed_blink_advance.has_value()){
-            env.log(
-                "The state allows for one blink that was not seen, at advance "
-                + std::to_string(*solved.missed_blink_advance) + ".",
-                COLOR_ORANGE
-            );
+            env.log("Missed blink at advance " + std::to_string(*solved.missed_blink_advance) + ".", COLOR_ORANGE);
         }
         if (!have_candidate){
-            env.log("Provisional state " + solved.state.to_string() + " from "
-                + std::to_string(events) + " rolls"
-                + (config.max_humanoids > config.humanoids
-                    ? " with " + std::to_string(winning_count) + " humanoid(s)"
-                    : "")
-                + ". Collecting " + std::to_string(config.confirmation_events) + " more to confirm.");
+            env.log("Provisional state " + solved.state.to_string() + " with "
+                + std::to_string(winning_count) + " humanoid(s). Confirming.");
             humanoids = winning_count;
             have_candidate = true;
             candidate = solved.state;
@@ -753,11 +712,7 @@ BlinkRecovery recover_state_from_blinks(
             continue;
         }
         if (solved.state != candidate){
-            env.log(
-                "The RNG state changed as more blinks arrived, so the earlier one was "
-                "wrong. Continuing.",
-                COLOR_ORANGE
-            );
+            env.log("The provisional state changed. Confirming again.", COLOR_ORANGE);
             candidate = solved.state;
             candidate_slots = winning_slots;
             candidate_events = events;
@@ -771,21 +726,20 @@ BlinkRecovery recover_state_from_blinks(
             streams, winning_slots, humanoids, fit.period_seconds,
             anchor_advance, anchor_seconds, anchor_stream
         )){
-            ret.failure_reason = "the RNG state was found but no blink could anchor the clock";
+            ret.failure_reason = "no blink could anchor the clock";
             finish("failed");
             return ret;
         }
         //  Re-anchoring reads the watcher with the deepest blinks
         size_t newest_stream = anchor_stream;
-        for (size_t w = 0; w < threshold_stats.size(); w++){
-            if (threshold_stats[w].typical_depth > threshold_stats[anchor_stream].typical_depth){
+        for (size_t w = 0; w < reader.threshold_stats().size(); w++){
+            if (reader.threshold_stats()[w].typical_depth > reader.threshold_stats()[anchor_stream].typical_depth){
                 anchor_stream = w;
             }
         }
         //  Every character rolls at the same moment, so anchor on that watcher's roll in the same tick.
         //  Re-anchoring expects the anchor to be on its slot.
         anchor_advance = anchor_advance + winning_slots[anchor_stream] - winning_slots[newest_stream];
-        env.log("Re-anchoring will read " + watchers[anchor_stream]->label() + "'s blinks.");
         if (config.find_other_slots){
             std::string found;
             for (size_t w = 0; w < winning_slots.size(); w++){
@@ -836,20 +790,15 @@ BlinkRecovery reidentify_state_from_blinks(
         return ret;
     }
 
-    std::vector<double> thresholds(watchers.size(), -1);
-    std::vector<BlinkThresholdStats> threshold_stats(watchers.size());
-    std::vector<WallClock> newest_blink(watchers.size(), WallClock::min());
-    BlinkLogger blink_log(watchers.size());
-
-    //  Blinks used per eye. Grown per eye while that eye's pattern fits several places:
+    //  Blinks used per eye.
+    //  Grown per eye while that eye's pattern fits several places:
     //  growing it for every eye could push another past what it can still match.
     std::vector<size_t> want(watchers.size(), config.reidentify_blinks);
 
-    WallClock next_nudge = current_time() + config.keep_awake_interval;
     WallClock deadline = current_time() + config.reidentify_timeout;
 
     std::string last_failure;
-    std::string no_threshold;   //  set while there is no blink threshold
+    bool no_threshold = false;
     bool reported_disagreement = false;
     bool reported_withheld = false;
     bool reported_unverified = false;
@@ -858,11 +807,6 @@ BlinkRecovery reidentify_state_from_blinks(
         size_t stream;
         uint64_t advance;       //  advance of the chain's last blink
         WallClock time;         //  when that last blink was seen
-        double seconds;         //  the chain's length in seconds
-        uint64_t span_ticks;    //  ticks the chain claims to span
-        size_t blinks;
-        std::vector<uint32_t> intervals;
-        std::string types;      //  S or D per blink, in order
         WallClock found_at{};
     };
     //  Kept between passes, so an eye that placed a moment ago can confirm one placing now.
@@ -877,38 +821,32 @@ BlinkRecovery reidentify_state_from_blinks(
         );
     };
 
-    CancellableHolder<CancellableScope> subcontext(static_cast<CancellableScope&>(context));
-    InferenceSession session(subcontext, env.console, callbacks);
+    BlinkReader reader(env, context, watchers, callbacks, config);
 
     while (true){
         if (current_time() > deadline){
-            ret.failure_reason = !no_threshold.empty()
-                ? "no blink threshold could be set (" + no_threshold + ")"
+            ret.failure_reason = no_threshold
+                ? "no blink threshold could be set"
                 : last_failure.empty()
                 ? "no blinks arrived to place against the known state"
                 : last_failure;
             finish("failed");
             return ret;
         }
-        subcontext.wait_until(current_time() + config.poll_interval);
-
-        keep_awake_if_due(context, next_nudge, config.keep_awake_interval);
-
-        std::vector<std::vector<BlinkMatchSample>> matches;
-        WallClock origin = WallClock::max();
-        if (!collect_blink_matches(watchers, matches, origin)){
+        reader.wait();
+        BlinkReader::Status status = reader.read();
+        if (status == BlinkReader::Status::NoSamples){
             continue;
         }
-        if (!set_thresholds(matches, thresholds, threshold_stats)){
-            no_threshold = no_threshold_report(watchers, thresholds, threshold_stats);
+        no_threshold = status == BlinkReader::Status::NoThreshold;
+        if (no_threshold){
             display.set_note("Determining blink threshold...");
             continue;
         }
-        no_threshold.clear();
-
-        std::vector<std::vector<BlinkEvent>> streams =
-            build_blink_streams(matches, thresholds, origin);
-        blink_log.log_new(env.logger(), watchers, streams, origin);
+        const std::vector<double>& thresholds = reader.thresholds();
+        const std::vector<std::vector<BlinkEvent>>& streams = reader.streams();
+        WallClock origin = reader.origin();
+        reader.log_new_blinks();
 
         size_t longest = 0;
         size_t events = summarize_streams(streams, longest);
@@ -920,7 +858,7 @@ BlinkRecovery reidentify_state_from_blinks(
         }
         display.set_progress(events, wanted_total);
 
-        if (!any_new_blinks(streams, origin, newest_blink) || !any_ready){
+        if (!reader.any_new_blinks() || !any_ready){
             continue;
         }
 
@@ -1014,21 +952,12 @@ BlinkRecovery reidentify_state_from_blinks(
                 }
             }
 
-            uint64_t span_ticks = 0;
-            for (uint32_t interval : intervals){
-                span_ticks += interval;
-            }
-            std::string types;
-            for (size_t c = chain_start; c < stream.size(); c++){
-                types += stream[c].type == BlinkType::Double ? 'D' : 'S';
-            }
             Placement placed{
                 w, found.advances_to_last_blink,
                 origin + std::chrono::duration_cast<WallDuration>(
                     std::chrono::duration<double>(stream.back().seconds)
                 ),
-                stream.back().seconds - stream[chain_start].seconds, span_ticks, want[w],
-                intervals, types, current_time()
+                current_time()
             };
 
             //  The newest placement for an eye replaces any older one.
@@ -1056,35 +985,10 @@ BlinkRecovery reidentify_state_from_blinks(
             continue;
         }
 
-        //  For the log: each eye's chain, so a wrong placement can be diagnosed later.
-        auto describe_chains = [&]() -> std::string{
-            std::vector<double> phases;
-            blink_stream_phases(streams, fit.period_seconds, phases);
-            std::string chains;
-            for (const Placement& p : placements){
-                double elapsed = p.seconds / fit.period_seconds;
-                chains += (chains.empty() ? "" : "; ")
-                    + watchers[p.stream]->label() + " "
-                    + std::to_string(p.blinks) + " blinks, chain claims "
-                    + std::to_string(p.span_ticks) + " ticks over "
-                    + tostr_fixed(elapsed, 2) + " elapsed, last advance "
-                    + std::to_string(p.advance);
-                if (p.stream < phases.size()){
-                    chains += ", phase " + tostr_fixed(phases[p.stream], 3);
-                }
-                chains += ", types " + p.types + ", intervals";
-                for (uint32_t interval : p.intervals){
-                    chains += " " + std::to_string(interval);
-                }
-            }
-            return chains;
-        };
-
         //  Each placed advance is first moved back to its tick's first roll using the eye's slot
         //  A tick can start on an advance that is not a multiple of the number of blinking NPCs
         bool slots_known = config.slots.size() == watchers.size();
         bool agree = true;
-        std::string report;
         for (size_t a = 0; a + 1 < placements.size(); a++){
             for (size_t b = a + 1; b < placements.size(); b++){
                 double predicted = std::chrono::duration_cast<std::chrono::duration<double>>(
@@ -1098,22 +1002,15 @@ BlinkRecovery reidentify_state_from_blinks(
                     //  The two eyes' rolls don't line up with their slots.
                     agree = false;
                 }
-                double actual = (double)(start_b - start_a) / config.humanoids;
-                double residual = actual - predicted;
-                report += (report.empty() ? "" : ", ")
-                    + watchers[placements[a].stream]->label() + " vs "
-                    + watchers[placements[b].stream]->label() + " "
-                    + tostr_fixed(residual, 2);
-                if (std::abs(residual) > config.reidentify_agreement_ticks){
+                double placed = (double)(start_b - start_a) / config.humanoids;
+                if (std::abs(placed - predicted) > config.reidentify_agreement_ticks){
                     agree = false;
                 }
             }
         }
 
         if (placements.size() < config.reidentify_min_eyes){
-            last_failure = "only " + watchers[placements[0].stream]->label()
-                + " could place the state, and a placement no other eye confirms is not "
-                "trusted";
+            last_failure = "only " + watchers[placements[0].stream]->label() + " could place the state";
             if (!reported_withheld){
                 reported_withheld = true;
                 env.log("Placement withheld: " + last_failure + ".", COLOR_ORANGE);
@@ -1121,12 +1018,10 @@ BlinkRecovery reidentify_state_from_blinks(
             continue;
         }
         if (!agree){
-            last_failure = "the eyes disagree about where the state is by "
-                + report + " tick(s), so at least one is misreading blinks";
+            last_failure = "the eyes disagree about where the state is";
             if (!reported_disagreement){
                 reported_disagreement = true;
                 env.log("Placement rejected: " + last_failure + ".", COLOR_ORANGE);
-                env.log("Chains: " + describe_chains() + ".", COLOR_ORANGE);
             }
             continue;
         }
@@ -1140,8 +1035,8 @@ BlinkRecovery reidentify_state_from_blinks(
         }
         //  Re-anchoring reads the eye with the deepest blinks, as after a solve.
         size_t reanchor_stream = 0;
-        for (size_t w = 0; w < threshold_stats.size(); w++){
-            if (threshold_stats[w].typical_depth > threshold_stats[reanchor_stream].typical_depth){
+        for (size_t w = 0; w < reader.threshold_stats().size(); w++){
+            if (reader.threshold_stats()[w].typical_depth > reader.threshold_stats()[reanchor_stream].typical_depth){
                 reanchor_stream = w;
             }
         }
@@ -1173,367 +1068,12 @@ BlinkRecovery reidentify_state_from_blinks(
         ret.anchor_stream = reanchor_stream;
         ret.success = true;
 
-        env.log("Blink thresholds: " + threshold_report(watchers, thresholds, threshold_stats) + ".");
-        env.log("Chains: " + describe_chains() + ".", COLOR_BLUE);
-        env.log(
-            "Placed against the known state using " + watchers[best->stream]->label()
-            + "'s last " + std::to_string(want[best->stream]) + " blinks: advance "
-            + std::to_string(best->advance)
-            + (report.empty() ? std::string(".") : ", eyes agree within " + report + " tick(s).")
-            + (rebase != 0 ? " Ticks don't start on a multiple of the humanoid count here, so"
-                " advances are now counted from " + std::to_string(rebase) + " past the known state."
-                : ""),
-            COLOR_BLUE
-        );
+        env.log("Blink thresholds: " + threshold_report(watchers, thresholds) + ".");
+        env.log("Placed against the known state at advance " + std::to_string(best->advance) + ".", COLOR_BLUE);
         finish("placed");
         return ret;
     }
 }
-
-
-//  The last few blinks of a stream.
-struct BlinkChain{
-    std::vector<uint32_t> intervals;    //  ticks between blinks
-    uint64_t span_ticks = 0;            //  from the first blink to the last
-    WallClock first_time;
-    WallClock newest_time;              //  the last blink, as measured
-    WallClock last_time;                //  the last blink, averaged over all of them
-};
-
-//  False if there are too few blinks, or two of them share a tick.
-static bool last_blink_chain(
-    const std::vector<BlinkEvent>& stream, size_t blinks, double tick_seconds,
-    WallClock origin, BlinkChain& chain
-){
-    if (blinks < 2 || stream.size() < blinks){
-        return false;
-    }
-    size_t first = stream.size() - blinks;
-
-    auto time_of = [&](double seconds){
-        return origin + std::chrono::duration_cast<WallDuration>(
-            std::chrono::duration<double>(seconds)
-        );
-    };
-
-    chain = BlinkChain();
-    for (size_t c = first + 1; c < stream.size(); c++){
-        double gap = (stream[c].seconds - stream[c - 1].seconds) / tick_seconds;
-        long long ticks = std::llround(gap);
-        if (ticks < 1){
-            //  Two events on one tick means the grouping is wrong
-            return false;
-        }
-        chain.intervals.emplace_back((uint32_t)ticks);
-        chain.span_ticks += (uint64_t)ticks;
-    }
-
-    double ticks_to_last = (double)chain.span_ticks;
-    double sum_seconds = stream[first].seconds + ticks_to_last * tick_seconds;
-    for (size_t c = first + 1; c < stream.size(); c++){
-        ticks_to_last -= chain.intervals[c - first - 1];
-        sum_seconds += stream[c].seconds + ticks_to_last * tick_seconds;
-    }
-    chain.first_time = time_of(stream[first].seconds);
-    chain.newest_time = time_of(stream.back().seconds);
-    chain.last_time = time_of(sum_seconds / (double)blinks);
-    return true;
-}
-
-
-enum class ReanchorResult{
-    Anchored,
-    Inconclusive,   //  not enough blinks, or they fit several places
-    Mismatch,       //  the blinks don't fit the clock
-};
-
-//  re-derive the newest blink's advance from the recovered state
-static ReanchorResult reanchor_absolute(
-    const BlinkRecovery& recovery,
-    const std::vector<std::vector<BlinkEvent>>& streams,
-    WallClock origin,
-    const BlinkRecoveryConfig& config,
-    AdvanceClock& clock,
-    Logger& logger,
-    std::string& mismatch
-){
-    BlinkChain chain;
-    if (recovery.anchor_stream >= streams.size() || !last_blink_chain(
-        streams[recovery.anchor_stream], config.reanchor_blinks, clock.tick_seconds, origin, chain
-    )){
-        return ReanchorResult::Inconclusive;
-    }
-
-    ReidentifyRequest request;
-    request.base_state = recovery.state;
-    request.humanoids = clock.humanoids;
-    request.method = ReidentifyMethod::Intervals;
-    request.intervals = chain.intervals;
-
-    uint64_t estimate = clock.advance_at(chain.first_time);
-    request.search_min = estimate > config.reanchor_search_radius
-        ? estimate - config.reanchor_search_radius
-        : 0;
-    request.search_max = estimate + config.reanchor_search_radius;
-
-    ReidentifyResult result = reidentify_advances(request);
-    if (!result.success){
-        mismatch = result.failure_reason;
-        return result.ambiguous ? ReanchorResult::Inconclusive : ReanchorResult::Mismatch;
-    }
-
-    //  The watched eye always rolls at the same place in each tick. Anywhere else, the
-    //  state moved, or the blinks fit another character's rolls.
-    if (clock.humanoids > 1
-        && result.advances_to_last_blink % clock.humanoids != clock.anchor_advance % clock.humanoids
-    ){
-        mismatch = "They fit advance " + std::to_string(result.advances_to_last_blink)
-            + ", which is not at the watched eye's place in the tick.";
-        return ReanchorResult::Mismatch;
-    }
-
-    //  How far the clock had drifted
-    double drift_seconds = std::chrono::duration_cast<std::chrono::duration<double>>(
-        chain.last_time - clock.time_of_advance(result.advances_to_last_blink)
-    ).count();
-
-    //  the clock drifts by well under a tenth of a second between re-anchors
-    if (std::abs(drift_seconds) > config.max_reanchor_drift_seconds){
-        mismatch = "They fit advance " + std::to_string(result.advances_to_last_blink)
-            + ", but that would move the clock " + tostr_fixed(drift_seconds, 3)
-            + "s, more than drift can explain.";
-        return ReanchorResult::Mismatch;
-    }
-
-    clock.anchor_advance = result.advances_to_last_blink;
-    clock.anchor_time = chain.last_time;
-
-    std::string note = "Re-anchored at advance " + std::to_string(clock.anchor_advance)
-        + ", " + tostr_fixed(drift_seconds, 3) + "s off the previous estimate.";
-    logger.log(note, std::abs(drift_seconds) >= 0.1 ? COLOR_ORANGE : COLOR_BLUE);
-    return ReanchorResult::Anchored;
-}
-
-
-//  Where the newest blinks put the state, when they don't fit the clock.
-struct MovedState{
-    int64_t shift = 0;      //  advances past where the clock puts it
-    uint64_t advance = 0;   //  of the newest blink
-    WallClock time;         //  of the newest blink, averaged over the chain
-    WallClock newest;       //  of the newest blink, as measured
-};
-
-//  Look for the state at any place in the tick, close to where the clock puts it. Extra
-//  advances don't move the ticks in time, so the blinks must still fall on the clock's ticks.
-static bool find_moved_state(
-    const BlinkRecovery& recovery,
-    const std::vector<std::vector<BlinkEvent>>& streams,
-    WallClock origin,
-    const BlinkRecoveryConfig& config,
-    MovedState& moved
-){
-    const AdvanceClock& clock = recovery.clock;
-    BlinkChain chain;
-    if (recovery.anchor_stream >= streams.size() || !last_blink_chain(
-        streams[recovery.anchor_stream], config.moved_blinks, clock.tick_seconds, origin, chain
-    )){
-        return false;
-    }
-
-    double ticks_since_anchor = std::chrono::duration_cast<std::chrono::duration<double>>(
-        chain.last_time - clock.anchor_time
-    ).count() / clock.tick_seconds;
-    long long ticks = std::llround(ticks_since_anchor);
-    double off_seconds = (ticks_since_anchor - (double)ticks) * clock.tick_seconds;
-    if (std::abs(off_seconds) > config.max_reanchor_drift_seconds){
-        return false;
-    }
-
-    //  Where the clock puts the chain's blinks.
-    int64_t humanoids = clock.humanoids;
-    int64_t expected_last = (int64_t)clock.anchor_advance + (int64_t)ticks * humanoids;
-    int64_t expected_first = expected_last - (int64_t)chain.span_ticks * humanoids;
-    int64_t radius = (int64_t)config.moved_search_radius;
-    if (expected_first < 0){
-        return false;
-    }
-
-    ReidentifyRequest request;
-    request.base_state = recovery.state;
-    request.humanoids = clock.humanoids;
-    request.method = ReidentifyMethod::Intervals;
-    request.intervals = chain.intervals;
-    request.search_min = (uint64_t)std::max<int64_t>(0, expected_first - radius);
-    request.search_max = (uint64_t)(expected_first + radius);
-    ReidentifyResult result = reidentify_advances(request);
-    if (!result.success){
-        return false;
-    }
-
-    moved.shift = (int64_t)result.advances_to_last_blink - expected_last;
-    moved.advance = result.advances_to_last_blink;
-    moved.time = chain.last_time;
-    moved.newest = chain.newest_time;
-    return true;
-}
-
-//  Renumber the state so that ticks start on a multiple of the humanoid count again.
-//  Returns where the new numbering starts, counted in the old numbering.
-static uint64_t apply_moved_state(BlinkRecovery& recovery, const MovedState& moved){
-    int64_t humanoids = recovery.clock.humanoids;
-    uint64_t new_base = (uint64_t)((moved.shift % humanoids + humanoids) % humanoids);
-
-    Xorshift128 rng(recovery.state);
-    rng.advance(new_base);
-    recovery.state = rng.state();
-    recovery.clock.anchor_advance = moved.advance - new_base;
-    recovery.clock.anchor_time = moved.time;
-    return new_base;
-}
-
-
-HoldResult hold_and_reanchor(
-    SingleSwitchProgramEnvironment& env,
-    ProControllerContext& context,
-    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
-    std::vector<PeriodicInferenceCallback>& callbacks,
-    BlinkRecovery& recovery,
-    const BlinkRecoveryConfig& config,
-    uint64_t press_advance,
-    double lead_seconds,
-    RngStateDisplay& display
-){
-    AdvanceClock& clock = recovery.clock;
-    WallClock next_nudge = current_time() + config.keep_awake_interval;
-
-    const uint64_t entry_advance = clock.anchor_advance;
-    const WallClock entry_time = clock.anchor_time;
-    size_t reanchors = 0;
-    //  Set while the blinks don't fit the clock.
-    bool mismatched = false;
-    //  A new place for the state, until a later blink agrees with it.
-    bool have_pending = false;
-    MovedState pending;
-    WallClock next_reanchor = current_time();
-    BlinkLogger blink_log(watchers.size());
-
-    CancellableHolder<CancellableScope> subcontext(static_cast<CancellableScope&>(context));
-    InferenceSession session(subcontext, env.console, callbacks);
-
-    while (true){
-        //  Recomputed every pass, because re-anchoring is exactly what changes it.
-        WallClock leave_at = clock.time_of_advance(press_advance)
-            - std::chrono::duration_cast<WallDuration>(
-                std::chrono::duration<double>(lead_seconds)
-            );
-        //  the press is timed off this anchor, so this is the most valuable check
-        bool leaving = current_time() >= leave_at;
-        if (!leaving){
-            subcontext.wait_until(std::min({
-                leave_at, next_reanchor, current_time() + config.poll_interval
-            }));
-            keep_awake_if_due(context, next_nudge, config.keep_awake_interval);
-        }
-
-        if (!leaving && current_time() < next_reanchor){
-            continue;
-        }
-
-        std::vector<std::vector<BlinkMatchSample>> matches;
-        WallClock origin = WallClock::max();
-        if (collect_blink_matches(watchers, matches, origin)){
-            WallClock keep_from = current_time() - config.blink_retention;
-            for (std::unique_ptr<EyeBlinkWatcher>& watcher : watchers){
-                watcher->discard_before(keep_from);
-            }
-            std::vector<std::vector<BlinkEvent>> streams =
-                build_blink_streams(matches, recovery.thresholds, origin);
-            blink_log.log_new(env.logger(), watchers, streams, origin);
-            std::string mismatch;
-            switch (reanchor_absolute(recovery, streams, origin, config, clock, env.logger(), mismatch)){
-            case ReanchorResult::Anchored:
-                display.set_advances(clock.anchor_advance);
-                reanchors++;
-                mismatched = false;
-                have_pending = false;
-                break;
-            case ReanchorResult::Inconclusive:
-                break;
-            case ReanchorResult::Mismatch:
-                if (!mismatched){
-                    env.log("The newest blinks don't fit the clock. " + mismatch
-                        + " Checking whether the state moved.", COLOR_ORANGE);
-                }
-                mismatched = true;
-                break;
-            }
-
-            if (mismatched){
-                MovedState found;
-                if (!find_moved_state(recovery, streams, origin, config, found) || found.shift == 0){
-                    have_pending = false;
-                }else if (!have_pending || found.shift != pending.shift){
-                    env.log("The newest blinks fit " + std::to_string(found.shift)
-                        + " advance(s) past the clock. Waiting for another blink to confirm it.",
-                        COLOR_ORANGE);
-                    have_pending = true;
-                    pending = found;
-                }else if (found.newest - pending.newest > 500ms){
-                    //  A later blink agrees.
-                    HoldResult result;
-                    result.outcome = HoldOutcome::StateMoved;
-                    result.new_base = apply_moved_state(recovery, found);
-                    env.log("The state moved by " + std::to_string(found.shift)
-                        + " advance(s) while waiting. Advances are now counted from "
-                        + std::to_string(result.new_base) + " past the known state, and the newest "
-                        "blink is advance " + std::to_string(clock.anchor_advance) + ".", COLOR_ORANGE);
-                    return result;
-                }
-            }
-        }
-        next_reanchor = current_time()
-            + (mismatched ? config.moved_check_interval : config.reanchor_interval);
-
-        if (!leaving){
-            continue;
-        }
-        if (current_time() < clock.time_of_advance(press_advance)
-            - std::chrono::duration_cast<WallDuration>(
-                std::chrono::duration<double>(lead_seconds)
-            )
-        ){
-            continue;
-        }
-
-        HoldResult result;
-        if (mismatched){
-            env.log("The newest blinks still don't fit the clock, so the press is timed by the "
-                "last good re-anchor.", COLOR_ORANGE);
-            result.outcome = HoldOutcome::ReadyUnconfirmed;
-        }
-        if (reanchors == 0){
-            env.log("Held without re-anchoring: the clock is still the one the "
-                "recovery produced.", COLOR_BLUE);
-            return result;
-        }
-        int64_t moved = (int64_t)clock.anchor_advance - (int64_t)entry_advance;
-        double seconds = std::chrono::duration_cast<std::chrono::duration<double>>(
-            clock.anchor_time - entry_time
-        ).count();
-        std::string note = "Re-anchored " + std::to_string(reanchors) + " time(s) over "
-            + tostr_fixed(seconds, 1) + "s, moving the anchor "
-            + std::to_string(moved) + " advance(s)";
-        if (moved > 0 && clock.humanoids != 0){
-            double implied = seconds / ((double)moved / (double)clock.humanoids);
-            note += ": implied tick " + tostr_fixed(implied, 5)
-                + "s against the " + tostr_fixed(clock.tick_seconds, 5)
-                + "s used (" + tostr_fixed(100 * (implied / clock.tick_seconds - 1), 3) + "%)";
-        }
-        env.log(note + ".", COLOR_BLUE);
-        return result;
-    }
-}
-
 
 
 
