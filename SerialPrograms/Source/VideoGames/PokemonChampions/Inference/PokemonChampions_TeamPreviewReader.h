@@ -37,6 +37,10 @@ std::array<std::string, TEAM_PREVIEW_SLOTS> read_opponent_team(
     const ImageViewRGB32& screen
 );
 
+//  Is this the team preview screen? The sprites also tell, because other screens can have a "3" or a
+//  "4" where read_battle_format() looks for it.
+bool is_team_preview(Logger& logger, const ImageViewRGB32& screen);
+
 //  Display name of a slug returned by read_opponent_team(), e.g. "Wash Rotom" or "Garchomp".
 std::string champions_form_display_name(const std::string& slug);
 
