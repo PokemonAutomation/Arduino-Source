@@ -14,8 +14,6 @@
 #include "ControllerTypes.h"
 #include "Controller.h"
 
-class QWidget;
-
 namespace PokemonAutomation{
 
 class JsonValue;
@@ -124,17 +122,17 @@ public:
 //  descriptor; the ControllerOption cache does. This keeps the descriptor a
 //  pure data type with no UI dependency.
 //
-class ControllerDescriptorSession{
+class ControllerDescriptorSession : public UiState<>{
 public:
     ControllerDescriptorSession(const ControllerDescriptor& descriptor)
         : m_descriptor(descriptor)
     {}
     virtual ~ControllerDescriptorSession() = default;
 
-    //  Spawns the selector widget for the descriptor. If parent is non-null, the
-    //  returned component is owned by the parent (Qt parent-child) and the
-    //  wrapper does not take ownership.
-    virtual UiWrapper make_ui_component(QWidget* parent) = 0;
+    //  The selector widget is spawned via make_ui_component(), inherited from
+    //  UiState<>: params is the QWidget* parent (or null). If parent is
+    //  non-null, the returned component is owned by the parent (Qt
+    //  parent-child) and the wrapper does not take ownership.
 
     const ControllerDescriptor& descriptor() const{
         return m_descriptor;

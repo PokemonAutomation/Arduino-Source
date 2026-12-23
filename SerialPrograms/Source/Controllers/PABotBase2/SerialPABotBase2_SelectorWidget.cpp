@@ -159,7 +159,8 @@ void SerialPABotBase2_SelectorWidget::refresh_devices(const QList<QSerialPortInf
 }
 
 
-UiWrapper SerialPABotBase2_SelectorSession::make_ui_component(QWidget* parent){
+UiWrapper SerialPABotBase2_SelectorSession::make_ui_component(void* params){
+    QWidget* parent = (QWidget*)params;
     return UiWrapper(
         parent == nullptr,  //  Do not take ownership if it has a parent.
         new SerialPABotBase2_SelectorWidget(static_cast<ControllerSelectorWidget&>(*parent), &m_descriptor)

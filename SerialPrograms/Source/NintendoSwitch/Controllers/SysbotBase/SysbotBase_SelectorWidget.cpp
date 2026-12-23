@@ -54,7 +54,8 @@ TcpSysbotBase_SelectorWidget::TcpSysbotBase_SelectorWidget(
 }
 
 
-UiWrapper TcpSysbotBase_SelectorSession::make_ui_component(QWidget* parent){
+UiWrapper TcpSysbotBase_SelectorSession::make_ui_component(void* params){
+    QWidget* parent = (QWidget*)params;
     return UiWrapper(
         parent == nullptr,  //  Do not take ownership if it has a parent.
         new TcpSysbotBase_SelectorWidget(static_cast<ControllerSelectorWidget&>(*parent), &m_descriptor)

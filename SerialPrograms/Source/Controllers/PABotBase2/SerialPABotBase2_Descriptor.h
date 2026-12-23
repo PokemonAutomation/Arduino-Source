@@ -61,7 +61,7 @@ public:
     SerialPABotBase2_SelectorSession(const ControllerDescriptor& descriptor)
         : ControllerDescriptorSession(descriptor)
     {}
-    virtual UiWrapper make_ui_component(QWidget* parent) override;
+    virtual UiWrapper make_ui_component(void* params) override;
 
 private:
     static std::unique_ptr<ControllerDescriptorSession> make_session(const ControllerDescriptor& descriptor);
