@@ -9,6 +9,7 @@
 #include "Common/Cpp/PrettyPrint.h"
 #include "CommonFramework/Globals.h"
 #include "CommonFramework/GlobalAutoPaths.h"
+#include "CommonFramework/Tools/PeriodicSnapshotSaver.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/VideoPipeline/VideoOverlay.h"
 #include "ControllerInput/Keyboard/GlobalKeyboardHidTracker.h"
@@ -147,12 +148,16 @@ void SnapshotDumper::program(ConsoleProgramEnvironment& env, CancellableScope& s
         SnapshotClickTrigger click_trigger(env.console(), env.console().overlay(), FORMAT);
         scope.wait_until_cancel();
     }else if (SNAPSHOT_MODE == SnapshotMode::PERIODIC){
-        while (true){
-            VideoSnapshot last = env.console().video().snapshot();
-            std::string filename = folder_path + now_to_filestring();
-            last->save(filename + to_format_string(FORMAT));
-            scope.wait_until(last.timestamp + std::chrono::milliseconds(PERIOD_MILLISECONDS));
-        }
+        PeriodicSnapshotSaver saver(
+            env.console(), env.console().video(), scope, folder_path,
+            [this]{
+                return PeriodicSnapshotSaver::Settings{
+                    std::chrono::milliseconds(PERIOD_MILLISECONDS),
+                    to_format_string(FORMAT)
+                };
+            }
+        );
+        scope.wait_until_cancel();
     }else{
         throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Unexpected SNAPSHOT_MODE enum.");
     }
