@@ -14,8 +14,6 @@
 
 namespace PokemonAutomation{
 
-template class RegisterUiStateQtWidget<SerialPABotBase::SerialPABotBase2_SelectorWidget>;
-
 namespace SerialPABotBase{
 
 
@@ -159,6 +157,31 @@ void SerialPABotBase2_SelectorWidget::refresh_devices(const QList<QSerialPortInf
         session.reset(false);
     }
 }
+
+
+UiWrapper SerialPABotBase2_SelectorSession::make_ui_component(QWidget* parent){
+    return UiWrapper(
+        parent == nullptr,  //  Do not take ownership if it has a parent.
+        new SerialPABotBase2_SelectorWidget(static_cast<ControllerSelectorWidget&>(*parent), &m_descriptor)
+    );
+}
+
+
+std::unique_ptr<ControllerDescriptorSession> SerialPABotBase2_SelectorSession::make_session(
+    const ControllerDescriptor& descriptor
+){
+    return std::make_unique<SerialPABotBase2_SelectorSession>(descriptor);
+}
+
+
+int SerialPABotBase2_SelectorSession::register_session_factory(){
+    register_controller_descriptor_session_factory(
+        SerialPABotBase2_Descriptor::INTERFACE_NAME,
+        &SerialPABotBase2_SelectorSession::make_session
+    );
+    return 0;
+}
+int SerialPABotBase2_SelectorSession::initializer = SerialPABotBase2_SelectorSession::register_session_factory();
 
 
 

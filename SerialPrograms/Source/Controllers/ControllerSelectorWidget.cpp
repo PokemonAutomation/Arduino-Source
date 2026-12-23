@@ -231,7 +231,12 @@ void ControllerSelectorWidget::refresh_selection(){
         m_selector = new QWidget(this);
     }else{
         update_interface_dropdown(current->interface_type);
-        m_selector = &static_cast<UiComponentQtWidget&>(*current->make_ui_component(this)).widget();
+        std::unique_ptr<ControllerDescriptorSession> session = make_controller_descriptor_session(*current);
+        if (session == nullptr){
+            m_selector = new QWidget(this);
+        }else{
+            m_selector = &static_cast<UiComponentQtWidget&>(*session->make_ui_component(this)).widget();
+        }
         m_dropdowns->insertWidget(1, m_selector, 1);
     }
 }

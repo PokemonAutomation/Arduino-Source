@@ -31,14 +31,6 @@ class SerialPABotBase2_SelectorWidget
     , public SerialPortPoller::Listener
 {
 public:
-    using ParentState = const SerialPABotBase2_Descriptor;
-
-    SerialPABotBase2_SelectorWidget(
-        QWidget& parent,
-        const ParentState& current
-    )
-        : SerialPABotBase2_SelectorWidget(static_cast<ControllerSelectorWidget&>(parent), &current)
-    {}
     SerialPABotBase2_SelectorWidget(
         ControllerSelectorWidget& parent,
         const ControllerDescriptor* current

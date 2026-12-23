@@ -14,17 +14,17 @@ namespace SysbotBase{
 
 
 
-class TcpSysbotBase_Descriptor : public UiState<const TcpSysbotBase_Descriptor&, ControllerDescriptor>{
+class TcpSysbotBase_Descriptor : public ControllerDescriptor{
 public:
     static constexpr ControllerInterface INTERFACE_NAME = ControllerInterface::TcpSysbotBase;
 
 
 public:
     TcpSysbotBase_Descriptor()
-        : UiState<const TcpSysbotBase_Descriptor&, ControllerDescriptor>(INTERFACE_NAME)
+        : ControllerDescriptor(INTERFACE_NAME)
     {}
     TcpSysbotBase_Descriptor(std::string url)
-        : UiState<const TcpSysbotBase_Descriptor&, ControllerDescriptor>(INTERFACE_NAME)
+        : ControllerDescriptor(INTERFACE_NAME)
         , m_url(std::move(url))
     {}
 
@@ -50,6 +50,24 @@ public:
 
 private:
     std::string m_url;
+};
+
+
+//
+//  Transient UI session that spawns the TcpSysbotBase selector widget. It is
+//  the registered session factory for ControllerInterface::TcpSysbotBase.
+//
+class TcpSysbotBase_SelectorSession : public ControllerDescriptorSession{
+public:
+    TcpSysbotBase_SelectorSession(const ControllerDescriptor& descriptor)
+        : ControllerDescriptorSession(descriptor)
+    {}
+    virtual UiWrapper make_ui_component(QWidget* parent) override;
+
+private:
+    static std::unique_ptr<ControllerDescriptorSession> make_session(const ControllerDescriptor& descriptor);
+    static int register_session_factory();
+    static int initializer;
 };
 
 

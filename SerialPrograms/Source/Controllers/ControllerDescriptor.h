@@ -14,6 +14,8 @@
 #include "ControllerTypes.h"
 #include "Controller.h"
 
+class QWidget;
+
 namespace PokemonAutomation{
 
 class JsonValue;
@@ -86,7 +88,7 @@ int InterfaceType_t<DescriptorType>::initializer = register_class();
 //  "Controller" dropdown, every item in that list corresponds to an instance
 //  of this class.
 //
-class ControllerDescriptor : public UiState<>{
+class ControllerDescriptor{
 public:
     const ControllerInterface interface_type;
 
@@ -110,6 +112,57 @@ public:
         ControllerType controller_type
     ) const = 0;
 };
+
+
+//
+//  UI anchor for a controller descriptor.
+//
+//  A session is a transient object that spawns the selector widget for the
+//  current descriptor. It is created on demand (when the selector builds its
+//  per-interface widget), used once, and then discarded -- the controller may
+//  have changed by the next time it is needed. A session never owns the
+//  descriptor; the ControllerOption cache does. This keeps the descriptor a
+//  pure data type with no UI dependency.
+//
+class ControllerDescriptorSession{
+public:
+    ControllerDescriptorSession(const ControllerDescriptor& descriptor)
+        : m_descriptor(descriptor)
+    {}
+    virtual ~ControllerDescriptorSession() = default;
+
+    //  Spawns the selector widget for the descriptor. If parent is non-null, the
+    //  returned component is owned by the parent (Qt parent-child) and the
+    //  wrapper does not take ownership.
+    virtual UiWrapper make_ui_component(QWidget* parent) = 0;
+
+    const ControllerDescriptor& descriptor() const{
+        return m_descriptor;
+    }
+
+protected:
+    const ControllerDescriptor& m_descriptor;  //  Non-owning reference.
+};
+
+
+//
+//  Registry of session factories, keyed by controller interface. Each selector
+//  widget registers the factory for its descriptor type, so adding a new
+//  interface does not require editing this file.
+//
+using ControllerDescriptorSessionFactory =
+    std::unique_ptr<ControllerDescriptorSession> (*)(const ControllerDescriptor&);
+
+void register_controller_descriptor_session_factory(
+    ControllerInterface interface_type,
+    ControllerDescriptorSessionFactory factory
+);
+
+//  Creates the session for the descriptor's interface. Returns nullptr if the
+//  interface has no registered session factory.
+std::unique_ptr<ControllerDescriptorSession> make_controller_descriptor_session(
+    const ControllerDescriptor& descriptor
+);
 
 
 
