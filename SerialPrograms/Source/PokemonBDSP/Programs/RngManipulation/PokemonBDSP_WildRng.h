@@ -105,7 +105,6 @@ private:
     RngLanguageOption LANGUAGE;
     EnumDropdownOption<BdspGameVersion> GAME_VERSION;
 
-    StringSelectDatabase LOCATIONS_DATABASE;
     StringSelectOption LOCATION;
     EnumDropdownOption<BdspWildEncounter> ENCOUNTER;
     EnumDropdownOption<BdspTimeOfDay> TIME_OF_DAY;
@@ -114,7 +113,6 @@ private:
     RngSynchronizeOption LEAD_SYNCHRONIZE;
     RngSynchronizeNatureOption SYNCHRONIZE_NATURE;
 
-    StringSelectDatabase SPECIES_DATABASE;
     StringSelectOption SPECIES;
     RngStopConditionsOption FILTERS;
 

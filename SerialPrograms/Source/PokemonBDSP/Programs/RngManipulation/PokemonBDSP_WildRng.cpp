@@ -81,10 +81,9 @@ WildRng::WildRng()
         LockMode::LOCK_WHILE_RUNNING,
         BdspGameVersion::BrilliantDiamond
     )
-    , LOCATIONS_DATABASE(make_locations_database("PokemonBDSP/Rng/Locations.json"))
     , LOCATION(
         "<b>Location:</b>",
-        LOCATIONS_DATABASE,
+        std::make_shared<const StringSelectDatabase>(make_locations_database("PokemonBDSP/Rng/Locations.json")),
         LockMode::LOCK_WHILE_RUNNING,
         "route_201"
     )
@@ -113,10 +112,9 @@ WildRng::WildRng()
         LockMode::LOCK_WHILE_RUNNING,
         false
     )
-    , SPECIES_DATABASE(make_slot_species_database(nullptr))
     , SPECIES(
         "<b>Target " + STRING_POKEMON + ":</b>",
-        SPECIES_DATABASE,
+        std::make_shared<const StringSelectDatabase>(make_slot_species_database(nullptr)),
         LockMode::LOCK_WHILE_RUNNING,
         BDSP_SPECIES_ANY
     )

@@ -43,16 +43,13 @@ const uint16_t DEFAULT_PICKUP_ADVANCES = 435;
 const ImageFloatBox DAYCARE_EYE_BOX(0.4759, 0.5017, 0.0259, 0.0490);
 
 
-//  Every species with stats. The option keeps a reference, so this lives for the whole run.
-static const StringSelectDatabase& species_database(){
-    static const StringSelectDatabase database = [](){
-        StringSelectDatabase ret;
-        for (const auto& item : bdsp_rng_stats()){
-            add_species_entry(ret, item.first);
-        }
-        return ret;
-    }();
-    return database;
+//  Every species with stats.
+static std::shared_ptr<const StringSelectDatabase> species_database(){
+    StringSelectDatabase database;
+    for (const auto& item : bdsp_rng_stats()){
+        add_species_entry(database, item.first);
+    }
+    return std::make_shared<const StringSelectDatabase>(std::move(database));
 }
 
 //  These eggs are one of two species, picked by the egg's gender.

@@ -120,7 +120,6 @@ private:
     RngLanguageOption LANGUAGE;
     EnumDropdownOption<BdspGameVersion> GAME_VERSION;
 
-    StringSelectDatabase LOCATIONS_DATABASE;
     StringSelectOption LOCATION;
     EnumDropdownOption<BdspFishingRod> ROD;
     BooleanCheckBoxOption FEEBAS_TILE;
@@ -129,7 +128,6 @@ private:
     EnumDropdownOption<BdspFishingLead> LEAD;
     RngSynchronizeNatureOption SYNCHRONIZE_NATURE;
 
-    StringSelectDatabase SPECIES_DATABASE;
     StringSelectOption SPECIES;
     RngStopConditionsOption FILTERS;
 

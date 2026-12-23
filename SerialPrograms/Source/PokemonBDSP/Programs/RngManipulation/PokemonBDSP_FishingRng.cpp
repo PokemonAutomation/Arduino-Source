@@ -84,11 +84,10 @@ FishingRng::FishingRng()
         LockMode::LOCK_WHILE_RUNNING,
         BdspGameVersion::BrilliantDiamond
     )
-    , LOCATIONS_DATABASE(make_fishing_locations_database())
     , LOCATION(
         "<b>Location:</b><br>"
         "There must be no other characters here.",
-        LOCATIONS_DATABASE,
+        std::make_shared<const StringSelectDatabase>(make_fishing_locations_database()),
         LockMode::LOCK_WHILE_RUNNING,
         FEEBAS_LOCATION
     )
@@ -125,10 +124,9 @@ FishingRng::FishingRng()
         LockMode::LOCK_WHILE_RUNNING,
         BdspFishingLead::None
     )
-    , SPECIES_DATABASE(make_fishing_species_database(nullptr, false))
     , SPECIES(
         "<b>Target " + STRING_POKEMON + ":</b>",
-        SPECIES_DATABASE,
+        std::make_shared<const StringSelectDatabase>(make_fishing_species_database(nullptr, false)),
         LockMode::LOCK_WHILE_RUNNING,
         BDSP_SPECIES_ANY
     )
