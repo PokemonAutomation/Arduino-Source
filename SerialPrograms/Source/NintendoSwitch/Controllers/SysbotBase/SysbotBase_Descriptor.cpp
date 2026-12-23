@@ -35,12 +35,12 @@ std::string TcpSysbotBase_Descriptor::display_name() const{
 JsonValue TcpSysbotBase_Descriptor::to_json() const{
     return m_url;
 }
-void TcpSysbotBase_Descriptor::load_json(const JsonValue& json){
+std::unique_ptr<TcpSysbotBase_Descriptor> TcpSysbotBase_Descriptor::from_json(const JsonValue& json){
     const std::string* url = json.to_string();
-    if (url == nullptr || url->empty()){
-        return;
+    if (url != nullptr && !url->empty()){
+        return std::make_unique<TcpSysbotBase_Descriptor>(*url);
     }
-    m_url = *url;
+    return std::make_unique<TcpSysbotBase_Descriptor>();
 }
 
 
