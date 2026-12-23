@@ -47,7 +47,6 @@ public:
     void generate_large_dictionary(
         const std::string& ocr_json_directory,
         const std::string& output_prefix,
-        bool incremental,
         size_t threads,
         const std::vector<OCR::TextColorRange>& text_color_ranges,
         double max_log10p, double log10p_spread,

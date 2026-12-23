@@ -69,11 +69,18 @@ void TrainPokemonOCR::program(ProgramEnvironment& env, CancellableScope& scope){
         return;
     }
 
+    // The baseline has all the real names (current and old), but no OCR misreads.
+    // Keeping only the first candidate from Pokemon/PokemonNameOCR/ would mean to
+    // break Pokémon having several names due to renaming
+    // https://bulbapedia.bulbagarden.net/wiki/List_of_Chinese_Pok%C3%A9mon_names#Changes
+    const std::string ocr_json_directory = MODE == TrainOCRMode::INCREMENTAL
+        ? "Pokemon/PokemonNameOCR/"
+        : "Pokemon/PokemonNameOCR-baseline/";
+
     OCR::TrainingSession session(env.logger(), scope, DIRECTORY);
     session.generate_large_dictionary(
-        "Pokemon/PokemonNameOCR/",
+        ocr_json_directory,
         "PokemonOCR-",
-        MODE == TrainOCRMode::INCREMENTAL,
         THREADS,
         OCR::BLACK_OR_WHITE_TEXT_FILTERS(),
         PokemonNameReader::MAX_LOG10P + 1.0,

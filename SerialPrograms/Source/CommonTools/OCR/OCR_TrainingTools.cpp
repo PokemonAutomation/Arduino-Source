@@ -195,7 +195,6 @@ void TrainingSession::generate_small_dictionary(
 void TrainingSession::generate_large_dictionary(
     const std::string& ocr_json_directory,
     const std::string& output_prefix,
-    bool incremental,
     size_t threads,
     const std::vector<OCR::TextColorRange>& text_color_ranges,
     double max_log10p, double log10p_spread,
@@ -203,8 +202,8 @@ void TrainingSession::generate_large_dictionary(
 ) const{
     m_logger.log("Generating OCR Data...");
 
-    OCR::LargeDictionaryMatcher baseline(ocr_json_directory + output_prefix, nullptr, !incremental);
-    OCR::LargeDictionaryMatcher trained(ocr_json_directory + output_prefix, nullptr, !incremental);
+    OCR::LargeDictionaryMatcher baseline(ocr_json_directory + output_prefix, nullptr, false);
+    OCR::LargeDictionaryMatcher trained(ocr_json_directory + output_prefix, nullptr, false);
 
     ThreadPool_Default task_runner(
         [&](){ PerformanceOptions::instance().COMPUTE_PRIORITY.set_on_this_thread(m_logger); },
