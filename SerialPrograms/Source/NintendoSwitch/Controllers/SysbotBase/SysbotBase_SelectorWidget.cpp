@@ -64,23 +64,6 @@ TcpSysbotBase_SelectorWidget::TcpSysbotBase_SelectorWidget(
 {}
 
 
-std::unique_ptr<ControllerDescriptorSession> TcpSysbotBase_SelectorSession::make_session(
-    const ControllerDescriptor& descriptor
-){
-    return std::make_unique<TcpSysbotBase_SelectorSession>(descriptor);
-}
-
-
-int TcpSysbotBase_SelectorSession::register_session_factory(){
-    register_controller_descriptor_session_factory(
-        TcpSysbotBase_Descriptor::INTERFACE_NAME,
-        &TcpSysbotBase_SelectorSession::make_session
-    );
-    return 0;
-}
-int TcpSysbotBase_SelectorSession::initializer = TcpSysbotBase_SelectorSession::register_session_factory();
-
-
 
 
 

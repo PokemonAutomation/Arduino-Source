@@ -47,6 +47,9 @@ public:
         ControllerType controller_type
     ) const override;
 
+    //  Creates the transient UI session that spawns this interface's selector widget.
+    virtual std::unique_ptr<ControllerDescriptorSession> make_session() const override;
+
 private:
     std::string m_name;
 };
@@ -64,12 +67,8 @@ public:
     {}
 
     //  make_ui_component() is provided by UiState<>; the widget factory is
-    //  registered by RegisterUiStateQtWidget<the selector widget>.
-
-    //  Session-creation factory for the interface_type registry.
-    static std::unique_ptr<ControllerDescriptorSession> make_session(const ControllerDescriptor& descriptor);
-    static int register_session_factory();
-    static int initializer;
+    //  registered by RegisterUiStateQtWidget<the selector widget>. The session
+    //  itself is created by the descriptor's make_session().
 };
 
 

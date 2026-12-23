@@ -20,6 +20,11 @@ template class InterfaceType_t<SysbotBase::TcpSysbotBase_Descriptor>;
 namespace SysbotBase{
 
 
+std::unique_ptr<ControllerDescriptorSession> TcpSysbotBase_Descriptor::make_session() const{
+    return std::make_unique<TcpSysbotBase_SelectorSession>(*this);
+}
+
+
 
 bool TcpSysbotBase_Descriptor::operator==(const ControllerDescriptor& x) const{
     if (typeid(*this) != typeid(x)){

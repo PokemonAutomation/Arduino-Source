@@ -169,23 +169,6 @@ SerialPABotBase2_SelectorWidget::SerialPABotBase2_SelectorWidget(
 {}
 
 
-std::unique_ptr<ControllerDescriptorSession> SerialPABotBase2_SelectorSession::make_session(
-    const ControllerDescriptor& descriptor
-){
-    return std::make_unique<SerialPABotBase2_SelectorSession>(descriptor);
-}
-
-
-int SerialPABotBase2_SelectorSession::register_session_factory(){
-    register_controller_descriptor_session_factory(
-        SerialPABotBase2_Descriptor::INTERFACE_NAME,
-        &SerialPABotBase2_SelectorSession::make_session
-    );
-    return 0;
-}
-int SerialPABotBase2_SelectorSession::initializer = SerialPABotBase2_SelectorSession::register_session_factory();
-
-
 
 
 }

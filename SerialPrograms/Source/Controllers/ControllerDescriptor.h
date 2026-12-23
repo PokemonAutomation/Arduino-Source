@@ -21,6 +21,7 @@ class InterfaceType;
 class ControllerDescriptor;
 class ControllerConnection;
 class ControllerSelectorWidget;
+class ControllerDescriptorSession;
 
 
 
@@ -109,6 +110,11 @@ public:
         ControllerConnection& connection,
         ControllerType controller_type
     ) const = 0;
+
+    //  Creates the transient UI session for this descriptor, which spawns the
+    //  selector widget. Each concrete descriptor provides this, so no external
+    //  registry is needed to map interface_type -> session.
+    virtual std::unique_ptr<ControllerDescriptorSession> make_session() const = 0;
 };
 
 
@@ -143,24 +149,6 @@ protected:
 };
 
 
-//
-//  Registry of session factories, keyed by controller interface. Each selector
-//  widget registers the factory for its descriptor type, so adding a new
-//  interface does not require editing this file.
-//
-using ControllerDescriptorSessionFactory =
-    std::unique_ptr<ControllerDescriptorSession> (*)(const ControllerDescriptor&);
-
-void register_controller_descriptor_session_factory(
-    ControllerInterface interface_type,
-    ControllerDescriptorSessionFactory factory
-);
-
-//  Creates the session for the descriptor's interface. Returns nullptr if the
-//  interface has no registered session factory.
-std::unique_ptr<ControllerDescriptorSession> make_controller_descriptor_session(
-    const ControllerDescriptor& descriptor
-);
 
 
 
