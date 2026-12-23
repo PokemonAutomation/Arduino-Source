@@ -7,8 +7,10 @@
 #include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
 #include "CommonTools/Async/InferenceRoutines.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
+#include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/PokemonBDSP_Settings.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_MenuDetector.h"
+#include "PokemonBDSP/Inference/PokemonBDSP_SelectionArrow.h"
 #include "PokemonBDSP/Inference/BoxSystem/PokemonBDSP_BoxDetector.h"
 #include "PokemonBDSP_GameNavigation.h"
 
@@ -65,35 +67,41 @@ void box_to_overworld(ProControllerContext& context){
 //  Feedback
 
 void overworld_to_menu(VideoStream& stream, ProControllerContext& context){
-    pbf_press_button(context, BUTTON_X, 160ms, 840ms);
-    context.wait_for_all_requests();
-    {
-        MenuWatcher detector;
-        int ret = wait_until(
-            stream, context, std::chrono::seconds(10),
-            {{detector}}
+    if (!open_menu(stream, context)){
+        OperationFailedExceptionWithScreenshot::fire(
+            ErrorReportMode::SEND_ERROR_REPORT,
+            "The menu did not open.",
+            stream
         );
-        if (ret < 0){
-            OperationFailedExceptionWithScreenshot::fire(
-                ErrorReportMode::SEND_ERROR_REPORT,
-                "Menu not detected after 10 seconds.",
-                stream
-            );
-        }
-        stream.log("Detected menu.");
     }
-    context.wait_for(std::chrono::milliseconds(100));
+    stream.log("Detected menu.");
 }
 
 void save_game(VideoStream& stream, ProControllerContext& context){
     overworld_to_menu(stream, context);
-    pbf_press_button(context, BUTTON_R, 80ms, 2000ms);
+    pbf_press_button(context, BUTTON_R, 80ms, 0ms);
+    context.wait_for_all_requests();
+    SelectionArrowFinder yes_no(stream.overlay(), {0.50, 0.55, 0.40, 0.25}, COLOR_YELLOW);
+    if (wait_until(stream, context, std::chrono::seconds(5), {{yes_no}}) < 0){
+        OperationFailedExceptionWithScreenshot::fire(
+            ErrorReportMode::SEND_ERROR_REPORT,
+            "The save question did not come up.",
+            stream
+        );
+    }
     pbf_press_button(context, BUTTON_ZL, 80ms, 5000ms);
 }
 
 void overworld_to_box(VideoStream& stream, ProControllerContext& context){
     //  Open menu.
     overworld_to_menu(stream, context);
+    if (!move_menu_cursor_to(stream, context, MenuCursorPosition::POKEMON)){
+        OperationFailedExceptionWithScreenshot::fire(
+            ErrorReportMode::SEND_ERROR_REPORT,
+            "Could not move the menu cursor to the party.",
+            stream
+        );
+    }
 
     //  Enter Pokemon
     Milliseconds MENU_TO_POKEMON_DELAY = GameSettings::instance().MENU_TO_POKEMON_DELAY0;
