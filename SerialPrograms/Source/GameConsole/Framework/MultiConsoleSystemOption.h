@@ -44,6 +44,7 @@ public:
 
     size_t active_consoles() const{ return m_active_consoles; }
     ConsoleSystemOption& operator[](size_t index){ return *m_consoles[index]; }
+    const ConsoleSystemOption& operator[](size_t index) const{ return *m_consoles[index]; }
 
 
 public:

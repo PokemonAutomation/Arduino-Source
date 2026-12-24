@@ -6,6 +6,8 @@
 
 #include "Common/Cpp/EarlyShutdown.h"
 #include "Common/Cpp/Containers/FixedLimitVector.tpp"
+#include "Common/Cpp/Json/JsonObject.h"
+#include "Common/Cpp/Json/JsonArray.h"
 #include "CommonFramework/Logging/Logger.h"
 #include "MultiConsoleSystemSession.h"
 
@@ -127,6 +129,10 @@ void MultiConsoleSystemSession::set_active_consoles(size_t count){
             return m_count_locks.empty();
         });
 
+        //  Sync extra options to the cache before destroying sessions.
+        for (size_t c = 0; c < m_consoles.size(); c++){
+            m_option[c].m_extra_option_config = m_consoles[c]->extra_option_to_json();
+        }
         m_consoles.reset(count);
         m_option.resize(count);
         for (size_t c = 0; c < count; c++){
@@ -140,6 +146,10 @@ void MultiConsoleSystemSession::set_active_consoles(size_t count){
                 )
             );
         }
+        //  Load extra options from the cache into the new sessions.
+        for (size_t c = 0; c < count; c++){
+            m_consoles[c]->load_extra_option(m_option[c].m_extra_option_config);
+        }
     }
 
     //  Signal all listeners it's ok to re-lock.
@@ -149,7 +159,22 @@ void MultiConsoleSystemSession::set_active_consoles(size_t count){
 
 JsonValue MultiConsoleSystemSession::to_json() const{
     std::lock_guard<Mutex> lg(m_state_lock);
-    return m_option.to_json();
+    JsonObject obj;
+    obj["ActiveDevices"] = m_option.active_consoles();
+    {
+        JsonArray array;
+        for (size_t c = 0; c < m_option.max_consoles(); c++){
+            if (c < m_consoles.size()){
+                //  Active console: use the session (source of truth for extra option).
+                array.push_back(m_consoles[c].get()->to_json());
+            } else {
+                //  Inactive console: use the cached ConsoleSystemOption.
+                array.push_back(m_option[c].to_json());
+            }
+        }
+        obj["DeviceList"] = std::move(array);
+    }
+    return obj;
 }
 void MultiConsoleSystemSession::load_json(const JsonValue& json){
     {
