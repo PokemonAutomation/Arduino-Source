@@ -24,7 +24,8 @@ public:
         LockMode lock_while_program_is_running,
         EnableMode enable_mode = EnableMode::ALWAYS_ENABLED,
         bool show_restore_defaults_button = false,
-        ImageFloatBox box = {0.3, 0.3, 0.4, 0.4}
+        ImageFloatBox box = {0.3, 0.3, 0.4, 0.4},
+        bool default_expanded = true
     );
 
     operator ImageFloatBox() const{

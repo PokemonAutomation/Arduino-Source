@@ -23,13 +23,15 @@ BoxOption::BoxOption(
     LockMode lock_while_program_is_running,
     EnableMode enable_mode,
     bool show_restore_defaults_button,
-    ImageFloatBox box
+    ImageFloatBox box,
+    bool default_expanded
 )
     : GroupOption(
         std::move(label),
         lock_while_program_is_running,
         enable_mode,
-        show_restore_defaults_button
+        show_restore_defaults_button,
+        default_expanded
     )
     , X("<b>X Coordinate:</b>", LockMode::UNLOCK_WHILE_RUNNING, box.x, 0.0, 1.0)
     , Y("<b>Y Coordinate:</b>", LockMode::UNLOCK_WHILE_RUNNING, box.y, 0.0, 1.0)
