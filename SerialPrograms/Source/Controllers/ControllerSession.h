@@ -46,7 +46,7 @@ public:
     ~ControllerSession();
     ControllerSession(
         Logger& logger,
-        ControllerOption& option,
+        bool default_enable_mode,
         std::optional<size_t> index
     );
 
@@ -170,7 +170,7 @@ private:
 
 private:
     Logger& m_logger;
-    ControllerOption& m_option;
+    ControllerOption m_option;
     std::optional<size_t> m_index;
 
     Mutex m_reset_lock;

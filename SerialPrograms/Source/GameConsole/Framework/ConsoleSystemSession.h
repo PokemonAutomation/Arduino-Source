@@ -136,13 +136,13 @@ private:
         TaggedLogger logger;
         ControllerSession session;
 
-        ControllerEntry(TaggedLogger& p_logger, ControllerOption& option)
+        ControllerEntry(TaggedLogger& p_logger, bool default_enable_mode)
             : logger(p_logger)
-            , session(logger, option, std::nullopt)
+            , session(logger, default_enable_mode, std::nullopt)
         {}
-        ControllerEntry(TaggedLogger& p_logger, size_t p_controller_index, ControllerOption& option)
+        ControllerEntry(TaggedLogger& p_logger, size_t p_controller_index, bool default_enable_mode)
             : logger(p_logger, std::to_string(p_controller_index))
-            , session(logger, option, p_controller_index)
+            , session(logger, default_enable_mode, p_controller_index)
         {}
     };
     FixedLimitVector<ControllerEntry> m_controllers;

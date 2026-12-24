@@ -44,14 +44,14 @@ ControllerSession::~ControllerSession(){
 }
 ControllerSession::ControllerSession(
     Logger& logger,
-    ControllerOption& option,
+    bool default_enable_mode,
     std::optional<size_t> index
 )
     : m_logger(logger)
-    , m_option(option)
+    , m_option(default_enable_mode)
     , m_index(index)
     , m_options_locked(false)
-    , m_descriptor(option.descriptor())
+    , m_descriptor(m_option.descriptor())
     , m_connection(m_descriptor->open_connection(logger))
 {
     if (!m_connection){

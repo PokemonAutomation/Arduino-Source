@@ -72,10 +72,10 @@ ConsoleSystemSession::ConsoleSystemSession(
     , m_main_thread_utilization(new ThreadUtilizationStat(current_thread_handle(), "Main Qt Thread:"))
 {
     if (m_option.m_controllers.size() == 1){
-        m_controllers.emplace_back(m_logger, m_option.m_controllers[0]);
+        m_controllers.emplace_back(m_logger, m_option.m_controllers[0].m_default_enable_mode);
     }else{
         for (ControllerOption& controller : m_option.m_controllers){
-            m_controllers.emplace_back(m_logger, m_controllers.size(), controller);
+            m_controllers.emplace_back(m_logger, m_controllers.size(), controller.m_default_enable_mode);
         }
     }
 
