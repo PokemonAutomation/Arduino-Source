@@ -75,7 +75,8 @@ ConsoleSystemSession::ConsoleSystemSession(
         m_controllers.emplace_back(m_logger, true);
     }else{
         for (size_t c = 0; c < num_controllers; c++){
-            m_controllers.emplace_back(m_logger, m_controllers.size(), true);
+            //  Only the first controller is enabled by default.
+            m_controllers.emplace_back(m_logger, m_controllers.size(), c == 0);
         }
     }
 
