@@ -79,7 +79,7 @@ public:
     void add_console_count_lock(Listener& listener);
     void remove_console_count_lock(Listener& listener);
 
-    void set_active_consoles(size_t count);
+    void set_active_consoles(size_t count, bool sync_to_cache = true);
 
 
 public:

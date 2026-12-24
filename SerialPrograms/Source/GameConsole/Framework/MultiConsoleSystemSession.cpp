@@ -103,7 +103,7 @@ void MultiConsoleSystemSession::remove_console_count_lock(Listener& listener){
     m_count_locks.erase(&listener);
 }
 
-void MultiConsoleSystemSession::set_active_consoles(size_t count){
+void MultiConsoleSystemSession::set_active_consoles(size_t count, bool sync_to_cache){
 #if 0
     //  Can't skip this or first time JSON loading fails.
     {
@@ -130,8 +130,10 @@ void MultiConsoleSystemSession::set_active_consoles(size_t count){
         });
 
         //  Sync extra options to the cache before destroying sessions.
-        for (size_t c = 0; c < m_consoles.size(); c++){
-            m_option[c].m_extra_option_config = m_consoles[c]->extra_option_to_json();
+        if (sync_to_cache){
+            for (size_t c = 0; c < m_consoles.size(); c++){
+                m_option[c].m_extra_option_config = m_consoles[c]->extra_option_to_json();
+            }
         }
         m_consoles.reset(count);
         m_option.resize(count);
@@ -182,7 +184,7 @@ void MultiConsoleSystemSession::load_json(const JsonValue& json){
         m_option.load_json(json);
     }
 //    cout << "MultiConsoleSystemSession::load_json(): " << m_option.active_consoles() << endl;
-    set_active_consoles(m_option.active_consoles());
+    set_active_consoles(m_option.active_consoles(), false);
 }
 
 
