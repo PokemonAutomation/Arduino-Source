@@ -54,15 +54,18 @@ UnitTestRunner::UnitTestRunner(
 
 void UnitTestRunner::add_test(std::shared_ptr<const UnitTest> test){
     throw_if_cancelled();
+    const TestLogNameForms& log_name_forms = get_log_name_forms(m_log_name);
 
     if (test->name().empty()){
-        InternalProgramError(&m_logger, PA_CURRENT_FUNCTION, "Test name cannot be null.");
+        InternalProgramError(&m_logger, PA_CURRENT_FUNCTION,
+            log_name_forms.capitalized + " name cannot be null.");
     }
 
     {
         std::lock_guard<Mutex> lg(m_lock);
         if (m_test_by_name.contains(test->name())){
-            InternalProgramError(&m_logger, PA_CURRENT_FUNCTION, "Duplicate Test Name: " + test->name());
+            InternalProgramError(&m_logger, PA_CURRENT_FUNCTION, "Duplicate " +
+                log_name_forms.capitalized + " Name: " + test->name());
         }
         auto iter0 = m_test_by_name.end();
         auto iter1 = m_test_by_total_memory.end();
@@ -104,16 +107,17 @@ static size_t passed_test_log_interval(size_t total_tests){
 void UnitTestRunner::run(){
     const size_t total_tests = m_total_tests.load(std::memory_order_relaxed);
     const size_t interval = passed_test_log_interval(total_tests);
+    const TestLogNameForms& log_name_forms = get_log_name_forms(m_log_name);
     m_logger.log(
-        "Starting UnitTestRunner with:"
-        "\n    Tests: " + tostr_u_commas(total_tests) +
+        "Starting " + log_name_forms.capitalized + " Runner with:"
+        "\n    " + log_name_forms.capitalized_plural + ": " + tostr_u_commas(total_tests) +
         "\n    Max Memory: " + tostr_bytes(m_max_memory) +
         "\n    Max Threads: " + tostr_u_commas(m_max_threads) +
-        "\n    Passed Tests Logged: " + (interval == 1
+        "\n    Passed " + log_name_forms.capitalized_plural + " Logged: " + (interval == 1
             ? std::string("all")
-            : "1 in every " + tostr_u_commas(interval) + " finished tests"
+            : "1 in every " + tostr_u_commas(interval) + " finished " + log_name_forms.lowercase_plural
         ) +
-        "\n    Failed/Skipped Tests Logged: all"
+        "\n    Failed/Skipped " + log_name_forms.capitalized_plural + " Logged: all"
     );
 //    cout << "thread_loop() - start" << endl;
     std::unique_lock<Mutex> lg(m_lock);

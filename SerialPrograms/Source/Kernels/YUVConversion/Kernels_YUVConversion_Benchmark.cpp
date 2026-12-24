@@ -1,10 +1,13 @@
-/*  YUV Conversion Benchmark Tests
+/*  YUV Conversion Benchmarks
  *
  *  From: https://github.com/PokemonAutomation/
  *
  *  Benchmarks the YUV to RGB kernels of `frame_to_ImageRGB32()` against Qt's own
- *  `QVideoFrame::toImage()`, one 3840x2160 frame at a time on one thread. Each test
- *  always passes: it logs how long the conversion takes and returns success.
+ *  `QVideoFrame::toImage()`, one 3840x2160 frame at a time on one thread. Each
+ *  benchmark always passes: it logs how long the conversion takes and returns the time
+ *  as the message of its result.
+ *  Run them with "--benchmark-substring YUVConversion", see Tests/CommandLineTests.h.
+ *  `Kernels_YUVConversion_Tests.cpp` has the unit tests that check the converted pixels.
  *
  *  The `QVideoFrame`s need no video feed: each one wraps plain memory through a
  *  `QAbstractVideoBuffer` of our own (see `BenchmarkVideoBuffer`), which is all
@@ -45,7 +48,7 @@ namespace{
 
 
 
-//  One implementation of the YUV kernels: its name in the test names, and its function
+//  One implementation of the YUV kernels: its name in the benchmark names, and its function
 //  for each layout. The same struct `Kernels_YUVConversion_Tests.cpp` uses.
 struct YUVConversionImplementation{
     std::string name;
@@ -104,21 +107,11 @@ constexpr size_t BENCHMARK_WIDTH = 3840;
 constexpr size_t BENCHMARK_HEIGHT = 2160;
 
 //  Conversions to run before timing, to warm up caches and branch predictors, and
-//  timed conversions to average over. Every kernel converts one 4K frame in single
-//  digit milliseconds, and Qt's takes tens, so 20 timed frames keep each test under
-//  about a second even for the slowest.
+//  timed conversions to average over. In an optimized build, one 4K frame takes from
+//  about a millisecond (SIMD kernels) to a few tens of milliseconds, so one benchmark takes
+//  up to about a second. In an unoptimized build it can take about 20 seconds.
 constexpr size_t BENCHMARK_WARMUP_ITERATIONS = 2;
 constexpr size_t BENCHMARK_ITERATIONS = 20;
-
-//  Threads this benchmark claims from `ParallelUnitTestRunner`, which caps how many
-//  tests run at once (`std::thread::hardware_concurrency() * 2` by default). The runner
-//  dispatches a test that does not fit its thread limit only when no other test is
-//  running, and once a test is running, nothing else can start while it does. So a
-//  test that claims more threads than any machine has runs on an otherwise idle
-//  machine, alone: the right way to time one conversion at a time. There is no flag
-//  for this; other tests, like the socket and HTTP server ones, claim extra threads
-//  the same way.
-constexpr size_t BENCHMARK_ISOLATION_THREADS = size_t(1) << 40;
 
 //  The coefficients `frame_to_ImageRGB32()` uses for a frame that declares nothing:
 //  an undeclared frame taller than 576 is BT.709, and the range defaults to limited.
@@ -314,7 +307,7 @@ struct BenchmarkTiming{
 //  Run `convert()` once per iteration, skipping the first `BENCHMARK_WARMUP_ITERATIONS`,
 //  and time each remaining call with `std::chrono::steady_clock()`. `convert()` must be
 //  single-threaded: the kernels are, and `toImage()` converts on its caller's thread
-//  when there is no rendering backend, which there is not in a unit test.
+//  when there is no rendering backend, which there is not in a benchmark run.
 template<typename Convert>
 BenchmarkTiming time_conversions(Convert&& convert){
     std::vector<double> times_ms;
@@ -352,9 +345,7 @@ public:
         : UnitTest("Kernels::YUVConversion Benchmark - " + implementation.name + " - " + get_format_name(format))
         , m_implementation(implementation)
         , m_format(format)
-    {
-        m_threads = BENCHMARK_ISOLATION_THREADS;
-    }
+    {}
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         BenchmarkYUVFrame frame(m_format);
@@ -379,12 +370,13 @@ public:
             m_sink += image.data()[BENCHMARK_WIDTH * BENCHMARK_HEIGHT / 2];
         });
 
+        const std::string timing_text = timing_to_string(timing);
         logger.log(std::format(
             "{}: 3840x2160 {} -> RGB32, one thread: {}",
             name(), get_format_name(m_format),
-            timing_to_string(timing)
+            timing_text
         ), COLOR_DARKGREEN);
-        return true;
+        return UnitTestResult(UnitTestResult::PASSED, timing_text);
     }
 
 private:
@@ -399,9 +391,7 @@ public:
     Benchmark_QVideoFrameToImage(BenchmarkFormat format)
         : UnitTest("Kernels::YUVConversion Benchmark - Qt toImage() - " + get_format_name(format))
         , m_format(format)
-    {
-        m_threads = BENCHMARK_ISOLATION_THREADS;
-    }
+    {}
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         BenchmarkYUVFrame frame(m_format);
@@ -426,12 +416,13 @@ public:
             m_sink += image.isNull();
         });
 
+        const std::string timing_text = timing_to_string(timing);
         logger.log(std::format(
             "{}: 3840x2160 {} -> QImage via QVideoFrame::toImage(), one thread: {}",
             name(), get_format_name(m_format),
-            timing_to_string(timing)
+            timing_text
         ), COLOR_DARKGREEN);
-        return true;
+        return UnitTestResult(UnitTestResult::PASSED, timing_text);
     }
 
 private:
@@ -456,7 +447,7 @@ private:
 
 
 
-void add_tests_YUVConversion_Benchmark(UnitTestDatabase& database){
+void add_benchmarks_YUVConversion(UnitTestDatabase& database){
     std::vector<YUVConversionImplementation> implementations{
         PA_MAKE_YUV_IMPLEMENTATION(Default),
     };

@@ -63,6 +63,7 @@
 #include "VideoGames/PokemonFRLG/PokemonFRLG_Tests.h"
 #include "VideoGames/PokemonRSE/PokemonRSE_Tests.h"
 
+#include "ComputerPrograms_BenchmarkRunner.h"
 #include "ComputerPrograms_UnitTestRunner.h"
 
 namespace PokemonAutomation{
@@ -138,6 +139,8 @@ const UnitTestDatabase& UNIT_TESTS_ALL(){
     static UnitTestDatabase database = make_UNIT_TESTS_ALL();
     return database;
 }
+
+
 StringSelectDatabase make_TEST_DATABASE(){
     StringSelectDatabase database;
     for (auto& test : UNIT_TESTS_ALL()){
@@ -153,22 +156,6 @@ const std::shared_ptr<const StringSelectDatabase>& TEST_DATABASE(){
 
 
 namespace{
-
-//  For each test in `UNIT_TESTS_ALL()` whose name contains `filter`, in name order, call
-//  `add_test(test)`. An empty `filter` matches all the tests. Return the number of tests
-//  visited.
-template <class AddTest>
-size_t add_tests_matching(const std::string& filter, AddTest&& add_test){
-    size_t count = 0;
-    for (const auto& test : UNIT_TESTS_ALL()){
-        if (filter.empty() || test.first.contains(filter)){
-            count++;
-            add_test(test.second);
-        }
-    }
-    return count;
-}
-
 
 void enable_and_log_test_image_distortions(Logger& logger){
     enable_test_image_distortions(UNIT_TEST_RESOURCE_PATH());
@@ -325,7 +312,7 @@ void UnitTestRunner::on_config_value_changed(void* object){
         std::string name = SUBSTRING_TEST;
         TESTS_TO_RUN.set("");
         size_t num_shown = 0;
-        size_t count = add_tests_matching(name, [&](std::shared_ptr<const UnitTest> test){
+        size_t count = UNIT_TESTS_ALL().for_each_matching(name, [&](std::shared_ptr<const UnitTest> test){
             if (++num_shown <= MAX_NUM_TESTS_TO_SHOWN){
                 TESTS_TO_RUN.append(test->name() + "\n");
             }
@@ -371,7 +358,7 @@ void UnitTestRunner::program(ProgramEnvironment& env, CancellableScope& scope){
     const UnitTestDatabase& all_tests = UNIT_TESTS_ALL();
 
     auto add_matching = [&](const std::string& filter){
-        add_tests_matching(filter, [&](std::shared_ptr<const UnitTest> test){
+        all_tests.for_each_matching(filter, [&](std::shared_ptr<const UnitTest> test){
             runner.add_test(test);
         });
     };
@@ -468,30 +455,43 @@ bool CommandLineUnitTestRunner::run(bool augment_color_distortions, const std::s
             return true;
         }
     }
+    return run_matching(UNIT_TESTS_ALL(), test_substring, TestLogName::UNIT_TEST, 0);
+}
+bool CommandLineUnitTestRunner::run_benchmarks(const std::string& benchmark_substring){
+    return run_matching(BENCHMARKS_ALL(), benchmark_substring, TestLogName::BENCHMARK, BENCHMARK_MAX_THREADS);
+}
+bool CommandLineUnitTestRunner::run_matching(
+    const UnitTestDatabase& database, const std::string& substring,
+    TestLogName log_name, size_t max_threads
+){
+    const TestLogNameForms& log_name_forms = get_log_name_forms(log_name);
 
     //  Uncapped pool: the runner caps the # of concurrently running tests itself, and
     //  dispatch_now_blocking() would stall the dispatcher once a capped pool saturates.
     PokemonAutomation::UnitTestRunner runner(
         m_logger,
-        GlobalThreadPools::unlimited_normal()
+        GlobalThreadPools::unlimited_normal(),
+        0,
+        max_threads
     );
+    runner.set_log_name(log_name);
     runner.add_listener(*this);
-    size_t num_matching = add_tests_matching(test_substring, [&](std::shared_ptr<const UnitTest> test){
+    size_t num_matching = database.for_each_matching(substring, [&](std::shared_ptr<const UnitTest> test){
         runner.add_test(test);
     });
-    if (!test_substring.empty()){
+    if (!substring.empty()){
         if (num_matching == 0){
-            m_logger.log("No test name contains \"" + test_substring + "\". No tests will be run.", COLOR_ORANGE);
+            m_logger.log("No " + log_name_forms.lowercase + " name contains \"" + substring + "\". No " + log_name_forms.lowercase_plural + " will be run.", COLOR_ORANGE);
         }else{
-            m_logger.log("Running the " + tostr_u_commas(num_matching) + " tests whose name contains \"" + test_substring + "\"");
+            m_logger.log("Running the " + tostr_u_commas(num_matching) + " " + log_name_forms.lowercase_plural + " whose name contains \"" + substring + "\"");
         }
     }
     runner.run();
 
     const bool any_failed = m_failed_tests.load(std::memory_order_acquire) > 0;
-    //  At Error when a test failed, so `--log-level error` still prints this summary.
+    //  At Error when anything failed, so `--log-level error` still prints this summary.
     m_logger.log(
-        "Tests Finished:"
+        log_name_forms.capitalized_plural + " Finished:"
         "\n    Passed:  " + tostr_u_commas(m_passed_tests.load(std::memory_order_acquire)) +
         "\n    Failed:  " + tostr_u_commas(m_failed_tests.load(std::memory_order_acquire)) +
         "\n    Skipped: " + tostr_u_commas(m_skipped_tests.load(std::memory_order_acquire)),

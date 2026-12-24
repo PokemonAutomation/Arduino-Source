@@ -43,7 +43,10 @@ void add_tests(UnitTestDatabase& database){
     SpikeConvolution::add_tests(database);
     add_tests_Waterfill(database);
     add_tests_YUVConversion(database);
-    add_tests_YUVConversion_Benchmark(database);
+}
+
+void add_benchmarks(UnitTestDatabase& database){
+    add_benchmarks_YUVConversion(database);
 }
 
 

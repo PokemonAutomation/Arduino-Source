@@ -85,6 +85,7 @@ private:
 
 
 
+//  Runs the unit tests or the benchmarks for the command line, see Tests/CommandLineTests.h.
 class CommandLineUnitTestRunner : public PokemonAutomation::UnitTestRunner::Listener{
 public:
     CommandLineUnitTestRunner(Logger& logger)
@@ -104,8 +105,23 @@ public:
     //  mode). If nothing matches, no test runs and a warning is logged.
     bool run(bool augment_color_distortions, const std::string& test_substring);
 
+    //  Run the benchmarks, one at a time. Return true if any benchmark failed.
+    //  If `benchmark_substring` is not empty, only run the benchmarks whose name contains that
+    //  substring (case sensitive). If nothing matches, no benchmark runs and a warning is logged.
+    bool run_benchmarks(const std::string& benchmark_substring);
+
 
 private:
+    //  Run the tests in `database` whose name contains `substring` (all of them if it is empty),
+    //  then log a summary. Return true if any test failed.
+    //  `log_name` sets whether the log says "test" or "benchmark".
+    //  `max_threads` is the thread limit of the runner, 0 for the runner's default. With 1, the
+    //  tests run one at a time.
+    bool run_matching(
+        const UnitTestDatabase& database, const std::string& substring,
+        TestLogName log_name, size_t max_threads
+    );
+
     virtual void on_test_finished(
         std::shared_ptr<const UnitTest> test,
         UnitTestResult result

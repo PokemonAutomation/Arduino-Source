@@ -995,6 +995,8 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonTools/VisualDetectors/ImageMatchDetector.h
     Source/ComputerPrograms/ComputerProgram.cpp
     Source/ComputerPrograms/ComputerProgram.h
+    Source/ComputerPrograms/ComputerPrograms_BenchmarkRunner.cpp
+    Source/ComputerPrograms/ComputerPrograms_BenchmarkRunner.h
     Source/ComputerPrograms/ComputerPrograms_UnitTestRunner.cpp
     Source/ComputerPrograms/ComputerPrograms_UnitTestRunner.h
     Source/ComputerPrograms/Framework/ComputerProgramSession.cpp

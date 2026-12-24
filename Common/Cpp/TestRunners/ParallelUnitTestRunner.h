@@ -22,7 +22,32 @@ namespace PokemonAutomation{
 
 
 
-//  Run unit tests in parallel, within a memory and a thread limit.
+//  What the log of a `UnitTestRunner` calls each item it runs.
+enum class TestLogName{
+    UNIT_TEST,
+    BENCHMARK,
+};
+
+//  The word forms of a `TestLogName`, used to build log lines.
+struct TestLogNameForms{
+    //  Inside a sentence, e.g. "benchmark" and "benchmarks".
+    std::string lowercase;
+    std::string lowercase_plural;
+    //  At the start of a line, e.g. "Benchmark" and "Benchmarks".
+    std::string capitalized;
+    std::string capitalized_plural;
+};
+
+inline const TestLogNameForms UNIT_TEST_LOG_NAME_FORMS{"test", "tests", "Test", "Tests"};
+inline const TestLogNameForms BENCHMARK_LOG_NAME_FORMS{"benchmark", "benchmarks", "Benchmark", "Benchmarks"};
+
+//  Given a `TestLogName`, return its word forms.
+inline const TestLogNameForms& get_log_name_forms(TestLogName log_name){
+    return log_name == TestLogName::BENCHMARK ? BENCHMARK_LOG_NAME_FORMS : UNIT_TEST_LOG_NAME_FORMS;
+}
+
+
+//  Run unit tests or benchmarks in parallel, within a memory and a thread limit.
 class UnitTestRunner final : public CancellableScope{
 public:
     static constexpr size_t MAX_PASSED_TESTS_TO_LOG = 100;
@@ -68,6 +93,12 @@ public:
         size_t max_threads = 0
     );
 
+    //  Set what the log calls the tests, e.g. "Benchmarks: 18" instead of "Tests: 18".
+    //  The default is `TestLogName::UNIT_TEST`. Call it before `add_test()` and `run()`.
+    void set_log_name(TestLogName log_name){
+        m_log_name = log_name;
+    }
+
     template <typename TestType, class... Args>
     void add_test(Args&&... args){
         add_test(std::make_shared<const TestType>(std::forward<Args>(args)...));
@@ -93,6 +124,8 @@ private:
 private:
     Logger& m_logger;
     ThreadPool& m_thread_pool;
+
+    TestLogName m_log_name = TestLogName::UNIT_TEST;
 
     //  # of tests added by `add_test()`
     std::atomic<size_t> m_total_tests = 0;
