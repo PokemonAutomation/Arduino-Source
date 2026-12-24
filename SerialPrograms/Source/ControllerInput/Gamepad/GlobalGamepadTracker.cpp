@@ -39,6 +39,9 @@ void GamepadTracker::start(){
     }
     //  Qt owns the window/event loop. SDL only owns joystick input.
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    //  SDL would otherwise catch SIGINT and SIGTERM and turn them into quit
+    //  events that nothing here reads, so Ctrl+C and kill did nothing.
+    SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)){
         global_logger_tagged().log(
             std::string("Gamepad initialization failed: ") + SDL_GetError(),
