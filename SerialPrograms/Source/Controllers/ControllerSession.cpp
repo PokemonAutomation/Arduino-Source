@@ -120,6 +120,10 @@ void ControllerSession::save(ControllerOption& option) const{
     option = m_option;
 }
 void ControllerSession::load(const ControllerOption& option){
+    {
+        WriteSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
+        m_option = option;
+    }
     set_device(option.descriptor());
 }
 

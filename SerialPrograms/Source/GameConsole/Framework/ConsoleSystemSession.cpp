@@ -120,7 +120,9 @@ JsonValue ConsoleSystemSession::to_json() const{
     m_video.save(option.m_video);
     m_audio.save(option.m_audio);
     m_overlay.save(option.m_overlay);
-    option.m_controllers = m_option.m_controllers;
+    for (size_t c = 0; c < m_controllers.size(); c++){
+        m_controllers[c].session.save(option.m_controllers[c]);
+    }
     if (m_extra_option){
         option.m_extra_option_config = m_extra_option->to_json();
     }
