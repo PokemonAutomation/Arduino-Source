@@ -68,6 +68,10 @@ public:
     std::string start_program       (uint64_t program_id);
     std::string stop_program        (uint64_t program_id);
 
+    //  Serialize the panel's configuration as JSON into `config`.
+    //  Returns an error string (empty on success).
+    std::string get_config(uint64_t panel_id, std::string& config);
+
 
 public:
     std::string run_controller_command(
@@ -109,10 +113,12 @@ public:
     //  `remove_panel()` before it destroys the panel.
     //  - panel_id: a unique ID for the panel, generated via `new_panel_id()`.
     //  - name: panel or program name.
+    //  - panel: the pointer to the panel interface.
     //  - program: if it's a program panel, the pointer to the program interface.
     void add_panel(
         uint64_t panel_id,
         std::string name,
+        TrackablePanel* panel,
         TrackableProgram* program
     );
     void remove_panel(uint64_t panel_id);
@@ -151,6 +157,7 @@ private:
 private:
     struct PanelData{
         std::string name;
+        TrackablePanel* panel;
         TrackableProgram* program;
     };
 
