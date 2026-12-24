@@ -135,6 +135,7 @@ void MultiConsoleSystemSession::set_active_consoles(size_t count, bool sync_to_c
                 m_consoles[c]->save(m_option[c]);
             }
         }
+
         m_consoles.reset(count);
         m_option.resize(count);
         for (size_t c = 0; c < count; c++){
@@ -149,7 +150,7 @@ void MultiConsoleSystemSession::set_active_consoles(size_t count, bool sync_to_c
             );
         }
 
-        //  Load extra options from the cache into the new sessions.
+        //  Load state from cache.
         for (size_t c = 0; c < count; c++){
             m_consoles[c]->load(m_option[c]);
         }
