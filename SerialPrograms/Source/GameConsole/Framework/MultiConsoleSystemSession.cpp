@@ -73,6 +73,7 @@ MultiConsoleSystemSession::MultiConsoleSystemSession(
                 m_extra_option_factory ? m_extra_option_factory(c) : nullptr
             )
         );
+        m_consoles.back()->load(m_option[c]);
     }
 }
 
