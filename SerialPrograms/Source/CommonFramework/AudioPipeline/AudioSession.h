@@ -17,6 +17,7 @@
 #define PokemonAutomation_AudioPipeline_AudioSession_H
 
 #include "Common/Cpp/ListenerSet.h"
+#include "Common/Cpp/Concurrency/SpinLock.h"
 #include "Common/Cpp/Concurrency/Watchdog.h"
 #include "Spectrum/FFTStreamer.h"
 #include "Spectrum/AudioSpectrumHolder.h"
@@ -108,6 +109,13 @@ private:
     std::unique_ptr<AudioPassthroughPair> m_devices;
 
     mutable Mutex m_lock;
+    //  Short-duration lock protecting m_option only. m_lock is the general
+    //  state-change lock (held across device configuration and listener
+    //  callbacks). Acquisition order when both are needed:
+    //      m_lock -> m_option_lock.
+    //  SpinLockMRSW is not reentrant, so m_option_lock must never be held
+    //  across a listener callback or another m_option_lock acquisition.
+    mutable SpinLockMRSW m_option_lock;
 
     ListenerSet<StateListener> m_listeners;
 
