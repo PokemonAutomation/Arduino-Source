@@ -135,7 +135,8 @@ VideoFormatSet VideoSession::supported_formats() const{
 
 void VideoSession::save(VideoSourceOption& option) const{
     auto scope = m_sanitizer.check_scope();
-    ReadSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
+    //  Pure m_option copy; short lock, no state change.
+    ReadSpinLock lg(m_option_lock, PA_CURRENT_FUNCTION);
     option = m_option;
 }
 void VideoSession::load(const VideoSourceOption& option){
@@ -227,9 +228,15 @@ void VideoSession::internal_reset(){
     m_logger.log("Resetting the video...", COLOR_GREEN);
     m_state_listeners.run_method(&StateListener::pre_shutdown);
 
-    Resolution resolution = m_option.m_resolution;
-    VideoFormat format = m_option.m_format;
-    FramesPerSecond fps = m_option.m_fps;
+    Resolution resolution;
+    VideoFormat format;
+    FramesPerSecond fps;
+    {
+        ReadSpinLock lg(m_option_lock, PA_CURRENT_FUNCTION);
+        resolution = m_option.m_resolution;
+        format = m_option.m_format;
+        fps = m_option.m_fps;
+    }
     std::unique_ptr<VideoSource> source;
     {
         WriteSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
@@ -251,10 +258,13 @@ void VideoSession::internal_reset(){
     }
 
     {
-        WriteSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
+        WriteSpinLock olg(m_option_lock, PA_CURRENT_FUNCTION);
         m_option.m_resolution = resolution;
         m_option.m_format = format;
         m_option.m_fps = fps;
+    }
+    {
+        WriteSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
         m_video_source = std::move(source);
     }
 
@@ -271,11 +281,16 @@ void VideoSession::internal_set_source(
 ){
     auto scope = m_sanitizer.check_scope();
     m_logger.log("Changing video...", COLOR_GREEN);
-    if (*m_descriptor == *device && !m_descriptor->should_reload() &&
-        m_option.m_resolution == resolution &&
-        m_option.m_format == format &&
-        m_option.m_fps == fps
-    ){
+    bool same_settings;
+    {
+        ReadSpinLock lg(m_option_lock, PA_CURRENT_FUNCTION);
+        same_settings =
+            m_option.m_resolution == resolution &&
+            m_option.m_format == format &&
+            m_option.m_fps == fps
+        ;
+    }
+    if (*m_descriptor == *device && !m_descriptor->should_reload() && same_settings){
         return;
     }
 
@@ -292,12 +307,19 @@ void VideoSession::internal_set_source(
         source.reset();
     }
     {
-        WriteSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
+        WriteSpinLock olg(m_option_lock, PA_CURRENT_FUNCTION);
         m_option.set_descriptor(device);
+    }
+    {
+        WriteSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
         m_descriptor = device;
     }
 
-    Resolution desired_resolution = resolution ? resolution : m_option.m_resolution;
+    Resolution desired_resolution;
+    {
+        ReadSpinLock lg(m_option_lock, PA_CURRENT_FUNCTION);
+        desired_resolution = resolution ? resolution : m_option.m_resolution;
+    }
 //    cout << "desired_resolution = " << desired_resolution.to_string() << endl;
     source = device->make_VideoSource(m_logger, desired_resolution, format, fps);
     if (source){
@@ -309,10 +331,13 @@ void VideoSession::internal_set_source(
     }
 
     {
-        WriteSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
+        WriteSpinLock olg(m_option_lock, PA_CURRENT_FUNCTION);
         m_option.m_resolution = resolution;
         m_option.m_format = format;
         m_option.m_fps = fps;
+    }
+    {
+        WriteSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
         m_video_source = std::move(source);
     }
 
@@ -324,7 +349,12 @@ void VideoSession::internal_set_source(
 void VideoSession::internal_set_resolution(Resolution resolution){
     auto scope = m_sanitizer.check_scope();
     m_logger.log("Changing resolution...", COLOR_GREEN);
-    if (m_option.m_resolution == resolution){
+    bool same_setting;
+    {
+        ReadSpinLock lg(m_option_lock, PA_CURRENT_FUNCTION);
+        same_setting = m_option.m_resolution == resolution;
+    }
+    if (same_setting){
         return;
     }
 
@@ -341,10 +371,15 @@ void VideoSession::internal_set_resolution(Resolution resolution){
         source.reset();
     }
 
+    VideoFormat option_format;
+    {
+        ReadSpinLock lg(m_option_lock, PA_CURRENT_FUNCTION);
+        option_format = m_option.m_format;
+    }
     source = m_descriptor->make_VideoSource(
         m_logger,
         resolution,
-        m_option.m_format,
+        option_format,
         0   //  Intentionally force the default FPS.
     );
     VideoFormat format = VideoFormat::OTHER;
@@ -358,10 +393,13 @@ void VideoSession::internal_set_resolution(Resolution resolution){
     }
 
     {
-        WriteSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
+        WriteSpinLock olg(m_option_lock, PA_CURRENT_FUNCTION);
         m_option.m_resolution = resolution;
         m_option.m_format = format;
         m_option.m_fps = fps;
+    }
+    {
+        WriteSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
         m_video_source = std::move(source);
     }
 
@@ -373,7 +411,12 @@ void VideoSession::internal_set_resolution(Resolution resolution){
 void VideoSession::internal_set_format(VideoFormat format, FramesPerSecond fps){
     auto scope = m_sanitizer.check_scope();
     m_logger.log("Changing format...", COLOR_GREEN);
-    if (m_option.m_format == format && m_option.m_fps == fps){
+    bool same_settings;
+    {
+        ReadSpinLock lg(m_option_lock, PA_CURRENT_FUNCTION);
+        same_settings = m_option.m_format == format && m_option.m_fps == fps;
+    }
+    if (same_settings){
         return;
     }
 
@@ -390,7 +433,12 @@ void VideoSession::internal_set_format(VideoFormat format, FramesPerSecond fps){
         source.reset();
     }
 
-    source = m_descriptor->make_VideoSource(m_logger, m_option.m_resolution, format, fps);
+    Resolution option_resolution;
+    {
+        ReadSpinLock lg(m_option_lock, PA_CURRENT_FUNCTION);
+        option_resolution = m_option.m_resolution;
+    }
+    source = m_descriptor->make_VideoSource(m_logger, option_resolution, format, fps);
     if (source){
         format = source->current_format();
         fps = source->current_fps();
@@ -399,9 +447,12 @@ void VideoSession::internal_set_format(VideoFormat format, FramesPerSecond fps){
     }
 
     {
-        WriteSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
+        WriteSpinLock olg(m_option_lock, PA_CURRENT_FUNCTION);
         m_option.m_format = format;
         m_option.m_fps = fps;
+    }
+    {
+        WriteSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
         m_video_source = std::move(source);
     }
 

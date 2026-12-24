@@ -235,6 +235,13 @@ private:
     Logger& m_logger;
     VideoSourceOption m_option;
 
+    //  Guards m_option (the serialized configuration state). Short-duration lock:
+    //  held only over individual m_option reads/writes, never across listener
+    //  callbacks or make_VideoSource() calls, and never at the same time as
+    //  m_state_lock (which guards the live video source). SpinLockMRSW is not
+    //  reentrant.
+    mutable SpinLockMRSW m_option_lock;
+
     mutable SpinLock m_fps_lock;
     EventRateTracker m_fps_tracker_source;
     EventRateTracker m_fps_tracker_rendered;
