@@ -5,6 +5,12 @@ on:
   workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    # Skip PRs that change only documentation or helper scripts: the build and tests use none of these files.
+    paths-ignore:
+      - '**/*.md'
+      - 'LICENSE'
+      - 'SerialPrograms/BuildInstructions/**'
+      - 'SerialPrograms/Scripts/**'
 
 # When a new event arrives on the same ref (e.g. a new commit pushed to a PR),
 # immediately cancel the in-progress workflow started by the older event.
