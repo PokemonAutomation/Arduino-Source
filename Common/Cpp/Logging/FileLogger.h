@@ -10,6 +10,7 @@
 #define PokemonAutomation_Logging_FileLogger_H
 
 #include <deque>
+#include <atomic>
 #include "Common/Cpp/Concurrency/Mutex.h"
 #include "Common/Cpp/Concurrency/ConditionVariable.h"
 #include "Common/Cpp/Concurrency/AsyncTask.h"
@@ -34,6 +35,7 @@ struct FileLoggerConfig{
 // 2. Supports log rotation when the file exceeds a configured size
 // 3. Notifies registered listeners when a log message is written (for UI integration)
 // 4. Keeps track of recent log lines for retrieval via get_last()
+// 5. Writes only lines at or above a minimum level, see `set_min_level()`
 //
 // The Listener interface allows GUI components to receive log messages
 // without the core logger depending on GUI.
@@ -47,9 +49,13 @@ public:
     ~FileLogger();
     void stop() noexcept;
 
+    // Set the minimum level of the lines written to the file.
+    // Before this function is called, the default log level is `LogLevel::Debug`.
+    void set_min_level(LogLevel level);
+
     // Log one line to file.
     // Implemented Logger interface.
-    // The file keeps lines of every level, ignoring param `level`.
+    // Skip the line if `level` is below the minimum level, see `set_min_level()`.
     virtual void log(
         const std::string& msg,
         Color color = Color(),
@@ -57,7 +63,7 @@ public:
     ) override;
     // Log one line to file.
     // Implemented Logger interface.
-    // The file keeps lines of every level, ignoring param `level`.
+    // Skip the line if `level` is below the minimum level, see `set_min_level()`.
     virtual void log(
         std::string&& msg,
         Color color = Color(),
@@ -84,6 +90,9 @@ private:
 private:
     FileLoggerConfig m_config;
     FileIO m_file;
+
+    // Lines below this level are not written.
+    std::atomic<LogLevel> m_min_level = LogLevel::Debug;
 
     mutable Mutex m_lock;
     ConditionVariable m_cv;

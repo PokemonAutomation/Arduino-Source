@@ -12,6 +12,8 @@
 #include "Common/Cpp/ColoredText.h"
 #include "Common/Cpp/Containers/Pimpl.tpp"
 #include "Common/Cpp/LifetimeSanitizer.h"
+#include "Common/Cpp/Logging/FileLogger.h"
+#include "Common/Cpp/Logging/GlobalLogger.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
 #include "Common/Cpp/Json/JsonValue.h"
 #include "Common/Cpp/Json/JsonArray.h"
@@ -50,6 +52,7 @@ GlobalSettings& GlobalSettings::instance(){
 }
 GlobalSettings::~GlobalSettings(){
     ENABLE_LIFETIME_SANITIZER0.remove_listener(*this);
+    LOG_FILE_LEVEL.remove_listener(*this);
     OPEN_BASE_FOLDER_BUTTON.remove_listener(static_cast<ButtonListener&>(*this));
 }
 GlobalSettings::GlobalSettings()
@@ -128,6 +131,19 @@ GlobalSettings::GlobalSettings()
             {LogLevel::Warning,     "warning",      "Warning: show warning and other logs below"},
             {LogLevel::Error,       "error",        "Error: show error and critical logs"},
             {LogLevel::Critical,    "critical",     "Critical: show only critical logs"},
+        },
+        LockMode::UNLOCK_WHILE_RUNNING,
+        LogLevel::Debug
+    )
+    , LOG_FILE_LEVEL(
+        "<b>Log file level:</b>",
+        {
+            {LogLevel::Verbose,     "verbose",      "Verbose: write every possible log line. Generate huge log files."},
+            {LogLevel::Debug,       "debug",        "Debug: write debug and other logs below"},
+            {LogLevel::Info,        "info",         "Info: write info and other logs below"},
+            {LogLevel::Warning,     "warning",      "Warning: write warning and other logs below"},
+            {LogLevel::Error,       "error",        "Error: write error and critical logs"},
+            {LogLevel::Critical,    "critical",     "Critical: write only critical logs"},
         },
         LockMode::UNLOCK_WHILE_RUNNING,
         LogLevel::Debug
@@ -219,6 +235,7 @@ GlobalSettings::GlobalSettings()
     PA_ADD_OPTION(LOG_WINDOW_SIZE);
     PA_ADD_OPTION(LOG_WINDOW_STARTUP);
     PA_ADD_OPTION(LOG_WINDOW_LEVEL);
+    PA_ADD_OPTION(LOG_FILE_LEVEL);
 
     PA_ADD_OPTION(KEYBOARD_CONTROLS_LAYOUT);
     PA_ADD_OPTION(DEVICE_ALIASES);
@@ -268,6 +285,7 @@ GlobalSettings::GlobalSettings()
 
     GlobalSettings::on_config_value_changed(this);
     ENABLE_LIFETIME_SANITIZER0.add_listener(*this);
+    LOG_FILE_LEVEL.add_listener(*this);
     OPEN_BASE_FOLDER_BUTTON.add_listener(static_cast<ButtonListener&>(*this));
 }
 
@@ -324,6 +342,18 @@ void GlobalSettings::load_json(const JsonValue& json){
 
 
 void GlobalSettings::on_config_value_changed(void* object){
+    //  `object` is the option whose value changed. An enum option reports it as its
+    //  `IntegerEnumDropdownCell` base, so compare against that base's address.
+    const IntegerEnumDropdownCell& log_file_level_cell = LOG_FILE_LEVEL;
+    if (object == &log_file_level_cell){
+        //  Write to the log file only the lines at or above the chosen level.
+        //  This runs when the settings file is read, and each time the user picks a new
+        //  level. Until then, the file logger uses its own default level, Debug, which
+        //  is also LOG_FILE_LEVEL's default.
+        global_file_logger().set_min_level(LOG_FILE_LEVEL);
+        return;
+    }
+
     bool enabled = ENABLE_LIFETIME_SANITIZER0;
     if (enabled){
         global_logger_tagged().log("LifeTime Sanitizer: Enabled", COLOR_BLUE);
