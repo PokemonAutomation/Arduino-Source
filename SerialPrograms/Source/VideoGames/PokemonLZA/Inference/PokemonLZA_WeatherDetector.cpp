@@ -292,8 +292,10 @@ bool WeatherIconDetector::detect(const ImageViewRGB32& screen){
     static const std::vector<std::pair<uint32_t, uint32_t>> LIGHT_FILTERS = {
         {0xff707070, 0xffffffff},
     };
+    //  The blue background around the sun icon. Its blue channel goes down to about 95
+    //  on the darkest capture cards.
     static const std::vector<std::pair<uint32_t, uint32_t>> BLUE_FILTERS = {
-        {0xff143769, 0xff6991be},
+        {combine_rgb(20, 55, 85), combine_rgb(105, 145, 190)},
     };
     const auto& filters =
         m_type == WeatherIconType::Clear || m_type == WeatherIconType::Sunny
