@@ -49,8 +49,7 @@ public:
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         const Resolution resolution(64, 48);
 
-        VideoOverlayOption option;
-        VideoOverlaySession session(logger, option);
+        VideoOverlaySession session(logger);
 
         std::vector<std::string> errors;
         ImageRGB32 image = draw_overlay(session, resolution);
@@ -89,8 +88,7 @@ public:
         const Resolution resolution(16, 16);
         const uint32_t BOX_COLOR = 0xff00ff00;
 
-        VideoOverlayOption option;
-        VideoOverlaySession session(logger, option);
+        VideoOverlaySession session(logger);
         //  `add_box()` stores a pointer to the box, so the box must outlive
         //  the session.
         const OverlayBox box(Color(BOX_COLOR), ImageFloatBox(0.25, 0.25, 0.5, 0.5), "");
@@ -134,8 +132,7 @@ public:
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         const Resolution resolution(16, 16);
 
-        VideoOverlayOption option;
-        VideoOverlaySession session(logger, option);
+        VideoOverlaySession session(logger);
         session.set_enabled_log(true);
         session.add_log("hello");
 
@@ -189,8 +186,7 @@ public:
         const Resolution resolution(30, 12);
         const uint32_t BOX_COLOR = 0xff0000ff;
 
-        VideoOverlayOption option;
-        VideoOverlaySession session(logger, option);
+        VideoOverlaySession session(logger);
         //  `add_box()` stores a pointer to the box, so the box must outlive
         //  the session.
         const OverlayBox box(Color(BOX_COLOR), ImageFloatBox(0.2, 0.2, 0.6, 0.6), "");
@@ -231,8 +227,7 @@ public:
         const Resolution resolution(48, 32);
         const uint32_t BOX_COLOR = 0xff00ff00;
 
-        VideoOverlayOption option;
-        VideoOverlaySession session(logger, option);
+        VideoOverlaySession session(logger);
         //  `add_box()` stores a pointer to the box, so the box must outlive
         //  the session.
         const OverlayBox box(Color(BOX_COLOR), ImageFloatBox(0.25, 0.25, 0.5, 0.5), "");

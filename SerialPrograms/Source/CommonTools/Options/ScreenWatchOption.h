@@ -66,7 +66,6 @@ private:
     ScreenWatchDisplay m_display;
     ScreenWatchButtons m_buttons;
 
-    VideoOverlayOption m_overlay_option;
     VideoOverlaySession m_overlay;
 };
 

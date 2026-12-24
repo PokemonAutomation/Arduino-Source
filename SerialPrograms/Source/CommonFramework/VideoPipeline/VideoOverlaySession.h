@@ -75,7 +75,7 @@ public:
 
 public:
     ~VideoOverlaySession();
-    VideoOverlaySession(Logger& logger, VideoOverlayOption& option);
+    VideoOverlaySession(Logger& logger);
 
     Logger& logger() const{ return m_logger; }
 
@@ -171,7 +171,7 @@ private:
 
 private:
     Logger& m_logger;
-    VideoOverlayOption& m_option;
+    VideoOverlayOption m_option;
 
     mutable SpinLock m_lock;
 
