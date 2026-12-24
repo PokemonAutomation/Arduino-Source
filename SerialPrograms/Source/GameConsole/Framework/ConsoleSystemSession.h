@@ -70,7 +70,8 @@ public:
         ConsoleSystemOption& option,
         bool allow_commands_while_locked,
         size_t console_number,
-        uint64_t panel_tracking_id
+        uint64_t panel_tracking_id,
+        std::unique_ptr<ConfigOption> extra_option = nullptr
     );
 
 
@@ -85,7 +86,12 @@ public:
     AudioSession& audio(){ return m_audio; }
     VideoOverlaySession& overlay(){ return m_overlay; }
     const StreamHistorySession& stream_history() const{ return m_history; }
-    ConfigOption* extra_option(){ return m_option.m_extra_option.get(); }
+    //  The extra (polymorphic) option. Single-console sessions own it (passed to
+    //  the ctor); multi-console sessions borrow it from the ConsoleSystemOption,
+    //  which persists it across console-count changes.
+    ConfigOption* extra_option(){
+        return m_extra_option ? m_extra_option.get() : m_option.m_extra_option.get();
+    }
 
 
 public:
@@ -122,6 +128,9 @@ private:
 
     TaggedLogger m_logger;
     ConsoleSystemOption& m_option;
+    //  Owned by single-console sessions (null for multi-console, which borrows
+    //  m_option.m_extra_option instead).
+    std::unique_ptr<ConfigOption> m_extra_option;
 
     VideoSession m_video;
     AudioSession m_audio;

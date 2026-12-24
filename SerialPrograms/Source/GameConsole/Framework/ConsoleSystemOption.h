@@ -29,9 +29,12 @@ class ConsoleSystemOption final{
     static const std::string JSON_OVERLAY;
     static const std::string JSON_CONTROLLER;
     static const std::string JSON_CONTROLLERS;
-    static const std::string JSON_OPTIONS;
 
 public:
+    //  JSON key for the extra (polymorphic) option. Public so ConsoleSystemSession
+    //  can splice its own extra option into the serialized config.
+    static const std::string JSON_OPTIONS;
+
     ConsoleSystemOption(
         size_t num_controllers,
         std::unique_ptr<ConfigOption> extra_option = nullptr

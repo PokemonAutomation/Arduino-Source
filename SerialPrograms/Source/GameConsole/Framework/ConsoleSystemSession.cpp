@@ -12,6 +12,7 @@
 #include "CommonFramework/VideoPipeline/Stats/CpuUtilizationStats.h"
 #include "CommonFramework/VideoPipeline/Stats/ThreadUtilizationStats.h"
 #include "Integrations/ProgramTracker.h"
+#include "Common/Cpp/Json/JsonObject.h"
 #include "ConsoleSystemSession.h"
 
 //#include <iostream>
@@ -53,12 +54,14 @@ ConsoleSystemSession::ConsoleSystemSession(
     ConsoleSystemOption& option,
     bool allow_commands_while_locked,
     size_t console_number,
-    uint64_t panel_tracking_id
+    uint64_t panel_tracking_id,
+    std::unique_ptr<ConfigOption> extra_option
 )
     : m_allow_commands_while_locked(allow_commands_while_locked)
     , m_console_number(console_number)
     , m_logger(global_logger_raw(), "Console " + std::to_string(console_number))
     , m_option(option)
+    , m_extra_option(std::move(extra_option))
     , m_video(m_logger, option.m_video)
     , m_audio(m_logger, option.m_audio)
     , m_overlay(m_logger, option.m_overlay)
@@ -111,12 +114,32 @@ std::string ConsoleSystemSession::status() const{
 
 JsonValue ConsoleSystemSession::to_json() const{
     std::lock_guard<Mutex> lg(m_lock);
-    return m_option.to_json();
+    JsonValue json = m_option.to_json();
+    //  Single-console sessions own the extra option; splice it in under the same
+    //  key ConsoleSystemOption would use. It is null for multi-console, whose
+    //  extra option already lives in -- and is serialized by -- m_option.
+    if (m_extra_option){
+        if (JsonObject* obj = json.to_object()){
+            (*obj)[ConsoleSystemOption::JSON_OPTIONS] = m_extra_option->to_json();
+        }
+    }
+    return json;
 }
 void ConsoleSystemSession::load_json(const JsonValue& json){
     std::lock_guard<Mutex> lg(m_lock);
 
     m_option.load_json(json);
+    //  Single-console sessions own the extra option; load it from the same key.
+    //  Null for multi-console (handled by m_option above).
+    if (m_extra_option){
+        const JsonObject* obj = json.to_object();
+        if (obj != nullptr){
+            const JsonValue* value = obj->get_value(ConsoleSystemOption::JSON_OPTIONS);
+            if (value != nullptr){
+                m_extra_option->load_json(*value);
+            }
+        }
+    }
     m_video.load(m_option.m_video);
     m_audio.load(m_option.m_audio);
     m_overlay.load(m_option.m_overlay);
