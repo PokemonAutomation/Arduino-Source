@@ -125,68 +125,36 @@ if(NOT QT_MAJOR)
     set(QT_MAJOR 6)
 endif()
 
-# Find Qt and windeployqt.exe relative to the Qt bin dir. If CI, not Windows, or not deploying, just find_package()
-if(WIN32 AND QT_DEPLOY_FILES)
-    # Define the base Qt installation directory
-    if(PREFERRED_QT_DIR AND PREFERRED_QT_VER)
-        set(QT_CANDIDATE_DIR "${PREFERRED_QT_DIR}/${PREFERRED_QT_VER}/msvc2022_64/lib/cmake")
+# Resolve the preferred Qt installation from CMakePresets.json before calling
+# find_package(). PREFERRED_QT_DIR is the installation root, and
+# PREFERRED_QT_VER is the version directory beneath it.
+if(WIN32 AND PREFERRED_QT_DIR AND PREFERRED_QT_VER)
+    set(QT_INSTALL_DIR "${PREFERRED_QT_DIR}/${PREFERRED_QT_VER}/msvc2022_64")
+    set(QT_CMAKE_DIR "${QT_INSTALL_DIR}/lib/cmake/Qt${QT_MAJOR}")
+
+    if(NOT EXISTS "${QT_CMAKE_DIR}/Qt${QT_MAJOR}Config.cmake")
+        message(FATAL_ERROR
+            "Could not find Qt${QT_MAJOR}Config.cmake in: ${QT_CMAKE_DIR}\n"
+            "Check PREFERRED_QT_DIR and PREFERRED_QT_VER in CMakePresets.json."
+        )
     endif()
 
-    # Set default base directory just in case, validate that Qt specified in CMakePresets.json exists
-    # Otherwise search out the latest available in the default Qt directory.
-    set(QT_BASE_DIR "C:/Qt")
-    if(QT_CANDIDATE_DIR AND EXISTS "${QT_CANDIDATE_DIR}")
-        message(STATUS "Using preferred Qt directory for Qt${QT_MAJOR} ${PREFERRED_QT_VER}: ${QT_CANDIDATE_DIR}")
-        list(APPEND CMAKE_PREFIX_PATH "${QT_CANDIDATE_DIR}")
-        find_package(Qt${QT_MAJOR} ${PREFERRED_QT_VER} REQUIRED COMPONENTS
-            Widgets
-            SerialPort
-            Multimedia
-            MultimediaWidgets
-            OpenGLWidgets
-            Qml
-            Quick
-            QuickWidgets
-            Svg
-        )
-    else()
-        # Find all subdirectories in the Qt base directory
-        find_package(Qt${QT_MAJOR} REQUIRED COMPONENTS
-            Widgets
-            SerialPort
-            Multimedia
-            MultimediaWidgets
-            OpenGLWidgets
-            Qml
-            Quick
-            QuickWidgets
-            Svg
-        )
-        file(GLOB QT_SUBDIRS LIST_DIRECTORIES true "${QT_BASE_DIR}/${QT_MAJOR}*")
+    message(STATUS "Using preferred Qt installation: ${QT_INSTALL_DIR}")
+    set(Qt${QT_MAJOR}_DIR "${QT_CMAKE_DIR}")
+endif()
 
-        # Filter and sort the directories to find the latest version
-        list(SORT QT_SUBDIRS)
-        list(REVERSE QT_SUBDIRS)
-
-        # Get the first directory in the sorted list (latest version)
-        list(GET QT_SUBDIRS 0 QT_LATEST_DIR)
-
-        # Debug message to verify the latest Qt directory
-        if(QT_LATEST_DIR)
-            message(STATUS "Latest Qt directory for Qt${QT_MAJOR}: ${QT_LATEST_DIR}")
-            list(APPEND CMAKE_PREFIX_PATH "${QT_LATEST_DIR}/msvc2022_64/lib/cmake")
-        else()
-            message(FATAL_ERROR "No Qt${QT_MAJOR} installation found in ${QT_BASE_DIR}")
-        endif()
-    endif()
-
-    # Find windeployqt.exe for Qt dependency deployment
-    get_target_property(qt_core_location Qt${QT_MAJOR}::Core LOCATION)
-    get_filename_component(qt_bin_dir "${qt_core_location}" DIRECTORY)
-    find_program(WINDEPLOYQT_EXECUTABLE windeployqt
-        HINTS "${qt_bin_dir}"
-        PATH_SUFFIXES ../bin bin
-        REQUIRED
+# Find Qt components. This must happen after Qt${QT_MAJOR}_DIR is set.
+if(WIN32 AND PREFERRED_QT_DIR AND PREFERRED_QT_VER)
+    find_package(Qt${QT_MAJOR} ${PREFERRED_QT_VER} REQUIRED COMPONENTS
+        Widgets
+        SerialPort
+        Multimedia
+        MultimediaWidgets
+        OpenGLWidgets
+        Qml
+        Quick
+        QuickWidgets
+        Svg
     )
 else()
     find_package(Qt${QT_MAJOR} REQUIRED COMPONENTS
@@ -199,6 +167,24 @@ else()
         Quick
         QuickWidgets
         Svg
+    )
+endif()
+
+# Find windeployqt.exe only when deploying. Qt discovery above is independent
+# of deployment, so CI and non-deployment builds use the same preferred Qt.
+if(WIN32 AND QT_DEPLOY_FILES)
+    if(QT_INSTALL_DIR)
+        set(QT_WINDEPLOYQ_HINT_DIR "${QT_INSTALL_DIR}/bin")
+    else()
+        # No preferred Qt from CMakePresets.json: derive the bin dir from the Qt install that find_package() picked
+        get_target_property(qt_core_location Qt${QT_MAJOR}::Core LOCATION)
+        get_filename_component(qt_core_bin_dir "${qt_core_location}" DIRECTORY)
+        set(QT_WINDEPLOYQ_HINT_DIR "${qt_core_bin_dir}")
+    endif()
+    find_program(WINDEPLOYQT_EXECUTABLE windeployqt
+        HINTS "${QT_WINDEPLOYQ_HINT_DIR}"
+        PATH_SUFFIXES ../bin bin
+        REQUIRED
     )
 endif()
 
