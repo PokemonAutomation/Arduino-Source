@@ -50,7 +50,7 @@ protected:
 private:
     const ConsoleProgramDescriptor& m_descriptor;
 
-    ConsoleSystemOption m_system_option;
+    std::unique_ptr<ConsoleSystemOption> m_system_option;
     ConsoleSystemSession m_system;
 };
 

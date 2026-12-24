@@ -40,7 +40,7 @@ public:
 private:
     const ConsolePanelDescriptor& m_descriptor;
 
-    ConsoleSystemOption m_system_option;
+    std::unique_ptr<ConsoleSystemOption> m_system_option;
     ConsoleSystemSession m_system;
 
     std::unique_ptr<ConsolePanelInstance> m_instance;

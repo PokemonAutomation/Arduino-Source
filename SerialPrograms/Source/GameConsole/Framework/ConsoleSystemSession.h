@@ -66,6 +66,16 @@ public:
     virtual bool try_shutdown() noexcept override;
     ~ConsoleSystemSession();
 
+    //  Constructor that takes ownership of the option (for single-console)
+    ConsoleSystemSession(
+        std::unique_ptr<ConsoleSystemOption> option,
+        bool allow_commands_while_locked,
+        size_t console_number,
+        uint64_t panel_tracking_id,
+        std::unique_ptr<ConfigOption> extra_option
+    );
+
+    //  Constructor that borrows the option (for multi-console cache)
     ConsoleSystemSession(
         ConsoleSystemOption& option,
         bool allow_commands_while_locked,
@@ -122,7 +132,8 @@ private:
     uint64_t m_console_tracking_id = 0;
 
     TaggedLogger m_logger;
-    ConsoleSystemOption& m_option;
+    ConsoleSystemOption* m_option;
+    bool m_owns_option;
     std::unique_ptr<ConfigOption> m_extra_option;
 
     VideoSession m_video;
