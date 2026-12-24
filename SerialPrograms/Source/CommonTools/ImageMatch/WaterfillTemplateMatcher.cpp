@@ -4,7 +4,7 @@
  *
  */
 
-#include <iostream>
+#include <format>
 #include "Common/Cpp/Exceptions.h"
 #include "Kernels/Waterfill/Kernels_Waterfill.h"
 #include "CommonFramework/StaticGlobals.h"
@@ -13,9 +13,6 @@
 #include "CommonFramework/Tools/DebugDumper.h"
 #include "CommonTools/Images/BinaryImage_FilterRgb32.h"
 #include "WaterfillTemplateMatcher.h"
-
-using std::cout;
-using std::endl;
 
 namespace PokemonAutomation{
 namespace ImageMatch{
@@ -71,9 +68,12 @@ WaterfillTemplateMatcher::WaterfillTemplateMatcher(
     if (STATIC_GLOBALS.IMAGE_TEMPLATE_MATCHING){
         const auto exact_image = extract_box_reference(reference, *largest_object);
         const double stddev_sum = image_stats(exact_image).stddev.sum();
-        cout << "Build waterfill template matcher from " << full_path << ", W x H: " << exact_image.width()
-             << " x " << exact_image.height() <<  ", area ratio: " << m_area_ratio << ", Object area: "
-             << largest_object->area << ", stddev sum: " << stddev_sum << endl;
+        global_logger_command_line().verbose(std::format(
+            "Build waterfill template matcher from {}, W x H: {} x {}, area ratio: {:.4g}, "
+            "Object area: {}, stddev sum: {:.4g}",
+            full_path, exact_image.width(), exact_image.height(), m_area_ratio,
+            largest_object->area, stddev_sum
+        ));
         dump_debug_image(global_logger_command_line(), "CommonFramework/WaterfillTemplateMatcher",
             "template_cropped", exact_image);
     }
@@ -94,16 +94,14 @@ bool WaterfillTemplateMatcher::check_aspect_ratio(size_t candidate_width, size_t
     const bool pass = m_aspect_ratio_lower <= error && error <= m_aspect_ratio_upper;
 
     if (STATIC_GLOBALS.IMAGE_TEMPLATE_MATCHING){
-        if (!pass){
-            cout << "Failed to pass WaterfillTemplateMatcher aspect ratio check (W/H): ";
-        }else{
-            cout << "Passed WaterfillTemplateMatcher aspect ratio check (W/H): ";
-        }
-        cout << "expected: " << image_template.width() << " : " << image_template.height()
-            << " (" << (double)image_template.width()/image_template.height() << "), "
-            << "actual: " << candidate_width << " : " << candidate_height 
-            << " (" << (double)candidate_width/candidate_height << ") "
-            << "error: " << error << " bound [" << m_aspect_ratio_lower << ", " << m_aspect_ratio_upper << "]" << endl;
+        global_logger_command_line().verbose(std::format(
+            "{} WaterfillTemplateMatcher aspect ratio check (W/H): expected: {} : {} ({:.4g}), "
+            "actual: {} : {} ({:.4g}) error: {:.4g} bound [{:.4g}, {:.4g}]",
+            pass ? "Passed" : "Failed to pass",
+            image_template.width(), image_template.height(), (double)image_template.width() / image_template.height(),
+            candidate_width, candidate_height, (double)candidate_width / candidate_height,
+            error, m_aspect_ratio_lower, m_aspect_ratio_upper
+        ));
     }
 
     return pass;
@@ -117,13 +115,12 @@ bool WaterfillTemplateMatcher::check_area_ratio(double candidate_area_ratio) con
     bool pass = m_area_ratio_lower <= error && error <= m_area_ratio_upper;
 
     if (STATIC_GLOBALS.IMAGE_TEMPLATE_MATCHING){
-        if (!pass){
-            cout << "Failed to pass WaterfillTemplateMatcher area ratio check: ";
-        }else{
-            cout << "Passed WaterfillTemplateMatcher area ratio check: ";
-        }
-        cout << "Expected: " << m_area_ratio << ", actual: " << candidate_area_ratio << ", "
-            << "error: " << error << " bound [" << m_area_ratio_lower << ", " << m_area_ratio_upper << "]" << endl;
+        global_logger_command_line().verbose(std::format(
+            "{} WaterfillTemplateMatcher area ratio check: Expected: {:.4g}, actual: {:.4g}, "
+            "error: {:.4g} bound [{:.4g}, {:.4g}]",
+            pass ? "Passed" : "Failed to pass",
+            m_area_ratio, candidate_area_ratio, error, m_area_ratio_lower, m_area_ratio_upper
+        ));
     }
 
     return pass;
@@ -149,7 +146,7 @@ double WaterfillTemplateMatcher::rmsd_precropped(
 
     const double rmsd = this->rmsd(input_resolution, cropped_image);
     if (STATIC_GLOBALS.IMAGE_TEMPLATE_MATCHING){
-        cout << "Passed aspect and area ratio check, rmsd = " << rmsd << endl;
+        global_logger_command_line().verbose(std::format("Passed aspect and area ratio check, rmsd = {:.4g}", rmsd));
     }
     return rmsd;
 }
@@ -177,7 +174,7 @@ double WaterfillTemplateMatcher::rmsd_original(
         extract_box_reference(original_image, object)
     );
     if (STATIC_GLOBALS.IMAGE_TEMPLATE_MATCHING){
-        cout << "Passed aspect and area ratio check, rmsd = " << rmsd << endl;
+        global_logger_command_line().verbose(std::format("Passed aspect and area ratio check, rmsd = {:.4g}", rmsd));
     }
 
     return rmsd;
