@@ -99,6 +99,11 @@ public:
 
     JsonValue to_json() const;
     void load_json(const JsonValue& json);
+    
+    // Load from an external ConsoleSystemOption
+    void load(const ConsoleSystemOption& option);
+    // Save to an external ConsoleSystemOption
+    void save(ConsoleSystemOption& option) const;
 
 
 public:

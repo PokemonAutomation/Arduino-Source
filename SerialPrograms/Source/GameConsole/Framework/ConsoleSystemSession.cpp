@@ -151,6 +151,34 @@ JsonValue ConsoleSystemSession::extra_option_to_json() const{
     return JsonValue();
 }
 
+void ConsoleSystemSession::load(const ConsoleSystemOption& option){
+    std::lock_guard<Mutex> lg(m_lock);
+
+    m_video.load(option.m_video);
+    m_audio.load(option.m_audio);
+    m_overlay.load(option.m_overlay);
+
+    size_t c = 0;
+    size_t stop = std::min(option.m_controllers.size(), m_controllers.size());
+    for (; c < stop; c++){
+        m_controllers[c].session.load(option.m_controllers[c]);
+    }
+}
+
+void ConsoleSystemSession::save(ConsoleSystemOption& option) const{
+    std::lock_guard<Mutex> lg(m_lock);
+
+    m_video.save(option.m_video);
+    m_audio.save(option.m_audio);
+    m_overlay.save(option.m_overlay);
+
+    size_t c = 0;
+    size_t stop = std::min(option.m_controllers.size(), m_controllers.size());
+    for (; c < stop; c++){
+        m_controllers[c].session.save(option.m_controllers[c]);
+    }
+}
+
 
 void ConsoleSystemSession::lock_controllers(std::string reason){
     std::string status;
