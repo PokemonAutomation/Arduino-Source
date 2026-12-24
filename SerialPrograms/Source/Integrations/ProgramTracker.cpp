@@ -219,11 +219,6 @@ std::string ProgramTracker::get_config(uint64_t panel_id, std::string& config){
         }
         panel = iter->second.panel;
     }
-    if (panel == nullptr){
-        std::string error = header + ": Panel is not available.";
-        m_logger.log(error, COLOR_RED);
-        return error;
-    }
     //  `to_json()` runs outside `m_lock`: it takes the panel's session locks,
     //  and the tracker lock should not be held across them.
     config = panel->to_json().dump();
