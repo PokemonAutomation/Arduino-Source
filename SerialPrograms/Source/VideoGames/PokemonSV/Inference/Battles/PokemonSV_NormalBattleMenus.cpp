@@ -10,6 +10,7 @@
 #include "CommonFramework/Tools/ErrorDumper.h"
 #include "CommonFramework/Tools/DebugDumper.h"
 #include "CommonTools/Async/InferenceRoutines.h"
+#include "CommonTools/Images/SolidColorTest.h"
 #include "Tests/ImageUnitTest.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "Pokemon/Inference/Pokemon_NameReader.h"
@@ -261,21 +262,24 @@ bool MoveSelectDetector::move_to_slot(VideoStream& stream, ProControllerContext&
 
 TerastallizingDetector::TerastallizingDetector(Color color)
     : m_color(color)
-    , m_box(0.62, 0.75, 0.03, 0.06)
+    , m_left_frame_bar(0.6225, 0.77, 0.005, 0.02)
+    , m_right_frame_bar(0.643, 0.77, 0.005, 0.02)
 {}
 void TerastallizingDetector::make_overlays(VideoOverlaySet& items) const{
-    items.add(m_color, m_box);
+    items.add(m_color, m_left_frame_bar);
+    items.add(m_color, m_right_frame_bar);
 }
 bool TerastallizingDetector::detect(const ImageViewRGB32& screen){
-    ImageStats box = image_stats(extract_box_reference(screen, m_box));
-    // dump_debug_image(
-    //             global_logger_command_line(), 
-    //             "Test/TeraDetector", 
-    //             "box", 
-    //             extract_box_reference(screen, m_box));
-    // cout << box.average.sum() << endl;
+    //  When Terastallization is ready, the Tera icon becomes white and opaque.
+    //  When it is not ready, the frame is translucent and the battle view passes
+    //  through.
+    const ImageStats left_bar = image_stats(extract_box_reference(screen, m_left_frame_bar));
+    const ImageStats right_bar = image_stats(extract_box_reference(screen, m_right_frame_bar));
 
-    return box.average.sum() > 600;
+    constexpr double ICON_MIN_RGB_SUM = 600;
+    constexpr double ICON_MAX_STDDEV_SUM = 20;
+    return is_white(left_bar, ICON_MIN_RGB_SUM, ICON_MAX_STDDEV_SUM)
+        && is_white(right_bar, ICON_MIN_RGB_SUM, ICON_MAX_STDDEV_SUM);
 }
 
 
