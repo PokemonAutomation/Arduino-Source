@@ -63,7 +63,7 @@ ConsoleSystemSession::ConsoleSystemSession(
     , m_option(num_controllers)
     , m_extra_option(std::move(extra_option))
     , m_video(m_logger, m_option.m_video)
-    , m_audio(m_logger, m_option.m_audio)
+    , m_audio(m_logger)
     , m_overlay(m_logger, m_option.m_overlay)
     , m_controllers(m_option.m_controllers.size())
     , m_history(m_logger)
@@ -114,27 +114,38 @@ std::string ConsoleSystemSession::status() const{
 
 JsonValue ConsoleSystemSession::to_json() const{
     std::lock_guard<Mutex> lg(m_lock);
-    JsonValue ret = m_option.to_json();
+
+    ConsoleSystemOption option(m_option.m_controllers.size());
+
+    m_video.save(option.m_video);
+    m_audio.save(option.m_audio);
+    m_overlay.save(option.m_overlay);
+    option.m_controllers = m_option.m_controllers;
     if (m_extra_option){
-        ret.to_object_throw()[ConsoleSystemOption::JSON_EXTRA_OPTION] = m_extra_option->to_json();
+        option.m_extra_option_config = m_extra_option->to_json();
     }
-    return ret;
+
+    return option.to_json();
 }
 void ConsoleSystemSession::load_json(const JsonValue& json){
     std::lock_guard<Mutex> lg(m_lock);
 
-    m_option.load_json(json);
-    m_video.load(m_option.m_video);
-    m_audio.load(m_option.m_audio);
-    m_overlay.load(m_option.m_overlay);
+    ConsoleSystemOption option(m_option.m_controllers.size());
+    option.load_json(json);
+
+    m_video.load(option.m_video);
+    m_audio.load(option.m_audio);
+    m_overlay.load(option.m_overlay);
+//    m_option.m_controllers = std::move(option.m_controllers);
     if (m_extra_option){
         m_extra_option->load_json(m_option.m_extra_option_config);
     }
 
-    size_t c = 0;
-
+//    cout << "m_option.m_controllers.size() = " << m_option.m_controllers.size() << endl;
+//    cout << "m_controllers.size() = " << m_controllers.size() << endl;
     size_t stop = m_option.m_controllers.size();
-    for (; c < stop; c++){
+    for (size_t c = 0; c < stop; c++){
+        m_option.m_controllers[c] = option.m_controllers[c];
         m_controllers[c].session.load(m_option.m_controllers[c]);
     }
 }
