@@ -10,6 +10,7 @@
 #ifndef PokemonAutomation_ProgramTrackerInterfaces_H
 #define PokemonAutomation_ProgramTrackerInterfaces_H
 
+#include "Common/Cpp/Json/JsonValue.h"
 #include "Common/Cpp/Time.h"
 #include "CommonFramework/Globals.h"
 
@@ -19,6 +20,15 @@ class VideoFeed;
 class AudioFeed;
 class ControllerSession;
 class BotBaseHandle;
+
+
+//  Panel-level configuration interface. A panel owns its sessions, so this
+//  exposes the panel's configuration JSON to the integrations. Implementors
+//  must make `to_json()` thread-safe: integrations call it from worker threads.
+class TrackablePanel{
+public:
+    virtual JsonValue to_json() const = 0;
+};
 
 
 class TrackableConsole{
