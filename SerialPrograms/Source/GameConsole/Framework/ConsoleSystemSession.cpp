@@ -136,13 +136,12 @@ void ConsoleSystemSession::load_json(const JsonValue& json){
     m_video.load(option.m_video);
     m_audio.load(option.m_audio);
     m_overlay.load(option.m_overlay);
+    //  Can't do it like this since there are references to "m_option.m_controllers".
 //    m_option.m_controllers = std::move(option.m_controllers);
     if (m_extra_option){
-        m_extra_option->load_json(m_option.m_extra_option_config);
+        m_extra_option->load_json(option.m_extra_option_config);
     }
 
-//    cout << "m_option.m_controllers.size() = " << m_option.m_controllers.size() << endl;
-//    cout << "m_controllers.size() = " << m_controllers.size() << endl;
     size_t stop = m_option.m_controllers.size();
     for (size_t c = 0; c < stop; c++){
         m_option.m_controllers[c] = option.m_controllers[c];
