@@ -747,6 +747,41 @@ else() # macOS and Linux
     target_link_directories(SerialProgramsLib PUBLIC ${${FFMPEG_PC}_LIBRARY_DIRS})
     target_link_libraries(SerialProgramsLib PRIVATE ${${FFMPEG_PC}_LIBRARIES})
 
+    #  The official Qt builds bundle their own ffmpeg in Qt's lib folder (Qt
+    #  Multimedia's ffmpeg backend). If it has the same libavcodec major
+    #  version as the ffmpeg linked here, it has the same library name, so
+    #  only one of the two is loaded on Linux and both sides use it, and on
+    #  macOS the two collide when copied into an app bundle. Either way one
+    #  side may be missing functions or encoders it needs. A Qt that uses the
+    #  system ffmpeg (distro or Homebrew Qt) is the same copy: no warning.
+    string(REGEX MATCH "^[0-9]+" FFMPEG_AVCODEC_MAJOR "${${FFMPEG_PC}_${FFMPEG_AVCODEC_MODULE}_VERSION}")
+    if (APPLE)
+        set(FFMPEG_QT_AVCODEC "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_LIBS}/libavcodec.${FFMPEG_AVCODEC_MAJOR}.dylib")
+    else()
+        set(FFMPEG_QT_AVCODEC "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_LIBS}/libavcodec.so.${FFMPEG_AVCODEC_MAJOR}")
+    endif()
+    set(FFMPEG_OUR_AVCODEC "")
+    foreach (FFMPEG_LIB IN LISTS ${FFMPEG_PC}_LINK_LIBRARIES)
+        if (FFMPEG_LIB MATCHES "/libavcodec\\.")
+            set(FFMPEG_OUR_AVCODEC "${FFMPEG_LIB}")
+        endif()
+    endforeach()
+    if (FFMPEG_AVCODEC_MAJOR AND EXISTS "${FFMPEG_QT_AVCODEC}")
+        get_filename_component(FFMPEG_QT_AVCODEC_DIR "${FFMPEG_QT_AVCODEC}" DIRECTORY)
+        get_filename_component(FFMPEG_QT_AVCODEC_DIR "${FFMPEG_QT_AVCODEC_DIR}" REALPATH)
+        get_filename_component(FFMPEG_OUR_AVCODEC_DIR "${FFMPEG_OUR_AVCODEC}" DIRECTORY)
+        get_filename_component(FFMPEG_OUR_AVCODEC_DIR "${FFMPEG_OUR_AVCODEC_DIR}" REALPATH)
+        if (NOT FFMPEG_QT_AVCODEC_DIR STREQUAL FFMPEG_OUR_AVCODEC_DIR)
+            message(WARNING
+                "The ffmpeg found via pkg-config (libavcodec ${FFMPEG_AVCODEC_MAJOR}, "
+                "${FFMPEG_OUR_AVCODEC}) has the same major version as the ffmpeg "
+                "bundled with Qt (${FFMPEG_QT_AVCODEC}). Only one copy can be used, "
+                "so Qt Multimedia or the stream history may be missing functions or "
+                "encoders. Use an ffmpeg with a different libavcodec major version, "
+                "or a Qt that uses the system ffmpeg.")
+        endif()
+    endif()
+
     #we hope to use our own Tesseract build in future so we can rid that dependency
     #but right now to run on Linux and Mac we need to use external Tesseract library
     pkg_search_module(TESSERACT tesseract)
@@ -1058,11 +1093,29 @@ if (WIN32)
     file(GLOB FFMPEG_DLLS "${FFMPEG_DLL_DIR}/*.dll")
     foreach(DLL IN LISTS FFMPEG_DLLS)
         get_filename_component(DLL_NAME "${DLL}" NAME)
+        #  Qt bundles its own ffmpeg (Qt Multimedia's ffmpeg backend). A DLL
+        #  of the same name (same major version) would overwrite ours or Qt's
+        #  in WIN_DEPLOY_DIR, leaving one side on the other's build.
+        if (EXISTS "${_qt_bin_dir}/${DLL_NAME}")
+            message(FATAL_ERROR
+                "${DLL_NAME} from ${FFMPEG_ZIP} has the same name as the ffmpeg DLL "
+                "bundled with Qt (${_qt_bin_dir}/${DLL_NAME}): both would be deployed "
+                "to the same folder. Use an ffmpeg build with a different major "
+                "version than Qt's (see 3rdParty/ffmpeg/README.txt).")
+        endif()
         add_custom_command(
             TARGET SerialPrograms POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" "${WIN_DEPLOY_DIR}/${DLL_NAME}"
         )
     endforeach()
+
+    # Ship ffmpeg's license (LGPL) next to its DLLs.
+    add_custom_command(
+        TARGET SerialPrograms POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${REPO_ROOT_DIR}/3rdParty/ffmpeg/LICENSE.txt"
+            "${WIN_DEPLOY_DIR}/ffmpeg-LICENSE.txt"
+    )
 
     # Copy 3rd party DLLs if missing/different
     file(GLOB THIRD_PARTY_DLLS "${REPO_ROOT_DIR}/3rdPartyBinaries/*.dll")

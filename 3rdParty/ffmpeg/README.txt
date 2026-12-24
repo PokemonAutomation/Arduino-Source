@@ -5,6 +5,10 @@ build: ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1.zip
 To update:
 - Download the new build from https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases
     - Get the win64-lgpl-shared. ensure lgpl, not gpl. ensure shared, not static.
+    - The major version must differ from the ffmpeg bundled with Qt (Qt Multimedia's ffmpeg backend;
+    Qt 6.10 bundles ffmpeg 7.1, i.e. avcodec-61.dll). The DLL names carry the major version, so the same
+    major version means the same file names, and our DLLs and Qt's would overwrite each other in the
+    deploy folder (CMake stops with an error if it sees this). Check again when updating Qt.
     - Check the release retention policy. As of this writing, only the last build of each month is kept for 2 years. 
     So, try to choose the last build of a month.
 - Within `3rdPartyBinaries/ffmpeg/`:
