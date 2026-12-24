@@ -169,7 +169,7 @@ JsonValue MultiConsoleSystemSession::to_json() const{
             if (c < m_consoles.size()){
                 //  Active console: use the session (source of truth for extra option).
                 array.push_back(m_consoles[c].get()->to_json());
-            } else {
+            }else{
                 //  Inactive console: use the cached ConsoleSystemOption.
                 array.push_back(m_option[c].to_json());
             }
