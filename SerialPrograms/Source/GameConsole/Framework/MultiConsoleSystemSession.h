@@ -50,7 +50,8 @@ public:
     MultiConsoleSystemSession(
         MultiConsoleSystemOption& option,
         bool allow_commands_while_locked,
-        uint64_t panel_tracking_id
+        uint64_t panel_tracking_id,
+        ExtraOptionFactory extra_option_factory
     );
 
 
@@ -89,6 +90,7 @@ private:
 
     bool m_allow_commands_while_locked;
     const uint64_t m_panel_tracking_id;
+    ExtraOptionFactory m_extra_option_factory;
 
     Mutex m_resize_lock;
     FixedLimitVector<std::unique_ptr<ConsoleSystemSession>> m_consoles;

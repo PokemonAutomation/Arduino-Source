@@ -34,7 +34,8 @@ MultiConsolePanelDescriptor::MultiConsolePanelDescriptor(
         restore_defaults_button,
         [](size_t console_index){
             return std::make_unique<ConsoleSystemOption>(1);
-        }
+        },
+        nullptr
     )
 {}
 MultiConsolePanelDescriptor::MultiConsolePanelDescriptor(
@@ -47,7 +48,8 @@ MultiConsolePanelDescriptor::MultiConsolePanelDescriptor(
     size_t max_consoles,
     size_t default_consoles,
     bool restore_defaults_button,
-    OptionFactory option_factory
+    OptionFactory option_factory,
+    ExtraOptionFactory extra_option_factory
 )
     : PanelDescriptor(
         std::move(identifier),
@@ -61,9 +63,10 @@ MultiConsolePanelDescriptor::MultiConsolePanelDescriptor(
     , m_max_consoles(max_consoles)
     , m_default_consoles(default_consoles)
     , m_option_factory(std::move(option_factory))
+    , m_extra_option_factory(std::move(extra_option_factory))
 {}
 std::unique_ptr<PanelSession> MultiConsolePanelDescriptor::make_panel() const{
-    return std::make_unique<MultiConsolePanelSession>(*this);
+    return std::make_unique<MultiConsolePanelSession>(*this, m_extra_option_factory);
 }
 
 

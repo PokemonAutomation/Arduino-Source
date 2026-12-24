@@ -7,6 +7,7 @@
 #include "Common/Cpp/ColoredText.h"
 #include "Common/Cpp/EarlyShutdown.h"
 #include "Common/Cpp/Logging/GlobalLogger.h"
+#include "Common/Cpp/Json/JsonObject.h"
 #include "Common/Cpp/Containers/FixedLimitVector.tpp"
 #include "CommonFramework/VideoPipeline/Stats/MemoryUtilizationStats.h"
 #include "CommonFramework/VideoPipeline/Stats/CpuUtilizationStats.h"
@@ -53,12 +54,14 @@ ConsoleSystemSession::ConsoleSystemSession(
     ConsoleSystemOption& option,
     bool allow_commands_while_locked,
     size_t console_number,
-    uint64_t panel_tracking_id
+    uint64_t panel_tracking_id,
+    std::unique_ptr<ConfigOption> extra_option
 )
     : m_allow_commands_while_locked(allow_commands_while_locked)
     , m_console_number(console_number)
     , m_logger(global_logger_raw(), "Console " + std::to_string(console_number))
     , m_option(option)
+    , m_extra_option(std::move(extra_option))
     , m_video(m_logger, option.m_video)
     , m_audio(m_logger, option.m_audio)
     , m_overlay(m_logger, option.m_overlay)
@@ -111,7 +114,11 @@ std::string ConsoleSystemSession::status() const{
 
 JsonValue ConsoleSystemSession::to_json() const{
     std::lock_guard<Mutex> lg(m_lock);
-    return m_option.to_json();
+    JsonValue ret = m_option.to_json();
+    if (m_extra_option){
+        ret.to_object_throw()[ConsoleSystemOption::JSON_EXTRA_OPTION] = m_extra_option->to_json();
+    }
+    return ret;
 }
 void ConsoleSystemSession::load_json(const JsonValue& json){
     std::lock_guard<Mutex> lg(m_lock);
@@ -120,6 +127,9 @@ void ConsoleSystemSession::load_json(const JsonValue& json){
     m_video.load(m_option.m_video);
     m_audio.load(m_option.m_audio);
     m_overlay.load(m_option.m_overlay);
+    if (m_extra_option){
+        m_extra_option->load_json(m_option.m_extra_option_config);
+    }
 
     size_t c = 0;
 

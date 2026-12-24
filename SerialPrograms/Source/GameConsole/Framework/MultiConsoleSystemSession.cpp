@@ -42,12 +42,14 @@ MultiConsoleSystemSession::~MultiConsoleSystemSession(){
 MultiConsoleSystemSession::MultiConsoleSystemSession(
     MultiConsoleSystemOption& option,
     bool allow_commands_while_locked,
-    uint64_t panel_tracking_id
+    uint64_t panel_tracking_id,
+    ExtraOptionFactory extra_option_factory
 )
     : m_logger(global_logger_tagged())
     , m_option(option)
     , m_allow_commands_while_locked(allow_commands_while_locked)
     , m_panel_tracking_id(panel_tracking_id)
+    , m_extra_option_factory(std::move(extra_option_factory))
     , m_consoles(option.active_consoles())
 {
     size_t count = option.active_consoles();
@@ -57,7 +59,8 @@ MultiConsoleSystemSession::MultiConsoleSystemSession(
                 option[c],
                 allow_commands_while_locked,
                 c,
-                panel_tracking_id
+                panel_tracking_id,
+                m_extra_option_factory ? m_extra_option_factory(c) : nullptr
             )
         );
     }
@@ -124,7 +127,8 @@ void MultiConsoleSystemSession::set_active_consoles(size_t count){
                     m_option[c],
                     m_allow_commands_while_locked,
                     c,
-                    m_panel_tracking_id
+                    m_panel_tracking_id,
+                    m_extra_option_factory ? m_extra_option_factory(c) : nullptr
                 )
             );
         }

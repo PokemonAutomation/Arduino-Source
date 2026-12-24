@@ -15,18 +15,20 @@ namespace PokemonAutomation{
 namespace GameConsole{
 
 
+using OptionFactory = std::function<
+    std::unique_ptr<ConsoleSystemOption>(size_t console_index)
+>;
+using ExtraOptionFactory = std::function<
+    std::unique_ptr<ConfigOption>(size_t console_index)
+>;
+
+
 class MultiConsoleSystemOption{
 public:
     static const size_t MAX_CONSOLES = 4;
 
 public:
     virtual ~MultiConsoleSystemOption();
-
-    using OptionFactory = std::function<
-        std::unique_ptr<ConsoleSystemOption>(
-            size_t console_index
-        )
-    >;
 
     //  Construct the multi-console option.
     //  By default it constructs the generic console. But you can inject your

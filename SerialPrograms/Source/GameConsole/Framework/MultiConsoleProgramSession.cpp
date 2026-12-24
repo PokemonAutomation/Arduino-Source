@@ -33,7 +33,8 @@ MultiConsoleProgramSession::~MultiConsoleProgramSession(){
 }
 MultiConsoleProgramSession::MultiConsoleProgramSession(
     const MultiConsoleProgramDescriptor& descriptor,
-        std::unique_ptr<MultiConsoleSystemOption> option
+    ExtraOptionFactory extra_option_factory,
+    std::unique_ptr<MultiConsoleSystemOption> option
 )
     : UiState<MultiConsoleProgramSession, PanelSession>(descriptor)
     , ProgramSession(descriptor)
@@ -47,7 +48,12 @@ MultiConsoleProgramSession::MultiConsoleProgramSession(
                 descriptor.default_consoles()
             )
     )
-    , m_system(*m_system_option, descriptor.allow_commands_while_running(), tracking_id())
+    , m_system(
+        *m_system_option,
+        descriptor.allow_commands_while_running(),
+        tracking_id(),
+        std::move(extra_option_factory)
+    )
 {
     auto instance = descriptor.make_instance(m_system);
     instance->update_active_consoles(m_system_option->active_consoles());

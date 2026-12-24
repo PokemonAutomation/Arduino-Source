@@ -93,7 +93,7 @@ MultiConsoleProgramDescriptor::MultiConsoleProgramDescriptor(
     , m_default_consoles(default_consoles)
 {}
 std::unique_ptr<PanelSession> MultiConsoleProgramDescriptor::make_panel() const{
-    return std::make_unique<MultiConsoleProgramSession>(*this);
+    return std::make_unique<MultiConsoleProgramSession>(*this, nullptr);
 }
 
 

@@ -20,7 +20,10 @@ class MultiConsolePanelSession final : public UiState<MultiConsolePanelSession, 
 public:
     bool try_shutdown();
     ~MultiConsolePanelSession();
-    MultiConsolePanelSession(const MultiConsolePanelDescriptor& descriptor);
+    MultiConsolePanelSession(
+        const MultiConsolePanelDescriptor& descriptor,
+        ExtraOptionFactory extra_option_factory
+    );
 
 
 public:
