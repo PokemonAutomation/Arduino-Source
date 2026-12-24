@@ -8,12 +8,10 @@
 #define PokemonAutomation_PokemonHome_OriginMarkReader_H
 
 #include <optional>
-#include <vector>
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
-#include "CommonTools/DetectedBoxes.h"
 #include "Pokemon/Pokemon_OriginMarks.h"
 
 namespace PokemonAutomation{
@@ -37,7 +35,6 @@ private:
     Color m_color;
     VideoOverlay* m_overlay;
     ImageFloatBox m_box;
-    std::vector<DetectedBox> m_last_detected;
     std::optional<OverlayBoxScope> m_last_detected_box;
 
 };
