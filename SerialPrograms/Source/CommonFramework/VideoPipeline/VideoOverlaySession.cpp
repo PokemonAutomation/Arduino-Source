@@ -32,9 +32,8 @@ VideoOverlaySession::~VideoOverlaySession(){
     m_stats_cv.notify_all();
     m_stats_updater.wait_and_ignore_exceptions();
 }
-VideoOverlaySession::VideoOverlaySession(Logger& logger, VideoOverlayOption& option)
+VideoOverlaySession::VideoOverlaySession(Logger& logger)
     : m_logger(logger)
-    , m_option(option)
     , m_stats_updater(GlobalThreadPools::unlimited_normal().dispatch_now_blocking(
         [this]{ stats_thread(); }
     ))

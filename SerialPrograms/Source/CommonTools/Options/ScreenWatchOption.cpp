@@ -64,7 +64,7 @@ ScreenWatchOption::ScreenWatchOption(
     )
     , m_display(*this)
     , m_buttons(*this)
-    , m_overlay(global_logger_tagged(), m_overlay_option)
+    , m_overlay(global_logger_tagged())
 {
     PA_ADD_OPTION(m_display);
     PA_ADD_OPTION(MONITOR_INDEX);

@@ -64,7 +64,7 @@ ConsoleSystemSession::ConsoleSystemSession(
     , m_extra_option(std::move(extra_option))
     , m_video(m_logger, m_option.m_video.descriptor())
     , m_audio(m_logger)
-    , m_overlay(m_logger, m_option.m_overlay)
+    , m_overlay(m_logger)
     , m_controllers(m_option.m_controllers.size())
     , m_history(m_logger)
     , m_memory_usage(new MemoryUtilizationStats())
