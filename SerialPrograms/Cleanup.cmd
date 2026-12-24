@@ -22,3 +22,4 @@ rd /s /q "UserSettings\"
 
 ::rd /s /q "..\build-SerialPrograms*"
 rd /s /q "build\"
+rd /s /q ".qtcreator\"
