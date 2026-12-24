@@ -72,12 +72,10 @@ public:
 public:
     bool try_shutdown() noexcept;
     ~VideoSession();
-    //  Built from a VideoSourceOption.
-    //  VideoSourceOption manages the current VideoSourceDescriptor, which are the descriptors
-    //  to build a VideoSource.
-    //  VideoSession stores a reference of the passed in VideoSourceOption to manipulate the
-    //  option according to user selection.
-    VideoSession(Logger& logger, VideoSourceOption& option);
+    VideoSession(
+        Logger& logger,
+        const std::shared_ptr<const VideoSourceDescriptor>& descriptor
+    );
 
     Logger& logger(){
         return m_logger;
@@ -235,7 +233,7 @@ private:
 //    bool m_shutting_down = false;
 
     Logger& m_logger;
-    VideoSourceOption& m_option;
+    VideoSourceOption m_option;
 
     mutable SpinLock m_fps_lock;
     EventRateTracker m_fps_tracker_source;
