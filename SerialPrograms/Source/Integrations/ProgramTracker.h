@@ -113,13 +113,12 @@ public:
     //  `remove_panel()` before it destroys the panel.
     //  - panel_id: a unique ID for the panel, generated via `new_panel_id()`.
     //  - name: panel or program name.
-    //  - panel: the pointer to the panel interface.
-    //  - program: if it's a program panel, the pointer to the program interface.
+    //  - panel: the pointer to the panel interface. If the panel is a program
+    //    panel, the program interface is derived from it via `dynamic_cast`.
     void add_panel(
         uint64_t panel_id,
         std::string name,
-        TrackablePanel* panel,
-        TrackableProgram* program
+        TrackablePanel* panel
     );
     void remove_panel(uint64_t panel_id);
 

@@ -451,8 +451,7 @@ void MainWindow::load_panel(
         ProgramTracker::instance().add_panel(
             m_current_panel->tracking_id(),
             m_current_panel->descriptor().identifier(),
-            m_current_panel.get(),
-            dynamic_cast<TrackableProgram*>(m_current_panel.get())
+            m_current_panel.get()
         );
         return;
     }catch (Exception& e){

@@ -274,13 +274,12 @@ uint64_t ProgramTracker::new_panel_id(){
 void ProgramTracker::add_panel(
     uint64_t panel_id,
     std::string name,
-    TrackablePanel* panel,
-    TrackableProgram* program
+    TrackablePanel* panel
 ){
     std::lock_guard<Mutex> lg(m_lock);
     m_panels.insert_or_assign(
         panel_id,
-        PanelData{std::move(name), panel, program}
+        PanelData{std::move(name), panel, dynamic_cast<TrackableProgram*>(panel)}
     );
 }
 void ProgramTracker::remove_panel(uint64_t panel_id){
