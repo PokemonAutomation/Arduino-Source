@@ -45,7 +45,6 @@ MultiConsoleProgramSession::MultiConsoleProgramSession(
         descriptor.default_consoles(),
         descriptor.allow_commands_while_running(),
         tracking_id(),
-        std::move(option_factory),
         std::move(extra_option_factory)
     )
 {

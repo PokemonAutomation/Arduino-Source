@@ -37,7 +37,6 @@ MultiConsolePanelSession::MultiConsolePanelSession(
         descriptor.default_consoles(),
         true,
         tracking_id(),
-        descriptor.option_factory(),
         std::move(extra_option_factory)
     )
     , m_instance(descriptor.make_instance(m_system))

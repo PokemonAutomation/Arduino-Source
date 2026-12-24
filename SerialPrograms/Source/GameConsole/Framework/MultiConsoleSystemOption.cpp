@@ -21,16 +21,17 @@ MultiConsoleSystemOption::~MultiConsoleSystemOption(){
 MultiConsoleSystemOption::MultiConsoleSystemOption(
     size_t min_consoles,
     size_t max_consoles,
-    size_t consoles,
-    const OptionFactory& option_factory
+    size_t consoles
 )
     : m_min_consoles(std::max(min_consoles, (size_t)1))
     , m_max_consoles(std::min(max_consoles, (size_t)MAX_CONSOLES))
     , m_active_consoles(0)
-    , m_consoles(m_max_consoles)
+    , m_json_cache(m_max_consoles)
 {
+    //  Initialize JSON cache with empty objects
     for (size_t c = 0; c < m_max_consoles; c++){
-        m_consoles.emplace_back(option_factory(c));
+        JsonObject obj;
+        m_json_cache.emplace_back(std::move(obj));
     }
     consoles = std::max(consoles, m_min_consoles);
     consoles = std::min(consoles, m_max_consoles);
@@ -42,8 +43,8 @@ JsonValue MultiConsoleSystemOption::to_json() const{
     obj["ActiveDevices"] = m_active_consoles;
     {
         JsonArray array;
-        for (const auto& item : m_consoles){
-            array.push_back(item->to_json());
+        for (size_t c = 0; c < m_max_consoles; c++){
+            array.push_back(m_json_cache[c].clone());
         }
         obj["DeviceList"] = std::move(array);
     }
@@ -66,7 +67,7 @@ void MultiConsoleSystemOption::load_json(const JsonValue& json){
             size_t c = 0;
             size_t stop = std::min(m_max_consoles, array->size());
             for (; c < stop; c++){
-                m_consoles[c]->load_json((*array)[c]);
+                m_json_cache[c] = (*array)[c].clone();
             }
         }
     }

@@ -51,6 +51,62 @@ ConsoleSystemSession::~ConsoleSystemSession(){
     );
 }
 ConsoleSystemSession::ConsoleSystemSession(
+    std::unique_ptr<ConsoleSystemOption> option,
+    bool allow_commands_while_locked,
+    size_t console_number,
+    uint64_t panel_tracking_id,
+    std::unique_ptr<ConfigOption> extra_option
+)
+    : m_allow_commands_while_locked(allow_commands_while_locked)
+    , m_console_number(console_number)
+    , m_logger(global_logger_raw(), "Console " + std::to_string(console_number))
+    , m_option_storage(std::move(option))
+    , m_option(*m_option_storage)
+    , m_extra_option(std::move(extra_option))
+    , m_video(m_logger, m_option.m_video)
+    , m_audio(m_logger, m_option.m_audio)
+    , m_overlay(m_logger, m_option.m_overlay)
+    , m_controllers(m_option.m_controllers.size())
+    , m_history(m_logger)
+    , m_memory_usage(new MemoryUtilizationStats())
+    , m_cpu_utilization(new CpuUtilizationStat())
+    , m_main_thread_utilization(new ThreadUtilizationStat(current_thread_handle(), "Main Qt Thread:"))
+{
+    if (m_option.m_controllers.size() == 1){
+        m_controllers.emplace_back(m_logger, m_option.m_controllers[0]);
+    }else{
+        for (ControllerOption& controller : m_option.m_controllers){
+            m_controllers.emplace_back(m_logger, m_controllers.size(), controller);
+        }
+    }
+
+    update_status();
+    m_history.set_audio_session(m_audio);
+    m_history.start(
+        m_audio.input_choice(),
+        m_video.current_source() != nullptr
+    );
+
+    try{
+        m_overlay.add_stat(m_memory_usage->m_system);
+        m_overlay.add_stat(m_memory_usage->m_process);
+        m_overlay.add_stat(*m_cpu_utilization);
+        m_overlay.add_stat(*m_main_thread_utilization);
+
+        m_audio.add_state_listener(m_history);
+        m_video.add_state_listener(m_history);
+        m_video.add_frame_listener(m_history);
+
+        m_overlay.add_hid_listener(*this);
+    }catch (...){
+        ConsoleSystemSession::try_shutdown();
+        throw;
+    }
+
+    m_console_tracking_id = ProgramTracker::instance().add_console(panel_tracking_id, *this);
+}
+
+ConsoleSystemSession::ConsoleSystemSession(
     ConsoleSystemOption& option,
     bool allow_commands_while_locked,
     size_t console_number,

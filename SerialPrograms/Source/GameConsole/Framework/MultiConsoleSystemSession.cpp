@@ -6,6 +6,8 @@
 
 #include "Common/Cpp/EarlyShutdown.h"
 #include "Common/Cpp/Containers/FixedLimitVector.tpp"
+#include "Common/Cpp/Json/JsonObject.h"
+#include "Common/Cpp/Json/JsonArray.h"
 #include "CommonFramework/Logging/Logger.h"
 #include "MultiConsoleSystemSession.h"
 
@@ -45,15 +47,13 @@ MultiConsoleSystemSession::MultiConsoleSystemSession(
     size_t consoles,
     bool allow_commands_while_locked,
     uint64_t panel_tracking_id,
-    OptionFactory option_factory,
     ExtraOptionFactory extra_option_factory
 )
     : m_logger(global_logger_tagged())
     , m_option(
         min_consoles,
         max_consoles,
-        consoles,
-        option_factory
+        consoles
     )
     , m_allow_commands_while_locked(allow_commands_while_locked)
     , m_panel_tracking_id(panel_tracking_id)
@@ -62,9 +62,11 @@ MultiConsoleSystemSession::MultiConsoleSystemSession(
 {
     size_t count = m_option.active_consoles();
     for (size_t c = 0; c < count; c++){
+        //  Create ConsoleSystemOption and pass ownership to ConsoleSystemSession
+        auto option = std::make_unique<ConsoleSystemOption>(1);
         m_consoles.emplace_back(
             std::make_unique<ConsoleSystemSession>(
-                m_option[c],
+                std::move(option),
                 allow_commands_while_locked,
                 c,
                 panel_tracking_id,
@@ -127,18 +129,33 @@ void MultiConsoleSystemSession::set_active_consoles(size_t count){
             return m_count_locks.empty();
         });
 
+        size_t old_count = m_consoles.size();
+        
+        //  Sync JSON cache for sessions being destroyed
+        if (count < old_count){
+            for (size_t c = count; c < old_count; c++){
+                m_option.get_json(c) = m_consoles[c]->to_json();
+            }
+        }
+        
         m_consoles.reset(count);
         m_option.resize(count);
+        
+        //  Create new sessions, loading from JSON cache
         for (size_t c = 0; c < count; c++){
-            m_consoles.emplace_back(
-                std::make_unique<ConsoleSystemSession>(
-                    m_option[c],
-                    m_allow_commands_while_locked,
-                    c,
-                    m_panel_tracking_id,
-                    m_extra_option_factory ? m_extra_option_factory(c) : nullptr
-                )
+            auto option = std::make_unique<ConsoleSystemOption>(1);
+            auto session = std::make_unique<ConsoleSystemSession>(
+                std::move(option),
+                m_allow_commands_while_locked,
+                c,
+                m_panel_tracking_id,
+                m_extra_option_factory ? m_extra_option_factory(c) : nullptr
             );
+            
+            //  Load state from JSON cache
+            session->load_json(m_option.get_json(c));
+            
+            m_consoles.emplace_back(std::move(session));
         }
     }
 
@@ -149,7 +166,25 @@ void MultiConsoleSystemSession::set_active_consoles(size_t count){
 
 JsonValue MultiConsoleSystemSession::to_json() const{
     std::lock_guard<Mutex> lg(m_state_lock);
-    return m_option.to_json();
+    
+    //  Build JSON with active sessions serialized on-the-fly
+    //  and inactive sessions from the cache
+    JsonObject obj;
+    obj["ActiveDevices"] = m_option.active_consoles();
+    {
+        JsonArray array;
+        for (size_t c = 0; c < m_option.max_consoles(); c++){
+            if (c < m_consoles.size()){
+                //  Active: serialize from live session
+                array.push_back(m_consoles[c]->to_json());
+            } else {
+                //  Inactive: use cached JSON
+                array.push_back(m_option.get_json(c).clone());
+            }
+        }
+        obj["DeviceList"] = std::move(array);
+    }
+    return obj;
 }
 void MultiConsoleSystemSession::load_json(const JsonValue& json){
     {

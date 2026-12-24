@@ -45,15 +45,12 @@ public:
     virtual ~MultiConsoleSystemSession();
 
     //  Construct the multi-console session.
-    //  By default it constructs the generic console. But you can inject your
-    //  own factory for your own custom subclass.
     MultiConsoleSystemSession(
         size_t min_consoles,
         size_t max_consoles,
         size_t consoles,
         bool allow_commands_while_locked,
         uint64_t panel_tracking_id,
-        OptionFactory option_factory,
         ExtraOptionFactory extra_option_factory
     );
 

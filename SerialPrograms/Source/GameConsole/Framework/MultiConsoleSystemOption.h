@@ -23,15 +23,10 @@ public:
     virtual ~MultiConsoleSystemOption();
 
     //  Construct the multi-console option.
-    //  By default it constructs the generic console. But you can inject your
-    //  own factory for your own custom subclass.
     MultiConsoleSystemOption(
         size_t min_consoles,
         size_t max_consoles,
-        size_t consoles,
-        const OptionFactory& option_factory = [](size_t console_index){
-            return std::make_unique<ConsoleSystemOption>(1);
-        }
+        size_t consoles
     );
 
     void resize(size_t count){
@@ -43,8 +38,10 @@ public:
     size_t max_consoles() const{ return m_max_consoles; }
 
     size_t active_consoles() const{ return m_active_consoles; }
-    ConsoleSystemOption& operator[](size_t index){ return *m_consoles[index]; }
 
+    //  JSON cache for all consoles (active and inactive)
+    JsonValue& get_json(size_t index){ return m_json_cache[index]; }
+    const JsonValue& get_json(size_t index) const{ return m_json_cache[index]; }
 
 public:
     virtual JsonValue to_json() const;
@@ -55,7 +52,7 @@ private:
     const size_t m_min_consoles;
     const size_t m_max_consoles;
     size_t m_active_consoles;
-    FixedLimitVector<std::unique_ptr<ConsoleSystemOption>> m_consoles;
+    FixedLimitVector<JsonValue> m_json_cache;
 };
 
 
