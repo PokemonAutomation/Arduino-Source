@@ -25,7 +25,7 @@ public:
     ~ConsoleProgramSession();
     ConsoleProgramSession(
         const ConsoleProgramDescriptor& descriptor,
-        std::unique_ptr<ConfigOption> extra_option = nullptr
+        std::unique_ptr<ConfigOption> extra_option
     );
 
 

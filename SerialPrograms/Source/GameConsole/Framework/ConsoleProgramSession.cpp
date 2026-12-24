@@ -37,12 +37,13 @@ ConsoleProgramSession::ConsoleProgramSession(
     : UiState<ConsoleProgramSession, PanelSession>(descriptor)
     , ProgramSession(descriptor)
     , m_descriptor(descriptor)
-    , m_system_option(1, std::move(extra_option))
+    , m_system_option(1)
     , m_system(
         m_system_option,
         descriptor.allow_commands_while_running(),
         0,
-        tracking_id()
+        tracking_id(),
+        std::move(extra_option)
     )
 {
     m_instance = descriptor.make_instance(m_system);
@@ -64,7 +65,7 @@ void ConsoleProgramSession::restore_defaults(){
 }
 JsonValue ConsoleProgramSession::to_json() const{
     JsonObject obj = std::move(*m_instance->to_json().to_object());
-    obj["ConsoleSetup"] = m_system_option.to_json();
+    obj["ConsoleSetup"] = m_system.to_json();
     return obj;
 }
 void ConsoleProgramSession::load_json(const JsonValue& json){

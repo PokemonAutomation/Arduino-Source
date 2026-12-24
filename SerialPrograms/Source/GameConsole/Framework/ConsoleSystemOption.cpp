@@ -21,16 +21,12 @@ const std::string ConsoleSystemOption::JSON_AUDIO       = "Audio";
 const std::string ConsoleSystemOption::JSON_OVERLAY     = "Overlay";
 const std::string ConsoleSystemOption::JSON_CONTROLLER  = "Controller";
 const std::string ConsoleSystemOption::JSON_CONTROLLERS = "Controllers";
-const std::string ConsoleSystemOption::JSON_OPTIONS     = "Options";
+const std::string ConsoleSystemOption::JSON_EXTRA_OPTION     = "Options";
 
 
 
-ConsoleSystemOption::ConsoleSystemOption(
-    size_t num_controllers,
-    std::unique_ptr<ConfigOption> extra_option
-)
+ConsoleSystemOption::ConsoleSystemOption(size_t num_controllers)
     : m_controllers(num_controllers)
-    , m_extra_option(std::move(extra_option))
 {
     if (num_controllers == 0){
         throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "num_controllers cannot be 0.");
@@ -55,8 +51,8 @@ JsonValue ConsoleSystemOption::to_json() const{
         }
         root[JSON_CONTROLLERS] = std::move(list);
     }
-    if (m_extra_option){
-        root[JSON_OPTIONS] = m_extra_option->to_json();
+    if (!m_extra_option_config.is_null()){
+        root[JSON_EXTRA_OPTION] = m_extra_option_config.clone();
     }
     return root;
 }
@@ -94,11 +90,9 @@ void ConsoleSystemOption::load_json(const JsonValue& json){
 //            m_controllers[c].set_descriptor(null_controller_descriptor());
 //        }
     }
-    if (m_extra_option){
-        value = obj->get_value(JSON_OPTIONS);
-        if (value){
-            m_extra_option->load_json(*value);
-        }
+    value = obj->get_value(JSON_EXTRA_OPTION);
+    if (value){
+        m_extra_option_config = value->clone();
     }
 }
 

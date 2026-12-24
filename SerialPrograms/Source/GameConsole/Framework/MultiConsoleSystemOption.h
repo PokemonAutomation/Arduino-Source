@@ -7,8 +7,8 @@
 #ifndef PokemonAutomation_GameConsole_MultiConsoleSystemOption_H
 #define PokemonAutomation_GameConsole_MultiConsoleSystemOption_H
 
-#include <functional>
 #include "Common/Cpp/Containers/FixedLimitVector.h"
+#include "GameConsole/MultiConsolePanel.h"
 #include "ConsoleSystemOption.h"
 
 namespace PokemonAutomation{
@@ -21,12 +21,6 @@ public:
 
 public:
     virtual ~MultiConsoleSystemOption();
-
-    using OptionFactory = std::function<
-        std::unique_ptr<ConsoleSystemOption>(
-            size_t console_index
-        )
-    >;
 
     //  Construct the multi-console option.
     //  By default it constructs the generic console. But you can inject your

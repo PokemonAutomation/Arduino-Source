@@ -28,7 +28,7 @@ ConsolePanelSession::ConsolePanelSession(const ConsolePanelDescriptor& descripto
     : UiState<ConsolePanelSession, PanelSession>(descriptor)
     , m_descriptor(descriptor)
     , m_system_option(descriptor.num_controllers())
-    , m_system(m_system_option, true, 0, tracking_id())
+    , m_system(m_system_option, true, 0, tracking_id(), nullptr)
     , m_instance(descriptor.make_instance(m_system))
 {}
 
@@ -42,7 +42,7 @@ void ConsolePanelSession::restore_defaults(){
 }
 JsonValue ConsolePanelSession::to_json() const{
     JsonObject obj = std::move(*m_instance->to_json().to_object());
-    obj["ConsoleSetup"] = m_system_option.to_json();
+    obj["ConsoleSetup"] = m_system.to_json();
     return obj;
 }
 void ConsolePanelSession::load_json(const JsonValue& json){

@@ -73,7 +73,7 @@ ConsoleProgramDescriptor::ConsoleProgramDescriptor(
     )
 {}
 std::unique_ptr<PanelSession> ConsoleProgramDescriptor::make_panel() const{
-    return std::make_unique<ConsoleProgramSession>(*this);
+    return std::make_unique<ConsoleProgramSession>(*this, nullptr);
 }
 
 

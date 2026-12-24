@@ -25,15 +25,17 @@ class MultiConsoleSystemSession;
 class MultiConsolePanelInstance;
 
 
+using OptionFactory = std::function<
+    std::unique_ptr<ConsoleSystemOption>(size_t console_index)
+>;
+using ExtraOptionFactory = std::function<
+    std::unique_ptr<ConfigOption>(size_t console_index)
+>;
+
+
 
 class MultiConsolePanelDescriptor : public PanelDescriptor{
 public:
-    using OptionFactory = std::function<
-        std::unique_ptr<ConsoleSystemOption>(
-            size_t console_index
-        )
-    >;
-
     MultiConsolePanelDescriptor(
         std::string identifier,
         std::string category, std::string display_name,
@@ -55,7 +57,8 @@ public:
         size_t max_consoles,
         size_t default_consoles,
         bool restore_defaults_button,
-        OptionFactory option_factory
+        OptionFactory option_factory,
+        ExtraOptionFactory extra_option_factory
     );
 
     size_t min_consoles() const{ return m_min_consoles; }
@@ -77,6 +80,7 @@ private:
     std::vector<size_t> m_num_controllers;
 
     OptionFactory m_option_factory;
+    ExtraOptionFactory m_extra_option_factory;
 };
 
 

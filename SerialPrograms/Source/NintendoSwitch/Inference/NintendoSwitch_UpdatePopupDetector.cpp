@@ -274,7 +274,7 @@ public:
         const std::vector<ImageRGB32>& images
     ) const override{
         GameConsole::ConsoleSystemOption option(1);
-        GameConsole::ConsoleSystemSession session(option, false, 0, {});
+        GameConsole::ConsoleSystemSession session(option, false, 0, {}, nullptr);
         ConsoleHandle console(session);
 
         UpdatePopupDetector detector(console);

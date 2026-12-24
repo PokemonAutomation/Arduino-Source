@@ -26,6 +26,7 @@ public:
     ~MultiConsoleProgramSession();
     MultiConsoleProgramSession(
         const MultiConsoleProgramDescriptor& descriptor,
+        ExtraOptionFactory extra_option_factory,
         std::unique_ptr<MultiConsoleSystemOption> option = nullptr
     );
 

@@ -11,7 +11,6 @@
 #define PokemonAutomation_GameConsole_ConsoleSystemOption_H
 
 #include "Common/Cpp/Containers/FixedLimitVector.h"
-#include "Common/Cpp/Options/ConfigOption.h"
 #include "CommonFramework/AudioPipeline/AudioOption.h"
 #include "CommonFramework/VideoPipeline/VideoSourceOption.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayOption.h"
@@ -23,19 +22,18 @@ namespace GameConsole{
 
 
 class ConsoleSystemOption final{
+public:
     static const std::string JSON_CAMERA;
     static const std::string JSON_VIDEO;
     static const std::string JSON_AUDIO;
     static const std::string JSON_OVERLAY;
     static const std::string JSON_CONTROLLER;
     static const std::string JSON_CONTROLLERS;
-    static const std::string JSON_OPTIONS;
+    static const std::string JSON_EXTRA_OPTION;
+
 
 public:
-    ConsoleSystemOption(
-        size_t num_controllers,
-        std::unique_ptr<ConfigOption> extra_option = nullptr
-    );
+    ConsoleSystemOption(size_t num_controllers);
 
     JsonValue to_json() const;
     void load_json(const JsonValue& json);
@@ -46,7 +44,7 @@ public:
     AudioOption m_audio;
     VideoOverlayOption m_overlay;
     FixedLimitVector<ControllerOption> m_controllers;
-    std::unique_ptr<ConfigOption> m_extra_option;
+    JsonValue m_extra_option_config;
 };
 
 
