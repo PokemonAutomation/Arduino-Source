@@ -48,9 +48,12 @@ public:
     //  By default it constructs the generic console. But you can inject your
     //  own factory for your own custom subclass.
     MultiConsoleSystemSession(
-        MultiConsoleSystemOption& option,
+        size_t min_consoles,
+        size_t max_consoles,
+        size_t consoles,
         bool allow_commands_while_locked,
         uint64_t panel_tracking_id,
+        OptionFactory option_factory,
         ExtraOptionFactory extra_option_factory
     );
 
@@ -86,7 +89,7 @@ public:
 
 private:
     Logger& m_logger;
-    MultiConsoleSystemOption& m_option;
+    MultiConsoleSystemOption m_option;
 
     bool m_allow_commands_while_locked;
     const uint64_t m_panel_tracking_id;

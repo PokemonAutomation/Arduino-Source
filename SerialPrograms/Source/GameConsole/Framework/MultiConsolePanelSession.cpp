@@ -31,16 +31,13 @@ MultiConsolePanelSession::MultiConsolePanelSession(
 )
     : UiState<MultiConsolePanelSession, PanelSession>(descriptor)
     , m_descriptor(descriptor)
-    , m_system_option(
+    , m_system(
         descriptor.min_consoles(),
         descriptor.max_consoles(),
         descriptor.default_consoles(),
-        descriptor.option_factory()
-    )
-    , m_system(
-        m_system_option,
         true,
         tracking_id(),
+        descriptor.option_factory(),
         std::move(extra_option_factory)
     )
     , m_instance(descriptor.make_instance(m_system))

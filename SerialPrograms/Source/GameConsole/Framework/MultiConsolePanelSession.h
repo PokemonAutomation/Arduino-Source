@@ -45,7 +45,6 @@ public:
 private:
     const MultiConsolePanelDescriptor& m_descriptor;
 
-    MultiConsoleSystemOption m_system_option;
     MultiConsoleSystemSession m_system;
 
     std::unique_ptr<MultiConsolePanelInstance> m_instance;

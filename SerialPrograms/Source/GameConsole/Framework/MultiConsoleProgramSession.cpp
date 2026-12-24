@@ -33,30 +33,24 @@ MultiConsoleProgramSession::~MultiConsoleProgramSession(){
 }
 MultiConsoleProgramSession::MultiConsoleProgramSession(
     const MultiConsoleProgramDescriptor& descriptor,
-    ExtraOptionFactory extra_option_factory,
-    std::unique_ptr<MultiConsoleSystemOption> option
+    OptionFactory option_factory,
+    ExtraOptionFactory extra_option_factory
 )
     : UiState<MultiConsoleProgramSession, PanelSession>(descriptor)
     , ProgramSession(descriptor)
     , m_descriptor(descriptor)
-    , m_system_option(
-        option != nullptr
-            ? std::move(option)
-            : std::make_unique<MultiConsoleSystemOption>(
-                descriptor.min_consoles(),
-                descriptor.max_consoles(),
-                descriptor.default_consoles()
-            )
-    )
     , m_system(
-        *m_system_option,
+        descriptor.min_consoles(),
+        descriptor.max_consoles(),
+        descriptor.default_consoles(),
         descriptor.allow_commands_while_running(),
         tracking_id(),
+        std::move(option_factory),
         std::move(extra_option_factory)
     )
 {
     auto instance = descriptor.make_instance(m_system);
-    instance->update_active_consoles(m_system_option->active_consoles());
+    instance->update_active_consoles(descriptor.default_consoles());
     m_instance = std::move(instance);
     m_system.add_listener(*this);
 }
@@ -80,7 +74,7 @@ void MultiConsoleProgramSession::restore_defaults(){
 }
 JsonValue MultiConsoleProgramSession::to_json() const{
     JsonObject obj = std::move(*m_instance->to_json().to_object());
-    obj["ConsoleSetup"] = m_system_option->to_json();
+    obj["ConsoleSetup"] = m_system.to_json();
     return obj;
 }
 void MultiConsoleProgramSession::load_json(const JsonValue& json){
