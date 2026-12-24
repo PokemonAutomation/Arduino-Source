@@ -13,7 +13,7 @@
 #include "CommonFramework/VideoPipeline/Stats/CpuUtilizationStats.h"
 #include "CommonFramework/VideoPipeline/Stats/ThreadUtilizationStats.h"
 #include "CommonFramework/VideoPipeline/Sources/VideoSource_Null.h"
-#include "Integrations/ProgramTracker.h"
+#include "Integrations/PanelTracker.h"
 #include "ConsoleSystemSession.h"
 
 //#include <iostream>
@@ -44,7 +44,7 @@ bool ConsoleSystemSession::try_shutdown() noexcept{
     return success;
 }
 ConsoleSystemSession::~ConsoleSystemSession(){
-    ProgramTracker::instance().remove_console(m_console_tracking_id);
+    PanelTracker::instance().remove_console(m_console_tracking_id);
     blocking_shutdown(
         m_logger,
         "ConsoleSystemSession",
@@ -103,7 +103,7 @@ ConsoleSystemSession::ConsoleSystemSession(
         throw;
     }
 
-    m_console_tracking_id = ProgramTracker::instance().add_console(panel_tracking_id, *this);
+    m_console_tracking_id = PanelTracker::instance().add_console(panel_tracking_id, *this);
 }
 
 

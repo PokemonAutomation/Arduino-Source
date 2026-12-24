@@ -1,15 +1,15 @@
-/*  Program Tracker
+/*  Panel Tracker
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  A singleton class that keeps track of the open program panel and its
- *  consoles. This allows Discord integration and the MCP server to safely
- *  interface with them.
+ *  A singleton class that keeps track of the open panels and their
+ *  consoles. A panel may run a program. This allows Discord integration
+ *  and the MCP server to safely interface with them.
  *
  */
 
-#ifndef PokemonAutomation_ProgramTracker_H
-#define PokemonAutomation_ProgramTracker_H
+#ifndef PokemonAutomation_PanelTracker_H
+#define PokemonAutomation_PanelTracker_H
 
 #include <vector>
 #include <map>
@@ -31,7 +31,7 @@ class AudioFeed;
 
 
 //  The state of an open panel and of its program.
-struct ProgramTrackingState{
+struct PanelTrackingState{
     //  The panel's identifier, e.g. "NintendoSwitch:TurboA" or
     //  "GameConsole:VirtualConsole". Empty for Global Settings.
     std::string name;
@@ -49,24 +49,24 @@ struct ProgramTrackingState{
 
 
 
-class ProgramTracker{
+class PanelTracker{
 public:
-    static ProgramTracker& instance();
+    static PanelTracker& instance();
 
     //  Return all added panels, keyed by panel ID.
     //  This includes program-free panels like "GameConsole:VirtualConsole"
     //  and program panels like "NintendoSwitch:TurboA".
-    std::map<uint64_t, ProgramTrackingState> all_panels();
+    std::map<uint64_t, PanelTrackingState> all_panels();
     //  Return all added program panels.
     //  Program-free panels like "GameConsole:VirtualConsole" are excluded.
-    std::map<uint64_t, ProgramTrackingState> all_programs();
+    std::map<uint64_t, PanelTrackingState> all_programs();
 
     std::string grab_screenshot     (uint64_t console_id, std::shared_ptr<const ImageRGB32>& image);
     std::string reset_camera        (uint64_t console_id);
     std::string reset_controller    (uint64_t console_id, uint64_t controller_index);
 //    void change_program (uint64_t program_id, std::string program_identifier);
-    std::string start_program       (uint64_t program_id);
-    std::string stop_program        (uint64_t program_id);
+    std::string start_program       (uint64_t panel_id);
+    std::string stop_program        (uint64_t panel_id);
 
     //  Serialize the panel's configuration as JSON into `config`.
     //  Returns an error string (empty on success).
@@ -98,9 +98,9 @@ public:
 
 
 private:
-    ProgramTracker();
-    ProgramTracker(const ProgramTracker&) = delete;
-    void operator=(const ProgramTracker&) = delete;
+    PanelTracker();
+    PanelTracker(const PanelTracker&) = delete;
+    void operator=(const PanelTracker&) = delete;
 
 
 public:
@@ -130,13 +130,13 @@ public:
 
 private:
     static std::string make_header(const std::string& function_name, uint64_t id);
-    // Return the program interface using the program ID.
+    // Return the program interface of the panel, using the panel ID.
     // The ID can be UINT64_MAX, which assumes there is only one program in the tracker
     // and return that program.
     TrackableProgram* get_program(
         std::string& error,
         const std::string& error_header,
-        uint64_t program_id
+        uint64_t panel_id
     );
     TrackableConsole* get_console(
         std::string& error,

@@ -10,7 +10,7 @@
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "Controllers/ControllerSession.h"
-#include "ProgramTracker.h"
+#include "PanelTracker.h"
 
 //#include <iostream>
 //using std::cout;
@@ -27,17 +27,17 @@ constexpr auto MAX_ID = std::numeric_limits<std::uint64_t>::max();
 }
 
 
-ProgramTracker::ProgramTracker()
-    : m_logger(global_logger_raw(), "ProgramTracker")
+PanelTracker::PanelTracker()
+    : m_logger(global_logger_raw(), "PanelTracker")
 {}
-ProgramTracker& ProgramTracker::instance(){
-    static ProgramTracker obj;
+PanelTracker& PanelTracker::instance(){
+    static PanelTracker obj;
     return obj;
 }
 
 
 
-std::vector<uint64_t> ProgramTracker::panel_console_ids(uint64_t panel_id) const{
+std::vector<uint64_t> PanelTracker::panel_console_ids(uint64_t panel_id) const{
     std::vector<uint64_t> console_ids;
     for (const auto& [console_id, console] : m_consoles){
         if (console.second == panel_id){
@@ -48,11 +48,11 @@ std::vector<uint64_t> ProgramTracker::panel_console_ids(uint64_t panel_id) const
 }
 
 
-std::map<uint64_t, ProgramTrackingState> ProgramTracker::all_panels(){
+std::map<uint64_t, PanelTrackingState> PanelTracker::all_panels(){
     std::lock_guard<Mutex> lg(m_lock);
-    std::map<uint64_t, ProgramTrackingState> panels;
+    std::map<uint64_t, PanelTrackingState> panels;
     for (const auto& [panel_id, panel] : m_panels){
-        ProgramTrackingState& state = panels[panel_id];
+        PanelTrackingState& state = panels[panel_id];
         state.name = panel.name;
         state.console_ids = panel_console_ids(panel_id);
         if (panel.program != nullptr){
@@ -64,37 +64,37 @@ std::map<uint64_t, ProgramTrackingState> ProgramTracker::all_panels(){
     }
     return panels;
 }
-std::map<uint64_t, ProgramTrackingState> ProgramTracker::all_programs(){
-    std::map<uint64_t, ProgramTrackingState> programs = all_panels();
+std::map<uint64_t, PanelTrackingState> PanelTracker::all_programs(){
+    std::map<uint64_t, PanelTrackingState> programs = all_panels();
     std::erase_if(programs, [](const auto& item){ return !item.second.has_program; });
     return programs;
 }
 
-std::string ProgramTracker::make_header(const std::string& function_name, uint64_t id){
+std::string PanelTracker::make_header(const std::string& function_name, uint64_t id){
     if (id == MAX_ID){
         return function_name + "()";
     }
     return function_name + "(ID = " + std::to_string(id) + ")";
 }
-TrackableProgram* ProgramTracker::get_program(
+TrackableProgram* PanelTracker::get_program(
     std::string& error,
     const std::string& error_header,
-    uint64_t program_id
+    uint64_t panel_id
 ){
     size_t program_count = 0;
     TrackableProgram* program = nullptr;
-    for (const auto& [panel_id, panel] : m_panels){
+    for (const auto& [pid, panel] : m_panels){
         if (panel.program == nullptr){
             continue;
         }
         program_count++;
-        if (program_id == MAX_ID || panel_id == program_id){
+        if (pid == MAX_ID || pid == panel_id){
             program = panel.program;
         }
     }
     if (program_count == 0){
         error = error_header + ": No programs found.";
-    }else if (program_id == MAX_ID && program_count > 1){
+    }else if (panel_id == MAX_ID && program_count > 1){
         error = error_header + ": Multiple programs found. Please specify an ID.";
     }else if (program == nullptr){
         error = error_header + ": ID not found.";
@@ -104,7 +104,7 @@ TrackableProgram* ProgramTracker::get_program(
     m_logger.log(error, COLOR_RED);
     return nullptr;
 }
-TrackableConsole* ProgramTracker::get_console(
+TrackableConsole* PanelTracker::get_console(
     std::string& error,
     const std::string& error_header,
     uint64_t console_id
@@ -131,7 +131,7 @@ TrackableConsole* ProgramTracker::get_console(
 
     return iter->second.first;
 }
-ControllerSession* ProgramTracker::get_controller(
+ControllerSession* PanelTracker::get_controller(
     std::string& error,
     const std::string& error_header,
     uint64_t console_id,
@@ -149,7 +149,7 @@ ControllerSession* ProgramTracker::get_controller(
     return &console->controller(controller_index);
 }
 
-std::string ProgramTracker::grab_screenshot(uint64_t console_id, std::shared_ptr<const ImageRGB32>& image){
+std::string PanelTracker::grab_screenshot(uint64_t console_id, std::shared_ptr<const ImageRGB32>& image){
     std::string header = make_header("grab_screenshot", console_id);
     std::lock_guard<Mutex> lg(m_lock);
     std::string error;
@@ -161,7 +161,7 @@ std::string ProgramTracker::grab_screenshot(uint64_t console_id, std::shared_ptr
     image = std::move(snapshot.frame);
     return "";
 }
-std::string ProgramTracker::reset_camera(uint64_t console_id){
+std::string PanelTracker::reset_camera(uint64_t console_id){
     std::string header = make_header("reset_camera", console_id);
     std::lock_guard<Mutex> lg(m_lock);
     std::string error;
@@ -172,7 +172,7 @@ std::string ProgramTracker::reset_camera(uint64_t console_id){
     console->video_feed().reset();
     return "";
 }
-std::string ProgramTracker::reset_controller(uint64_t console_id, uint64_t controller_index){
+std::string PanelTracker::reset_controller(uint64_t console_id, uint64_t controller_index){
     std::string header = make_header("reset_controller", console_id);
     std::lock_guard<Mutex> lg(m_lock);
     std::string error;
@@ -183,29 +183,29 @@ std::string ProgramTracker::reset_controller(uint64_t console_id, uint64_t contr
     error = controller->reset(false);
     return error.empty() ? "Controller was reset." : error;
 }
-std::string ProgramTracker::start_program(uint64_t program_id){
-    std::string header = make_header("start_program", program_id);
+std::string PanelTracker::start_program(uint64_t panel_id){
+    std::string header = make_header("start_program", panel_id);
     std::lock_guard<Mutex> lg(m_lock);
     std::string error;
-    TrackableProgram* program = get_program(error, header, program_id);
+    TrackableProgram* program = get_program(error, header, panel_id);
     if (program == nullptr){
         return error;
     }
     program->async_start();
     return "";
 }
-std::string ProgramTracker::stop_program(uint64_t program_id){
-    std::string header = make_header("stop_program", program_id);
+std::string PanelTracker::stop_program(uint64_t panel_id){
+    std::string header = make_header("stop_program", panel_id);
     std::lock_guard<Mutex> lg(m_lock);
     std::string error;
-    TrackableProgram* program = get_program(error, header, program_id);
+    TrackableProgram* program = get_program(error, header, panel_id);
     if (program == nullptr){
         return error;
     }
     program->async_stop();
     return "";
 }
-std::string ProgramTracker::get_config(uint64_t panel_id, std::string& config){
+std::string PanelTracker::get_config(uint64_t panel_id, std::string& config){
     std::string header = make_header("get_config", panel_id);
 
     TrackablePanel* panel;
@@ -224,7 +224,7 @@ std::string ProgramTracker::get_config(uint64_t panel_id, std::string& config){
     config = panel->to_json().dump();
     return "";
 }
-std::string ProgramTracker::run_controller_command(
+std::string PanelTracker::run_controller_command(
     uint64_t console_id, uint64_t controller_index,
     Milliseconds duration,
     const char* command
@@ -262,11 +262,11 @@ std::string ProgramTracker::run_controller_command(
 
 
 
-uint64_t ProgramTracker::new_panel_id(){
+uint64_t PanelTracker::new_panel_id(){
     std::lock_guard<Mutex> lg(m_lock);
     return ++m_panel_instance_counter;
 }
-void ProgramTracker::add_panel(
+void PanelTracker::add_panel(
     uint64_t panel_id,
     std::string name,
     TrackablePanel* panel
@@ -277,11 +277,11 @@ void ProgramTracker::add_panel(
         PanelData{std::move(name), panel, dynamic_cast<TrackableProgram*>(panel)}
     );
 }
-void ProgramTracker::remove_panel(uint64_t panel_id){
+void PanelTracker::remove_panel(uint64_t panel_id){
     std::lock_guard<Mutex> lg(m_lock);
     m_panels.erase(panel_id);
 }
-uint64_t ProgramTracker::add_console(uint64_t panel_id, TrackableConsole& console){
+uint64_t PanelTracker::add_console(uint64_t panel_id, TrackableConsole& console){
     std::lock_guard<Mutex> lg(m_lock);
     m_console_instance_counter++;
     m_consoles.emplace(
@@ -291,7 +291,7 @@ uint64_t ProgramTracker::add_console(uint64_t panel_id, TrackableConsole& consol
     );
     return m_console_instance_counter;
 }
-void ProgramTracker::remove_console(uint64_t console_id){
+void PanelTracker::remove_console(uint64_t console_id){
     std::lock_guard<Mutex> lg(m_lock);
     m_consoles.erase(console_id);
 }

@@ -7,7 +7,7 @@
 #include <memory>
 #include "Common/Cpp/PrettyPrint.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
-#include "Integrations/ProgramTracker.h"
+#include "Integrations/PanelTracker.h"
 #include "IntegrationsAPI.h"
 
 namespace PokemonAutomation{
@@ -32,7 +32,7 @@ void pai_run_command(DllSafeString& error, const char* commands){
 
 void pai_status(DllSafeString& description){
     std::string str;
-    for (const auto& item : ProgramTracker::instance().all_programs()){
+    for (const auto& item : PanelTracker::instance().all_programs()){
         str += "__**Program " + std::to_string(item.first) + "**__\n";
         str += "* **Name:** " + item.second.name + "\n";
         str += "* **State:** ";
@@ -81,7 +81,7 @@ void pai_status(DllSafeString& description){
 }
 void pai_screenshot(DllSafeString& error, uint64_t console_id, const char* path){
     std::shared_ptr<const ImageRGB32> image;
-    std::string err = ProgramTracker::instance().grab_screenshot(console_id, image);
+    std::string err = PanelTracker::instance().grab_screenshot(console_id, image);
     if (!err.empty()){
         error = err;
         return;
@@ -94,17 +94,17 @@ void pai_screenshot(DllSafeString& error, uint64_t console_id, const char* path)
 }
 
 void pai_reset_camera(DllSafeString& error, uint64_t console_id){
-    error = ProgramTracker::instance().reset_camera(console_id);
+    error = PanelTracker::instance().reset_camera(console_id);
 }
 void pai_reset_controller(DllSafeString& error, uint64_t console_id, uint64_t controller_index){
-    error = ProgramTracker::instance().reset_controller(console_id, controller_index);
+    error = PanelTracker::instance().reset_controller(console_id, controller_index);
 }
 
 void pai_start_program(DllSafeString& error, uint64_t program_id){
-    error = ProgramTracker::instance().start_program(program_id);
+    error = PanelTracker::instance().start_program(program_id);
 }
 void pai_stop_program(DllSafeString& error, uint64_t program_id){
-    error = ProgramTracker::instance().stop_program(program_id);
+    error = PanelTracker::instance().stop_program(program_id);
 }
 
 void pai_run_controller_command(
@@ -113,7 +113,7 @@ void pai_run_controller_command(
     uint32_t milliseconds,
     const char* command
 ){
-    error = ProgramTracker::instance().run_controller_command(
+    error = PanelTracker::instance().run_controller_command(
         console_id, controller_index,
         Milliseconds(milliseconds), command
     );
