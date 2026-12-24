@@ -24,7 +24,7 @@ public:
             "<b>Mode:</b>",
             {
                 {TrainOCRMode::GENERATE_BASELINE,   "baseline",     "Generate Baseline: Generate baseline data using display names."},
-                {TrainOCRMode::START_FRESH,         "start-fresh",  "Start Fresh: Use only baseline strings. (1st candidate of each entry in above path)"},
+                {TrainOCRMode::START_FRESH,         "start-fresh",  "Start Fresh: Use only baseline strings. Discard existing training data."},
                 {TrainOCRMode::INCREMENTAL,         "incremental",  "Incremental: Build off of the existing training data in the above path."},
             },
             LockMode::LOCK_WHILE_RUNNING,
