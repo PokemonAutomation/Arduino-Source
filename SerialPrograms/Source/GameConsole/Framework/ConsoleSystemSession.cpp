@@ -51,7 +51,7 @@ ConsoleSystemSession::~ConsoleSystemSession(){
     );
 }
 ConsoleSystemSession::ConsoleSystemSession(
-    ConsoleSystemOption& option,
+    size_t num_controllers,
     bool allow_commands_while_locked,
     size_t console_number,
     uint64_t panel_tracking_id,
@@ -60,21 +60,21 @@ ConsoleSystemSession::ConsoleSystemSession(
     : m_allow_commands_while_locked(allow_commands_while_locked)
     , m_console_number(console_number)
     , m_logger(global_logger_raw(), "Console " + std::to_string(console_number))
-    , m_option(option)
+    , m_option(num_controllers)
     , m_extra_option(std::move(extra_option))
-    , m_video(m_logger, option.m_video)
-    , m_audio(m_logger, option.m_audio)
-    , m_overlay(m_logger, option.m_overlay)
-    , m_controllers(option.m_controllers.size())
+    , m_video(m_logger, m_option.m_video)
+    , m_audio(m_logger, m_option.m_audio)
+    , m_overlay(m_logger, m_option.m_overlay)
+    , m_controllers(m_option.m_controllers.size())
     , m_history(m_logger)
     , m_memory_usage(new MemoryUtilizationStats())
     , m_cpu_utilization(new CpuUtilizationStat())
     , m_main_thread_utilization(new ThreadUtilizationStat(current_thread_handle(), "Main Qt Thread:"))
 {
-    if (option.m_controllers.size() == 1){
-        m_controllers.emplace_back(m_logger, option.m_controllers[0]);
+    if (m_option.m_controllers.size() == 1){
+        m_controllers.emplace_back(m_logger, m_option.m_controllers[0]);
     }else{
-        for (ControllerOption& controller : option.m_controllers){
+        for (ControllerOption& controller : m_option.m_controllers){
             m_controllers.emplace_back(m_logger, m_controllers.size(), controller);
         }
     }
@@ -139,24 +139,15 @@ void ConsoleSystemSession::load_json(const JsonValue& json){
     }
 }
 
-void ConsoleSystemSession::load_extra_option(const JsonValue& json){
-    if (m_extra_option){
-        m_extra_option->load_json(json);
-    }
-}
-JsonValue ConsoleSystemSession::extra_option_to_json() const{
-    if (m_extra_option){
-        return m_extra_option->to_json();
-    }
-    return JsonValue();
-}
-
 void ConsoleSystemSession::load(const ConsoleSystemOption& option){
     std::lock_guard<Mutex> lg(m_lock);
 
     m_video.load(option.m_video);
     m_audio.load(option.m_audio);
     m_overlay.load(option.m_overlay);
+    if (m_extra_option){
+        m_extra_option->load_json(option.m_extra_option_config);
+    }
 
     size_t c = 0;
     size_t stop = std::min(option.m_controllers.size(), m_controllers.size());
@@ -171,6 +162,10 @@ void ConsoleSystemSession::save(ConsoleSystemOption& option) const{
     m_video.save(option.m_video);
     m_audio.save(option.m_audio);
     m_overlay.save(option.m_overlay);
+    option.m_extra_option_config.clear();
+    if (m_extra_option){
+        option.m_extra_option_config = m_extra_option->to_json();
+    }
 
     size_t c = 0;
     size_t stop = std::min(option.m_controllers.size(), m_controllers.size());
