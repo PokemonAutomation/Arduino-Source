@@ -48,7 +48,8 @@ void DexListDetector::make_overlays(VideoOverlaySet& items) const{
 }
 bool DexListDetector::list_open(const ImageViewRGB32& screen){
     FloatPixel average = image_stats(extract_box_reference(screen, DEX_CURSOR_ROW)).average;
-    return average.r > 200 && average.g > 110 && average.g < 200 && average.b < 110;
+    return average.r > average.b + 110
+        && average.g > 110 && average.g < 200 && average.b < 110;
 }
 bool DexListDetector::at_top(const ImageViewRGB32& screen){
     return list_open(screen) && is_background(screen, DEX_ROW_ABOVE);
