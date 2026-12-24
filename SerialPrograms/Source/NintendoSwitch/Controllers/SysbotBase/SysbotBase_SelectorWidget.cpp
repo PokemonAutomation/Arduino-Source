@@ -30,7 +30,7 @@ TcpSysbotBase_SelectorWidget::TcpSysbotBase_SelectorWidget(
 
     if (current == nullptr || current->interface_type != ControllerInterface::TcpSysbotBase){
         std::shared_ptr<const ControllerDescriptor> descriptor =
-            parent.session().option().get_descriptor_from_cache(ControllerInterface::TcpSysbotBase);
+            parent.session().get_descriptor_from_cache(ControllerInterface::TcpSysbotBase);
         if (!descriptor){
             descriptor.reset(new TcpSysbotBase_Descriptor());
         }
