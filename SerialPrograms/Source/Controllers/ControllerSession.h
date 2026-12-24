@@ -75,15 +75,19 @@ public:
     ControllerConnection::Status connection_status() const;
 
     std::shared_ptr<const ControllerDescriptor> descriptor() const;
+
+    //  Locked accessor for the option's descriptor cache. (The option itself
+    //  is private; all access goes through locked methods.)
+    std::shared_ptr<const ControllerDescriptor> get_descriptor_from_cache(ControllerInterface interface_type) const{
+        ReadSpinLock lg(m_state_lock);
+        return m_option.get_descriptor_from_cache(interface_type);
+    }
     ControllerClass controller_class() const noexcept;
     ControllerType controller_type() const noexcept;
     std::string status_text() const;
 
     std::optional<size_t> index() const{
         return m_index;
-    }
-    const ControllerOption& option() const{
-        return m_option;
     }
     AbstractController* controller() const;
 

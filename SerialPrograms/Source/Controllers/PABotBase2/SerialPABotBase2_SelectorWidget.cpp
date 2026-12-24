@@ -74,7 +74,7 @@ SerialPABotBase2_SelectorWidget::SerialPABotBase2_SelectorWidget(
 
     if (current == nullptr || current->interface_type != ControllerInterface::SerialPABotBase2){
         std::shared_ptr<const ControllerDescriptor> descriptor =
-            parent.session().option().get_descriptor_from_cache(ControllerInterface::SerialPABotBase2);
+            parent.session().get_descriptor_from_cache(ControllerInterface::SerialPABotBase2);
         if (!descriptor){
             descriptor.reset(new SerialPABotBase2_Descriptor());
         }
