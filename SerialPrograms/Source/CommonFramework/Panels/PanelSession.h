@@ -8,6 +8,7 @@
 #define PokemonAutomation_PanelSession_H
 
 #include "Common/Cpp/UiWrapper.h"
+#include "Integrations/ProgramTrackerInterfaces.h"
 #include "PanelDescriptor.h"
 
 class QWidget;
@@ -20,7 +21,7 @@ class JsonValue;
 // Since programs are listed in the program panels, so this class is called PanelSession.
 // Its derived classes hold all the program data and program logic. It also calls
 // `make_widget()` to generate the UI for the program.
-class PanelSession : public UiState<PanelSession>{
+class PanelSession : public UiState<PanelSession>, public TrackablePanel{
 public:
     explicit PanelSession(const PanelDescriptor& descriptor);
     virtual ~PanelSession() = default;
@@ -35,7 +36,7 @@ public:
 
 public:
     virtual void restore_defaults(){}
-    virtual JsonValue to_json() const;
+    virtual JsonValue to_json() const override;
     virtual void load_json(const JsonValue& json);
     void load_json_from_global();
 
