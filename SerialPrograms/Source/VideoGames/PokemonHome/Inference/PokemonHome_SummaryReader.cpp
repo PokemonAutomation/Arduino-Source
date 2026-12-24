@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 #include "Common/Cpp/CancellableScope.h"
+#include "Common/Cpp/Color.h"
 #include "Common/Cpp/Json/JsonObject.h"
 #include "Common/Cpp/Json/JsonValue.h"
 #include "Common/Cpp/Strings/Unicode.h"
@@ -52,17 +53,10 @@ public:
 
 const std::vector<std::pair<uint32_t, uint32_t>>& white_number_filters(){
     static const std::vector<std::pair<uint32_t, uint32_t>> filters = {
-        {0xff808080, 0xffffffff},
-        {0xff909090, 0xffffffff},
-        {0xffa0a0a0, 0xffffffff},
-        {0xffc0c0c0, 0xffffffff},
-    };
-    return filters;
-}
-
-const std::vector<std::pair<uint32_t, uint32_t>>& gray_number_filters(){
-    static const std::vector<std::pair<uint32_t, uint32_t>> filters = {
-        {0x323232, 0xffe1e8e4},
+        {combine_rgb(128, 128, 128), combine_rgb(255, 255, 255)},
+        {combine_rgb(144, 144, 144), combine_rgb(255, 255, 255)},
+        {combine_rgb(160, 160, 160), combine_rgb(255, 255, 255)},
+        {combine_rgb(192, 192, 192), combine_rgb(255, 255, 255)},
     };
     return filters;
 }
@@ -77,16 +71,17 @@ const std::vector<BlackWhiteRgb32Range>& white_text_filters(){
     return filters;
 }
 
+
 const std::vector<BlackWhiteRgb32Range>& gray_text_filters(){
     static const std::vector<BlackWhiteRgb32Range> filters = {
-        {true, 0x323232, 0xffe1e8e4},
+        {true, combine_rgb(0, 0, 0), combine_rgb(160, 160, 160)},
     };
     return filters;
 }
 
 const std::vector<OCR::TextColorRange>& gray_nature_text_filters(){
     static const std::vector<OCR::TextColorRange> filters = {
-        {0x323232, 0xffe1e8e4},
+        {combine_rgb(0, 0, 0), combine_rgb(160, 160, 160)},
     };
     return filters;
 }
