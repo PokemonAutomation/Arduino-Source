@@ -40,7 +40,7 @@ static bool is_border(const ImageViewRGB32& screen, const ImageFloatBox& box){
         return false;
     }
     const FloatPixel& c = stats.average;
-    bool blue = c.b > 180 && c.b > c.r + 100;
+    bool blue = c.b > 160 && c.b > c.r + 100;
     bool gray = c.sum() > 300 && c.sum() < 420
         && std::max({c.r, c.g, c.b}) - std::min({c.r, c.g, c.b}) < 15;
     return blue || gray;
@@ -64,7 +64,9 @@ void ItemWheelDetector::make_overlays(VideoOverlaySet& items) const{
 }
 bool ItemWheelDetector::wheel_shown(const ImageViewRGB32& screen){
     for (const ImageFloatBox& box : {WHEEL_ARROW_UP, WHEEL_ARROW_DOWN, WHEEL_ARROW_LEFT, WHEEL_ARROW_RIGHT, WHEEL_CENTER}){
-        if (!is_white(image_stats(extract_box_reference(screen, box)), 650, 40)){
+        constexpr double WHEEL_WHITE_MIN_RGB_SUM = 600;
+        constexpr double WHEEL_WHITE_MAX_STDDEV_SUM = 40;
+        if (!is_white(image_stats(extract_box_reference(screen, box)), WHEEL_WHITE_MIN_RGB_SUM, WHEEL_WHITE_MAX_STDDEV_SUM)){
             return false;
         }
     }
