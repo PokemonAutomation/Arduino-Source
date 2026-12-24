@@ -186,6 +186,7 @@ bool StatsReader::read_level(
     // To solve this, we run a preprocess: convert bright-white text pixels to
     // black so the binarizer merges text + shadow into one solid connected blob
     // per digit.
+    const uint8_t MIN_TEXT_CHANNEL = 175;
     ImageRGB32 preprocessed = level_box.scale_to(level_box.width(), level_box.height());
     for (size_t r = 0; r < level_box.height(); r++){
         for (size_t c = 0; c < level_box.width(); c++){
@@ -195,7 +196,10 @@ bool StatsReader::read_level(
             // For other pixels, if it's bright it becomes black text. 
             if ((pixel.blue() > pixel.green() + 25) && (pixel.red() > pixel.green() + 15)){
                 preprocessed.pixel(c, r) = (uint32_t)0xffd1b0f0; // from template
-            }else if (pixel.red() > 200 && pixel.green() > 200 && pixel.blue() > 200){
+            }else if (
+                pixel.red() > MIN_TEXT_CHANNEL && pixel.green() > MIN_TEXT_CHANNEL && pixel.blue() > MIN_TEXT_CHANNEL
+            ){
+                // Bright white texts. Turn them into black.
                 preprocessed.pixel(c, r) = (uint32_t)0xff000000; // Black
             }
         }
