@@ -25,6 +25,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonSV{
 
+
 SandwichRecipeNumberDetector::SandwichRecipeNumberDetector(Logger& logger, Color color): m_logger(logger), m_color(color){
     for (int y = 0; y < 3; y++){
         for (int x = 0; x < 2; x++){
@@ -42,15 +43,47 @@ void SandwichRecipeNumberDetector::make_overlays(VideoOverlaySet& items) const{
 }
 
 void SandwichRecipeNumberDetector::detect_recipes(const ImageViewRGB32& screen, size_t recipe_IDs[6]) const{
+    // Detect the IDs of all 6 on-screen recipe cards.
+    // The recipe IDs are white digits. If player has enough ingredients for a recipe, its ID has opaque white
+    // digits. Otherwise, the entire recipe card along with the IDs are semi-transparent.
+    // For those semi-transparent IDs, we should read as 0 to indicate the recipe is not available.
+
+    // This threshold is used to find the full shapes of all digits for OCR.
+    // It may also capture some semi-transparent digits.
+    const uint8_t DIGIT_FULL_SHAPE_MIN_BRIGHTNESS = 160;
+    // This threshold is used to find fully opaque pixels on any digit. It is used to reject semi-transparent
+    // recipes.
+    const uint8_t OPAQUE_DIGIT_PIXEL_MIN_BRIGHTNESS = 200;
+
     for (int i = 0; i < 6; i++){
         auto cropped_image = extract_box_reference(screen, m_id_boxes[i]);
 
-        const bool invert_blackwhite = true;
-        ImageRGB32 filterd_image = to_blackwhite_rgb32_range(
+        const bool pixels_in_range_to_black = true;
+        std::vector<std::pair<ImageRGB32, size_t>> filtered = to_blackwhite_rgb32_range(
             cropped_image,
-            invert_blackwhite,
-            combine_rgb(180, 180, 180), combine_rgb(255, 255, 255)
+            {
+                {
+                    pixels_in_range_to_black,
+                    combine_rgb(DIGIT_FULL_SHAPE_MIN_BRIGHTNESS, DIGIT_FULL_SHAPE_MIN_BRIGHTNESS, DIGIT_FULL_SHAPE_MIN_BRIGHTNESS),
+                    combine_rgb(255, 255, 255)
+                },
+                {
+                    pixels_in_range_to_black,
+                    combine_rgb(OPAQUE_DIGIT_PIXEL_MIN_BRIGHTNESS, OPAQUE_DIGIT_PIXEL_MIN_BRIGHTNESS, OPAQUE_DIGIT_PIXEL_MIN_BRIGHTNESS),
+                    combine_rgb(255, 255, 255)
+                },
+            }
         );
+
+        //  No opaque white digit: the cell is empty or shows a semi-transparent ID.
+        const double cell_area = (double)cropped_image.width() * (double)cropped_image.height();
+        const double opaque_digit_area_fraction = (double)filtered[1].second / cell_area;
+        if (opaque_digit_area_fraction < 0.01){
+            recipe_IDs[i] = 0;
+            continue;
+        }
+
+        ImageRGB32 filterd_image = std::move(filtered[0].first);
 
         // filterd_image.save("./tmp_fil_" + std::to_string(i) + ".png");
 
