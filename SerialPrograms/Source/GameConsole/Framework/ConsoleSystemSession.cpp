@@ -72,10 +72,10 @@ ConsoleSystemSession::ConsoleSystemSession(
     , m_main_thread_utilization(new ThreadUtilizationStat(current_thread_handle(), "Main Qt Thread:"))
 {
     if (m_option.m_controllers.size() == 1){
-        m_controllers.emplace_back(m_logger, m_option.m_controllers[0]);
+        m_controllers.emplace_back(m_logger, m_option.m_controllers[0].m_default_enable_mode);
     }else{
         for (ControllerOption& controller : m_option.m_controllers){
-            m_controllers.emplace_back(m_logger, m_controllers.size(), controller);
+            m_controllers.emplace_back(m_logger, m_controllers.size(), controller.m_default_enable_mode);
         }
     }
 
@@ -120,7 +120,9 @@ JsonValue ConsoleSystemSession::to_json() const{
     m_video.save(option.m_video);
     m_audio.save(option.m_audio);
     m_overlay.save(option.m_overlay);
-    option.m_controllers = m_option.m_controllers;
+    for (size_t c = 0; c < m_controllers.size(); c++){
+        m_controllers[c].session.save(option.m_controllers[c]);
+    }
     if (m_extra_option){
         option.m_extra_option_config = m_extra_option->to_json();
     }
