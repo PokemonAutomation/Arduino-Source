@@ -290,12 +290,7 @@ void VideoSession::internal_set_source(
             m_option.m_fps == fps
         ;
     }
-    std::shared_ptr<const VideoSourceDescriptor> current_descriptor;
-    {
-        ReadSpinLock lg(m_state_lock, PA_CURRENT_FUNCTION);
-        current_descriptor = m_descriptor;
-    }
-    if (*current_descriptor == *device && !current_descriptor->should_reload() && same_settings){
+    if (*m_descriptor == *device && !m_descriptor->should_reload() && same_settings){
         return;
     }
 
