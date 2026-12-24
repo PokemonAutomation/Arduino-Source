@@ -4,6 +4,7 @@
  *
  */
 
+#include "Common/Cpp/Color.h"
 #include "Kernels/Waterfill/Kernels_Waterfill_Types.h"
 #include "CommonTools/ImageMatch/WaterfillTemplateMatcher.h"
 #include "CommonTools/Images/WaterfillUtilities.h"
@@ -21,7 +22,7 @@ public:
     GigantamaxMatcher()
         : WaterfillTemplateMatcher(
             "PokemonHome/Home_Gigantamax.png",
-            Color(196, 32, 88), Color(255, 220, 235),
+            Color(128, 0, 0), Color(255, 180, 255),
             100
         )
     {
@@ -58,9 +59,11 @@ bool GigantamaxDetector::detect(const ImageViewRGB32& screen){
     const double rmsd_threshold = 80;
     const size_t min_area = size_t(screen_rel_size_2 * min_area_1080p);
 
+    //  Keep only the pink part of the mark: it has less green than the mark's white part and the
+    //  background. A darker capture card lowers the green of all of them, so it needs a lower limit.
     const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
-        {0xffc42058, 0xffffdceb},
-        {0xffc42058, 0xffffe8ff},
+        {combine_rgb(128, 0, 0), combine_rgb(255, 160, 255)},
+        {combine_rgb(128, 0, 0), combine_rgb(255, 190, 255)},
     };
 
     const bool found = match_template_by_waterfill(
