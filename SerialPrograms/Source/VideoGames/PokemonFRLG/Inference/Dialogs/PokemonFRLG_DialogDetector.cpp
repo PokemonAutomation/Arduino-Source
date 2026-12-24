@@ -90,8 +90,8 @@ bool AdvanceWhiteDialogDetector::detect(const ImageViewRGB32& screen){
         && is_white(top_image)
         && is_white(bottom_image)
         //  The red arrow.
-        && (stats.average.r > stats.average.b + 160)
-        && (stats.average.r > stats.average.g + 160)
+        && (stats.average.r > stats.average.b + 120)
+        && (stats.average.r > stats.average.g + 120)
     ){
         return true;
     }
