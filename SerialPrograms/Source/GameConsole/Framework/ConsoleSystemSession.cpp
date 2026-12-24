@@ -139,6 +139,18 @@ void ConsoleSystemSession::load_json(const JsonValue& json){
     }
 }
 
+void ConsoleSystemSession::load_extra_option(const JsonValue& json){
+    if (m_extra_option){
+        m_extra_option->load_json(json);
+    }
+}
+JsonValue ConsoleSystemSession::extra_option_to_json() const{
+    if (m_extra_option){
+        return m_extra_option->to_json();
+    }
+    return JsonValue();
+}
+
 
 void ConsoleSystemSession::lock_controllers(std::string reason){
     std::string status;

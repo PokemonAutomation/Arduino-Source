@@ -87,6 +87,8 @@ public:
     VideoOverlaySession& overlay(){ return m_overlay; }
     const StreamHistorySession& stream_history() const{ return m_history; }
     ConfigOption* extra_option(){ return m_extra_option.get(); }
+    void load_extra_option(const JsonValue& json);
+    JsonValue extra_option_to_json() const;
 
 
 public:
