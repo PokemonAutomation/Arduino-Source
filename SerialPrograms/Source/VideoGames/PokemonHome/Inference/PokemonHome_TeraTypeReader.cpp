@@ -4,6 +4,7 @@
  *
  */
 
+#include "Common/Cpp/Color.h"
 #include "Kernels/Waterfill/Kernels_Waterfill.h"
 #include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/ImageTools/ImageStats.h"
@@ -249,6 +250,9 @@ std::multimap<double, std::pair<PokemonTeraType, ImagePixelBox>> find_tera_type_
                 {0xffd0d0d0, 0xffffffff},
                 {0xffd8d8d8, 0xffffffff},
                 {0xffe0e0e0, 0xffffffff},
+                //  High contrast capture cards turn light gems almost as white as the symbol.
+                {combine_rgb(240, 240, 240), combine_rgb(255, 255, 255)},
+                {combine_rgb(253, 253, 253), combine_rgb(255, 255, 255)},
             }
                 );
         for (PackedBinaryMatrix& matrix : matrices){
