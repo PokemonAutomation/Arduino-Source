@@ -55,16 +55,18 @@ VideoSession::~VideoSession(){
         [this]{ return try_shutdown(); }
     );
 }
-VideoSession::VideoSession(Logger& logger, VideoSourceOption& option)
+VideoSession::VideoSession(
+    Logger& logger,
+    const std::shared_ptr<const VideoSourceDescriptor>& descriptor
+)
     : m_logger(logger)
-    , m_option(option)
     , m_descriptor(std::make_unique<VideoSourceDescriptor_Null>())
 {
     uint8_t watchdog_timeout = GlobalSettings::instance().VIDEO_PIPELINE->AUTO_RESET_SECONDS;
     if (watchdog_timeout != 0){
         global_watchdog().add(*this, std::chrono::seconds(watchdog_timeout));
     }
-    set_source(option.descriptor(), option.m_resolution, option.m_format, option.m_fps);
+    set_source(descriptor, m_option.m_resolution, m_option.m_format, m_option.m_fps);
 }
 
 

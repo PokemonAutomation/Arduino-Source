@@ -62,7 +62,7 @@ ConsoleSystemSession::ConsoleSystemSession(
     , m_logger(global_logger_raw(), "Console " + std::to_string(console_number))
     , m_option(num_controllers)
     , m_extra_option(std::move(extra_option))
-    , m_video(m_logger, m_option.m_video)
+    , m_video(m_logger, m_option.m_video.descriptor())
     , m_audio(m_logger)
     , m_overlay(m_logger, m_option.m_overlay)
     , m_controllers(m_option.m_controllers.size())
