@@ -4,6 +4,7 @@
  *
  */
 
+#include "Common/Cpp/Color.h"
 #include "Kernels/Waterfill/Kernels_Waterfill_Types.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "CommonTools/Images/WaterfillUtilities.h"
@@ -20,6 +21,9 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonHome{
 
+
+//  Upper color limit of the dark part of a button.
+constexpr uint32_t MAX_BUTTON_COLOR = combine_rgb(128, 128, 128);
 
 
 class ButtonMatcher : public ImageMatch::WaterfillTemplateMatcher{
@@ -94,7 +98,7 @@ const ButtonMatcher& get_button_matcher(ButtonType type){
 
 
 ButtonMatcher::ButtonMatcher(ButtonType type, size_t min_width, size_t min_height, double max_rmsd)
-    : WaterfillTemplateMatcher(template_path(type), COLOR_BLACK, COLOR_WHITE, 100)
+    : WaterfillTemplateMatcher(template_path(type), COLOR_BLACK, Color(MAX_BUTTON_COLOR), 100)
     , m_min_width(min_width)
     , m_min_height(min_height)
     , m_max_rmsd(max_rmsd)
@@ -127,9 +131,7 @@ bool ButtonDetector::detect(const ImageViewRGB32& screen){
     const size_t min_area = size_t(screen_rel_size_2 * min_area_1080p);
 
     const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
-        {0xff000000, 0xffe0e0e0},
-        {0xff000000, 0xffd0d0d0},
-        {0xff000000, 0xffc0c0c0},
+        {combine_rgb(0, 0, 0), MAX_BUTTON_COLOR},
     };
 
     bool found = match_template_by_waterfill(
