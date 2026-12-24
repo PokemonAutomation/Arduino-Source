@@ -205,6 +205,25 @@ std::string ProgramTracker::stop_program(uint64_t program_id){
     program->async_stop();
     return "";
 }
+std::string ProgramTracker::get_config(uint64_t panel_id, std::string& config){
+    std::string header = make_header("get_config", panel_id);
+
+    TrackablePanel* panel;
+    {
+        std::lock_guard<Mutex> lg(m_lock);
+        auto iter = m_panels.find(panel_id);
+        if (iter == m_panels.end()){
+            std::string error = header + ": ID not found.";
+            m_logger.log(error, COLOR_RED);
+            return error;
+        }
+        panel = iter->second.panel;
+    }
+    //  `to_json()` runs outside `m_lock`: it takes the panel's session locks,
+    //  and the tracker lock should not be held across them.
+    config = panel->to_json().dump();
+    return "";
+}
 std::string ProgramTracker::run_controller_command(
     uint64_t console_id, uint64_t controller_index,
     Milliseconds duration,
@@ -250,12 +269,12 @@ uint64_t ProgramTracker::new_panel_id(){
 void ProgramTracker::add_panel(
     uint64_t panel_id,
     std::string name,
-    TrackableProgram* program
+    TrackablePanel* panel
 ){
     std::lock_guard<Mutex> lg(m_lock);
     m_panels.insert_or_assign(
         panel_id,
-        PanelData{std::move(name), program}
+        PanelData{std::move(name), panel, dynamic_cast<TrackableProgram*>(panel)}
     );
 }
 void ProgramTracker::remove_panel(uint64_t panel_id){
