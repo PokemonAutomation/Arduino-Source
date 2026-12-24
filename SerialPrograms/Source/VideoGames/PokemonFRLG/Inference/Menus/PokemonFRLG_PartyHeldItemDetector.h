@@ -18,6 +18,10 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
+// Detects the held item icon of one Pokemon in the party menu: a yellow box with a red band across it.
+// It doesn't detect Mail. A Pokemon that holds Mail has a white envelope icon instead, and `detect()`
+// returns false for it. The Item Duplication program relies on this: it needs a Pokemon that holds an
+// item other than Mail.
 class PartyHeldItemDetector : public StaticScreenDetector{
 public:
     PartyHeldItemDetector(
