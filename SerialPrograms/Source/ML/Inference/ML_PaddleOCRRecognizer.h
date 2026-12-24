@@ -23,6 +23,21 @@ namespace ML{
 struct SessionOptions;
 
 
+// The languages that share one PaddleOCR recognition model.
+enum class LanguageGroup{
+    English,
+    // Japanese, Simplified Chinese and Traditional Chinese.
+    ChineseJapanese,
+    // Spanish, French, German and Italian.
+    Latin,
+    Korean,
+};
+
+// Return the group of `language`.
+// Throws InternalProgramError if `language` is `Language::None` or not a language.
+LanguageGroup language_to_languagegroup(Language language);
+
+
 // One session of a PaddleOCR recognition model. It takes inputs of any width or of one
 // fixed width. `PaddleOCRRecognizerVariants` creates them.
 class PaddleOCRRecognizer{
@@ -64,7 +79,7 @@ private:
 // ML_PaddleOCRRecognizer.cpp).
 class PaddleOCRRecognizerVariants{
 public:
-    // Given the recognition model file at `model_path` for `language`, prepare its
+    // Given the recognition model file at `model_path` for `language_group`, prepare its
     // recognizers.
     // use_gpu: try the GPU first, see `create_session()`.
     // Throws `MLModelSessionCreationError` if the recognizer that takes any width cannot
@@ -73,7 +88,7 @@ public:
     PaddleOCRRecognizerVariants(
         std::string model_path,
         bool use_gpu,
-        Language language
+        LanguageGroup language_group
     );
 
     // Return the recognizer for an input `width` pixels wide, loading it on first use.
