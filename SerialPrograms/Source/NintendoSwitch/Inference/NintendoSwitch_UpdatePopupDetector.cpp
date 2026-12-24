@@ -273,8 +273,7 @@ public:
         Logger& logger, CancellableScope& scope,
         const std::vector<ImageRGB32>& images
     ) const override{
-        GameConsole::ConsoleSystemOption option(1);
-        GameConsole::ConsoleSystemSession session(option, false, 0, {}, nullptr);
+        GameConsole::ConsoleSystemSession session(1, false, 0, {}, nullptr);
         ConsoleHandle console(session);
 
         UpdatePopupDetector detector(console);

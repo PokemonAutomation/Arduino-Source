@@ -67,7 +67,7 @@ public:
     ~ConsoleSystemSession();
 
     ConsoleSystemSession(
-        ConsoleSystemOption& option,
+        size_t num_controllers,
         bool allow_commands_while_locked,
         size_t console_number,
         uint64_t panel_tracking_id,
@@ -87,8 +87,6 @@ public:
     VideoOverlaySession& overlay(){ return m_overlay; }
     const StreamHistorySession& stream_history() const{ return m_history; }
     ConfigOption* extra_option(){ return m_extra_option.get(); }
-    void load_extra_option(const JsonValue& json);
-    JsonValue extra_option_to_json() const;
 
 
 public:
@@ -99,10 +97,8 @@ public:
 
     JsonValue to_json() const;
     void load_json(const JsonValue& json);
-    
-    // Load from an external ConsoleSystemOption
+
     void load(const ConsoleSystemOption& option);
-    // Save to an external ConsoleSystemOption
     void save(ConsoleSystemOption& option) const;
 
 
@@ -129,7 +125,7 @@ private:
     uint64_t m_console_tracking_id = 0;
 
     TaggedLogger m_logger;
-    ConsoleSystemOption& m_option;
+    ConsoleSystemOption m_option;
     std::unique_ptr<ConfigOption> m_extra_option;
 
     VideoSession m_video;

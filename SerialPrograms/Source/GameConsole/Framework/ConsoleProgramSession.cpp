@@ -37,9 +37,8 @@ ConsoleProgramSession::ConsoleProgramSession(
     : UiState<ConsoleProgramSession, PanelSession>(descriptor)
     , ProgramSession(descriptor)
     , m_descriptor(descriptor)
-    , m_system_option(1)
     , m_system(
-        m_system_option,
+        1,
         descriptor.allow_commands_while_running(),
         0,
         tracking_id(),

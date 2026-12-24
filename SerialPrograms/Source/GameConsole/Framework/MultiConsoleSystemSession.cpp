@@ -66,13 +66,14 @@ MultiConsoleSystemSession::MultiConsoleSystemSession(
     for (size_t c = 0; c < count; c++){
         m_consoles.emplace_back(
             std::make_unique<ConsoleSystemSession>(
-                m_option[c],
+                m_option[c].m_controllers.size(),
                 allow_commands_while_locked,
                 c,
                 panel_tracking_id,
                 m_extra_option_factory ? m_extra_option_factory(c) : nullptr
             )
         );
+        m_consoles.back()->load(m_option[c]);
     }
 }
 
@@ -132,15 +133,16 @@ void MultiConsoleSystemSession::set_active_consoles(size_t count, bool sync_to_c
         //  Sync extra options to the cache before destroying sessions.
         if (sync_to_cache){
             for (size_t c = 0; c < m_consoles.size(); c++){
-                m_option[c].m_extra_option_config = m_consoles[c]->extra_option_to_json();
+                m_consoles[c]->save(m_option[c]);
             }
         }
+
         m_consoles.reset(count);
         m_option.resize(count);
         for (size_t c = 0; c < count; c++){
             m_consoles.emplace_back(
                 std::make_unique<ConsoleSystemSession>(
-                    m_option[c],
+                    m_option[c].m_controllers.size(),
                     m_allow_commands_while_locked,
                     c,
                     m_panel_tracking_id,
@@ -148,9 +150,10 @@ void MultiConsoleSystemSession::set_active_consoles(size_t count, bool sync_to_c
                 )
             );
         }
-        //  Load extra options from the cache into the new sessions.
+
+        //  Load state from cache.
         for (size_t c = 0; c < count; c++){
-            m_consoles[c]->load_extra_option(m_option[c].m_extra_option_config);
+            m_consoles[c]->load(m_option[c]);
         }
     }
 
