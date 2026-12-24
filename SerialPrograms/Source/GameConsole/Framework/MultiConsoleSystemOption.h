@@ -7,20 +7,12 @@
 #ifndef PokemonAutomation_GameConsole_MultiConsoleSystemOption_H
 #define PokemonAutomation_GameConsole_MultiConsoleSystemOption_H
 
-#include <functional>
 #include "Common/Cpp/Containers/FixedLimitVector.h"
+#include "GameConsole/MultiConsolePanel.h"
 #include "ConsoleSystemOption.h"
 
 namespace PokemonAutomation{
 namespace GameConsole{
-
-
-using OptionFactory = std::function<
-    std::unique_ptr<ConsoleSystemOption>(size_t console_index)
->;
-using ExtraOptionFactory = std::function<
-    std::unique_ptr<ConfigOption>(size_t console_index)
->;
 
 
 class MultiConsoleSystemOption{
