@@ -3,7 +3,6 @@
 #include <cstdlib>
 #include <iostream>
 #include <optional>
-//#include <QTextStream>
 #include <QApplication>
 #include "Common/Cpp/Logging/LastLogTracker.h"
 #include "Common/Cpp/Logging/FileLogger.h"
@@ -92,6 +91,10 @@ struct CommandLineParsedArgs{
     bool augment_test_color_distortions = false;
     std::string test_substring;
     bool test_substring_missing_value = false;
+    //  "--benchmark" or "--benchmark-substring <value>": run the benchmarks.
+    bool benchmark_mode = false;
+    std::string benchmark_substring;
+    bool benchmark_substring_missing_value = false;
     std::string log_level_name;
     bool log_level_missing_value = false;
     bool disable_file_logger = false;
@@ -115,6 +118,17 @@ CommandLineParsedArgs parse_command_line_args(int argc, char *argv[]){
                 args.test_substring = argv[++i];
             }else{
                 args.test_substring_missing_value = true;
+            }
+        }
+        else if (strcmp(argv[i], "--benchmark") == 0){
+            args.benchmark_mode = true;
+        }
+        else if (strcmp(argv[i], "--benchmark-substring") == 0){
+            args.benchmark_mode = true;
+            if (i + 1 < argc){
+                args.benchmark_substring = argv[++i];
+            }else{
+                args.benchmark_substring_missing_value = true;
             }
         }
         else if (strcmp(argv[i], "--log-level") == 0){
@@ -300,9 +314,23 @@ int run_program(int argc, char *argv[]){
     if (args.command_line_test_mode){
         GlobalSettings::instance().COMMAND_LINE_TEST_MODE = true;
     }
+    if (args.benchmark_mode){
+        GlobalSettings::instance().COMMAND_LINE_BENCHMARK_MODE = true;
+    }
    
     if (args.test_substring_missing_value){
         global_logger_command_line().error("--test-substring requires a value");
+        return 1;
+    }
+    if (args.benchmark_substring_missing_value){
+        global_logger_command_line().error("--benchmark-substring requires a value");
+        return 1;
+    }
+    if (args.benchmark_mode && args.command_line_test_mode){
+        global_logger_command_line().error(
+            "--command-line-test-mode can't be combined with --benchmark or --benchmark-substring. "
+            "Run the unit tests and the benchmarks separately."
+        );
         return 1;
     }
     if (args.log_level_missing_value){
@@ -336,6 +364,9 @@ int run_program(int argc, char *argv[]){
         mcp_port = *parsed_port;
     }
 
+    if (GlobalSettings::instance().COMMAND_LINE_BENCHMARK_MODE){
+        return run_command_line_benchmarks(args.benchmark_substring);
+    }
     if (GlobalSettings::instance().COMMAND_LINE_TEST_MODE){
         return run_command_line_tests(args.augment_test_color_distortions, args.test_substring);
     }
@@ -450,10 +481,10 @@ int main(int argc, char *argv[]){
 //
 //  Joining threads on Qt 6.9+ Windows will hang!
 //
-//  Command-line test mode gets the same exit treatment: the tests are
-//  done by the time we get here, nothing after this needs the thread
-//  pools, and skipping the joins avoids a hang with no diagnostics when
-//  a thread is still inside a task that never finishes.
+//  Command-line test and benchmark modes get the same exit treatment: the
+//  tests or benchmarks are done by the time we get here, nothing after this
+//  needs the thread pools, and skipping the joins avoids a hang with no
+//  diagnostics when a thread is still inside a task that never finishes.
 //
 #ifdef PA_ENABLE_QT_ADOPTION_WORKAROUND
     std::cout << "Qt6.9 bug workaround: std::quick_exit() to avoid thread join hangs." << std::endl;
@@ -461,6 +492,10 @@ int main(int argc, char *argv[]){
 #else
     if (GlobalSettings::instance().COMMAND_LINE_TEST_MODE){
         std::cout << "Command-line test mode: std::quick_exit() to avoid thread join hangs." << std::endl;
+        std::quick_exit(ret);
+    }
+    if (GlobalSettings::instance().COMMAND_LINE_BENCHMARK_MODE){
+        std::cout << "Command-line benchmark mode: std::quick_exit() to avoid thread join hangs." << std::endl;
         std::quick_exit(ret);
     }
 #endif

@@ -127,6 +127,11 @@ public:
     // The mode that does not run Qt GUI, but instead runs all the unit tests.
     // See Tests/CommandLineTests.h.
     bool COMMAND_LINE_TEST_MODE = false;
+
+    // The mode that does not run Qt GUI, but instead runs the benchmarks.
+    // Only the command line options "--benchmark" and "--benchmark-substring" turn it on.
+    // See Tests/CommandLineTests.h.
+    bool COMMAND_LINE_BENCHMARK_MODE = false;
 };
 
 

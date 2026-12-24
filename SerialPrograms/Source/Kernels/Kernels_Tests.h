@@ -16,6 +16,10 @@ namespace Kernels{
 
 void add_tests(UnitTestDatabase& database);
 
+//  Add the benchmarks of the kernels, which only measure speed. They run with "--benchmark",
+//  see Tests/CommandLineTests.h.
+void add_benchmarks(UnitTestDatabase& database);
+
 
 
 }

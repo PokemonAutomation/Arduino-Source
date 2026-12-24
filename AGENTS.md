@@ -128,6 +128,8 @@ migrate a file to the wrappers when you're already touching it and it's straight
     Windows/Linux; `~/Library/Application Support/SerialPrograms/DownloadedResources` on macOS).
   - Headless Linux: `QT_QPA_PLATFORM=offscreen` and
     `TESSDATA_PREFIX=<bin>/Resources/Tesseract`.
+- Benchmarks are separate from the unit tests. Run them with `--benchmark` (all) or
+  `--benchmark-substring <value>` (name filter).
 - Test framework: test classes derive `UnitTest` (`Common/Cpp/TestRunners/UnitTest.h`) and are
   collected via per-module `add_tests(UnitTestDatabase&)` — see
   `SerialPrograms/Source/Tests/CommandLineTests.h`.

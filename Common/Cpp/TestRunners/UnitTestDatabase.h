@@ -49,6 +49,21 @@ public:
         return m_database.end();
     }
 
+    //  For each test whose name contains `name_substring`, in name order, call `visit(test)`.
+    //  The matching is case sensitive. An empty `name_substring` matches all the tests.
+    //  Return the number of matching tests.
+    template <class Visit>
+    size_t for_each_matching(const std::string& name_substring, Visit&& visit) const{
+        size_t num_matching = 0;
+        for (const auto& item : m_database){
+            if (item.first.contains(name_substring)){
+                num_matching++;
+                visit(item.second);
+            }
+        }
+        return num_matching;
+    }
+
 private:
     std::map<std::string, std::shared_ptr<const UnitTest>> m_database;
 };
