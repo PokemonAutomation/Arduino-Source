@@ -1,0 +1,6 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/VideoShaders">
+    <file>VideoFrame.vert.qsb</file>
+    <file>VideoFrame.frag.qsb</file>
+</qresource>
+</RCC>
