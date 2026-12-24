@@ -125,7 +125,6 @@ private:
     uint64_t m_console_tracking_id = 0;
 
     TaggedLogger m_logger;
-    ConsoleSystemOption m_option;
     std::unique_ptr<ConfigOption> m_extra_option;
 
     VideoSession m_video;

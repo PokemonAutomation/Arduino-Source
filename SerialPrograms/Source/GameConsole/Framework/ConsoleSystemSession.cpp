@@ -12,6 +12,7 @@
 #include "CommonFramework/VideoPipeline/Stats/MemoryUtilizationStats.h"
 #include "CommonFramework/VideoPipeline/Stats/CpuUtilizationStats.h"
 #include "CommonFramework/VideoPipeline/Stats/ThreadUtilizationStats.h"
+#include "CommonFramework/VideoPipeline/Sources/VideoSource_Null.h"
 #include "Integrations/ProgramTracker.h"
 #include "ConsoleSystemSession.h"
 
@@ -60,22 +61,21 @@ ConsoleSystemSession::ConsoleSystemSession(
     : m_allow_commands_while_locked(allow_commands_while_locked)
     , m_console_number(console_number)
     , m_logger(global_logger_raw(), "Console " + std::to_string(console_number))
-    , m_option(num_controllers)
     , m_extra_option(std::move(extra_option))
-    , m_video(m_logger, m_option.m_video.descriptor())
+    , m_video(m_logger, std::make_shared<VideoSourceDescriptor_Null>())
     , m_audio(m_logger)
     , m_overlay(m_logger)
-    , m_controllers(m_option.m_controllers.size())
+    , m_controllers(num_controllers)
     , m_history(m_logger)
     , m_memory_usage(new MemoryUtilizationStats())
     , m_cpu_utilization(new CpuUtilizationStat())
     , m_main_thread_utilization(new ThreadUtilizationStat(current_thread_handle(), "Main Qt Thread:"))
 {
-    if (m_option.m_controllers.size() == 1){
-        m_controllers.emplace_back(m_logger, m_option.m_controllers[0].m_default_enable_mode);
+    if (num_controllers == 1){
+        m_controllers.emplace_back(m_logger, true);
     }else{
-        for (ControllerOption& controller : m_option.m_controllers){
-            m_controllers.emplace_back(m_logger, m_controllers.size(), controller.m_default_enable_mode);
+        for (size_t c = 0; c < num_controllers; c++){
+            m_controllers.emplace_back(m_logger, m_controllers.size(), true);
         }
     }
 
@@ -115,7 +115,7 @@ std::string ConsoleSystemSession::status() const{
 JsonValue ConsoleSystemSession::to_json() const{
     std::lock_guard<Mutex> lg(m_lock);
 
-    ConsoleSystemOption option(m_option.m_controllers.size());
+    ConsoleSystemOption option(m_controllers.size());
 
     m_video.save(option.m_video);
     m_audio.save(option.m_audio);
@@ -132,22 +132,19 @@ JsonValue ConsoleSystemSession::to_json() const{
 void ConsoleSystemSession::load_json(const JsonValue& json){
     std::lock_guard<Mutex> lg(m_lock);
 
-    ConsoleSystemOption option(m_option.m_controllers.size());
+    ConsoleSystemOption option(m_controllers.size());
     option.load_json(json);
 
     m_video.load(option.m_video);
     m_audio.load(option.m_audio);
     m_overlay.load(option.m_overlay);
-    //  Can't do it like this since there are references to "m_option.m_controllers".
-//    m_option.m_controllers = std::move(option.m_controllers);
     if (m_extra_option){
         m_extra_option->load_json(option.m_extra_option_config);
     }
 
-    size_t stop = m_option.m_controllers.size();
+    size_t stop = m_controllers.size();
     for (size_t c = 0; c < stop; c++){
-        m_option.m_controllers[c] = option.m_controllers[c];
-        m_controllers[c].session.load(m_option.m_controllers[c]);
+        m_controllers[c].session.load(option.m_controllers[c]);
     }
 }
 
