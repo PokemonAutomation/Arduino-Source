@@ -58,7 +58,7 @@ public:
 
 public:
     ~AudioSession();
-    AudioSession(Logger& logger, AudioOption& option);
+    AudioSession(Logger& logger);
 
     void save(AudioOption& option) const;
     void load(const AudioOption& option);
@@ -104,7 +104,7 @@ private:
 
 private:
     Logger& m_logger;
-    AudioOption& m_option;
+    AudioOption m_option;
     AudioSpectrumHolder m_spectrum_holder;
     std::unique_ptr<AudioPassthroughPair> m_devices;
 

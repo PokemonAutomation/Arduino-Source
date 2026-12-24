@@ -46,9 +46,8 @@ void AudioSession::remove_spectrum_listener(AudioSpectrumHolder::Listener& liste
 
 
 
-AudioSession::AudioSession(Logger& logger, AudioOption& option)
+AudioSession::AudioSession(Logger& logger)
      : m_logger(logger)
-     , m_option(option)
      , m_devices(new AudioPassthroughPairQtThread(logger))
 {
     AudioSession::reset();
