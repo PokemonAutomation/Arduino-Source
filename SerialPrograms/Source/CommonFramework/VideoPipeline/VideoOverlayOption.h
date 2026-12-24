@@ -26,6 +26,11 @@ class VideoOverlayOption{
 
 public:
     VideoOverlayOption();
+    //  Snapshot copy: reads each atomic independently (the fields are independent
+    //  UI toggles). Needed so the option can be returned by value from
+    //  VideoOverlaySession::get() and assigned into a local ConsoleSystemOption.
+    VideoOverlayOption(const VideoOverlayOption& other);
+    VideoOverlayOption& operator=(const VideoOverlayOption& other);
 
     void load_json(const JsonValue& json);
     JsonValue to_json() const;

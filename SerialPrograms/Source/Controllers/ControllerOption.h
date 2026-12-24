@@ -19,7 +19,7 @@ namespace PokemonAutomation{
 //
 class ControllerOption{
 public:
-    ControllerOption(bool default_enable_mode);
+    ControllerOption(bool default_enable_mode = true);
 
     void set_interface(ControllerInterface interface_type);
 

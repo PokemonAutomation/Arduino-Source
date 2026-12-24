@@ -24,6 +24,21 @@ VideoOverlayOption::VideoOverlayOption()
     , log(false)
     , stats(true)
 {}
+VideoOverlayOption::VideoOverlayOption(const VideoOverlayOption& other){
+    boxes.store(other.boxes.load(std::memory_order_relaxed), std::memory_order_relaxed);
+    text.store(other.text.load(std::memory_order_relaxed), std::memory_order_relaxed);
+    images.store(other.images.load(std::memory_order_relaxed), std::memory_order_relaxed);
+    log.store(other.log.load(std::memory_order_relaxed), std::memory_order_relaxed);
+    stats.store(other.stats.load(std::memory_order_relaxed), std::memory_order_relaxed);
+}
+VideoOverlayOption& VideoOverlayOption::operator=(const VideoOverlayOption& other){
+    boxes.store(other.boxes.load(std::memory_order_relaxed), std::memory_order_relaxed);
+    text.store(other.text.load(std::memory_order_relaxed), std::memory_order_relaxed);
+    images.store(other.images.load(std::memory_order_relaxed), std::memory_order_relaxed);
+    log.store(other.log.load(std::memory_order_relaxed), std::memory_order_relaxed);
+    stats.store(other.stats.load(std::memory_order_relaxed), std::memory_order_relaxed);
+    return *this;
+}
 
 
 void VideoOverlayOption::load_json(const JsonValue& json){

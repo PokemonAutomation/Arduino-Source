@@ -68,6 +68,16 @@ public:
     void save(ControllerOption& option) const;
     void load(const ControllerOption& option);
 
+    //  Copy-on-read / overwrite-on-set accessors for the option (see AudioSession).
+    ControllerOption get() const{
+        ControllerOption option;
+        save(option);
+        return option;
+    }
+    void set(ControllerOption option){
+        load(option);
+    }
+
     bool input_enabled() const;
     void set_input_enabled(bool enabled);
 

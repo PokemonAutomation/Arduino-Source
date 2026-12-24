@@ -82,6 +82,16 @@ public:
     void save(VideoOverlayOption& option) const;
     void load(const VideoOverlayOption& option);
 
+    //  Copy-on-read / overwrite-on-set accessors for the option (see AudioSession).
+    VideoOverlayOption get() const{
+        VideoOverlayOption option;
+        save(option);
+        return option;
+    }
+    void set(VideoOverlayOption option){
+        load(option);
+    }
+
     bool enabled_boxes () const{ return m_option.boxes.load(std::memory_order_relaxed); }
     bool enabled_text  () const{ return m_option.text.load(std::memory_order_relaxed); }
     bool enabled_images() const{ return m_option.images.load(std::memory_order_relaxed); }

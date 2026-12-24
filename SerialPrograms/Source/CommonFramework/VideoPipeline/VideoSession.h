@@ -148,6 +148,16 @@ public:
     //  The change is dispatched to the Qt main thread to execute.
     void load(const VideoSourceOption& option);
 
+    //  Copy-on-read / overwrite-on-set accessors for the option (see AudioSession).
+    VideoSourceOption get() const{
+        VideoSourceOption option;
+        save(option);
+        return option;
+    }
+    void set(VideoSourceOption option){
+        load(option);
+    }
+
     //  Implements VideoFeed::reset().
     //  Reset the current video source. This equals to close the old video source
     //  and reopen it.

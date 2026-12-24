@@ -62,6 +62,19 @@ public:
     void save(AudioOption& option) const;
     void load(const AudioOption& option);
 
+    //  Copy-on-read / overwrite-on-set accessors for the option. These are the
+    //  thread-safe interface for reading/writing the option from outside the
+    //  session (e.g. ConsoleSystemSession serialization), so the option does not
+    //  need to_json()/load_json() called on it directly.
+    AudioOption get() const{
+        AudioOption option;
+        save(option);
+        return option;
+    }
+    void set(AudioOption option){
+        load(option);
+    }
+
     Logger& logger(){ return m_logger; }
 
     std::shared_ptr<const AudioSourceDescriptor> input_source() const;
