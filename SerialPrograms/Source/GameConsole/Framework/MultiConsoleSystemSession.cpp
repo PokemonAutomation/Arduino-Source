@@ -40,23 +40,31 @@ MultiConsoleSystemSession::~MultiConsoleSystemSession(){
 }
 
 MultiConsoleSystemSession::MultiConsoleSystemSession(
-    MultiConsoleSystemOption& option,
+    size_t min_consoles,
+    size_t max_consoles,
+    size_t consoles,
     bool allow_commands_while_locked,
     uint64_t panel_tracking_id,
+    OptionFactory option_factory,
     ExtraOptionFactory extra_option_factory
 )
     : m_logger(global_logger_tagged())
-    , m_option(option)
+    , m_option(
+        min_consoles,
+        max_consoles,
+        consoles,
+        option_factory
+    )
     , m_allow_commands_while_locked(allow_commands_while_locked)
     , m_panel_tracking_id(panel_tracking_id)
     , m_extra_option_factory(std::move(extra_option_factory))
-    , m_consoles(option.active_consoles())
+    , m_consoles(m_option.active_consoles())
 {
-    size_t count = option.active_consoles();
+    size_t count = m_option.active_consoles();
     for (size_t c = 0; c < count; c++){
         m_consoles.emplace_back(
             std::make_unique<ConsoleSystemSession>(
-                option[c],
+                m_option[c],
                 allow_commands_while_locked,
                 c,
                 panel_tracking_id,

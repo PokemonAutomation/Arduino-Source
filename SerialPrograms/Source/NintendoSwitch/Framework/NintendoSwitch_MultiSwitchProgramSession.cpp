@@ -21,17 +21,12 @@ namespace NintendoSwitch{
 MultiSwitchProgramSession::MultiSwitchProgramSession(const MultiSwitchProgramDescriptor& descriptor)
     : GameConsole::MultiConsoleProgramSession(
         descriptor,
+        [](size_t console_index){
+            return std::make_unique<GameConsole::ConsoleSystemOption>(1);
+        },
         [](size_t index){
             return std::make_unique<ConsoleModelCell>();
-        },
-        std::make_unique<GameConsole::MultiConsoleSystemOption>(
-            descriptor.min_consoles(),
-            descriptor.max_consoles(),
-            descriptor.default_consoles(),
-            [](size_t console_index){
-                return std::make_unique<GameConsole::ConsoleSystemOption>(1);
-            }
-        )
+        }
     )
 {}
 MultiSwitchProgramSession::~MultiSwitchProgramSession(){
