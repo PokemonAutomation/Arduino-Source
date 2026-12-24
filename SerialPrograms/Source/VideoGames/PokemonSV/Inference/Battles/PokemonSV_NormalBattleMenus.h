@@ -79,16 +79,24 @@ public:
 
 
 
+//  Detect whether Terastallization is ready in the move select menu, from the
+//  Tera icon left of the moves.
 class TerastallizingDetector : public StaticScreenDetector{
 public:
     TerastallizingDetector(Color color);
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
+
+    //  Given a screenshot of the move select menu, return true if the Tera
+    //  icon's frame is an opaque white, which means Terastallization is ready.
+    //  When it is not ready, the frame is translucent.
     virtual bool detect(const ImageViewRGB32& screen) override;
 
 private:
     Color m_color;
-    ImageFloatBox m_box;
+    //  The two vertical bars of the Tera icon.
+    ImageFloatBox m_left_frame_bar;
+    ImageFloatBox m_right_frame_bar;
 };
 
 
