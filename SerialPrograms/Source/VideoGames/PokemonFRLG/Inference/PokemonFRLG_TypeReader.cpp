@@ -89,7 +89,7 @@ constexpr ColorRange TEAL[] = {
     {{55, 103, 111}, {91, 154, 172}}
 };
 constexpr ColorRange ORANGE[] = {
-    {{190, 105, 0}, {215, 142, 64}},
+    {{170, 105, 0}, {215, 142, 64}},
     {{216, 105, 0}, {255, 156, 64}},
 };
 constexpr ColorRange PURPLE[] = {
