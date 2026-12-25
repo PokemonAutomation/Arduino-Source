@@ -355,7 +355,7 @@ void Handler::add_command_config(dpp::commandhandler& handler){
     handler.add_command(
         "config",
         {
-            {"id", param_info(pt_integer, false, "Panel ID. Find yours by using the \"status\" command. Defaults to the only open panel.")}
+            {"id", param_info(pt_integer, true, "Panel ID. Find yours by using the \"status\" command. Defaults to the only open panel.")}
         },
         [&handler, this](const std::string& command, const parameter_list_t& params, command_source src){
             log_dpp("Executing " + command + "...", "Unified Command Handler", ll_info);
