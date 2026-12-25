@@ -302,10 +302,10 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
     }
 
     std::vector<AdvEncounterSlot> ENCOUNTER_SLOTS = location_map.find(loc_slug)->second;
-    env.log("Encounter slots");
+    env.log_info("Encounter slots");
     for (size_t i=0; i<ENCOUNTER_SLOTS.size(); i++){
         AdvEncounterSlot& slot = ENCOUNTER_SLOTS[i];
-        env.log("   Slot " + std::to_string(i) + ": " + slot.species + " " + std::to_string(slot.minlevel) + "-" + std::to_string(slot.maxlevel));
+        env.log_info("   Slot " + std::to_string(i) + ": " + slot.species + " " + std::to_string(slot.minlevel) + "-" + std::to_string(slot.maxlevel));
     }    
 
     std::set<std::string> SPECIES_LIST;
@@ -335,7 +335,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
     const uint64_t SEED_DELAY = seed_match.seed_delay;
     const SeedButton SEED_BUTTON = seed_match.seed_button;
     const BlackoutButton EXTRA_BUTTON = seed_match.extra_button;
-    env.log("Seed delay: " + std::to_string(SEED_DELAY) + "ms, button mode: " + seed_match.button_mode
+    env.log_info("Seed delay: " + std::to_string(SEED_DELAY) + "ms, button mode: " + seed_match.button_mode
         + ", column: " + seed_match.column_name);
 
     PokemonFRLG_RngTarget TARGET = PokemonFRLG_RngTarget::sweetscent;
@@ -382,10 +382,10 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
 
     const uint8_t MAX_HISTORY_LENGTH = USE_TEACHY_TV ? 2 : 10;
 
-    env.log("Game Location: " + loc_slug);
-    env.log("Encounter Type: " + enc_slug);
-    env.log("Target Seed: " + to_hex_string(TARGET_SEED));
-    env.log("Target Advances: " + std::to_string(ADVANCES));
+    env.log_info("Game Location: " + loc_slug);
+    env.log_info("Encounter Type: " + enc_slug);
+    env.log_info("Target Seed: " + to_hex_string(TARGET_SEED));
+    env.log_info("Target Advances: " + std::to_string(ADVANCES));
 
     AdvRngWildSearcher searcher(TARGET_SEED, ADVANCES, ENCOUNTER_SLOTS, RNG_METHOD);
     AdvWildPokemonResult target_result = searcher.generate_pokemon(SUPER_ROD);
@@ -410,17 +410,17 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
 
     while (true){
         if (calibration_history.results.size() > 0){
-            env.log("Checking for nonshiny target hit...");
+            env.log_info("Checking for nonshiny target hit...");
             if (have_hit_target(TARGET_SEED, ADVANCES, calibration_history.results.back())){
-                env.log("Target Hit!");
+                env.log_info("Target Hit!");
                 stats.nonshiny++;
                 break;
             }
-            env.log("Missed target.");
+            env.log_info("Missed target.");
         }
 
         if (failed_searches >= 5){
-            env.log("Failed to find any matches 5 times in a row");
+            env.log_error("Failed to find any matches 5 times in a row");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::NO_ERROR_REPORT,
                 "Failed to find any matches 5 times in a row. Check your seed and advances settings.",
@@ -430,7 +430,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
         }
 
         if (stats.resets > MAX_RESETS){
-            env.log("Max resets reached.");
+            env.log_info("Max resets reached.");
             break;
         }
 
@@ -470,7 +470,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
             FIXED_SEED_OFFSET
         );
 
-        env.log("Resetting Game...");
+        env.log_info("Resetting Game...");
         reset_and_perform_blind_sequence(
             env.console, context, LANGUAGE, TARGET, 
             SEED_BUTTON, EXTRA_BUTTON, timings, 
@@ -488,7 +488,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
                 || TARGET == PokemonFRLG_RngTarget::rocksmash
                 || TARGET == PokemonFRLG_RngTarget::safarizonefish
             ){
-                env.log("No battle triggered. Resetting...");
+                env.log_info("No battle triggered. Resetting...");
                 continue;
             }else{
                 OperationFailedExceptionWithScreenshot::fire(
@@ -501,7 +501,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
         bool shiny_found = (ret == 1);
 
         if (shiny_found){
-            env.log("Shiny found!");
+            env.log_info("Shiny found!");
             stats.shinies++;
             RNG_CALIBRATION.hits.set("Shiny!");
             send_program_notification(
@@ -548,12 +548,12 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
             );
             continue;
         }else if (catch_result == 0){
-            env.log("Failed catch.");
+            env.log_warning("Failed catch.");
             continue;
         }
 
         if (shiny_found){
-            env.log("Shiny caught!");
+            env.log_info("Shiny caught!");
             break;
         }
 
@@ -561,7 +561,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
         AdvObservedPokemon pokemon = read_summary(env.console, context, LANGUAGE, SPECIES_LIST);
         const RngStats* species_stats = frlg_rng_stats().get_nothrow(pokemon.species);
         if (species_stats == nullptr){
-            env.log("Failed to load base stats for species: \"" + pokemon.species + "\"", COLOR_RED);
+            env.log_warning("Failed to load base stats for species: \"" + pokemon.species + "\"");
             continue;
         }
         const BaseStats& base_stats = species_stats->base_stats;
@@ -572,7 +572,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
         RNG_FILTERS.set(filters);
 
         if (!valid_stats){
-            env.log("Invalid encounter stats. Resetting...", COLOR_RED);
+            env.log_warning("Invalid encounter stats. Resetting...");
             failed_searches++;
             continue;
         }
@@ -592,7 +592,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
             }
         );
 
-        env.log("RNG search finished.");
+        env.log_info("RNG search finished.");
         update_failed_searches(failed_searches, search_hits);
 
         if (   UNOWN_BUMPS

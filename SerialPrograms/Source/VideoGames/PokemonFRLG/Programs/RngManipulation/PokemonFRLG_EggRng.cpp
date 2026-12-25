@@ -395,7 +395,7 @@ bool EggRng::reset_and_check_seed(
     );
 
     // Step 1: reset and perform blind sequence
-    env.log("Resetting Game...");
+    env.log_info("Resetting Game...");
     reset_and_perform_blind_sequence(
         env.console, context, LANGUAGE, target,
         SEED_BUTTON, EXTRA_BUTTON,
@@ -429,11 +429,11 @@ bool EggRng::reset_and_check_seed(
         );
 
         if (ret < 0){
-            env.log("Egg not ready. Resetting...");
+            env.log_info("Egg not ready. Resetting...");
             times_not_held++;
             return false;
         }
-        env.log("Egg ready. Checking seed...");
+        env.log_info("Egg ready. Checking seed...");
         times_not_held = 0;
 
         walk_from_daycare_to_pond(env.console, context);
@@ -478,21 +478,21 @@ bool EggRng::reset_and_check_seed(
     candies_left -= uint64_t(pokemon.stats.size() - 1);
 
     if (search_hits.size() == 0){
-        env.log("No Wild RNG matches found. Resetting...");
+        env.log_info("No Wild RNG matches found. Resetting...");
         failed_searches++;
         return false;
     }else{
-        env.log("Wild RNG search finished.");
+        env.log_info("Wild RNG search finished.");
         failed_searches = 0;
     }
 
     if (search_hits[0].seed != SEED_VALUES[SEED_POSITION]){
-        env.log("Wrong seed hit.");
+        env.log_info("Wrong seed hit.");
         if (pickup_frame || previously_hit_held_frame){
             return false;
         }
     }else{
-        env.log("Hit target seed.");
+        env.log_info("Hit target seed.");
     }
 
     current_seed = search_hits[0].seed;
@@ -536,10 +536,10 @@ bool EggRng::held_frame_check(
     bool locked_in = false;
     if (previously_hit_held_frame && (current_seed == TARGET_HELD_SEED)){
         if (ROCK_SMASH){
-            env.log("Smashing rock on the beach...");
+            env.log_info("Smashing rock on the beach...");
             smash_daycare_rock(env.console, context);
         }
-        env.log("Committing to this Held Frame and saving the game...");
+        env.log_info("Committing to this Held Frame and saving the game...");
         save_game_to_overworld(env.console, context);
         locked_in = true;
     }
@@ -563,7 +563,7 @@ bool EggRng::held_frame_check(
     // narrow down possible hits 
     auto elapsed_ms = std::chrono::duration_cast<Milliseconds>(elapsed);
     uint64_t advances_estimate = uint64_t(HELD_ADVANCES + 2 * elapsed_ms.count() / FRLG_FRAME_DURATION);
-    env.log("Test pickup advances estimate: " + std::to_string(advances_estimate));    
+    env.log_info("Test pickup advances estimate: " + std::to_string(advances_estimate));    
 
     std::vector<AdvRngState> held_hits = refine_egg_calibration(
         env, context, LANGUAGE, observed_egg, filters, EGG_STATS.base_stats,
@@ -589,7 +589,7 @@ bool EggRng::held_frame_check(
 
     candies_left -= uint64_t(observed_egg.stats.size() - 1);
 
-    env.log("RNG Search finished");
+    env.log_info("RNG Search finished");
     update_failed_searches(failed_searches, held_hits);
 
     bool possibly_hit_held_frame = false;
@@ -611,13 +611,13 @@ bool EggRng::held_frame_check(
     );
 
     if (locked_in && definitely_hit_held_frame){
-        env.log("Hit the target held frame!");
+        env.log_info("Hit the target held frame!");
     }else if (!locked_in && definitely_hit_held_frame){
-        env.log("Confirmed hit on the target held frame!");
+        env.log_info("Confirmed hit on the target held frame!");
     }else if(possibly_hit_held_frame){
-        env.log("Possibly hit target held frame.");
+        env.log_info("Possibly hit target held frame.");
     }else{
-        env.log("Missed the target held frame.");
+        env.log_info("Missed the target held frame.");
     }
 
     if (locked_in && !(definitely_hit_held_frame || possibly_hit_held_frame)){
@@ -700,7 +700,7 @@ bool EggRng::pickup_frame_check(
     );
     candies_left -= uint64_t(observed_egg.stats.size() - 1);
 
-    env.log("RNG Search finished");
+    env.log_info("RNG Search finished");
     update_failed_searches(failed_searches, pickup_hits);
 
     if (pickup_calibration_history.results.empty()){
@@ -740,10 +740,10 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
     EncountersDatabase encounters_data(GAME_VERSION == GameVersion::firered ? "PokemonFRLG/EncounterSlotsFR.json" : "PokemonFRLG/EncounterSlotsLG.json");
     std::map<std::string, std::vector<AdvEncounterSlot>> location_map = encounters_data.get_throw("surfing");
     std::vector<AdvEncounterSlot> ENCOUNTER_SLOTS = location_map.find("four_island")->second;
-    env.log("Pond Encounter slots");
+    env.log_info("Pond Encounter slots");
     for (size_t i=0; i<ENCOUNTER_SLOTS.size(); i++){
         AdvEncounterSlot& slot = ENCOUNTER_SLOTS[i];
-        env.log("   Slot " + std::to_string(i) + ": " + slot.species + " " + std::to_string(slot.minlevel) + "-" + std::to_string(slot.maxlevel));
+        env.log_info("   Slot " + std::to_string(i) + ": " + slot.species + " " + std::to_string(slot.minlevel) + "-" + std::to_string(slot.maxlevel));
     }    
 
     std::set<std::string> SPECIES_LIST;
@@ -763,7 +763,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
             env.console
         );
     }
-    env.log("Target Held Seed Value: " + to_hex_string(TARGET_HELD_SEED)
+    env.log_info("Target Held Seed Value: " + to_hex_string(TARGET_HELD_SEED)
         + " (delay " + std::to_string(held_match.seed_delay) + "ms, button mode " + held_match.button_mode + ")");
 
     // pickup timings
@@ -776,7 +776,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
             env.console
         );
     }
-    env.log("Target Pickup Seed Value: " + to_hex_string(TARGET_PICKUP_SEED)
+    env.log_info("Target Pickup Seed Value: " + to_hex_string(TARGET_PICKUP_SEED)
         + " (delay " + std::to_string(pickup_match.seed_delay) + "ms, button mode " + pickup_match.button_mode + ")");
 
     EggFrameTargets frame_targets{
@@ -820,7 +820,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
 
     // check timings for the pickup phase before starting
     if (STARTING_POINT != EggProgramState::pickup_calibration){
-        env.log("Checking held frame timings...");
+        env.log_info("Checking held frame timings...");
         prepare_timings(
             env.console, PokemonFRLG_RngTarget::eggheld,
             frame_targets.held.seed_delay, CONTINUE_SCREEN_FRAMES, HELD_ADVANCES - CONTINUE_SCREEN_FRAMES,
@@ -828,7 +828,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
             FIXED_SEED_OFFSET
         );
     }
-    env.log("Checking pickup frame timings...");
+    env.log_info("Checking pickup frame timings...");
     prepare_timings(
         env.console, PokemonFRLG_RngTarget::eggpickup,
         frame_targets.pickup.seed_delay, CONTINUE_SCREEN_FRAMES, PICKUP_ADVANCES - CONTINUE_SCREEN_FRAMES,
@@ -856,7 +856,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
     // main loop
     while (true){
         if (shiny_found){
-            env.log("Shiny found!");
+            env.log_info("Shiny found!");
             stats.shinies++;
             send_program_notification(
                 env,
@@ -874,17 +874,17 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
         }
 
         if (hist.pickup.results.size() > 0){
-            env.log("Checking for nonshiny target hit...");
+            env.log_info("Checking for nonshiny target hit...");
             if (have_hit_target(TARGET_PICKUP_SEED, PICKUP_ADVANCES, hist.pickup.results.back())){
-                env.log("Target Hit!");
+                env.log_info("Target Hit!");
                 stats.nonshiny++;
                 break;
             }
-            env.log("Missed target.");
+            env.log_info("Missed target.");
         }
 
         if (failed_searches >= 5){
-            env.log("Failed to find any matches 5 times in a row");
+            env.log_error("Failed to find any matches 5 times in a row");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::NO_ERROR_REPORT,
                 "Failed to find any matches 5 times in a row. Check your seed and advances settings.",
@@ -894,7 +894,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
         }
 
         if (stats.resets > MAX_RESETS){
-            env.log("Max resets reached.");
+            env.log_info("Max resets reached.");
             break;
         }
 
@@ -946,7 +946,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
             stats.heldframes++;
 
             if (held_finished){
-                env.log("Hit held frame after saving. Moving on to pickup frame calibration...");
+                env.log_info("Hit held frame after saving. Moving on to pickup frame calibration...");
                 stats.balls += (balls_left - temp_balls_left);
                 stats.candies += (candies_left - temp_candies_left);
                 balls_left = temp_balls_left;
@@ -991,7 +991,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
             if (pickup_finished){
                 stats.balls += (balls_left - temp_balls_left);
                 stats.candies += (candies_left - temp_candies_left);
-                env.log("Hit pickup frame!");
+                env.log_info("Hit pickup frame!");
                 program_state = EggProgramState::finished;
                 STARTING_POINT.set(EggProgramState::held_prep);
             }

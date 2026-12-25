@@ -91,10 +91,10 @@ void SafariOptimalActionTest::program(
     VideoOverlaySet overlays(env.console.overlay());
     reader.make_overlays(overlays);
 
-    env.log("Reading encounter...");
+    env.log_info("Reading encounter...");
     VideoSnapshot screen = env.console.video().snapshot();
     PokemonFRLG_WildEncounter encounter = reader.read_encounter(env.logger(), LANGUAGE, screen, SAFARI_ZONE_POKEMON_SUBSET);
-    env.log("Encounter: " + encounter.name);
+    env.log_info("Encounter: " + encounter.name);
 
     SafariOptimalAction safari_optimal_action(LANGUAGE);
     auto actions = safari_optimal_action.get_optimal_actions(
@@ -104,13 +104,13 @@ void SafariOptimalActionTest::program(
     );
 
     if (!actions.has_value()){
-        env.log("No optimal action sequence found for this encounter.", COLOR_RED);
+        env.log_error("No optimal action sequence found for this encounter.");
         return;
     }
 
     const std::vector<SafariBattleMenuOption>& action_list = actions->get();
 
-    env.log("Optimal actions: " + safari_actions_to_string(action_list));
+    env.log_info("Optimal actions: " + safari_actions_to_string(action_list));
 
     BattleSelectionArrowWatcher battle_arrow(COLOR_RED, &env.console.overlay());
 
@@ -122,17 +122,17 @@ void SafariOptimalActionTest::program(
         );
 
         if (ret != 0){
-            env.log("Safari battle menu not detected. Stopping.", COLOR_RED);
+            env.log_error("Safari battle menu not detected. Stopping.");
             return;
         }
 
         SafariBattleMenuOption action = action_list[c];
-        env.log(
+        env.log_info(
             "Executing action " + std::to_string(c + 1) + "/" + std::to_string(action_list.size()) + ": " + safari_action_to_string(action)
         );
 
         if (!move_cursor_to_option(env.console, context, action)){
-            env.log("Failed to move cursor to option.", COLOR_RED);
+            env.log_error("Failed to move cursor to option.");
             return;
         }
 
@@ -140,7 +140,7 @@ void SafariOptimalActionTest::program(
         context.wait_for_all_requests();
     }
 
-    env.log("Finished executing Safari optimal actions.", COLOR_BLUE);
+    env.log_info("Finished executing Safari optimal actions.", COLOR_BLUE);
 }
 
 }

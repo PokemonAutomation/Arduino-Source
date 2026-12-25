@@ -253,7 +253,7 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     const uint64_t SEED_DELAY = seed_match.seed_delay;
     const SeedButton SEED_BUTTON = seed_match.seed_button;
     const BlackoutButton EXTRA_BUTTON = seed_match.extra_button;
-    env.log("Seed delay: " + std::to_string(SEED_DELAY) + "ms, button mode: " + seed_match.button_mode
+    env.log_info("Seed delay: " + std::to_string(SEED_DELAY) + "ms, button mode: " + seed_match.button_mode
         + ", column: " + seed_match.column_name);
 
     std::string SPECIES;
@@ -327,9 +327,9 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         "hypno", "ho-oh", "lugia", "deoxys" 
     };
 
-    env.log("RNG Target: " + std::to_string(TARGET.current_value()));
-    env.log("Target Seed: " + to_hex_string(TARGET_SEED));
-    env.log("Target Advances: " + std::to_string(ADVANCES));
+    env.log_info("RNG Target: " + std::to_string(TARGET.current_value()));
+    env.log_info("Target Seed: " + to_hex_string(TARGET_SEED));
+    env.log_info("Target Advances: " + std::to_string(ADVANCES));
 
     AdvRngSearcher searcher(TARGET_SEED, ADVANCES, AdvRngMethod::Method1);
     AdvPokemonResult target_result = searcher.generate_pokemon();
@@ -352,13 +352,13 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
 
     while (true){
         if (calibration_history.results.size() > 0){
-            env.log("Checking for nonshiny target hit...");
+            env.log_info("Checking for nonshiny target hit...");
             if (have_hit_target(TARGET_SEED, ADVANCES, calibration_history.results.back())){
-                env.log("Target Hit!");
+                env.log_info("Target Hit!");
                 stats.nonshiny++;
                 break;
             }
-            env.log("Missed target.");
+            env.log_info("Missed target.");
         }
 
         if (failed_searches >= 5){
@@ -366,7 +366,7 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         }
 
         if (stats.resets > MAX_RESETS){
-            env.log("Max resets reached.");
+            env.log_info("Max resets reached.");
             break;
         }
 
@@ -394,7 +394,7 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
             FIXED_SEED_OFFSET
         );
 
-        env.log("Resetting Game...");
+        env.log_info("Resetting Game...");
         reset_and_perform_blind_sequence(
             env.console, context, LANGUAGE, TARGET, 
             SEED_BUTTON, EXTRA_BUTTON, timings, 
@@ -409,7 +409,7 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         bool shiny_found = check_for_shiny(env.console, context, TARGET);
 
         if (shiny_found){
-            env.log("Shiny found!");
+            env.log_info("Shiny found!");
             stats.shinies++;
             RNG_CALIBRATION.hits.set("Shiny!");
             send_program_notification(
@@ -436,7 +436,7 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
             ); 
             continue;
         }else if(balls_thrown == 0){
-            env.log("Failed catch.");
+            env.log_warning("Failed catch.");
             continue;
         }
 
@@ -466,7 +466,7 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
             }
         );
 
-        env.log("RNG search finished.");
+        env.log_info("RNG search finished.");
         update_failed_searches(failed_searches, search_hits);
 
     }

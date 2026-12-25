@@ -251,7 +251,7 @@ void GiftRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
     const uint64_t SEED_DELAY = seed_match.seed_delay;
     const SeedButton SEED_BUTTON = seed_match.seed_button;
     const BlackoutButton EXTRA_BUTTON = seed_match.extra_button;
-    env.log("Seed delay: " + std::to_string(SEED_DELAY) + "ms, button mode: " + seed_match.button_mode
+    env.log_info("Seed delay: " + std::to_string(SEED_DELAY) + "ms, button mode: " + seed_match.button_mode
         + ", column: " + seed_match.column_name);
 
     std::string SPECIES;
@@ -337,9 +337,9 @@ void GiftRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
         "togepi"
     };
 
-    env.log("RNG Target: " + std::to_string(TARGET.current_value()));
-    env.log("Target Seed: " + to_hex_string(TARGET_SEED));
-    env.log("Target Advances: " + std::to_string(ADVANCES));
+    env.log_info("RNG Target: " + std::to_string(TARGET.current_value()));
+    env.log_info("Target Seed: " + to_hex_string(TARGET_SEED));
+    env.log_info("Target Advances: " + std::to_string(ADVANCES));
 
     AdvRngSearcher searcher(TARGET_SEED, ADVANCES, AdvRngMethod::Method1);
     AdvPokemonResult target_result = searcher.generate_pokemon();
@@ -362,17 +362,17 @@ void GiftRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
 
     while (true){
         if (calibration_history.results.size() > 0){
-            env.log("Checking for nonshiny target hit...");
+            env.log_info("Checking for nonshiny target hit...");
             if (have_hit_target(TARGET_SEED, ADVANCES, calibration_history.results.back())){
-                env.log("Target Hit!");
+                env.log_info("Target Hit!");
                 stats.nonshiny++;
                 break;
             }
-            env.log("Missed target.");
+            env.log_info("Missed target.");
         }
 
         if (failed_searches >= 5){
-            env.log("Failed to find any matches 5 times in a row");
+            env.log_error("Failed to find any matches 5 times in a row");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::NO_ERROR_REPORT,
                 "Failed to find any matches 5 times in a row. Check your seed and advances settings.",
@@ -382,7 +382,7 @@ void GiftRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
         }
 
         if (stats.resets > MAX_RESETS){
-            env.log("Max resets reached.");
+            env.log_info("Max resets reached.");
             break;
         }
 
@@ -411,7 +411,7 @@ void GiftRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
             FIXED_SEED_OFFSET, LANGUAGE
         );
 
-        env.log("Resetting Game...");
+        env.log_info("Resetting Game...");
         reset_and_perform_blind_sequence(
             env.console, context, LANGUAGE, TARGET, 
             SEED_BUTTON, EXTRA_BUTTON, timings, 
@@ -426,7 +426,7 @@ void GiftRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
         bool shiny_found = check_for_shiny(env.console, context, TARGET);
 
         if (shiny_found){
-            env.log("Shiny found!");
+            env.log_info("Shiny found!");
             stats.shinies++;
             RNG_CALIBRATION.hits.set("Shiny!");
             send_program_notification(
@@ -466,7 +466,7 @@ void GiftRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
             }
         );
 
-        env.log("RNG search finished.");
+        env.log_info("RNG search finished.");
         update_failed_searches(failed_searches, search_hits);
 
     }

@@ -87,7 +87,7 @@ void ShinyHuntFishing::program(
     - Fishing rod must be registered
     - Text speed must be FAST
     */
-    env.log("FRLG Fishing shiny hunt started.");
+    env.log_info("FRLG Fishing shiny hunt started.");
 
     bool finished = false;
     while (!finished){

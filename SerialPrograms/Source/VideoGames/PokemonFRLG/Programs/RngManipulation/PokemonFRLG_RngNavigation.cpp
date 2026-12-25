@@ -62,9 +62,9 @@ void go_to_summary(ConsoleHandle& console, ProControllerContext& context, int fr
     );
 
     if (ret < 0){
-        console.log("go_to_summary(): failed to open the summary.");
+        console.log_warning("go_to_summary(): failed to open the summary.");
     }else{
-        console.log("Summary opened.");
+        console.log_info("Summary opened.");
     }
 }
 
@@ -84,7 +84,7 @@ AdvObservedPokemon read_summary(
     PokemonFRLG_Stats stats;
     StatsReader reader(COLOR_RED);
 
-    console.log("Reading Page 1 (Name, Level, Nature, Gender)...");
+    console.log_info("Reading Page 1 (Name, Level, Nature, Gender)...");
     VideoSnapshot screen1 = console.video().snapshot();
     reader.read_page1(console.logger(), language, screen1, stats, species);
 
@@ -108,7 +108,7 @@ AdvObservedPokemon read_summary(
         ); 
     }
 
-    console.log("Reading Page 2 (Stats, Ability)...");
+    console.log_info("Reading Page 2 (Stats, Ability)...");
     VideoSnapshot screen2 = console.video().snapshot();
     reader.read_page2(console.logger(), language, screen2, stats);
 
@@ -123,13 +123,13 @@ AdvObservedPokemon read_summary(
     AdvAbility ability = ability_slot_from_ability(stats.ability, species_abilities);
     switch (ability){
     case AdvAbility::Zero:
-        console.log("Ability slot: 0 (" + stats.ability + ")");
+        console.log_info("Ability slot: 0 (" + stats.ability + ")");
         break;
     case AdvAbility::One:
-        console.log("Ability slot: 1 (" + stats.ability + ")");
+        console.log_info("Ability slot: 1 (" + stats.ability + ")");
         break;
     default:
-        console.log("Ability slot: unknown");
+        console.log_warning("Ability slot: unknown");
         break;
     }
 
@@ -172,7 +172,7 @@ AdvObservedPokemon read_summary(
         ImageMatch::ImageMatchResult result = sprite_reader.read(screen1);
         if (result.results.size() > 0){
             stats.name = result.results.begin()->second;
-            console.log("Matched sprite: " + stats.name);
+            console.log_debug("Matched sprite: " + stats.name);
         }
     }
 
@@ -227,7 +227,7 @@ bool use_rare_candy(
         { party_menu }
     );
     if (ret < 0){
-        console.log("use_rare_candy(): failed to detect party menu."); 
+        console.log_warning("use_rare_candy(): failed to detect party menu."); 
         return true;
     }
 
@@ -253,7 +253,7 @@ bool use_rare_candy(
         { level_up }
     );
     if (ret2 < 0){
-        console.log("use_rare_candy(): failed to detect level-up stats."); 
+        console.log_warning("use_rare_candy(): failed to detect level-up stats."); 
         return true;
     }
 
@@ -261,7 +261,7 @@ bool use_rare_candy(
     VideoOverlaySet overlays(console.overlay());
     reader.make_overlays(overlays);
 
-    console.log("Reading stats...");
+    console.log_info("Reading stats...");
     VideoSnapshot screen = console.video().snapshot();
     StatReads statreads = reader.read_stats(console.logger(), screen);    
 
@@ -275,7 +275,7 @@ bool use_rare_candy(
     int attempts = 0;
     while (true){
         if (attempts > 25){
-            console.log("use_rare_candy(): failed to return to bag menu.");
+            console.log_warning("use_rare_candy(): failed to return to bag menu.");
             return true;
         }
         BagWatcher bag_menu(COLOR_RED);
@@ -295,20 +295,20 @@ bool use_rare_candy(
         attempts++;
         switch (ret3){
         case 0:
-            console.log("Returned to bag.");
+            console.log_info("Returned to bag.");
             return false;
         case 1:
-            console.log("Move learn opportunity detected.");
+            console.log_info("Move learn opportunity detected.");
             // don't learn move
             pbf_press_button(context, BUTTON_B, 200ms, 1800ms);
             pbf_press_button(context, BUTTON_A, 200ms, 2800ms);
             continue;
         case 2:
-            console.log("Evolution screen detected.");
+            console.log_info("Evolution screen detected.");
             pbf_press_button(context, BUTTON_B, 200ms, 2800ms);
             continue;
         default:
-            console.log("use_rare_candy(): failed to return to bag menu.");
+            console.log_warning("use_rare_candy(): failed to return to bag menu.");
             return true;
         }
     }
@@ -322,7 +322,7 @@ void hatch_togepi_egg(ConsoleHandle& console, ProControllerContext& context){
     WhiteDialogWatcher egg_dialog(COLOR_RED);
     context.wait_for_all_requests();
     WallClock deadline = current_time() + 600s;
-    console.log("Hatching Togepi egg...");
+    console.log_info("Hatching Togepi egg...");
     int ret = run_until<ProControllerContext>(
         console, context,
         [deadline](ProControllerContext& context){
@@ -354,7 +354,7 @@ void hatch_daycare_egg(ConsoleHandle& console, ProControllerContext& context){
     WhiteDialogWatcher egg_dialog(COLOR_RED);
     context.wait_for_all_requests();
     WallClock deadline = current_time() + 2700s;
-    console.log("Hatching Day Care egg...");
+    console.log_info("Hatching Day Care egg...");
     int ret = run_until<ProControllerContext>(
         console, context,
         [deadline](ProControllerContext& context){
@@ -446,7 +446,7 @@ void travel_from_celio_to_kanto(ConsoleHandle& console, ProControllerContext& co
     // fly to pewter city
     pbf_wait(context, 6000ms);
     context.wait_for_all_requests();
-    console.log("Arrived at the Vermilion docks.");
+    console.log_info("Arrived at the Vermilion docks.");
 }
 
 void travel_to_route1(ConsoleHandle& console, ProControllerContext& context){
@@ -461,7 +461,7 @@ void travel_to_route1(ConsoleHandle& console, ProControllerContext& context){
 
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
-    console.log("Arrived at Route 1.");
+    console.log_info("Arrived at Route 1.");
 }
 
 void use_repel(ConsoleHandle& console, ProControllerContext& context){
@@ -479,7 +479,7 @@ void use_repel(ConsoleHandle& console, ProControllerContext& context){
     // exit to overworld
     pbf_mash_button(context, BUTTON_B, 5000ms);
     context.wait_for_all_requests();
-    console.log("Used Repel.");
+    console.log_info("Used Repel.");
 }
 
 int watch_for_shiny_encounter(ConsoleHandle& console, ProControllerContext& context){
@@ -497,7 +497,7 @@ int watch_for_shiny_encounter(ConsoleHandle& console, ProControllerContext& cont
         // );
         return -1;
     }
-    console.log("Wild encounter started.");
+    console.log_info("Wild encounter started.");
     bool encounter_shiny = handle_encounter(console, context, false);
     return encounter_shiny ? 1 : 0;
 }
@@ -510,7 +510,7 @@ int encounter_roamer(
     int attempts = 0;
     while (true){
         if (attempts >= 250){
-            console.log("encounter_roamer(): Failed to encounter roamer in 250 attempts.");
+            console.log_warning("encounter_roamer(): Failed to encounter roamer in 250 attempts.");
             return -1;
         }
         if ((attempts % 5) == 0){
@@ -533,10 +533,10 @@ int encounter_roamer(
             WildEncounterReader reader(COLOR_RED);
             VideoOverlaySet overlays(console.overlay());
             reader.make_overlays(overlays);
-            console.log("Reading name...");
+            console.log_info("Reading name...");
             VideoSnapshot screen = console.video().snapshot();
             PokemonFRLG_WildEncounter encounter = reader.read_encounter(console.logger(), language, screen, subset);
-            console.log("Name: " + encounter.name);
+            console.log_info("Name: " + encounter.name);
 
             if (encounter.name == "pidgey" || encounter.name == "rattata"){
                 flee_battle(console, context);
@@ -622,7 +622,7 @@ bool check_for_shiny(
 
 
 void use_max_repel(ConsoleHandle& console, ProControllerContext& context){
-    console.log("Using a Max Repel (2nd bag slot from top)...");
+    console.log_info("Using a Max Repel (2nd bag slot from top)...");
     open_bag_from_overworld(console, context);
     pbf_move_left_joystick(context, {-1, 0}, 100ms, 900ms);
     pbf_move_left_joystick(context, {-1, 0}, 100ms, 900ms);
@@ -638,7 +638,7 @@ void use_max_repel(ConsoleHandle& console, ProControllerContext& context){
 }
 
 void daycare_steps(ConsoleHandle& console, ProControllerContext& context){
-    console.log("Taking 250 steps...");
+    console.log_info("Taking 250 steps...");
     // walk down to the south wall
     pbf_move_left_joystick(context, {0, -1}, 930ms, 570ms);
     // walk to the southeast corner
@@ -665,7 +665,7 @@ void daycare_steps(ConsoleHandle& console, ProControllerContext& context){
         );
     }
 
-    console.log("Max Repel wore off. Taking 4 more steps...");
+    console.log_info("Max Repel wore off. Taking 4 more steps...");
     pbf_mash_button(context, BUTTON_B, 1000ms);
 
     // take 4 steps to the left
@@ -674,11 +674,11 @@ void daycare_steps(ConsoleHandle& console, ProControllerContext& context){
     pbf_move_left_joystick(context, {-1, 0}, 30ms, 720ms);
     pbf_move_left_joystick(context, {-1, 0}, 30ms, 720ms);
 
-    console.log("254 steps taken.");
+    console.log_info("254 steps taken.");
 }
 
 bool walk_from_daycare_to_pond(ConsoleHandle& console, ProControllerContext& context){
-    console.log("Walking to the daycare pond...");
+    console.log_info("Walking to the daycare pond...");
     pbf_move_left_joystick(context, {0, -1}, 190ms, 300ms);
     pbf_move_left_joystick(context, {+1, 0}, 2470ms, 300ms);
     pbf_move_left_joystick(context, {0, -1}, 380ms, 300ms);
@@ -696,17 +696,17 @@ bool walk_from_daycare_to_pond(ConsoleHandle& console, ProControllerContext& con
         { surf_dialog }
     );
     if (ret < 0){
-        console.log("Failed to detect surf dialog");
+        console.log_warning("Failed to detect surf dialog");
         return true;
     }
-    console.log("Started surfing.");
+    console.log_info("Started surfing.");
     pbf_mash_button(context, BUTTON_A, 2000ms);
     context.wait_for_all_requests();
     return false;
 }
 
 void walk_from_pond_to_daycare_man(ConsoleHandle& console, ProControllerContext& context){
-    console.log("Walking to the daycare man...");
+    console.log_info("Walking to the daycare man...");
     pbf_move_left_joystick(context, {0, +1}, 1080ms, 300ms);
     pbf_move_left_joystick(context, {-1, 0}, 1300ms, 300ms);
     pbf_move_left_joystick(context, {0, +1}, 300ms, 300ms);
@@ -731,7 +731,7 @@ bool smash_daycare_rock(ConsoleHandle& console, ProControllerContext& context){
         { rock_dialog }
     );
     if (ret < 0){
-        console.log("Failed to detect rock smash dialog");
+        console.log_warning("Failed to detect rock smash dialog");
         return true;
     }
     pbf_mash_button(context, BUTTON_A, 2000ms);
@@ -751,7 +751,7 @@ bool smash_daycare_rock(ConsoleHandle& console, ProControllerContext& context){
 }
 
 void egg_pickup(ConsoleHandle& console, ProControllerContext& context){
-    console.log("Picking up egg...");
+    console.log_info("Picking up egg...");
 
     // Clear the save dialogue, if it is open
     WhiteDialogOverWatcher dialogue_cleared(COLOR_RED);
@@ -790,7 +790,7 @@ void egg_pickup(ConsoleHandle& console, ProControllerContext& context){
             console
         );
     }
-    console.log("Egg selection dialogue detected. Taking the egg...");
+    console.log_debug("Egg selection dialogue detected. Taking the egg...");
 
     // accept the egg
     pbf_mash_button(context, BUTTON_A, 1000ms);
@@ -814,11 +814,11 @@ void egg_pickup(ConsoleHandle& console, ProControllerContext& context){
     }
     context.wait_for_all_requests();
 
-    console.log("Egg picked up.");
+    console.log_info("Egg picked up.");
 }
 
 bool walk_from_daycare_man_to_pond(ConsoleHandle& console, ProControllerContext& context){
-    console.log("Walking to the daycare man...");
+    console.log_info("Walking to the daycare man...");
     pbf_move_left_joystick(context, {0, -1}, 380ms, 300ms);
     pbf_move_left_joystick(context, {+1, 0}, 1340ms, 300ms);
     pbf_move_left_joystick(context, {0, -1}, 300ms, 300ms);
@@ -836,10 +836,10 @@ bool walk_from_daycare_man_to_pond(ConsoleHandle& console, ProControllerContext&
         { surf_dialog }
     );
     if (ret < 0){
-        console.log("Failed to detect surf dialog");
+        console.log_warning("Failed to detect surf dialog");
         return true;
     }
-    console.log("Started surfing.");
+    console.log_info("Started surfing.");
     pbf_mash_button(context, BUTTON_A, 2000ms);
     context.wait_for_all_requests();
     return false;
@@ -871,15 +871,15 @@ void check_free_party_slots(
         return;
     }
     if (!GameSettings::instance().RUN_RNG_START_CHECKS){
-        console.log("Start checks are off in the FRLG Game Settings. Skipping them.");
+        console.log_info("Start checks are off in the FRLG Game Settings. Skipping them.");
         return;
     }
     Logger& logger = console.logger();
-    logger.log(std::format("Checking for {} free party slot(s)...", free_slots_needed));
+    logger.info(std::format("Checking for {} free party slot(s)...", free_slots_needed));
     try{
         open_party_menu_from_overworld(console, context);
     }catch (OperationFailedException&){
-        logger.log("Unable to open the party menu. Skipping the free party slot check.", COLOR_RED);
+        logger.warning("Unable to open the party menu. Skipping the free party slot check.");
         return;
     }
     context.wait_for_all_requests();
@@ -888,7 +888,7 @@ void check_free_party_slots(
     if (MAX_PARTY_SIZE - party_size < free_slots_needed){
         throw UserSetupError(logger, not_enough_free_slots_message(party_size, free_slots_needed));
     }
-    logger.log("Party has enough free slots.");
+    logger.info("Party has enough free slots.");
     // Exit party menu and start menu back to the overworld.
     pbf_mash_button(context, BUTTON_B, 2000ms);
     context.wait_for_all_requests();

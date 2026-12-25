@@ -98,17 +98,17 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
     while (true){
         switch (TARGET){
         case Target::press_a:
-            env.log("Target: Press A.");
+            env.log_info("Target: Press A.");
             //Talk to target
             pbf_press_button(context, BUTTON_A, 320ms, 320ms);
             break;
         case Target::walk_up:
-            env.log("Target: Walk Up.");
+            env.log_info("Target: Walk Up.");
             //Step forward to start the encounter.
             pbf_press_dpad(context, DPAD_UP, 320ms, 400ms);
             break;
         case Target::snorlax:
-            env.log("Target: Snorlax.");
+            env.log_info("Target: Snorlax.");
             //Use Pokeflute
             pbf_mash_button(context, BUTTON_A, 3000ms);
             //Wait a bit for the sound effect before B mash starts
@@ -132,7 +132,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
         if (ret != 0){
             stats.errors++;
             env.update_stats();
-            env.log("Failed to enter battle.", COLOR_RED);
+            env.log_warning("Failed to enter battle.");
             stats.errors += soft_reset(env.console, context);
             continue;
 #if 0
@@ -143,7 +143,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
             );
 #endif
         }else{
-            env.log("Battle started.");
+            env.log_info("Battle started.");
         }
 
         //handle_encounter will wait for "POKEMON appeared!"
@@ -167,7 +167,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
         }
 
         //No shiny found
-        env.log("Soft resetting.");
+        env.log_info("Soft resetting.");
         send_program_status_notification(
             env, NOTIFICATION_STATUS_UPDATE,
             "Soft resetting."

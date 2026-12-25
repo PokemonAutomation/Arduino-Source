@@ -56,7 +56,7 @@ void move_cursor_to(
 ){
     std::ostringstream ss;
     ss << "Moving cursor from " << cursor << " to " << destination;
-    env.log(ss.str());
+    env.log_info(ss.str());
 
     while (cursor.box != destination.box){
         const bool forward = cursor.box < destination.box;
@@ -240,7 +240,7 @@ void scan_box_summaries(
         return;
     }
 
-    env.log("Reading summaries in box " + std::to_string(cursor.box + 1));
+    env.log_info("Reading summaries in box " + std::to_string(cursor.box + 1));
     move_cursor_to(env, context, selection_detector, cursor, BoxCursor(occupied.back()), BoxSelectionMode::Normal);
     
     open_summary_screen(env, context);
@@ -272,7 +272,7 @@ void scan_box_summaries(
         if (pokemon.ball_slug.empty()){
             std::ostringstream ss;
             ss << "Box Sorter: Unable to read the ball type at " << BoxCursor(index) << ".";
-            env.log(ss.str(), COLOR_RED);
+            env.log_warning(ss.str());
         }
 
         std::ostringstream overview;
@@ -287,7 +287,7 @@ void scan_box_summaries(
             pokemon.ability = std::move(current_stats.ability);
             overview << ", ability:" << pokemon.ability;
         }
-        env.log(overview.str());
+        env.log_info(overview.str());
 
         pbf_press_dpad(context, DPAD_UP, 80ms, 300ms);
         context.wait_for_all_requests();
@@ -575,7 +575,7 @@ BoxOrganizationScan scan_box_data(
     for (size_t box = 0; box < num_boxes; box++){
         const std::string message = "Checking box " + std::to_string(box + 1)
             + "/" + std::to_string(num_boxes);
-        env.log(message);
+        env.log_info(message);
         env.console.overlay().add_log(message);
         for (size_t slot = 0; slot < slots_per_box; slot++){
             const BoxCursor destination(box * slots_per_box + slot);
@@ -639,11 +639,11 @@ void execute_box_sorting_plan(
             const BoxCursor destination(chain[step]);
             std::ostringstream ss;
             ss << (step == 0 ? "Picking up Pokemon at " : "Placing Pokemon at ") << destination;
-            env.log(ss.str());
+            env.log_info(ss.str());
             move_cursor_to(env, context, selection_detector, cursor, destination, BoxSelectionMode::Relocate);
             pbf_press_button(context, BUTTON_A, 80ms, 400ms);
             context.wait_for_all_requests();
-            env.log("Step " + std::to_string(step + 1) + "/" + std::to_string(chain.size()) + " complete.");
+            env.log_info("Step " + std::to_string(step + 1) + "/" + std::to_string(chain.size()) + " complete.");
             auto selection = selection_detector.detect(env.console.video().snapshot());
             if (!selection){
                 OperationFailedExceptionWithScreenshot::fire(

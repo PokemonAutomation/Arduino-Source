@@ -129,14 +129,14 @@ void LegendaryRunAway::reset_hooh(SingleSwitchProgramEnvironment& env, ProContro
     );
     context.wait_for_all_requests();
     if (ret != 0){
-        env.log("Failed to exit area.", COLOR_RED);
+        env.log_error("Failed to exit area.");
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
             "reset_hooh(): Failed to exit area.",
             env.console
         );
     }else{
-        env.log("Left area.");
+        env.log_info("Left area.");
         send_program_status_notification(
             env, NOTIFICATION_STATUS_UPDATE,
             "reset_hooh(): Left area."
@@ -163,14 +163,14 @@ void LegendaryRunAway::reset_hooh(SingleSwitchProgramEnvironment& env, ProContro
     );
     context.wait_for_all_requests();
     if (ret2 != 0){
-        env.log("Failed to enter area.", COLOR_RED);
+        env.log_error("Failed to enter area.");
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
             "reset_hooh(): Failed to enter area.",
             env.console
         );
     }else{
-        env.log("Entered area.");
+        env.log_info("Entered area.");
         send_program_status_notification(
             env, NOTIFICATION_STATUS_UPDATE,
             "reset_hooh(): Entered area."
@@ -209,14 +209,14 @@ void LegendaryRunAway::reset_lugia(SingleSwitchProgramEnvironment& env, ProContr
     );
     context.wait_for_all_requests();
     if (ret != 0){
-        env.log("Failed to exit area.", COLOR_RED);
+        env.log_error("Failed to exit area.");
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
             "reset_lugia(): Failed to exit area.",
             env.console
         );
     }else{
-        env.log("Left area.");
+        env.log_info("Left area.");
         send_program_status_notification(
             env, NOTIFICATION_STATUS_UPDATE,
             "reset_lugia(): Left area."
@@ -242,14 +242,14 @@ void LegendaryRunAway::reset_lugia(SingleSwitchProgramEnvironment& env, ProContr
     );
     context.wait_for_all_requests();
     if (ret2 != 0){
-        env.log("Failed to enter area.", COLOR_RED);
+        env.log_error("Failed to enter area.");
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
             "reset_lugia(): Failed to enter area.",
             env.console
         );
     }else{
-        env.log("Entered area.");
+        env.log_info("Entered area.");
         send_program_status_notification(
             env, NOTIFICATION_STATUS_UPDATE,
             "reset_lugia(): Entered area."
@@ -312,7 +312,7 @@ void LegendaryRunAway::program(SingleSwitchProgramEnvironment& env, ProControlle
             }
             break;
         }
-        env.log("No shiny found.");
+        env.log_info("No shiny found.");
         send_program_status_notification(
             env, NOTIFICATION_STATUS_UPDATE,
             "No shiny found."

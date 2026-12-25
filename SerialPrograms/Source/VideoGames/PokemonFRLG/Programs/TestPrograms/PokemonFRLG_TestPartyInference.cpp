@@ -58,9 +58,9 @@ void TestPartyInference::program(SingleSwitchProgramEnvironment& env, Cancellabl
 
     VideoSnapshot screen = env.console.video().snapshot();
     bool party_menu = menu_detector.detect(screen);
-    env.log(std::string("PartyMenuDetector: ") + (party_menu ? "detected" : "not detected"));
+    env.log_info(std::string("PartyMenuDetector: ") + (party_menu ? "detected" : "not detected"));
     if (!party_menu){
-        env.log("Party menu not detected. Slot results below may be invalid.", COLOR_RED);
+        env.log_warning("Party menu not detected. Slot results below may be invalid.");
     }
 
     const PartySlot slots[] = {
@@ -79,14 +79,14 @@ void TestPartyInference::program(SingleSwitchProgramEnvironment& env, Cancellabl
         PartyHeldItemDetector held_item_detector(COLOR_YELLOW, nullptr, slot, LANGUAGE);
         held_item_detector.make_overlays(overlays);
         bool held_item = held_item_detector.detect(screen);
-        env.log(
+        env.log_info(
             "Slot " + std::to_string(static_cast<unsigned>(slot) + 1) +
             ": PartyEmptySlotDetector = " + empty_result +
             "; PartyHeldItemDetector = " + (held_item ? "yes" : "no")
         );
     }
 
-    env.log("Finished party inference. Detection regions remain visible for 10 seconds.", COLOR_BLUE);
+    env.log_info("Finished party inference. Detection regions remain visible for 10 seconds.", COLOR_BLUE);
     scope.wait_for(std::chrono::seconds(10));
 }
 

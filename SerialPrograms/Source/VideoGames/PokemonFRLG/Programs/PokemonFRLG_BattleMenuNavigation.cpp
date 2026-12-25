@@ -41,7 +41,7 @@ bool move_cursor_2d_impl(
     );
 
     if (ret < 0){
-        console.log("Unable to detect battle selection arrow. Not moving cursor.", COLOR_RED);
+        console.log_warning("Unable to detect battle selection arrow. Not moving cursor.");
         return false;
     }
 

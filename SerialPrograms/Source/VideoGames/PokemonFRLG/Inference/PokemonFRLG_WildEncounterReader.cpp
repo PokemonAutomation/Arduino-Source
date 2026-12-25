@@ -72,7 +72,7 @@ PokemonFRLG_WildEncounter WildEncounterReader::read_encounter(
     if (!name_result.results.empty()){
         encounter.name = name_result.results.begin()->second.token;
     }else{
-    logger.log("Failed to read species name.", COLOR_RED);
+    logger.warning("Failed to read species name.");
         if (GlobalSettings::instance().SAVE_DEBUG_IMAGES){
             name_box.save("DebugDumps/ocr_encounter_box.png");
             name_ready.save("DebugDumps/ocr_encounter_ready.png");
