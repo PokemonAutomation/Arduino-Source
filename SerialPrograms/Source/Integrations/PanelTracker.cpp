@@ -24,6 +24,33 @@ namespace {
 
 constexpr auto MAX_ID = std::numeric_limits<std::uint64_t>::max();
 
+//  Resolve an ID against a tracker map. MAX_ID means "the only one": it
+//  resolves to the single entry when the map holds exactly one, and is an
+//  error otherwise. On failure, `error` is set to the message and end()
+//  is returned; the caller logs it. Callers must hold m_lock.
+template <typename Map>
+typename Map::const_iterator resolve_id(
+    const Map& items, uint64_t id,
+    const std::string& error_header, const std::string& noun,
+    std::string& error
+){
+    if (items.empty()){
+        error = error_header + ": No " + noun + " found.";
+        return items.end();
+    }else if (id != MAX_ID){
+        auto iter = items.find(id);
+        if (iter == items.end()){
+            error = error_header + ": ID not found.";
+        }
+        return iter;
+    }else if (items.size() > 1){
+        error = error_header + ": Multiple " + noun + " found. Please specify an ID.";
+        return items.end();
+    }else{
+        return items.begin();
+    }
+}
+
 }
 
 
@@ -81,50 +108,28 @@ TrackableProgram* PanelTracker::get_program(
     const std::string& error_header,
     uint64_t panel_id
 ){
-    size_t program_count = 0;
-    TrackableProgram* program = nullptr;
+    //  The lookup is over programs, not panels: panels without a program
+    //  are not candidates, including for the MAX_ID default.
+    std::map<uint64_t, TrackableProgram*> programs;
     for (const auto& [pid, panel] : m_panels){
-        if (panel.program == nullptr){
-            continue;
-        }
-        program_count++;
-        if (pid == MAX_ID || pid == panel_id){
-            program = panel.program;
+        if (panel.program != nullptr){
+            programs.emplace(pid, panel.program);
         }
     }
-    if (program_count == 0){
-        error = error_header + ": No programs found.";
-    }else if (panel_id == MAX_ID && program_count > 1){
-        error = error_header + ": Multiple programs found. Please specify an ID.";
-    }else if (program == nullptr){
-        error = error_header + ": ID not found.";
-    }else{
-        return program;
+    auto iter = resolve_id(programs, panel_id, error_header, "programs", error);
+    if (iter == programs.end()){
+        m_logger.log(error, COLOR_RED);
+        return nullptr;
     }
-    m_logger.log(error, COLOR_RED);
-    return nullptr;
+    return iter->second;
 }
 TrackableConsole* PanelTracker::get_console(
     std::string& error,
     const std::string& error_header,
     uint64_t console_id
 ){
-    auto iter = m_consoles.end();
-    if (m_consoles.empty()){
-        error = error_header + ": No consoles found.";
-        m_logger.log(error, COLOR_RED);
-        return nullptr;
-    }else if (console_id != MAX_ID){
-        iter = m_consoles.find(console_id);
-    }else if (m_consoles.size() == 1){
-        iter = m_consoles.begin();
-    }else{
-        error = error_header + ": Multiple consoles found. Please specify an ID.";
-        m_logger.log(error, COLOR_RED);
-        return nullptr;
-    }
+    auto iter = resolve_id(m_consoles, console_id, error_header, "consoles", error);
     if (iter == m_consoles.end()){
-        error = error_header + ": ID not found.";
         m_logger.log(error, COLOR_RED);
         return nullptr;
     }
@@ -207,26 +212,13 @@ std::string PanelTracker::stop_program(uint64_t panel_id){
 }
 std::string PanelTracker::get_config(uint64_t panel_id, std::string& config){
     std::string header = make_header("get_config", panel_id);
+    std::string error;
 
     TrackablePanel* panel;
     {
         std::lock_guard<Mutex> lg(m_lock);
-        auto iter = m_panels.end();
-        if (m_panels.empty()){
-            std::string error = header + ": No panels found.";
-            m_logger.log(error, COLOR_RED);
-            return error;
-        }else if (panel_id != MAX_ID){
-            iter = m_panels.find(panel_id);
-        }else if (m_panels.size() == 1){
-            iter = m_panels.begin();
-        }else{
-            std::string error = header + ": Multiple panels found. Please specify an ID.";
-            m_logger.log(error, COLOR_RED);
-            return error;
-        }
+        auto iter = resolve_id(m_panels, panel_id, header, "panels", error);
         if (iter == m_panels.end()){
-            std::string error = header + ": ID not found.";
             m_logger.log(error, COLOR_RED);
             return error;
         }
