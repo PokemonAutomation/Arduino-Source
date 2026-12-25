@@ -48,6 +48,13 @@ program is usually in #automation-chat and #automation-help.
 - Test images are stored in the separate
   [CommandLineTests repository](https://github.com/PokemonAutomation/CommandLineTests).
   Add images there and the corresponding test code and test cases in this repository.
+- CI uses one fixed commit of the CommandLineTests repository, set by `ref:` in the "Checkout
+  CommandLineTests" step of `.github/workflows/cpp-ci-serial-programs-base.yml`. If your PR
+  needs newer images, update it. You can use a commit from an open image PR while testing,
+  then switch to the merged commit. If you rename or delete images, update the code and
+  `ref:` together right away.
+- If a test fails only on your computer, check out the CommandLineTests commit that CI uses
+  and run it again.
 - If you also tested on real hardware, say so in the PR description: what you ran, and for how
   long.
 
