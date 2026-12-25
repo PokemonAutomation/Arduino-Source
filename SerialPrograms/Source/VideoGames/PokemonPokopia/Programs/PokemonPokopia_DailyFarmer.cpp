@@ -221,12 +221,9 @@ void DailyFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCont
                 mash_until_overworld(env.console, context);
                 stats.skips++;
                 env.update_stats();
-                if (NUM_SKIPS != 0 && stats.skips >= NUM_SKIPS){
-                    break;
-                }
                 access_pc_from_overworld(env.console, context, true);
                 add_todays_stamp(env, context);
-                if (STOP_AFTER_CURRENT.should_stop()){
+                if (STOP_AFTER_CURRENT.should_stop() || (NUM_SKIPS != 0 && stats.skips >= NUM_SKIPS)){
                     break;
                 }
                 if (i < 4){
