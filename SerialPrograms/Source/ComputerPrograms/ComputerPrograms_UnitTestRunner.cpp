@@ -41,6 +41,7 @@
 #include "CommonTools/VisualDetectors/BlackBorderDetector.h"
 #include "CommonTools/OCR/OCR_Tests.h"
 #include "Controllers/JoystickTools_Tests.h"
+#include "ML/Inference/ML_PaddleOCRPipeline.h"
 #include "ML/Models/ML_ModelCache.h"
 #if __APPLE__
 #include "ML/Models/ML_ONNXModelEditing.h"
@@ -112,6 +113,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     ML::add_tests_ONNXModelParsing(ret);
     ML::add_tests_ONNXModelEditing(ret);
 #endif
+    ML::add_tests_PaddleOCRPipeline(ret);
     OCR::add_tests(ret);
     Kernels::add_tests(ret);
     Pokemon::add_tests_AutoStorySelect(ret);

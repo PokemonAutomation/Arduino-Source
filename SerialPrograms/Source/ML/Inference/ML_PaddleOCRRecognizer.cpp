@@ -24,6 +24,7 @@
  */
 
 #include <vector>
+#include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Filesystem/FileIO.h"
 #include "CommonFramework/Logging/Logger.h"
 #include "ML/Models/ML_ONNXModelEditing.h"
@@ -35,23 +36,44 @@ namespace PokemonAutomation{
 namespace ML{
 
 
+LanguageGroup language_to_languagegroup(Language language){
+    switch(language){
+    case Language::None:
+        throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Attempted to call OCR without a language.");
+    case Language::English:
+        return LanguageGroup::English;
+    case Language::Japanese:
+        return LanguageGroup::ChineseJapanese;
+    case Language::Spanish:
+        return LanguageGroup::Latin;
+    case Language::French:
+        return LanguageGroup::Latin;
+    case Language::German:
+        return LanguageGroup::Latin;
+    case Language::Italian:
+        return LanguageGroup::Latin;
+    case Language::Korean:
+        return LanguageGroup::Korean;
+    case Language::ChineseSimplified:
+        return LanguageGroup::ChineseJapanese;
+    case Language::ChineseTraditional:
+        return LanguageGroup::ChineseJapanese;
+    default:
+        throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Attempted to call OCR on an unknown language.");
+    }
+}
+
+
 namespace{
 
 #if __APPLE__
-// Return whether `language` uses a PP-OCRv5 mobile recognition model ("english",
+// Return whether `language_group` uses a PP-OCRv5 mobile recognition model ("english",
 // "latin" or "korean" in `PaddleOCRPipeline::get_paths()`). Chinese and Japanese use
 // the server model "chinese" instead. Keep this in sync with
 // `PaddleOCRPipeline::get_paths()`.
 // Only the mobile models need the CoreML fixes, see the top of this file.
-bool uses_mobile_recognition_model(Language language){
-    switch (language){
-    case Language::Japanese:
-    case Language::ChineseSimplified:
-    case Language::ChineseTraditional:
-        return false;
-    default:
-        return true;
-    }
+bool uses_mobile_recognition_model(LanguageGroup language_group){
+    return language_group != LanguageGroup::ChineseJapanese;
 }
 
 // Given the model info of a recognition model, find the names of the batch and width
@@ -142,7 +164,7 @@ Ort::Value PaddleOCRRecognizer::run(const Ort::Value& input) const{
 PaddleOCRRecognizerVariants::PaddleOCRRecognizerVariants(
     std::string model_path,
     bool use_gpu,
-    [[maybe_unused]] Language language
+    [[maybe_unused]] LanguageGroup language_group
 )
     : m_model_path(std::move(model_path))
     , m_use_gpu(use_gpu)
@@ -153,7 +175,7 @@ PaddleOCRRecognizerVariants::PaddleOCRRecognizerVariants(
     //  Apply the CoreML fixes, see the top of this file. Read and parse the model file
     //  only once, here. Its info gives both the nodes to rewrite and the names of the
     //  input dimensions to fix. The recognizers then load the rewritten bytes.
-    if (m_use_gpu && uses_mobile_recognition_model(language)){
+    if (m_use_gpu && uses_mobile_recognition_model(language_group)){
         const std::string model_file_bytes = file_to_string(m_model_path);
         const OnnxModelInfo model_info = read_onnx_model_info(model_file_bytes);
         m_edited_model_bytes = replace_hard_activations(model_file_bytes, model_info);

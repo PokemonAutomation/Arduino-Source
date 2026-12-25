@@ -34,7 +34,7 @@ ML::PaddleOCRPipeline& ensure_paddle_ocr_instance(Language language);
 //  Main OCR entry point. Performs OCR on the image using the specified language.
 //  Thread-safe: internally uses a pool of PaddleOCR instances, able to accept
 //  multiple concurrent calls without delay or queueing.
-//  It creates one PaddleOCR instance for each language. You can
+//  It creates one PaddleOCR instance for each language group. You can
 //  call `ensure_instances()` to pre-warm to pool with a given number of instances.
 //
 //  psm: Page segmentation mode, same meaning as in `tesseract_ocr_read()`.
