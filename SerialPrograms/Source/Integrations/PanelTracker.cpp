@@ -22,8 +22,6 @@ using namespace std::chrono_literals;
 
 namespace {
 
-constexpr auto MAX_ID = std::numeric_limits<std::uint64_t>::max();
-
 //  Resolve an ID against a tracker map. MAX_ID means "the only one": it
 //  resolves to the single entry when the map holds exactly one, and is an
 //  error otherwise. On failure, `error` is set to the message and end()
@@ -37,7 +35,7 @@ typename Map::const_iterator resolve_id(
     if (items.empty()){
         error = error_header + ": No " + noun + " found.";
         return items.end();
-    }else if (id != MAX_ID){
+    }else if (id != PanelTracker::MAX_ID){
         auto iter = items.find(id);
         if (iter == items.end()){
             error = error_header + ": ID not found.";
@@ -98,7 +96,7 @@ std::map<uint64_t, PanelTrackingState> PanelTracker::all_programs(){
 }
 
 std::string PanelTracker::make_header(const std::string& function_name, uint64_t id){
-    if (id == MAX_ID){
+    if (id == PanelTracker::MAX_ID){
         return function_name + "()";
     }
     return function_name + "(ID = " + std::to_string(id) + ")";

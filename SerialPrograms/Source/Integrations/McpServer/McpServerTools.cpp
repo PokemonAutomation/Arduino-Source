@@ -50,6 +50,8 @@ const std::string MCP_TOOL_INSTRUCTIONS =
     "\n"
     "- Call get_status first. It names the panel open in SerialPrograms and lists its consoles. "
     "If the panel is a program, it also says whether the program is running.\n"
+    "- Call get_config to read a panel's current settings as JSON. Pass the panel_id from "
+    "get_status, or omit it when only one panel is open.\n"
     "- Call screenshot to see the screen. run_controller_commands also returns a screenshot, "
     "taken settle_ms after its commands finish.\n"
     "- run_controller_commands is refused while a program runs on the console. "
@@ -395,6 +397,31 @@ void register_mcp_tools(
         parse_json(no_arguments_schema),
         [](const JsonValue&){
             return McpToolResult::text(describe_status());
+        }
+    );
+
+    tools.add_tool(
+        "get_config",
+        "Return the open panel's configuration as a JSON document: its program options and its "
+        "console, video, audio, controller, and overlay setup.",
+        parse_json(R"({"type": "object", "properties": {
+            "panel_id": {
+                "type": "integer", "minimum": 1,
+                "description": "The panel to read, from get_status. Omit it when only one panel is open."
+            }
+        }, "additionalProperties": false})"),
+        [](const JsonValue& arguments_value){
+            const JsonObject& arguments = arguments_value.to_object_throw();
+            uint64_t panel_id = PanelTracker::MAX_ID;
+            if (arguments.get_value("panel_id") != nullptr){
+                panel_id = (uint64_t)get_integer_argument(arguments, "panel_id");
+            }
+            std::string config;
+            const std::string error = PanelTracker::instance().get_config(panel_id, config);
+            if (!error.empty()){
+                throw std::runtime_error(error);
+            }
+            return McpToolResult::text(std::move(config));
         }
     );
 
