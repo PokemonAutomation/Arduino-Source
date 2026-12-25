@@ -33,7 +33,7 @@ StateRecovery_Descriptor::StateRecovery_Descriptor()
     : SingleSwitchProgramDescriptor(
         "PokemonBDSP:StateRecovery",
         STRING_POKEMON + " BDSP", "State Recovery",
-        "",
+        "Programs/PokemonBDSP/StateRecovery.html",
         "Recover the RNG state by watching the player blink in the overworld.",
         PanelQualityStanding::OFFICIAL_BETA,
         ProgramControllerClass::StandardController_NoRestrictions,
