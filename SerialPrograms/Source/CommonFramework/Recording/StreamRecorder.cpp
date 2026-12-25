@@ -4,8 +4,6 @@
  *
  */
 
-#include <QtConfig>
-#if (QT_VERSION_MAJOR == 6) && (QT_VERSION_MINOR >= 8)
 #include <iostream>
 #include <QUrl>
 #include <QAudioFormat>
@@ -800,4 +798,3 @@ void StreamRecording2::process(){
 
 
 }
-#endif

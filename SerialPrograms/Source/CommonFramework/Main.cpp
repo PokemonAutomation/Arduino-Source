@@ -267,10 +267,6 @@ int run_program(int argc, char *argv[]){
     QCoreApplication::setAttribute(Qt::AA_DontUseNativeMenuBar);
 #endif
 
-//#if QT_VERSION_MAJOR == 5 // AA_EnableHighDpiScaling is deprecated in Qt6
-//    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-//#endif
-
     Filesystem::create_directories(Filesystem::Path(SETTINGS_PATH()));
     Filesystem::create_directories(Filesystem::Path(SCREENSHOTS_PATH()));
 

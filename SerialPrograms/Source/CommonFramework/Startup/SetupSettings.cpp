@@ -7,10 +7,8 @@
 #include <iostream>
 #include <QMessageBox>
 #include <QApplication>
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
 #if QT_CONFIG(permissions)
 #include <QPermissions>
-#endif
 #endif
 #include "Common/Compiler.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
@@ -26,7 +24,6 @@ namespace PokemonAutomation{
 void set_permissions(QObject& object){
     (void)object;
 #if defined(__APPLE__)
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
 #if QT_CONFIG(permissions)
     cout << "Checking MacOS Permissions..." << endl;
     QCameraPermission camera_permission;
@@ -70,7 +67,6 @@ void set_permissions(QObject& object){
         cout << "Microphone permission granted" << endl;
         break;
     }
-#endif
 #endif
 #endif
 }

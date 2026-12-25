@@ -4,9 +4,6 @@
  *
  */
 
-#include <QtGlobal>
-#if QT_VERSION_MAJOR == 6
-
 #include "Common/Cpp/PrettyPrint.h"
 #include "Common/Cpp/Time.h"
 #include "CommonFramework/Logging/Logger.h"
@@ -150,4 +147,3 @@ QList<QCameraDevice> GlobalMediaServices::get_all_cameras_blocking(){
 
 
 }
-#endif
