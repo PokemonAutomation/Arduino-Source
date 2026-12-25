@@ -67,6 +67,7 @@ private:
     void add_command_about(dpp::commandhandler& handler);
     void add_command_help(dpp::commandhandler& handler);
     void add_command_status(dpp::commandhandler& handler);
+    void add_command_config(dpp::commandhandler& handler);
     void add_command_screenshot(dpp::commandhandler& handler, bool full_version);
     void add_command_start(dpp::commandhandler& handler);
     void add_command_stop(dpp::commandhandler& handler);

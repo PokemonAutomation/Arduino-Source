@@ -70,6 +70,8 @@ public:
 
     //  Serialize the panel's configuration as JSON into `config`.
     //  Returns an error string (empty on success).
+    //  The ID can be MAX_ID, which assumes there is only one panel and
+    //  returns that panel's configuration.
     std::string get_config(uint64_t panel_id, std::string& config);
 
 

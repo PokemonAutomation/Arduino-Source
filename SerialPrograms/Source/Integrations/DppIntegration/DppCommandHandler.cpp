@@ -351,6 +351,64 @@ void Handler::add_command_status(dpp::commandhandler& handler){
         "View program status."
     );
 }
+void Handler::add_command_config(dpp::commandhandler& handler){
+    handler.add_command(
+        "config",
+        {
+            {"id", param_info(pt_integer, true, "Panel ID. Find yours by using the \"status\" command. Defaults to the only open panel.")}
+        },
+        [&handler, this](const std::string& command, const parameter_list_t& params, command_source src){
+            log_dpp("Executing " + command + "...", "Unified Command Handler", ll_info);
+            if (!GlobalSettings::instance().DISCORD->integration.allow_buttons_from_users && src.issuer.id != owner.id){
+                handler.reply(message("You do not have permission to use this command."), src);
+                return;
+            }
+
+            //  Slash commands must emit some reply within 3 seconds or Discord
+            //  shows an error. thinking() counts as that reply and establishes
+            //  the response the paths below then edit (same pattern as
+            //  /screenshot). Without it, edit_response() has nothing to edit
+            //  and Discord rejects it with "10015: Unknown Webhook".
+            handler.thinking(src);
+
+            int64_t id = Utility::sanitize_optional_integer_input(params, 0).value_or(-1);
+            DllSafeString json;
+            std::string response = Integration::get_config(id, json);
+            if (!response.empty()){
+                message message;
+                embed embed;
+                embed.set_color((uint32_t)color).set_title("Command Response");
+                embed.set_description(response);
+                message.add_embed(embed);
+                if (src.interaction_event.has_value()){
+                    src.interaction_event.value().edit_response(message);
+                }else{
+                    src.message_event.value().reply(message);
+                }
+                return;
+            }
+
+            //  Attach the JSON string directly: dpp uploads it as a file, so
+            //  there is no need to write it to disk first.
+            message message;
+            embed embed;
+            embed.set_color((uint32_t)color).set_title("Panel Configuration");
+            embed.set_description("Configuration for panel ID " + std::to_string(id) + ".");
+            embed_footer footer;
+            footer.set_text("Panel ID: " + std::to_string(id));
+            embed.set_footer(footer);
+            message.add_embed(embed);
+            message.add_file("config_" + std::to_string(id) + ".json", std::string(json));
+
+            if (src.interaction_event.has_value()){
+                src.interaction_event.value().edit_response(message);
+            }else{
+                src.message_event.value().reply(message);
+            }
+        },
+        "Attach the configuration of a panel as a JSON file."
+    );
+}
 void Handler::add_command_screenshot(dpp::commandhandler& handler, bool full_version){
     parameter_registration_t parameters;
     if (full_version){
@@ -811,6 +869,7 @@ void Handler::create_unified_commands(commandhandler& handler){
     add_command_about(handler);
     add_command_hi(handler);
     add_command_status(handler);
+    add_command_config(handler);
     add_command_screenshot(handler, false);
     add_command_screenshot(handler, true);
     add_command_start(handler);

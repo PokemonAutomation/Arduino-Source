@@ -211,7 +211,20 @@ std::string PanelTracker::get_config(uint64_t panel_id, std::string& config){
     TrackablePanel* panel;
     {
         std::lock_guard<Mutex> lg(m_lock);
-        auto iter = m_panels.find(panel_id);
+        auto iter = m_panels.end();
+        if (m_panels.empty()){
+            std::string error = header + ": No panels found.";
+            m_logger.log(error, COLOR_RED);
+            return error;
+        }else if (panel_id != MAX_ID){
+            iter = m_panels.find(panel_id);
+        }else if (m_panels.size() == 1){
+            iter = m_panels.begin();
+        }else{
+            std::string error = header + ": Multiple panels found. Please specify an ID.";
+            m_logger.log(error, COLOR_RED);
+            return error;
+        }
         if (iter == m_panels.end()){
             std::string error = header + ": ID not found.";
             m_logger.log(error, COLOR_RED);
