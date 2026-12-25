@@ -92,8 +92,40 @@ int64_t Utility::get_value_from_input(
     return -1;
 }
 
+namespace {
+//  Extract an integer from a dpp parameter value.
+//
+//  dpp delivers parameter values in several forms depending on how the
+//  command was invoked: slash commands deliver int64_t, numeric options
+//  may arrive as double, and message commands deliver raw tokens as
+//  strings. Accept all of them instead of assuming int64_t, which threw
+//  std::bad_variant_access ("bad variant access") on the other forms.
+//  Omitted (monostate), unparsable, or unexpected types return nullopt.
+std::optional<int64_t> extract_integer(const command_parameter& value){
+    if (std::holds_alternative<int64_t>(value)){
+        return std::get<int64_t>(value);
+    }
+    if (std::holds_alternative<double>(value)){
+        return static_cast<int64_t>(std::get<double>(value));
+    }
+    if (std::holds_alternative<std::string>(value)){
+        try {
+            return std::stoll(std::get<std::string>(value));
+        } catch (const std::exception &) {
+            return std::nullopt;
+        }
+    }
+    //  monostate (omitted), bool, role, channel, resolved_user: treat as absent.
+    return std::nullopt;
+}
+}
+
+
 int64_t Utility::sanitize_integer_input(const parameter_list_t& params, const uint8_t& index){
-    int64_t val = std::get<int64_t>(params[index].second);
+    if (index >= params.size()){
+        return 0;
+    }
+    int64_t val = extract_integer(params[index].second).value_or(0);
     if (val < 0){
         return 0;
     }
@@ -105,16 +137,8 @@ std::optional<int64_t> Utility::sanitize_optional_integer_input(const dpp::param
         return std::nullopt;
     }
 
-    const auto& value_variant = params[index].second;
-
-    // Check if the parameter was omitted
-    if (std::holds_alternative<std::monostate>(value_variant)){
-        return std::nullopt;
-    }
-
-    // Extract and sanitize the integer
-    int64_t val = std::get<int64_t>(value_variant);
-    if (val < 0){
+    std::optional<int64_t> val = extract_integer(params[index].second);
+    if (val.has_value() && *val < 0){
         return 0;
     }
     return val;
