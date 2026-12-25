@@ -79,19 +79,19 @@ PokemonDetails read_status_info(
         }
         else{
             // The shiny mark is a pale sparkle with a soft shadow on the plain cream background of the screen.
-            // To detect it reliably, we further count the pixels that clearly differ from the box's average color.
+            // A capture card with high contrast and brightness can wash the sparkle out to a few faint outlines on
+            // a white background, which barely raises the box's standard deviation. So we also count the pixels
+            // that clearly differ from the box's average color.
             //
-            // We don't use max stddev of the here because under the extreme capture card distortion, the sparkle symbol
-            // is washed into a few faint outlines on a white background, which barely raises the box's standard deviation.
-            // A capture card with high contrast and brightness can wash the sparkle out to a few faint outlines on a white
-            // background.
-            //
-            // Those outlines still differ from the average by 20 to 35, while noise on a plain background rarely moves a pixel
-            // by more than 10. In the unit tests, with color distortions applied, at least 3.6% of a shiny box's pixels differ
-            // by more than 20, and no pixel of a box without the mark does. With extra noise of standard deviation 5 added to
-            // the test images, still at most 0.14% of the pixels of a box without the mark do.
-            const double off_color_fraction = fraction_of_pixels_off_color(shiny_image, shiny_box_stats.average, 20);
-            if (off_color_fraction >= 0.03){
+            // In the unit tests, with color distortions applied, at least 3.5% of a shiny box's pixels differ by
+            // more than 18, and no pixel of a box without the mark does. With extra noise of standard deviation 5
+            // added to the test images, still less than 1% of the pixels of a box without the mark do.
+            const double max_background_difference = 18;
+            const double min_off_color_fraction = 0.02;
+            const double off_color_fraction = fraction_of_pixels_off_color(
+                shiny_image, shiny_box_stats.average, max_background_difference
+            );
+            if (off_color_fraction >= min_off_color_fraction){
                 ret.is_shiny = true;
                 logger.log("Detected Shiny via few off-color pixels!", COLOR_BLUE);
             }
