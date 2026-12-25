@@ -26,6 +26,14 @@ enum class ShortcutDirection{
 const EnumDropdownDatabase<ShortcutDirection>& ShortcutDirection_Nullable();
 const EnumDropdownDatabase<ShortcutDirection>& ShortcutDirection_Required();
 
+//  Right, down or left.
+//  The RNG programs leave up empty, since they open the empty up slot to get a dialogue box.
+const EnumDropdownDatabase<ShortcutDirection>& ShortcutDirection_NotUp();
+
+//  The right joystick position that picks this slot in the registered item wheel.
+//  NONE gives the neutral position.
+JoystickPosition shortcut_joystick(ShortcutDirection direction);
+
 
 
 class ShortcutDirectionOption : public EnumDropdownOption<ShortcutDirection>{

@@ -60,7 +60,8 @@ void write_recovery_record(
     const std::string& reason,
     const std::string& state_kind,
     const Xorshift128State& state,
-    const std::vector<uint8_t>& slots
+    const std::vector<uint8_t>& slots,
+    const std::vector<std::pair<std::string, std::string>>& extra
 ){
     if (folder.empty()){
         return;
@@ -120,6 +121,9 @@ void write_recovery_record(
         file << "state_kind=" << state_kind << "\n";
         file << "state=" << tostr_hex_padded(8, state.s0) << "," << tostr_hex_padded(8, state.s1)
             << "," << tostr_hex_padded(8, state.s2) << "," << tostr_hex_padded(8, state.s3) << "\n";
+        for (const std::pair<std::string, std::string>& line : extra){
+            file << line.first << "=" << line.second << "\n";
+        }
     }
     env.log("Saved blink recovery record to " + folder);
 }

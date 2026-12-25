@@ -76,6 +76,10 @@ struct BlinkRecoveryConfig{
     double reidentify_agreement_ticks = 0.5;                //  how far the eyes' placements may differ
     Seconds placement_memory = std::chrono::seconds(90);    //  how long one eye's placement waits for the other
     size_t reidentify_min_eyes = 2;
+
+    //  Placing a known state where Pokemon blink too (reidentify_state_from_pokemon_blinks).
+    size_t pokemon_min_blinks = 6;                    //  blinks before the first search
+    Seconds pokemon_timeout = std::chrono::seconds(300);
 };
 
 
@@ -144,6 +148,26 @@ std::vector<std::vector<BlinkEvent>> build_blink_streams(
 void keep_awake_if_due(ProControllerContext& context, WallClock& next, Seconds interval);
 
 
+//  Shared with the Pokemon blink recovery and the hold.
+
+//  If enough samples have been collected,
+//  drop old ones in case a misread is preventing a solution.
+void trim_to_window(
+    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    const std::vector<std::vector<BlinkEvent>>& streams,
+    WallClock origin,
+    size_t keep
+);
+
+//  Each watcher's threshold, for the log.
+std::string threshold_report(
+    const std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    const std::vector<double>& thresholds
+);
+
+//  Total blinks held, and which stream holds the most of them.
+size_t summarize_streams(const std::vector<std::vector<BlinkEvent>>& streams, size_t& longest);
+
 //  Watches the eyes for as long as it exists, and reads their blinks.
 //  It also keeps the screen from dimming while it waits.
 class BlinkReader{
@@ -155,12 +179,14 @@ public:
     };
 
     //  "thresholds", if given, are used as they are. If not, each is set from its eye's first blinks.
+    //  "next_nudge", if given, carries when to next keep the screen awake from one reader to the next.
     BlinkReader(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
         std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
         std::vector<PeriodicInferenceCallback>& callbacks,
         const BlinkRecoveryConfig& config,
-        std::vector<double> thresholds = {}
+        std::vector<double> thresholds = {},
+        WallClock* next_nudge = nullptr
     );
 
     //  Wait one poll, or until "until" if that is sooner.
@@ -185,7 +211,8 @@ private:
     ProControllerContext& m_context;
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& m_watchers;
     const BlinkRecoveryConfig& m_config;
-    WallClock m_next_nudge;
+    WallClock m_own_nudge;
+    WallClock& m_next_nudge;
     std::vector<double> m_thresholds;
     std::vector<BlinkThresholdStats> m_threshold_stats;
     std::vector<std::vector<BlinkEvent>> m_streams;

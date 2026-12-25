@@ -4,14 +4,28 @@
  *
  */
 
+#include <algorithm>
 #include <chrono>
+#include <cmath>
+#include <cstdlib>
 #include "Common/Cpp/PrettyPrint.h"
 #include "Common/Cpp/Logging/AbstractLogger.h"
+#include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
+#include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
+#include "CommonTools/Async/InferenceRoutines.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
+#include "Pokemon/Pokemon_Notification.h"
+#include "Pokemon/Pokemon_Strings.h"
 #include "Pokemon/Pokemon_Xorshift128.h"
+#include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
+#include "PokemonBDSP/Inference/PokemonBDSP_MenuDetector.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.h"
+#include "PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinyEncounterDetector.h"
+#include "PokemonBDSP/Programs/PokemonBDSP_BasicCatcher.h"
+#include "PokemonBDSP/Programs/PokemonBDSP_EncounterHandler.h"
+#include "PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP_RngTools.h"
 
 namespace PokemonAutomation{
@@ -54,7 +68,7 @@ bool watch_eyes(
 }
 
 
-bool start_blink_watchers(
+bool wait_and_watch_eyes(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     std::vector<BdspEyeTemplate> setups,
     const BlinkSceneConfig& scene, const std::string& scene_name,
@@ -70,9 +84,6 @@ bool start_blink_watchers(
 }
 
 
-//  How many times the eyes are found and watched before giving up on a blink threshold.
-const size_t FIND_EYES_TRIES = 3;
-
 BlinkRecovery recover_state_or_find_eyes_again(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const std::vector<BdspEyeTemplate>& setups,
@@ -81,18 +92,18 @@ BlinkRecovery recover_state_or_find_eyes_again(
     BlinkCollectionDisplay& display,
     BlinkRecoveryConfig config
 ){
+    //  How many times the eyes are found and watched before giving up on a blink threshold.
+    const size_t tries = 3;
     for (size_t attempt = 1;; attempt++){
         //  The last try gets the full time.
-        config.give_up_if_noisy = attempt < FIND_EYES_TRIES;
+        config.give_up_if_noisy = attempt < tries;
         BlinkRecovery recovery = recover_state_from_blinks(
             env, context, watchers, callbacks, display, config
         );
-        if (recovery.success || !recovery.no_threshold || attempt >= FIND_EYES_TRIES){
+        if (recovery.success || !recovery.no_threshold || attempt >= tries){
             return recovery;
         }
-        env.log("Could not read the blinks: " + recovery.failure_reason
-            + ". Finding the eyes again (try " + std::to_string(attempt + 1) + " of "
-            + std::to_string(FIND_EYES_TRIES) + ").", COLOR_ORANGE);
+        env.log("Could not read the blinks. Finding the eyes again.", COLOR_ORANGE);
 
         //  The callbacks point to the watchers.
         callbacks.clear();
@@ -111,7 +122,9 @@ std::vector<BdspEyeTemplate> player_eye(const ImageFloatBox& eye_box){
     return {BdspEyeTemplate{"Player", eye_box, eye_box, 0}};
 }
 
-void open_registered_items(ProControllerContext& context){
+//  In the overworld, open the registered item menu: Plus, then up.
+//  Each time it opens, the RNG advances once more.
+static void open_registered_items(ProControllerContext& context){
     pbf_press_button(context, BUTTON_PLUS, 100ms, 100ms);
     pbf_press_button(context, BUTTON_PLUS, 100ms, 100ms);
     pbf_press_button(context, BUTTON_PLUS, 100ms, 100ms);
@@ -122,9 +135,11 @@ void open_registered_items(ProControllerContext& context){
 
 bool open_player_blinks(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const ImageFloatBox& eye_box
+    const ImageFloatBox& eye_box,
+    double minimum_steadiness
 ){
     BlinkSceneConfig scene = dialog_blink_scene(5);
+    scene.minimum_steadiness = minimum_steadiness;
     //  B first, in case the menu came up without its dialogue box.
     scene.retry_press = [](ProControllerContext& context){
         pbf_mash_button(context, BUTTON_B, 1s);
@@ -136,7 +151,8 @@ bool open_player_blinks(
         if (!wait_for_blink_scene(env, context, player_eye(eye_box), scene, "Overworld blinks")){
             return false;
         }
-        //  The box takes two B presses to close. The first press is made now for a quicker close later
+        //  The box takes two B presses to close.
+        //  The first press is made now, so it closes quicker later.
         pbf_press_button(context, BUTTON_B, 80ms, 600ms);
         context.wait_for_all_requests();
         VideoSnapshot frame = env.console.video().snapshot();
@@ -156,13 +172,14 @@ bool start_eye_watcher(
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     std::vector<PeriodicInferenceCallback>& callbacks,
     std::string& failure_reason,
-    const std::vector<BdspEyeTemplate>& other_eyes
+    const std::vector<BdspEyeTemplate>& other_eyes,
+    double minimum_steadiness
 ){
     //  Open the box, unless one is already up.
     ShortDialogDetector dialog;
     VideoSnapshot frame = env.console.video().snapshot();
     if (!frame || !dialog.detect(frame)){
-        if (!open_player_blinks(env, context, eye_box)){
+        if (!open_player_blinks(env, context, eye_box, minimum_steadiness)){
             failure_reason = "the dialogue box from Plus never came up with the player holding still";
             return false;
         }
@@ -173,32 +190,228 @@ bool start_eye_watcher(
 }
 
 
+bool return_to_blinks(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    const ImageFloatBox& eye_box,
+    std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
+    double minimum_steadiness
+){
+    if (!open_player_blinks(env, context, eye_box, minimum_steadiness)){
+        return false;
+    }
+    WallClock now = current_time();
+    for (std::unique_ptr<EyeBlinkWatcher>& watcher : watchers){
+        watcher->discard_before(now);
+    }
+    return true;
+}
+
+
+bool open_menu_from_blinks(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
+    pbf_press_button(context, BUTTON_B, 80ms, 150ms);
+    pbf_press_button(context, BUTTON_X, 160ms, 0ms);
+    context.wait_for_all_requests();
+    MenuWatcher menu;
+    if (wait_until(env.console, context, 3s, {{menu}}) == 0){
+        context.wait_for(100ms);
+        return true;
+    }
+    //  The menu did not come up. Close whatever is open and try again
+    env.log("The menu did not open right after closing the dialogue box. Trying again.", COLOR_ORANGE);
+    pbf_mash_button(context, BUTTON_B, 1s);
+    if (!close_overworld_dialog(env.console, context)){
+        return false;
+    }
+    return open_menu(env.console, context);
+}
+
 
 void log_rng_state(Logger& logger, const BlinkRecovery& recovery){
     uint64_t seed0 = 0;
     uint64_t seed1 = 0;
     xorshift128_state_to_seed_pair(recovery.state, seed0, seed1);
-    logger.log("RNG state: " + recovery.state.to_string(), COLOR_BLUE);
-    logger.log("PokeFinder seeds: " + tostr_hex_padded(16, seed0)
-        + " " + tostr_hex_padded(16, seed1), COLOR_BLUE);
-    logger.log("Found from " + std::to_string(recovery.events) + " rolls. Timing with a tick of "
-        + tostr_default(recovery.clock.tick_seconds) + "s.", COLOR_BLUE);
-    logger.log("Anchored on advance " + std::to_string(recovery.clock.anchor_advance)
-        + "; now at advance " + std::to_string(recovery.clock.advance_at(current_time()))
-        + ".", COLOR_BLUE);
+    logger.log("RNG state: " + recovery.state.to_string() + " (PokeFinder seeds "
+        + tostr_hex_padded(16, seed0) + " " + tostr_hex_padded(16, seed1) + "), now at advance "
+        + std::to_string(recovery.clock.advance_at(current_time())) + ".", COLOR_BLUE);
 }
 
 
-void number_from_tick_start(BlinkRecovery& recovery, uint8_t player_slot){
-    uint8_t humanoids = recovery.clock.humanoids;
-    uint64_t shift = (humanoids - player_slot % humanoids) % humanoids;
-    if (shift == 0){
+
+BattleShinyCheck check_battle_shiny(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    bool wild, std::chrono::seconds timeout, bool use_sound,
+    EventNotificationOption& error_notification,
+    EventNotificationOption& shiny_notification,
+    const std::string& title,
+    std::vector<std::pair<std::string, std::string>> fields,
+    const BdspPokemonDetails& target,
+    bool take_video
+){
+    DoublesShinyDetection wild_result;
+    ShinyDetectionResult own_result;
+    detect_shiny_battle(
+        env, env.console, context,
+        wild_result, own_result,
+        error_notification,
+        wild ? WILD_POKEMON : YOUR_POKEMON,
+        timeout,
+        use_sound
+    );
+    const ShinyDetectionResult& result = wild
+        ? static_cast<const ShinyDetectionResult&>(wild_result)
+        : own_result;
+
+    BattleShinyCheck check;
+    check.known = result.shiny_type != ShinyType::UNKNOWN;
+    check.shiny = is_likely_shiny(result.shiny_type);
+    if (!check.shiny){
+        return check;
+    }
+    send_shiny_notification(
+        env, shiny_notification, title, std::move(fields), target, result.get_best_screenshot()
+    );
+    if (take_video){
+        PokemonBDSP::take_video(context);
+        context.wait_for_all_requests();
+    }
+    return check;
+}
+
+
+void send_shiny_notification(
+    SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
+    const std::string& title,
+    std::vector<std::pair<std::string, std::string>> fields,
+    const BdspPokemonDetails& target, const ImageViewRGB32& image
+){
+    bool unexpected = target.shiny_known && target.pokemon.shiny == BdspShiny::None;
+    fields.emplace_back(unexpected ? "Target" : "Details", target.to_string("\n"));
+    if (unexpected){
+        fields.emplace_back("Note", "The target was not shiny, so this " + STRING_POKEMON + " is not the target.");
+    }
+    send_program_notification(
+        env, notification, COLOR_STAR_SHINY, title,
+        std::move(fields),
+        "", image, true
+    );
+}
+
+
+void send_hit_notification(
+    SingleSwitchProgramEnvironment& env, EventNotificationOption& notification,
+    const std::string& title,
+    std::vector<std::pair<std::string, std::string>> fields,
+    const BdspPokemonDetails& made
+){
+    fields.emplace_back("Details", made.to_string("\n"));
+    VideoSnapshot screen = env.console.video().snapshot();
+    send_program_notification(
+        env, notification, COLOR_GREEN, title,
+        std::move(fields),
+        "", screen ? (ImageViewRGB32)screen : ImageViewRGB32()
+    );
+}
+
+
+bool catch_wild(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    Language language, const std::string& ball_slug, std::string& failure_reason
+){
+    CatchResults results = basic_catcher(env.console, context, language, ball_slug, 999);
+    switch (results.result){
+    case CatchResult::POKEMON_CAUGHT:
+        return true;
+    case CatchResult::POKEMON_FAINTED:
+        failure_reason = "the wild " + STRING_POKEMON + " fainted";
+        return false;
+    case CatchResult::OWN_FAINTED:
+        failure_reason = "the lead fainted";
+        return false;
+    case CatchResult::OUT_OF_BALLS:
+        failure_reason = "out of balls";
+        return false;
+    case CatchResult::BALL_LIMIT_REACHED:
+        failure_reason = "the ball limit was reached";
+        return false;
+    case CatchResult::CANNOT_THROW_BALL:
+        failure_reason = "a ball could not be thrown";
+        return false;
+    case CatchResult::TIMED_OUT:
+        failure_reason = "catching timed out";
+        return false;
+    }
+    failure_reason = "the catch failed";
+    return false;
+}
+
+
+
+void log_target(
+    Logger& logger, const std::string& label, uint64_t target_advance, const BdspPokemonDetails& target
+){
+    logger.log(label + " advance " + std::to_string(target_advance) + ": " + target.to_string()
+        + (target.log_note.empty() ? "" : " (" + target.log_note + ")") + ".", COLOR_BLUE);
+}
+
+void log_advance_offset(Logger& logger, uint64_t target_advance, uint64_t actual_advance){
+    if (actual_advance == target_advance){
+        logger.log("Got advance " + std::to_string(actual_advance) + ", as aimed.", COLOR_BLUE);
         return;
     }
-    Xorshift128 rng(recovery.state);
-    rng.advance(shift);
-    recovery.state = rng.state();
-    recovery.clock.anchor_advance -= shift;
+    bool late = actual_advance > target_advance;
+    uint64_t off = late ? actual_advance - target_advance : target_advance - actual_advance;
+    logger.log(
+        "Got advance " + std::to_string(actual_advance) + ", aimed for " + std::to_string(target_advance)
+        + " (" + std::to_string(off) + (late ? " late)." : " early)."),
+        COLOR_ORANGE
+    );
+}
+
+
+
+AdvancesCorrection::AdvancesCorrection(size_t minimum_samples, double threshold)
+    : m_minimum_samples(minimum_samples)
+    , m_threshold(threshold)
+{}
+
+void AdvancesCorrection::reset(int64_t value){
+    m_value = value;
+    m_offsets.clear();
+}
+
+bool AdvancesCorrection::record(Logger& logger, int64_t offset, uint8_t humanoids, bool enabled){
+    //  Keep only the part within a tick, from -(ticks/2 - 1) to ticks/2.
+    if (humanoids > 1){
+        int64_t ticks = humanoids;
+        offset = ((offset % ticks) + ticks) % ticks;
+        if (offset > ticks / 2){
+            offset -= ticks;
+        }
+    }
+    m_offsets.emplace_back(offset);
+    if (!enabled || m_offsets.size() < m_minimum_samples){
+        return false;
+    }
+    double mean = 0;
+    for (int64_t o : m_offsets){
+        mean += (double)o;
+    }
+    mean /= (double)m_offsets.size();
+    if (std::abs(mean) < m_threshold){
+        return false;
+    }
+    int64_t shift = (int64_t)std::llround(mean);
+    if (shift == 0){
+        return false;
+    }
+    m_value += shift;
+    logger.log(
+        "The last " + std::to_string(m_offsets.size()) + " attempts were " + tostr_fixed(mean, 2)
+        + " advance(s) off on average. Correction is now " + std::to_string(m_value) + ".",
+        COLOR_BLUE
+    );
+    m_offsets.clear();
+    return true;
 }
 
 

@@ -239,6 +239,20 @@ void EyeBlinkWatcher::discard_before(WallClock keep_from){
     m_samples.erase(m_samples.begin(), keep);
 }
 
+void EyeBlinkWatcher::add_earlier_samples(const std::vector<BlinkMatchSample>& earlier){
+    WriteSpinLock lg(m_lock, PA_CURRENT_FUNCTION);
+    std::vector<BlinkMatchSample> merged;
+    merged.reserve(earlier.size() + m_samples.size());
+    for (const BlinkMatchSample& sample : earlier){
+        if (!m_samples.empty() && sample.timestamp >= m_samples[0].timestamp){
+            break;
+        }
+        merged.emplace_back(sample);
+    }
+    merged.insert(merged.end(), m_samples.begin(), m_samples.end());
+    m_samples = std::move(merged);
+}
+
 
 
 

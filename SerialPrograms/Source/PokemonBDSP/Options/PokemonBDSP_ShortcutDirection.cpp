@@ -32,6 +32,24 @@ const EnumDropdownDatabase<ShortcutDirection>& ShortcutDirection_Required(){
     });
     return database;
 }
+const EnumDropdownDatabase<ShortcutDirection>& ShortcutDirection_NotUp(){
+    static EnumDropdownDatabase<ShortcutDirection> database({
+        {ShortcutDirection::RIGHT,  "right", "Right"},
+        {ShortcutDirection::DOWN,   "down", "Down"},
+        {ShortcutDirection::LEFT,   "left", "Left"},
+    });
+    return database;
+}
+
+JoystickPosition shortcut_joystick(ShortcutDirection direction){
+    switch (direction){
+    case ShortcutDirection::UP:     return {0, +1};
+    case ShortcutDirection::RIGHT:  return {+1, 0};
+    case ShortcutDirection::DOWN:   return {0, -1};
+    case ShortcutDirection::LEFT:   return {-1, 0};
+    default:                        return {0, 0};
+    }
+}
 
 
 

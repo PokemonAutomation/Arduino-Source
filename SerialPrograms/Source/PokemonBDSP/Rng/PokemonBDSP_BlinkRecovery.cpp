@@ -271,9 +271,7 @@ std::vector<std::vector<BlinkEvent>> build_blink_streams(
     return streams;
 }
 
-//  If enough samples have been collected,
-//  drop old ones in case a misread is preventing a solution.
-static void trim_to_window(
+void trim_to_window(
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     const std::vector<std::vector<BlinkEvent>>& streams,
     WallClock origin,
@@ -320,8 +318,7 @@ static bool set_thresholds(
     return all_set;
 }
 
-//  Each watcher's threshold, for the log.
-static std::string threshold_report(
+std::string threshold_report(
     const std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     const std::vector<double>& thresholds
 ){
@@ -345,8 +342,7 @@ static bool too_noisy(
     return false;
 }
 
-//  Total blinks held, and which stream holds the most of them.
-static size_t summarize_streams(const std::vector<std::vector<BlinkEvent>>& streams, size_t& longest){
+size_t summarize_streams(const std::vector<std::vector<BlinkEvent>>& streams, size_t& longest){
     longest = 0;
     size_t events = 0;
     for (size_t c = 0; c < streams.size(); c++){
@@ -363,13 +359,15 @@ BlinkReader::BlinkReader(
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     std::vector<PeriodicInferenceCallback>& callbacks,
     const BlinkRecoveryConfig& config,
-    std::vector<double> thresholds
+    std::vector<double> thresholds,
+    WallClock* next_nudge
 )
     : m_env(env)
     , m_context(context)
     , m_watchers(watchers)
     , m_config(config)
-    , m_next_nudge(current_time() + config.keep_awake_interval)
+    , m_own_nudge(WallClock::min())
+    , m_next_nudge(next_nudge ? *next_nudge : m_own_nudge)
     , m_thresholds(std::move(thresholds))
     , m_threshold_stats(watchers.size())
     , m_newest_blink(watchers.size(), WallClock::min())
@@ -380,6 +378,9 @@ BlinkReader::BlinkReader(
 {
     if (m_thresholds.size() != watchers.size()){
         m_thresholds.assign(watchers.size(), -1);
+    }
+    if (m_next_nudge == WallClock::min()){
+        m_next_nudge = current_time() + config.keep_awake_interval;
     }
 }
 
