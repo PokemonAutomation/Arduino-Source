@@ -42,10 +42,12 @@ public:
 };
 
 ImageFloatBox PartyHeldItemDetector::box_for_slot(PartySlot slot, Language language){
-    const double x_offset = language == Language::Japanese ? 0.03 : 0;
+    const bool is_japanese = language == Language::Japanese;
+    const double slot_1_x_offset = is_japanese ? 0.034 : 0;
+    const double x_offset = is_japanese ? 0.03 : 0;
     switch (slot){
     case PartySlot::ONE:
-        return ImageFloatBox(0.069 + x_offset, 0.285, 0.025, 0.050);
+        return ImageFloatBox(0.069 + slot_1_x_offset, 0.285, 0.025, 0.050);
     case PartySlot::TWO:
         return ImageFloatBox(0.432 + x_offset, 0.150, 0.025, 0.050);
     case PartySlot::THREE:
@@ -96,9 +98,10 @@ bool PartyHeldItemDetector::detect(const ImageViewRGB32& screen){
     double rmsd_threshold = 220;
     size_t min_area = size_t(screen_rel_size_2 * min_area_1080p);
 
-    // The icon's yellow body. Darker capture cards show it at about (210, 208, 132).
+    // The icon's yellow body and its darker left and right edges. Farfetch'd's wing has the same yellow
+    // and touches the icon, so without the edges the yellow area can be too narrow for its height.
     const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
-        {combine_rgb(200, 200, 100), combine_rgb(255, 255, 190)}
+        {combine_rgb(185, 185, 85), combine_rgb(255, 255, 190)}
     };
 
     ImageViewRGB32 item_box = extract_box_reference(game_screen, m_box);
