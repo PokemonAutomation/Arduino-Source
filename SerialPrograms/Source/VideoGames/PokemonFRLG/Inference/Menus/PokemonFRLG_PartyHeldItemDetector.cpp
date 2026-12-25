@@ -96,16 +96,20 @@ bool PartyHeldItemDetector::detect(const ImageViewRGB32& screen){
     double rmsd_threshold = 220;
     size_t min_area = size_t(screen_rel_size_2 * min_area_1080p);
 
+    // The icon's yellow body. Darker capture cards show it at about (210, 208, 132).
     const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
-        {0xffd2d264, 0xffffffbe}
+        {combine_rgb(200, 200, 100), combine_rgb(255, 255, 190)}
     };
 
     ImageViewRGB32 item_box = extract_box_reference(game_screen, m_box);
-    // The icon has a red band as well as a yellow body. Pokemon sprites can match the yellow alone.
+    // The icon has a red band as well as a yellow body. Pokemon sprites can match the yellow alone,
+    // or with a few red pixels: at 1080p, Clefairy has up to about 90 and the icon at least 350.
     size_t red_pixels;
-    filter_rgb32_range(red_pixels, item_box, 0xffc83c1e, 0xffffa08c, COLOR_BLACK, true);
+    filter_rgb32_range(
+        red_pixels, item_box, combine_rgb(180, 60, 0), combine_rgb(255, 130, 110), COLOR_BLACK, true
+    );
 
-    bool found = red_pixels >= screen_rel_size_2 * 50 && match_template_by_waterfill(
+    bool found = red_pixels >= screen_rel_size_2 * 150 && match_template_by_waterfill(
         game_screen.size(),
         item_box,
         PartyHeldItemMatcher::matcher(),
@@ -171,10 +175,15 @@ void add_tests_PartyHeldItemDetector(UnitTestDatabase& database){
         database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/Party_5.png", slot, false);
         database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/Party_6.png", slot, false);
         database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/JPN_Party.png", slot, false, Language::Japanese);
+        // Slot 1 holds an item. Slots 2-6 hold Mail, which the detector should not detect.
+        database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/JPN_HeldItem.png", slot, c == 0, Language::Japanese);
         database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/Party_6_With_Held_Items.png", slot, c == 0 || c == 3);
         database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/SPA_HeldItem.png", slot, c == 0, Language::Spanish);
+        database.add<Test_PartyHeldItemDetector>("PokemonFRLG/PartySlotDetector/SirGArilla-PartySlotDetector_True.png", slot, false);
+        database.add<Test_PartyHeldItemDetector>("PokemonFRLG/PartySlotDetector/elgato-EmptySlot_False.png", slot, false);
+        database.add<Test_PartyHeldItemDetector>("PokemonFRLG/PartySlotDetector/elgato-PartySlotDetector_False.png", slot, false);
+        database.add<Test_PartyHeldItemDetector>("PokemonFRLG/PartySlotDetector/elgato-PartySlotDetector_True.png", slot, false);
     }
-    database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/JPN_HeldItem.png", PartySlot::ONE, true, Language::Japanese);
 }
 
 }
