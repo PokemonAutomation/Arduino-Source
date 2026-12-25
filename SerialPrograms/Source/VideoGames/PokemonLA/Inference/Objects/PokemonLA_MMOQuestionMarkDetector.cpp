@@ -193,6 +193,10 @@ std::vector<ImagePixelBox> MMOQuestionMarkDetector::detect_MMOs_on_region_map(co
         {
             {combine_rgb(0, 0, 15), combine_rgb(100, 130, 130)},
             {combine_rgb(0, 0, 0), combine_rgb(100, 130, 130)},
+            //  On a dim capture card, the dark outline of an icon or map text next to the question mark
+            //  also passes the filters above and merges with the question mark. This darker filter
+            //  leaves out the outline.
+            {combine_rgb(0, 0, 0), combine_rgb(75, 95, 115)},
         },
         {scale(min_bg_size), scale(max_bg_size)}, 110,
         [&](WaterfillObject& object){
@@ -201,7 +205,7 @@ std::vector<ImagePixelBox> MMOQuestionMarkDetector::detect_MMOs_on_region_map(co
             size_t max_x = object.max_x + map_min_x;
             size_t max_y = object.max_y + map_min_y;
             const ImagePixelBox box(min_x, min_y, max_x, max_y);
-            //  Both filters can find the same question mark. Skip the newer one if the old found boxes
+            //  Several filters can find the same question mark. Skip the newer one if the old found boxes
             //  overlap at least 50%.
             for (const ImagePixelBox& found : results){
                 const size_t overlap = found.overlapping_area(box);
