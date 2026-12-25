@@ -249,11 +249,15 @@ jobs:
           name: Standalone Executable (os=${{inputs.os}})
           path: ${{env.UPLOAD_FOLDER}}/SerialPrograms.exe
 
+      # Use one fixed commit of the test images, so a change in that repo can't break CI here until
+      # a PR updates `ref`. Use the full 40-character commit ID: actions/checkout takes a shorter one
+      # for a branch or tag name. The "Testing" section of CONTRIBUTING.md says when to update it.
       - name: Checkout CommandLineTests
         uses: actions/checkout@v7
         if: inputs.run-tests
         with:
           repository: 'PokemonAutomation/CommandLineTests'
+          ref: '8da82ab8be8e1119856a11244629c2dbfe4bc60d'
           path: 'CommandLineTests'
 
       # The unit tests assume the downloadable resources they need are already downloaded
