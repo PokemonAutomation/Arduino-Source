@@ -399,6 +399,31 @@ void register_mcp_tools(
     );
 
     tools.add_tool(
+        "get_config",
+        "Return the open panel's configuration as a JSON document: its program options and its "
+        "console, video, audio, controller, and overlay setup.",
+        parse_json(R"({"type": "object", "properties": {
+            "panel_id": {
+                "type": "integer", "minimum": 1,
+                "description": "The panel to read, from get_status. Omit it when only one panel is open."
+            }
+        }, "additionalProperties": false})"),
+        [](const JsonValue& arguments_value){
+            const JsonObject& arguments = arguments_value.to_object_throw();
+            uint64_t panel_id = PanelTracker::MAX_ID;
+            if (arguments.get_value("panel_id") != nullptr){
+                panel_id = (uint64_t)get_integer_argument(arguments, "panel_id");
+            }
+            std::string config;
+            const std::string error = PanelTracker::instance().get_config(panel_id, config);
+            if (!error.empty()){
+                throw std::runtime_error(error);
+            }
+            return McpToolResult::text(std::move(config));
+        }
+    );
+
+    tools.add_tool(
         "screenshot",
         "Capture the Switch's screen as a JPEG image.",
         parse_json(R"({"type": "object", "properties": {)" + console_id_property + R"(,

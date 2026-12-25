@@ -14,6 +14,7 @@
 #include <vector>
 #include <map>
 #include <memory>
+#include <limits>
 #include <string>
 #include "Common/Cpp/Concurrency/Mutex.h"
 #include "Common/Cpp/Logging/TaggedLogger.h"
@@ -51,6 +52,11 @@ struct PanelTrackingState{
 
 class PanelTracker{
 public:
+    //  Sentinel ID meaning "the only open panel, console, or program". A
+    //  lookup given MAX_ID resolves to the single entry when exactly one is
+    //  open, and reports an error otherwise.
+    static constexpr uint64_t MAX_ID = std::numeric_limits<uint64_t>::max();
+
     static PanelTracker& instance();
 
     //  Return all added panels, keyed by panel ID.
