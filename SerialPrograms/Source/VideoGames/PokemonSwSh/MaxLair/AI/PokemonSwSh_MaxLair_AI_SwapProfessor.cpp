@@ -26,7 +26,7 @@ bool should_swap_with_professor(
     const GlobalState& state,
     size_t player_index
 ){
-    logger.log(
+    logger.debug(
         "Player " + std::to_string(player_index) +
         ": Deciding whether to swap with professor... State =>\n" + state.dump(),
         COLOR_PURPLE
@@ -101,7 +101,7 @@ bool should_swap_with_professor(
             if (state.seen.find(mon.first) != state.seen.end()){
                 continue;
             }
-            logger.log(std::to_string(count));
+            logger.debug(std::to_string(count));
             hypothetical_team[c] = &mon.second;
             score += evaluate_hypothetical_team(
                 state,
@@ -138,7 +138,7 @@ bool should_swap_with_professor(
 
 
     if (rank.empty()){
-        logger.log("Unable to compute decisions. Taking if you have the least HP.", COLOR_RED);
+        logger.warning("Unable to compute decisions. Taking if you have the least HP.");
         return swap_if_least_hp(state, player_index);
     }
 
@@ -152,7 +152,7 @@ bool should_swap_with_professor(
         }
         dump += "\n";
     }
-    logger.log(dump);
+    logger.debug(dump);
 
     return rank.begin()->second == (int8_t)player_index;
 

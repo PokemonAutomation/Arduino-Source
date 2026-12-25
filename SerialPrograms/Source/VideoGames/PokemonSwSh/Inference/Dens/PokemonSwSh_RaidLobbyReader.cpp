@@ -36,7 +36,7 @@ RaidLobbyReader::RaidLobbyReader(Logger& logger, VideoOverlay& overlay)
 
 RaidLobbyState RaidLobbyReader::read(const ImageViewRGB32& screen){
     if (!screen){
-        m_logger.log("RaidLobbyReader(): Screenshot failed.", COLOR_PURPLE);
+        m_logger.info("RaidLobbyReader(): Screenshot failed.", COLOR_PURPLE);
         return RaidLobbyState();
     }
 
@@ -65,7 +65,7 @@ RaidLobbyState RaidLobbyReader::read(const ImageViewRGB32& screen){
     str += tostr_default(stddev2) + ", ";
     str += tostr_default(stddev3) + "}";
 
-    m_logger.log("RaidLobbyReader(): " + str, COLOR_PURPLE);
+    m_logger.debug("RaidLobbyReader(): " + str, COLOR_PURPLE);
 
     const double PLAYER_READY = 100;
     const double PLAYER_EXISTS = 20;

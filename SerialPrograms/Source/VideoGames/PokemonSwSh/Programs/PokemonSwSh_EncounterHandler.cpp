@@ -52,15 +52,15 @@ void run_away(
         );
         switch (ret){
         case 0:
-            context->logger().log("Detected end of battle!");
+            context->logger().info("Detected end of battle!");
             return;
         case 1:
-            context->logger().log("Detected unexpected battle menu!", COLOR_RED);
+            context->logger().warning("Detected unexpected battle menu!");
             pbf_press_dpad(context, DPAD_DOWN, 3000ms, 0ms);
             pbf_press_button(context, BUTTON_A, 80ms, 0ms);
             continue;
         default:
-            context->logger().log("Unable to detect end of battle. Assume successful run away.", COLOR_ORANGE);
+            context->logger().warning("Unable to detect end of battle. Assume successful run away.");
             return;
 #if 0
             throw OperationFailedExceptionWithScreenshot(
@@ -97,7 +97,7 @@ void StandardEncounterHandler::update_frequencies(StandardEncounterDetection& en
     const std::set<std::string>* slugs = encounter.candidates();
     if (slugs){
         m_frequencies += *slugs;
-        m_env.log(m_frequencies.dump_sorted_map("Encounter Stats:\n"));
+        m_env.log_info(m_frequencies.dump_sorted_map("Encounter Stats:\n"));
     }
 }
 void StandardEncounterHandler::run_away_and_update_stats(
@@ -129,7 +129,7 @@ void StandardEncounterHandler::run_away_and_update_stats(
 
 bool StandardEncounterHandler::handle_standard_encounter(const ShinyDetectionResult& result){
     if (result.shiny_type == ShinyType::UNKNOWN){
-        m_stream.log("Unable to determine result of battle.", COLOR_RED);
+        m_stream.log_warning("Unable to determine result of battle.");
         m_session_stats.add_error();
         m_consecutive_failures++;
         if (m_consecutive_failures >= 3){
@@ -185,7 +185,7 @@ bool StandardEncounterHandler::handle_standard_encounter_end_battle(
     Milliseconds exit_battle_time
 ){
     if (result.shiny_type == ShinyType::UNKNOWN){
-        m_stream.log("Unable to determine result of battle.", COLOR_RED);
+        m_stream.log_warning("Unable to determine result of battle.");
         m_session_stats.add_error();
         m_consecutive_failures++;
         if (m_consecutive_failures >= 3){

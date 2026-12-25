@@ -151,7 +151,7 @@ void AutoHostMultiGame::program(SingleSwitchProgramEnvironment& env, ProControll
     uint32_t raids = 0;
     bool game_slot_flipped = false;
     while (true){
-        env.log("Beginning from start of game list.");
+        env.log_info("Beginning from start of game list.");
         for (uint8_t index = 0; index < list.size(); index++){
             env.update_stats();
 
@@ -160,7 +160,7 @@ void AutoHostMultiGame::program(SingleSwitchProgramEnvironment& env, ProControll
 //                break;
 //            }
 
-            env.log("Raids Attempted: " + tostr_u_commas(raids++));
+            env.log_info("Raids Attempted: " + tostr_u_commas(raids++));
 
             //  Start game.
             rollback_date_from_home(env.console, context, game.skips);

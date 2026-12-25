@@ -48,7 +48,7 @@ bool change_view_to_stats_or_judge(
             break;
         }
 
-        stream.log("Unable to detect stats menu. Attempting to correct.", COLOR_RED);
+        stream.log_warning("Unable to detect stats menu. Attempting to correct.");
 
 //        //  Alternate one and two + presses. If IV checker is enabled, we should
 //        //  land on the IV checker. Otherwise, it will land us back to nothing.
@@ -93,7 +93,7 @@ void change_view_to_judge(
 
         //  Check if we're even on a stats screen.
         if (stats.stddev.sum() < 50){
-            stream.log("Unable to detect stats menu. Attempting to correct.", COLOR_RED);
+            stream.log_warning("Unable to detect stats menu. Attempting to correct.");
             pbf_press_button(context, BUTTON_PLUS, 160ms, 840ms);
             continue;
         }

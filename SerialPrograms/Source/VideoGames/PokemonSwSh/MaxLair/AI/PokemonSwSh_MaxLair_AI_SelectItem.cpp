@@ -19,7 +19,7 @@ int8_t select_item(
     const GlobalState& state,
     size_t player_index
 ){
-    logger.log(
+    logger.debug(
         "Player " + std::to_string(player_index) +
         ": Selecting an item... State =>\n" + state.dump(),
         COLOR_PURPLE

@@ -31,7 +31,7 @@ OrbeetleAttackAnimationDetector::Detection OrbeetleAttackAnimationDetector::run(
     //  Grab baseline image.
     VideoSnapshot baseline_image = m_stream.video().snapshot();
     if (!baseline_image){
-        m_stream.log("Orbeetle Attack Animation: Screenshot failed.", COLOR_PURPLE);
+        m_stream.log_info("Orbeetle Attack Animation: Screenshot failed.", COLOR_PURPLE);
         return Detection::NO_DETECTION;
     }
 
@@ -52,7 +52,7 @@ OrbeetleAttackAnimationDetector::Detection OrbeetleAttackAnimationDetector::run(
     //  Grab the animation image.
     VideoSnapshot animation_image = m_stream.video().snapshot();
     if (!animation_image){
-        m_stream.log("Orbeetle Attack Animation: Screenshot failed.", COLOR_PURPLE);
+        m_stream.log_info("Orbeetle Attack Animation: Screenshot failed.", COLOR_PURPLE);
         return Detection::NO_DETECTION;
     }
 
@@ -60,19 +60,19 @@ OrbeetleAttackAnimationDetector::Detection OrbeetleAttackAnimationDetector::run(
     FloatPixel animation_ratios = animation_values / animation_values.sum();
 
     if (log_values){
-        m_stream.log("Orbeetle baseline value red: " + std::to_string(baseline_values.r));
-        m_stream.log("Orbeetle attack value red: " + std::to_string(animation_values.r));
-        m_stream.log("Orbeetle baseline value green: " + std::to_string(baseline_values.g));
-        m_stream.log("Orbeetle attack value green: " + std::to_string(animation_values.g));
-        m_stream.log("Orbeetle baseline value blue: " + std::to_string(baseline_values.b));
-        m_stream.log("Orbeetle attack value blue: " + std::to_string(animation_values.b));
+        m_stream.log_debug("Orbeetle baseline value red: " + std::to_string(baseline_values.r));
+        m_stream.log_debug("Orbeetle attack value red: " + std::to_string(animation_values.r));
+        m_stream.log_debug("Orbeetle baseline value green: " + std::to_string(baseline_values.g));
+        m_stream.log_debug("Orbeetle attack value green: " + std::to_string(animation_values.g));
+        m_stream.log_debug("Orbeetle baseline value blue: " + std::to_string(baseline_values.b));
+        m_stream.log_debug("Orbeetle attack value blue: " + std::to_string(animation_values.b));
 
-        m_stream.log("Orbeetle baseline ratio red: " + std::to_string(baseline_ratios.r));
-        m_stream.log("Orbeetle attack ratio red: " + std::to_string(animation_ratios.r));
-        m_stream.log("Orbeetle baseline ratio green: " + std::to_string(baseline_ratios.g));
-        m_stream.log("Orbeetle attack ratio green: " + std::to_string(animation_ratios.g));
-        m_stream.log("Orbeetle baseline ratio blue: " + std::to_string(baseline_ratios.b));
-        m_stream.log("Orbeetle attack ratio blue: " + std::to_string(animation_ratios.b));
+        m_stream.log_debug("Orbeetle baseline ratio red: " + std::to_string(baseline_ratios.r));
+        m_stream.log_debug("Orbeetle attack ratio red: " + std::to_string(animation_ratios.r));
+        m_stream.log_debug("Orbeetle baseline ratio green: " + std::to_string(baseline_ratios.g));
+        m_stream.log_debug("Orbeetle attack ratio green: " + std::to_string(animation_ratios.g));
+        m_stream.log_debug("Orbeetle baseline ratio blue: " + std::to_string(baseline_ratios.b));
+        m_stream.log_debug("Orbeetle attack ratio blue: " + std::to_string(animation_ratios.b));
     }
 
     if ((animation_ratios.r >= 1.4 * baseline_ratios.r)
@@ -84,14 +84,14 @@ OrbeetleAttackAnimationDetector::Detection OrbeetleAttackAnimationDetector::run(
             //animation_image->save("orbeetle-attack-special-" + now_to_filestring() + ".png");
             dump_debug_image(m_stream.logger(), "rng", "orbeetle-special", animation_image);
         }
-        m_stream.log("Orbeetle Attack Animation: Special animation detected.");
+        m_stream.log_info("Orbeetle Attack Animation: Special animation detected.");
         return Detection::SPECIAL;
     }
     if (save_screenshot){
         //animation_image->save("orbeetle-attack-physical-" + now_to_filestring() + ".png");
         dump_debug_image(m_stream.logger(), "rng", "orbeetle-physical", animation_image);
     }
-    m_stream.log("Orbeetle Attack Animation: Physical animation detected.");
+    m_stream.log_info("Orbeetle Attack Animation: Physical animation detected.");
     return Detection::PHYSICAL;
 }
 

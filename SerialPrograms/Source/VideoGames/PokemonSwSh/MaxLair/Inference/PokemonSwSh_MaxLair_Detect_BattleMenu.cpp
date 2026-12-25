@@ -255,7 +255,7 @@ std::set<std::string> BattleMenuReader::read_opponent(
         if (!result.empty()){
             return result;
         }
-        logger.log("Failed to read opponent name. Retrying in 1 second...", COLOR_ORANGE);
+        logger.warning("Failed to read opponent name. Retrying in 1 second...");
         scope.wait_for(std::chrono::seconds(1));
     }
 //    dump_image(logger, MODULE_NAME, "MaxLair-read_opponent", screen);
@@ -277,7 +277,7 @@ std::set<std::string> BattleMenuReader::read_opponent_in_summary(Logger& logger,
         for (const auto& item : candidates){
             type_str += "    " + POKEMON_TYPE_SLUGS().get_string(item.second.first) + " : " + tostr_default(item.first ) + "\n";
         }
-        logger.log(type_str);
+        logger.debug(type_str);
 
         //  A type read twice is one type: in the summary's type box the "O" of a
         //  "NORMAL" label also matches the Normal icon (Persian: 0.368, next to
@@ -351,7 +351,7 @@ std::set<std::string> BattleMenuReader::read_opponent_in_summary(Logger& logger,
 #endif
 
     if (common_slugs.size() == 1){
-        logger.log("Disambiguation succeeded: " + *common_slugs.begin(), COLOR_BLUE);
+        logger.info("Disambiguation succeeded: " + *common_slugs.begin(), COLOR_BLUE);
         return common_slugs;
     }
 
@@ -363,7 +363,7 @@ std::set<std::string> BattleMenuReader::read_opponent_in_summary(Logger& logger,
         type0 == PokemonType::FAIRY &&
         type1 == PokemonType::NONE
     ){
-        logger.log("Known case that cannot be read: Korean Clefairy", COLOR_RED);
+        logger.warning("Known case that cannot be read: Korean Clefairy");
         return {"clefairy"};
     }
 
@@ -381,7 +381,7 @@ std::set<std::string> BattleMenuReader::read_opponent_in_summary(Logger& logger,
         auto iter = KNOWN_BAD_SLUGS.find(slug);
         if (iter != KNOWN_BAD_SLUGS.end()){
             error = false;
-            logger.log("Known case that cannot be disambiguated: (" + slug + ") Skipping error report.", COLOR_RED);
+            logger.warning("Known case that cannot be disambiguated: (" + slug + ") Skipping error report.");
             break;
         }
     }
@@ -413,7 +413,7 @@ double BattleMenuReader::read_opponent_hp(Logger& logger, const ImageViewRGB32& 
 
 #if 0
     double hp = read_hp_bar(image);
-    logger.log("Opponent HP: " + (hp < 0 ? "?" : std::to_string(100 * hp)) + "%");
+    logger.debug("Opponent HP: " + (hp < 0 ? "?" : std::to_string(100 * hp)) + "%");
     if (hp < 0){
         dump_image(logger, screen, "BattleMenuReader-read_opponent_hp");
     }
@@ -426,7 +426,7 @@ double BattleMenuReader::read_own_hp(Logger& logger, const ImageViewRGB32& scree
 //    image.save("test.png");
 #if 0
     double hp = read_hp_bar(image);
-    logger.log("Your HP: " + (hp < 0 ? "?" : std::to_string(100 * hp)) + "%");
+    logger.debug("Your HP: " + (hp < 0 ? "?" : std::to_string(100 * hp)) + "%");
     if (hp == 0){
         hp = 0.001;
     }
