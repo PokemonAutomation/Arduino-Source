@@ -116,11 +116,11 @@ jobs:
 
           # libsodium, openssl@3, opus and pkgconf are libdpp's dependencies, installed here so
           # their versions can go into the libdpp cache key below.
-          brew install opencv@4 onnxruntime ccache libsodium openssl@3 opus pkgconf sdl3
+          brew install opencv onnxruntime ccache libsodium openssl@3 opus pkgconf sdl3
 
           # Catch incompatible OpenCV and FFmpeg bottles before building SerialPrograms.
-          brew list --versions opencv@4 ffmpeg
-          python3 -c 'import ctypes, sys; ctypes.CDLL(sys.argv[1])' "$(brew --prefix opencv@4)/lib/libopencv_videoio.dylib"
+          brew list --versions opencv ffmpeg
+          python3 -c 'import ctypes, sys; ctypes.CDLL(sys.argv[1])' "$(brew --prefix opencv)/lib/libopencv_videoio.dylib"
 
           brew tap-new --no-git PA/libdpp
           brew trust PA/libdpp

@@ -203,7 +203,7 @@ stages:
           }
 
           Write-Host "=== Excluding unnecessary files from deployment ==="
-          Remove-Item -Path "$BUILD_DIR/Binaries64/opencv_world4120d.dll" -ErrorAction SilentlyContinue
+          Remove-Item -Path "$BUILD_DIR/Binaries64/opencv_world510d.dll" -ErrorAction SilentlyContinue
           Remove-Item -Path "$BUILD_DIR/Binaries64/translations"          -Recurse -Force -ErrorAction SilentlyContinue
           Remove-Item -Path "$BUILD_DIR/Binaries64/generic"               -Recurse -Force -ErrorAction SilentlyContinue
           Remove-Item -Path "$BUILD_DIR/Scripts"                          -Recurse -Force -ErrorAction SilentlyContinue
