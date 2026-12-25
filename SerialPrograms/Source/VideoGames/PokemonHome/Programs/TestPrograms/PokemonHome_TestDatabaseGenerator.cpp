@@ -10,10 +10,12 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <map>
 #include <sstream>
 #include <string>
 #include <vector>
 #include "Common/Cpp/Filesystem/Filesystem.h"
+#include "CommonFramework/Language.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "Pokemon/Options/Pokemon_StatsHuntFilter.h"
@@ -137,6 +139,37 @@ namespace{
     return value ? "true" : "false";
 }
 
+// Map the language tag on the summary screen to the language of the original trainer name.
+// `SummaryReader::read_language_of_origin()` reads this tag.
+//
+// The tag shows the language of the game that the Pokemon comes from. The trainer name comes
+// from the same game, so it can be Japanese while the Pokemon Home menus are in English.
+static const std::map<std::string, Language> LANGUAGE_TAG_TO_LANGUAGE{
+    {"JPN",     Language::Japanese},
+    {"ENG",     Language::English},
+    {"FRA",     Language::French},
+    {"ITA",     Language::Italian},
+    {"DEU",     Language::German},
+    {"ES-ES",   Language::Spanish},
+    {"ES-LA",   Language::Spanish},
+    {"KOR",     Language::Korean},
+    {"CHS",     Language::ChineseSimplified},
+    {"CHT",     Language::ChineseTraditional},
+};
+
+// Map a language to its name in C++ code, to write it into the generated tests.
+static const std::map<Language, std::string> LANGUAGE_TO_CPP_NAME{
+    {Language::Japanese,            "Language::Japanese"},
+    {Language::English,             "Language::English"},
+    {Language::French,              "Language::French"},
+    {Language::Italian,             "Language::Italian"},
+    {Language::German,              "Language::German"},
+    {Language::Spanish,             "Language::Spanish"},
+    {Language::Korean,              "Language::Korean"},
+    {Language::ChineseSimplified,   "Language::ChineseSimplified"},
+    {Language::ChineseTraditional,  "Language::ChineseTraditional"},
+};
+
 }
 
 struct TestEntry{
@@ -198,7 +231,15 @@ void TestDatabaseGenerator::program(
             SummaryReader summary_reader;
             const int dex_number = summary_reader.read_national_dex(env.console, image);
             const int original_trainer_id = summary_reader.read_original_trainer_id(env.console, image);
-            const std::string original_trainer_name = summary_reader.read_original_trainer_name(Language::English, image);
+            const std::string language_of_origin = summary_reader.read_language_of_origin(image);
+            // The tag is empty if the screenshot shows another screen. Use English then.
+            const auto language_iter = LANGUAGE_TAG_TO_LANGUAGE.find(language_of_origin);
+            const Language trainer_name_language = language_iter != LANGUAGE_TAG_TO_LANGUAGE.end()
+                ? language_iter->second
+                : Language::English;
+            const std::string original_trainer_name = summary_reader.read_original_trainer_name(
+                trainer_name_language, image
+            );
             const std::string nature = summary_reader.read_nature(env.console, Language::English, image);
             const std::string ability = summary_reader.read_ability(env.console, Language::English, image);
             const int level = summary_reader.read_level(env.console, image);
@@ -222,7 +263,6 @@ void TestDatabaseGenerator::program(
             const bool button_b = b_detector.detect(image);
             const bool button_plus = plus_detector.detect(image);
             const std::string ball = ball_reader.read_ball(image);
-            const std::string language_of_origin = summary_reader.read_language_of_origin(image);
             const Pokemon::StatsHuntGenderFilter gender = BoxGenderDetector::detect(image);
             const Pokemon::PokemonTeraType tera_type = read_pokemon_tera_type(image, { 0.463, 0.09, 0.04, 0.06 });
             const Pokemon::OriginMark origin = origin_reader.read_mark(image);
@@ -303,8 +343,9 @@ void TestDatabaseGenerator::program(
             );
 
             entry.summary_ot_name = std::format(
-                "database.add<Test_SummaryReader_OtName>({}, {}, Language::English);",
-                quote_string(database_path), quote_string(original_trainer_name)
+                "database.add<Test_SummaryReader_OtName>({}, {}, {});",
+                quote_string(database_path), quote_string(original_trainer_name),
+                LANGUAGE_TO_CPP_NAME.at(trainer_name_language)
             );
 
             entry.language_of_origin = std::format(
