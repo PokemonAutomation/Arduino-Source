@@ -100,9 +100,9 @@ void PanelListWidget::handle_panel_clicked(const std::string& text){
     }
     try{
         std::unique_ptr<PanelSession> panel = descriptor->make_panel();
-//        try{
+        try{
             panel->load_json(PERSISTENT_SETTINGS().panels[descriptor->identifier()]);
-//        }catch (ParseException&){}
+        }catch (ParseException&){}
         m_panel_holder.load_panel(descriptor, std::move(panel));
 
         PERSISTENT_SETTINGS().panels[JSON_PROGRAM_PANEL] = iter->first;
