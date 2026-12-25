@@ -364,6 +364,13 @@ void Handler::add_command_config(dpp::commandhandler& handler){
                 return;
             }
 
+            //  Slash commands must emit some reply within 3 seconds or Discord
+            //  shows an error. thinking() counts as that reply and establishes
+            //  the response the paths below then edit (same pattern as
+            //  /screenshot). Without it, edit_response() has nothing to edit
+            //  and Discord rejects it with "10015: Unknown Webhook".
+            handler.thinking(src);
+
             int64_t id = Utility::sanitize_optional_integer_input(params, 0).value_or(-1);
             DllSafeString json;
             std::string response = Integration::get_config(id, json);
@@ -373,7 +380,11 @@ void Handler::add_command_config(dpp::commandhandler& handler){
                 embed.set_color((uint32_t)color).set_title("Command Response");
                 embed.set_description(response);
                 message.add_embed(embed);
-                handler.reply(message, src);
+                if (src.interaction_event.has_value()){
+                    src.interaction_event.value().edit_response(message);
+                }else{
+                    src.message_event.value().reply(message);
+                }
                 return;
             }
 
