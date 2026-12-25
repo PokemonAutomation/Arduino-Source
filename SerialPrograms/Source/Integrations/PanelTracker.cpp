@@ -96,7 +96,7 @@ std::map<uint64_t, PanelTrackingState> PanelTracker::all_programs(){
 }
 
 std::string PanelTracker::make_header(const std::string& function_name, uint64_t id){
-    if (id == MAX_ID){
+    if (id == PanelTracker::MAX_ID){
         return function_name + "()";
     }
     return function_name + "(ID = " + std::to_string(id) + ")";

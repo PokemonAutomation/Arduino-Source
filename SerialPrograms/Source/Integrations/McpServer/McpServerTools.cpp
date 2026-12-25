@@ -50,6 +50,8 @@ const std::string MCP_TOOL_INSTRUCTIONS =
     "\n"
     "- Call get_status first. It names the panel open in SerialPrograms and lists its consoles. "
     "If the panel is a program, it also says whether the program is running.\n"
+    "- Call get_config to read a panel's current settings as JSON. Pass the panel_id from "
+    "get_status, or omit it when only one panel is open.\n"
     "- Call screenshot to see the screen. run_controller_commands also returns a screenshot, "
     "taken settle_ms after its commands finish.\n"
     "- run_controller_commands is refused while a program runs on the console. "
