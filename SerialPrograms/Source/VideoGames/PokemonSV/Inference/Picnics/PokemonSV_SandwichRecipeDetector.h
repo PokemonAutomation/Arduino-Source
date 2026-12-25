@@ -43,6 +43,9 @@ private:
     Logger& m_logger;
     Color m_color;
     ImageFloatBox m_id_boxes[6];
+    // A blank area of the recipe panel on the right side of the screen. Its nearly white color is the
+    // reference to tell opaque recipe IDs from semi-transparent ones.
+    ImageFloatBox m_panel_background_box;
 };
 
 // Find which recipe cell is selected by the gradient arrow when choosing a sandwich recipe.
