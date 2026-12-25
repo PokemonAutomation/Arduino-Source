@@ -29,7 +29,7 @@ WattTraderFarmer_Descriptor::WattTraderFarmer_Descriptor()
     : SingleSwitchProgramDescriptor(
         "PokemonSwSh:WattTraderFarmer",
         STRING_POKEMON + " SwSh", "Date Spam - Watt Trader Farmer",
-        "",
+        "Programs/PokemonSwSh/DateSpam-WattTraderFarmer.html",
         "Buy as much stuff from a watt trader as possible - day skipping as needed to reroll items.",
         PanelQualityStanding::OFFICIAL,
         ProgramControllerClass::StandardController_PerformanceClassSensitive,

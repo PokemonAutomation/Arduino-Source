@@ -29,7 +29,7 @@ VideoLatencyBenchmark_Descriptor::VideoLatencyBenchmark_Descriptor()
     : SingleSwitchProgramDescriptor(
         "NintendoSwitch:VideoLatencyBenchmark",
         "Nintendo Switch", "Video Latency Benchmark",
-        "",
+        "Programs/NintendoSwitch/VideoLatencyBenchmark.html",
         "Measure the time from a button press to the first video frame that shows it. "
         "Start in a game where X opens a menu and B closes it.",
         PanelQualityStanding::DEVELOPER,
