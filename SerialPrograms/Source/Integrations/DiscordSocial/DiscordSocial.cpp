@@ -13,7 +13,7 @@
 #include "CommonFramework/Globals.h"
 #include "CommonFramework/GlobalSettingsPanel.h"
 #include "CommonFramework/Tools/GlobalThreadPools.h"
-#include "Integrations/ProgramTracker.h"
+#include "Integrations/PanelTracker.h"
 #include "DiscordSocial.h"
 
 //#include <iostream>
@@ -99,7 +99,7 @@ void DiscordSocial::update_rich_presence(){
         assets.SetLargeImage("rotom");
         assets.SetLargeText(PROGRAM_NAME);
 
-        for (const auto& item : ProgramTracker::instance().all_programs()){
+        for (const auto& item : PanelTracker::instance().all_programs()){
             switch (item.second.state){
                 case ProgramState::RUNNING:{
                     assets.SetSmallImage("running");

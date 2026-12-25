@@ -2,7 +2,7 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  Each tool finds its console through `ProgramTracker`, which tracks the
+ *  Each tool finds its console through `PanelTracker`, which tracks the
  *  program panel open in the main window and its consoles.
  *
  *  The controller tool sends command strings, like "A" or "B|JSL:0:1", to a
@@ -33,7 +33,7 @@
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/ImageTypes/ImageRGB32_OpenCV.h"
 #include "CommonFramework/Logging/Logger.h"
-#include "Integrations/ProgramTracker.h"
+#include "Integrations/PanelTracker.h"
 #include "McpServerTools.h"
 
 namespace PokemonAutomation{
@@ -115,7 +115,7 @@ int64_t get_integer_argument(const JsonObject& arguments, const std::string& nam
 
 
 //  Return map: console ID -> parent panel ID
-std::map<uint64_t, uint64_t> panel_consoles(const std::map<uint64_t, ProgramTrackingState>& panels){
+std::map<uint64_t, uint64_t> panel_consoles(const std::map<uint64_t, PanelTrackingState>& panels){
     std::map<uint64_t, uint64_t> console_to_panel;
     for (const auto& [panel_id, panel] : panels){
         for (uint64_t console_id : panel.console_ids){
@@ -132,7 +132,7 @@ std::map<uint64_t, uint64_t> panel_consoles(const std::map<uint64_t, ProgramTrac
 //  "console_id" is absent, or if no console has that ID.
 uint64_t resolve_console_id(const JsonObject& arguments){
     const std::map<uint64_t, uint64_t> console_to_panel =
-        panel_consoles(ProgramTracker::instance().all_panels());
+        panel_consoles(PanelTracker::instance().all_panels());
     if (arguments.get_value("console_id") != nullptr){
         uint64_t console_id = (uint64_t)get_integer_argument(arguments, "console_id");
         if (!console_to_panel.contains(console_id)){
@@ -157,7 +157,7 @@ uint64_t resolve_console_id(const JsonObject& arguments){
 //  Given a console ID, return an error message for the agent if a program is
 //  running on that console, otherwise an empty string.
 std::string running_program_error(uint64_t console_id){
-    const std::map<uint64_t, ProgramTrackingState> panels = ProgramTracker::instance().all_panels();
+    const std::map<uint64_t, PanelTrackingState> panels = PanelTracker::instance().all_panels();
     const std::map<uint64_t, uint64_t> console_to_panel = panel_consoles(panels);
     auto console_iter = console_to_panel.find(console_id);
     if (console_iter == console_to_panel.end()){
@@ -242,7 +242,7 @@ void play_controller_commands(
         for (const ControllerCommand& command : commands){
             scope.wait_until(queued_until - INPUT_LOOKAHEAD);
             throw_if_program_running(console_id);
-            const std::string error = ProgramTracker::instance().run_controller_command(
+            const std::string error = PanelTracker::instance().run_controller_command(
                 console_id, controller_index, command.duration, command.text.c_str()
             );
             if (!error.empty()){
@@ -285,7 +285,7 @@ std::string encode_jpeg_base64(const ImageViewRGB32& image){
 //  Throw `std::runtime_error` if the console is gone or has no video.
 McpContent take_screenshot(uint64_t console_id, size_t max_width){
     std::shared_ptr<const ImageRGB32> frame;
-    std::string error = ProgramTracker::instance().grab_screenshot(console_id, frame);
+    std::string error = PanelTracker::instance().grab_screenshot(console_id, frame);
     if (!error.empty()){
         throw std::runtime_error(error);
     }
@@ -308,7 +308,7 @@ McpContent take_screenshot(uint64_t console_id, size_t max_width){
 std::string describe_console(uint64_t console_id, uint64_t panel_id){
     std::string description = std::format("Console {} (panel {})", console_id, panel_id);
     std::shared_ptr<const ImageRGB32> frame;
-    const std::string error = ProgramTracker::instance().grab_screenshot(console_id, frame);
+    const std::string error = PanelTracker::instance().grab_screenshot(console_id, frame);
     if (!error.empty()){
         return description + ": closed";
     }
@@ -322,7 +322,7 @@ std::string describe_console(uint64_t console_id, uint64_t panel_id){
 //  Given a panel ID and its state, return a line about the panel for
 //  get_status, e.g. "Panel 2: GameConsole:VirtualConsole, no program" or
 //  "Panel 4: NintendoSwitch:TurboA, program running".
-std::string describe_panel(uint64_t panel_id, const ProgramTrackingState& panel){
+std::string describe_panel(uint64_t panel_id, const PanelTrackingState& panel){
     std::string description = std::format("Panel {}: ", panel_id);
     //  Global Settings is the one panel without an identifier.
     description += panel.name.empty() ? "(no name)" : panel.name;
@@ -337,7 +337,7 @@ std::string describe_panel(uint64_t panel_id, const ProgramTrackingState& panel)
 //  its program's state and stats if it has a program, and each console's
 //  video size.
 std::string describe_status(){
-    const std::map<uint64_t, ProgramTrackingState> panels = ProgramTracker::instance().all_panels();
+    const std::map<uint64_t, PanelTrackingState> panels = PanelTracker::instance().all_panels();
     const std::map<uint64_t, uint64_t> console_to_panel = panel_consoles(panels);
 
     std::string status = "SerialPrograms " + PROGRAM_VERSION + "\n\nOpen programs:\n";

@@ -1054,8 +1054,8 @@ file(GLOB LIBRARY_SOURCES
     Source/Integrations/McpServer/McpServerHost.h
     Source/Integrations/McpServer/McpServerTools.cpp
     Source/Integrations/McpServer/McpServerTools.h
-    Source/Integrations/ProgramTracker.cpp
-    Source/Integrations/ProgramTracker.h
+    Source/Integrations/PanelTracker.cpp
+    Source/Integrations/PanelTracker.h
     Source/GameConsole/ConsoleHandle.cpp
     Source/GameConsole/ConsoleHandle.h
     Source/GameConsole/ConsolePanel.cpp

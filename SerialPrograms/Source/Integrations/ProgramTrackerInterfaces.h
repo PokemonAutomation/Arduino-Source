@@ -1,9 +1,10 @@
-/*  Program Tracker
+/*  Program Tracker Interfaces
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *      A singleton class that keeps track of all live programs and handles.
- *  This allows Discord integration to safely interface with programs.
+ *      Interfaces for the entities that PanelTracker tracks: panels,
+ *  consoles, and programs. This allows Discord integration and the MCP
+ *  server to safely interface with them.
  *
  */
 

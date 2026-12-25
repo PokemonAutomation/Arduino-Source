@@ -7,7 +7,7 @@
 #include "Common/Cpp/Json/JsonValue.h"
 #include "CommonFramework/PersistentSettings.h"
 #include "CommonFramework/Logging/Logger.h"
-#include "Integrations/ProgramTracker.h"
+#include "Integrations/PanelTracker.h"
 #include "PanelSession.h"
 
 //#include <iostream>
@@ -19,7 +19,7 @@ namespace PokemonAutomation{
 
 PanelSession::PanelSession(const PanelDescriptor& descriptor)
     : m_descriptor(descriptor)
-    , m_tracking_id(ProgramTracker::instance().new_panel_id())
+    , m_tracking_id(PanelTracker::instance().new_panel_id())
 {}
 
 void PanelSession::load_json_from_global(){
