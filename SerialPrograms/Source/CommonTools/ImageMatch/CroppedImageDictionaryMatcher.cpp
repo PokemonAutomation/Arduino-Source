@@ -22,11 +22,28 @@ namespace ImageMatch{
 
 
 
-CroppedImageDictionaryMatcher::CroppedImageDictionaryMatcher(const WeightedExactImageMatcher::InverseStddevWeight& weight)
+namespace{
+
+//  Return whether the width / height ratios of two non-empty images differ by at most `max_factor`.
+bool have_similar_aspect_ratio(const ImageViewRGB32& image0, const ImageViewRGB32& image1, double max_factor){
+    //  Multiply both sides of `w0 / h0 <= w1 / h1 * max_factor` by `h0 * h1` to avoid the divisions.
+    const double w0_h1 = (double)image0.width() * image1.height();
+    const double w1_h0 = (double)image1.width() * image0.height();
+    return w0_h1 <= w1_h0 * max_factor && w1_h0 <= w0_h1 * max_factor;
+}
+
+}
+
+
+CroppedImageDictionaryMatcher::CroppedImageDictionaryMatcher(
+    const WeightedExactImageMatcher::InverseStddevWeight& weight,
+    double max_aspect_ratio_factor
+)
     : m_weight(weight)
+    , m_max_aspect_ratio_factor(max_aspect_ratio_factor)
 {}
-void CroppedImageDictionaryMatcher::add(const std::string& slug, const ImageViewRGB32& image){
-    if (!image){
+void CroppedImageDictionaryMatcher::add(const std::string& slug, const ImageViewRGB32& image_template, bool trim){
+    if (!image_template){
         throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Null image.");
     }
     auto iter = m_database.find(slug);
@@ -34,11 +51,11 @@ void CroppedImageDictionaryMatcher::add(const std::string& slug, const ImageView
         throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Duplicate slug: " + slug);
     }
 
-    ImageViewRGB32 cropped = trim_image_alpha(image);
+    ImageViewRGB32 cropped = trim ? trim_image_alpha(image_template) : image_template;
 
 #if 0
     if (slug == "hamburger"){
-        image.save("matcher-original.png");
+        image_template.save("matcher-original.png");
         cropped.save("matcher-cropped.png");
     }
 #endif
@@ -80,6 +97,10 @@ ImageMatchResult CroppedImageDictionaryMatcher::match(
 
     for (const auto& item : m_database){
         for (const ImageViewRGB32& crop : crops){
+            //  filter out crops having different aspect ratios
+            if (crop && !have_similar_aspect_ratio(crop, item.second.image_template(), m_max_aspect_ratio_factor)){
+                continue;
+            }
             double alpha = item.second.diff(crop);
             results.add(alpha, item.first);
             results.clear_beyond_spread(alpha_spread);

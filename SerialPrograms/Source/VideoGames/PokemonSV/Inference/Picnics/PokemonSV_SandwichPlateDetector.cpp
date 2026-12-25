@@ -58,9 +58,10 @@ bool SandwichPlateDetector::detect(const ImageViewRGB32& screen){
 std::string SandwichPlateDetector::detect_filling_name(const ImageViewRGB32& screen) const{
     std::multimap<double, OCR::StringMatchData> results;
 
-    const uint32_t image_filter_low_bounds[2] = {
+    const uint32_t image_filter_low_bounds[] = {
         combine_rgb(215, 215, 215),
-        combine_rgb(200, 200, 200)
+        combine_rgb(200, 200, 200),
+        combine_rgb(170, 170, 170)
     };
     const uint32_t image_filter_high_bound = combine_rgb(255, 255, 255);
 

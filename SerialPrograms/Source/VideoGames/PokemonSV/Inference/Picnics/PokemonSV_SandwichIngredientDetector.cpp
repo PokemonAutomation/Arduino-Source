@@ -4,12 +4,14 @@
  *
  */
 
+#include <algorithm>
 #include "Common/Cpp/Filesystem/Filesystem.h"
 #include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/Logging/Logger.h"
 #include "CommonFramework/ImageTools/ImageStats.h"
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
+#include "CommonTools/Images/ImageFilter.h"
 #include "CommonTools/Images/WaterfillUtilities.h"
 #include "CommonTools/ImageMatch/ImageCropper.h"
 #include "CommonTools/ImageMatch/WaterfillTemplateMatcher.h"
@@ -103,10 +105,12 @@ void DeterminedSandwichIngredientDetector::make_overlays(VideoOverlaySet& items)
 }
 
 bool DeterminedSandwichIngredientDetector::detect(const ImageViewRGB32& screen){
+    const double MIN_YELLOW_BRIGHTNESS = 86;
+
     int yellow_count = 0;
     for (int i = 0; i < 4; i++){
         FloatPixel avg = image_stats(extract_box_reference(screen, m_edges[i])).average;
-        if (avg.r > avg.b * 1.25 && avg.g > avg.b * 1.15){
+        if (std::min(avg.r, avg.g) > MIN_YELLOW_BRIGHTNESS && avg.r > avg.b * 1.25 && avg.g > avg.b * 1.15){
             yellow_count++;
         }
     }
@@ -216,13 +220,27 @@ const SandwichCondimentMatcher& SANDWICH_CONDIMENT_MATCHER(){
     return matcher;
 }
 SandwichCondimentMatcher::SandwichCondimentMatcher(const std::vector<double>& min_euclidean_distance)
-    : CroppedImageDictionaryMatcher({0, 1})
+    //  Without the aspect ratio limit, a wide herba mystica can match the narrow ketchup bottle.
+    : CroppedImageDictionaryMatcher({0, 1}, 1.5)
 {
     for (double x : min_euclidean_distance){
         m_min_euclidean_distance_squared.emplace_back(x * x);
     }
+    const Color replacement_color(0);
+    const bool replace_color_within_range = true;
+    const bool trim = false;
     for (const auto& item : SANDWICH_CONDIMENTS_DATABASE()){
-        add(item.first, item.second.sprite);
+        add(
+            item.first,
+            // Remove dark borders on the templates. Those borders are noisy and won't
+            // match well on the borders of the candidate images.
+            filter_rgb32_range(
+                ImageMatch::trim_image_alpha(item.second.sprite),
+                combine_argb(0, 0, 0, 0), combine_argb(255, 60, 60, 60),
+                replacement_color, replace_color_within_range
+            ),
+            trim
+        );
     }
 }
 auto SandwichCondimentMatcher::get_crop_candidates(const ImageViewRGB32& image) const -> std::vector<ImageViewRGB32>{
