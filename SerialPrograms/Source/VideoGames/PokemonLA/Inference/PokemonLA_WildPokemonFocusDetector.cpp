@@ -118,13 +118,13 @@ PokemonDetails read_focused_wild_pokemon_info(
     const FloatPixel gender_avg = gender_stats.average;
     if (gender_stats.count > 0 && gender_avg.r > gender_avg.b + 50.0 && gender_avg.r > 150.0){
         ret.gender = Gender::Female;
-        logger.log("Gender Female, color " + gender_avg.to_string());
+        logger.debug("Gender Female, color " + gender_avg.to_string());
     }else if (gender_stats.count > 0 && gender_avg.b > gender_avg.r + 50.0 && gender_avg.b > 150.0){
         ret.gender = Gender::Male;
-        logger.log("Gender Male, color " + gender_avg.to_string());
+        logger.debug("Gender Male, color " + gender_avg.to_string());
     }else{
         ret.gender = Gender::Genderless;
-        logger.log("Gender Genderless, color " + gender_avg.to_string());
+        logger.debug("Gender Genderless, color " + gender_avg.to_string());
     }
 
     // Replace non-red color with zero-alpha color so that they won't be counted in
@@ -136,16 +136,16 @@ PokemonDetails read_focused_wild_pokemon_info(
         combine_rgb(200, 0, 0), combine_rgb(255, 100, 100), Color(0), replace_color_range
     ));
     const FloatPixel alpha_avg = alpha_stats.average;
-    logger.log("Alpha color " + alpha_avg.to_string());
+    logger.debug("Alpha color " + alpha_avg.to_string());
     if (alpha_stats.count > 0 && alpha_avg.r > alpha_avg.g + 100.0 && alpha_avg.r > alpha_avg.b + 100.0 && alpha_avg.r > 200.0){
         ret.is_alpha = true;
-        logger.log("Is alpha, color " + alpha_avg.to_string());
+        logger.debug("Is alpha, color " + alpha_avg.to_string());
     }
     
     const std::vector<ImagePixelBox> shiny_locations = find_shiny_symbols(frame);
     if (shiny_locations.size() > 0){
         ret.is_shiny = true;
-        logger.log("Found shiny symbol.");
+        logger.info("Found shiny symbol.");
     }
 
     return ret;

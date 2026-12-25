@@ -112,7 +112,7 @@ bool on_shiny_callback(
     {
         std::ostringstream ss;
         ss << "Detected Shiny Sound! (error coefficient = " << error_coefficient << ")";
-        stream.log(ss.str(), COLOR_BLUE);
+        stream.log_info(ss.str(), COLOR_BLUE);
 
         //  If we're not ignoring the shiny, return now. Actions will be deferred
         //  until after the session ends.
@@ -122,7 +122,7 @@ bool on_shiny_callback(
         }
     }
 
-    stream.log("Ignoring shiny per user settings...", COLOR_RED);
+    stream.log_info("Ignoring shiny per user settings...", COLOR_RED);
 
     std::vector<std::pair<std::string, std::string>> embeds;
 
@@ -200,7 +200,7 @@ void on_battle_match_found(
         pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 0ms);
     }
 
-    stream.log("Stopping...");
+    stream.log_info("Stopping...");
     context.wait_for_all_requests();
     throw ProgramFinishedException();
 }

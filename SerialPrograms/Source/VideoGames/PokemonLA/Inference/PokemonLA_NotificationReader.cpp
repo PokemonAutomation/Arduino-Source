@@ -81,7 +81,7 @@ Notification NotificationReader::detect(const ImageViewRGB32& screen) const{
 
 
 
-    m_logger.log("NotificationReader: Possible text found (" + std::to_string(objects) + " objects). Attempting to read it...", COLOR_PURPLE);
+    m_logger.debug("NotificationReader: Possible text found (" + std::to_string(objects) + " objects). Attempting to read it...", COLOR_PURPLE);
 
     OCR::StringMatchResult results = NotificationOCR::instance().read_substring(
         m_logger, m_language, image,

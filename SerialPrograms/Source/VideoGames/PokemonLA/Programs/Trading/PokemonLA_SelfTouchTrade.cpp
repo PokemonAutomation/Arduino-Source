@@ -95,23 +95,23 @@ bool SelfTouchTrade::trade_one(
     std::string slug = name_reader.read(snapshot);
     auto iter = trades_left.find(slug);
     if (iter == trades_left.end()){
-        host.log("Unable to read name. Moving on...", COLOR_RED);
+        host.log_warning("Unable to read name. Moving on...");
         stats.m_errors++;
         dump_image(host, env.program_info(), "ReadName", snapshot);
         return false;
     }
     uint8_t current_trades_left = iter->second->current_value();
     if (current_trades_left <= 0){
-        host.log(STRING_POKEMON + " not needed anymore. Moving on...");
+        host.log_info(STRING_POKEMON + " not needed anymore. Moving on...");
         return false;
     }
     if (slug == "machoke" || slug == "haunter" || slug == "graveler" || slug == "kadabra"){
-        host.log("Skipping trade evolution: " + slug, COLOR_RED);
+        host.log_warning("Skipping trade evolution: " + slug);
         return false;
     }
 
     //  Perform trade.
-    host.log("\"" + slug + "\" - Trades Remaining: " + std::to_string(current_trades_left));
+    host.log_info("\"" + slug + "\" - Trades Remaining: " + std::to_string(current_trades_left));
 #if 1
     MultiConsoleErrorState error_state;
     env.run_in_parallel<ProController>(scope, [&](ConsoleHandle& console, ProControllerContext& context){
@@ -130,7 +130,7 @@ bool SelfTouchTrade::trade_one(
 bool SelfTouchTrade::move_to_next(Logger& logger, ProControllerContext& host, uint8_t& row, uint8_t& col){
     //  Returns true if moved to next box.
 
-    logger.log("Moving to next slot.");
+    logger.info("Moving to next slot.");
     if (col < 5){
         pbf_press_dpad(host, DPAD_RIGHT, 160ms, 1120ms);
         col++;
@@ -202,7 +202,7 @@ void SelfTouchTrade::program(MultiSwitchProgramEnvironment& env, CancellableScop
         if (host_ok){
             traded = trade_one(env, scope, trades_left);
         }else{
-            recv.log("Skipping empty slot on host...", COLOR_PURPLE);
+            recv.log_info("Skipping empty slot on host...", COLOR_PURPLE);
         }
 
         //  Move to next slot.

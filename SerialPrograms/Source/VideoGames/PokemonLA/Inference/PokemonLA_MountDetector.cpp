@@ -631,7 +631,7 @@ bool MountTracker::process_frame(const ImageViewRGB32& frame, WallClock timestam
 
     MountState last_state = this->state();
     if (last_state != best_state){
-        m_logger.log(
+        m_logger.debug(
             std::string("Mount changed from ") + MOUNT_STATE_STRINGS[(int)last_state] +
             " to " + MOUNT_STATE_STRINGS[(int)best_state] + ".",
             COLOR_PURPLE

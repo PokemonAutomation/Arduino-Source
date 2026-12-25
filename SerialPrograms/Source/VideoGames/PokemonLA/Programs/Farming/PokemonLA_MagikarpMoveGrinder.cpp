@@ -82,7 +82,7 @@ MagikarpMoveGrinder::MagikarpMoveGrinder()
 
 void MagikarpMoveGrinder::grind_mimic(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     MagikarpMoveGrinder_Descriptor::Stats& stats = env.current_stats<MagikarpMoveGrinder_Descriptor::Stats>();
-    env.log("Special case: grinding Mimic...");
+    env.log_info("Special case: grinding Mimic...");
 
     // Which pokemon in the party is not fainted
     size_t cur_pokemon = 0;
@@ -103,7 +103,7 @@ void MagikarpMoveGrinder::grind_mimic(SingleSwitchProgramEnvironment& env, ProCo
             }
         );
         if (ret < 0){
-            env.console.log("Error: Failed to find battle menu after 2 minutes.");
+            env.console.log_error("Error: Failed to find battle menu after 2 minutes.");
 //            auto snapshot = env.console.video().snapshot();
 //            dump_image(env.logger(), env.program_info(), "BattleMenuNotFound", snapshot);
             OperationFailedExceptionWithScreenshot::fire(
@@ -114,11 +114,11 @@ void MagikarpMoveGrinder::grind_mimic(SingleSwitchProgramEnvironment& env, ProCo
         }
 
         if (ret == 0){
-            env.console.log("Our turn!", COLOR_BLUE);
+            env.console.log_info("Our turn!", COLOR_BLUE);
 
             if (to_switch_pokemon){
                 cur_pokemon = (cur_pokemon+1) % 2;
-                env.console.log("Switch Pokemon after Mimic used.", COLOR_RED);;
+                env.console.log_info("Switch Pokemon after Mimic used.", COLOR_RED);;
 
                 // Go to the switching pokemon screen:
                 pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
@@ -135,7 +135,7 @@ void MagikarpMoveGrinder::grind_mimic(SingleSwitchProgramEnvironment& env, ProCo
                 const bool check_move_success = true;
                 if (use_move(env.console, context, cur_pokemon, 0, style, check_move_success) == false){
                     // Finish grinding.
-                    env.log("No PP. Finish grinding.");
+                    env.log_info("No PP. Finish grinding.");
                     return;
                 }else{
                     stats.move_attempts++;
@@ -145,10 +145,10 @@ void MagikarpMoveGrinder::grind_mimic(SingleSwitchProgramEnvironment& env, ProCo
                 }
             }
         }else if (ret == 1){
-            env.log("Your pokemon fainted. Can only happen if Magikarp Struggled and defeated your pokemon.");
+            env.log_info("Your pokemon fainted. Can only happen if Magikarp Struggled and defeated your pokemon.");
             return;
         }else{ // ret is 2
-            env.log("Battle finished.");
+            env.log_info("Battle finished.");
             return;
         }
     }
@@ -174,7 +174,7 @@ void MagikarpMoveGrinder::battle_magikarp(SingleSwitchProgramEnvironment& env, P
             }
         );
         if (ret < 0){
-            env.console.log("Error: Failed to find battle menu after 2 minutes.");
+            env.console.log_error("Error: Failed to find battle menu after 2 minutes.");
 //            auto snapshot = env.console.video().snapshot();
 //            dump_image(env.logger(), env.program_info(), "BattleMenuNotFound", snapshot);
             OperationFailedExceptionWithScreenshot::fire(
@@ -185,7 +185,7 @@ void MagikarpMoveGrinder::battle_magikarp(SingleSwitchProgramEnvironment& env, P
         }
 
         if (ret == 0){
-            env.console.log("Our turn!", COLOR_BLUE);
+            env.console.log_info("Our turn!", COLOR_BLUE);
 
             // Press A to select moves
             pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
@@ -198,10 +198,10 @@ void MagikarpMoveGrinder::battle_magikarp(SingleSwitchProgramEnvironment& env, P
                 // We are still on the move selection screen. No PP.
                 cur_pokemon++;
                 if (cur_pokemon >= POKEMON_ACTIONS.num_pokemon()){
-                    env.console.log("All pokemon grinded. Stop program.");
+                    env.console.log_info("All pokemon grinded. Stop program.");
                     break;
                 }
-                env.console.log("No PP. Switch Pokemon.", COLOR_RED);
+                env.console.log_info("No PP. Switch Pokemon.", COLOR_RED);
 
                 // Press B to leave move selection menu
                 pbf_press_button(context, BUTTON_B, 80ms, 1000ms);
@@ -215,15 +215,15 @@ void MagikarpMoveGrinder::battle_magikarp(SingleSwitchProgramEnvironment& env, P
                 env.update_stats();
             }
         }else if (ret == 1){
-            env.console.log("Pokemon fainted.");
+            env.console.log_info("Pokemon fainted.");
             cur_pokemon++;
             if (cur_pokemon >= POKEMON_ACTIONS.num_pokemon()){
-                env.console.log("All pokemon grinded. Stop program.");
+                env.console.log_info("All pokemon grinded. Stop program.");
                 break;
             }
             cur_pokemon = switch_pokemon(env.console, context, cur_pokemon, POKEMON_ACTIONS.num_pokemon());
         }else{ // ret is 2
-            env.console.log("Battle finished.");
+            env.console.log_info("Battle finished.");
             break;
         }
     }
@@ -243,7 +243,7 @@ void MagikarpMoveGrinder::program(SingleSwitchProgramEnvironment& env, ProContro
 
     env.update_stats();
     send_program_status_notification(env, NOTIFICATION_STATUS);
-    env.console.log("Grinding on Magikarp...");
+    env.console.log_info("Grinding on Magikarp...");
 
     try{
         if (SPECIAL_CASE_MIMIC){

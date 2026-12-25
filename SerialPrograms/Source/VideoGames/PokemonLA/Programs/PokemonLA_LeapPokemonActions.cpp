@@ -263,7 +263,7 @@ bool check_tree_or_ore_for_battle(VideoStream& stream, ProControllerContext& con
             found = true;
             break;
         }else{
-            stream.log("Attempt " + std::to_string(i) + ". Found: " + MOUNT_STATE_STRINGS[(int)mount]);
+            stream.log_debug("Attempt " + std::to_string(i) + ". Found: " + MOUNT_STATE_STRINGS[(int)mount]);
             pbf_wait(context, 500ms);
             context.wait_for_all_requests();
             snapshot = stream.video().snapshot();
@@ -272,11 +272,11 @@ bool check_tree_or_ore_for_battle(VideoStream& stream, ProControllerContext& con
     }
 
     if (!found){
-        stream.log("Battle not found. Tree or ore might be empty.");
+        stream.log_info("Battle not found. Tree or ore might be empty.");
         return false;
     }
 
-    stream.log("Mount icon seems to be gone, waiting for battle menu...");
+    stream.log_info("Mount icon seems to be gone, waiting for battle menu...");
 
     BattleMenuDetector battle_menu_detector(stream.logger(), stream.overlay(), true);
     wait_until(
@@ -285,11 +285,11 @@ bool check_tree_or_ore_for_battle(VideoStream& stream, ProControllerContext& con
     );
 
     if(battle_menu_detector.detected()){
-        stream.log("Battle found!");
+        stream.log_info("Battle found!");
         return true;
     }
 
-    stream.log("Battle menu not found. Tree or ore might be empty.");
+    stream.log_info("Battle menu not found. Tree or ore might be empty.");
     return false;
 }
 
@@ -297,7 +297,7 @@ void exit_battle(VideoStream& stream, ProControllerContext& context, ExitBattleM
 //    pbf_press_button(context, BUTTON_B, 160ms, 1800ms);
 
     if (exit_method == ExitBattleMethod::RunAway){
-        stream.log("Running from battle...");
+        stream.log_info("Running from battle...");
         pbf_press_button(context, BUTTON_B, 160ms, 1800ms);
         pbf_press_button(context, BUTTON_A, 160ms, 4300ms);
         context.wait_for_all_requests();
@@ -305,7 +305,7 @@ void exit_battle(VideoStream& stream, ProControllerContext& context, ExitBattleM
     }
 
     context.wait_for_all_requests();
-    stream.log("Mashing A to battle!");
+    stream.log_info("Mashing A to battle!");
     mash_A_until_end_of_battle(stream, context);
 }
 

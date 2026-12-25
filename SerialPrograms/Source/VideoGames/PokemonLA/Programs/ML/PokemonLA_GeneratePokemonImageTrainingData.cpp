@@ -138,7 +138,7 @@ void GeneratePokemonImageTrainingData::program(SingleSwitchProgramEnvironment& e
 }
 
 void GeneratePokemonImageTrainingData::select_starting_location(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    env.log("Selecting starting location...");
+    env.log_info("Selecting starting location...");
 
     StartingLocation location = STARTING_LOCATION;
     const TravelLocation& travel_loc = to_travel_location(location);
@@ -148,7 +148,7 @@ void GeneratePokemonImageTrainingData::select_starting_location(SingleSwitchProg
     // move to the npc to open box system
     switch(location){
     case StartingLocation::JUBILIFE_VILLAGE:
-        env.log("Starting at Jubilife Village");
+        env.log_info("Starting at Jubilife Village");
         // at gate, face towards the gate
         pbf_move_left_joystick(context, {0, -1}, 1920ms, 240ms); // move backwards
         pbf_move_left_joystick(context, {+1, -0.173}, 960ms, 480ms); // move to right
@@ -157,47 +157,47 @@ void GeneratePokemonImageTrainingData::select_starting_location(SingleSwitchProg
         pbf_move_left_joystick(context, {+1, +0.023}, 240ms, 480ms); // move to right
         break;
     case StartingLocation::FIELDLANDS_FIELDLANDS:
-        env.log("Starting at Fieldlands - Fieldlands Camp");
+        env.log_info("Starting at Fieldlands - Fieldlands Camp");
         pbf_move_left_joystick(context, {-0.609, +1}, 1040ms, 80ms);
         break;
     case StartingLocation::FIELDLANDS_HEIGHTS:
-        env.log("Starting at Fieldlands - Heights Camp");
+        env.log_info("Starting at Fieldlands - Heights Camp");
         pbf_move_left_joystick(context, {-0.688, +1}, 1320ms, 80ms);
         break;
     case StartingLocation::MIRELANDS_MIRELANDS:
-        env.log("Starting at Mirelands - Mirelands Camp");
+        env.log_info("Starting at Mirelands - Mirelands Camp");
         pbf_move_left_joystick(context, {+0.567, +1}, 1120ms, 80ms);
         break;
     case StartingLocation::MIRELANDS_BOGBOUND:
-        env.log("Starting at Mirelands - Bogbound Camp");
+        env.log_info("Starting at Mirelands - Bogbound Camp");
         pbf_move_left_joystick(context, {-1, +0.57}, 1720ms, 80ms);
         break;
     case StartingLocation::COASTLANDS_BEACHSIDE:
-        env.log("Starting at Coastlands - Beachside Camp");
+        env.log_info("Starting at Coastlands - Beachside Camp");
         pbf_move_left_joystick(context, {-1, +0.727}, 1280ms, 80ms);
         break;
     case StartingLocation::COASTLANDS_COASTLANDS:
-        env.log("Starting at Coastlands - Coastlands Camp");
+        env.log_info("Starting at Coastlands - Coastlands Camp");
         pbf_move_left_joystick(context, {-1, +0.688}, 1440ms, 80ms);
         break;
     case StartingLocation::HIGHLANDS_HIGHLANDS:
-        env.log("Starting at Highlands - Highlands Camp");
+        env.log_info("Starting at Highlands - Highlands Camp");
         pbf_move_left_joystick(context, {-1, +0.844}, 1120ms, 80ms);
         break;
     case StartingLocation::HIGHLANDS_MOUNTAIN:
-        env.log("Starting at Highlands - Mountain Camp");
+        env.log_info("Starting at Highlands - Mountain Camp");
         pbf_move_left_joystick(context, {-1, +0.883}, 800ms, 80ms);
         break;
     case StartingLocation::HIGHLANDS_SUMMIT:
-        env.log("Starting at Highlands - Summit Camp");
+        env.log_info("Starting at Highlands - Summit Camp");
         pbf_move_left_joystick(context, {-0.922, +1}, 1200ms, 80ms);
         break;
     case StartingLocation::ICELANDS_SNOWFIELDS:
-        env.log("Starting at Icelands - Snowfields Camp");
+        env.log_info("Starting at Icelands - Snowfields Camp");
         pbf_move_left_joystick(context, {-1, +0.844}, 1120ms, 80ms);
         break;
     case StartingLocation::ICELANDS_ICEPEAK:
-        env.log("Starting at Icelands - Icepeak Camp");
+        env.log_info("Starting at Icelands - Icepeak Camp");
         pbf_move_left_joystick(context, {-0.844, +1}, 1440ms, 80ms);
         break;
     }
@@ -206,11 +206,11 @@ void GeneratePokemonImageTrainingData::select_starting_location(SingleSwitchProg
     // For now, assume player is already at the selected location
     // TODO: Add location-specific navigation logic if needed
 
-    env.log("Location selection completed.");
+    env.log_info("Location selection completed.");
 }
 
 void GeneratePokemonImageTrainingData::talk_to_box_npc(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    env.log("Talking to box NPC...");
+    env.log_info("Talking to box NPC...");
 }
 
 

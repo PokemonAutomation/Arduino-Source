@@ -111,7 +111,7 @@ std::set<std::string> enter_region_and_read_MMO(
         throw InternalProgramError(&env.console.logger(), PA_CURRENT_FUNCTION, "No MMO region name found.");
     }
 
-    env.log("Go to " + std::string(MAP_REGION_NAMES[int(region)]) + " to check MMO.");
+    env.log_info("Go to " + std::string(MAP_REGION_NAMES[int(region)]) + " to check MMO.");
     goto_camp_from_jubilife(env, env.console, context, location, fresh_from_reset);
 
     // Open map
@@ -155,11 +155,11 @@ std::set<std::string> enter_region_and_read_MMO(
     MMOQuestionMarkDetector question_mark_detector(env.logger());
 
     const auto quest_results = question_mark_detector.detect_MMOs_on_region_map(question_mark_image);
-    env.log("Detected MMO question marks:");
+    env.log_info("Detected MMO question marks:");
     for (const auto& box : quest_results){
         std::ostringstream os;
         os << "- " << box.center_x() << ", " << box.center_y() << " " << box.width() << " x " << box.height();
-        env.log(os.str());
+        env.log_info(os.str());
     }
 
     // Clean the detected boxes, make them square.
@@ -207,11 +207,11 @@ std::set<std::string> enter_region_and_read_MMO(
         );
         switch (ret){
         case 0:
-            env.console.log("Detected dialog.");
+            env.console.log_debug("Detected dialog.");
             pbf_press_button(context, BUTTON_B, 160ms, 840ms);
             continue;
         case 1:
-            env.console.log("Found revealed map thanks to Munchlax!");
+            env.console.log_info("Found revealed map thanks to Munchlax!");
             break;
         default:
             OperationFailedExceptionWithScreenshot::fire(
@@ -233,7 +233,7 @@ std::set<std::string> enter_region_and_read_MMO(
             true
         );
     }
-    env.console.log("Found revealed map thanks to Munchlax!");
+    env.console.log_info("Found revealed map thanks to Munchlax!");
 #endif
 
     VideoOverlaySet mmo_sprites_overlay(env.console);
@@ -252,7 +252,7 @@ std::set<std::string> enter_region_and_read_MMO(
     VideoSnapshot sprites_screen = env.console.video().snapshot();
     for (size_t i = 0; i < new_boxes.size(); i++){
         auto result = match_sprite_on_map(env.logger(), sprites_screen, new_boxes[i], region, debug_mode);
-        env.console.log("Found MMO sprite " + result.slug);
+        env.console.log_info("Found MMO sprite " + result.slug);
         num_mmo_pokemon_found++;
 
         sprites.push_back(result.slug);
@@ -279,7 +279,7 @@ std::set<std::string> enter_region_and_read_MMO(
 
     MMOSpriteStarSymbolDetector star_detector(sprites_screen, star_boxes);
 
-    env.log("Detect star symbols...");
+    env.log_info("Detect star symbols...");
     wait_until(env.console, context, std::chrono::seconds(5), {{star_detector}});
     for (size_t i = 0; i < new_boxes.size(); i++){
         std::ostringstream os;
@@ -294,7 +294,7 @@ std::set<std::string> enter_region_and_read_MMO(
                 found.insert(sprites[i]);
             }
         }
-        env.log(os.str());
+        env.log_info(os.str());
     }
     return found;
 }

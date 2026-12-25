@@ -811,7 +811,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
     const double color_to_gradient_confidence_scale = 2.0;
 
     MapSpriteMatchResult result;
-    logger.log("Start map MMO sprite matching:", LogLevel::Debug);
+    logger.debug("Start map MMO sprite matching:");
 
     // This map has the match score for all sprites.
     // This map must be not empty for subsequent computation.
@@ -833,7 +833,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
             }
             os << result.candidates[i];
         }
-        logger.log(os.str(), LogLevel::Debug);
+        logger.debug(os.str());
     }
 
     // Should not happen if we correctly loads the sprite data.
@@ -841,7 +841,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         return result;
     }
 
-    logger.log("Color matching...", LogLevel::Debug);
+    logger.debug("Color matching...");
     {
         const ImagePixelBox expanded_box = box.expand_as(2);
         const ImageHSV32 sprite_hsv = compute_MMO_sprite_color_hsv(extract_box_reference(screen, expanded_box));
@@ -874,13 +874,13 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
             const auto& stats = sprite_map.find(slug)->second.rgb_stats;
             std::ostringstream os;
             os << p.first << " - " << slug << " " << stats.stddev.sum();
-            logger.log(os.str(), LogLevel::Debug);
+            logger.debug(os.str());
         }
         if (result_count == 5){
             size_t num_rest_results = result.color_match_results.size() - 5;
             std::ostringstream os;
             os << "Skip " << num_rest_results << " more result" << (num_rest_results > 1 ? "s" : "");
-            logger.log(os.str(), LogLevel::Debug);
+            logger.debug(os.str());
         }
         
         result_count++;
@@ -897,7 +897,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
     if (color_second == result.color_match_results.end()){
         // we only have one color match result.
         result.color_lead = DBL_MAX;
-        logger.log("Single color match result: " + color_top_slug, LogLevel::Debug);
+        logger.debug("Single color match result: " + color_top_slug);
         save_debug_image_if_required(result);
         return result;
     }
@@ -908,17 +908,17 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
     {
         std::ostringstream os;
         os << "Top color score: " << result.color_score << " diff to second: " << result.color_lead;
-        logger.log(os.str(), LogLevel::Debug);
+        logger.debug(os.str());
     }
 
     if (result.color_lead >= color_difference_threshold){
-        logger.log("Color difference large enough. Good match: " + result.slug, LogLevel::Debug);
+        logger.debug("Color difference large enough. Good match: " + result.slug);
         result.second_slug = color_second->second;
         save_debug_image_if_required(result);
         return result;
     }
 
-    logger.log("Gradient matching...", LogLevel::Debug);
+    logger.debug("Gradient matching...");
     ImageRGB32 gradient_image = compute_MMO_sprite_gradient(extract_box_reference(screen, box));
     
     // std::ostringstream os;
@@ -939,12 +939,12 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
             size_t num_rest_results = result.gradient_match_results.size() - 5;
             std::ostringstream os;
             os << "Skip " << num_rest_results << " more result" << (num_rest_results > 1 ? "s" : "");
-            logger.log(os.str(), LogLevel::Debug);
+            logger.debug(os.str());
             break;
         }
         std::ostringstream os;
         os << p.first << " - " << p.second;
-        logger.log(os.str(), LogLevel::Debug);
+        logger.debug(os.str());
         result_count++;
     }
 
@@ -963,11 +963,11 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
     {
         std::ostringstream os;
         os << "Top gradient score: " << result.gradient_score << " diff to second: " << result.gradient_lead;
-        logger.log(os.str(), LogLevel::Debug);
+        logger.debug(os.str());
     }
 
     if (result.gradient_lead >= gradient_confidence_threshold){
-        logger.log("Gradient difference large enough. Good match: " + result.slug, LogLevel::Debug);
+        logger.debug("Gradient difference large enough. Good match: " + result.slug);
         save_debug_image_if_required(result);
         return result;
     }
@@ -983,7 +983,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         os << "Gradient difference not large enough. Check color difference: " << 
             result.graident_top_color_score << " vs " << result.gradient_second_color_score << ", diff: " <<
             color_diff;
-        logger.log(os.str(), LogLevel::Debug);
+        logger.debug(os.str());
     }
     
     // If color score is more confident in telling those two sprites apart
@@ -991,10 +991,10 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         if (color_diff < 0){ // second gradient sprite is better in color matching than the first gradient sprite:
             result.pick_gradient_second = true;
             std::swap(result.slug, result.second_slug);
-            logger.log("Switch to more confident color result: " + result.slug, LogLevel::Debug);
+            logger.debug("Switch to more confident color result: " + result.slug);
         }
     }else{
-        logger.log("Low confidence match: " + result.slug, LogLevel::Debug);
+        logger.debug("Low confidence match: " + result.slug);
     }
 
     save_debug_image_if_required(result);
@@ -1175,7 +1175,7 @@ public:
         for (const auto& box : quest_results){
             detected_str += "\n- " + box_center_to_str(box);
         }
-        logger.log(detected_str, LogLevel::Debug);
+        logger.debug(detected_str);
 
         //  matched_target_index[i]: quest result i -> the index in `target_sprites` that matches this found question mark.
         //  SIZE_MAX if it matches none.
@@ -1198,10 +1198,9 @@ public:
             }
             // target is not found:
             if (target_is_optional[t]){
-                logger.log(
+                logger.debug(
                     "Optional question mark of " + target_sprites[t].slug + " at " +
-                    point_to_str(target_sprites[t].x, target_sprites[t].y) + " is not found.",
-                    LogLevel::Debug
+                    point_to_str(target_sprites[t].x, target_sprites[t].y) + " is not found."
                 );
                 continue;
             }
@@ -1248,19 +1247,18 @@ public:
                 continue;   //  An extra question mark, already in `target_sprite_match_error_msg`.
             }
             const std::string& target_slug = target_sprites[matched_target_index[i]].slug;
-            logger.log(
+            logger.debug(
                 "--------------------------------------------------------------------\n" +
-                std::to_string(i) + ": Target slug: " + target_slug,
-                LogLevel::Debug
+                std::to_string(i) + ": Target slug: " + target_slug
             );
 
             bool debug_mode = false;
             auto result = match_sprite_on_map(logger, sprite_image, new_boxes[i], region, debug_mode);
             if (result.slug == target_slug){
                 success_count++;
-                logger.log("Match SUCCESS", LogLevel::Debug);
+                logger.debug("Match SUCCESS");
             }else{
-                logger.log("Match FAILURE", LogLevel::Debug);
+                logger.debug("Match FAILURE");
                 wrong_match_msg += "Read " + result.slug + " instead of " + target_slug +
                     " at " + box_center_to_str(quest_results[i]) + ". ";
             }
@@ -1273,7 +1271,7 @@ public:
             return failure;
         }
 
-        logger.log("ALL SUCCESS", LogLevel::Debug);
+        logger.debug("ALL SUCCESS");
         return true;
     };
 };

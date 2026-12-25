@@ -175,11 +175,11 @@ void ShinyHuntFlagPin::run_iteration(
         }
 
         if(RESET_METHOD == ResetMethod::SoftReset){
-            env.console.log("Resetting by closing the game.");
+            env.console.log_info("Resetting by closing the game.");
             pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY0);
             fresh_from_reset = reset_game_from_home(env, env.console, context);
         }else{
-            env.console.log("Resetting by going to village.");
+            env.console.log_info("Resetting by going to village.");
             goto_camp_from_overworld(env, env.console, context);
             goto_professor(env.console.logger(), context, TRAVEL_LOCATION);
             from_professor_return_to_jubilife(env, env.console, context);
