@@ -140,7 +140,24 @@ if(WIN32 AND PREFERRED_QT_DIR AND PREFERRED_QT_VER)
     endif()
 
     message(STATUS "Using preferred Qt installation: ${QT_INSTALL_DIR}")
+
+    # A previous configure of this build directory may have cached the locations
+    # of Qt package files from a different Qt installation (e.g. after changing
+    # PREFERRED_QT_VER in CMakePresets.json). Qt6's umbrella config accepts any
+    # compatible version for its component packages, so stale cached component
+    # directories would silently mix Qt versions. Drop them so every Qt package
+    # resolves within the selected installation.
+    get_cmake_property(_qt_cached_variables CACHE_VARIABLES)
+    foreach(_qt_cached_variable ${_qt_cached_variables})
+        if(_qt_cached_variable MATCHES "^Qt${QT_MAJOR}[A-Za-z]*_DIR$")
+            unset(${_qt_cached_variable} CACHE)
+        endif()
+    endforeach()
+
     set(Qt${QT_MAJOR}_DIR "${QT_CMAKE_DIR}")
+    # Also prefer this installation over other Qt installs on CMAKE_PREFIX_PATH
+    # and the system registry for all Qt component packages.
+    list(PREPEND CMAKE_PREFIX_PATH "${QT_INSTALL_DIR}/lib/cmake")
 endif()
 
 # Find Qt components. This must happen after Qt${QT_MAJOR}_DIR is set.
