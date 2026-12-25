@@ -107,6 +107,14 @@ void pai_stop_program(DllSafeString& error, uint64_t program_id){
     error = PanelTracker::instance().stop_program(program_id);
 }
 
+void pai_get_config(DllSafeString& error, DllSafeString& json, uint64_t panel_id){
+    std::string config;
+    error = PanelTracker::instance().get_config(panel_id, config);
+    if (error.empty()){
+        json = std::move(config);
+    }
+}
+
 void pai_run_controller_command(
     DllSafeString& error,
     uint64_t console_id, uint64_t controller_index,
