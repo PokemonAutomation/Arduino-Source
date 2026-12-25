@@ -36,11 +36,7 @@ void Handler::initialize(cluster& bot, commandhandler& handler){
         log_dpp(log.message, "Internal Log", log.severity);
     });
 
-#if DPP_VERSION_LONG >= 0x00100100 // (dpp version 10.1.0)
-    // Do nothing, owner will be set below in on_ready callback
-#else
-    owner = bot.current_application_get_sync().owner;
-#endif
+    //  "owner" is set below, in the on_ready callback.
     auto cmd_type = GlobalSettings::instance().DISCORD->integration.command_type.get();
     std::string prefix = GlobalSettings::instance().DISCORD->integration.command_prefix;
 
@@ -51,7 +47,6 @@ void Handler::initialize(cluster& bot, commandhandler& handler){
     }
 
     bot.on_ready([&bot, &handler, this](const ready_t&){
-#if DPP_VERSION_LONG >= 0x00100100 // (dpp version 10.1.0)
         log_dpp("Logged in as: " + bot.me.format_username() + ".", "Ready", ll_info);
         Handler::create_unified_commands(handler);
         bot.current_application_get([&](const dpp::confirmation_callback_t& cc){
@@ -71,21 +66,12 @@ void Handler::initialize(cluster& bot, commandhandler& handler){
                 )
             );
         });
-#else
-        log_dpp("Logged in as: " + bot.current_user_get_sync().format_username() + ".", "Ready", ll_info);
-        Handler::create_unified_commands(handler);
-#endif
     });
 
     bot.on_guild_create([&bot, this](const guild_create_t& event){
         try{
-#if DPP_VERSION_LONG >= 0x00100100 // (dpp version 10.1.0)
             std::string id = std::to_string(event.created.id);
             log_dpp("Loaded guild: " + event.created.name + " (" + id + ").", "Guild Create", ll_info);
-#else
-            std::string id = std::to_string(event.created->id);
-            log_dpp("Loaded guild: " + event.created->name + " (" + id + ").", "Guild Create", ll_info);
-#endif
             std::lock_guard<Mutex> lg(m_count_lock);
             Utility::get_user_counts(bot, event);
         }catch (std::exception& e){
