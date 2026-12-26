@@ -30,8 +30,13 @@ void FailedToConnectDetector::make_overlays(VideoOverlaySet& items) const{
     items.add(m_color, m_bottom);
 }
 bool FailedToConnectDetector::detect(const ImageViewRGB32& screen){
+    //  The selected close button is almost black, but it lets some of the background through.
+    //  On a white background, its RGB sum goes up to 125 on capture cards that brighten dark colors.
+    //  We need to differentiate the button from any other popup window on a dark theme, which has at
+    //  least 170 RGB sum.
+    constexpr double MAX_CLOSE_BUTTON_RGB_SUM = 140;
     ImageStats stats_close_button = image_stats(extract_box_reference(screen, m_close_button));
-    if (!is_black(stats_close_button)){
+    if (!is_black(stats_close_button, MAX_CLOSE_BUTTON_RGB_SUM)){
         return false;
     }
 

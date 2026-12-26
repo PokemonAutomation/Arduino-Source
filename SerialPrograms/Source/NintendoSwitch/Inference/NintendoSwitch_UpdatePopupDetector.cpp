@@ -146,7 +146,14 @@ bool UpdatePopupDetector_Switch1::detect(const ImageViewRGB32& screen){
             return false;
         }
     }else{
-        if (!is_grey(stats_top, 0, 100) || !is_grey(bottom_solid, 0, 100)){
+        //  Use `is_black()` because it ignores the color ratio. Some capture cards make this
+        //  background too blue for `is_grey()`.
+        //  The dimmed dark theme background has an RGB sum of up to 107 on capture cards that
+        //  brighten dark colors.
+        constexpr double MAX_DARK_BACKGROUND_RGB_SUM = 130;
+        if (!is_black(stats_top, MAX_DARK_BACKGROUND_RGB_SUM) ||
+            !is_black(bottom_solid, MAX_DARK_BACKGROUND_RGB_SUM)
+        ){
 //            cout << "zxcv" << endl;
             return false;
         }
