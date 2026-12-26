@@ -98,13 +98,13 @@ void NuggetBridgeFarmer::program(SingleSwitchProgramEnvironment& env, ProControl
         }
 
         if (PERIODIC_SAVE != 0 && nuggets_since_last_save >= PERIODIC_SAVE){
-            env.console.log("Saving game...");
+            env.console.log_info("Saving game...");
 
             save_game_to_overworld(env.console, context);
             nuggets_since_last_save = 0;
         }
 
-        env.console.log("Exiting Pokemon Center...");
+        env.console.log_info("Exiting Pokemon Center...");
         while (true){
             BlackScreenWatcher pokemon_ceter_exit(COLOR_RED);
 
@@ -121,7 +121,7 @@ void NuggetBridgeFarmer::program(SingleSwitchProgramEnvironment& env, ProControl
             }
         }
 
-        env.console.log("Detecting overworld...");
+        env.console.log_info("Detecting overworld...");
         while (true){
             BlackScreenOverWatcher overworld_entered(COLOR_RED);
 
@@ -140,7 +140,7 @@ void NuggetBridgeFarmer::program(SingleSwitchProgramEnvironment& env, ProControl
         pbf_wait(context, 1000ms);
         context.wait_for_all_requests();
 
-        env.console.log("Navigating to Team Rocket member...");
+        env.console.log_info("Navigating to Team Rocket member...");
 
         ssf_press_button(context, BUTTON_B, 0ms, 12000ms);
         pbf_press_dpad(context, DPAD_LEFT, 590ms, 0ms);
@@ -152,7 +152,7 @@ void NuggetBridgeFarmer::program(SingleSwitchProgramEnvironment& env, ProControl
 
         context.wait_for_all_requests();
 
-        env.console.log("Starting battle...");
+        env.console.log_info("Starting battle...");
         while (true){
             BattleMenuWatcher battle_menu(COLOR_RED);
 
@@ -169,7 +169,7 @@ void NuggetBridgeFarmer::program(SingleSwitchProgramEnvironment& env, ProControl
             }
         }
 
-        env.console.log("Losing battle...");
+        env.console.log_info("Losing battle...");
         while (true){
             BlackScreenWatcher battle_lost(COLOR_RED);
 
@@ -186,7 +186,7 @@ void NuggetBridgeFarmer::program(SingleSwitchProgramEnvironment& env, ProControl
             }
         }
 
-        env.console.log("Talking to nurse joy...");
+        env.console.log_info("Talking to nurse joy...");
         while (true){
             WhiteDialogWatcher nurse_joy_dialog(COLOR_RED);
             int ret = run_until<ProControllerContext>(

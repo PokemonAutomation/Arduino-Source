@@ -48,25 +48,25 @@ void ReadBattleLevelUp::program(
     SingleSwitchProgramEnvironment &env,
     CancellableScope& scope
 ){
-    env.log(
+    env.log_info(
         "Starting Read Battle Level Up program..."
     );
 
     BattleLevelUpDetector plus_detector(COLOR_RED, BattleLevelUpDialog::plus, LANGUAGE);
     BattleLevelUpDetector stats_detector(COLOR_RED, BattleLevelUpDialog::stats, LANGUAGE);
 
-    env.log("Detecting the relevant dialogue box...");
+    env.log_info("Detecting the relevant dialogue box...");
     VideoSnapshot screen = env.console.video().snapshot();
     bool plus_dialog = plus_detector.detect(screen);
     bool stats_dialog = stats_detector.detect(screen);
 
     if (plus_dialog){
-        env.log("Wrong dialogue box is visible. Stats are read from the next one.");
+        env.log_info("Wrong dialogue box is visible. Stats are read from the next one.");
     }
     if (!stats_dialog){
-        env.log("Stats dialogue box not detected.");
+        env.log_info("Stats dialogue box not detected.");
     }else{
-        env.log("Stats dialogue box detected!");
+        env.log_info("Stats dialogue box detected!");
     }
 
 
@@ -75,23 +75,23 @@ void ReadBattleLevelUp::program(
     reader.make_overlays(overlays);
 
 
-    env.log("Reading stats...");
+    env.log_info("Reading stats...");
     VideoSnapshot screen1 = env.console.video().snapshot();
     StatReads stats = reader.read_stats(env.logger(), screen1);
 
-    env.log("Max HP: " + (stats.hp > 0 ? std::to_string(stats.hp) : "???"));
-    env.log("Attack: " +
+    env.log_info("Max HP: " + (stats.hp > 0 ? std::to_string(stats.hp) : "???"));
+    env.log_info("Attack: " +
             (stats.attack > 0 ? std::to_string(stats.attack) : "???"));
-    env.log("Defense: " +
+    env.log_info("Defense: " +
             (stats.defense > 0 ? std::to_string(stats.defense) : "???"));
-    env.log("Sp. Attack: " +
+    env.log_info("Sp. Attack: " +
             (stats.spatk > 0 ? std::to_string(stats.spatk) : "???"));
-    env.log("Sp. Defense: " +
+    env.log_info("Sp. Defense: " +
             (stats.spdef > 0 ? std::to_string(stats.spdef) : "???"));
-    env.log("Speed: " +
+    env.log_info("Speed: " +
             (stats.speed > 0 ? std::to_string(stats.speed) : "???"));
 
-    env.log("Finished Reading Stats. Verification boxes are on overlay.",
+    env.log_info("Finished Reading Stats. Verification boxes are on overlay.",
                     COLOR_BLUE);
     scope.wait_for(10s);
 }

@@ -58,7 +58,7 @@ void ReadStats::program(
     SingleSwitchProgramEnvironment &env,
     CancellableScope &scope
 ){
-    env.log(
+    env.log_info(
         "Starting Read Stats program... Please ensure you are on Page 1 (POKEMON INFO)."
     );
 
@@ -69,17 +69,17 @@ void ReadStats::program(
     PokemonFRLG_Stats stats;
 
     if (PAGE == SummaryPage::first){
-        env.log("Reading Page 1 (Name, Level, Nature)...");
+        env.log_info("Reading Page 1 (Name, Level, Nature)...");
         VideoSnapshot screen1 = env.console.video().snapshot();
         reader.read_page1(env.logger(), LANGUAGE, screen1, stats);
 
         std::string gender_strings[] = {"Male", "Female", "Genderless"};
 
-        env.log("Name: " + stats.name);
-        env.log("Level: " +
+        env.log_info("Name: " + stats.name);
+        env.log_info("Level: " +
                 (stats.level.has_value() ? std::to_string(*stats.level) : "???"));
-        env.log("Nature: " + stats.nature);
-        env.log("Gender: " + std::string(
+        env.log_info("Nature: " + stats.nature);
+        env.log_info("Gender: " + std::string(
             stats.gender.has_value() ? (
                 (stats.gender == SummaryGender::Male) ? "Male" : (
                     (stats.gender == SummaryGender::Female) ? "Female" : "Genderless"
@@ -88,24 +88,24 @@ void ReadStats::program(
     }
 
     if (PAGE == SummaryPage::second){
-        env.log("Reading Page 2 (Stats)...");
+        env.log_info("Reading Page 2 (Stats)...");
         VideoSnapshot screen2 = env.console.video().snapshot();
         reader.read_page2(env.logger(), LANGUAGE, screen2, stats);
 
-        env.log("HP (Total): " + (stats.hp.has_value() ? std::to_string(*stats.hp) : "???"));
-        env.log("Attack: " +
+        env.log_info("HP (Total): " + (stats.hp.has_value() ? std::to_string(*stats.hp) : "???"));
+        env.log_info("Attack: " +
                 (stats.attack.has_value() ? std::to_string(*stats.attack) : "???"));
-        env.log("Defense: " +
+        env.log_info("Defense: " +
                 (stats.defense.has_value() ? std::to_string(*stats.defense) : "???"));
-        env.log("Sp. Attack: " +
+        env.log_info("Sp. Attack: " +
                 (stats.sp_attack.has_value() ? std::to_string(*stats.sp_attack) : "???"));
-        env.log("Sp. Defense: " +
+        env.log_info("Sp. Defense: " +
                 (stats.sp_defense.has_value() ? std::to_string(*stats.sp_defense) : "???"));
-        env.log("Speed: " +
+        env.log_info("Speed: " +
                 (stats.speed.has_value() ? std::to_string(*stats.speed) : "???"));
     }
 
-    env.log("Finished Reading Stats. Verification boxes are on overlay.",
+    env.log_info("Finished Reading Stats. Verification boxes are on overlay.",
                     COLOR_BLUE);
     scope.wait_for(10s);
 }

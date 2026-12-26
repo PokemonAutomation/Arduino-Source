@@ -43,14 +43,14 @@ void open_start_menu(ConsoleHandle& console, ProControllerContext& context){
         );
 
         if (ret < 0){
-            console.log("Failed to open Start menu.");
+            console.log_warning("Failed to open Start menu.");
             errors++;
             context.wait_for_all_requests();
             pbf_mash_button(context, BUTTON_B, 1000ms);
             continue;
         }
         
-        console.log("Start menu opened.");
+        console.log_info("Start menu opened.");
         return;
     }
 }
@@ -58,7 +58,7 @@ void open_start_menu(ConsoleHandle& console, ProControllerContext& context){
 void close_start_menu(ConsoleHandle& console, ProControllerContext& context){
     pbf_mash_button(context, BUTTON_B, 1000ms);
     // TODO: add overworld detection
-    console.log("Start menu closed.");
+    console.log_info("Start menu closed.");
 }
 
 namespace {
@@ -80,7 +80,7 @@ bool move_cursor_impl(
     );
 
     if (ret < 0){
-        console.log("Unable to detect selection arrow. Not moving cursor.", COLOR_RED);
+        console.log_warning("Unable to detect selection arrow. Not moving cursor.");
         return false;
     }
 
@@ -170,14 +170,14 @@ void save_game_to_overworld(ConsoleHandle& console, ProControllerContext& contex
         );
 
         if (ret != 0){
-            console.log("Start menu not detected. Attempting to open start menu.");
+            console.log_warning("Start menu not detected. Attempting to open start menu.");
             pbf_press_button(context, BUTTON_X, 320ms, 320ms);
             context.wait_for_all_requests();
             continue;
         }
 
         if (!move_cursor_to_position(console, context, SelectionArrowPositionStartMenu::SAVE)){
-            console.log("Unable to detect selection arrow. Attempting to open start menu again.");
+            console.log_warning("Unable to detect selection arrow. Attempting to open start menu again.");
             pbf_mash_button(context, BUTTON_B, 320ms);
             context.wait_for_all_requests();
             continue;
@@ -201,13 +201,13 @@ void save_game_to_overworld(ConsoleHandle& console, ProControllerContext& contex
         );
 
         if (ret4 != 0){
-            console.log("Unable to detect Save Arrow. Attempting to open start menu again.");
+            console.log_warning("Unable to detect Save Arrow. Attempting to open start menu again.");
             pbf_mash_button(context, BUTTON_B, 320ms);
             context.wait_for_all_requests();
             continue;
         }
 
-        console.log("Detected Save Arrow. Saving game.");
+        console.log_info("Detected Save Arrow. Saving game.");
         pbf_press_button(context, BUTTON_A, 320ms, 200ms);
         context.wait_for_all_requests();
 
@@ -226,11 +226,11 @@ void save_game_to_overworld(ConsoleHandle& console, ProControllerContext& contex
         );
 
         if (ret5 != 0){
-            console.log("Unable to detect Save Confirmation Arrow. Assuming this was the first save.");
+            console.log_info("Unable to detect Save Confirmation Arrow. Assuming this was the first save.");
             return;
         }
 
-        console.log("Detected Save Confirmation Arrow. Saving game.");
+        console.log_info("Detected Save Confirmation Arrow. Saving game.");
         pbf_press_button(context, BUTTON_A, 320ms, 200ms);
         context.wait_for_all_requests();
 

@@ -64,25 +64,25 @@ std::optional<std::reference_wrapper<const std::vector<SafariBattleMenuOption>>>
     int balls_remaining
 ) const{
     if (balls_remaining < 1 || balls_remaining > 30){
-        console.log("Invalid number of Safari Balls remaining: " + std::to_string(balls_remaining));
+        console.log_warning("Invalid number of Safari Balls remaining: " + std::to_string(balls_remaining));
         return std::nullopt;
     }
 
     auto iter = m_action_table_by_pokemon.find(pokemon_name);
     if (iter == m_action_table_by_pokemon.end()){
-        console.log("Unknown Pokemon: " + pokemon_name);
+        console.log_warning("Unknown Pokemon: " + pokemon_name);
         return std::nullopt;
     }
 
     const std::vector<std::vector<SafariBattleMenuOption>>& action_table = iter->second;
     if ((size_t)balls_remaining > action_table.size()){
-        console.log("Invalid number of Safari Balls remaining: " + std::to_string(balls_remaining));
+        console.log_warning("Invalid number of Safari Balls remaining: " + std::to_string(balls_remaining));
         return std::nullopt;
     }
 
     const std::vector<SafariBattleMenuOption>& actions = action_table[balls_remaining - 1];
     if (actions.empty()){
-        console.log("No actions available for Pokemon: " + pokemon_name + " with " + std::to_string(balls_remaining) + " Safari Balls remaining.");
+        console.log_info("No actions available for Pokemon: " + pokemon_name + " with " + std::to_string(balls_remaining) + " Safari Balls remaining.");
         return std::nullopt;
     }
 

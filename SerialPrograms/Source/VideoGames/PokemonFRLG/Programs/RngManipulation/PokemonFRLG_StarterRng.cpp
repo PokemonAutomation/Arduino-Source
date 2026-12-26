@@ -302,7 +302,7 @@ bool StarterRng::auto_battle_rival(
         );
         return true;
     }
-    env.log("Battle started. Using first move...");
+    env.log_info("Battle started. Using first move...");
 
     // perform the first move and get through Oak's dialogue,
     // which messes up most detectors when it dims the screen
@@ -322,7 +322,7 @@ bool StarterRng::auto_battle_rival(
         );
         return true;
     }
-    env.log("Oak tutorial dialogue finished. Mashing A...");
+    env.log_info("Oak tutorial dialogue finished. Mashing A...");
 
     // mash A until somebody faints
     BattleOpponentFaintWatcher player_won(COLOR_RED);
@@ -338,10 +338,10 @@ bool StarterRng::auto_battle_rival(
 
     switch(ret3){
     case 0:
-        env.log("Won battle against rival. Watching for level-up stats...");
+        env.log_info("Won battle against rival. Watching for level-up stats...");
         break;
     case 1:
-        env.log("Lost battle against rival.");
+        env.log_info("Lost battle against rival.");
         pbf_mash_button(context, BUTTON_B, 20s); // exit battle and dialogue
         return false;
     default:
@@ -368,13 +368,13 @@ bool StarterRng::auto_battle_rival(
 
     switch(ret4){
     case 0:
-        env.log("Level-up stats detected.");
+        env.log_info("Level-up stats detected.");
         break;
     case 1:
-        env.log("Battle exited without detecting level-up stats");
+        env.log_info("Battle exited without detecting level-up stats");
         return true; // will cause issues with keeping track of level and EVs
     default:
-        env.log("auto_battle_rival(): no recognized state within 2 minutes of winning battle.");
+        env.log_info("auto_battle_rival(): no recognized state within 2 minutes of winning battle.");
         return true;
     }
 
@@ -383,7 +383,7 @@ bool StarterRng::auto_battle_rival(
     VideoOverlaySet overlays(env.console.overlay());
     reader.make_overlays(overlays);
 
-    env.log("Reading stats...");
+    env.log_info("Reading stats...");
     VideoSnapshot screen = env.console.video().snapshot();
     StatReads stats = reader.read_stats(env.logger(), screen);    
 
@@ -401,7 +401,7 @@ bool StarterRng::auto_battle_rival(
 
 bool StarterRng::walk_to_route1_from_lab(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     // exit the lab
-    env.log("Exiting the lab...");
+    env.log_info("Exiting the lab...");
     BlackScreenWatcher black_screen(COLOR_RED);
     context.wait_for_all_requests();
     int ret = run_until<ProControllerContext>(
@@ -420,7 +420,7 @@ bool StarterRng::walk_to_route1_from_lab(SingleSwitchProgramEnvironment& env, Pr
         return true;
     }
 
-    env.log("Lab exited. Walking to Route 1...");
+    env.log_info("Lab exited. Walking to Route 1...");
     pbf_wait(context, 5000ms);
     pbf_move_left_joystick(context, {-1, 0}, 1280ms, 300ms);
     pbf_move_left_joystick(context, {0, +1}, 3150ms, 300ms);
@@ -432,7 +432,7 @@ bool StarterRng::walk_to_route1_from_lab(SingleSwitchProgramEnvironment& env, Pr
 
 bool StarterRng::walk_to_route1_from_home(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     // exit the house
-    env.log("Exiting the house...");
+    env.log_info("Exiting the house...");
     BlackScreenWatcher black_screen(COLOR_RED);
     context.wait_for_all_requests();
     int ret = run_until<ProControllerContext>(
@@ -453,7 +453,7 @@ bool StarterRng::walk_to_route1_from_home(SingleSwitchProgramEnvironment& env, P
         return true;
     }
 
-    env.log("House exited. Walking to Route 1...");
+    env.log_info("House exited. Walking to Route 1...");
     pbf_wait(context, 5s);
     pbf_move_left_joystick(context, {+1, 0}, 1370ms, 300ms);
     pbf_move_left_joystick(context, {0, +1}, 1450ms, 300ms);
@@ -473,13 +473,13 @@ int StarterRng::autolevel_on_route1(
     Pokemon::EVs evyield = {0, 0, 0, 0, 0, 0};
     Pokemon::StatReads stats;
 
-    env.log("Arrived at Route 1.");
+    env.log_info("Arrived at Route 1.");
     bool leftright = true;
     context.wait_for_all_requests();
 
     while (true){
         // trigger encounter
-        env.log("Triggering wild encounters...");
+        env.log_info("Triggering wild encounters...");
         int ret = grass_spin(env.console, context, leftright);
         if (ret < 0){
             send_program_recoverable_error_notification(
@@ -505,7 +505,7 @@ int StarterRng::autolevel_on_route1(
 
         switch (ret2){
         case BattleResult::opponentfainted:
-            env.log("Opponent fainted.");
+            env.log_info("Opponent fainted.");
             evyield.speed++; // always rattata or pidgey
             leftright = !leftright;
 
@@ -522,7 +522,7 @@ int StarterRng::autolevel_on_route1(
 
             switch (ret3){
             case 0:
-                env.log("Level-up stats detected. Reading stats...");
+                env.log_info("Level-up stats detected. Reading stats...");
                 screen = env.console.video().snapshot();      
                 stats = reader.read_stats(env.logger(), screen);
                 update_filters(filters, pokemon, stats, evyield, BASE_STATS);
@@ -537,7 +537,7 @@ int StarterRng::autolevel_on_route1(
                 continue;
             }
         case BattleResult::playerfainted:
-            env.log("Pokemon fainted. Mashing B through dialogues...");
+            env.log_info("Pokemon fainted. Mashing B through dialogues...");
             pbf_mash_button(context, BUTTON_B, 30s); // skip through a few transitions and lots of dialogue
             failed = walk_to_route1_from_home(env, context);
             if (failed){
@@ -577,7 +577,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
     const uint64_t SEED_DELAY = seed_match.seed_delay;
     const SeedButton SEED_BUTTON = seed_match.seed_button;
     const BlackoutButton EXTRA_BUTTON = seed_match.extra_button;
-    env.log("Seed delay: " + std::to_string(SEED_DELAY) + "ms, button mode: " + seed_match.button_mode
+    env.log_info("Seed delay: " + std::to_string(SEED_DELAY) + "ms, button mode: " + seed_match.button_mode
         + ", column: " + seed_match.column_name);
 
     std::string SPECIES;
@@ -608,9 +608,9 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
 
     static const std::set<std::string> SPECIES_LIST = { "bulbasaur", "squirtle", "charmander" };
 
-    env.log("RNG Target: " + std::to_string(STARTER.current_value()));
-    env.log("Target Seed: " + to_hex_string(TARGET_SEED));
-    env.log("Target Advances: " + std::to_string(ADVANCES));
+    env.log_info("RNG Target: " + std::to_string(STARTER.current_value()));
+    env.log_info("Target Seed: " + to_hex_string(TARGET_SEED));
+    env.log_info("Target Advances: " + std::to_string(ADVANCES));
 
     AdvRngSearcher searcher(TARGET_SEED, ADVANCES, AdvRngMethod::Method1);
     AdvPokemonResult target_result = searcher.generate_pokemon();
@@ -635,17 +635,17 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
 
     while (true){
         if (calibration_history.results.size() > 0){
-            env.log("Checking for nonshiny target hit...");
+            env.log_info("Checking for nonshiny target hit...");
             if (have_hit_target(TARGET_SEED, ADVANCES, calibration_history.results.back())){
-                env.log("Target Hit!");
+                env.log_info("Target Hit!");
                 stats.nonshiny++;
                 break;
             }
-            env.log("Missed target.");
+            env.log_info("Missed target.");
         }
 
         if (failed_searches >= 5){
-            env.log("Failed to find any matches 5 times in a row");
+            env.log_error("Failed to find any matches 5 times in a row");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::NO_ERROR_REPORT,
                 "Failed to find any matches 5 times in a row. Check your seed and advances settings.",
@@ -655,7 +655,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         }
 
         if (stats.resets > MAX_RESETS){
-            env.log("Max resets reached.");
+            env.log_info("Max resets reached.");
             break;
         }
 
@@ -688,7 +688,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             FIXED_SEED_OFFSET
         );
 
-        env.log("Resetting Game...");
+        env.log_info("Resetting Game...");
         reset_and_perform_blind_sequence(
             env.console, context, 
             LANGUAGE, PokemonFRLG_RngTarget::starters, 
@@ -704,7 +704,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         bool shiny_found = check_for_shiny(env.console, context, PokemonFRLG_RngTarget::starters);
 
         if (shiny_found){
-            env.log("Shiny found!");
+            env.log_info("Shiny found!");
             stats.shinies++;
             RNG_CALIBRATION.hits.set("Shiny!");
             send_program_notification(
@@ -735,7 +735,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             MAX_HISTORY_LENGTH, calibrations, search_hits, 1
         );
         if (finished){
-            env.log("RNG search finished.");
+            env.log_info("RNG search finished.");
             update_failed_searches(failed_searches, search_hits);
             continue;
         }
@@ -763,13 +763,13 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         if (pokemon.level.size() > 1){
             search_hits = get_search_results(env.console, searcher, filters, SEED_VALUES, ADVANCES, advances_radius, GENDER_THRESHOLD);
             RNG_CALIBRATION.set_hits(search_hits);        
-            env.log("Number of search hits: " + std::to_string(search_hits.size()));
+            env.log_info("Number of search hits: " + std::to_string(search_hits.size()));
             finished = update_history(
                 env.console, uncertain_history, calibration_history, 
                 MAX_HISTORY_LENGTH, calibrations, search_hits, 5
             );            
             if (finished){
-                env.log("RNG search finished.");
+                env.log_info("RNG search finished.");
                 update_failed_searches(failed_searches, search_hits);
                 continue;
             }
@@ -790,7 +790,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         uint16_t MAX_LEVELS = 3;
         while(true){
             if (num_levels > MAX_LEVELS){
-                env.log("RNG search not complete after 3 level-ups.");
+                env.log_info("RNG search not complete after 3 level-ups.");
                 finished = update_history(
                     env.console, uncertain_history, calibration_history, 
                     MAX_HISTORY_LENGTH, calibrations, search_hits, 5, 2, true
@@ -798,8 +798,8 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 break;
             }
 
-            env.log("Level: " + std::to_string(4 + pokemon.level.size()));
-            env.log("Speed EVs: " + std::to_string(pokemon.evs.back().speed));
+            env.log_info("Level: " + std::to_string(4 + pokemon.level.size()));
+            env.log_info("Speed EVs: " + std::to_string(pokemon.evs.back().speed));
 
             int ret2 = autolevel_on_route1(env, context, pokemon, filters, BASE_STATS);
             if (ret2 < 0){
@@ -810,7 +810,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 stats.errors++;
                 break;
             }else if(ret2 == 1){
-                env.log("Wild shiny found!");
+                env.log_info("Wild shiny found!");
                 stats.wildshinies++;
                 send_program_notification(
                     env,
@@ -835,12 +835,12 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 num_levels = pokemon.level.size();
                 search_hits = get_search_results(env.console, searcher, filters, SEED_VALUES, ADVANCES, advances_radius, GENDER_THRESHOLD);
                 RNG_CALIBRATION.set_hits(search_hits);
-                env.log("Number of search hits: " + std::to_string(search_hits.size()));
+                env.log_info("Number of search hits: " + std::to_string(search_hits.size()));
                 update_history(
                     env.console, uncertain_history, calibration_history, 
                     MAX_HISTORY_LENGTH, calibrations, search_hits, 5, 2, true
                 );
-                env.log("RNG search finished.");
+                env.log_info("RNG search finished.");
                 update_failed_searches(failed_searches, search_hits);
                 break;
             }

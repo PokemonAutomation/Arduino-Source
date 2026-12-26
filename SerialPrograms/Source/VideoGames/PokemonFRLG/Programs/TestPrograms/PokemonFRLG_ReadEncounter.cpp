@@ -47,7 +47,7 @@ void ReadEncounter::program(
     SingleSwitchProgramEnvironment& env,
     CancellableScope& scope
 ){
-    env.log(
+    env.log_info(
         "Starting Read Encounter program..."
     );
 
@@ -55,13 +55,13 @@ void ReadEncounter::program(
     VideoOverlaySet overlays(env.console.overlay());
     reader.make_overlays(overlays);
 
-    env.log("Reading name and level...");
+    env.log_info("Reading name and level...");
     VideoSnapshot screen = env.console.video().snapshot();
     PokemonFRLG_WildEncounter encounter = reader.read_encounter(env.logger(), LANGUAGE, screen, {});
 
-    env.log("Name: " + encounter.name);
+    env.log_info("Name: " + encounter.name);
 
-    env.log("Finished reading encounter.", COLOR_BLUE);
+    env.log_info("Finished reading encounter.", COLOR_BLUE);
     scope.wait_for(10s);
 }
 

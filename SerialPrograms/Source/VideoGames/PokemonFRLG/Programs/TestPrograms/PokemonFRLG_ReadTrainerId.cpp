@@ -56,7 +56,7 @@ void ReadTrainerId::program(
     SingleSwitchProgramEnvironment &env,
     CancellableScope& scope
 ){
-    env.log(
+    env.log_info(
         "Starting Read Trainer ID program... Please ensure you are on the Trainer Card."
     );
 
@@ -69,15 +69,15 @@ void ReadTrainerId::program(
     VideoSnapshot screen = env.console.video().snapshot();
     bool trainercard = detector.detect(screen);
     if (trainercard){
-        env.log("Trainer Card detected.", COLOR_BLUE);
+        env.log_info("Trainer Card detected.", COLOR_BLUE);
     }else{
-        env.log("Trainer Card not detected!", COLOR_RED);
+        env.log_warning("Trainer Card not detected!");
     }
-    env.log("Reading TID...");
+    env.log_info("Reading TID...");
     uint16_t tid = reader.read_tid(env.logger(), LANGUAGE, screen);
-    env.log("TID: " + std::to_string(tid));
+    env.log_info("TID: " + std::to_string(tid));
 
-    env.log("Finished Reading TID. Verification boxes are on overlay.",
+    env.log_info("Finished Reading TID. Verification boxes are on overlay.",
                     COLOR_BLUE);
     scope.wait_for(10s);
 }

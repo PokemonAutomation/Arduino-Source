@@ -138,7 +138,7 @@ PickupFarmer::PickupFarmer()
 namespace{
 
 void walk_to_route1(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    env.log("Walking to Route 1.");
+    env.log_info("Walking to Route 1.");
     // left a couple of steps
     pbf_move_left_joystick(context, {-1, 0}, 800ms, 100ms);
     // down to the tall grass
@@ -150,7 +150,7 @@ void walk_to_route1(SingleSwitchProgramEnvironment& env, ProControllerContext& c
 }
 
 void walk_to_route22(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    env.log("Walking to Route 22.");
+    env.log_info("Walking to Route 22.");
     // left a few steps
     pbf_move_left_joystick(context, {-1, 0}, 900ms, 200ms);
     // up to the bush
@@ -167,7 +167,7 @@ void walk_to_route22(SingleSwitchProgramEnvironment& env, ProControllerContext& 
 }
 
 void take_pickup_items(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    env.log("Collecting items from party.");
+    env.log_info("Collecting items from party.");
     open_party_menu_from_overworld(env.console, context);
     pbf_move_left_joystick(context, {+1, 0}, 200ms, 300ms); // move to slot 2
 
@@ -270,7 +270,7 @@ void PickupFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCon
             shiny_found = (ret == 1);
             if (ret < 0){
                 failed_encounter = true;
-                env.log("Failed to trigger encounter: traveling back to PokeCenter");
+                env.log_warning("Failed to trigger encounter: traveling back to PokeCenter");
                 errors++;
                 if (errors >= 5){
                     OperationFailedExceptionWithScreenshot::fire(
@@ -288,7 +288,7 @@ void PickupFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCon
             }
 
             if (shiny_found && !IGNORE_SHINIES){
-                env.log("Shiny found!");
+                env.log_info("Shiny found!");
                 stats.shinies++;
                 VideoSnapshot screen = env.console.video().snapshot();
                 send_program_notification(

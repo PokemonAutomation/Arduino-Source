@@ -102,7 +102,7 @@ std::string BoxCellReader::read_name(Logger& logger, Language language, const Im
             }
         }
     }
-    logger.log("Failed to read box species name unambiguously.", COLOR_RED);
+    logger.warning("Failed to read box species name unambiguously.");
     return "";
 }
 
@@ -123,7 +123,7 @@ int BoxCellReader::read_level(Logger& logger, const ImageViewRGB32& screen) cons
             return level;
         }
     }
-    logger.log("Failed to read box level.", COLOR_RED);
+    logger.warning("Failed to read box level.");
     return -1;
 }
 

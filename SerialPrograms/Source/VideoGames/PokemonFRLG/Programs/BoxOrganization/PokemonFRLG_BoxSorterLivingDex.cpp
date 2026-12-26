@@ -118,18 +118,18 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
     env.update_stats();
     save_boxes_data_to_json(scan.boxes_data, "frlg-living-dex-box-order.json");
     save_boxes_data_to_json(boxes_sorted, "frlg-living-dex-box-order-sorted.json");
-    env.log("Saved current and organized box catalogues.");
+    env.log_info("Saved current and organized box catalogues.");
 
     if (DRY_RUN){
-        env.log("Dry run complete.");
+        env.log_info("Dry run complete.");
     }else{
-        env.log("Start living dex organization...");
+        env.log_info("Start living dex organization...");
         execute_box_sorting_plan(env, context, plan, scan.cursor, scan.mode);
     }
 
     const std::string missing_path = "frlg-living-dex-missing-pokemon.txt";
     string_to_file(missing_path, make_missing_living_dex_report(boxes_sorted, living_dex_order));
-    env.log("Saved missing Pokemon list to " + missing_path + ".");
+    env.log_info("Saved missing Pokemon list to " + missing_path + ".");
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);
 }
 
