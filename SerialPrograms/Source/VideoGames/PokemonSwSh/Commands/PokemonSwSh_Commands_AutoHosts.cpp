@@ -98,11 +98,11 @@ void accept_FRs(
 
     //  Return to Switch Home menu. (or game)
     if (console.video().snapshot()){
-        console.log("Entering game using inference...");
+        console.log_info("Entering game using inference...");
         pbf_press_button(context, BUTTON_HOME, 160ms, 1440ms);
         NintendoSwitch::resume_game_from_home(console, context);
     }else{
-        console.log("Entering game without inference...", COLOR_RED);
+        console.log_warning("Entering game without inference...");
         settings_to_enter_game_den_lobby(
             context,
             tolerate_system_update_window_slow, false,

@@ -254,10 +254,10 @@ void PathReader::read_path(
 ){
     PathMap path;
     if (MaxLairInternal::read_path(env, stream, context, path, m_path)){
-        stream.log("Path Detection:\n" + path.dump(), COLOR_BLUE);
+        stream.log_info("Path Detection:\n" + path.dump(), COLOR_BLUE);
         state.path = path;
     }else{
-        stream.log("Path Detection: Failed", COLOR_RED);
+        stream.log_warning("Path Detection: Failed");
     }
 }
 
@@ -272,13 +272,13 @@ void PathReader::read_side(
     int8_t path_side = MaxLairInternal::read_side(extract_box_reference(screen, m_path));
     switch (path_side){
     case 0:
-        logger.log("Path Detection: Left side", COLOR_BLUE);
+        logger.info("Path Detection: Left side", COLOR_BLUE);
         break;
     case 1:
-        logger.log("Path Detection: Right side", COLOR_BLUE);
+        logger.info("Path Detection: Right side", COLOR_BLUE);
         break;
     default:
-        logger.log("Path Detection: Unable to read.", COLOR_RED);
+        logger.warning("Path Detection: Unable to read.");
         dump_image(logger, MODULE_NAME, "ReadPathSide", screen);
         break;
     }

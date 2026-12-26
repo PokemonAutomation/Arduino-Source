@@ -257,7 +257,7 @@ std::vector<PathNode> select_path(
     std::vector<std::vector<PathNode>> paths = generate_paths(pathmap, wins, path_side);
     if (paths.empty()){
         if (logger){
-            logger->log("No available paths due to read errors.", COLOR_RED);
+            logger->warning("No available paths due to read errors.");
         }
         return {};
     }
@@ -280,7 +280,7 @@ std::vector<PathNode> select_path(
         str += "\n";
     }
     if (logger){
-        logger->log(str);
+        logger->debug(str);
     }
 
     return std::move(rank.begin()->second);

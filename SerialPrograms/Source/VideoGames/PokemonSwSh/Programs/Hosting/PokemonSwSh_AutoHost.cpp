@@ -140,7 +140,7 @@ void run_autohost(
         connect_to_internet_delay
     )){
         stats.add_timeout();
-        env.log("Timed out waiting for internet connection. Skipping raid.", COLOR_RED);
+        env.log_warning("Timed out waiting for internet connection. Skipping raid.");
         return;
     }
 
@@ -159,7 +159,7 @@ void run_autohost(
             case DenMonReadResults::PURPLE_BEAM:
                 break;
             default:
-                console.log("Failed to detect den lobby. Skipping raid.", COLOR_RED);
+                console.log_warning("Failed to detect den lobby. Skipping raid.");
                 return;
             }
         }
@@ -169,7 +169,7 @@ void run_autohost(
             code = raid_code->get_code();
         }
         if (!code.empty()){
-            env.log("Next Raid Code: " + code);
+            env.log_info("Next Raid Code: " + code);
             pbf_press_button(context, BUTTON_PLUS, 40ms, 1160ms);
             FastCodeEntry::numberpad_enter_code(console, context, false, code, true);
             pbf_wait(context, 1440ms);
@@ -211,10 +211,10 @@ void run_autohost(
             {black_screen}
         );
         if (ret == 0){
-            env.log("Raid has Started!", COLOR_BLUE);
+            env.log_info("Raid has Started!", COLOR_BLUE);
             stats.add_raid(raid_state.raiders());
         }else{
-            env.log("Timed out waiting for raid to start.", COLOR_RED);
+            env.log_warning("Timed out waiting for raid to start.");
             stats.add_timeout();
         }
     }else{

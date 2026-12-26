@@ -24,7 +24,7 @@ int8_t select_starter(
     size_t player_index,
     const std::string options[3]
 ){
-    logger.log(
+    logger.debug(
         "Player " + std::to_string(player_index) +
         ": Choosing a starter... State =>\n" + state.dump(),
         COLOR_PURPLE
@@ -34,7 +34,7 @@ int8_t select_starter(
 
     std::vector<const Pokemon*> bosses = get_boss_candidates(state);
     if (bosses.empty()){
-        logger.log("Cannot pick a starter since there are no boss candidates.", COLOR_RED);
+        logger.warning("Cannot pick a starter since there are no boss candidates.");
         return 0;
     }
 
@@ -53,7 +53,7 @@ int8_t select_starter(
         rank.emplace(score, c);
     }
     if (rank.empty()){
-        logger.log("Cannot pick a starter since none of the choices could be read.", COLOR_RED);
+        logger.warning("Cannot pick a starter since none of the choices could be read.");
         return 0;
     }
 
@@ -61,7 +61,7 @@ int8_t select_starter(
     for (const auto& item : rank){
         dump += std::to_string(item.first) + " : " + options[item.second] + "\n";
     }
-    logger.log(dump);
+    logger.debug(dump);
 
     return rank.begin()->second;
 }

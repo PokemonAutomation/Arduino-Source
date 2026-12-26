@@ -127,19 +127,19 @@ void ShinyHuntAutonomousBerryTree::program(SingleSwitchProgramEnvironment& env, 
 
             switch (result){
             case 0:
-                env.log("Unexpected battle menu.", COLOR_RED);
+                env.log_warning("Unexpected battle menu.");
                 stats.add_error();
                 env.update_stats();
                 pbf_mash_button(context, BUTTON_B, 1000ms);
                 run_away(env.console, context, EXIT_BATTLE_TIMEOUT0);
                 continue;
             case 1:
-                env.log("Battle started!");
+                env.log_info("Battle started!");
                 break;
             default:
                 stats.add_error();
                 env.update_stats();
-                env.log("Timed out.");
+                env.log_warning("Timed out.");
                 continue;
             }
         }

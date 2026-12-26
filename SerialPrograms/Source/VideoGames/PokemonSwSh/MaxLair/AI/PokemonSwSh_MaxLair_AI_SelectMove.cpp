@@ -102,14 +102,14 @@ std::pair<uint8_t, bool> select_move_ai(
             : self->move(slot).name();
         move_dump += "\n";
     }
-    logger.log(move_dump);
+    logger.debug(move_dump);
 
     if (rank.empty()){
-        logger.log("Unable to calculate moves. Picking a random move...", COLOR_RED);
+        logger.warning("Unable to calculate moves. Picking a random move...");
         return {(uint8_t)random(0, 3), false};
     }
     if (rank.begin()->first < 0){
-        logger.log("No viable moves found. Picking a random move...", COLOR_RED);
+        logger.warning("No viable moves found. Picking a random move...");
         return {(uint8_t)random(0, 3), false};
     }
 
@@ -126,27 +126,27 @@ std::pair<uint8_t, bool> select_move(
     const GlobalState& state,
     size_t player_index
 ){
-    logger.log(
+    logger.debug(
         "Player " + std::to_string(player_index) +
         ": Selecting a move... State =>\n" + state.dump(),
         COLOR_PURPLE
     );
 
     if (state.opponent.empty()){
-        logger.log("Don't know who the opponent is. Picking a random move...", COLOR_RED);
+        logger.warning("Don't know who the opponent is. Picking a random move...");
         return {(uint8_t)random(0, 3), false};
     }
 
     const PlayerState& player = state.players[player_index];
     const MaxLairMon* self = get_maxlair_mon_nothrow(player.pokemon);
     if (self == nullptr){
-        logger.log("Don't know what you are. Picking a random move...", COLOR_RED);
+        logger.warning("Don't know what you are. Picking a random move...");
         return {(uint8_t)random(0, 3), false};
     }
 
     std::pair<uint8_t, bool> result = select_move_ai(logger, state, player_index);
     if (player.move_blocked[result.first]){
-        logger.log("AI picked an unusable move. Picking random move to avoid hanging...", COLOR_RED);
+        logger.warning("AI picked an unusable move. Picking random move to avoid hanging...");
         return {(uint8_t)random(0, 3), false};
     }
 

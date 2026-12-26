@@ -26,7 +26,7 @@ AdventureResult run_adventure(
     size_t boss_slot,
     AdventureRuntime& runtime
 ){
-    env.log("Starting new adventure...");
+    env.log_info("Starting new adventure...");
     env.update_stats();
 
     send_status_notification(env, runtime);
@@ -62,7 +62,7 @@ AdventureResult run_adventure(
                 WriteSpinLock lg(lock);
                 std::pair<uint64_t, std::string> status = state_tracker.dump();
                 if (status.first > epoch){
-                    console.log("State Tracker\n" + status.second);
+                    console.log_info("State Tracker\n" + status.second);
                     epoch = status.first;
                 }
             }
@@ -78,17 +78,17 @@ AdventureResult run_adventure(
             case StateMachineAction::KEEP_GOING:
                 continue;
             case StateMachineAction::DONE_WITH_ADVENTURE:
-                env.log("End of adventure.", COLOR_PURPLE);
+                env.log_info("End of adventure.", COLOR_PURPLE);
                 return;
             case StateMachineAction::STOP_PROGRAM:
-                env.log("End of adventure. Stop program requested...", COLOR_PURPLE);
+                env.log_info("End of adventure. Stop program requested...", COLOR_PURPLE);
                 if (runtime.go_home_when_done){
                     pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY_SAFE0);
                 }
                 stop.store(true, std::memory_order_release);
                 return;
             case StateMachineAction::RESET_RECOVER:
-                env.log("Error detected. Attempting to correct by resetting...", COLOR_RED);
+                env.log_warning("Error detected. Attempting to correct by resetting...");
                 runtime.session_stats.add_error();
                 error.store(true, std::memory_order_release);
                 pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY_SAFE0);
@@ -146,7 +146,7 @@ void loop_adventures(
         //  Touch the date.
         if (TOUCH_DATE_INTERVAL.ok_to_touch_now()){
             env.run_in_parallel<ProController>(scope, [&](ConsoleHandle& console, ProControllerContext& context){
-                env.log("Touching date to prevent rollover.");
+                env.log_info("Touching date to prevent rollover.");
                 pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY_SAFE0);
                 touch_date_from_home(console, context, ConsoleSettings::instance().SETTINGS_TO_HOME_DELAY0);
                 resume_game_back_out(console, context, ConsoleSettings::instance().TOLERATE_SYSTEM_UPDATE_MENU_FAST, 5000ms);
@@ -174,7 +174,7 @@ void loop_adventures(
                     "Failed to start adventure 10 times in the row."
                 );
             }
-            env.log("Failed to start adventure. Resetting all Switches...", COLOR_RED);
+            env.log_warning("Failed to start adventure. Resetting all Switches...");
             env.run_in_parallel<ProController>(scope, [&](ConsoleHandle& console, ProControllerContext& context){
                 pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY_SAFE0);
                 reset_game_from_home_with_inference(console, context, ConsoleSettings::instance().TOLERATE_SYSTEM_UPDATE_MENU_FAST);

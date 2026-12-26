@@ -95,7 +95,7 @@ void PokeJobsFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerC
     for (uint32_t c = 0; c < SKIPS; c++){
         if (MAX_YEAR <= year){
             // Roll back to 2001
-            env.log("Rolling back!");
+            env.log_info("Rolling back!");
             ssf_press_button_ptv(context, BUTTON_B, 80ms);
             ssf_press_button(context, BUTTON_HOME, GameSettings::instance().GAME_TO_HOME_DELAY_FAST0, 160ms);
             home_roll_date_enter_game_autorollback(env.console, context, year);
@@ -108,39 +108,39 @@ void PokeJobsFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerC
 
         // Start new jobs
         for (uint32_t j = 1; j <= CONCURRENCY; j++){
-            env.log("Starting job #" + tostr_u_commas(j) + " in year " + tostr_u_commas(2000 + year));
+            env.log_info("Starting job #" + tostr_u_commas(j) + " in year " + tostr_u_commas(2000 + year));
 
             // Enter Poke Jobs
             enter_jobs(context, MENU_INDEX);
 
             // Select first Poke Job
-            env.log("#### Select first " + STRING_POKEJOB);
+            env.log_debug("#### Select first " + STRING_POKEJOB);
             pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
             pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
             pbf_press_button(context, BUTTON_A, 80ms, 3000ms);
 
             // Select all Pokemons
-            env.log("#### Select all");
+            env.log_debug("#### Select all");
             pbf_press_button(context, BUTTON_X, 80ms, 720ms);
 
             // Send to Poke Job
-            env.log("#### Send to " + STRING_POKEJOB);
+            env.log_debug("#### Send to " + STRING_POKEJOB);
             pbf_press_button(context, BUTTON_B, 80ms, 2000ms);
             pbf_mash_button(context, BUTTON_A, 6000ms); // Mash until animation starts
 
             // Wait for animation to end and exit Poke Jobs
-            env.log("#### Exit " + STRING_POKEJOB + "s");
+            env.log_debug("#### Exit " + STRING_POKEJOB + "s");
             pbf_mash_button(context, BUTTON_B, 5000ms);
         }
 
-        env.log("Skipping one year...");
+        env.log_info("Skipping one year...");
 
         // Go to home menu
-        env.log("#### Go to Switch home menu");
+        env.log_debug("#### Go to Switch home menu");
         ssf_press_button(context, BUTTON_HOME, GameSettings::instance().GAME_TO_HOME_DELAY_FAST0, 160ms);
 
         // Skip frame
-        env.log("#### Skip frame");
+        env.log_debug("#### Skip frame");
         home_roll_date_enter_game_autorollback(env.console, context, year);
         pbf_mash_button(context, BUTTON_B, 1000ms);
 
@@ -150,19 +150,19 @@ void PokeJobsFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerC
 
         // Complete jobs
         for (uint32_t j = 1; j <= CONCURRENCY; j++){
-            env.log("Completing job #" + tostr_u_commas(j) + " in year " + tostr_u_commas(2000 + year));
+            env.log_info("Completing job #" + tostr_u_commas(j) + " in year " + tostr_u_commas(2000 + year));
 
             // Enter Poke Jobs
             enter_jobs(context, MENU_INDEX);
 
             // Select first Poke Job
-            env.log("#### Select first " + STRING_POKEJOB);
+            env.log_debug("#### Select first " + STRING_POKEJOB);
             pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
             pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
             pbf_press_button(context, BUTTON_A, 80ms, 10000ms); // Wait for animation to complete
 
             // Skip through wall of text and exit
-            env.log("#### Exit " + STRING_POKEJOB + "s");
+            env.log_debug("#### Exit " + STRING_POKEJOB + "s");
             pbf_mash_button(context, BUTTON_B, MASH_B_DURATION0);
         }
     }

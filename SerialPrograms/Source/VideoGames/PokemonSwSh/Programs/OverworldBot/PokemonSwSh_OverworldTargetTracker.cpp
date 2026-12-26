@@ -134,14 +134,13 @@ void OverworldTargetTracker::populate_targets(
 
 bool OverworldTargetTracker::save_target(std::multimap<double, OverworldTarget>::iterator target){
 #if 1
-    m_logger.log(
+    m_logger.debug(
         std::string("Best Target: ") +
         (target->second.mark == OverworldMark::EXCLAMATION_MARK ? "Exclamation" : "Question") +
         " at [" +
         tostr_default(target->second.delta_x) + " , " +
         tostr_default(-target->second.delta_y) + "], alpha = " +
-        tostr_default(target->first),
-        COLOR_ORANGE
+        tostr_default(target->first)
     );
 #endif
 //    WriteSpinLock lg(m_lock, "OverworldTargetTracker::save_target()");

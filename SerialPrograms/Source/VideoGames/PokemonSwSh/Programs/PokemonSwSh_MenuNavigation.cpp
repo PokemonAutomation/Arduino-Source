@@ -41,7 +41,7 @@ void navigate_to_menu_app(
             stream
         );
     }
-    stream.log("Detect menu cursor at " + std::to_string(cur_app_index) + ".");
+    stream.log_debug("Detect menu cursor at " + std::to_string(cur_app_index) + ".");
 
     const int cur_row = cur_app_index / 5;
     const int cur_col = cur_app_index % 5;
@@ -88,22 +88,22 @@ void menus_to_mainmenu(VideoStream& stream, ProControllerContext& context){
         );
         switch (ret){
         case 0:
-            stream.log("Detected Overworld...", COLOR_BLUE);
+            stream.log_debug("Detected Overworld...", COLOR_BLUE);
             pbf_press_button(context, BUTTON_X, 160ms, 40ms);
             continue;
         case 1:
-            stream.log("Detected Main Menu...", COLOR_BLUE);
+            stream.log_debug("Detected Main Menu...", COLOR_BLUE);
             return;
         case 2:
-            stream.log("Detected Party Menu...", COLOR_BLUE);
+            stream.log_debug("Detected Party Menu...", COLOR_BLUE);
             pbf_press_button(context, BUTTON_B, 160ms, 40ms);
             continue;
         case 3:
-            stream.log("Detected Box System...", COLOR_BLUE);
+            stream.log_debug("Detected Box System...", COLOR_BLUE);
             pbf_press_button(context, BUTTON_B, 160ms, 40ms);
             continue;
         default:
-            stream.log("menus_to_mainmenu(): No recognized state after 30 seconds.", COLOR_RED);
+            stream.log_warning("menus_to_mainmenu(): No recognized state after 30 seconds.");
             pbf_mash_button(context, BUTTON_B, 5000ms);
         }
     }while (current_time() < deadline);
@@ -136,23 +136,23 @@ void menus_to_boxsystem(VideoStream& stream, ProControllerContext& context){
         context.wait_for(100ms);
         switch (ret){
         case 0:
-            stream.log("Detected Overworld...", COLOR_BLUE);
+            stream.log_debug("Detected Overworld...", COLOR_BLUE);
             pbf_press_button(context, BUTTON_X, 160ms, 40ms);
             continue;
         case 1:
-            stream.log("Detected Main Menu...", COLOR_BLUE);
+            stream.log_debug("Detected Main Menu...", COLOR_BLUE);
             navigate_to_menu_app(stream, context, POKEMON_APP_INDEX);
             pbf_press_button(context, BUTTON_A, 160ms, 40ms);
             continue;
         case 2:
-            stream.log("Detected Party Menu...", COLOR_BLUE);
+            stream.log_debug("Detected Party Menu...", COLOR_BLUE);
             pbf_press_button(context, BUTTON_R, 160ms, 40ms);
             continue;
         case 3:
-            stream.log("Detected Box System...", COLOR_BLUE);
+            stream.log_debug("Detected Box System...", COLOR_BLUE);
             return;
         default:
-            stream.log("menus_to_boxsystem(): No recognized state after 30 seconds.", COLOR_RED);
+            stream.log_warning("menus_to_boxsystem(): No recognized state after 30 seconds.");
             pbf_mash_button(context, BUTTON_B, 10000ms);
         }
     }while (current_time() < deadline);
@@ -167,7 +167,7 @@ void menus_to_boxsystem(VideoStream& stream, ProControllerContext& context){
 
 void save_game(VideoStream& stream, ProControllerContext& context){
     context.wait_for_all_requests();
-    stream.log("Save game.");
+    stream.log_info("Save game.");
     stream.overlay().add_log("Save game", COLOR_WHITE);
 
     WallClock deadline = current_time() + std::chrono::minutes(2);
@@ -189,25 +189,25 @@ void save_game(VideoStream& stream, ProControllerContext& context){
         );
         switch (ret){
         case 0:
-            stream.log("Detected Overworld...", COLOR_BLUE);
+            stream.log_debug("Detected Overworld...", COLOR_BLUE);
             if (seen_save_menu){
-                stream.log("Detected Overworld. Successfully saved.", COLOR_BLUE);
+                stream.log_info("Detected Overworld. Successfully saved.", COLOR_BLUE);
                 return;
             }
 
             pbf_press_button(context, BUTTON_X, 160ms, 40ms);
             continue;
         case 1:
-            stream.log("Detected Main Menu...", COLOR_BLUE);
+            stream.log_debug("Detected Main Menu...", COLOR_BLUE);
             pbf_press_button(context, BUTTON_R, 80ms, 2000ms);
             continue;
         case 2:
-            stream.log("Detected Save Menu...", COLOR_BLUE);
+            stream.log_debug("Detected Save Menu...", COLOR_BLUE);
             seen_save_menu = true;
             pbf_mash_button(context, BUTTON_A, 500ms);
             continue;
         default:
-            stream.log("save_game(): No recognized state after 30 seconds.", COLOR_RED);
+            stream.log_warning("save_game(): No recognized state after 30 seconds.");
             pbf_mash_button(context, BUTTON_B, 5000ms);
         }
     }while (current_time() < deadline);

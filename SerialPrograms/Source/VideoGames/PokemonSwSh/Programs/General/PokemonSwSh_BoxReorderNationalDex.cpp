@@ -56,7 +56,7 @@ uint16_t move_to_location(Logger& logger, ProControllerContext& context, uint16_
     std::ostringstream ss;
     ss << "Moving from location index " << from << "(" << from_box << "/" << from_row << "/" << from_column << ")";
     ss << " to location index " << to << "(" << to_box << "/" << to_row << "/" << to_column << ")";
-    logger.log(ss.str());
+    logger.info(ss.str());
 
     int difference_box = to_box - from_box;
     int difference_row = to_row - from_row;
@@ -219,7 +219,7 @@ void BoxReorderNationalDex::program(SingleSwitchProgramEnvironment& env, ProCont
 
         std::ostringstream ss;
         ss << "Swapping " << current_order[unsorted_location] << " at location index " << unsorted_location << " and " << current_order[sorted_location] << " at location index " << sorted_location;
-        env.console.log(ss.str());
+        env.console.log_info(ss.str());
         // Move the cursor to the unsorted_location
         current_location = move_to_location(env.console, context, current_location, unsorted_location);
         // Press A to grab the pokemon

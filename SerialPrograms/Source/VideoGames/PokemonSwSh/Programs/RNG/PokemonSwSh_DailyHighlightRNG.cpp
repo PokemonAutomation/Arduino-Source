@@ -209,7 +209,7 @@ void DailyHighlightRNG::interact_with_trader(SingleSwitchProgramEnvironment& env
 
 void DailyHighlightRNG::buy_highlight(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     // The player is expected to be in main dialog of the trader
-    env.log("Buying Highlight.");
+    env.log_info("Buying Highlight.");
     env.console.overlay().add_log("Buying Highlight!", COLOR_WHITE);
     pbf_press_dpad(context, DPAD_DOWN, 160ms, 160ms);
 
@@ -248,7 +248,7 @@ void DailyHighlightRNG::navigate_to_party(SingleSwitchProgramEnvironment& env, P
 }
 
 void DailyHighlightRNG::save_game(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    env.log("Saving.");
+    env.log_info("Saving.");
     env.console.overlay().add_log("Saving!", COLOR_WHITE);
     pbf_press_button(context, BUTTON_X, 80ms, GameSettings::instance().OVERWORLD_TO_MENU_DELAY0);
     pbf_wait(context, 200ms);
@@ -259,7 +259,7 @@ void DailyHighlightRNG::save_game(SingleSwitchProgramEnvironment& env, ProContro
 }
 
 uint8_t DailyHighlightRNG::calibrate_num_npc_from_party(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Pokemon::Xoroshiro128Plus& rng){
-    env.log("Calibrating NPC count.");
+    env.log_info("Calibrating NPC count.");
     env.console.overlay().add_log("Calibrating NPC count.", COLOR_WHITE);
 
     DailyHighlightRNG_Descriptor::Stats& stats = env.current_stats<DailyHighlightRNG_Descriptor::Stats>();
@@ -269,7 +269,7 @@ uint8_t DailyHighlightRNG::calibrate_num_npc_from_party(SingleSwitchProgramEnvir
     size_t finished_calibration_steps = 0;
     std::vector<size_t> npc_counts(max_expected_npcs, 0);
     while (finished_calibration_steps < calibration_repeats){
-        env.log("Calibration: " + std::to_string(finished_calibration_steps+1) + "/" + std::to_string(calibration_repeats));
+        env.log_info("Calibration: " + std::to_string(finished_calibration_steps+1) + "/" + std::to_string(calibration_repeats));
         env.console.overlay().add_log("Calibration: " + std::to_string(finished_calibration_steps+1) + "/" + std::to_string(calibration_repeats), COLOR_WHITE);
 
         return_to_overworld(env, context);
@@ -309,18 +309,18 @@ uint8_t DailyHighlightRNG::calibrate_num_npc_from_party(SingleSwitchProgramEnvir
 
         // Add another calibration round if multiple npcs counts are possible
         if (possible_choices > 1){
-            env.log("NPC count is ambiguous.");
+            env.log_info("NPC count is ambiguous.");
             env.console.overlay().add_log("NPC count is ambiguous. Repeat calibration.", COLOR_WHITE);
             continue;
         }
 
-        env.console.log("Calculated there are " + std::to_string(num_npcs) + " NPCs.");
+        env.console.log_info("Calculated there are " + std::to_string(num_npcs) + " NPCs.");
         env.console.overlay().add_log(std::to_string(num_npcs) + " NPCs", COLOR_WHITE);
         npc_counts[num_npcs]++;
         finished_calibration_steps++;
 
         if (npc_counts[num_npcs] >= calibration_threshold){
-            env.console.log("Final Calibration: " + std::to_string(num_npcs) + " NPCs.");
+            env.console.log_info("Final Calibration: " + std::to_string(num_npcs) + " NPCs.");
             env.console.overlay().add_log("Final Calibration: " + std::to_string(num_npcs) + " NPCs", COLOR_WHITE);
 
             return num_npcs;
@@ -355,7 +355,7 @@ size_t DailyHighlightRNG::calculate_target(SingleSwitchProgramEnvironment& env, 
         for (auto& range : ranges){
             if (range.first <= highlight_roll && range.second >= highlight_roll){
                 found_advance_amount = true;
-                env.console.log("Target highlight roll: " + std::to_string(highlight_roll));
+                env.console.log_info("Target highlight roll: " + std::to_string(highlight_roll));
             }
         }
         
@@ -369,7 +369,7 @@ size_t DailyHighlightRNG::calculate_target(SingleSwitchProgramEnvironment& env, 
 }
 
 void DailyHighlightRNG::prepare_game_state(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    env.log("Prepare player position.");
+    env.log_info("Prepare player position.");
     env.console.overlay().add_log("Reset Player Position.", COLOR_WHITE);
     
     // Open map
@@ -388,7 +388,7 @@ void DailyHighlightRNG::prepare_game_state(SingleSwitchProgramEnvironment& env, 
 
 void DailyHighlightRNG::return_to_overworld(SingleSwitchProgramEnvironment& env, ProControllerContext& context, bool wait_after_detection){
     context.wait_for_all_requests();
-    env.console.log("Returning to the overworld.");
+    env.console.log_info("Returning to the overworld.");
     YCommIconWatcher y_comm_icon_detector;
     int ret = run_until<ProControllerContext>(
         env.console, context,
@@ -473,7 +473,7 @@ void DailyHighlightRNG::program(SingleSwitchProgramEnvironment& env, ProControll
         stats.iterations++;
         env.update_stats();
         send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE);
-        env.console.log("Daily Highlight RNG iteration: " + std::to_string(iterations));
+        env.console.log_info("Daily Highlight RNG iteration: " + std::to_string(iterations));
         env.console.overlay().add_log("Iteration: " + std::to_string(iterations), COLOR_WHITE);
 
         if (SAVE_INTERVAL > 0 && iterations % SAVE_INTERVAL == 0){
@@ -500,12 +500,12 @@ void DailyHighlightRNG::program(SingleSwitchProgramEnvironment& env, ProControll
 
         // (Re-)Find RNG state
         if (assumed_successful_iterations <= 0){
-            env.log("Finding initial rng state.");
+            env.log_info("Finding initial rng state.");
             env.console.overlay().add_log("Initial RNG state:", COLOR_WHITE);
             rng = Xoroshiro128Plus(find_rng_state(env.console, context, SAVE_SCREENSHOTS, LOG_VALUES));
             stats.reads++;
         }else{
-            env.log("Refinding rng state.");
+            env.log_info("Refinding rng state.");
             env.console.overlay().add_log("New RNG state:", COLOR_WHITE);
             rng = Xoroshiro128Plus(refind_rng_state(env.console, context, rng.get_state(), 0, MAX_UNKNOWN_ADVANCES, SAVE_SCREENSHOTS, LOG_VALUES));
             stats.reads++;
@@ -550,7 +550,7 @@ void DailyHighlightRNG::program(SingleSwitchProgramEnvironment& env, ProControll
 
         // Do required advances
         size_t target_advances = calculate_target(env, rng.get_state(), num_npcs, HIGHLIGHT_SELECTION.all_slugs());
-        env.console.log("Needed advances: " + std::to_string(target_advances));
+        env.console.log_info("Needed advances: " + std::to_string(target_advances));
         do_rng_advances(env.console, context, rng, target_advances, ADVANCE_PRESS_DURATION, ADVANCE_RELEASE_DURATION);
 
         // Talk to NPC and buy highlight

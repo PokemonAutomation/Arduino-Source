@@ -27,7 +27,7 @@ void run_select_pokemon(
 
     state.adventure_started = true;
 
-    stream.log("Switch " + std::to_string(console_index) + "'s turn to select.");
+    stream.log_info("Switch " + std::to_string(console_index) + "'s turn to select.");
 
     //  Wait for the screen to finish loading.
     context.wait_for(std::chrono::milliseconds(500));
@@ -78,7 +78,7 @@ void run_select_pokemon(
 
     //  Make your selection.
     int8_t selection = select_starter(stream.logger(), inferred, player_index, options);
-    stream.log("Choosing option " + std::to_string((int)selection) + ".", COLOR_PURPLE);
+    stream.log_info("Choosing option " + std::to_string((int)selection) + ".", COLOR_PURPLE);
     switch (selection){
     case 0:
         pbf_press_dpad(context, DPAD_UP, 80ms, 400ms);

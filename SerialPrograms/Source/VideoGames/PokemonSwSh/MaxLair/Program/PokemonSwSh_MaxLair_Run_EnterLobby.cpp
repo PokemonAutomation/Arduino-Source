@@ -125,7 +125,7 @@ std::shared_ptr<const ImageRGB32> enter_lobby(
 
         //  If we detected the dialog arrow, we need to disambiguate.
         while (ret == 2){
-            stream.log("Detected selection arrow.");
+            stream.log_debug("Detected selection arrow.");
 
             //  Wait for screen to settle.
             context.wait_for(250ms);
@@ -139,7 +139,7 @@ std::shared_ptr<const ImageRGB32> enter_lobby(
             arrow_count++;
             ImageStats ore_stats = image_stats(extract_box_reference(screen, ore_box));
             if (is_solid(ore_stats, {0.594724, 0.405276, 0.})){
-                stream.log("Need to pay ore.", COLOR_PURPLE);
+                stream.log_info("Need to pay ore.", COLOR_PURPLE);
 
                 arrow_count = 0;
                 ImageRGB32 image = to_blackwhite_rgb32_range(
@@ -168,7 +168,7 @@ std::shared_ptr<const ImageRGB32> enter_lobby(
                 }
             }else if (arrow_count == 2){
                 //  Select a boss.
-                stream.log("Detected boss selection.");
+                stream.log_debug("Detected boss selection.");
                 if (boss_slot > 0){
                     for (size_t c = 1; c < boss_slot; c++){
                         pbf_press_dpad(context, DPAD_DOWN, 160ms, 400ms);
@@ -186,12 +186,12 @@ std::shared_ptr<const ImageRGB32> enter_lobby(
 
         switch (ret){
         case 0:
-            stream.log("Detected overworld.");
+            stream.log_debug("Detected overworld.");
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             continue;
 
         case 1:
-            stream.log("Detected dialog prompt.");
+            stream.log_debug("Detected dialog prompt.");
             pbf_press_button(context, BUTTON_B, 160ms, 840ms);
             continue;
 
@@ -199,7 +199,7 @@ std::shared_ptr<const ImageRGB32> enter_lobby(
             continue;
 
         case 3:{
-            stream.log("Detected save dialog.");
+            stream.log_debug("Detected save dialog.");
             context.wait_for_all_requests();
             entrance = stream.video().snapshot();
             static int c = 0;
@@ -208,7 +208,7 @@ std::shared_ptr<const ImageRGB32> enter_lobby(
             continue;
         }
         case 4:
-            stream.log("Detected lobby.");
+            stream.log_debug("Detected lobby.");
             return std::move(entrance.frame);
 
         default:

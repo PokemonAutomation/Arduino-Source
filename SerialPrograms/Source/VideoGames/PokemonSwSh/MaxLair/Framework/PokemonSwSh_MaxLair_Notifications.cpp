@@ -55,7 +55,7 @@ void send_status_notification(
         status_str += label + " - " + str + "\n";
         embeds.emplace_back(std::move(label), str);
     }
-    env.log(status_str);
+    env.log_info(status_str);
     send_program_notification(
         env, runtime.notification_status,
         Color(),
