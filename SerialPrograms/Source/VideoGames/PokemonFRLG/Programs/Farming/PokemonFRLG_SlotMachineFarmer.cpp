@@ -12,9 +12,9 @@
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
-#include "CommonTools/StartupChecks/VideoResolutionCheck.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "Pokemon/Pokemon_Strings.h"
+#include "VideoGames/PokemonFRLG/PokemonFRLG_Navigation.h"
 #include "VideoGames/PokemonFRLG/PokemonFRLG_Settings.h"
 #include "VideoGames/PokemonFRLG/Inference/PokemonFRLG_SlotReelReader.h"
 #include "PokemonFRLG_SlotMachineSession.h"
@@ -306,7 +306,7 @@ private:
 void SlotMachineFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     SlotMachineFarmer_Descriptor::Stats& stats = env.current_stats<SlotMachineFarmer_Descriptor::Stats>();
     DeferredStopButtonOption::ResetOnExit reset_on_exit(STOP_AFTER_CURRENT);
-    assert_16_9_720p_min(env.logger(), env.console);
+    home_black_border_check(env.console, context);
 
     ConsoleSlotIO io(
         env, context, stats, STOP_AFTER_CURRENT, NUM_SPINS, STOP_AT_COINS, PRESS_OFFSET,
