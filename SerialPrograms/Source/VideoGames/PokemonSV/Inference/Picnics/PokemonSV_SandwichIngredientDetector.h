@@ -123,6 +123,7 @@ private:
     std::vector<double> m_min_euclidean_distance_squared;
 };
 
+//  Match a condiment icon on the screen against the condiment templates.
 class SandwichCondimentMatcher : public ImageMatch::CroppedImageDictionaryMatcher{
 public:
     SandwichCondimentMatcher(const std::vector<double>& min_euclidean_distance = {100, 150, 200});
