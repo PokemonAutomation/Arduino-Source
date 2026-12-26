@@ -4,10 +4,8 @@
  *
  */
 
-#include <cmath>
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
-#include "CommonFramework/ImageTools/ImageStats.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonTools/Images/ImageFilter.h"
 //#include "Tests/TestUtils.h"
@@ -32,40 +30,31 @@ int read_map_zoom_level(const ImageViewRGB32& screen){
         {0.807, 0.081, 0.014, 0.022},
     };
 
-    double max_yellow = 0;
-    int max_yellow_index = -1;
+    // The color range of the yellow disk that indicates zoom level.
+    // The gauge is translucent, so a yellow berry icon on the map can show through it in a paler
+    // yellow, e.g. (170, 175, 124). The blue channel range limit excludes that.
+    const uint32_t min_yellow = combine_rgb(160, 160, 0);
+    const uint32_t max_yellow = combine_rgb(255, 255, 110);
+
+    // At least this fraction of a box must be yellow for the disk to be there.
+    const double min_yellow_fraction = 0.1;
+
+    double largest_yellow_fraction = min_yellow_fraction;
+    int zoom_level = -1;
 
     for (int i = 0; i < 3; i++){
+        const ImageViewRGB32 box_image = extract_box_reference(screen, boxes[i]);
+        size_t num_yellow_pixels = 0;
+        filter_rgb32_range(num_yellow_pixels, box_image, min_yellow, max_yellow, Color(0), false);
 
-        // Replacing non-yellow color with zero-alpha color so that they won't be counted in
-        // the following image_stats()
-        const bool replace_background = true;
-        size_t pixels_filtered;
-        ImageRGB32 region = filter_rgb32_range(
-            pixels_filtered,
-            extract_box_reference(screen, boxes[i]),
-            combine_rgb(0, 0, 0), combine_rgb(200, 200, 255), Color(0), replace_background
-        );
-        if (pixels_filtered == (size_t)region.width() * (size_t)region.height()){
-            // All pixels are filtered out, so no yellow color. In this case, this is definitely not the location
-            // of the yellow disk:
-            // std::cout << "No yellow disk at " << i << std::endl;
-            continue;
+        const double yellow_fraction = (double)num_yellow_pixels / (box_image.width() * box_image.height());
+        if (yellow_fraction > largest_yellow_fraction){
+            largest_yellow_fraction = yellow_fraction;
+            zoom_level = i;
         }
-
-        const auto stats = image_stats(region);
-
-        if (std::isnan(stats.average.r) == false && std::isnan(stats.average.g) == false){
-            const double yellow = (stats.average.r + stats.average.g) / 2.0;
-            if (yellow > max_yellow){
-                max_yellow_index = i;
-                max_yellow = yellow;
-            }
-        }
-        // std::cout << "Compatibility color " << stats.average << " " << stats.stddev << std::endl;
     }
 
-    return max_yellow_index;
+    return zoom_level;
 }
 
 

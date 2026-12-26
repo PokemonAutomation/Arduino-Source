@@ -108,6 +108,7 @@ bool DialogYellowArrowDetector::process_frame(const ImageViewRGB32& frame, WallC
         {combine_rgb(200, 200, 0), combine_rgb(255, 255, 180)},
         {combine_rgb(170, 170, 0), combine_rgb(255, 255, 110)},
         {combine_rgb(170, 180, 0), combine_rgb(255, 255, 160)},
+        {combine_rgb(140, 140, 0), combine_rgb(255, 255, 180)},
     };
 
     // The arrow is always the same size on screen: about 260 pixels on a 1920x1080 screenshot.
