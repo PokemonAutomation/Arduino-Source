@@ -19,6 +19,7 @@
 #include <vector>
 #include <map>
 #include <algorithm>
+#include <numeric>
 #include <iostream>
 #include "Common/Compiler.h"
 #include "Common/Cpp/Exceptions.h"
@@ -327,6 +328,11 @@ FeatureVector compute_gradient_histogram(const ImageViewRGB32& image){
 
 } // end anonymous namespace
 
+// Given a sprite image, return the average colors of its upper left, lower left and lower right quarters,
+// divided by the mean of those 9 numbers. The division removes the overall brightness, which depends on
+// the capture card: on a dim card, the average colors of a bright sprite like Snover are closer to those
+// of a darker sprite like Graveler than to its own.
+// `match_pokemon_map_sprite_feature()` compares these features to pick the candidate sprites.
 FeatureVector compute_feature(const ImageViewRGB32& input_image){
     ImageRGB32 image = input_image.copy();
     size_t width = image.width();
@@ -364,6 +370,13 @@ FeatureVector compute_feature(const ImageViewRGB32& input_image){
             result.push_back(stats.average.r);
             result.push_back(stats.average.g);
             result.push_back(stats.average.b);
+        }
+    }
+
+    const FeatureType mean = std::accumulate(result.begin(), result.end(), FeatureType(0)) / (FeatureType)result.size();
+    if (mean > 0){  // The mean is 0 on an all-black image.
+        for (FeatureType& value : result){
+            value /= mean;
         }
     }
 
@@ -736,6 +749,10 @@ double compute_MMO_sprite_gradient_distance(const ImageViewRGB32& gradient_templ
     return score;
 }
 
+// Given two HSV colors, return their squared distance.
+// The hue difference counts in proportion to the lower saturation of the two colors. The hue of a nearly
+// white or gray pixel is mostly noise: a small color shift of the capture card can turn it from yellow
+// to blue.
 double compute_hsv_dist2(uint32_t template_color, uint32_t color){
     int t_h = (uint32_t(0xff) & (template_color >> 16));
     int t_s = (uint32_t(0xff) & (template_color >> 8));
@@ -750,7 +767,9 @@ double compute_hsv_dist2(uint32_t template_color, uint32_t color){
         h_dif = 256 - h_dif;
     }
 
-    return h_dif * h_dif + (t_s - s) * (t_s - s) + 0.5 * (t_v - v) * (t_v - v);
+    const double hue_weight = std::min(t_s, s) / 255.0;
+
+    return hue_weight * h_dif * h_dif + (t_s - s) * (t_s - s) + 0.5 * (t_v - v) * (t_v - v);
 }
 
 double compute_MMO_sprite_hsv_distance(const ImageViewHSV32& image_template, const ImageViewHSV32& query_image){
