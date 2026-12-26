@@ -4,10 +4,7 @@
  *
  */
 
-#include <format>
-#include <string_view>
 #include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
-#include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "VideoGames/PokemonChampions/Inference/PokemonChampions_BattleFormatReader.h"
@@ -19,9 +16,6 @@ namespace NintendoSwitch{
 namespace PokemonChampions{
 
 using namespace Pokemon;
-
-
-constexpr std::string_view ROTOMLABS_URL = "https://rotomlabs.net/champions/damage-calculator/teams";
 
 
 OpponentTeamReader_Descriptor::OpponentTeamReader_Descriptor()
@@ -39,20 +33,19 @@ OpponentTeamReader_Descriptor::OpponentTeamReader_Descriptor()
 
 
 OpponentTeamReader::OpponentTeamReader()
-    : ROTOMLABS_LINK("")
-    , NOTIFICATION_OPPONENT_TEAM("Opponent Team", true, false, ImageAttachmentMode::PNG)
+    : NOTIFICATION_OPPONENT_TEAM("Opponent Team", true, false, ImageAttachmentMode::PNG)
     , NOTIFICATIONS({
         &NOTIFICATION_OPPONENT_TEAM,
         &NOTIFICATION_ERROR_FATAL,
     })
 {
-    PA_ADD_OPTION(ROTOMLABS_LINK);
+    PA_ADD_STATIC(LINKS);
     PA_ADD_OPTION(NOTIFICATIONS);
 }
 
 
 void OpponentTeamReader::program(SingleSwitchProgramEnvironment& env, ProControllerContext&){
-    ROTOMLABS_LINK.set_text("");
+    LINKS.clear();
 
     VideoSnapshot screen = env.console.video().snapshot();
     std::array<std::string, TEAM_PREVIEW_SLOTS> team = read_opponent_team(env.console.logger(), screen);
@@ -70,40 +63,7 @@ void OpponentTeamReader::program(SingleSwitchProgramEnvironment& env, ProControl
         );
     }
 
-    std::string summary;
-    for (size_t slot = 0; slot < TEAM_PREVIEW_SLOTS; slot++){
-        summary += std::format("{}. {}\n", slot + 1, champions_form_display_name(team[slot]));
-    }
-    env.console.log("Opponent team:\n" + summary, COLOR_BLUE);
-
-    std::string opponents;
-    for (size_t slot = 0; slot < TEAM_PREVIEW_SLOTS; slot++){
-        if (slot > 0){
-            opponents += ",";
-        }
-        opponents += team[slot];
-    }
-
-    const std::string format_slug = battle_format_slug(format);
-    const std::string rotomlabs_url = std::format("{}?opp={}&format={}", ROTOMLABS_URL, opponents, format_slug);
-    env.console.log("RotomLabs: " + rotomlabs_url);
-    ROTOMLABS_LINK.set_text(std::format(
-        "<a href=\"{}\"><b>Open RotomLabs</b></a> (in your browser)",
-        rotomlabs_url
-    ));
-
-    send_program_notification(
-        env, NOTIFICATION_OPPONENT_TEAM,
-        COLOR_BLUE,
-        "Opponent Team",
-        {
-            {"Format", battle_format_name(format)},
-            {"Opponent Team", summary},
-            {"RotomLabs", std::format("[Open RotomLabs]({})", rotomlabs_url)},
-        },
-        "",
-        screen
-    );
+    LINKS.show_and_send(env, env.console.logger(), NOTIFICATION_OPPONENT_TEAM, format, team, screen);
 }
 
 
