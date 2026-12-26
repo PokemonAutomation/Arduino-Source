@@ -178,9 +178,9 @@ ButtonDetector::ButtonDetector(
         false, min_streak,
         [this, type](bool value){
             if (value){
-                m_logger.log(std::string("Detected (") + button_name(type) + ") Button.", COLOR_PURPLE);
+                m_logger.debug(std::string("Detected (") + button_name(type) + ") Button.", COLOR_PURPLE);
             }else{
-                m_logger.log(std::string("(") + button_name(type) + ") Button has disappeared.", COLOR_PURPLE);
+                m_logger.debug(std::string("(") + button_name(type) + ") Button has disappeared.", COLOR_PURPLE);
             }
         }
     )

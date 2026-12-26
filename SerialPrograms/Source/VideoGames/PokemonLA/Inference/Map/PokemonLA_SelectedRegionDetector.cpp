@@ -111,9 +111,9 @@ MapRegion detect_selected_region(VideoStream& stream, CancellableScope& scope){
     );
     MapRegion region = detector.current_region();
     if (ret < 0){
-        stream.log("Unable to detect active region on map.", COLOR_RED);
+        stream.log_warning("Unable to detect active region on map.");
     }else{
-        stream.log(std::string("Current Selection: ") + MAP_REGION_NAMES[(int)region]);
+        stream.log_info(std::string("Current Selection: ") + MAP_REGION_NAMES[(int)region]);
     }
     return region;
 }

@@ -39,7 +39,7 @@ void mash_A_until_end_of_battle(VideoStream& stream, ProControllerContext& conte
             stream
         );
     }
-    stream.log("Returned to overworld.");
+    stream.log_info("Returned to overworld.");
 }
 
 
@@ -115,7 +115,7 @@ void use_move_blindly(
     // Use the move
     pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
 
-    stream.log(
+    stream.log_info(
         "Using pokemon " + std::to_string(cur_pokemon) + " move " + std::to_string(cur_move) +
         " style " + MoveStyle_Database().find(style)->display
     );
@@ -177,7 +177,7 @@ void use_next_move_with_pp(
         if (cur_move == 3){
             // Pokemon has zero PP on all moves. This should not happen as it will just use
             // Struggle.
-            stream.log("No PP on all moves. Abort program.", COLOR_RED);
+            stream.log_error("No PP on all moves. Abort program.");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "No PP on all moves.",
@@ -189,7 +189,7 @@ void use_next_move_with_pp(
         pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
         // env.console.context().wait_for_all_requests();
         cur_move++;
-        stream.log("No PP. Use next move, " + std::to_string(cur_move), COLOR_RED);
+        stream.log_info("No PP. Use next move, " + std::to_string(cur_move), COLOR_RED);
     }
 }
 

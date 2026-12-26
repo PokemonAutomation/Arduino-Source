@@ -104,16 +104,16 @@ void from_professor_return_to_jubilife(
         context.wait_for(std::chrono::milliseconds(500));
         switch (ret){
         case 0:
-            stream.log("Detected return option...");
+            stream.log_debug("Detected return option...");
             pbf_press_dpad(context, DPAD_DOWN, 160ms, 840ms);
             mash_A_to_change_region(env, stream, context);
             return;
         case 1:
-            stream.log("Detected report research option...");
+            stream.log_debug("Detected report research option...");
             pbf_press_button(context, BUTTON_A, 160ms, 1000ms);
             break;
         case 2:
-            stream.log("Backing out of Pokedex...");
+            stream.log_info("Backing out of Pokedex...");
             pbf_mash_button(context, BUTTON_B, 160ms);
             break;
         default:
@@ -146,7 +146,7 @@ void mash_A_to_enter_sub_area(
         );
     }
 
-    stream.log("Loaded into sub area...");
+    stream.log_info("Loaded into sub area...");
     context.wait_for(std::chrono::milliseconds(200));
 }
 
@@ -157,7 +157,7 @@ void mash_A_to_change_region(
     context.wait_for_all_requests();
 
 #if 0
-    stream.log("Waiting for loading screen...");
+    stream.log_info("Waiting for loading screen...");
     BlackScreenOverWatcher black_screen0;
     int ret = run_until<ProControllerContext>(
         stream, context,
@@ -176,7 +176,7 @@ void mash_A_to_change_region(
 #endif
 
     {
-        stream.log("Waiting for end of loading screen...");
+        stream.log_info("Waiting for end of loading screen...");
         BlackScreenOverWatcher black_screen1a(COLOR_RED, {0.20, 0.02, 0.60, 0.05});
         BlackScreenOverWatcher black_screen1b(COLOR_RED, {0.20, 0.93, 0.60, 0.05});
         int ret = run_until<ProControllerContext>(
@@ -198,7 +198,7 @@ void mash_A_to_change_region(
         }
     }
     {
-        stream.log("Waiting for overworld...");
+        stream.log_info("Waiting for overworld...");
         ArcPhoneDetector phone(stream.logger(), stream.overlay(), std::chrono::milliseconds(250), true);
         int ret = wait_until(
             stream, context,
@@ -214,7 +214,7 @@ void mash_A_to_change_region(
         }
     }
 
-    stream.log("Loaded into map...");
+    stream.log_info("Loaded into map...");
     context.wait_for(GameSettings::instance().POST_WARP_DELAY0);
 }
 
@@ -249,7 +249,7 @@ void open_travel_map_from_jubilife(
             );
         }
     }
-    stream.log("Found map!");
+    stream.log_info("Found map!");
 }
 
 
@@ -326,7 +326,7 @@ void goto_camp_from_jubilife(
                 stream
             );
         }
-        stream.log("Found map!");
+        stream.log_info("Found map!");
         context.wait_for(std::chrono::milliseconds(500));
     }
 
@@ -372,7 +372,7 @@ void goto_camp_from_jubilife(
             stream
         );
     }
-    stream.log("Arrived at sub-camp...");
+    stream.log_info("Arrived at sub-camp...");
     context.wait_for(GameSettings::instance().POST_WARP_DELAY0);
 
     if (location.post_arrival_maneuver == nullptr){
@@ -419,12 +419,12 @@ void goto_camp_from_overworld(
             );
             if (ret < 0){
 //                dump_image(stream.logger(), env.program_info(), "MapNotDetected", stream.video().snapshot());
-                stream.log("Map not detected after 5 seconds.", COLOR_RED);
+                stream.log_warning("Map not detected after 5 seconds.");
                 pbf_mash_button(context, BUTTON_B, 1000ms);
                 context.wait_for_all_requests();
                 continue;
             }
-            stream.log("Found map!");
+            stream.log_info("Found map!");
             context.wait_for(std::chrono::milliseconds(500));
         }
 
@@ -444,11 +444,11 @@ void goto_camp_from_overworld(
                 {{detector}}
             );
             if (ret >= 0){
-                stream.log("Flying back to camp...");
+                stream.log_info("Flying back to camp...");
                 pbf_mash_button(context, BUTTON_A, 1000ms);
                 break;
             }
-            stream.log("Unable to fly. Are you under attack?", COLOR_RED);
+            stream.log_warning("Unable to fly. Are you under attack?");
         }
 
         pbf_mash_button(context, BUTTON_B, 1000ms);
@@ -468,7 +468,7 @@ void goto_camp_from_overworld(
             stream
         );
     }
-    stream.log("Arrived at camp...");
+    stream.log_info("Arrived at camp...");
     context.wait_for(GameSettings::instance().POST_WARP_DELAY0);
 }
 
@@ -512,7 +512,7 @@ void fast_travel_from_overworld(
                     stream
                 );
             }
-            stream.log("Found map!");
+            stream.log_info("Found map!");
             context.wait_for(std::chrono::milliseconds(500));
         }
 
@@ -531,7 +531,7 @@ void fast_travel_from_overworld(
                 {{detector}}
             );
             if (ret >= 0){
-                stream.log("Fast traveling...");
+                stream.log_info("Fast traveling...");
                 pbf_wait(context, 400ms);
                 if (location.warp_slot != 0){
                     for (size_t c = 0; c < location.warp_slot; c++){
@@ -563,7 +563,7 @@ void fast_travel_from_overworld(
             stream
         );
     }
-    stream.log("Arrived at camp...");
+    stream.log_info("Arrived at camp...");
     context.wait_for(GameSettings::instance().POST_WARP_DELAY0);
     context.wait_for_all_requests();
 }

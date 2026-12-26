@@ -134,7 +134,7 @@ bool DialogYellowArrowDetector::process_frame(const ImageViewRGB32& frame, WallC
     );
 
     if (detected){
-        m_logger.log("Detected yellow arrow in transparent dialogue box.", COLOR_PURPLE);
+        m_logger.debug("Detected yellow arrow in transparent dialogue box.", COLOR_PURPLE);
     }
 
     m_detected.store(detected, std::memory_order_release);

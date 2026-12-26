@@ -99,10 +99,10 @@ void CrobatFinder::run_iteration(SingleSwitchProgramEnvironment& env, ProControl
 
     // program should be started right in front of the entrance
     // so enter the sub region
-    env.console.log("Entering Wayward Cave...");
+    env.console.log_info("Entering Wayward Cave...");
     mash_A_to_enter_sub_area(env, env.console, context);
 
-    env.console.log("Beginning navigation to the Alpha Crobat...");
+    env.console.log_info("Beginning navigation to the Alpha Crobat...");
     //  Switch to Wrydeer.
     bool error = true;
     MountDetector mount_detector;
@@ -129,7 +129,7 @@ void CrobatFinder::run_iteration(SingleSwitchProgramEnvironment& env, ProControl
         );
     }
 
-    env.console.log("Beginning Shiny Detection...");
+    env.console.log_info("Beginning Shiny Detection...");
     // start the shiny detection, there's nothing initially
     {
         float shiny_coefficient = 1.0;
@@ -180,7 +180,7 @@ void CrobatFinder::run_iteration(SingleSwitchProgramEnvironment& env, ProControl
     };
 
     // then reset since no shiny was found
-    env.console.log("No shiny detected, restarting the game!");
+    env.console.log_info("No shiny detected, restarting the game!");
 
     pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY0);
     reset_game_from_home(env, env.console, context);

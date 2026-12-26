@@ -157,7 +157,7 @@ bool LeapGrinder::run_iteration(
     LeapGrinder_Descriptor::Stats& stats = env.current_stats<LeapGrinder_Descriptor::Stats>();
     stats.attempts++;
 
-    env.console.log("Starting route and shiny detection...");
+    env.console.log_info("Starting route and shiny detection...");
 
     for (size_t c = 0; true; c++){
         context.wait_for_all_requests();
@@ -171,7 +171,7 @@ bool LeapGrinder::run_iteration(
                 env.console
             );
         }
-        env.console.log("Not on Pokemon selection. Attempting to switch to it...", COLOR_ORANGE);
+        env.console.log_warning("Not on Pokemon selection. Attempting to switch to it...");
         pbf_press_button(context, BUTTON_X, 160ms, 1840ms);
     }
 
@@ -195,47 +195,47 @@ bool LeapGrinder::run_iteration(
         on_shiny_sound(env, env.console, context, SHINY_DETECTED_ENROUTE, shiny_coefficient);
     }
 
-    env.console.log("End of route and shiny detection...");
+    env.console.log_info("End of route and shiny detection...");
 
     bool battle_found = check_tree_or_ore_for_battle(env.console, context);
 
     context.wait_for_all_requests();
 
     if (battle_found){
-        env.console.log("Pokemon leaped!");
+        env.console.log_info("Pokemon leaped!");
         stats.leaps++;
 
         PokemonDetails pokemon = get_pokemon_details(env.console, context, LANGUAGE);
         pbf_press_button(context, BUTTON_B, 160ms, 1800ms);
         context.wait_for_all_requests();
 
-        env.console.log("Looking for: " + POKEMON.slug());
-        env.console.log("Found: " + set_to_str(pokemon.name_candidates));
-        env.console.log("Gender: " + std::string(get_gender_str(pokemon.gender)));
-        env.console.log("Alpha: " + std::string(pokemon.is_alpha ? "Yes" : "No"));
-        env.console.log("Shiny: " + std::string(pokemon.is_shiny ? "Yes" : "No"));
+        env.console.log_info("Looking for: " + POKEMON.slug());
+        env.console.log_info("Found: " + set_to_str(pokemon.name_candidates));
+        env.console.log_info("Gender: " + std::string(get_gender_str(pokemon.gender)));
+        env.console.log_info("Alpha: " + std::string(pokemon.is_alpha ? "Yes" : "No"));
+        env.console.log_info("Shiny: " + std::string(pokemon.is_shiny ? "Yes" : "No"));
 
         if (pokemon.name_candidates.find(POKEMON.slug()) != pokemon.name_candidates.end()){
-            env.console.log("Expected Pokemon leaped!");
+            env.console.log_info("Expected Pokemon leaped!");
             stats.found++;
         }else{
-            env.console.log("Not the expected pokemon.");
+            env.console.log_info("Not the expected pokemon.");
         }
 
         //  Match validation
 
         if (pokemon.is_alpha && pokemon.is_shiny){
-            env.console.log("Found Shiny Alpha!");
+            env.console.log_info("Found Shiny Alpha!");
             stats.leap_shinies++;
             stats.leap_alphas++;
         }else if (pokemon.is_alpha){
-            env.console.log("Found Alpha!");
+            env.console.log_info("Found Alpha!");
             stats.leap_alphas++;
         }else if (pokemon.is_shiny){
-            env.console.log("Found Shiny!");
+            env.console.log_info("Found Shiny!");
             stats.leap_shinies++;
         }else{
-            env.console.log("Normie in the tree -_-");
+            env.console.log_info("Normie in the tree -_-");
         }
         env.update_stats();
 
@@ -287,7 +287,7 @@ bool LeapGrinder::run_iteration(
         exit_battle(env.console, context, EXIT_METHOD);
     }
 
-    env.console.log("Remaining Leaps:" + std::to_string(LEAPS - stats.leaps));
+    env.console.log_info("Remaining Leaps:" + std::to_string(LEAPS - stats.leaps));
 
     return_to_jubilife(env, env.console, context, (LeapPokemon)POKEMON.index());
 

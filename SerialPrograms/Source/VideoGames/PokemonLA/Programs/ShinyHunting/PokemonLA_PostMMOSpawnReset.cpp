@@ -113,7 +113,7 @@ void PostMMOSpawnReset::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
             env.console, context,
             [this, &env](ProControllerContext& context){
                 reset_game_from_home(env, env.console, context);
-                env.console.log("Entered game! Checking shiny sound...");
+                env.console.log_info("Entered game! Checking shiny sound...");
 
                 // forward portion
                 if (TURN_DURATION0.get() > 0ms){
@@ -137,7 +137,7 @@ void PostMMOSpawnReset::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
     }
 
     stats.attempts++;
-    env.console.log("No shiny detected, restarting the game!");
+    env.console.log_info("No shiny detected, restarting the game!");
 }
 
 

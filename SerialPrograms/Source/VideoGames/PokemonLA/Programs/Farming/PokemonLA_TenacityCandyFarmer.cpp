@@ -99,7 +99,7 @@ TenacityCandyFarmer::TenacityCandyFarmer()
 bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     TenacityCandyFarmer_Descriptor::Stats& stats = env.current_stats<TenacityCandyFarmer_Descriptor::Stats>();
 
-    env.console.log("Starting battle...");
+    env.console.log_info("Starting battle...");
 
     // Talk to Ingo to start conversation and select Path of Tenacity:
     // Press A to start talking
@@ -197,7 +197,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
         context.wait_for_all_requests();
 
         if (cur_battle >= 3){
-            env.log("All three battles finished. Mashing B to clear dialogues.");
+            env.log_info("All three battles finished. Mashing B to clear dialogues.");
             // All three battles are now finished, wait for ArcPhoneDetector
             const bool stop_on_detected = true;
             ArcPhoneDetector arc_phone_detector(env.console, env.console, std::chrono::milliseconds(200), stop_on_detected);
@@ -214,7 +214,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
                     env.console
                 );
             }
-            env.log("Found Arc Phone. End of one path.");
+            env.log_info("Found Arc Phone. End of one path.");
 
             return true;
         }
@@ -240,7 +240,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
             }
         );
         if (ret < 0){
-            env.console.log("Error: Failed to find battle menu after 2 minutes.");
+            env.console.log_error("Error: Failed to find battle menu after 2 minutes.");
 //            return true;
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
@@ -250,7 +250,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
         }
 
         if (ret == 0){
-            env.console.log("Our turn! Battle " + std::to_string(cur_battle) + " turn " + std::to_string(num_turns), COLOR_BLUE);
+            env.console.log_info("Our turn! Battle " + std::to_string(cur_battle) + " turn " + std::to_string(num_turns), COLOR_BLUE);
             clearing_dialogues = false;
 
             if (cur_battle == 1 && num_turns == 1){
@@ -269,7 +269,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
                 size_t target_move = target_battle_moves[cur_battle][std::min(num_turns, 2)];
 
                 if (FOURTH_MOVE_ON == FourthMoveOn::Mamoswine && cur_battle == 0 && num_turns == 1){
-                    env.console.log("Target fourth move on Mamoswine");
+                    env.console.log_info("Target fourth move on Mamoswine");
                     target_move = 3;
                     stats.fourth_moves++;
                     env.update_stats();
@@ -277,7 +277,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
                     // Use Flash Cannon to finish Froslass first, then use fourth move, Rock Smash to grind Avalugg.
                     target_move = (num_turns == 1 ? 2 : 3);
                     if (num_turns == 2){
-                        env.console.log("Target fourth move on Avalugg");
+                        env.console.log_info("Target fourth move on Avalugg");
                         stats.fourth_moves++;
                         env.update_stats();
                     }
@@ -305,22 +305,22 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
                 pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
                 // env.console.context().wait_for_all_requests();
                 cur_move = (cur_move + 1) % 4;
-                env.console.log("No PP. Use next move, " + std::to_string(cur_move), COLOR_RED);
+                env.console.log_info("No PP. Use next move, " + std::to_string(cur_move), COLOR_RED);
             }
 
             num_turns++;
         }else if(ret == 1){
-            env.console.log("Normal dialogue box.");
+            env.console.log_debug("Normal dialogue box.");
             if (clear_dialogue_box()){
                 break;
             }
         }else if(ret == 2){
-            env.console.log("Surprise dialogue box.");
+            env.console.log_debug("Surprise dialogue box.");
             if (clear_dialogue_box()){
                 break;
             }
         }else if (ret == 3){
-            env.console.log("Pokemon fainted.", COLOR_RED);
+            env.console.log_info("Pokemon fainted.", COLOR_RED);
 
             clearing_dialogues = false;
             stats.faint_switches++;
@@ -331,7 +331,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
             next_pokemon_to_switch_to = switch_pokemon(env.console, context, next_pokemon_to_switch_to);
             cur_pokemon++;
         }else{ // ret is 4
-            env.console.log("Battle finished.");
+            env.console.log_info("Battle finished.");
             break;
         }
     }

@@ -52,14 +52,14 @@ EscapeFromAttack::EscapeFromAttack(
     *this += m_leftB;
 
     register_state_command(State::UNKNOWN, [this](){
-        m_stream.log("Unknown state. Moving forward...");
+        m_stream.log_info("Unknown state. Moving forward...");
         m_active_command->dispatch([](ProControllerContext& context){
             pbf_move_left_joystick(context, {0, +1}, 300000ms, 0ms);
         });
         return false;
     });
     register_state_command(State::WYRDEER_BASCULEGION_OFF, [this](){
-        m_stream.log("Switching from Wyrdeer/Basculegion (off) to Braviary (on)...");
+        m_stream.log_debug("Switching from Wyrdeer/Basculegion (off) to Braviary (on)...");
         m_active_command->dispatch([](ProControllerContext& context){
             pbf_press_dpad(context, DPAD_RIGHT, 160ms, 400ms);
             pbf_press_button(context, BUTTON_PLUS, 160ms, GET_ON_BRAVIARY_TIME);
@@ -67,14 +67,14 @@ EscapeFromAttack::EscapeFromAttack(
         return false;
     });
     register_state_command(State::WYRDEER_BASCULEGION_ON, [this](){
-        m_stream.log("Switching from Wyrdeer/Basculegion (on) to Braviary (on)...");
+        m_stream.log_debug("Switching from Wyrdeer/Basculegion (on) to Braviary (on)...");
         m_active_command->dispatch([](ProControllerContext& context){
             pbf_press_dpad(context, DPAD_RIGHT, 160ms, GET_ON_BRAVIARY_TIME);
         });
         return false;
     });
     register_state_command(State::URSALUNA_OFF, [this](){
-        m_stream.log("Switching from Ursaluna (off) to Braviary (on)...");
+        m_stream.log_debug("Switching from Ursaluna (off) to Braviary (on)...");
         m_active_command->dispatch([](ProControllerContext& context){
             pbf_press_dpad(context, DPAD_RIGHT, 160ms, 400ms);
             pbf_press_dpad(context, DPAD_RIGHT, 160ms, 400ms);
@@ -83,7 +83,7 @@ EscapeFromAttack::EscapeFromAttack(
         return false;
     });
     register_state_command(State::URSALUNA_ON, [this](){
-        m_stream.log("Switching from Ursaluna (on) to Braviary (on)...");
+        m_stream.log_debug("Switching from Ursaluna (on) to Braviary (on)...");
         m_active_command->dispatch([](ProControllerContext& context){
             pbf_press_dpad(context, DPAD_RIGHT, 160ms, 400ms);
             pbf_press_dpad(context, DPAD_RIGHT, 160ms, GET_ON_BRAVIARY_TIME);
@@ -91,7 +91,7 @@ EscapeFromAttack::EscapeFromAttack(
         return false;
     });
     register_state_command(State::SNEASLER_OFF, [this](){
-        m_stream.log("Switching from Sneasler (off) to Braviary (on)...");
+        m_stream.log_debug("Switching from Sneasler (off) to Braviary (on)...");
         m_active_command->dispatch([](ProControllerContext& context){
             pbf_press_dpad(context, DPAD_LEFT, 160ms, 400ms);
             pbf_press_button(context, BUTTON_PLUS, 160ms, GET_ON_BRAVIARY_TIME);
@@ -99,7 +99,7 @@ EscapeFromAttack::EscapeFromAttack(
         return false;
     });
     register_state_command(State::SNEASLER_ON, [this](){
-        m_stream.log("Switching from Sneasler (on) to Braviary (on)...");
+        m_stream.log_debug("Switching from Sneasler (on) to Braviary (on)...");
         m_active_command->dispatch([](ProControllerContext& context){
             pbf_move_left_joystick(context, {0, +1}, 1000ms, 0ms);
             pbf_press_dpad(context, DPAD_LEFT, 160ms, GET_ON_BRAVIARY_TIME);
@@ -107,7 +107,7 @@ EscapeFromAttack::EscapeFromAttack(
         return false;
     });
     register_state_command(State::BRAVIARY_OFF, [this](){
-        m_stream.log("Switching from Braviary (off) to Braviary (on)...");
+        m_stream.log_debug("Switching from Braviary (off) to Braviary (on)...");
         m_active_command->dispatch([](ProControllerContext& context){
             pbf_press_button(context, BUTTON_PLUS, 160ms, GET_ON_BRAVIARY_TIME);
         });
@@ -117,9 +117,9 @@ EscapeFromAttack::EscapeFromAttack(
         bool delay_dash =
             current_time() < m_get_on_sneasler_time + GET_ON_BRAVIARY_TIME;
         if (delay_dash){
-            m_stream.log("Dashing forward... (delayed due to being on Sneasler)");
+            m_stream.log_debug("Dashing forward... (delayed due to being on Sneasler)");
         }else{
-            m_stream.log("Dashing forward...");
+            m_stream.log_debug("Dashing forward...");
         }
         m_active_command->dispatch([delay_dash](ProControllerContext& context){
             if (delay_dash){
@@ -130,7 +130,7 @@ EscapeFromAttack::EscapeFromAttack(
         return false;
     });
     register_state_command(State::GET_ON_SNEASLER, [this](){
-        m_stream.log("Getting on Sneasler...");
+        m_stream.log_debug("Getting on Sneasler...");
         m_active_command->dispatch([](ProControllerContext& context){
             pbf_press_button(context, BUTTON_A, 160ms, 1840ms);
         });
@@ -138,7 +138,7 @@ EscapeFromAttack::EscapeFromAttack(
         return false;
     });
     register_state_command(State::CLIMBING, [this](){
-        m_stream.log("Climbing wall...");
+        m_stream.log_debug("Climbing wall...");
         m_active_command->dispatch([](ProControllerContext& context){
             pbf_move_left_joystick(context, {0, +1}, 300000ms, 0ms);
         });
@@ -176,7 +176,7 @@ bool EscapeFromAttack::run_state(AsyncCommandSession<ProController>& commands, W
         return run_flying(commands, timestamp);
     }
 
-    m_stream.log("No state handler for current state.", COLOR_RED);
+    m_stream.log_warning("No state handler for current state.");
     return false;
 }
 bool EscapeFromAttack::run_flying(AsyncCommandSession<ProController>& commands, WallClock timestamp){
