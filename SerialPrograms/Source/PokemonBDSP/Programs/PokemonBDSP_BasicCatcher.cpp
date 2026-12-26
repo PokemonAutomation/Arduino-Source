@@ -210,6 +210,7 @@ CatchResults basic_catcher(
     //  First, default the result to be fainted.
     results.result = CatchResult::POKEMON_FAINTED;
     size_t num_learned_moves = 0;
+    size_t num_repeat_receives = 0;
     while (true){
         context.wait_for_all_requests();
         //  Wait for end of battle.
@@ -243,12 +244,18 @@ CatchResults basic_catcher(
             context.wait_for_all_requests();
             return results;
         case 1:
+            //  The screen can be detected again if its background is briefly interrupted.
             if (results.result == CatchResult::POKEMON_CAUGHT){
-                OperationFailedExceptionWithScreenshot::fire(
-                    ErrorReportMode::SEND_ERROR_REPORT,
-                    "BasicCatcher: Found receive pokemon screen two times.",
-                    stream
-                );
+                num_repeat_receives++;
+                if (num_repeat_receives == 10){
+                    OperationFailedExceptionWithScreenshot::fire(
+                        ErrorReportMode::SEND_ERROR_REPORT,
+                        "BasicCatcher: Found receive pokemon screen too many times.",
+                        stream
+                    );
+                }
+                stream.log("BasicCatcher: Found receive pokemon screen again. Ignoring.", COLOR_ORANGE);
+                break; //  Continue the loop.
             }
             stream.log("BasicCatcher: The wild " + STRING_POKEMON + " was caught by " + pokeball_str, COLOR_BLUE);
             pbf_wait(context, 400ms);
