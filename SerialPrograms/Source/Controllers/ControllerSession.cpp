@@ -4,6 +4,7 @@
  *
  */
 
+#include <algorithm>
 #include <set>
 //#include "Common/Cpp/Exceptions.h"
 #include "CommonFramework/StaticGlobals.h"
@@ -433,6 +434,8 @@ void ControllerSession::post_connection_ready(ControllerConnection& connection){
     ControllerType current_controller = ControllerType::None;
 
     ControllerType controller_type;
+    bool change_requested = false;
+    std::vector<ControllerType> raw_controller_list;
 
     std::unique_ptr<AbstractController> controller;
 
@@ -456,9 +459,23 @@ void ControllerSession::post_connection_ready(ControllerConnection& connection){
             controller_type = m_connection->current_controller();
         }
 
-        supported_controllers = filter_controllers_for_display(m_connection->controller_list());
+        change_requested = m_change_controller_on_ready.has_value();
+        raw_controller_list = m_connection->controller_list();
+        supported_controllers = filter_controllers_for_display(raw_controller_list);
         current_controller = m_connection->current_controller();
     }
+
+    //  Reopening the serial port can reset the device (for example the ESP32
+    //  DTR/RTS auto-reset on macOS), which loses the mode set in set_controller().
+    //  Send it again. This must be done without holding (m_state_lock).
+    if (change_requested &&
+        controller_type != ControllerType::None &&
+        connection.current_controller() != controller_type &&
+        std::find(raw_controller_list.begin(), raw_controller_list.end(), controller_type) != raw_controller_list.end()
+    ){
+        connection.try_set_controller_type(controller_type, false);
+    }
+
     signal_controller_changed(current_controller, supported_controllers);
 
     //  Construct the controller.

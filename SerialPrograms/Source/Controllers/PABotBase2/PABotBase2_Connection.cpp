@@ -46,7 +46,16 @@ void Connection::try_set_controller_type(
         run_preconnect_configure(controller_type);
     }catch (...){}
 
-    m_device->try_set_controller_type(controller_type, clear_settings);
+    if (!m_device->try_set_controller_type(controller_type, clear_settings)){
+        return;
+    }
+
+    //  Update the cached mode without querying the device. It handles requests in
+    //  order and applies the change immediately. This must not block since callers
+    //  may hold (m_state_lock). post_connection_ready() only sends listed modes.
+    if (!clear_settings){
+        m_current_controller.store(controller_type, std::memory_order_release);
+    }
 }
 
 void Connection::auto_select_controller_from_boot(){
