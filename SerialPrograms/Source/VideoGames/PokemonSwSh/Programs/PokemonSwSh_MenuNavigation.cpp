@@ -7,7 +7,7 @@
 
 #include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
 #include "CommonFramework/Tools/ErrorDumper.h"
-//#include "CommonFramework/VideoPipeline/VideoFeed.h"
+#include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonTools/Async/InferenceRoutines.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "VideoGames/PokemonSwSh/Inference/PokemonSwSh_MainMenuDetector.h"
@@ -115,6 +115,7 @@ void menus_to_mainmenu(VideoStream& stream, ProControllerContext& context){
     );
 }
 void menus_to_boxsystem(VideoStream& stream, ProControllerContext& context){
+    SelectionArrowDetector party_popup_arrow(stream.overlay(), ImageFloatBox(0.330, 0.195, 0.050, 0.725));
     WallClock deadline = current_time() + std::chrono::minutes(2);
     do{
         YCommIconWatcher overworld;
@@ -143,10 +144,23 @@ void menus_to_boxsystem(VideoStream& stream, ProControllerContext& context){
             stream.log("Detected Main Menu...", COLOR_BLUE);
             navigate_to_menu_app(stream, context, POKEMON_APP_INDEX);
             pbf_press_button(context, BUTTON_A, 160ms, 40ms);
-            continue;
+            context.wait_for_all_requests();
+            // The main menu can still be visible while the party screen opens.
+            if (wait_until(stream, context, 5s, {party_menu}) < 0){
+                stream.log("Party menu did not open. Checking the current screen again.", COLOR_ORANGE);
+                continue;
+            }
+            context.wait_for(100ms);
+            [[fallthrough]];
         case 2:
             stream.log("Detected Party Menu...", COLOR_BLUE);
-            pbf_press_button(context, BUTTON_R, 160ms, 40ms);
+            // R is ignored while the party action menu is open.
+            if (party_popup_arrow.detect(stream.video().snapshot())){
+                stream.log("Closing party action menu...", COLOR_BLUE);
+                pbf_press_button(context, BUTTON_B, 160ms, 40ms);
+            }else{
+                pbf_press_button(context, BUTTON_R, 160ms, 40ms);
+            }
             continue;
         case 3:
             stream.log("Detected Box System...", COLOR_BLUE);
