@@ -104,7 +104,7 @@ brew install ccache
 
 We use Qt6 software library to build UI (windows, panels, buttons...) for **SerialPrograms**. It also plays and decodes audio.
 
-Our current Qt version is Qt 6.10.2 with its Multimedia and Serial Port modules, including a shipped FFmpeg for fast video encode/decode.
+Our current Qt version is Qt 6.12.1 with its Multimedia and Serial Port modules, including a shipped FFmpeg for fast video encode/decode.
 Please don't use Homebrew to install Qt directly (`brew install qt6`). It is a different Qt version, and on Mac its Multimedia module is buggy and built without FFmpeg.
 
 We install Qt with aqtinstall, a tool that downloads Qt from Qt's official servers.
@@ -114,9 +114,9 @@ brew install aqtinstall
 ```
 Then install Qt by running in Terminal
 ```
-aqt install-qt mac desktop 6.10.2 clang_64 -m qtmultimedia qtserialport --outputdir ~/Qt
+aqt install-qt mac desktop 6.12.1 clang_64 -m qtmultimedia qtserialport --outputdir ~/Qt
 ```
-This puts Qt in the folder `~/Qt/6.10.2/macos` (about 1.7 GB). It works on both Intel and Apple Silicon Macs.
+This puts Qt in the folder `~/Qt/6.12.1/macos` (about 1.7 GB). It works on both Intel and Apple Silicon Macs.
 
 > Note: if you installed Qt with Homebrew before, you can leave it installed.
 The compile steps below tell CMake to use the Qt in `~/Qt`.
@@ -279,7 +279,7 @@ This makes a new folder called "build_mac" in "Arduino-Source" and moves the Ter
 
 Execute the command in Terminal:
 ```
-cmake ../SerialPrograms/ -G Ninja -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_PREFIX_PATH=$HOME/Qt/6.10.2/macos -DPA_USE_CCACHE=ON
+cmake ../SerialPrograms/ -G Ninja -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_PREFIX_PATH=$HOME/Qt/6.12.1/macos -DPA_USE_CCACHE=ON
 ```
 This command uses CMake to configure our code to prepare for compilation. `-G Ninja` tells CMake to compile with Ninja, `-DCMAKE_PREFIX_PATH` tells CMake where the Qt you installed is, and `-DPA_USE_CCACHE=ON` tells CMake to compile with ccache. If successful, it should print texts like
 ```
