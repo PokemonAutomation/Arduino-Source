@@ -1902,6 +1902,9 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_SelectionArrowDetector.h
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_ShinySymbolDetector.cpp
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_ShinySymbolDetector.h
+    Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_SlotMachineData.h
+    Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_SlotReelReader.cpp
+    Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_SlotReelReader.h
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_StatsReader.cpp
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_StatsReader.h
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_TrainerIdReader.cpp
@@ -1942,6 +1945,13 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_NuggetBridgeFarmer.h
     Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_PickupFarmer.cpp
     Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_PickupFarmer.h
+    Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineFarmer.cpp
+    Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineFarmer.h
+    Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineFarmer_Tests.cpp
+    Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineFarmer_Tests.h
+    Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineLogic.h
+    Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineSession.cpp
+    Source/VideoGames/PokemonFRLG/Programs/Farming/PokemonFRLG_SlotMachineSession.h
     Source/VideoGames/PokemonFRLG/Programs/PokemonFRLG_BattleMenuNavigation.cpp
     Source/VideoGames/PokemonFRLG/Programs/PokemonFRLG_BattleMenuNavigation.h
     Source/VideoGames/PokemonFRLG/Programs/PokemonFRLG_SafariOptimalAction.cpp

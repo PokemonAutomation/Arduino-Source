@@ -32,6 +32,7 @@
 #include "Inference/PokemonFRLG_TypeReader.h"
 #include "Inference/PokemonFRLG_WildEncounterReader.h"
 #include "Programs/BoxOrganization/PokemonFRLG_BoxSorter_Tests.h"
+#include "Programs/Farming/PokemonFRLG_SlotMachineFarmer_Tests.h"
 #include "Tests/TestUtils.h"
 
 #include "PokemonFRLG_Tests.h"
@@ -65,6 +66,7 @@ void add_tests(UnitTestDatabase& database){
     add_tests_StatsReader(database);
     add_tests_SelectionDialogDetector(database);
     add_tests_ShinySymbolDetector(database);
+    add_tests_SlotMachineFarmer(database);
     add_tests_SummaryDetector(database);
     add_tests_SummarySpriteReader(database);
     add_tests_TrainerIdReader(database);
