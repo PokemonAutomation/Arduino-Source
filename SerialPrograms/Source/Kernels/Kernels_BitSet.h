@@ -20,71 +20,6 @@ namespace PokemonAutomation{
 namespace Kernels{
 
 
-class BitSet{
-    static constexpr size_t WORD_BITS = 32;
-    using vtype = uint32_t;
-
-public:
-    BitSet() = default;
-    BitSet(size_t bits)
-        : m_dense((bits + WORD_BITS - 1) / WORD_BITS)
-    {
-        memset(m_dense.data(), 0, m_dense.size() * sizeof(uint32_t));
-    }
-
-    PA_FORCE_INLINE void clear(){
-        for (uint64_t index : m_sparse){
-            m_dense[index / WORD_BITS] = 0;
-        }
-        m_sparse.clear();
-    }
-
-    PA_FORCE_INLINE bool get(size_t index) const{
-        size_t word = index / WORD_BITS;
-        size_t shift = index % WORD_BITS;
-        uint32_t mask = (uint32_t)1 << shift;
-        return m_dense[word] & mask;
-    }
-    PA_FORCE_INLINE bool set(size_t index){
-        size_t word = index / WORD_BITS;
-        size_t shift = index % WORD_BITS;
-        uint32_t& ref = m_dense[word];
-        uint32_t value = ref;
-        uint32_t mask = (uint32_t)1 << shift;
-        if (value & mask){
-            return true;
-        }else{
-            ref = value | mask;
-            m_sparse.emplace_back(index);
-            return false;
-        }
-    }
-    PA_FORCE_INLINE bool pop(size_t& index){
-        while (!m_sparse.empty()){
-            size_t current = m_sparse.back();
-            m_sparse.pop_back();
-            size_t word = current / WORD_BITS;
-            size_t shift = current % WORD_BITS;
-            uint32_t& ref = m_dense[word];
-            uint32_t value = ref;
-            uint32_t mask = (uint32_t)1 << shift;
-            if (value & mask){
-                ref = value & ~mask;
-                index = current;
-                return true;
-            }
-        }
-        return false;
-    }
-
-private:
-    std::vector<vtype> m_dense;
-    std::vector<size_t> m_sparse;
-};
-
-
-
-
 // Used in Waterfill/Kernels_Waterfill_Session.tpp to record the tile traversal during waterfill
 class BitSet2D{
     static constexpr size_t WORD_BITS = 32;
@@ -169,7 +104,12 @@ public:
 
 private:
     size_t m_width;
+    //  One bit for each position (x, y), row by row, packed into 32-bit words. Tells quickly
+    //  if a bit is set.
     std::vector<vtype> m_dense;
+    //  The positions of the set bits, in the order they were set. Lets `pop()` and `clear()`
+    //  go straight to the set bits instead of scanning all of `m_dense`.
+    //  In each element, the low 32 bits are x and the high 32 bits are y.
     std::vector<uint64_t> m_sparse;
 };
 

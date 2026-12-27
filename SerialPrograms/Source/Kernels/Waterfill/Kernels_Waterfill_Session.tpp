@@ -61,8 +61,8 @@ public:
         m_source = &source;
         if (m_object.width() < source.width() || m_object.height() < source.height()){
             m_object = PackedBinaryMatrixCore<Tile>(source.width(), source.height());
-            m_busy_tiles = BitSet2D(source.width(), source.height());
-            m_object_tiles = BitSet2D(source.width(), source.height());
+            m_busy_tiles = BitSet2D(source.tile_width(), source.tile_height());
+            m_object_tiles = BitSet2D(source.tile_width(), source.tile_height());
         }
     }
     virtual void set_source(PackedBinaryMatrix_IB& source) override{
@@ -87,11 +87,12 @@ public:
         WaterfillObject& object, bool keep_object,
         size_t x, size_t y
     ) override;
-    //  Get the next object at the specific tile (tile_x, tile_y) whose area is in the range
-    //  [min_area, max_area].
-    //  The object will be removed from the input matrix. The objects skipped because of their
-    //  area are also removed.
-    //  Return true if there is such an object at the tile; false otherwise.
+    //  Find the next connected 1-bits that have a bit in the tile (tile_x, tile_y) and an area
+    //  in the range [min_area, max_area].
+    //  They can extend into other tiles. Their area is the number of bits in all these tiles.
+    //  If there are such bits, store the result in `object` and return true. Otherwise, return
+    //  false and don't write to `object`.
+    //  The bits are always removed from the input matrix, even if their area is out of range.
     //  If keep_object is true, object.object is constructed.
     bool find_object_in_tile(
         WaterfillObject& object, bool keep_object,
@@ -102,11 +103,12 @@ public:
 
 private:
     // Called by both find_object_on_bit() and find_object_in_tile()
-    // Find the object at tile indexed as (tile_x, tile_y) and at in-tile location (bit_x, bit_y).
-    // The object is always removed from the input matrix.
-    // Return true if the area of the object is in the range [min_area, max_area]. Otherwise,
-    // return false and leave `object` unchanged. In this case we skip the work that is only
-    // needed for a returned object: finding its boundaries and copying its pixels.
+    // Find the connected 1-bits that contain the bit (bit_x, bit_y) of tile (tile_x, tile_y).
+    // They can extend into other tiles. Their area is the number of bits in all these tiles.
+    // These bits are always removed from the input matrix, whatever this function returns.
+    // If the area is in the range [min_area, max_area], store the result in `object` and
+    // return true.
+    // Otherwise, return false and don't write to `object`.
     bool find_object(
         WaterfillObject& object, bool keep_object,
         size_t min_area, size_t max_area,
