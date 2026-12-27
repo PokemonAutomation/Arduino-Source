@@ -104,33 +104,33 @@ void log_target_pokemon(
     bool normal_method_note
 ){
     const RngStats* stats = frlg_rng_stats().get_nothrow(species);
-    console.log("Target Species: " + species);
+    console.log_info("Target Species: " + species);
     if (level > 0){
-        console.log("Target Level: " + std::to_string(level));
+        console.log_info("Target Level: " + std::to_string(level));
     }
-    console.log("Target PID: " + to_hex_string(result.pid));
-    console.log("Target Gender: " + gender_name(stats, result.gender));
-    console.log("Target Nature: " + nature_to_string(result.nature));
-    console.log("Target Ability: " + ability_name(stats, result.ability));
-    console.log(normal_method_note ? "Target IVs (assuming Normal method):" : "Target IVs:");
-    console.log("   HP: " + std::to_string(result.ivs.hp));
-    console.log("   Atk: " + std::to_string(result.ivs.attack));
-    console.log("   Def: " + std::to_string(result.ivs.defense));
-    console.log("   SpA: " + std::to_string(result.ivs.spatk));
-    console.log("   SpD: " + std::to_string(result.ivs.spdef));
-    console.log("   Spe: " + std::to_string(result.ivs.speed));
+    console.log_info("Target PID: " + to_hex_string(result.pid));
+    console.log_info("Target Gender: " + gender_name(stats, result.gender));
+    console.log_info("Target Nature: " + nature_to_string(result.nature));
+    console.log_info("Target Ability: " + ability_name(stats, result.ability));
+    console.log_info(normal_method_note ? "Target IVs (assuming Normal method):" : "Target IVs:");
+    console.log_info("   HP: " + std::to_string(result.ivs.hp));
+    console.log_info("   Atk: " + std::to_string(result.ivs.attack));
+    console.log_info("   Def: " + std::to_string(result.ivs.defense));
+    console.log_info("   SpA: " + std::to_string(result.ivs.spatk));
+    console.log_info("   SpD: " + std::to_string(result.ivs.spdef));
+    console.log_info("   Spe: " + std::to_string(result.ivs.speed));
 }
 void log_target_pokemon(ConsoleHandle& console, const AdvWildPokemonResult& result){
-    console.log("Target Encounter Slot: " + std::to_string(result.slot));
+    console.log_info("Target Encounter Slot: " + std::to_string(result.slot));
     AdvPokemonResult pokemon = { result.pid, result.gender, result.nature, result.ability, result.ivs };
     log_target_pokemon(console, pokemon, result.species, result.level);
 }
 
 void log_calibrations(ConsoleHandle& console, const RngCalibrations& calibrations, bool initial){
     std::string prefix = initial ? "Initial " : "";
-    console.log(prefix + "Seed calibration (frames): " + std::to_string(calibrations.seed_offset));
-    console.log(prefix + "CSF calibration (frames): " + std::to_string(calibrations.csf_offset));
-    console.log(prefix + "In-game calibration (frames x2): " + std::to_string(calibrations.ingame_offset));
+    console.log_info(prefix + "Seed calibration (frames): " + std::to_string(calibrations.seed_offset));
+    console.log_info(prefix + "CSF calibration (frames): " + std::to_string(calibrations.csf_offset));
+    console.log_info(prefix + "In-game calibration (frames x2): " + std::to_string(calibrations.ingame_offset));
 }
 
 RngTimings prepare_timings(
@@ -167,9 +167,9 @@ RngTimings prepare_timings(
         TEACHY_ADVANCES = uint64_t((int)std::floor((modified_ingame_advances - TEACHY_TV_BUFFER + 7500) / 313) * 313);
     }
 
-    console.log("Seed calibration (frames): " + std::to_string(calibrations.seed_offset));
-    console.log("CSF calibration (frames): " + std::to_string(calibrations.csf_offset));
-    console.log("In-game calibration (frames x2): " + std::to_string(calibrations.ingame_offset));
+    console.log_info("Seed calibration (frames): " + std::to_string(calibrations.seed_offset));
+    console.log_info("CSF calibration (frames): " + std::to_string(calibrations.csf_offset));
+    console.log_info("In-game calibration (frames x2): " + std::to_string(calibrations.ingame_offset));
 
     double seed_delay = SEED_DELAY + (calibrations.seed_offset * FRLG_FRAME_DURATION) + FIXED_SEED_OFFSET;
     double csf_delay = (CONTINUE_SCREEN_FRAMES + calibrations.csf_offset) * FRLG_FRAME_DURATION;
@@ -195,11 +195,11 @@ RngTimings prepare_timings(
     timings.teachy_delay = uint64_t(teachy_delay);
     timings.ingame_delay = uint64_t(ingame_delay);
 
-    console.log("Seed delay: " + std::to_string(timings.seed_delay) + "ms");
-    console.log("Continue Screen delay: " + std::to_string(timings.csf_delay) + "ms");
-    console.log("Teachy TV delay: " + std::to_string(timings.teachy_delay) + "ms");
-    console.log("In-game delay: " + std::to_string(timings.ingame_delay) + "ms");
-    console.log("Total time: " + std::to_string(timings.seed_delay + timings.csf_delay + timings.teachy_delay + timings.ingame_delay) + "ms");
+    console.log_info("Seed delay: " + std::to_string(timings.seed_delay) + "ms");
+    console.log_info("Continue Screen delay: " + std::to_string(timings.csf_delay) + "ms");
+    console.log_info("Teachy TV delay: " + std::to_string(timings.teachy_delay) + "ms");
+    console.log_info("In-game delay: " + std::to_string(timings.ingame_delay) + "ms");
+    console.log_info("Total time: " + std::to_string(timings.seed_delay + timings.csf_delay + timings.teachy_delay + timings.ingame_delay) + "ms");
 
     check_timings(console, target, timings, LANGUAGE, INGAME_ADVANCES, CONTINUE_SCREEN_FRAMES);
 
@@ -225,11 +225,11 @@ std::vector<AdvRngState> get_search_results(
         uint64_t max_adv = ADVANCES + adv_radius;
         search_hits = searcher.search(filters, SEED_VALUES, min_adv, max_adv, gender_threshold, tid_xor_sid);
         if (search_hits.size() > 0){
-            console.log("Number of search hits: " + std::to_string(search_hits.size()));
+            console.log_info("Number of search hits: " + std::to_string(search_hits.size()));
             return search_hits;
         }
     }
-    console.log("Number of search hits: " + std::to_string(search_hits.size()));
+    console.log_info("Number of search hits: " + std::to_string(search_hits.size()));
     return search_hits;
 }
 
@@ -252,11 +252,11 @@ std::vector<AdvRngState> get_wild_search_results(
         uint64_t max_adv = ADVANCES + adv_radius;
         search_hits = searcher.search(filters, SEED_VALUES, min_adv, max_adv, gender_threshold, super_rod, tid_xor_sid);
         if (search_hits.size() > 0){
-            console.log("Number of search hits: " + std::to_string(search_hits.size()));
+            console.log_info("Number of search hits: " + std::to_string(search_hits.size()));
             return search_hits;
         }
     }
-    console.log("Number of search hits: " + std::to_string(search_hits.size()));
+    console.log_info("Number of search hits: " + std::to_string(search_hits.size()));
     return search_hits;
 }
 
@@ -292,11 +292,11 @@ std::vector<std::pair<AdvRngState,AdvRngState>> get_egg_search_results(
             gender_threshold, tid_xor_sid
         );
         if (search_hits.size() > 0){
-            console.log("Number of search hits: " + std::to_string(search_hits.size()));
+            console.log_info("Number of search hits: " + std::to_string(search_hits.size()));
             return search_hits;
         }
     }
-    console.log("Number of search hits: " + std::to_string(search_hits.size()));
+    console.log_info("Number of search hits: " + std::to_string(search_hits.size()));
     return search_hits;
 }
 
@@ -435,7 +435,7 @@ uint64_t get_advances_radius(
             break;
         }
     }
-    console.log("Advances search radius: " + std::to_string(advances_radius));
+    console.log_info("Advances search radius: " + std::to_string(advances_radius));
 
     return advances_radius;
 }
@@ -553,7 +553,7 @@ bool update_history(
     bool force_finish
 ){
     if (search_hits.size() == 0){
-        console.log("No matches found.");
+        console.log_info("No matches found.");
         return true;
     }
 
@@ -607,13 +607,13 @@ bool update_history(
         }
 
         if (tie){
-            console.log("More than 1 possible advances value hit.");
+            console.log_info("More than 1 possible advances value hit.");
             return true;
         }
     }
     
     // add the closest possibility to the advances mode for each attempt to the calibration history
-    console.log("Hits from previous " + std::to_string(uncertain_history.results.size()) + " attempt(s): ");
+    console.log_info("Hits from previous " + std::to_string(uncertain_history.results.size()) + " attempt(s): ");
     for (size_t i=0; i<uncertain_history.results.size(); i++){
         auto& cals = uncertain_history.calibrations[i];
         auto& res = uncertain_history.results[i];
@@ -628,7 +628,7 @@ bool update_history(
         }
         calibration_history.calibrations.emplace_back(cals);
         calibration_history.results.emplace_back(most_likely_hit);
-        console.log("   " + to_hex_string(most_likely_hit.seed) + " / " + std::to_string(most_likely_hit.advance));
+        console.log_info("   " + to_hex_string(most_likely_hit.seed) + " / " + std::to_string(most_likely_hit.advance));
     }
 
 

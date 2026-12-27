@@ -258,19 +258,19 @@ void RngHelper::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         || TARGET == PokemonFRLG_RngTarget::safarizonefish 
     );
     
-    env.log("Target: " + std::to_string(TARGET.current_value()));
-    env.log("Seed Delay: " + std::to_string(SEED_DELAY) + "ms");
-    env.log("Continue Screen Frames: " + std::to_string(CONTINUE_SCREEN_FRAMES) + " frames");
-    env.log("In-game Advances: " + std::to_string(INGAME_ADVANCES) + " advances");
+    env.log_info("Target: " + std::to_string(TARGET.current_value()));
+    env.log_info("Seed Delay: " + std::to_string(SEED_DELAY) + "ms");
+    env.log_info("Continue Screen Frames: " + std::to_string(CONTINUE_SCREEN_FRAMES) + " frames");
+    env.log_info("In-game Advances: " + std::to_string(INGAME_ADVANCES) + " advances");
 
     const RngCalibrations CALIBRATIONS = {
         static_cast<double>(SEED_CALIBRATION),
         CONTINUE_SCREEN_CALIBRATION,
         INGAME_CALIBRATION
     };
-    env.log("Seed calibration (frames): " + std::to_string(CALIBRATIONS.seed_offset));
-    env.log("CSF calibration (frames): " + std::to_string(CALIBRATIONS.csf_offset));
-    env.log("In-game calibration (frames x2): " + std::to_string(CALIBRATIONS.ingame_offset));
+    env.log_info("Seed calibration (frames): " + std::to_string(CALIBRATIONS.seed_offset));
+    env.log_info("CSF calibration (frames): " + std::to_string(CALIBRATIONS.csf_offset));
+    env.log_info("In-game calibration (frames x2): " + std::to_string(CALIBRATIONS.ingame_offset));
 
     Milliseconds launch_delay = INITIAL_LAUNCH_DELAY;
 
@@ -290,13 +290,13 @@ void RngHelper::program(SingleSwitchProgramEnvironment& env, ProControllerContex
             timings, launch_delay,
             SAFARI_ZONE, PROFILE
         );
-        env.log("Blind button presses complete.");
+        env.log_info("Blind button presses complete.");
         stats.resets++;
 
         // detect shinies
         shiny_found = check_for_shiny(env.console, context, TARGET, LANGUAGE);
         if (shiny_found){
-            env.log("Shiny found!");
+            env.log_info("Shiny found!");
             stats.shinies++;
             send_program_notification(
                 env,
@@ -318,8 +318,8 @@ void RngHelper::program(SingleSwitchProgramEnvironment& env, ProControllerContex
             );
             break;
         }else{
-            env.log("Pokemon is not shiny.");
-            env.log("Resetting.");
+            env.log_info("Pokemon is not shiny.");
+            env.log_info("Resetting.");
             send_program_status_notification(
                 env, NOTIFICATION_STATUS_UPDATE,
                 "Resetting."

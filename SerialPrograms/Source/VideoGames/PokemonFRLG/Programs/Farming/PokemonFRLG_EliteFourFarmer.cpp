@@ -454,7 +454,7 @@ void walk_through_door(
     DpadPosition facing, const std::vector<WalkSegment>& path,
     const std::string& destination
 ){
-    console.log("Walking to " + destination + "...");
+    console.log_info("Walking to " + destination + "...");
     BlackScreenOverWatcher warp_finished(COLOR_RED);
     context.wait_for_all_requests();
     int ret = run_until<ProControllerContext>(
@@ -498,14 +498,14 @@ void check_room(ConsoleHandle& console, ProControllerContext& context, Trainer t
     EliteFourRoomWatcher in_room(COLOR_RED, expected);
     int ret = wait_until(console, context, 3000ms, { in_room });
     if (ret == 0){
-        console.log(std::string("Entered ") + elite_four_room_name(expected) + ".");
+        console.log_info(std::string("Entered ") + elite_four_room_name(expected) + ".");
         return;
     }
 
     VideoSnapshot screen = console.video().snapshot();
     const EliteFourRoom seen = read_elite_four_room(screen);
     if (seen == EliteFourRoom::NONE || seen == expected){
-        console.log(
+        console.log_info(
             std::string("Could not confirm ") + elite_four_room_name(expected) +
             " from the floor color. Continuing anyway. Measured " + describe_elite_four_floor(screen),
             COLOR_RED
@@ -542,7 +542,7 @@ void mash_until_battle_menu(
             console
         );
     }
-    console.log("Battle menu detected.");
+    console.log_debug("Battle menu detected.");
 }
 
 //  Called once the room check passes, while the game may still be walking
@@ -550,7 +550,7 @@ void mash_until_battle_menu(
 //  until their dialogue opens. Inputs during the automatic walk are ignored,
 //  and extra presses of up just bump into the trainer.
 void talk_to_trainer(ConsoleHandle& console, ProControllerContext& context, Trainer trainer){
-    console.log(std::string("Talking to ") + trainer_name(trainer) + "...");
+    console.log_info(std::string("Talking to ") + trainer_name(trainer) + "...");
     WhiteDialogWatcher dialog(COLOR_RED);
     BattleMenuWatcher battle_menu(COLOR_RED);
     context.wait_for_all_requests();
@@ -569,7 +569,7 @@ void talk_to_trainer(ConsoleHandle& console, ProControllerContext& context, Trai
         mash_until_battle_menu(console, context, trainer, 30000ms);
         return;
     case 1:
-        console.log("Battle menu detected.");
+        console.log_debug("Battle menu detected.");
         return;
     default:
         OperationFailedExceptionWithScreenshot::fire(
@@ -614,7 +614,7 @@ void clear_post_battle_dialog(ConsoleHandle& console, ProControllerContext& cont
 //  lobby into Lorelei's room.
 //  Assumes the Pokemon in the LAST party slot knows Fly as its first field move.
 void travel_to_lorelei(ConsoleHandle& console, ProControllerContext& context){
-    console.log("Flying to Indigo Plateau...");
+    console.log_info("Flying to Indigo Plateau...");
     open_fly_map_from_overworld(console, context);
     fly_from_kanto_map(console, context, KantoFlyLocation::indigoplateau);
 
@@ -642,7 +642,7 @@ void start_battle(ConsoleHandle& console, ProControllerContext& context, Trainer
     if (trainer == Trainer::CHAMPION){
         //  The game walks the player up to the rival and the battle starts
         //  on its own.
-        console.log("Entered the Champion's room.");
+        console.log_info("Entered the Champion's room.");
         mash_until_battle_menu(console, context, trainer, 60000ms);
         return;
     }
@@ -654,7 +654,7 @@ void start_battle(ConsoleHandle& console, ProControllerContext& context, Trainer
 //  until "Saving... Don't turn off the power." appears, then wait for it to
 //  go away. The save is complete by then.
 void wait_for_hall_of_fame_save(ConsoleHandle& console, ProControllerContext& context){
-    console.log("Champion defeated. Waiting for the Hall of Fame to save...");
+    console.log_info("Champion defeated. Waiting for the Hall of Fame to save...");
     HallOfFameSavingWatcher saving(COLOR_RED);
     context.wait_for_all_requests();
     int ret = run_until<ProControllerContext>(
@@ -671,7 +671,7 @@ void wait_for_hall_of_fame_save(ConsoleHandle& console, ProControllerContext& co
             console
         );
     }
-    console.log("Saving...");
+    console.log_info("Saving...");
 
     HallOfFameSavingOverWatcher saved(COLOR_RED);
     ret = wait_until(console, context, 30000ms, { saved });
@@ -682,7 +682,7 @@ void wait_for_hall_of_fame_save(ConsoleHandle& console, ProControllerContext& co
             console
         );
     }
-    console.log("Saved.");
+    console.log_info("Saved.");
 }
 
 //  From the battle menu, choose FIGHT and then the move in the given slot.
@@ -690,7 +690,7 @@ void wait_for_hall_of_fame_save(ConsoleHandle& console, ProControllerContext& co
 //  the move are made (none if the arrow is already on it).
 void use_move_in_slot(ConsoleHandle& console, ProControllerContext& context, int slot){
     if (!move_cursor_to_option(console, context, BattleMenuOption::FIGHT)){
-        console.log("Could not confirm the cursor is on FIGHT. Pressing A anyway.", COLOR_RED);
+        console.log_warning("Could not confirm the cursor is on FIGHT. Pressing A anyway.");
     }
     pbf_press_button(context, BUTTON_A, 200ms, 300ms);       //  open the move list
     context.wait_for_all_requests();
@@ -698,7 +698,7 @@ void use_move_in_slot(ConsoleHandle& console, ProControllerContext& context, int
     if (!move_cursor_to_option(console, context, static_cast<BattleMoveOption>(slot))){
         //  Could not see the arrow. Fall back to pressing left and up, which
         //  always lands on the top-left move, then moving to the slot.
-        console.log("Could not find the move cursor. Moving to the move without it.", COLOR_RED);
+        console.log_warning("Could not find the move cursor. Moving to the move without it.");
         pbf_press_dpad(context, DPAD_LEFT, 160ms, 240ms);
         pbf_press_dpad(context, DPAD_UP, 160ms, 240ms);
         if (slot & 1){
@@ -778,10 +778,10 @@ TrainerBattleResult run_battle(
         if (species.empty()){
             if (same_opponent){
                 species = last_species;
-                console.log("Could not read the opponent's name. Assuming " + species + " is still out.", COLOR_RED);
+                console.log_warning("Could not read the opponent's name. Assuming " + species + " is still out.");
             }else{
                 species = order[std::min(left_field, order.size() - 1)];
-                console.log("Could not read the opponent's name. Assuming " + species + " from the send-out order.", COLOR_RED);
+                console.log_warning("Could not read the opponent's name. Assuming " + species + " from the send-out order.");
             }
         }
         last_species = species;
@@ -795,7 +795,7 @@ TrainerBattleResult run_battle(
         }
         Move move = iter->second;
         int slot = slot_of(plan, move);
-        console.log(
+        console.log_info(
             std::string(trainer_name(trainer)) + ", turn " + std::to_string(turns + 1) +
             " (" + species + "): using " + move_name(move) + " (slot " + std::to_string(slot + 1) + ")"
         );
@@ -809,7 +809,7 @@ TrainerBattleResult run_battle(
         bool faint_seen = false;
         auto report_missed_faint = [&]{
             if (!faint_seen){
-                console.log(
+                console.log_info(
                     "Did not see the opponent faint. It may have survived: "
                     "check the attacker's Sp. Atk, nature and moves.",
                     COLOR_RED
@@ -852,7 +852,7 @@ TrainerBattleResult run_battle(
                 if (!faint_seen){
                     PartyMenuWatcher party_menu(COLOR_RED);
                     if (wait_until(console, context, 5000ms, { party_menu }) == 0){
-                        console.log(
+                        console.log_info(
                             std::string("The attacker fainted against ") + trainer_name(trainer) +
                             " (the party screen opened). Check its Sp. Atk, Speed, nature and moves against the requirements.",
                             COLOR_RED
@@ -861,24 +861,24 @@ TrainerBattleResult run_battle(
                     }
                 }
                 if (turns != order.size()){
-                    console.log(
+                    console.log_info(
                         "Battle took " + std::to_string(turns) + " attacks (" +
                         std::to_string(order.size()) + " if every attack is a one-hit KO).",
                         COLOR_RED
                     );
                 }
-                console.log(std::string("Defeated ") + trainer_name(trainer) + ".");
+                console.log_info(std::string("Defeated ") + trainer_name(trainer) + ".");
                 return TrainerBattleResult::WON;
             }
             case 2:     //  Our attacker fainted. The run is lost; no need to wait it out.
-                console.log(
+                console.log_info(
                     std::string("The attacker fainted against ") + trainer_name(trainer) +
                     ". Check its Sp. Atk, nature and moves against the requirements.",
                     COLOR_RED
                 );
                 return TrainerBattleResult::ATTACKER_FAINTED;
             case 3:     //  Opponent fainted (or switched out). Keep waiting for the menu or the end.
-                console.log("Opponent left the field (fainted or switched out).");
+                console.log_info("Opponent left the field (fainted or switched out).");
                 faint_seen = true;
                 left_field++;
                 break;
@@ -952,7 +952,7 @@ void EliteFourFarmer::program(SingleSwitchProgramEnvironment& env, ProController
                         "its Sp. Atk, Speed and nature, and the Attacker and Your Starter options."
                     );
                 }
-                env.log("Run lost. Soft resetting and trying again.", COLOR_RED);
+                env.log_warning("Run lost. Soft resetting and trying again.");
                 soft_reset(env.console, context);
                 stats.resets++;
                 env.update_stats();
@@ -971,7 +971,7 @@ void EliteFourFarmer::program(SingleSwitchProgramEnvironment& env, ProController
             consecutive_errors = 0;
             consecutive_losses = 0;
 
-            env.log("Soft resetting to Pallet Town...");
+            env.log_info("Soft resetting to Pallet Town...");
             soft_reset(env.console, context);
             stats.resets++;
             env.update_stats();
@@ -984,7 +984,7 @@ void EliteFourFarmer::program(SingleSwitchProgramEnvironment& env, ProController
             }
             //  The save is outside the house in Pallet Town (from the last
             //  Hall of Fame), so a soft reset puts us back at the start.
-            env.log("Error. Soft resetting and trying again.", COLOR_RED);
+            env.log_warning("Error. Soft resetting and trying again.");
             soft_reset(env.console, context);
             stats.resets++;
             env.update_stats();

@@ -103,7 +103,7 @@ void GiftReset::obtain_pokemon(SingleSwitchProgramEnvironment& env, ProControlle
     rival received the ... no arrow DONE
     */
 
-    env.log("Obtaining Pokemon.");
+    env.log_info("Obtaining Pokemon.");
     if (TARGET == Target::starters){
         AdvanceWhiteDialogWatcher adv_white_start(COLOR_RED);
         int rets = run_until<ProControllerContext>(
@@ -121,14 +121,14 @@ void GiftReset::obtain_pokemon(SingleSwitchProgramEnvironment& env, ProControlle
         if (rets < 0){
             stats.errors++;
             env.update_stats();
-            env.log("obtain_pokemon(): Unable to start starter dialog after 10 attempts.", COLOR_RED);
+            env.log_error("obtain_pokemon(): Unable to start starter dialog after 10 attempts.");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "obtain_pokemon(): Unable to start starter dialog after 10 attempts.",
                 env.console
             );
         }
-        env.log("Initial A press completed.");
+        env.log_info("Initial A press completed.");
     }else{
         //Need to double check what the first dialog box is for the other gifts
         pbf_press_button(context, BUTTON_A, 320ms, 640ms);
@@ -155,19 +155,19 @@ void GiftReset::obtain_pokemon(SingleSwitchProgramEnvironment& env, ProControlle
 
         switch (ret){
         case 0:
-            env.log("Detected Advance Dialog. Pressing B.");
+            env.log_debug("Detected Advance Dialog. Pressing B.");
             pbf_press_button(context, BUTTON_B, 320ms, 640ms);
             continue;
         case 1:
-            env.log("Detected Selection Dialog. Pressing A.");
+            env.log_debug("Detected Selection Dialog. Pressing A.");
             if (!seen_selection_arrow){
 
                 if (TARGET == Target::starters || TARGET == Target::hitmon){
-                    env.log("First selection box detected. YES to starter.");
+                    env.log_info("First selection box detected. YES to starter.");
                     seen_selection_arrow = true;
                     pbf_press_button(context, BUTTON_A, 320ms, 640ms);
                 }else{
-                    env.log("Selection box detected. NO to nickname.");
+                    env.log_info("Selection box detected. NO to nickname.");
                     pbf_press_button(context, BUTTON_B, 320ms, 640ms);
                     context.wait_for_all_requests();
                     return;
@@ -182,7 +182,7 @@ void GiftReset::obtain_pokemon(SingleSwitchProgramEnvironment& env, ProControlle
                 pbf_press_button(context, BUTTON_B, 320ms, 640ms);
 
             }else{
-                env.log("Second selection box detected. NO to nickname.");
+                env.log_info("Second selection box detected. NO to nickname.");
                 pbf_press_button(context, BUTTON_B, 320ms, 640ms);
                 //seen_nickname_arrow = true;
 
@@ -217,7 +217,7 @@ void GiftReset::obtain_pokemon(SingleSwitchProgramEnvironment& env, ProControlle
 
 //Different as lapras has multiple no-red-arrow dialog boxes
 void GiftReset::obtain_lapras(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    env.log("Obtaining Lapras.");
+    env.log_info("Obtaining Lapras.");
     pbf_press_button(context, BUTTON_A, 320ms, 640ms);
 
     //At least 9 lines of dialog/No to nickname for Lapras
@@ -257,7 +257,7 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
     context.wait_for_all_requests();
     if (ret < 0){
         env.update_stats();
-        env.log("open_summary(): Unable to open Start menu after 10 attempts.", COLOR_RED);
+        env.log_warning("open_summary(): Unable to open Start menu after 10 attempts.");
         send_program_recoverable_error_notification(
             env, NOTIFICATION_ERROR_RECOVERABLE,
             "open_summary(): Unable to open Start menu after 10 attempts."
@@ -269,7 +269,7 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
         //  We navigate to pokedex since we don't have it yet so it becomes Pokemon.
         if (!move_cursor_to_position(env.console, context, SelectionArrowPositionStartMenu::POKEDEX)){
             std::string str = "open_summary(): Unable to move menu cursor to: " + Pokemon::STRING_POKEMON;
-            env.log(str, COLOR_RED);
+            env.log_warning(str);
             send_program_recoverable_error_notification(
                 env, NOTIFICATION_ERROR_RECOVERABLE,
                 str
@@ -278,13 +278,13 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
         }
     }else{
         //Pokedex, Pokemon, Bag, Trainer, Save, Option, Exit
-        env.log("Navigating to party menu.");
+        env.log_info("Navigating to party menu.");
         pbf_wait(context, 200ms);
         context.wait_for_all_requests();
 
         if (!move_cursor_to_position(env.console, context, SelectionArrowPositionStartMenu::POKEMON)){
             std::string str = "open_summary(): Unable to move menu cursor to: " + Pokemon::STRING_POKEMON;
-            env.log(str, COLOR_RED);
+            env.log_warning(str);
             send_program_recoverable_error_notification(
                 env, NOTIFICATION_ERROR_RECOVERABLE,
                 str
@@ -307,9 +307,9 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
     );
     context.wait_for_all_requests();
     if (pm == 0){
-        env.log("Entered party menu.");
+        env.log_info("Entered party menu.");
     }else{
-        env.log("open_summary(): Unable to enter party menu.", COLOR_RED);
+        env.log_warning("open_summary(): Unable to enter party menu.");
         send_program_recoverable_error_notification(
             env, NOTIFICATION_ERROR_RECOVERABLE,
             "open_summary(): Unable to enter party menu."
@@ -333,9 +333,9 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
             );
         context.wait_for_all_requests();
         if (ps == 0){
-            env.log("Moved selection to slot six.");
+            env.log_info("Moved selection to slot six.");
         }else{
-            env.log("open_summary(): Unable to move selection to slot six.", COLOR_RED);
+            env.log_warning("open_summary(): Unable to move selection to slot six.");
             send_program_recoverable_error_notification(
                 env, NOTIFICATION_ERROR_RECOVERABLE,
                 "open_summary(): Unable to move selection to slot six."
@@ -357,9 +357,9 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
         { blk2 }
     );
     if (sm == 0){
-        env.log("Entered summary.");
+        env.log_info("Entered summary.");
     }else{
-        env.log("open_summary(): Unable to enter summary.", COLOR_RED);
+        env.log_warning("open_summary(): Unable to enter summary.");
         send_program_recoverable_error_notification(
             env, NOTIFICATION_ERROR_RECOVERABLE,
             "open_summary(): Unable to enter summary."
@@ -375,9 +375,9 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
         {{ sum1 }}
     );
     if (sm1 == 0){
-        env.log("Summary page dots detected.");
+        env.log_info("Summary page dots detected.");
     }else{
-        env.log("open_summary(): Unable to detect summary screen.", COLOR_RED);
+        env.log_warning("open_summary(): Unable to detect summary screen.");
         send_program_recoverable_error_notification(
             env, NOTIFICATION_ERROR_RECOVERABLE,
             "open_summary(): Unable to detect summary screen."
@@ -395,7 +395,7 @@ uint64_t GiftReset::open_summary(SingleSwitchProgramEnvironment& env, ProControl
         if (try_open_summary(env, context)){
             return errors;
         }else{
-            env.log("Mashing B to return to overworld and retry...");
+            env.log_info("Mashing B to return to overworld and retry...");
             pbf_mash_button(context, BUTTON_B, 10000ms);
         }
     }
@@ -425,19 +425,19 @@ void GiftReset::program(SingleSwitchProgramEnvironment& env, ProControllerContex
 
     switch (TARGET){
     case Target::starters:
-        env.log("Targeting starters.");
+        env.log_info("Targeting starters.");
         break;
     case Target::hitmon:
-        env.log("Targeting Magikarp, Hitmonlee, and Hitmonchan.");
+        env.log_info("Targeting Magikarp, Hitmonlee, and Hitmonchan.");
         break;
     case Target::eevee:
-        env.log("Targeting Eevee.");
+        env.log_info("Targeting Eevee.");
         break;
     case Target::lapras:
-        env.log("Targeting Lapras.");
+        env.log_info("Targeting Lapras.");
         break;
     case Target::fossils:
-        env.log("Targeting fossils.");
+        env.log_info("Targeting fossils.");
         break;
     default:
         stats.errors++;
@@ -466,7 +466,7 @@ void GiftReset::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         shiny_starter = shiny_checker.read(env.console.logger(), screen);
 
         if (shiny_starter){
-            env.log("Shiny found!");
+            env.log_info("Shiny found!");
             stats.shinies++;
             send_program_notification(
                 env,
@@ -482,8 +482,8 @@ void GiftReset::program(SingleSwitchProgramEnvironment& env, ProControllerContex
             }
             break;
         }else{
-            env.log("Pokemon is not shiny.");
-            env.log("Soft resetting.");
+            env.log_info("Pokemon is not shiny.");
+            env.log_info("Soft resetting.");
             send_program_status_notification(
                 env, NOTIFICATION_STATUS_UPDATE,
                 "Soft resetting."

@@ -160,7 +160,7 @@ bool HeldItemFarmerSafariZone::navigate_to_chansey(ConsoleHandle& console, ProCo
     context.wait_for_all_requests();
 
     if (ret != 0){
-        console.log("Failed to detect zone transition after initial navigation.");
+        console.log_warning("Failed to detect zone transition after initial navigation.");
         return false;
     }
 
@@ -176,7 +176,7 @@ bool HeldItemFarmerSafariZone::navigate_to_chansey(ConsoleHandle& console, ProCo
         pbf_wait(context, 1000ms);
         context.wait_for_all_requests();
 
-        console.log("Failed to detect overworld after first zone transition. Attempting to open Start menu as a secondary check.");
+        console.log_warning("Failed to detect overworld after first zone transition. Attempting to open Start menu as a secondary check.");
         StartMenuWatcher start_menu(COLOR_RED);
 
         context.wait_for_all_requests();
@@ -189,7 +189,7 @@ bool HeldItemFarmerSafariZone::navigate_to_chansey(ConsoleHandle& console, ProCo
         );
 
         if (ret != 0){
-            console.log("Failed to open Start menu.");
+            console.log_warning("Failed to open Start menu.");
             context.wait_for_all_requests();
             pbf_mash_button(context, BUTTON_B, 1000ms);
             return false;
@@ -198,7 +198,7 @@ bool HeldItemFarmerSafariZone::navigate_to_chansey(ConsoleHandle& console, ProCo
         pbf_mash_button(context, BUTTON_B, 1000ms);
     }
 
-    console.log("Exiting first zone...");
+    console.log_info("Exiting first zone...");
 
     pbf_wait(context, 1000ms);
     context.wait_for_all_requests();
@@ -227,7 +227,7 @@ bool HeldItemFarmerSafariZone::navigate_to_chansey(ConsoleHandle& console, ProCo
     );
 
     if (ret != 0){
-        console.log("Failed to detect zone transition while exiting second zone.");
+        console.log_warning("Failed to detect zone transition while exiting second zone.");
         return false;
     }
 
@@ -243,7 +243,7 @@ bool HeldItemFarmerSafariZone::navigate_to_chansey(ConsoleHandle& console, ProCo
         pbf_wait(context, 1000ms);
         context.wait_for_all_requests();
 
-        console.log("Failed to detect overworld after second zone transition. Attempting to open Start menu as a secondary check.");
+        console.log_warning("Failed to detect overworld after second zone transition. Attempting to open Start menu as a secondary check.");
         StartMenuWatcher start_menu(COLOR_RED);
 
         context.wait_for_all_requests();
@@ -256,7 +256,7 @@ bool HeldItemFarmerSafariZone::navigate_to_chansey(ConsoleHandle& console, ProCo
         );
 
         if (ret != 0){
-            console.log("Failed to open Start menu.");
+            console.log_warning("Failed to open Start menu.");
             context.wait_for_all_requests();
             pbf_mash_button(context, BUTTON_B, 1000ms);
             return false;
@@ -265,7 +265,7 @@ bool HeldItemFarmerSafariZone::navigate_to_chansey(ConsoleHandle& console, ProCo
         pbf_mash_button(context, BUTTON_B, 1000ms);
     }
 
-    console.log("Exiting second zone...");
+    console.log_info("Exiting second zone...");
 
     pbf_wait(context, 1000ms);
     context.wait_for_all_requests();
@@ -330,10 +330,10 @@ int HeldItemFarmerSafariZone::find_encounter_grass(SingleSwitchProgramEnvironmen
         switch (ret){
         case 0:
         case 1:
-            env.log("Battle entered.");
+            env.log_info("Battle entered.");
             return handle_encounter(env.console, context, true) ? 1 : 0;
         case 2:
-            env.log("Out of steps dialog detected. Resetting...");
+            env.log_info("Out of steps dialog detected. Resetting...");
             return -1;
         }
     }
@@ -356,10 +356,10 @@ bool HeldItemFarmerSafariZone::is_chansey(SingleSwitchProgramEnvironment& env, P
     VideoOverlaySet overlays(env.console.overlay());
     reader.make_overlays(overlays);
 
-    env.log("Reading name...");
+    env.log_info("Reading name...");
     VideoSnapshot screen = env.console.video().snapshot();
     PokemonFRLG_WildEncounter encounter = reader.read_encounter(env.logger(), LANGUAGE, screen, subset);
-    env.log("Name: " + encounter.name);
+    env.log_info("Name: " + encounter.name);
 
     return encounter.name == "chansey";
 }
@@ -378,10 +378,10 @@ bool HeldItemFarmerSafariZone::is_dragonair(SingleSwitchProgramEnvironment& env,
     VideoOverlaySet overlays(env.console.overlay());
     reader.make_overlays(overlays);
 
-    env.log("Reading name...");
+    env.log_info("Reading name...");
     VideoSnapshot screen = env.console.video().snapshot();
     PokemonFRLG_WildEncounter encounter = reader.read_encounter(env.logger(), LANGUAGE, screen, subset);
-    env.log("Name: " + encounter.name);
+    env.log_info("Name: " + encounter.name);
 
     return encounter.name == "dragonair";
 }
@@ -446,28 +446,28 @@ bool HeldItemFarmerSafariZone::run_safari_zone(SingleSwitchProgramEnvironment& e
 
         if (ITEM_TO_FARM == ItemToFarm::LUCKY_EGG){
             if (!is_chansey(env, context)){
-                env.log("Not a Chansey. Fleeing...");
+                env.log_info("Not a Chansey. Fleeing...");
                 flee_battle(env.console, context);
                 context.wait_for_all_requests();
                 continue;
             }
         }else{
             if (!is_dragonair(env, context)){
-                env.log("Not a Dragonair. Fleeing...");
+                env.log_info("Not a Dragonair. Fleeing...");
                 flee_battle(env.console, context);
                 context.wait_for_all_requests();
                 continue;
             }
         }
 
-        env.log("Target Pokemon found!");
+        env.log_info("Target Pokemon found!");
         stats.target_pokemon_found++;
         env.update_stats();
 
         std::string encounter_name = (ITEM_TO_FARM == ItemToFarm::LUCKY_EGG) ? "chansey" : "dragonair";
 
         int catch_result = auto_catch_safari(env.console, context, LANGUAGE, balls_left, encounter_name);
-        env.log("Catch result: " + std::to_string(catch_result));
+        env.log_info("Catch result: " + std::to_string(catch_result));
 
         bool caught = false;
         if (catch_result < 0){
@@ -478,7 +478,7 @@ bool HeldItemFarmerSafariZone::run_safari_zone(SingleSwitchProgramEnvironment& e
                 env.console
             );
         }else if (catch_result == 1){
-            env.log("Target Pokemon caught!");
+            env.log_info("Target Pokemon caught!");
             caught = true;
             stats.target_pokemon_caught++;
             env.update_stats();
@@ -491,16 +491,16 @@ bool HeldItemFarmerSafariZone::run_safari_zone(SingleSwitchProgramEnvironment& e
         WhiteDialogDetector dialog(COLOR_RED);
         bool in_safari_zone_building = dialog.detect(env.console.video().snapshot());
         if (in_safari_zone_building){
-            env.log("Detected Safari Zone building.");
+            env.log_debug("Detected Safari Zone building.");
         }
 
         if (balls_left <= 0){
-            env.log("Out of Safari balls.");
+            env.log_info("Out of Safari balls.");
             in_safari_zone_building = true;
         }
 
         if (in_safari_zone_building && !caught){
-            env.log("In Safari Zone building and target Pokemon not caught. Resetting.");
+            env.log_info("In Safari Zone building and target Pokemon not caught. Resetting.");
             return false;
         }
 
@@ -511,7 +511,7 @@ bool HeldItemFarmerSafariZone::run_safari_zone(SingleSwitchProgramEnvironment& e
 
         if (caught){
             if (check_for_held_item(env.console, context, in_safari_zone_building, party_count)){
-                env.log("Held Item found!");
+                env.log_info("Held Item found!");
                 stats.items++;
                 env.update_stats();
                 if (TAKE_VIDEO){
@@ -528,13 +528,13 @@ bool HeldItemFarmerSafariZone::run_safari_zone(SingleSwitchProgramEnvironment& e
                 );
                 return true;
             }
-            env.log("Held Item not found. Continuing to farm...");
+            env.log_info("Held Item not found. Continuing to farm...");
             pbf_mash_button(context, BUTTON_B, 1500ms);
             context.wait_for_all_requests();
         }
 
         if (balls_left <= 0){
-            env.log("Out of Safari balls. Resetting...");
+            env.log_info("Out of Safari balls. Resetting...");
             return false;
         }
     }
@@ -573,7 +573,7 @@ void HeldItemFarmerSafariZone::program(SingleSwitchProgramEnvironment& env, ProC
     }
 
     while (true){
-        env.log("Walking forward to start Safari Zone dialog.");
+        env.log_info("Walking forward to start Safari Zone dialog.");
         pbf_press_dpad(context, DPAD_UP, 200ms, 0ms);
 
         WallClock start_time = current_time();
@@ -589,12 +589,12 @@ void HeldItemFarmerSafariZone::program(SingleSwitchProgramEnvironment& env, ProC
             );
 
             if (ret == 0){
-                env.log("Detected Safari Zone transition.");
+                env.log_debug("Detected Safari Zone transition.");
                 break;
             }
 
             if (current_time() - start_time > std::chrono::seconds(60)){
-                env.log("Didn't detect Safari Zone transition after 60 seconds. Assuming entered safari zone.");
+                env.log_info("Didn't detect Safari Zone transition after 60 seconds. Assuming entered safari zone.");
                 break;
             }
         }
@@ -611,15 +611,15 @@ void HeldItemFarmerSafariZone::program(SingleSwitchProgramEnvironment& env, ProC
             );
 
             if (ret == 0){
-                env.log("Detected overworld entered.");
+                env.log_debug("Detected overworld entered.");
                 detected_overworld = true;
                 break;
             }
 
             if (current_time() - start_time > std::chrono::seconds(20)){
-                env.log("Didn't detect overworld entered after 20 seconds. Checking if in overworld.");
+                env.log_info("Didn't detect overworld entered after 20 seconds. Checking if in overworld.");
                 if (!in_overworld(env.console, context)){
-                    env.log("Couldn't detect overworld. Resetting.");
+                    env.log_info("Couldn't detect overworld. Resetting.");
                     soft_reset(env.console, context);
                     break;
                 }
@@ -638,7 +638,7 @@ void HeldItemFarmerSafariZone::program(SingleSwitchProgramEnvironment& env, ProC
 
         if (ITEM_TO_FARM == ItemToFarm::LUCKY_EGG){
             if (!navigate_to_chansey(env.console, context)){
-                env.console.log("Navigation failed. Resetting...");
+                env.console.log_warning("Navigation failed. Resetting...");
                 soft_reset(env.console, context);
                 continue;
             }

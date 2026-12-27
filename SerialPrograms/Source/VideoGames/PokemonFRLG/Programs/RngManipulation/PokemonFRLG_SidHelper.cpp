@@ -160,7 +160,7 @@ void finish_intro_animations(SingleSwitchProgramEnvironment& env, ProControllerC
     );
 
     if (ret2 < 0){
-        env.log("finish_intro_animations(): end of black screen not detected within 10 seconds. Continuing anyway...");
+        env.log_warning("finish_intro_animations(): end of black screen not detected within 10 seconds. Continuing anyway...");
         // if there's a problem, an error will be thrown when trying to navigate to the trainer card
     }
 
@@ -201,7 +201,7 @@ void navigate_to_trainer_card(SingleSwitchProgramEnvironment& env, ProController
         );
 
         if (ret < 0){
-            env.log("SidHelper(): failed to detect Trainer Card");
+            env.log_warning("SidHelper(): failed to detect Trainer Card");
             errors++;
             pbf_mash_button(context, BUTTON_B, 2000ms);
             continue;
@@ -217,10 +217,10 @@ uint16_t read_tid(SingleSwitchProgramEnvironment& env, ProControllerContext& con
     reader.make_overlays(overlays);
 
     VideoSnapshot screen = env.console.video().snapshot();
-    env.log("Trainer Card detected.");
-    env.log("Reading TID...");
+    env.log_info("Trainer Card detected.");
+    env.log_info("Reading TID...");
     uint16_t tid = reader.read_tid(env.logger(), lang, screen);
-    env.log("TID: " + std::to_string(tid));
+    env.log_info("TID: " + std::to_string(tid));
 
     context.wait_for_all_requests();
 
@@ -249,7 +249,7 @@ std::vector<std::pair<std::string, std::string>> get_sid_messages(
         m.second = std::to_string(sid);
         messages.push_back(m);
 
-        env.log(m.first + ": " + m.second);
+        env.log_info(m.first + ": " + m.second);
 
         searcher.advance_state();
         searcher.advance_state(); // 2 by 2
@@ -306,7 +306,7 @@ void SidHelper::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     );
 
     const uint64_t SID_DELAY = uint64_t((TARGET_ADVANCES - 2*FINAL_TEXT_FRAMES + FIXED_ADVANCES_OFFSET) * FRLG_FRAME_DURATION / 2); // advances pass 2 by 2
-    env.log("Delay: " + std::to_string(SID_DELAY) + "ms");
+    env.log_info("Delay: " + std::to_string(SID_DELAY) + "ms");
 
     set_sid_from_name_screen(env, context, SID_DELAY, extra_press_at_end);
     finish_intro_animations(env, context);

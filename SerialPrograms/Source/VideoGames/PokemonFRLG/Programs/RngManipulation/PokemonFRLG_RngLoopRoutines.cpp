@@ -57,7 +57,7 @@ void select_calibrations_for_frame(
     }
     if (wild_history.results.size() > egg_history.results.size()){
         calibrations.seed_offset = get_seed_calibration_frames(wild_history, seed_values, seed_position);
-        env.log("Updated Seed Calibration (frames): " + std::to_string(calibrations.seed_offset));
+        env.log_info("Updated Seed Calibration (frames): " + std::to_string(calibrations.seed_offset));
     }
 
     // if previous resets had uncertain advances, slightly modify the seed delay to try to hit a different target
@@ -74,7 +74,7 @@ void select_calibrations_for_frame(
             if (egg_uncertain_history.calibrations.size() > 0){
                 calibrations = egg_uncertain_history.calibrations.back();
             }else{
-                env.log("No calibration history yet. Using initial calibrations from UI...");
+                env.log_info("No calibration history yet. Using initial calibrations from UI...");
                 calibrations = hist.initial_calibrations;
             }
         }
@@ -112,7 +112,7 @@ WildCatchOutcome catch_wild_for_seed_id(
     WallDuration elapsed = current_time() - timestamp;
     auto elapsed_ms = std::chrono::duration_cast<Milliseconds>(elapsed);
     wild_advances_estimate = uint64_t(advances + 2 * elapsed_ms.count() / FRLG_FRAME_DURATION);
-    env.log("Wild advances estimate: " + std::to_string(wild_advances_estimate));
+    env.log_info("Wild advances estimate: " + std::to_string(wild_advances_estimate));
 
     int ret = watch_for_shiny_encounter(env.console, context);
     if (ret < 0){
@@ -135,7 +135,7 @@ WildCatchOutcome catch_wild_for_seed_id(
         );
         return WildCatchOutcome::failed;
     }else if(balls_thrown == 0){
-        env.log("Failed catch.");
+        env.log_warning("Failed catch.");
         return WildCatchOutcome::failed;
     }
 
@@ -145,7 +145,7 @@ WildCatchOutcome catch_wild_for_seed_id(
     pokemon = read_summary(env.console, context, language, species_list);
     species_stats = frlg_rng_stats().get_nothrow(pokemon.species);
     if (species_stats == nullptr){
-        env.log("Failed to load base stats for species: \"" + pokemon.species + "\"");
+        env.log_warning("Failed to load base stats for species: \"" + pokemon.species + "\"");
         return WildCatchOutcome::failed;
     }
 

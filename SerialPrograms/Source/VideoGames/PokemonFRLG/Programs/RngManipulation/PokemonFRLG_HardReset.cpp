@@ -44,7 +44,7 @@ bool start_game_and_wait(
         /* default_video_period */ 1ms
     );
     if (result < 0){
-        console.log("Game did not start within 30 seconds of the online license check.", COLOR_RED);
+        console.log_warning("Game did not start within 30 seconds of the online license check.");
     }
     return result == 0;
 }
@@ -97,30 +97,30 @@ void rng_reset_and_return_home(
         // some of these states might not be relevant at this point (if they would only show up after pressing A on a profile)
         switch (ret2){
         case 0:
-            console.log("Detected user-select screen.");
+            console.log_debug("Detected user-select screen.");
             move_to_user(context, user_slot);
             break;
         case 1:
-            console.log("Detected Home screen.", COLOR_BLUE);
+            console.log_debug("Detected Home screen.", COLOR_BLUE);
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);            
             continue;
         case 2:
-            console.log("Detected update menu.", COLOR_BLUE);
+            console.log_debug("Detected update menu.", COLOR_BLUE);
             pbf_press_dpad(context, DPAD_UP, 40ms, 0ms);
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);     
             continue;
         case 3:
-            console.log("Detected check online.", COLOR_BLUE);
+            console.log_debug("Detected check online.", COLOR_BLUE);
             context.wait_for(std::chrono::seconds(1));
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             continue;
         case 4: 
-            console.log("Detected black screen (no user selection screen). Closing game...");
+            console.log_info("Detected black screen (no user selection screen). Closing game...");
             go_home(console, context);
             close_game_from_home(console, context);
             break;
         default:
-            console.log("rng_start_game_and_return_home(): No recognizable state after 30 seconds.", COLOR_RED);
+            console.log_warning("rng_start_game_and_return_home(): No recognizable state after 30 seconds.");
             pbf_press_button(context, BUTTON_HOME, 160ms, 840ms);
             continue;
         }
@@ -152,11 +152,11 @@ void rng_reset_and_return_home(
             );
             switch (ret3){
             case 0:
-                console.log("Black screen detected.");
+                console.log_info("Black screen detected.");
                 black_screen_detected = true;
                 break;
             case 1:
-                console.log("Update menu detected.", COLOR_BLUE);
+                console.log_info("Update menu detected.", COLOR_BLUE);
                 update_popup = true;
             }
 
@@ -176,28 +176,28 @@ void rng_reset_and_return_home(
             switch (ret4){
             case 0:
                 if (black_screen_detected){
-                    console.log("Detected Home screen after black screen.");
+                    console.log_info("Detected Home screen after black screen.");
                     return;
                 }else{
-                    console.log("Detected Home screen, but no black screen. Trying again from the beginning...", COLOR_BLUE);
+                    console.log_warning("Detected Home screen, but no black screen. Trying again from the beginning...");
                     launch_delay += 50ms; // bump this up in case it was too short
                     break; // back to the outer loop
                 }
                 return;
             case 1:
-                console.log("Detected user-select screen. Trying again...", COLOR_BLUE);
+                console.log_warning("Detected user-select screen. Trying again...");
                 move_to_user(context, user_slot);
                 black_screen_detected = start_game_and_wait(console, context, launch_delay);
                 pbf_press_button(context, BUTTON_HOME, 200ms, 2800ms);
                 continue;
             case 2:
-                console.log("Detected update menu. Trying again...", COLOR_BLUE);
+                console.log_warning("Detected update menu. Trying again...");
                 pbf_press_dpad(context, DPAD_UP, 40ms, 0ms);
                 black_screen_detected = start_game_and_wait(console, context, launch_delay);
                 pbf_press_button(context, BUTTON_HOME, 200ms, 2800ms);
                 continue;
             default:
-                console.log("rng_start_game_and_return_home(): No recognizable state after 10 seconds.", COLOR_RED);
+                console.log_warning("rng_start_game_and_return_home(): No recognizable state after 10 seconds.");
                 pbf_press_button(context, BUTTON_HOME, 160ms, 840ms);
                 break; // back to outer loop
             }
@@ -234,7 +234,7 @@ void reset_and_perform_blind_sequence(
                 console
             );  
         }
-        console.log("Starting blind button presses...");
+        console.log_info("Starting blind button presses...");
         UpdateMenuWatcher update_detector(console);
         StartGameUserSelectWatcher user_selection_detector(console);
         // any other fail conditions should be added here
@@ -251,14 +251,14 @@ void reset_and_perform_blind_sequence(
         switch (ret){
         case 0: 
             attempts++;
-            console.log("Detected update window.", COLOR_RED);
+            console.log_warning("Detected update window.");
             pbf_press_dpad(context, DPAD_UP, 40ms, 0ms);
             pbf_press_button(context, BUTTON_A, 80ms, 4000ms);
             context.wait_for_all_requests();
             continue;
         case 1:
             attempts++;
-            console.log("Detected the user selection screen. Reattempting to start the game");
+            console.log_warning("Detected the user selection screen. Reattempting to start the game");
             pbf_press_button(context, BUTTON_A, 160ms, 1040ms);
             go_home(console, context);
             continue;
@@ -303,14 +303,14 @@ void reset_and_detect_copyright_text(ConsoleHandle& console, ProControllerContex
         switch (ret){
         case 0: 
             attempts++;
-            console.log("Detected update window.", COLOR_RED);
+            console.log_warning("Detected update window.");
             pbf_press_dpad(context, DPAD_UP, 40ms, 0ms);
             pbf_press_button(context, BUTTON_A, 80ms, 4000ms);
             context.wait_for_all_requests();
             continue;
         case 1:
             attempts++;
-            console.log("Detected the user selection screen. Reattempting to start the game");
+            console.log_warning("Detected the user selection screen. Reattempting to start the game");
             pbf_press_button(context, BUTTON_A, 160ms, 1040ms);
             go_home(console, context);
             continue;
@@ -330,7 +330,7 @@ void reset_and_detect_copyright_text(ConsoleHandle& console, ProControllerContex
             }
             return;
         default:
-            console.log("No black screen or update popup detected. Pressing A again...");
+            console.log_info("No black screen or update popup detected. Pressing A again...");
             continue;
         }
     }

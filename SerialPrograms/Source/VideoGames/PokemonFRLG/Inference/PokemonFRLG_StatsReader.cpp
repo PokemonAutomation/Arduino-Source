@@ -119,7 +119,7 @@ bool StatsReader::read_name(
         }
         return true;
     }
-    logger.log("Failed to read species name.", COLOR_RED);
+    logger.warning("Failed to read species name.");
     if (save_debug_images){
         name_box.save("DebugDumps/ocr_name_box.png");
         name_ready.save("DebugDumps/ocr_name_ready.png");
@@ -156,13 +156,13 @@ void StatsReader::read_gender(
 
     if (num_red_pixels > threshold){
         stats.gender = SummaryGender::Female;
-        logger.log("Detected female gender.", COLOR_GREEN);
+        logger.debug("Detected female gender.", COLOR_GREEN);
     }else if (num_blue_pixels > threshold){
         stats.gender = SummaryGender::Male;
-        logger.log("Detected male gender.", COLOR_GREEN);
+        logger.debug("Detected male gender.", COLOR_GREEN);
     }else{
         stats.gender = SummaryGender::Genderless;
-        logger.log("No gender detected.", COLOR_GREEN);
+        logger.debug("No gender detected.", COLOR_GREEN);
     }
 }
 
@@ -211,7 +211,7 @@ bool StatsReader::read_level(
             "levelDigit");
     // log if it's an obviously bad read
     if (!stats.level.has_value() || stats.level.value_or(-1) < 2 || stats.level.value_or(-1) > 100){
-        logger.log("Level OCR result out of range", COLOR_RED);
+        logger.warning("Level OCR result out of range");
         if (save_debug_images){
             preprocessed.save("DebugDumps/ocr_level_preprocessed.png");
         }
@@ -277,7 +277,7 @@ bool StatsReader::read_nature(
         stats.nature = nature_result.results.begin()->second.token;
         return true;
     }
-    logger.log("Unable to detect Nature.", COLOR_RED);
+    logger.warning("Unable to detect Nature.");
     if (save_debug_images){
         nature_raw.save("DebugDumps/ocr_nature_failed_raw.png");
         nature_ready.save("DebugDumps/ocr_nature_failed_ready.png");
@@ -321,7 +321,7 @@ bool StatsReader::read_ability(
     }
 
     stats.ability.clear();
-    logger.log("Failed to read ability.", COLOR_RED);
+    logger.warning("Failed to read ability.");
     return false;
 }
 
@@ -341,7 +341,7 @@ void StatsReader::read_page2(
         int stat = read_digits_waterfill_template(logger, stat_region, DigitTemplateType::StatBox);
         // log impossible values or failed reads
         if (name != "hp" && (stat < 1 || stat > 614)){ // 614 comes from a max Def Shuckle
-            logger.log("OCR result for " + name + " out of range: " + std::to_string(stat), COLOR_RED);
+            logger.warning("OCR result for " + name + " out of range: " + std::to_string(stat));
             if (GlobalSettings::instance().SAVE_DEBUG_IMAGES){
                 stat_region.save("DebugDumps/ocr_" + name + "_failed_raw.png");
             }
@@ -401,7 +401,7 @@ void StatsReader::read_page2(
         }
         // log impossible values or failed reads
         if (res < 1 || res > 714){ // 714 comes from a max HP Blissey
-            logger.log("OCR result for HP out of range: " + std::to_string(res), COLOR_RED);
+            logger.warning("OCR result for HP out of range: " + std::to_string(res));
             if (GlobalSettings::instance().SAVE_DEBUG_IMAGES){
                 ImageViewRGB32 stat_region = extract_box_reference(game_screen, box);
                 stat_region.save("DebugDumps/ocr_hp_failed_raw.png");

@@ -198,7 +198,7 @@ void travel_to_viridianforest(SingleSwitchProgramEnvironment& env, ProController
     open_fly_map_from_overworld(env.console, context);
     fly_from_kanto_map(env.console, context, KantoFlyLocation::pewtercity);
     visit_pokecenter(env, context);
-    env.log("Walking to Viridian Forest.");
+    env.log_info("Walking to Viridian Forest.");
     // down to the trees
     pbf_move_left_joystick(context, {0, -1}, 2350ms, 200ms);
     // right to the path
@@ -217,7 +217,7 @@ void travel_to_route22(SingleSwitchProgramEnvironment& env, ProControllerContext
     fly_from_kanto_map(env.console, context, KantoFlyLocation::viridiancity);
     visit_pokecenter(env, context);
     context.wait_for_all_requests();
-    env.log("Walking to Route 22.");
+    env.log_info("Walking to Route 22.");
     // left a few steps
     pbf_move_left_joystick(context, {-1, 0}, 900ms, 200ms);
     // up to the bush
@@ -237,7 +237,7 @@ void travel_to_rock_tunnel(SingleSwitchProgramEnvironment& env, ProControllerCon
     open_fly_map_from_overworld(env.console, context);
     fly_from_kanto_map(env.console, context, KantoFlyLocation::route10);
     visit_pokecenter(env, context);
-    env.log("Walking to Rock Tunnel.");
+    env.log_info("Walking to Rock Tunnel.");
     // down to the fence
     pbf_move_left_joystick(context, {0, -1}, 2367ms, 200ms);
     // left to the wall
@@ -257,7 +257,7 @@ void travel_to_pokemontower(SingleSwitchProgramEnvironment& env, ProControllerCo
     open_fly_map_from_overworld(env.console, context);
     fly_from_kanto_map(env.console, context, KantoFlyLocation::lavendertown);
     visit_pokecenter(env, context);
-    env.log("Walking to Pokemon Tower.");
+    env.log_info("Walking to Pokemon Tower.");
     // PokeCenter to tower
     pbf_move_left_joystick(context, {0, -1}, 400ms, 200ms);
     pbf_move_left_joystick(context, {+1, 0}, 3200ms, 200ms);
@@ -289,7 +289,7 @@ void travel_to_surf_spot(SingleSwitchProgramEnvironment& env, ProControllerConte
         open_fly_map_from_overworld(env.console, context);
         fly_from_kanto_map(env.console, context, KantoFlyLocation::vermilioncity);
         visit_pokecenter(env, context);
-        env.log("Walking to the shore and Surfing.");
+        env.log_info("Walking to the shore and Surfing.");
 
         WhiteDialogWatcher surf_dialog(COLOR_RED);
 
@@ -304,7 +304,7 @@ void travel_to_surf_spot(SingleSwitchProgramEnvironment& env, ProControllerConte
             { surf_dialog }
         );
         if (ret < 0){
-            env.log("Failed to detect surf dialog");
+            env.log_warning("Failed to detect surf dialog");
             errors++;
             pbf_mash_button(context, BUTTON_B, 1000ms);
             context.wait_for_all_requests();
@@ -323,7 +323,7 @@ void travel_to_route1(SingleSwitchProgramEnvironment& env, ProControllerContext&
     fly_from_kanto_map(env.console, context, KantoFlyLocation::viridiancity);
     visit_pokecenter(env, context);
     context.wait_for_all_requests();
-    env.log("Walking to Route 1.");
+    env.log_info("Walking to Route 1.");
     // left a couple of steps
     pbf_move_left_joystick(context, {-1, 0}, 800ms, 100ms);
     // down to the tall grass
@@ -360,7 +360,7 @@ void use_dig(SingleSwitchProgramEnvironment& env, ProControllerContext& context)
         );
 
         if (ret < 0){
-            env.log("Failed to select Dig user.");
+            env.log_warning("Failed to select Dig user.");
             errors++;
             pbf_mash_button(context, BUTTON_B, 3000ms);
             continue;
@@ -380,7 +380,7 @@ void use_dig(SingleSwitchProgramEnvironment& env, ProControllerContext& context)
         );
 
         if (ret < 0){
-            env.log("Failed to use Dig");
+            env.log_warning("Failed to use Dig");
             errors++;
             pbf_mash_button(context, BUTTON_B, 4000ms);
             continue;
@@ -388,7 +388,7 @@ void use_dig(SingleSwitchProgramEnvironment& env, ProControllerContext& context)
 
         pbf_wait(context, 3000ms);
         context.wait_for_all_requests();
-        env.log("Used Dig.");
+        env.log_info("Used Dig.");
         return;
     }
 }
@@ -545,10 +545,10 @@ std::string EvTrainer::get_encounter_species(SingleSwitchProgramEnvironment& env
     VideoOverlaySet overlays(env.console.overlay());
     reader.make_overlays(overlays);
 
-    env.log("Reading name...");
+    env.log_info("Reading name...");
     VideoSnapshot screen = env.console.video().snapshot();
     PokemonFRLG_WildEncounter encounter = reader.read_encounter(env.logger(), LANGUAGE, screen, subset, MAX_SPECIES_LOG10P);
-    env.log("Name: " + encounter.name);
+    env.log_info("Name: " + encounter.name);
 
     return encounter.name;
 }
@@ -578,7 +578,7 @@ EvTrainer::EffortValues EvTrainer::get_ev_yield(SingleSwitchProgramEnvironment& 
     };
 
     if (species == ""){
-        env.log("get_ev_yield(): failed to detect species");
+        env.log_warning("get_ev_yield(): failed to detect species");
         return {999, 999, 999, 999, 999, 999}; // this will always trigger running away
     }else if (ev_map.find(species) == ev_map.end()){
         OperationFailedExceptionWithScreenshot::fire(
@@ -609,7 +609,7 @@ EvTrainer::EvTrainerEncounterResult EvTrainer::trigger_wild_encounter(SingleSwit
     res.shiny_found = (ret == 1);
     if (ret < 0){
         res.failed_encounter = true;
-        env.log("Failed to trigger encounter: restarting travel");
+        env.log_warning("Failed to trigger encounter: restarting travel");
         // exit a menu in case there is one open
         pbf_mash_button(context, BUTTON_B, 1000ms);
     }else{
@@ -755,7 +755,7 @@ void EvTrainer::program(SingleSwitchProgramEnvironment& env, ProControllerContex
 
             // handle shiny encounters
             if (encounter_res.shiny_found){
-                env.log("Shiny found!");
+                env.log_info("Shiny found!");
                 stats.shinies++;
                 VideoSnapshot screen = env.console.video().snapshot();
                 send_program_notification(

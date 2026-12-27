@@ -141,7 +141,7 @@ void PrizeCornerReset::obtain_prize(SingleSwitchProgramEnvironment& env, ProCont
         int ret = run_until<ProControllerContext>(
             env.console, context,
             [&](ProControllerContext& context){
-                env.log("Talking to booth.");
+                env.log_info("Talking to booth.");
                 pbf_press_button(context, BUTTON_A, 320ms, 640ms);
                 pbf_press_button(context, BUTTON_B, 320ms, 1680ms);
                 pbf_press_button(context, BUTTON_B, 320ms, 1680ms);
@@ -164,13 +164,13 @@ void PrizeCornerReset::obtain_prize(SingleSwitchProgramEnvironment& env, ProCont
             );
         }
 
-        env.log("Unable to find prize menu... Retrying...", COLOR_RED);
+        env.log_warning("Unable to find prize menu... Retrying...");
 
         pbf_mash_button(context, BUTTON_B, 5000ms);
     }
 
     //Select prize slot
-    env.log("Selecting prize.");
+    env.log_info("Selecting prize.");
     for (uint16_t c = 0; c < (uint16_t)SLOT.current_value(); c++){
         pbf_press_dpad(context, DPAD_DOWN, 320ms, 320ms);
     }
@@ -209,13 +209,13 @@ void PrizeCornerReset::program(SingleSwitchProgramEnvironment& env, ProControlle
 
     while (!shiny_found){
         for (uint16_t i = 0; i < NUM_REDEEM; i++){
-            env.log("Obtaining prize.");
+            env.log_info("Obtaining prize.");
             obtain_prize(env, context);
         }
         stats.errors += open_slot_six(env.console, context);
         env.update_stats();
 
-        env.log("Checking prizes.");
+        env.log_info("Checking prizes.");
         for (uint16_t i = 0; i < NUM_REDEEM; i++){
             VideoSnapshot screen = env.console.video().snapshot();
 
@@ -223,7 +223,7 @@ void PrizeCornerReset::program(SingleSwitchProgramEnvironment& env, ProControlle
             bool check = shiny_checker.read(env.console.logger(), screen);
 
             if (check){
-                env.log("Shiny found!");
+                env.log_info("Shiny found!");
                 stats.shinies++;
                 env.update_stats();
                 send_program_notification(
@@ -240,7 +240,7 @@ void PrizeCornerReset::program(SingleSwitchProgramEnvironment& env, ProControlle
                 }
                 shiny_found = true;
             }else{
-                env.log("Prize is not shiny.");
+                env.log_info("Prize is not shiny.");
             }
 
             if(i < NUM_REDEEM - 1){
@@ -252,8 +252,8 @@ void PrizeCornerReset::program(SingleSwitchProgramEnvironment& env, ProControlle
         }
 
         if (!shiny_found){
-            env.log("Out of Pokemon to check.");
-            env.log("Soft resetting.");
+            env.log_info("Out of Pokemon to check.");
+            env.log_info("Soft resetting.");
             send_program_status_notification(
                 env, NOTIFICATION_STATUS_UPDATE,
                 "Soft resetting."

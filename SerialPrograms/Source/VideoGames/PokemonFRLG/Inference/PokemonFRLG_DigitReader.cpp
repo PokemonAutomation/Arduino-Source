@@ -195,7 +195,7 @@ int read_digits_waterfill_template(
     using namespace Kernels::Waterfill;
 
     if (!stat_region){
-        logger.log("DigitReader: empty stat region.", COLOR_RED);
+        logger.warning("DigitReader: empty stat region.");
         return -1;
     }
 
@@ -253,7 +253,7 @@ int read_digits_waterfill_template(
     }
 
     if (blobs.empty()){
-        logger.log("DigitReader: waterfill found no digit blobs.", COLOR_RED);
+        logger.warning("DigitReader: waterfill found no digit blobs.");
         return -1;
     }
 

@@ -110,15 +110,15 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     env.update_stats();
     save_boxes_data_to_json(boxes_data, "frlg-box_order.json");
     save_boxes_data_to_json(boxes_sorted, "frlg-box_order-sorted.json");
-    env.log("Saved current and sorted box catalogues.");
+    env.log_info("Saved current and sorted box catalogues.");
 
     if (DRY_RUN){
-        env.log("Dry run complete.");
+        env.log_info("Dry run complete.");
         send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);
         return;
     }
 
-    env.log("Start sorting...");
+    env.log_info("Start sorting...");
     execute_box_sorting_plan(env, context, plan, scan.cursor, scan.mode);
 
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);

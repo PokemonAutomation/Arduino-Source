@@ -54,10 +54,10 @@ void ReadBoxInfo::program(SingleSwitchProgramEnvironment& env, CancellableScope&
     cell_reader.make_overlays(overlays);
     gender_reader.make_overlays(overlays);
 
-    env.log("Reading FRLG box inference from one frame...");
+    env.log_info("Reading FRLG box inference from one frame...");
     const VideoSnapshot screen = env.console.video().snapshot();
     if (!screen){
-        env.log("Box inference: no video frame available.", COLOR_RED);
+        env.log_error("Box inference: no video frame available.");
         return;
     }
 
@@ -100,7 +100,7 @@ void ReadBoxInfo::program(SingleSwitchProgramEnvironment& env, CancellableScope&
            << "  Level:     " << (level == -1 ? "(empty or unreadable: -1)" : std::to_string(level)) << '\n'
            << "  Gender:    " << Pokemon::gender_to_string(gender) << '\n'
            << "========================================";
-    env.log(report.str(), COLOR_BLUE);
+    env.log_info(report.str(), COLOR_BLUE);
     scope.wait_for(std::chrono::seconds(10));
 }
 

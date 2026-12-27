@@ -46,12 +46,12 @@ namespace PokemonFRLG{
 
 void home_black_border_check(ConsoleHandle& console, ProControllerContext& context){
     if (GameSettings::instance().DEVICE == GameSettings::Device::switch_1_2){
-        console.log("Switch 1 or 2 selected in Settings.");
+        console.log_info("Switch 1 or 2 selected in Settings.");
 
-        console.log("Checking for min 720p and 16:9.");
+        console.log_info("Checking for min 720p and 16:9.");
         assert_16_9_720p_min(console, console);
 
-        console.log("Going to home to check for black border.");
+        console.log_info("Going to home to check for black border.");
 
         //  Connect the controller.
         require_player(console, context, BUTTON_ZL);
@@ -85,13 +85,13 @@ void home_black_border_check(ConsoleHandle& console, ProControllerContext& conte
 
 //        context.wait_for_all_requests();
         StartProgramChecks::check_border(console);
-        console.log("Returning to game.");
+        console.log_info("Returning to game.");
         resume_game_from_home(console, context);
         context.wait_for_all_requests();
-        console.log("Entered game.");
+        console.log_info("Entered game.");
     }else{
-        console.log("Non-Switch device selected in Settings.");
-        console.log("Skipping black border check.", COLOR_BLUE);
+        console.log_info("Non-Switch device selected in Settings.");
+        console.log_info("Skipping black border check.", COLOR_BLUE);
     }
 }
 
@@ -106,7 +106,7 @@ bool try_soft_reset(ConsoleHandle& console, ProControllerContext& context){
     context.wait_for_all_requests();
 
     //Random wait before pressing start/A
-    console.log("Randomly waiting...");
+    console.log_info("Randomly waiting...");
     Milliseconds rng_wait = std::chrono::milliseconds(random_u32(0, 5000));
     pbf_wait(context, rng_wait);
     context.wait_for_all_requests();
@@ -126,11 +126,11 @@ bool try_soft_reset(ConsoleHandle& console, ProControllerContext& context){
     );
     context.wait_for_all_requests();
     if (ls == 0){
-        console.log("Entered load menu. (WhiteScreenOver)");
+        console.log_info("Entered load menu. (WhiteScreenOver)");
     }else if (ls == 1){
-        console.log("Entered load menu. (LoadMenu)");
+        console.log_info("Entered load menu. (LoadMenu)");
     }else{
-        console.log("soft_reset(): Unable to enter load menu.", COLOR_RED);
+        console.log_warning("soft_reset(): Unable to enter load menu.");
         return false;
     }
     //Let the animation finish
@@ -148,9 +148,9 @@ bool try_soft_reset(ConsoleHandle& console, ProControllerContext& context){
         {detector}
     );
     if (ret == 0){
-        console.log("Entered game!");
+        console.log_info("Entered game!");
     }else{
-        console.log("soft_reset(): Timed out waiting to enter game.", COLOR_RED);
+        console.log_warning("soft_reset(): Timed out waiting to enter game.");
         return false;
     }
 
@@ -159,7 +159,7 @@ bool try_soft_reset(ConsoleHandle& console, ProControllerContext& context){
     context.wait_for_all_requests();
 
     //Random wait no.2
-    console.log("Randomly waiting...");
+    console.log_info("Randomly waiting...");
     Milliseconds rng_wait2 = std::chrono::milliseconds(random_u32(0, 5000));
     pbf_wait(context, rng_wait2);
     context.wait_for_all_requests();
@@ -171,7 +171,7 @@ uint64_t soft_reset(ConsoleHandle& console, ProControllerContext& context){
     uint64_t errors = 0;
     for (; errors < 5; errors++){
         if (try_soft_reset(console, context)){
-            console.log("Soft reset completed.");
+            console.log_info("Soft reset completed.");
             return errors;
         }
     }
@@ -202,16 +202,16 @@ bool try_open_slot_six(ConsoleHandle& console, ProControllerContext& context){
     );
     context.wait_for_all_requests();
     if (ret < 0){
-        console.log("open_slot_six(): Unable to open Start menu.", COLOR_RED);
+        console.log_warning("open_slot_six(): Unable to open Start menu.");
         return false;
     }
 
     if (!move_cursor_to_position(console, context, SelectionArrowPositionStartMenu::POKEMON)){
-        console.log("open_slot_six(): Unable to move menu cursor to: " + Pokemon::STRING_POKEMON, COLOR_RED);
+        console.log_warning("open_slot_six(): Unable to move menu cursor to: " + Pokemon::STRING_POKEMON);
         return false;
     }
 
-    console.log("Navigating to party menu.");
+    console.log_info("Navigating to party menu.");
     PartyMenuWatcher blk1(COLOR_RED);
 
     int pm = run_until<ProControllerContext>(
@@ -223,9 +223,9 @@ bool try_open_slot_six(ConsoleHandle& console, ProControllerContext& context){
         { blk1 }
     );
     if (pm == 0){
-        console.log("Entered party menu.");
+        console.log_info("Entered party menu.");
     }else{
-        console.log("open_slot_six(): Unable to enter Party menu.", COLOR_RED);
+        console.log_warning("open_slot_six(): Unable to enter Party menu.");
         return false;
     }
     context.wait_for_all_requests();
@@ -245,9 +245,9 @@ bool try_open_slot_six(ConsoleHandle& console, ProControllerContext& context){
         );
     context.wait_for_all_requests();
     if (ps == 0){
-        console.log("Moved selection to slot six.");
+        console.log_info("Moved selection to slot six.");
     }else{
-        console.log("open_slot_six(): Unable to move selection to slot six.", COLOR_RED);
+        console.log_warning("open_slot_six(): Unable to move selection to slot six.");
         return false;
     }
 
@@ -264,9 +264,9 @@ bool try_open_slot_six(ConsoleHandle& console, ProControllerContext& context){
         { blk2 }
     );
     if (sm == 0){
-        console.log("Entered summary.");
+        console.log_info("Entered summary.");
     }else{
-        console.log("open_slot_six(): Unable to enter summary.", COLOR_RED);
+        console.log_warning("open_slot_six(): Unable to enter summary.");
         return false;
     }
 
@@ -278,9 +278,9 @@ bool try_open_slot_six(ConsoleHandle& console, ProControllerContext& context){
         {{ sum1 }}
     );
     if (sm1 == 0){
-        console.log("Summary page dots detected.");
+        console.log_debug("Summary page dots detected.");
     }else{
-        console.log("open_slot_six(): Unable to detect summary screen.", COLOR_RED);
+        console.log_warning("open_slot_six(): Unable to detect summary screen.");
         return false;
     }
 
@@ -295,7 +295,7 @@ uint64_t open_slot_six(ConsoleHandle& console, ProControllerContext& context){
         if (try_open_slot_six(console, context)){
             return errors;
         }else{
-            console.log("Mashing B to return to overworld and retry...");
+            console.log_info("Mashing B to return to overworld and retry...");
             pbf_mash_button(context, BUTTON_B, 10000ms);
         }
     }
@@ -323,7 +323,7 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
                 {{battle_dialog}}
             );
             if (ret == 0){
-                console.log("Battle Advance arrow detected.");
+                console.log_debug("Battle Advance arrow detected.");
             }else{
                 OperationFailedExceptionWithScreenshot::fire(
                     ErrorReportMode::SEND_ERROR_REPORT,
@@ -337,7 +337,7 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
             /* 
             //Send out shiny lead to test detection
             BattleMenuWatcher battle_menu(COLOR_RED);
-            console.log("Sending out lead Pokemon.");
+            console.log_info("Sending out lead Pokemon.");
             pbf_press_button(context, BUTTON_A, 320ms, 320ms);
 
             int ret2 = wait_until(
@@ -346,7 +346,7 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
                 { {battle_menu} }
             );
             if (ret2 == 0){
-                console.log("Battle menu detected!");
+                console.log_debug("Battle menu detected!");
             }else{
                 OperationFailedExceptionWithScreenshot::fire(
                     ErrorReportMode::SEND_ERROR_REPORT,
@@ -363,15 +363,15 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
     );
     shiny_detector.throw_if_no_sound(std::chrono::milliseconds(1000));
     if (res == 0){
-        console.log("Shiny detected!");
+        console.log_info("Shiny detected!");
         return true;
     }
-    console.log("No shiny detected.");
+    console.log_info("No shiny detected.");
 
     if (send_out_lead){
         //Send out lead, no shiny detection needed. (Or wanted.)
         BattleMenuWatcher battle_menu(COLOR_RED);
-        console.log("Sending out lead Pokemon.");
+        console.log_info("Sending out lead Pokemon.");
         WallClock start = current_time();
         
         while (true){
@@ -392,15 +392,15 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
 
             switch (ret){
             case 0:
-                console.log("Battle menu detected!");
+                console.log_debug("Battle menu detected!");
                 break;
             case 1:
-                console.log("Battle Advance arrow detected. This is likely due to an ability triggering at the start of battle.");
+                console.log_info("Battle Advance arrow detected. This is likely due to an ability triggering at the start of battle.");
                 pbf_press_button(context, BUTTON_B, 320ms, 320ms);
                 context.wait_for_all_requests();
                 continue;
             default:
-                console.log("Did not detect battle menu or battle dialog.");
+                console.log_warning("Did not detect battle menu or battle dialog.");
                 continue;
             }
 
@@ -450,7 +450,7 @@ BattleResult spam_first_move(ConsoleHandle& console, ProControllerContext& conte
         int ret2;
         switch (ret){
         case 0:
-            console.log("Using first move.");
+            console.log_info("Using first move.");
             context.wait_for_all_requests();
             ret2 = run_until<ProControllerContext>(
                 console, context,
@@ -465,7 +465,7 @@ BattleResult spam_first_move(ConsoleHandle& console, ProControllerContext& conte
             if (ret2 < 0){
                 times_moved++;
             }else{
-                console.log("Out of PP, fleeing battle.");
+                console.log_info("Out of PP, fleeing battle.");
                 pbf_mash_button(context, BUTTON_B, 2000ms);
                 flee_battle(console, context);
                 context.wait_for_all_requests();
@@ -473,19 +473,19 @@ BattleResult spam_first_move(ConsoleHandle& console, ProControllerContext& conte
             }
             continue;
         case 1:
-            console.log("Player Pokemon fainted.");
+            console.log_info("Player Pokemon fainted.");
             return BattleResult::playerfainted;
         case 2:
-            console.log("Opponent fainted.");
+            console.log_info("Opponent fainted.");
             return BattleResult::opponentfainted;
         case 3: 
-            console.log("Battle ended"); // the opponent probably fled
+            console.log_info("Battle ended"); // the opponent probably fled
             pbf_wait(context, 2000ms);
             context.wait_for_all_requests();
             return BattleResult::unknown;
         default:
             errors++;
-            console.log("spam_first_move(): Failed to detect move use. Attempt " + std::to_string(errors) + "/5", COLOR_RED);
+            console.log_warning("spam_first_move(): Failed to detect move use. Attempt " + std::to_string(errors) + "/5");
             pbf_mash_button(context, BUTTON_B, 2000ms); // get back to the top-level battle menu
             context.wait_for_all_requests();
             continue;
@@ -521,11 +521,11 @@ void flee_battle(ConsoleHandle& console, ProControllerContext& context){
         );
         if (ret < 0){
             errors++;
-            console.log("flee_battle(): Failed to detect battle menu. Attempt " + std::to_string(errors) + "/5", COLOR_RED);
+            console.log_warning("flee_battle(): Failed to detect battle menu. Attempt " + std::to_string(errors) + "/5");
             continue;
         }
 
-        console.log("Navigate to Run.");
+        console.log_info("Navigate to Run.");
         pbf_press_dpad(context, DPAD_RIGHT, 160ms, 160ms);
         pbf_press_dpad(context, DPAD_DOWN, 160ms, 160ms);
         pbf_press_button(context, BUTTON_A, 160ms, 320ms);
@@ -537,12 +537,12 @@ void flee_battle(ConsoleHandle& console, ProControllerContext& context){
         );
 
         if (ret2 == 0){
-            console.log("Running away...");
+            console.log_info("Running away...");
         }
         else {
             // Even though we failed to detect the "ran away" dialog, we might have still successfully fled. 
             // Attempt the next detections as a possible recovery.
-            console.log("flee_battle(): Failed to detect flee dialog.", COLOR_RED);
+            console.log_warning("flee_battle(): Failed to detect flee dialog.");
         }
 
         int ret3 = run_until<ProControllerContext>(
@@ -555,16 +555,16 @@ void flee_battle(ConsoleHandle& console, ProControllerContext& context){
             { battle_over, battle_menu }
         );
         if (ret3 == 0){
-            console.log("Successfully fled the battle.");
+            console.log_info("Successfully fled the battle.");
             return;
         }
         else if (ret3 == 1){
             errors++;
-            console.log("flee_battle(): Detected battle menu after attempting to flee. Attempt " + std::to_string(errors) + "/5", COLOR_RED);
+            console.log_warning("flee_battle(): Detected battle menu after attempting to flee. Attempt " + std::to_string(errors) + "/5");
             continue;
         }
         else {
-            console.log("flee_battle(): failed to detect transition to overworld. Attempting to open start menu to verify successful flee.", COLOR_RED);
+            console.log_warning("flee_battle(): failed to detect transition to overworld. Attempting to open start menu to verify successful flee.");
             
             open_start_menu(console, context);
             close_start_menu(console, context);
@@ -640,7 +640,7 @@ bool exit_wild_battle(ConsoleHandle& console, ProControllerContext& context, boo
             );
 
             if (ret2 == 0){
-                console.log("Evolution detected.");
+                console.log_info("Evolution detected.");
                 evolved = true;
                 if (!prevent_evolution){
                     // make sure B isn't pressed too soon, which would cancel the evolution
@@ -649,20 +649,20 @@ bool exit_wild_battle(ConsoleHandle& console, ProControllerContext& context, boo
                 rejected_first_box = false;
                 continue; // press B as in other cases, and handle any move learning loops that might come up
             }
-            console.log("Battle exited.");
+            console.log_info("Battle exited.");
             return move_learned;
         case 1:
-            console.log("Battle Advance arrow detected.");
+            console.log_debug("Battle Advance arrow detected.");
             pbf_press_button(context, BUTTON_B, 200ms, 800ms);
             rejected_first_box = false;
             continue;
         case 2:
             if (stop_on_move_learn){
-                console.log("Move learn detected.");
+                console.log_info("Move learn detected.");
                 return true;
             }else if (rejected_first_box){
                 loops++;
-                console.log("Declined to learn new move.");
+                console.log_info("Declined to learn new move.");
                 pbf_press_button(context, BUTTON_A, 200ms, 0ms);
             }else{
                 pbf_press_button(context, BUTTON_B, 200ms, 0ms);
@@ -678,20 +678,20 @@ bool exit_wild_battle(ConsoleHandle& console, ProControllerContext& context, boo
                 evolved = false;
                 first_attempt = false;
                 if (in_overworld(console, context)){
-                    console.log("Battle exited.");
+                    console.log_info("Battle exited.");
                     return move_learned;
                 }
                 continue;
             }
             if (first_attempt){
-                console.log("Loop detected.");
+                console.log_info("Loop detected.");
                 first_attempt = false;
                 continue;
             }
-            console.log("Failed to detect expected battle dialogs.");
+            console.log_warning("Failed to detect expected battle dialogs.");
             errors++;
             if (in_overworld(console, context)){
-                console.log("Battle exited.");
+                console.log_info("Battle exited.");
                 return move_learned;
             }
             rejected_first_box = false;
@@ -737,22 +737,22 @@ void open_party_menu_from_overworld(ConsoleHandle& console, ProControllerContext
             }
 
             if (ret < 0){
-                console.log("Failed to navigate to POKEMON on the start menu.");
+                console.log_warning("Failed to navigate to POKEMON on the start menu.");
                 errors++;
                 context.wait_for_all_requests();
                 pbf_mash_button(context, BUTTON_B, 2000ms);
                 start_menu_is_open = false;
             }else{
-                console.log("Navigated to POKEMON on the start menu");
+                console.log_info("Navigated to POKEMON on the start menu");
                 context.wait_for_all_requests();
                 pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
             }
             continue;
         case 1:
-            console.log("Party menu opened.");
+            console.log_info("Party menu opened.");
             return;
         default:
-            console.log("Failed to open party menu.");
+            console.log_warning("Failed to open party menu.");
             errors++;
             pbf_mash_button(context, BUTTON_B, 2000ms);
             start_menu_is_open = false;
@@ -818,22 +818,22 @@ void open_bag_from_overworld(ConsoleHandle& console, ProControllerContext& conte
             }
 
             if (ret < 0){
-                console.log("Failed to navigate to BAG on the start menu.");
+                console.log_warning("Failed to navigate to BAG on the start menu.");
                 errors++;
                 context.wait_for_all_requests();
                 pbf_mash_button(context, BUTTON_B, 2000ms);
                 start_menu_is_open = false;
             }else{
-                console.log("Navigated to BAG on the start menu");
+                console.log_info("Navigated to BAG on the start menu");
                 context.wait_for_all_requests();
                 pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
             }
             continue;
         case 1:
-            console.log("Bag opened.");
+            console.log_info("Bag opened.");
             return;
         default:
-            console.log("Failed to open bag.");
+            console.log_warning("Failed to open bag.");
             errors++;
             pbf_mash_button(context, BUTTON_B, 2000ms);
             start_menu_is_open = false;
@@ -872,7 +872,7 @@ void use_sweet_scent_from_overworld(ConsoleHandle& console, ProControllerContext
         );
 
         if (ret < 0){
-            console.log("Failed to select Sweet Scent user.");
+            console.log_warning("Failed to select Sweet Scent user.");
             errors++;
             pbf_mash_button(context, BUTTON_B, 3000ms);
             continue;
@@ -884,7 +884,7 @@ void use_sweet_scent_from_overworld(ConsoleHandle& console, ProControllerContext
         pbf_press_button(context, BUTTON_A, 200ms, 800ms);
 
         context.wait_for_all_requests();
-        console.log("Used Sweet Scent.");
+        console.log_info("Used Sweet Scent.");
         return;
     }
 }
@@ -918,7 +918,7 @@ void use_teleport_from_overworld(ConsoleHandle& console, ProControllerContext& c
         );
 
         if (ret < 0){
-            console.log("Failed to select Teleport user.");
+            console.log_warning("Failed to select Teleport user.");
             errors++;
             pbf_mash_button(context, BUTTON_B, 3000ms);
             continue;
@@ -938,7 +938,7 @@ void use_teleport_from_overworld(ConsoleHandle& console, ProControllerContext& c
         );
 
         if (ret < 0){
-            console.log("Failed to use Teleport");
+            console.log_warning("Failed to use Teleport");
             errors++;
             pbf_mash_button(context, BUTTON_B, 4000ms);
             continue;
@@ -946,7 +946,7 @@ void use_teleport_from_overworld(ConsoleHandle& console, ProControllerContext& c
 
         pbf_wait(context, 3000ms);
         context.wait_for_all_requests();
-        console.log("Used Teleport.");
+        console.log_info("Used Teleport.");
         return;
     }
 }
@@ -979,7 +979,7 @@ void open_fly_map_from_overworld(ConsoleHandle& console, ProControllerContext& c
         );
 
         if (ret < 0){
-            console.log("Failed to select Fly user.");
+            console.log_warning("Failed to select Fly user.");
             errors++;
             pbf_mash_button(context, BUTTON_B, 3000ms);
             continue;
@@ -996,7 +996,7 @@ void open_fly_map_from_overworld(ConsoleHandle& console, ProControllerContext& c
         );
 
         if (ret < 0){
-            console.log("Failed to detect Kanto map");
+            console.log_warning("Failed to detect Kanto map");
             errors++;
             pbf_mash_button(context, BUTTON_B, 4000ms);
             continue;
@@ -1004,7 +1004,7 @@ void open_fly_map_from_overworld(ConsoleHandle& console, ProControllerContext& c
 
         pbf_wait(context, 1000ms);
         context.wait_for_all_requests();
-        console.log("Kanto map detected.");
+        console.log_debug("Kanto map detected.");
         return;
     }
 }
@@ -1101,11 +1101,11 @@ void fly_from_kanto_map(ConsoleHandle& console, ProControllerContext& context, K
         context.wait_for_all_requests();
 
         if (ret == 0){
-            console.log("Fly initiated.");
+            console.log_info("Fly initiated.");
             return;
         }else{
             errors++;
-            console.log("Failed to detect black screen within 5 seconds of attempting to fly.");
+            console.log_warning("Failed to detect black screen within 5 seconds of attempting to fly.");
             continue;
         }
 
@@ -1136,7 +1136,7 @@ void enter_leave_pokecenter(ConsoleHandle& console, ProControllerContext& contex
         );
 
         if (ret < 0){
-            console.log(leave ? "Failed to exit PokeCenter." : "Failed to enter PokeCenter.");
+            console.log_warning(leave ? "Failed to exit PokeCenter." : "Failed to enter PokeCenter.");
             errors++;
             pbf_mash_button(context, BUTTON_B, 1000ms);
             continue;
@@ -1144,7 +1144,7 @@ void enter_leave_pokecenter(ConsoleHandle& console, ProControllerContext& contex
 
         pbf_wait(context, 2500ms);
         context.wait_for_all_requests();
-        console.log(leave ? "Exited PokeCenter." : "Entered PokeCenter");
+        console.log_info(leave ? "Exited PokeCenter." : "Entered PokeCenter");
         return;
     }
 }
@@ -1183,13 +1183,13 @@ void heal_at_pokecenter(ConsoleHandle& console, ProControllerContext& context){
         );
 
         if (ret < 0){
-            console.log("Failed to detect PokeCenter dialog within 10 seconds");
+            console.log_warning("Failed to detect PokeCenter dialog within 10 seconds");
             errors++;
             pbf_mash_button(context, BUTTON_B, 2000ms);
             continue;
         }
 
-        console.log("Detected PokeCenter dialog.");
+        console.log_debug("Detected PokeCenter dialog.");
         pbf_mash_button(context, BUTTON_A, 8000ms);
         pbf_mash_button(context, BUTTON_B, 5000ms);
         context.wait_for_all_requests();
@@ -1290,7 +1290,7 @@ int auto_catch(
         WallClock last_detected_time = current_time();
         while (true){
             if (current_time() - last_detected_time > std::chrono::seconds(20)){
-                console.log("auto_catch(): no battle activity detected for 20 seconds");
+                console.log_warning("auto_catch(): no battle activity detected for 20 seconds");
                 return -1;
             }
 
@@ -1317,10 +1317,10 @@ int auto_catch(
 
             switch (ret){
             case 0:
-                console.log("Battle menu detected");
+                console.log_debug("Battle menu detected");
                 break;
             case 1:
-                console.log("Party menu detected. Attempting to send out next Pokemon");
+                console.log_info("Party menu detected. Attempting to send out next Pokemon");
                 pbf_mash_button(context, BUTTON_B, 1000ms);
                 pbf_move_left_joystick(context, { 0, -1 }, 200ms, 300ms);
                 pbf_mash_button(context, BUTTON_A, 1000ms);
@@ -1331,13 +1331,13 @@ int auto_catch(
                 continue;
             case 3:
             case 4:
-                console.log("Pokemon Caught!", COLOR_BLUE);
+                console.log_info("Pokemon Caught!", COLOR_BLUE);
                 exit_battle_after_catch(console, context);
                 return static_cast<int>(i);
             default:
-                console.log("No recognized state. Try checking if in the overworld...");
+                console.log_info("No recognized state. Try checking if in the overworld...");
                 if (in_overworld(console, context)){
-                    console.log("Overworld detected.");
+                    console.log_debug("Overworld detected.");
                     return 0; // no catch detected
                 }
             }
@@ -1365,7 +1365,7 @@ int auto_catch(
             { bag_open }
         );
         if (ret2 < 0){
-            console.log("auto_catch(): failed to open bag.");
+            console.log_warning("auto_catch(): failed to open bag.");
             return -1;
         }
 
@@ -1380,7 +1380,7 @@ int auto_catch(
         pbf_mash_button(context, BUTTON_A, 5s);
     }
 
-    console.log("auto_catch(): ran out of balls.");
+    console.log_info("auto_catch(): ran out of balls.");
     return 0;
 }
 
@@ -1424,18 +1424,18 @@ int auto_catch_safari(
     WallClock last_detected_time = current_time();
     while (true){
         if (current_time() - last_detected_time > std::chrono::seconds(20)){
-            console.log("auto_catch_safari(): No battle activity detected for 20 seconds.");
+            console.log_warning("auto_catch_safari(): No battle activity detected for 20 seconds.");
 
             if (!battle_detected){
-                console.log("Unable to detect battle activity.");
+                console.log_warning("Unable to detect battle activity.");
                 return -1;
             }
 
             if (!in_overworld(console, context)){
-                console.log("auto_catch_safari(): no recognized state after 30 seconds.");
+                console.log_warning("auto_catch_safari(): no recognized state after 30 seconds.");
                 return -1;
             }
-            console.log("Overworld detected.");
+            console.log_debug("Overworld detected.");
             pbf_mash_button(context, BUTTON_B, 500ms);
             context.wait_for_all_requests();
             return 0;
@@ -1460,7 +1460,7 @@ int auto_catch_safari(
             }
 
             if (!move_cursor_to_option(console, context, action)){
-                console.log("Failed to move cursor to option.", COLOR_RED);
+                console.log_warning("Failed to move cursor to option.");
                 if (action_count > 0){
                     action_count--;
                 }
@@ -1477,13 +1477,13 @@ int auto_catch_safari(
             break;
         }
         case 1: { // Battle End
-            console.log("Failed to catch pokemon.");
+            console.log_info("Failed to catch pokemon.");
             return 0;
         }
         case 2: // Various catch indicators
         case 3:
         case 4: 
-            console.log("Pokemon Caught!");
+            console.log_info("Pokemon Caught!");
             exit_battle_after_catch(console, context);
             return 1;
         }
@@ -1497,7 +1497,7 @@ int grass_spin(ConsoleHandle& console, ProControllerContext& context, bool leftr
     AdvanceBattleDialogWatcher battle_entered(COLOR_RED);
 
     context.wait_for_all_requests();
-    console.log("Starting grass spin.");
+    console.log_info("Starting grass spin.");
 
     const size_t spins = (size_t)(timeout / 366ms);
 
@@ -1529,7 +1529,7 @@ int grass_spin(ConsoleHandle& console, ProControllerContext& context, bool leftr
         if (!in_overworld(console, context)){
             throw;
         }
-        console.log("grass_spin(): No battle started. Still in the overworld.", COLOR_RED);
+        console.log_warning("grass_spin(): No battle started. Still in the overworld.");
         return -1;
     }
     return encounter_shiny ? 1 : 0;
@@ -1542,12 +1542,12 @@ int fish_encounter(ConsoleHandle& console, ProControllerContext& context, Second
     BattleMenuWatcher battle_menu(COLOR_RED);
 
     context.wait_for_all_requests();
-    console.log("Starting fish encounter.");
+    console.log_info("Starting fish encounter.");
     WallClock start = current_time();
 
     while (true){
         if (current_time() - start > timeout){
-            console.log("No pokemon hooked after timeout.");
+            console.log_warning("No pokemon hooked after timeout.");
             return -1;
         }
 
@@ -1561,11 +1561,11 @@ int fish_encounter(ConsoleHandle& console, ProControllerContext& context, Second
         );
 
         if (ret == 0){
-            console.log("Fishing dialog detected.");
+            console.log_debug("Fishing dialog detected.");
             pbf_press_button(context, BUTTON_B, 200ms, 200ms);
             context.wait_for_all_requests();
         }else if (ret == 1 || ret == 2 || ret == 3){
-            console.log("Battle entered.");
+            console.log_info("Battle entered.");
             break;
         }
     }
