@@ -45,12 +45,12 @@ public:
         m_sparse.clear();
     }
 
-    //  Return the number of set bits.
+    //  Return the number of set bits (aka True bits).
     PA_FORCE_INLINE size_t count() const{
         return m_sparse.size();
     }
-    //  Get the position of the i-th set bit without clearing it. `i` must be less than `count()`.
-    //  The bits are in the order they were set.
+    //  Get the position of the i-th set bit (aka True bit) without clearing it.
+    //  `i` must be less than `count()`. The bits are in the order they were set.
     PA_FORCE_INLINE void get_position(size_t& x, size_t& y, size_t i) const{
         uint64_t position = m_sparse[i];
         x = (uint32_t)position;
@@ -105,10 +105,10 @@ public:
 private:
     size_t m_width;
     //  One bit for each position (x, y), row by row, packed into 32-bit words. Tells quickly
-    //  if a bit is set.
+    //  if a bit is set (aka True).
     std::vector<vtype> m_dense;
-    //  The positions of the set bits, in the order they were set. Lets `pop()` and `clear()`
-    //  go straight to the set bits instead of scanning all of `m_dense`.
+    //  The positions of the set bits (aka True bits), in the order they were set. Lets `pop()`
+    //  and `clear()` go straight to the set bits instead of scanning all of `m_dense`.
     //  In each element, the low 32 bits are x and the high 32 bits are y.
     std::vector<uint64_t> m_sparse;
 };
