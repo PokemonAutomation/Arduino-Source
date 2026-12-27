@@ -66,7 +66,7 @@ bool step_across_border(
         if (wait_until(env.console, context, 3s, {{banner}}) == 0){
             return true;
         }
-        env.log("No banner after a step. Taking another.", COLOR_ORANGE);
+        env.log_warning("No banner after a step. Taking another.");
     }
     failure = "could not cross between Sandgem Town and Route 202";
     return false;
@@ -89,7 +89,7 @@ bool leave_mesprit_cave(
     //  Mesprit's dialogue box closes, and it is a while until the next one.
     DialogFinder closed("ShortDialogClosed", DialogFinder::FinderType::GONE, 500ms);
     if (wait_until(env.console, context, 10s, {{closed}}) < 0){
-        env.log("Mesprit's dialogue box was not seen to close.", COLOR_ORANGE);
+        env.log_warning("Mesprit's dialogue box was not seen to close.");
     }
     ShortDialogWatcher dialog;
     if (wait_until(env.console, context, 30s, {{dialog}}) < 0){
@@ -111,7 +111,7 @@ bool leave_mesprit_cave(
         return false;
     }
 
-    env.log("Leaving the cave.", COLOR_BLUE);
+    env.log_info("Leaving the cave.", COLOR_BLUE);
     pbf_press_dpad(context, DPAD_RIGHT, 240ms, 500ms);
     pbf_press_dpad(context, DPAD_RIGHT, 240ms, 500ms);
     context.wait_for_all_requests();
@@ -151,7 +151,7 @@ bool fly_to_sandgem_town(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     FlyFrom from, std::string& failure
 ){
-    env.log("Flying to Sandgem Town.", COLOR_BLUE);
+    env.log_info("Flying to Sandgem Town.", COLOR_BLUE);
     for (size_t tries = 0; tries < 3; tries++){
         if (tries > 0){
             //  Close the map and the menu.
@@ -159,14 +159,14 @@ bool fly_to_sandgem_town(
             context.wait_for_all_requests();
         }
         if (!open_menu_to(env.console, context, MenuCursorPosition::MAP)){
-            env.log("Could not select the Town Map in the menu.", COLOR_ORANGE);
+            env.log_warning("Could not select the Town Map in the menu.");
             continue;
         }
         pbf_press_button(context, BUTTON_A, 160ms, 0ms);
         context.wait_for_all_requests();
         MapWatcher map;
         if (wait_until(env.console, context, 8s, {{map}}) < 0){
-            env.log("The Town Map did not open.", COLOR_ORANGE);
+            env.log_warning("The Town Map did not open.");
             continue;
         }
         context.wait_for(1000ms);
@@ -187,7 +187,7 @@ bool fly_to_sandgem_town(
         context.wait_for_all_requests();
         FlyPromptWatcher prompt;
         if (wait_until(env.console, context, 2s, {{prompt}}) < 0){
-            env.log("The cursor is not on a place to fly to.", COLOR_ORANGE);
+            env.log_warning("The cursor is not on a place to fly to.");
             continue;
         }
 
@@ -196,7 +196,7 @@ bool fly_to_sandgem_town(
         context.wait_for_all_requests();
         SelectionArrowFinder yes_no(env.console.overlay(), {0.50, 0.55, 0.40, 0.25}, COLOR_YELLOW);
         if (wait_until(env.console, context, 5s, {{yes_no}}) < 0){
-            env.log("The question about flying did not come up.", COLOR_ORANGE);
+            env.log_warning("The question about flying did not come up.");
             continue;
         }
 
@@ -212,7 +212,7 @@ bool fly_to_sandgem_town(
             {{faded, 15ms}}
         );
         if (ret < 0){
-            env.log("The screen did not fade to fly.", COLOR_ORANGE);
+            env.log_warning("The screen did not fade to fly.");
             continue;
         }
         if (wait_until_shown(env.console, context, current_time(), ScreenFade::White) < 0){
@@ -265,7 +265,7 @@ bool wait_for_roamer_on_route_202(
         context.wait_for(1000ms);
         MarkingMapRoute202Watcher roamer;
         if (wait_until(env.console, context, 4s, {{roamer}}) == 0){
-            env.log(
+            env.log_info(
                 "The " + STRING_POKEMON + " is on Route 202, after " + std::to_string(trips) + " trip(s) into town.",
                 COLOR_BLUE
             );
@@ -311,10 +311,10 @@ GrassResult spin_in_grass(
     switch (ret){
     case 0:
     case 1:
-        env.log("An encounter started.", COLOR_BLUE);
+        env.log_info("An encounter started.", COLOR_BLUE);
         return GrassResult::Encounter;
     case 2:
-        env.log("The Repel wore off.", COLOR_BLUE);
+        env.log_info("The Repel wore off.", COLOR_BLUE);
         if (!close_repel_messages(env, context)){
             failure = "could not close the Repel's messages";
             return GrassResult::Failed;

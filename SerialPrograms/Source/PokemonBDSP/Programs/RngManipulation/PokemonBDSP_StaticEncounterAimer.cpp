@@ -103,7 +103,7 @@ bool StaticEncounterAimer::walk_in(
     const BlinkRecovery& recovery = m_advancer.recovery();
     attempt.base_state = recovery.state;
     attempt.leave_advance = recovery.clock.advance_at(current_time());
-    env.log("Leaving the blinks outside at advance " + std::to_string(attempt.leave_advance) + ".", COLOR_BLUE);
+    env.log_info("Leaving the blinks outside at advance " + std::to_string(attempt.leave_advance) + ".", COLOR_BLUE);
     m_advancer.stop_watching();
     return walk_to_static_pokemon(env, context, *m_encounter, attempt.failure);
 }
@@ -138,7 +138,7 @@ bool StaticEncounterAimer::find_state_inside(
     }
 
     uint64_t first = m_advancer.pokemon_state().guesses[0].first_advance;
-    env.log("The walk in added " + std::to_string(first - attempt.leave_advance) + " advances.", COLOR_BLUE);
+    env.log_info("The walk in added " + std::to_string(first - attempt.leave_advance) + " advances.", COLOR_BLUE);
     return true;
 }
 
@@ -174,7 +174,7 @@ bool StaticEncounterAimer::choose_target(
     attempt.rolls_wanted = attempt.target - delay;
     attempt.have_press = false;
     log_target(env.logger(), "Target", attempt.target, attempt.target_result);
-    env.log("Pressing in about " + tostr_default(seconds_between(current_time(), estimate_press_time(attempt))) + "s.",
+    env.log_info("Pressing in about " + tostr_default(seconds_between(current_time(), estimate_press_time(attempt))) + "s.",
         COLOR_BLUE);
     return true;
 }
@@ -283,7 +283,7 @@ StaticEncounterAimer::PressPlan StaticEncounterAimer::plan_press(
             && (!moment.found || unsure.odds > moment.odds + 0.005)
         ){
             if (!attempt.have_press){
-                env.log("The target comes too close to a blink to be sure of. Pressing anyway.", COLOR_ORANGE);
+                env.log_warning("The target comes too close to a blink to be sure of. Pressing anyway.");
             }
             moment = unsure;
         }
@@ -300,7 +300,7 @@ StaticEncounterAimer::PressPlan StaticEncounterAimer::plan_press(
     attempt.moment = moment;
     attempt.press_time = pokemon_state.tick_zero + to_duration(moment.seconds - m_encounter->battle_gap_seconds);
     if (changed){
-        env.log("Pressing in " + tostr_default(seconds_between(current_time(), attempt.press_time))
+        env.log_info("Pressing in " + tostr_default(seconds_between(current_time(), attempt.press_time))
             + "s, with " + tostr_fixed(100 * moment.odds, 0) + "% odds.",
             moment.agreeing == moment.guesses ? COLOR_BLUE : COLOR_ORANGE);
     }
@@ -345,7 +345,7 @@ bool StaticEncounterAimer::aim_inside(
             return false;
         }
         target_tries++;
-        env.log("Target advance " + std::to_string(attempt.target) + ": " + why + ". Picking another.", COLOR_ORANGE);
+        env.log_info("Target advance " + std::to_string(attempt.target) + ": " + why + ". Picking another.", COLOR_ORANGE);
         m_advancer.skip_target_with_pokemon();
         return choose_target(env, context, attempt);
     };
@@ -432,7 +432,7 @@ bool StaticEncounterAimer::aim_inside(
                 attempt.failure = m_advancer.failure();
                 return false;
             }
-            env.log("The state was lost. Finding it again from new blinks.", COLOR_ORANGE);
+            env.log_warning("The state was lost. Finding it again from new blinks.");
             if (!m_advancer.find_state_again_with_pokemon(env, context)){
                 attempt.failure = m_advancer.failure();
                 return false;
@@ -491,14 +491,14 @@ bool StaticEncounterAimer::press_a_on_time(
     ShortDialogDetector dialog;
     VideoSnapshot frame = env.console.video().snapshot();
     if (!frame || !dialog.detect(frame)){
-        env.log("The " + STRING_POKEMON + "'s dialogue box was not seen. Pressing on time anyway.", COLOR_ORANGE);
+        env.log_warning("The " + STRING_POKEMON + "'s dialogue box was not seen. Pressing on time anyway.");
     }
 
     if (press_at(context, env.logger(), attempt.press_time) < 0){
         attempt.failure = "the moment to press A passed before the press";
         return false;
     }
-    env.log("Made the timed A press.", COLOR_BLUE);
+    env.log_info("Made the timed A press.", COLOR_BLUE);
     return true;
 }
 

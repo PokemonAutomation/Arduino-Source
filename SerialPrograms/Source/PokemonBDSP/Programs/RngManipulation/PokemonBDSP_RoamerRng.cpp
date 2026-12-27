@@ -222,7 +222,7 @@ void RoamerRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         [&]{
             BdspAttemptOutcome outcome = run_attempt(env, context);
             if (outcome == BdspAttemptOutcome::Hit && STATIC_GLOBALS.DEVELOPER_MODE && KEEP_GOING_AFTER_HIT){
-                env.log("Hit. Continuing, to collect more attempts.", COLOR_BLUE);
+                env.log_info("Hit. Continuing, to collect more attempts.", COLOR_BLUE);
                 return BdspAttemptOutcome::Missed;
             }
             return outcome;

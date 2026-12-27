@@ -64,7 +64,7 @@ bool run_reset_loop(
                 outcome = attempt();
             }catch (OperationFailedException& e){
                 errors++;
-                env.log("Attempt failed: " + e.message(), COLOR_RED);
+                env.log_warning("Attempt failed: " + e.message());
             }catch (...){
                 //  The program is stopping: take the eye boxes off the screen.
                 stop_watching();
@@ -85,14 +85,14 @@ bool run_reset_loop(
             return true;
         }
     }
-    env.log("Reached the reset limit.", COLOR_ORANGE);
+    env.log_info("Reached the reset limit.", COLOR_ORANGE);
     return false;
 }
 
 BdspAttemptOutcome abandon_attempt(
     Logger& logger, RngTargetDisplay& display, const std::string& reason
 ){
-    logger.log("Abandoning this attempt: " + reason, COLOR_ORANGE);
+    logger.warning("Abandoning this attempt: " + reason);
     display.set_note(reason);
     return BdspAttemptOutcome::Abandoned;
 }
@@ -150,7 +150,7 @@ bool reach_and_hold(
         if (target){
             log_target(env.logger(), label, advancer.target_advance(), *target);
         }
-        env.log(action + " at advance " + std::to_string(advancer.press_advance())
+        env.log_info(action + " at advance " + std::to_string(advancer.press_advance())
             + ", in " + tostr_default(advancer.wait_seconds()) + "s.", COLOR_BLUE);
     }while (!advancer.hold_for_press(env, context, config));
     return true;
@@ -164,7 +164,7 @@ bool wait_until_moment(ProControllerContext& context, Logger& logger, WallClock 
         double late = std::chrono::duration_cast<std::chrono::duration<double>>(
             now - when
         ).count();
-        logger.log("The press time passed " + tostr_fixed(late, 3) + "s ago.", COLOR_ORANGE);
+        logger.warning("The press time passed " + tostr_fixed(late, 3) + "s ago.");
         return false;
     }
 
@@ -207,7 +207,7 @@ bool press_on_time(
     if (press_at(context, env.logger(), advancer.press_time(), press) < 0){
         return false;
     }
-    env.log(done + " at advance " + std::to_string(advancer.press_advance()) + ".", COLOR_BLUE);
+    env.log_info(done + " at advance " + std::to_string(advancer.press_advance()) + ".", COLOR_BLUE);
     return true;
 }
 
@@ -223,7 +223,7 @@ bool record_shiny(
     if (target.shiny != BdspShiny::None){
         hits++;
     }
-    logger.log("The " + STRING_POKEMON + " is shiny. Stopping.", COLOR_BLUE);
+    logger.info("The " + STRING_POKEMON + " is shiny. Stopping.", COLOR_BLUE);
     return true;
 }
 
@@ -238,12 +238,12 @@ static bool catch_and_read(
 ){
     std::string failure;
     if (!catch_wild(env, context, language, ball_slug, failure)){
-        env.log("The " + STRING_POKEMON + " was not caught (" + failure
-            + "), so it cannot be checked.", COLOR_ORANGE);
+        env.log_warning("The " + STRING_POKEMON + " was not caught (" + failure
+            + "), so it cannot be checked.");
         return false;
     }
     if (!navigate_to_party_summary(env, context, 0)){
-        env.log("Could not reach the caught " + STRING_POKEMON + "'s summary.", COLOR_ORANGE);
+        env.log_warning("Could not reach the caught " + STRING_POKEMON + "'s summary.");
         return false;
     }
     read_open_summary(env, context, language, false, shiny_known, observed);
@@ -284,12 +284,11 @@ void update_correction(
 ){
     log_advance_offset(logger, target_advance, actual.advance);
     if (!clock_trusted){
-        logger.log("The clock was not confirmed before the press, so this attempt is left out of the correction.",
-            COLOR_ORANGE);
+        logger.warning("The clock was not confirmed before the press, so this attempt is left out of the correction.");
     }else if (correction.record(logger, actual.offset, humanoids, auto_correct)){
         int64_t value = std::clamp<int64_t>(correction.value(), option.min_value(), option.max_value());
         if (value != correction.value()){
-            logger.log("The correction is limited to " + std::to_string(value) + ".", COLOR_ORANGE);
+            logger.warning("The correction is limited to " + std::to_string(value) + ".");
             correction.reset(value);
         }
         option.set((int8_t)value);
@@ -307,9 +306,9 @@ BdspAttemptOutcome judge_attempt(
 ){
     bool on_target = actual.success && actual.offset == 0;
     if (!actual.success){
-        env.log("Could not tell which advance that was: " + actual.failure_reason, COLOR_ORANGE);
+        env.log_info("Could not tell which advance that was: " + actual.failure_reason, COLOR_ORANGE);
         on_target = consistent_with(target.pokemon, observed);
-        env.log(on_target
+        env.log_info(on_target
             ? "What was read matches the target. Counting it as a hit."
             : "What was read is not the target. Counting it as a miss.",
             on_target ? COLOR_BLUE : COLOR_ORANGE
@@ -324,7 +323,7 @@ BdspAttemptOutcome judge_attempt(
 
     BdspPokemonDetails made;
     if (actual.success && actual_wanted(actual.advance, made)){
-        env.log("It passes the filters anyway. Stopping.", COLOR_BLUE);
+        env.log_info("It passes the filters anyway. Stopping.", COLOR_BLUE);
         send_hit_notification(env, notification, title, state.notification_fields(actual.advance), made);
         return BdspAttemptOutcome::Hit;
     }

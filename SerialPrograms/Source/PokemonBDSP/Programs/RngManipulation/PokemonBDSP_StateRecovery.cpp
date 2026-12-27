@@ -56,7 +56,7 @@ void StateRecovery::program(SingleSwitchProgramEnvironment& env, ProControllerCo
     config.humanoids = HUMANOIDS;
     config.max_auto_humanoids = 100;
 
-    env.log("Watching the player blink. The overlay box should be sitting on the player's eye.");
+    env.log_info("Watching the player blink. The overlay box should be sitting on the player's eye.");
     bool found;
     try{
         found = m_advancer.start_attempt(env, context, EYE_BOX, DRAW_EYE_BOX, USE_EYE_BOX, config);

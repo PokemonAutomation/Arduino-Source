@@ -190,7 +190,7 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         [&]{
             BdspAttemptOutcome outcome = run_attempt(env, context);
             if (outcome == BdspAttemptOutcome::Hit && keep_going_after_hit()){
-                env.log("Hit. Keeping going to collect more attempts.", COLOR_BLUE);
+                env.log_info("Hit. Keeping going to collect more attempts.", COLOR_BLUE);
                 return BdspAttemptOutcome::Missed;
             }
             return outcome;

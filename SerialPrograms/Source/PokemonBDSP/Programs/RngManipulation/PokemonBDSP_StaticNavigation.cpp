@@ -45,7 +45,7 @@ bool walk_to_static_pokemon(
         failure = "the screen stayed faded at the entrance";
         return false;
     }
-    env.log("The " + STRING_POKEMON + "'s area showed " + tostr_default(faded_seconds) + "s after the screen faded.");
+    env.log_debug("The " + STRING_POKEMON + "'s area showed " + tostr_default(faded_seconds) + "s after the screen faded.");
 
     for (const StaticEncounterStep& step : encounter.walk_to_pokemon){
         pbf_press_dpad(context, step.direction, step.hold, step.release);
@@ -87,7 +87,7 @@ bool step_up_to_static_pokemon(
     }
     pbf_press_button(context, BUTTON_A, 80ms, 0ms);
     context.wait_for_all_requests();
-    env.log("Stepped up to the " + STRING_POKEMON + ".", COLOR_BLUE);
+    env.log_info("Stepped up to the " + STRING_POKEMON + ".", COLOR_BLUE);
     return true;
 }
 

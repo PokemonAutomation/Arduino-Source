@@ -331,16 +331,16 @@ static bool leave_bag_on_honey(SingleSwitchProgramEnvironment& env, ProControlle
 //  Open the bag and leave the cursor on the Honey, ready to use it.
 static bool ready_honey(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     if (!open_menu_from_blinks(env, context)){
-        env.log("Could not open the menu from the blinks.", COLOR_ORANGE);
+        env.log_warning("Could not open the menu from the blinks.");
         return false;
     }
     if (!move_menu_cursor_to(env.console, context, MenuCursorPosition::BAG)){
-        env.log("Could not move the menu cursor to the bag.", COLOR_ORANGE);
+        env.log_warning("Could not move the menu cursor to the bag.");
         return false;
     }
     pbf_press_button(context, BUTTON_A, 160ms, 2000ms);
     if (!bag_on_honey(env, context)){
-        env.log("The bag is not on the Honey. Moving to it.", COLOR_ORANGE);
+        env.log_warning("The bag is not on the Honey. Moving to it.");
         if (!bag_navigate_to_pocket(env.console, context, BagPocket::OtherItems)){
             return false;
         }
@@ -494,8 +494,7 @@ BdspAttemptOutcome WildRng::run_attempt(SingleSwitchProgramEnvironment& env, Pro
     attempt.species = SPECIES.slug();
 
     if (!leave_bag_on_honey(env, context)){
-        env.log("Could not leave the bag on the Honey. It will be found when it is needed.",
-            COLOR_ORANGE);
+        env.log_warning("Could not leave the bag on the Honey. It will be found when it is needed.");
     }
     if (!m_advancer.start_attempt(env, context, EYE_BOX, DRAW_EYE_BOX, USE_EYE_BOX, advancer_config())){
         return abandon_attempt(env.logger(), TARGET_DISPLAY, m_advancer.failure());
@@ -522,7 +521,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
 
     bool set_clock = SET_CLOCK && time_of_day_matters();
     if (SET_CLOCK && !set_clock){
-        env.log("These encounters don't change with the time of day, so the clock is left alone.");
+        env.log_info("These encounters don't change with the time of day, so the clock is left alone.");
     }
 
     ResetLoopConfig loop;

@@ -341,12 +341,14 @@ EyeCaptureResult record_swaying_eye(
     }
 
     bool found = eyes.size() >= 5 && best_consistency >= config.minimum_consistency;
-    logger.log(
-        "Found the eye of " + label + " in " + std::to_string(eyes.size()) + " of "
+    std::string message = "Found the eye of " + label + " in " + std::to_string(eyes.size()) + " of "
         + std::to_string(regions.size()) + " frames (consistency "
-        + tostr_default(best_consistency) + ").",
-        found ? COLOR_BLUE : COLOR_RED
-    );
+        + tostr_default(best_consistency) + ").";
+    if (found){
+        logger.info(message, COLOR_BLUE);
+    }else{
+        logger.warning(message);
+    }
     if (!found){
         result.failure_reason = "could not find a steady open eye for " + label;
         return result;

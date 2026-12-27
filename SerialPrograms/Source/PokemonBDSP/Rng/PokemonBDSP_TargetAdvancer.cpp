@@ -183,7 +183,7 @@ bool TargetAdvancer::solve_state(
     }
     uint8_t humanoids = m_recovery.clock.humanoids;
     if (config.humanoids == 0 && m_humanoids_found == 0){
-        env.log("The blinks fit " + std::to_string(humanoids) + " character(s) rolling each tick.",
+        env.log_info("The blinks fit " + std::to_string(humanoids) + " character(s) rolling each tick.",
             COLOR_BLUE);
     }
     m_humanoids_found = humanoids;
@@ -307,7 +307,7 @@ bool TargetAdvancer::find_state_from_press(
     WallClock now = current_time();
     int64_t added = (int64_t)(search_from + shift + placed.clock.advance_at(now))
         - (int64_t)before.clock.advance_at(now);
-    env.log("Found the state again, " + std::to_string(added) + " advances past the blinks alone.", COLOR_BLUE);
+    env.log_info("Found the state again, " + std::to_string(added) + " advances past the blinks alone.", COLOR_BLUE);
 
     //  The new state starts a new numbering, and any target is forgotten.
     m_recovery = placed;
@@ -421,7 +421,7 @@ bool TargetAdvancer::reach_target(
         case Step::CheckTarget:
             m_first_press = soonest_press(m_recovery, humanoids, config.lead_seconds);
             if (m_press_advance < m_first_press){
-                env.log("Target advance " + std::to_string(m_target_advance)
+                env.log_info("Target advance " + std::to_string(m_target_advance)
                     + " can no longer be reached. Looking for another.", COLOR_ORANGE);
                 m_have_target = false;
                 step = Step::FindTarget;
@@ -444,7 +444,7 @@ bool TargetAdvancer::reach_target(
                 plan = m_dex.plan(distance, advances_per_second, dex_align_seconds(humanoids));
             }
             if (plan.kind != DexPlan::Kind::None){
-                env.log("Target advance " + std::to_string(m_target_advance) + " is "
+                env.log_info("Target advance " + std::to_string(m_target_advance) + " is "
                     + std::to_string(distance) + " advances away. " + describe_dex_trip(plan), COLOR_BLUE);
                 if (!dex_trip(env, context, config, plan)){
                     return false;
@@ -456,7 +456,7 @@ bool TargetAdvancer::reach_target(
             //  Each tick advances once per humanoid, and a press falls between ticks.
             if (m_press_advance % humanoids == 0){
                 if (use_dex){
-                    env.log("The target is too close to scroll the " + STRING_POKEDEX
+                    env.log_info("The target is too close to scroll the " + STRING_POKEDEX
                         + ", so waiting " + tostr_default(m_wait_seconds / 60)
                         + " minutes for it.", COLOR_BLUE);
                 }
@@ -465,7 +465,7 @@ bool TargetAdvancer::reach_target(
             //  If the state moved while waiting, try even with less time, since the target is lost without a try.
             double try_seconds = m_realigning ? 40 : LINE_UP_SECONDS;
             if ((double)distance / advances_per_second < try_seconds){
-                env.log("A press cannot reach target advance " + std::to_string(m_target_advance)
+                env.log_info("A press cannot reach target advance " + std::to_string(m_target_advance)
                     + ", and it cannot be lined up in time. Looking for another.", COLOR_ORANGE);
                 m_have_target = false;
                 step = Step::FindTarget;
@@ -482,7 +482,7 @@ bool TargetAdvancer::reach_target(
             //  So, if the state is within three advances of the target alignment,
             //  it's safer to get there one advance at a time to avoid overshooting.
             size_t reopens = past <= 3 ? 1 : past;
-            env.log("A press cannot reach advance " + std::to_string(m_press_advance)
+            env.log_info("A press cannot reach advance " + std::to_string(m_press_advance)
                 + ". Reopening the menu " + std::to_string(reopens) + " time(s) to line it up.", COLOR_BLUE);
             TripResult trip = reopen_blinks_trip(
                 env, context, m_eye_box, m_watchers, m_callbacks, m_collection_display,
@@ -493,7 +493,7 @@ bool TargetAdvancer::reach_target(
                 return false;
             }
             if (!renumber(trip.new_base)){
-                env.log("Reopening the registered item menu went past the target. Looking for another.", COLOR_ORANGE);
+                env.log_info("Reopening the registered item menu went past the target. Looking for another.", COLOR_ORANGE);
                 m_have_target = false;
                 step = Step::FindTarget;
                 break;
@@ -539,7 +539,7 @@ bool TargetAdvancer::dex_trip(
         std::chrono::duration<double>(current_time() - start).count()
     );
     if (!renumber(trip.new_base)){
-        env.log("The " + STRING_POKEDEX + " went past the target. Looking for another.", COLOR_ORANGE);
+        env.log_info("The " + STRING_POKEDEX + " went past the target. Looking for another.", COLOR_ORANGE);
         m_have_target = false;
     }
     return true;
@@ -564,7 +564,7 @@ bool TargetAdvancer::hold_for_press(
     }
     m_clock_trusted = hold.outcome == HoldOutcome::Ready;
     if (!m_clock_trusted){
-        env.log("The clock could not be confirmed before this press.", COLOR_ORANGE);
+        env.log_warning("The clock could not be confirmed before this press.");
     }
     return true;
 }
@@ -745,7 +745,7 @@ bool TargetAdvancer::static_interact(
     m_pokemon_state.model.extra_rolls.push_back(rolls);
     m_pokemon_state.interaction_index = m_pokemon_state.model.extra_rolls.size() - 1;
     m_pokemon_state.interaction_counted = rolls;
-    env.log("Interacted after tick " + std::to_string(rolls.after_tick) + ".", COLOR_BLUE);
+    env.log_info("Interacted after tick " + std::to_string(rolls.after_tick) + ".", COLOR_BLUE);
     return true;
 }
 
@@ -800,10 +800,10 @@ bool TargetAdvancer::find_pokemon_state_from(
         (double)search_from + placed.advance_estimate(now) - m_pokemon_state.advance_estimate(now)
     );
     m_pokemon_state = std::move(placed);
-    env.log("Placed again, " + std::to_string(added) + " advances past the expected ones. New state: "
+    env.log_info("Placed again, " + std::to_string(added) + " advances past the expected ones. New state: "
         + m_pokemon_state.base_state.to_string() + ".", COLOR_BLUE);
     if (!renumber(search_from)){
-        env.log("The state went past the target. Looking for another.", COLOR_ORANGE);
+        env.log_info("The state went past the target. Looking for another.", COLOR_ORANGE);
         m_have_target = false;
     }
     return true;
@@ -848,7 +848,7 @@ bool TargetAdvancer::reach_target_with_pokemon(
             + (uint64_t)(std::max(0.0, since + config.lead_seconds) * advances_per_second) + 1;
 
         if (m_have_target && m_press_advance < soonest){
-            env.log("Target advance " + std::to_string(m_target_advance)
+            env.log_info("Target advance " + std::to_string(m_target_advance)
                 + " can no longer be reached. Looking for another.", COLOR_ORANGE);
             m_have_target = false;
         }
@@ -877,13 +877,13 @@ bool TargetAdvancer::reach_target_with_pokemon(
         }
         if (plan.kind == DexPlan::Kind::None){
             if (use_dex){
-                env.log("Target advance " + std::to_string(m_target_advance) + " is close enough to wait "
+                env.log_info("Target advance " + std::to_string(m_target_advance) + " is close enough to wait "
                     + tostr_default(m_wait_seconds / 60) + " minutes for it.", COLOR_BLUE);
             }
             return true;
         }
 
-        env.log("Target advance " + std::to_string(m_target_advance) + " is about "
+        env.log_info("Target advance " + std::to_string(m_target_advance) + " is about "
             + std::to_string(distance) + " advances away. " + describe_dex_trip(plan), COLOR_BLUE);
         if (!dex_trip_with_pokemon(env, context, config, plan)){
             return false;

@@ -39,7 +39,7 @@ static double seconds_since(WallClock start){
 
 bool open_pokedex(VideoStream& stream, ProControllerContext& context){
     if (!open_menu_to(stream, context, MenuCursorPosition::POKEDEX)){
-        stream.log("Could not move the menu cursor to the Pokedex.", COLOR_ORANGE);
+        stream.log_warning("Could not move the menu cursor to the Pokedex.");
         return false;
     }
     pbf_press_button(context, BUTTON_A, 160ms, 500ms);
@@ -47,7 +47,7 @@ bool open_pokedex(VideoStream& stream, ProControllerContext& context){
     DexListWatcher list(DexListCheck::Open);
     int ret = wait_until(stream, context, 10s, {list});
     if (ret < 0){
-        stream.log("The Pokedex list did not come up.", COLOR_ORANGE);
+        stream.log_warning("The Pokedex list did not come up.");
         return false;
     }
     return true;
@@ -69,8 +69,8 @@ static bool scroll_to(VideoStream& stream, ProControllerContext& context, DexLis
     pbf_wait(context, 300ms);
     context.wait_for_all_requests();
     if (ret < 0){
-        stream.log(std::string("The Pokedex list never reached the ")
-            + (end == DexListCheck::AtTop ? "top" : "bottom") + ".", COLOR_ORANGE);
+        stream.log_warning(std::string("The Pokedex list never reached the ")
+            + (end == DexListCheck::AtTop ? "top" : "bottom") + ".");
         return false;
     }
     return true;
@@ -84,7 +84,7 @@ size_t scroll_pokedex(
     context.wait_for_all_requests();
     VideoSnapshot frame = stream.video().snapshot();
     if (!frame || !DexListDetector::list_open(frame)){
-        stream.log("The Pokedex list is not showing.", COLOR_ORANGE);
+        stream.log_warning("The Pokedex list is not showing.");
         return 0;
     }
 
@@ -227,7 +227,7 @@ void DexHistory::record_open(Logger& logger, int64_t advances, double trip_secon
     m_open = std::max<int64_t>(advances, 0);
     m_trip_seconds = trip_seconds;
     m_open_measured = true;
-    logger.log("Opening and closing the " + STRING_POKEDEX + " adds " + std::to_string(m_open) + " advances.", COLOR_BLUE);
+    logger.info("Opening and closing the " + STRING_POKEDEX + " adds " + std::to_string(m_open) + " advances.", COLOR_BLUE);
 }
 
 void DexHistory::record_steps(Logger& logger, size_t steps, int64_t advances, double seconds){
@@ -238,12 +238,12 @@ void DexHistory::record_steps(Logger& logger, size_t steps, int64_t advances, do
     m_per_step = (double)(advances - m_open) / (double)steps;
     m_step_seconds = seconds / (double)steps;
     if (m_per_step <= 0){
-        logger.log("Steps add nothing, so they are not used. Leave the " + STRING_POKEDEX
-            + " cursor on a seen entry, with the entry below it seen too.", COLOR_ORANGE);
+        logger.warning("Steps add nothing, so they are not used. Leave the " + STRING_POKEDEX
+            + " cursor on a seen entry, with the entry below it seen too.");
         m_per_step = 0;
         return;
     }
-    logger.log("Each step adds " + tostr_default(m_per_step) + " advances.", COLOR_BLUE);
+    logger.info("Each step adds " + tostr_default(m_per_step) + " advances.", COLOR_BLUE);
 }
 
 void DexHistory::record_scroll(
@@ -254,10 +254,10 @@ void DexHistory::record_scroll(
     }
     double scrolled = (double)(advances - m_open) - per_step() * (double)moves;
     m_scrolls.emplace_back(ScrollSample{passes, scrolled, seconds});
-    logger.log("Each scroll adds " + tostr_default(scrolled / (double)passes) + " advances.", COLOR_BLUE);
+    logger.info("Each scroll adds " + tostr_default(scrolled / (double)passes) + " advances.", COLOR_BLUE);
     //  Fewer than 50 advances per scroll is not worth the trip.
     if (scrolled / (double)passes < 50){
-        logger.log("Too few to be worth scrolling. Only stepping from now on.", COLOR_ORANGE);
+        logger.info("Too few to be worth scrolling. Only stepping from now on.", COLOR_ORANGE);
         m_too_few = true;
     }
 }
@@ -354,7 +354,7 @@ static TripResult find_state_again(
             left_state, 0, search_max(close_config), narrow
         );
         if (!placed.success){
-            env.log("State not found near where expected. Searching the full range.", COLOR_ORANGE);
+            env.log_warning("State not found near where expected. Searching the full range.");
             display.reset();
         }
     }
@@ -389,7 +389,7 @@ static TripResult find_state_again(
     //  Place the state again from more blinks, over the full range.
     bool placed_again = false;
     auto place_again = [&](const std::string& why) -> bool{
-        env.log(why + " Placing the state again from more blinks.", COLOR_ORANGE);
+        env.log_warning(why + " Placing the state again from more blinks.");
         uint64_t first_base = ret.new_base;
         display.reset();
         BlinkRecovery again = reidentify_state_from_blinks(
@@ -404,8 +404,8 @@ static TripResult find_state_again(
         placed = again;
         placed_again = true;
         if (ret.new_base != first_base){
-            env.log("Placed again " + std::to_string((int64_t)ret.new_base - (int64_t)first_base)
-                + " advance(s) from the first placement.", COLOR_ORANGE);
+            env.log_warning("Placed again " + std::to_string((int64_t)ret.new_base - (int64_t)first_base)
+                + " advance(s) from the first placement.");
         }
         return true;
     };
@@ -448,8 +448,7 @@ static TripResult find_state_again(
                 std::chrono::duration<double>(move)
             );
         }else{
-            env.log("The new blinks put the ticks " + tostr_fixed(-move, 3) + "s off. Using the new times.",
-                COLOR_ORANGE);
+            env.log_warning("The new blinks put the ticks " + tostr_fixed(-move, 3) + "s off. Using the new times.");
         }
     }
 
@@ -503,7 +502,7 @@ bool dex_scroll_presses(
         return false;
     }
     if (positioned){
-        env.log("The " + STRING_POKEDEX + " list was moved to the top before scrolling.");
+        env.log_info("The " + STRING_POKEDEX + " list was moved to the top before scrolling.");
     }
     return true;
 }
@@ -536,7 +535,7 @@ TripResult dex_scroll_trip(
     if (!ret.success){
         return ret;
     }
-    env.log("The scrolls added " + std::to_string(ret.added) + " advances. New state: "
+    env.log_info("The scrolls added " + std::to_string(ret.added) + " advances. New state: "
         + recovery.state.to_string() + ".", COLOR_BLUE);
     return ret;
 }
@@ -599,7 +598,7 @@ TripResult dex_step_trip(
     if (!ret.success){
         return ret;
     }
-    env.log("The steps added " + std::to_string(ret.added) + " advances. New state: "
+    env.log_info("The steps added " + std::to_string(ret.added) + " advances. New state: "
         + recovery.state.to_string() + ".", COLOR_BLUE);
     return ret;
 }
@@ -641,7 +640,7 @@ TripResult reopen_blinks_trip(
     if (!ret.success){
         return ret;
     }
-    env.log("Reopening the menu added " + std::to_string(ret.added) + " advances. New state: "
+    env.log_info("Reopening the menu added " + std::to_string(ret.added) + " advances. New state: "
         + recovery.state.to_string() + ".", COLOR_BLUE);
     return ret;
 }

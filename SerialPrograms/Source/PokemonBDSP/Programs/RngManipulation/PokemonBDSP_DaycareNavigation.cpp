@@ -64,7 +64,7 @@ static bool press_a_until_arrow(
 bool drop_off_parents(SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t count){
     //  Watch for Yes/No dialogue. The box menu opens afterward.
     if (!press_a_until_arrow(env, context, YES_NO_BOX, 5)){
-        env.log("The Day Care Lady never asked to raise a Pokemon.", COLOR_ORANGE);
+        env.log_warning("The Day Care Lady never asked to raise a Pokemon.");
         pbf_mash_button(context, BUTTON_B, 5s);
         return false;
     }
@@ -77,9 +77,8 @@ bool drop_off_parents(SingleSwitchProgramEnvironment& env, ProControllerContext&
     for (size_t c = 0; c < count; c++){
         pbf_press_dpad(context, DPAD_DOWN, 160ms, 500ms);
         if (!press_a_until_arrow(env, context, {0.05, 0.10, 0.90, 0.85}, 2)){
-            env.log(
-                "The options for parent " + std::to_string(c + 1) + " never came up.",
-                COLOR_ORANGE
+            env.log_warning(
+                "The options for parent " + std::to_string(c + 1) + " never came up."
             );
             pbf_mash_button(context, BUTTON_B, 5s);
             return false;
@@ -89,7 +88,7 @@ bool drop_off_parents(SingleSwitchProgramEnvironment& env, ProControllerContext&
 
     //  Pay for leaving the parents.
     if (!press_a_until_arrow(env, context, YES_NO_BOX, 8)){
-        env.log("The Day Care Lady never asked to confirm leaving the parents.", COLOR_ORANGE);
+        env.log_warning("The Day Care Lady never asked to confirm leaving the parents.");
         pbf_mash_button(context, BUTTON_B, 5s);
         return false;
     }
@@ -98,7 +97,7 @@ bool drop_off_parents(SingleSwitchProgramEnvironment& env, ProControllerContext&
     //  Finish dialogue.
     pbf_mash_button(context, BUTTON_B, 5s);
     if (!close_overworld_dialog(env.console, context)){
-        env.log("Could not close the Day Care Lady's dialogue.", COLOR_ORANGE);
+        env.log_warning("Could not close the Day Care Lady's dialogue.");
         return false;
     }
     return true;
@@ -119,7 +118,7 @@ bool walk_until_repel_ends(SingleSwitchProgramEnvironment& env, ProControllerCon
         {dialog}
     );
     if (ret >= 0){
-        env.log("The repel ran out earlier than expected. Make sure Super Repel is being used.", COLOR_ORANGE);
+        env.log_warning("The repel ran out earlier than expected. Make sure Super Repel is being used.");
         return false;
     }
 
@@ -134,7 +133,7 @@ bool walk_until_repel_ends(SingleSwitchProgramEnvironment& env, ProControllerCon
         {dialog}
     );
     if (ret2 < 0){
-        env.log("The repel never ran out.", COLOR_ORANGE);
+        env.log_warning("The repel never ran out.");
         return false;
     }
     return true;
@@ -167,7 +166,7 @@ bool line_up_and_exit_daycare(
 ){
     for (size_t c = 0; c < tries; c++){
         if (c > 0){
-            env.log("Walking back up to the counter to line up again.", COLOR_ORANGE);
+            env.log_warning("Walking back up to the counter to line up again.");
             pbf_press_dpad(context, DPAD_UP, 5000ms, 300ms);
         }
         //  Line up with the door.
@@ -204,7 +203,7 @@ bool walk_to_daycare_man(
         {{shown, 15ms}}
     );
     if (ret < 0){
-        env.log("The screen never faded back in.", COLOR_ORANGE);
+        env.log_warning("The screen never faded back in.");
         return false;
     }
     if (black_seconds != nullptr){
@@ -229,7 +228,7 @@ static bool reach_egg_selection(SingleSwitchProgramEnvironment& env, ProControll
     //  The press on the fourth box brings up the Yes/No dialogue.
     pbf_press_button(context, BUTTON_A, 160ms, 0ms);
     if (!press_a_until_arrow(env, context, YES_NO_BOX, 5)){
-        env.log("The Day Care Man never offered an egg.", COLOR_ORANGE);
+        env.log_warning("The Day Care Man never offered an egg.");
         return false;
     }
     return true;
@@ -247,7 +246,7 @@ bool collect_egg(
         double asked = seconds_between(b_time, current_time());
         double yes = std::chrono::duration<double>(yes_after_b).count();
         if (asked > yes){
-            env.log("The Day Care Man asked too late for the pickup's timing.", COLOR_ORANGE);
+            env.log_warning("The Day Care Man asked too late for the pickup's timing.");
         }else{
             context.wait_until(b_time + yes_after_b);
         }
@@ -281,7 +280,7 @@ static bool get_on_bike(
         if (wait_until(env.console, context, 1500ms, {wheel_closed}) >= 0){
             return true;
         }
-        env.log("The registered item wheel is still open. Picking the bike again.", COLOR_ORANGE);
+        env.log_warning("The registered item wheel is still open. Picking the bike again.");
     }
     failure = "The registered item wheel never closed, so the bike was not picked.";
     return false;
@@ -318,7 +317,7 @@ bool hatch_egg(
         );
         switch (ret){
         case 0:
-            env.log("The egg is hatching.");
+            env.log_info("The egg is hatching.");
             return true;
         case 1:
             failure = "The screen froze while spinning.";
@@ -330,7 +329,7 @@ bool hatch_egg(
             return false;
         }
 
-        env.log("The spin went into the Day Care. Walking back out to get on the bike again.", COLOR_ORANGE);
+        env.log_warning("The spin went into the Day Care. Walking back out to get on the bike again.");
         BlackScreenOverWatcher shown;
         if (wait_until(env.console, context, 15000ms, {{shown, 15ms}}) < 0){
             failure = "The screen stayed black after the spin went into the Day Care.";
@@ -369,9 +368,9 @@ bool return_to_daycare_counter(
         return false;
     }
     if (reach_egg_selection(env, context)){
-        env.log("Turning down the Day Care Man's egg.");
+        env.log_info("Turning down the Day Care Man's egg.");
     }else{
-        env.log("The Day Care Man had no egg.", COLOR_ORANGE);
+        env.log_info("The Day Care Man had no egg.", COLOR_ORANGE);
     }
     pbf_mash_button(context, BUTTON_B, 5000ms);
 
@@ -386,14 +385,14 @@ bool return_to_daycare_counter(
 
 bool pick_up_parent(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     if (!press_a_until_arrow(env, context, YES_NO_BOX, 5)){
-        env.log("The Day Care Lady never asked about taking a Pokemon back.", COLOR_ORANGE);
+        env.log_warning("The Day Care Lady never asked about taking a Pokemon back.");
         pbf_mash_button(context, BUTTON_B, 5s);
         return false;
     }
     pbf_press_button(context, BUTTON_A, 160ms, 1500ms);
 
     if (!press_a_until_arrow(env, context, {0.05, 0.10, 0.90, 0.85}, 3)){
-        env.log("The Day Care Lady's list of Pokemon never came up.", COLOR_ORANGE);
+        env.log_warning("The Day Care Lady's list of Pokemon never came up.");
         pbf_mash_button(context, BUTTON_B, 5s);
         return false;
     }
@@ -402,7 +401,7 @@ bool pick_up_parent(SingleSwitchProgramEnvironment& env, ProControllerContext& c
 
     pbf_mash_button(context, BUTTON_B, 5s);
     if (!close_overworld_dialog(env.console, context)){
-        env.log("Could not close the Day Care Lady's dialogue.", COLOR_ORANGE);
+        env.log_warning("Could not close the Day Care Lady's dialogue.");
         return false;
     }
     return true;
@@ -413,7 +412,7 @@ bool hatch_egg_listening_for_shiny(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     ShortcutDirection bike, std::chrono::minutes timeout, VideoSnapshot& shiny_screenshot
 ){
-    env.log("Getting on the bike and hatching the egg.", COLOR_BLUE);
+    env.log_info("Getting on the bike and hatching the egg.", COLOR_BLUE);
 
     //  Listen for the shiny sound the whole time.
     std::atomic<bool> heard(false);
@@ -448,7 +447,7 @@ bool hatch_egg_listening_for_shiny(
             env.console
         );
     }
-    env.log(heard.load()
+    env.log_info(heard.load()
         ? "Heard the shiny sound while hatching."
         : "No shiny sound while hatching.",
         COLOR_BLUE
@@ -461,7 +460,7 @@ void keep_hatched_pokemon(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     ShortcutDirection bike, uint8_t box_slot
 ){
-    env.log("Putting the hatched " + STRING_POKEMON + " in box slot " + std::to_string(box_slot + 1)
+    env.log_info("Putting the hatched " + STRING_POKEMON + " in box slot " + std::to_string(box_slot + 1)
         + ", turning down the next egg, taking the parent back and saving.", COLOR_BLUE);
     //  Back to the overworld, from the summary if it was read.
     pbf_mash_button(context, BUTTON_B, 5000ms);

@@ -221,7 +221,7 @@ BdspAttemptOutcome FossilRng::check_outcome(
 
     BdspObservedPokemon observed;
     if (!navigate_to_party_summary(env, context, 0)){
-        env.log("Could not reach the new " + STRING_POKEMON + "'s summary.", COLOR_ORANGE);
+        env.log_warning("Could not reach the new " + STRING_POKEMON + "'s summary.");
         stats.errors++;
         return BdspAttemptOutcome::Unverifiable;
     }

@@ -257,7 +257,7 @@ PokemonBlinkRecovery reidentify_state_from_pokemon_blinks(
         PokemonReidentifyResult found = reidentify_advances_with_pokemon(request);
         if (!found.success){
             last_failure = found.failure_reason;
-            env.log("Not placed yet: " + found.failure_reason, COLOR_ORANGE);
+            env.log_debug("Not placed yet: " + found.failure_reason, COLOR_ORANGE);
             //  A misread blink stops every placement from fitting.
             //  Start again from the newest blinks, so an old misread drops out.
             if (!found.ambiguous){
@@ -272,8 +272,8 @@ PokemonBlinkRecovery reidentify_state_from_pokemon_blinks(
         ret.ticks = request.ticks;
         ret.guesses = std::move(found.guesses);
         ret.thresholds = thresholds;
-        env.log("Blink thresholds: " + threshold_report(watchers, thresholds) + ".");
-        env.log(
+        env.log_debug("Blink thresholds: " + threshold_report(watchers, thresholds) + ".");
+        env.log_info(
             "Placed against the known state at advance " + std::to_string(ret.guesses[0].first_advance)
             + ", with " + std::to_string(ret.guesses.size()) + " guess(es) about the Pokemon's timing.",
             COLOR_BLUE
@@ -377,7 +377,7 @@ static void recount_interaction(
     if (!retry.success){
         return;
     }
-    env.log("The blinks no longer fit the rolls the interaction added. Counting them again.", COLOR_ORANGE);
+    env.log_warning("The blinks no longer fit the rolls the interaction added. Counting them again.");
     request = std::move(recounted);
     found = std::move(retry);
 }
@@ -444,8 +444,12 @@ static void settle_extra_rolls(
         }
 
         if (added.settled()){
-            env.log("The interaction added " + std::to_string(added.least) + " roll(s).",
-                added.least == first ? COLOR_BLUE : COLOR_ORANGE);
+            std::string message = "The interaction added " + std::to_string(added.least) + " roll(s).";
+            if (added.least == first){
+                env.log_info(message, COLOR_BLUE);
+            }else{
+                env.log_warning(message);
+            }
         }
     }
 }
@@ -503,7 +507,7 @@ bool follow_state_from_pokemon_blinks(
                 continue;
             }
             pokemon_state.pokemon_blinks_seen = pokemon_blinks.size();
-            env.log("Pokemon blink " + std::to_string(pokemon_blinks.size()) + ".");
+            env.log_debug("Pokemon blink " + std::to_string(pokemon_blinks.size()) + ".");
         }else if (!reader.any_new_blinks()){
             continue;
         }
@@ -541,7 +545,7 @@ bool follow_state_from_pokemon_blinks(
         request.model = pokemon_state.model;
         request.model.tick_seconds = tick_seconds;
         if (!pokemon_blink_eyes(streams, pokemon_state.slots, origin, tick_zero, tick_seconds, request.eyes, request.ticks)){
-            env.log("Two blinks were read on one tick. They are left for now.", COLOR_ORANGE);
+            env.log_warning("Two blinks were read on one tick. They are left for now.");
             continue;
         }
         if (watching_pokemon){
@@ -569,7 +573,7 @@ bool follow_state_from_pokemon_blinks(
 
         if (!found.success){
             pokemon_state.failure_reason = "no guess about the Pokemon's timing fits the blinks (" + found.failure_reason + ")";
-            env.log("The state was lost: " + pokemon_state.failure_reason + ".", COLOR_ORANGE);
+            env.log_warning("The state was lost: " + pokemon_state.failure_reason + ".");
             return false;
         }
 
@@ -582,7 +586,7 @@ bool follow_state_from_pokemon_blinks(
 
         if (pokemon_state.guesses.size() != guesses_shown){
             guesses_shown = pokemon_state.guesses.size();
-            env.log(std::to_string(guesses_shown) + " guess(es) about the Pokemon's timing remain.");
+            env.log_info(std::to_string(guesses_shown) + " guess(es) about the Pokemon's timing remain.");
         }
     }
     return true;

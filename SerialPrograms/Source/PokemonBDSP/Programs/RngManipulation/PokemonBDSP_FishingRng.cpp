@@ -479,8 +479,8 @@ bool FishingRng::reach_reel_target(
             return false;
         }
         //  Reel in anyway, which still shows whether the rod step hit.
-        env.log("No reel-in target in reach (" + m_advancer.failure()
-            + "). Reeling in at the next advance instead.", COLOR_ORANGE);
+        env.log_warning("No reel-in target in reach (" + m_advancer.failure()
+            + "). Reeling in at the next advance instead.");
         any_advance = true;
     }
 
@@ -531,7 +531,7 @@ BdspAttemptOutcome FishingRng::check_outcome(
 
     //  Sorted by advance. Different levels at the same advance are fine.
     if (matches.empty() || matches.front().advance != matches.back().advance){
-        env.log("Could not tell which reel-in advance that was.", COLOR_ORANGE);
+        env.log_info("Could not tell which reel-in advance that was.", COLOR_ORANGE);
         stats.missed++;
         return BdspAttemptOutcome::Missed;
     }
@@ -539,7 +539,7 @@ BdspAttemptOutcome FishingRng::check_outcome(
     std::string expected = attempt.rolled_species(attempt.rod_roll);
     BdspPokemonDetails caught(match.species, match.pokemon);
     caught.level = match.level;
-    env.log("Caught (expected " + expected + "): " + caught.to_string() + ".",
+    env.log_info("Caught (expected " + expected + "): " + caught.to_string() + ".",
         COLOR_BLUE);
     log_advance_offset(env.logger(), attempt.reel_target, match.advance);
     bool reel_hit = attempt.reel_aimed && match.advance == attempt.reel_target;
@@ -547,15 +547,15 @@ BdspAttemptOutcome FishingRng::check_outcome(
     bool rod_hit = match.species == expected;
     if (reel_hit && rod_hit){
         stats.hits++;
-        env.log("Both steps hit.", COLOR_BLUE);
+        env.log_info("Both steps hit.", COLOR_BLUE);
     }else{
         stats.missed++;
-        env.log(std::string("The rod step ") + (rod_hit ? "hit" : "missed")
+        env.log_info(std::string("The rod step ") + (rod_hit ? "hit" : "missed")
             + " and the reel-in step " + (reel_hit ? "hit." : "missed."), COLOR_ORANGE);
     }
     bool species_wanted = attempt.species == BDSP_SPECIES_ANY || attempt.species == match.species;
     if (species_wanted && bdsp_filter_wants(attempt.filters, match.pokemon)){
-        env.log("It passes the filter, so this one will do. Stopping.", COLOR_BLUE);
+        env.log_info("It passes the filter, so this one will do. Stopping.", COLOR_BLUE);
         send_hit_notification(
             env, NOTIFICATION_HIT, "Fishing Target Hit",
             STATE_DISPLAY.notification_fields(match.advance), caught
@@ -592,7 +592,7 @@ BdspAttemptOutcome FishingRng::run_attempt(SingleSwitchProgramEnvironment& env, 
         if (cast >= 10){
             return abandon_attempt(env.logger(), TARGET_DISPLAY, "nothing bit in 10 casts");
         }
-        env.log("Nothing bit. Finding the state again to cast again.", COLOR_ORANGE);
+        env.log_info("Nothing bit. Finding the state again to cast again.", COLOR_ORANGE);
         if (!find_state_after_cast(env, context, attempt)){
             return abandon_attempt(env.logger(), TARGET_DISPLAY, attempt.failure);
         }
@@ -621,8 +621,8 @@ void FishingRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             ratios.insert(slot.gender_ratio);
         }
         if (ratios.size() > 1){
-            env.log("These " + STRING_POKEMON + " have different gender ratios. Gender filters "
-                "use " + area.slots[0].species + "'s.", COLOR_ORANGE);
+            env.log_warning("These " + STRING_POKEMON + " have different gender ratios. Gender filters "
+                "use " + area.slots[0].species + "'s.");
         }
     }
 

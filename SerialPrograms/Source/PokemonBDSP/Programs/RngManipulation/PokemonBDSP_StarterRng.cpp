@@ -151,7 +151,7 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
     BdspSkipResult skip;
     const BdspRngTargetInfo& target_info = bdsp_rng_target_info(BdspRngTarget::Starter);
 
-    env.log("Starting in the bedroom.");
+    env.log_info("Starting in the bedroom.");
     pbf_press_button(context, BUTTON_A, 100ms, 2000ms); //  open dialogue box
     context.wait_for_all_requests();
 
@@ -228,7 +228,7 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
     skip.buffer = buffer;
 
     log_target(env.logger(), "Target", hit.advances, target);
-    env.log("Skipping " + std::to_string((uint64_t)to_skip) + " advances ("
+    env.log_info("Skipping " + std::to_string((uint64_t)to_skip) + " advances ("
         + tostr_fixed(wait_seconds, 1) + "s in Twinleaf Town).", COLOR_BLUE);
 
     navigate_bedroom_to_skip_spot(env.logger(), context);
@@ -297,15 +297,15 @@ bool StarterRng::solve_lake_state(
         //  The bedroom state is known and the skip bounds how far it has run,
         //  so a few blinks can place it.
         //  Advances stay numbered from the bedroom state.
-        env.log("Bedroom state known, so placing it from a few blinks rather than solving.",
+        env.log_info("Bedroom state known, so placing it from a few blinks rather than solving.",
             COLOR_BLUE);
         recovery = reidentify_state_from_blinks(
             env, context, attempt.watchers, attempt.callbacks, COLLECTION_DISPLAY, blink_config,
             skip.state, 0, skip.target_advance + 200000
         );
         if (!recovery.success){
-            env.log("Could not place the bedroom state (" + recovery.failure_reason
-                + "), so solving from scratch instead.", COLOR_ORANGE);
+            env.log_warning("Could not place the bedroom state (" + recovery.failure_reason
+                + "), so solving from scratch instead.");
         }
     }
     if (!recovery.success){
@@ -371,7 +371,7 @@ bool StarterRng::choose_target(SingleSwitchProgramEnvironment& env, Attempt& att
     );
     BdspPokemonDetails target(STARTER.slug(), selection.target);
     log_target(env.logger(), "Target", selection.target_advance, target);
-    env.log("Pressing at advance " + std::to_string(selection.press_advance) + ", in "
+    env.log_info("Pressing at advance " + std::to_string(selection.press_advance) + ", in "
         + tostr_default(wait_seconds) + "s.", COLOR_BLUE);
     TARGET_DISPLAY.set_target(target, STATE_DISPLAY.from_first_state(selection.target_advance));
     return true;
@@ -414,7 +414,7 @@ bool StarterRng::run_timeline(
     //  The first press. The rest of the timeline is timed from it.
     WallClock briefcase_time = attempt.recovery.clock.press_time(press_advance);
 
-    env.log("Timeline starts at advance " + std::to_string(press_advance) + ".", COLOR_BLUE);
+    env.log_info("Timeline starts at advance " + std::to_string(press_advance) + ".", COLOR_BLUE);
 
     if (!wait_until_moment(context, env.logger(), briefcase_time)){
         attempt.failure = "the briefcase press moment passed before it could be sent";
@@ -455,8 +455,7 @@ BdspAttemptOutcome StarterRng::check_outcome(
         return BdspAttemptOutcome::Unverifiable;
     }
     if (!navigate_to_party_summary(env, context, 1)){
-        env.log("Could not reach the starter's summary, so this attempt says nothing about timing.",
-            COLOR_ORANGE);
+        env.log_warning("Could not reach the starter's summary, so this attempt says nothing about timing.");
         stats.errors++;
         return BdspAttemptOutcome::Unverifiable;
     }

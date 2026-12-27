@@ -255,7 +255,7 @@ BdspDaycare EggRng::selected_daycare(Logger& logger) const{
     };
     if (rank(daycare.parents[1].kind) < rank(daycare.parents[0].kind)){
         std::swap(daycare.parents[0], daycare.parents[1]);
-        logger.log("Swapped the two parents to match the game's order: male or genderless, "
+        logger.info("Swapped the two parents to match the game's order: male or genderless, "
             "then Ditto, then female.");
     }
 
@@ -371,8 +371,7 @@ bool EggRng::find_state_again(
     if (m_advancer.find_state_after_press(env, context, margin)){
         return true;
     }
-    env.log("Could not find the state again (" + m_advancer.failure() + "). Finding it from scratch.",
-        COLOR_ORANGE);
+    env.log_warning("Could not find the state again (" + m_advancer.failure() + "). Finding it from scratch.");
     m_advancer.stop_watching();
     return find_state(env, context, attempt);
 }
@@ -394,7 +393,7 @@ bool EggRng::wait_for_press(
 bool EggRng::prepare_egg_step(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    env.log("Using the Super Repel and leaving the parents.", COLOR_BLUE);
+    env.log_info("Using the Super Repel and leaving the parents.", COLOR_BLUE);
     pbf_press_dpad(context, DPAD_UP, 160ms, 300ms);
     pbf_press_dpad(context, DPAD_DOWN, 160ms, 300ms);
     //  Super Repel must be at the top.
@@ -413,7 +412,7 @@ bool EggRng::prepare_egg_step(
         return false;
     }
 
-    env.log("Walking until the Super Repel runs out.", COLOR_BLUE);
+    env.log_info("Walking until the Super Repel runs out.", COLOR_BLUE);
     if (!walk_until_repel_ends(env, context)){
         attempt.failure = "the Super Repel did not run out";
         return false;
@@ -439,7 +438,7 @@ bool EggRng::take_egg_step(
         WallClock last_press = m_advancer.press_time();
         double seconds = seconds_between(last_press, current_time());
         uint64_t margin = (uint64_t)(std::max(seconds, 0.0) * 100) + 10000;
-        env.log("Finding the state again from the last egg's.", COLOR_BLUE);
+        env.log_info("Finding the state again from the last egg's.", COLOR_BLUE);
         if (!find_state_again(env, context, attempt, margin)){
             return false;
         }
@@ -483,7 +482,7 @@ bool EggRng::take_egg_step(
     ssf_press_button(context, BUTTON_B, 0ms, 80ms, 0ms);
     pbf_wait(context, 800ms);
     context.wait_for_all_requests();
-    env.log("Egg step taken at advance " + std::to_string(m_advancer.press_advance()) + ".", COLOR_BLUE);
+    env.log_info("Egg step taken at advance " + std::to_string(m_advancer.press_advance()) + ".", COLOR_BLUE);
 
     attempt.target_advance = m_advancer.target_advance();
     attempt.egg_seeds = STATE_DISPLAY.seeds();
@@ -499,7 +498,7 @@ bool EggRng::pick_up_egg(
 ){
     attempt.pickup_aimed = pickup_matters(attempt.filters, attempt.target);
     if (!attempt.pickup_aimed){
-        env.log("The pickup does not change whether the egg passes. Collecting it.", COLOR_BLUE);
+        env.log_info("The pickup does not change whether the egg passes. Collecting it.", COLOR_BLUE);
         if (!line_up_and_exit_daycare(env, context, 3)){
             attempt.failure = "could not walk out to the Day Care Man";
             return false;
@@ -514,14 +513,14 @@ bool EggRng::pick_up_egg(
     }
 
     //  Leave and come back in to make sure the player is lined up with the door.
-    env.log("The pickup decides whether the egg passes. Leaving and coming back in to "
+    env.log_info("The pickup decides whether the egg passes. Leaving and coming back in to "
         "line up with the door.", COLOR_BLUE);
     if (!line_up_and_exit_daycare(env, context, 3) || !enter_daycare(env, context)){
         attempt.failure = "could not leave the Day Care and come back in";
         return false;
     }
 
-    env.log("Finding the state again.", COLOR_BLUE);
+    env.log_info("Finding the state again.", COLOR_BLUE);
     //  Face the camera without taking a step.
     pbf_press_dpad(context, DPAD_DOWN, 40ms, 200ms);
     //  The state from before the step is known, so a few blinks find it again.
@@ -642,17 +641,17 @@ BdspAttemptOutcome EggRng::check_outcome(
         log_advance_offset(env.logger(), attempt.target_advance, fits[0]);
         hit = target_fits;
     }else if (fits.empty()){
-        env.log("No advance within " + std::to_string(radius) + " of the target makes this egg.",
+        env.log_info("No advance within " + std::to_string(radius) + " of the target makes this egg.",
             COLOR_ORANGE);
     }else{
         std::string list;
         for (uint64_t advance : fits){
             list += (list.empty() ? "" : ", ") + std::to_string(advance);
         }
-        env.log(std::to_string(fits.size()) + " advances fit what was read (" + list + ").",
+        env.log_info(std::to_string(fits.size()) + " advances fit what was read (" + list + ").",
             COLOR_ORANGE);
         if (target_fits){
-            env.log("The target is one of them, so it counts as a hit.", COLOR_BLUE);
+            env.log_info("The target is one of them, so it counts as a hit.", COLOR_BLUE);
             hit = true;
         }
     }
@@ -664,7 +663,7 @@ BdspAttemptOutcome EggRng::check_outcome(
             BdspEggResult egg;
             searcher.generate(fits[0], egg);
             if (possible_target_match(attempt.filters, egg) && !pickup_matters(attempt.filters, egg)){
-                env.log("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
+                env.log_info("It passes the filter anyway, so this one will do. Stopping.", COLOR_BLUE);
                 //  Report the egg that hatched, not the target.
                 attempt.egg_advance = attempt.egg_advance - attempt.target_advance + fits[0];
                 attempt.pickup_aimed = false;
@@ -677,7 +676,7 @@ BdspAttemptOutcome EggRng::check_outcome(
 
     stats.hits++;
     if (attempt.pickup_aimed){
-        env.log("The egg step hit. The pickup cannot be checked here.", COLOR_BLUE);
+        env.log_info("The egg step hit. The pickup cannot be checked here.", COLOR_BLUE);
         attempt.hit_unchecked = true;
     }
     return BdspAttemptOutcome::Hit;
@@ -691,10 +690,10 @@ BdspAttemptOutcome EggRng::shiny_hatched(
     stats.shinies++;
     if (attempt.target_shiny){
         stats.hits++;
-        env.log("A shiny hatched and the target was shiny, so it counts as a hit.", COLOR_BLUE);
+        env.log_info("A shiny hatched and the target was shiny, so it counts as a hit.", COLOR_BLUE);
     }else{
         stats.missed++;
-        env.log("A shiny hatched, though the target was not shiny.", COLOR_BLUE);
+        env.log_info("A shiny hatched, though the target was not shiny.", COLOR_BLUE);
     }
 
     if (!attempt.shiny_screenshot){
@@ -814,12 +813,12 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
 
         if (hits >= HITS_TO_COLLECT){
             stopped = "Collected " + std::to_string(hits) + " hit(s).";
-            env.log(stopped, COLOR_BLUE);
+            env.log_info(stopped, COLOR_BLUE);
             return true;
         }
         if (BOX_SLOTS_USED + kept >= 30){
             stopped = "The box is full.";
-            env.log(stopped, COLOR_ORANGE);
+            env.log_info(stopped, COLOR_ORANGE);
             return true;
         }
         return false;

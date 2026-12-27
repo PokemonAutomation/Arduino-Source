@@ -103,7 +103,7 @@ BlinkRecovery recover_state_or_find_eyes_again(
         if (recovery.success || !recovery.no_threshold || attempt >= tries){
             return recovery;
         }
-        env.log("Could not read the blinks. Finding the eyes again.", COLOR_ORANGE);
+        env.log_warning("Could not read the blinks. Finding the eyes again.");
 
         //  The callbacks point to the watchers.
         callbacks.clear();
@@ -159,7 +159,7 @@ bool open_player_blinks(
         if (frame && dialog.detect(frame)){
             return true;
         }
-        env.log("The dialogue box closed on the first B press. Opening it again.", COLOR_ORANGE);
+        env.log_warning("The dialogue box closed on the first B press. Opening it again.");
     }
     return false;
 }
@@ -217,7 +217,7 @@ bool open_menu_from_blinks(SingleSwitchProgramEnvironment& env, ProControllerCon
         return true;
     }
     //  The menu did not come up. Close whatever is open and try again
-    env.log("The menu did not open right after closing the dialogue box. Trying again.", COLOR_ORANGE);
+    env.log_warning("The menu did not open right after closing the dialogue box. Trying again.");
     pbf_mash_button(context, BUTTON_B, 1s);
     if (!close_overworld_dialog(env.console, context)){
         return false;
@@ -230,7 +230,7 @@ void log_rng_state(Logger& logger, const BlinkRecovery& recovery){
     uint64_t seed0 = 0;
     uint64_t seed1 = 0;
     xorshift128_state_to_seed_pair(recovery.state, seed0, seed1);
-    logger.log("RNG state: " + recovery.state.to_string() + " (PokeFinder seeds "
+    logger.info("RNG state: " + recovery.state.to_string() + " (PokeFinder seeds "
         + tostr_hex_padded(16, seed0) + " " + tostr_hex_padded(16, seed1) + "), now at advance "
         + std::to_string(recovery.clock.advance_at(current_time())) + ".", COLOR_BLUE);
 }
@@ -349,18 +349,18 @@ bool catch_wild(
 void log_target(
     Logger& logger, const std::string& label, uint64_t target_advance, const BdspPokemonDetails& target
 ){
-    logger.log(label + " advance " + std::to_string(target_advance) + ": " + target.to_string()
+    logger.info(label + " advance " + std::to_string(target_advance) + ": " + target.to_string()
         + (target.log_note.empty() ? "" : " (" + target.log_note + ")") + ".", COLOR_BLUE);
 }
 
 void log_advance_offset(Logger& logger, uint64_t target_advance, uint64_t actual_advance){
     if (actual_advance == target_advance){
-        logger.log("Got advance " + std::to_string(actual_advance) + ", as aimed.", COLOR_BLUE);
+        logger.info("Got advance " + std::to_string(actual_advance) + ", as aimed.", COLOR_BLUE);
         return;
     }
     bool late = actual_advance > target_advance;
     uint64_t off = late ? actual_advance - target_advance : target_advance - actual_advance;
-    logger.log(
+    logger.info(
         "Got advance " + std::to_string(actual_advance) + ", aimed for " + std::to_string(target_advance)
         + " (" + std::to_string(off) + (late ? " late)." : " early)."),
         COLOR_ORANGE
@@ -405,7 +405,7 @@ bool AdvancesCorrection::record(Logger& logger, int64_t offset, uint8_t humanoid
         return false;
     }
     m_value += shift;
-    logger.log(
+    logger.info(
         "The last " + std::to_string(m_offsets.size()) + " attempts were " + tostr_fixed(mean, 2)
         + " advance(s) off on average. Correction is now " + std::to_string(m_value) + ".",
         COLOR_BLUE

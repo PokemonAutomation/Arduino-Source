@@ -67,7 +67,7 @@ static uint8_t starter_cursor_steps(BdspStarter starter){
 
 //  behind the house to the north
 void navigate_bedroom_to_skip_spot(Logger& logger, ProControllerContext& context){
-    logger.log("Leaving the bedroom for the spot where advances pass quickly.");
+    logger.info("Leaving the bedroom for the spot where advances pass quickly.");
     pbf_mash_button(context, BUTTON_B, 1000ms); //  exit dialogue with the Switch
     pbf_wait(context, 1000ms);
     pbf_press_dpad(context, DPAD_RIGHT, 1200ms, 1500ms);
@@ -82,7 +82,7 @@ void navigate_bedroom_to_skip_spot(Logger& logger, ProControllerContext& context
 
 
 void navigate_skip_spot_to_lakefront(Logger& logger, ProControllerContext& context){
-    logger.log("Walking from the skip spot to the lakefront.");
+    logger.info("Walking from the skip spot to the lakefront.");
     pbf_press_dpad(context, DPAD_LEFT, 1350ms, 500ms);
     pbf_press_dpad(context, DPAD_UP, 5000ms, 0ms);
 
@@ -98,7 +98,7 @@ void navigate_skip_spot_to_lakefront(Logger& logger, ProControllerContext& conte
 
 
 void navigate_to_lake_blinks(Logger& logger, ProControllerContext& context){
-    logger.log("Walking into the lake, then advancing to the lake blink position.");
+    logger.info("Walking into the lake, then advancing to the lake blink position.");
     pbf_move_left_joystick(context, {0.0, 1.0}, 1600ms, 0ms);
 
     pbf_wait(context, 1500ms);
@@ -129,7 +129,7 @@ static bool advance_to_grass_walk(
 
         ShortDialogWatcher dialog;
         if (wait_until(env.console, context, 1500ms, {{dialog}}) < 0){
-            env.log("Walk into the grass seen after " + std::to_string(c + 1) + " press(es).");
+            env.log_debug("Walk into the grass seen after " + std::to_string(c + 1) + " press(es).");
             return true;
         }
     }
@@ -137,7 +137,7 @@ static bool advance_to_grass_walk(
 }
 
 void navigate_to_pre_briefcase(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    env.log("Advancing to the pre-briefcase position.");
+    env.log_info("Advancing to the pre-briefcase position.");
 
     //  Dismiss the first dialogue box after walking to the grass, then wait for the next one
     pbf_wait(context, 1500ms);
@@ -156,7 +156,7 @@ void navigate_to_pre_briefcase(SingleSwitchProgramEnvironment& env, ProControlle
         wait_until(env.console, context, 8000ms, {{dialog}});
         pbf_wait(context, 500ms);
     }else{
-        env.log("Did not see the walk into the grass. Waiting a fixed time instead.", COLOR_ORANGE);
+        env.log_warning("Did not see the walk into the grass. Waiting a fixed time instead.");
         pbf_wait(context, 4000ms);
     }
     pbf_press_button(context, BUTTON_A, 100ms, 1800ms);
@@ -262,7 +262,7 @@ bool issue_starter_sequence(
 //  Where the blind run leaves off.
 //  Feedback-driven, since nothing past the confirming press is timed against the RNG.
 bool clear_starter_battle(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    env.log("Mashing A through the battle.");
+    env.log_info("Mashing A through the battle.");
     EndBattleWatcher battle_over;
     int ret = run_until<ProControllerContext>(
         env.console, context,
@@ -272,10 +272,10 @@ bool clear_starter_battle(SingleSwitchProgramEnvironment& env, ProControllerCont
         {{battle_over}}
     );
     if (ret < 0){
-        env.log("The battle never ended.", COLOR_RED);
+        env.log_warning("The battle never ended.");
         return false;
     }
-    env.log("Battle over. Mashing B through the talk after it, trying the menu as we go.");
+    env.log_info("Battle over. Mashing B through the talk after it, trying the menu as we go.");
 
     MenuWatcher menu(COLOR_RED, true);
     ret = run_until<ProControllerContext>(
@@ -290,7 +290,7 @@ bool clear_starter_battle(SingleSwitchProgramEnvironment& env, ProControllerCont
         {{menu}}
     );
     if (ret < 0){
-        env.log("Never got back to the overworld menu.", COLOR_RED);
+        env.log_warning("Never got back to the overworld menu.");
         return false;
     }
     //  Close the menu, back to the overworld.
