@@ -80,7 +80,7 @@ void WaterfillTemplateMaker::program(ConsoleProgramEnvironment& env, Cancellable
         session->set_source(matrix);
         auto finder = session->make_iterator(MIN_AREA);
         WaterfillObject object;
-        while (finder->find_next(object, true)){
+        while (finder->find_next(object, false)){
             if (object.area == 0 || largest_object.box_area() < object.box_area()){
                 largest_object = std::move(object);
             }
