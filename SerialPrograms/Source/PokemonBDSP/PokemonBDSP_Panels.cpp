@@ -45,6 +45,7 @@
 #include "Programs/RngManipulation/PokemonBDSP_FossilRng.h"
 #include "Programs/RngManipulation/PokemonBDSP_FishingRng.h"
 #include "Programs/RngManipulation/PokemonBDSP_StaticRng.h"
+#include "Programs/RngManipulation/PokemonBDSP_RoamerRng.h"
 
 #include "Programs/TestPrograms/PokemonBDSP_ShinyEncounterTester.h"
 #include "Programs/TestPrograms/PokemonBDSP_SoundListener.h"
@@ -114,6 +115,7 @@ std::vector<PanelEntry> PanelListFactory::make_panels() const{
         ret.emplace_back(make_SingleSwitchProgram<FossilRng>());
         ret.emplace_back(make_SingleSwitchProgram<FishingRng>());
         ret.emplace_back(make_SingleSwitchProgram<StaticRng>());
+        ret.emplace_back(make_SingleSwitchProgram<RoamerRng>());
     }
     if (STATIC_GLOBALS.DEVELOPER_MODE){
         ret.emplace_back("---- Developer Tools ----");

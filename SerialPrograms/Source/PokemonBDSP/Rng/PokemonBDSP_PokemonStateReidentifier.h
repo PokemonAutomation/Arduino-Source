@@ -25,7 +25,7 @@ namespace PokemonBDSP{
 //  Where Pokemon models blink as well as humanoids.
 //  Humanoids roll once a tick, in slot order.
 //  A Pokemon rolls each time it blinks, and that roll sets the time until its next blink.
-//  A Pokemon's eye is not watched, so when it blinks has to be worked out from the humanoids' blinks.
+//  Unless a Pokemon's eye is watched, when it blinks has to be worked out from the humanoids' blinks.
 //
 //  Times are in seconds after tick 0, and tick k happens at k * tick_seconds.
 //  A Pokemon blink after tick k - 1 and no later than tick k rolls just before tick k's humanoids.
@@ -59,7 +59,6 @@ struct PokemonBlinkModel{
     double tick_seconds = BDSP_HUMANOID_TICK_SECONDS;
 
     //  How far a tick's measured time may be off.
-    //  Over a long wait, the ticks wander from a straight line by up to about 0.09 s.
     //  A Pokemon blink this close to a tick is tried on both sides of it.
     double edge_seconds = 0.07;
 
@@ -122,6 +121,18 @@ struct PokemonBlinkUnwatched{
 };
 
 
+//  The blinks of the Pokemon itself, where its eye can be watched.
+//  This only works with one Pokemon.
+//  Times are in seconds after tick 0.
+struct PokemonBlinkWatch{
+    bool watched = false;
+    //  Every blink from "from" to "to" was seen, in order.
+    double from = 0;
+    double to = 0;
+    std::vector<double> blinks;
+};
+
+
 struct PokemonReidentifyRequest{
     Pokemon::Xorshift128State base_state;
 
@@ -137,8 +148,7 @@ struct PokemonReidentifyRequest{
 
     std::vector<PokemonBlinkUnwatched> unwatched;
 
-    //  More than this many ways for one start to play out is too many to follow.
-    size_t max_guesses = 20000;
+    PokemonBlinkWatch pokemon_watch;
 };
 
 
@@ -146,8 +156,6 @@ struct PokemonReidentifyResult{
     bool success = false;
     bool ambiguous = false;
     size_t starts_found = 0;    //  stops counting after a few
-    //  Starts that fit, but only differ before the blinks seen, so they were taken as one.
-    size_t merged_starts = 0;
 
     //  Every way the Pokemon's blinks fit the blinks seen.
     //  On success these share a start, but the Pokemon's timing may still be uncertain.
@@ -174,20 +182,19 @@ struct PokemonBlinkMoment{
     size_t guesses = 0;
     //  The share of the guesses' weight that agrees, from 0 to 1.
     double odds = 0;
-    //  How far the moment can move either way and still have as many guesses agree.
-    double slack_seconds = 0;
 };
 
 //  The moment from "from_seconds" to "to_seconds" when the guesses are likeliest to have taken exactly "rolls" rolls,
 //  counting the rolls from the known state.
-//  A guess only counts when no roll of its can happen within "margin_seconds" of the moment.
+//  A guess only counts when no roll of its can happen close to the moment.
 //  Of the best moments, it is the middle of the longest stretch of them, and the soonest such stretch.
 //  The guesses are followed with nothing to check them against, so they can grow too many to follow.
-//  If "cut_short" is set, the moments up to there are used, and it is set to true.
+//  The moments up to there are used then.
 //  When the real moment may be up to "spread_seconds" either side of the one aimed at,
 //  the odds are averaged over that span, so moments with room on both sides are preferred.
-//  Returns false if there are too many guesses to follow before "from_seconds",
-//  or before "to_seconds" when "cut_short" is not set.
+//  With "allow_unsure" set, moments close to a blink or a tick count too, by how likely each guess is to agree.
+//  This is for when the wanted rolls only last a moment, between a Pokemon's blink and a tick.
+//  Returns false if there are too many guesses to follow before "from_seconds".
 bool pick_pokemon_blink_moment(
     const Pokemon::Xorshift128State& base_state,
     const PokemonBlinkModel& model,
@@ -195,11 +202,9 @@ bool pick_pokemon_blink_moment(
     uint64_t rolls,
     double from_seconds,
     double to_seconds,
-    double margin_seconds,
     PokemonBlinkMoment& moment,
-    size_t max_guesses = 20000,
-    bool* cut_short = nullptr,
-    double spread_seconds = 0
+    double spread_seconds = 0,
+    bool allow_unsure = false
 );
 
 

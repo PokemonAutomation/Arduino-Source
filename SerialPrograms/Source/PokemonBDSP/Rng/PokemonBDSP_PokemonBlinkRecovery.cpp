@@ -21,9 +21,7 @@ using namespace Pokemon;
 
 
 WallClock PokemonBlinkRecovery::tick_time(uint64_t tick) const{
-    return tick_zero + std::chrono::duration_cast<WallDuration>(
-        std::chrono::duration<double>((double)tick * model.tick_seconds)
-    );
+    return tick_zero + to_duration((double)tick * model.tick_seconds);
 }
 
 uint64_t PokemonBlinkRecovery::lowest_next_advance() const{
@@ -51,7 +49,7 @@ double PokemonBlinkRecovery::advance_estimate(WallClock time) const{
         total += (double)guess.next_advance;
     }
     //  The guesses have all stepped through the same ticks.
-    double seconds = std::chrono::duration<double>(time - tick_time(guesses[0].next_tick)).count();
+    double seconds = seconds_between(tick_time(guesses[0].next_tick), time);
     return total / (double)guesses.size() + seconds * model.advances_per_second();
 }
 
@@ -59,14 +57,11 @@ uint64_t PokemonBlinkRecovery::tick_after(WallClock time) const{
     if (time <= tick_zero || !(model.tick_seconds > 0)){
         return 0;
     }
-    double elapsed = std::chrono::duration<double>(time - tick_zero).count();
+    double elapsed = seconds_between(tick_zero, time);
     return (uint64_t)std::ceil(elapsed / model.tick_seconds);
 }
 
 
-//  Each eye's blinks, as ticks counted from "tick_zero".
-//  Blinks before tick 0 are left out.
-//  Returns false if two of an eye's blinks fall on one tick.
 bool pokemon_blink_eyes(
     const std::vector<std::vector<BlinkEvent>>& streams,
     const std::vector<uint8_t>& slots,
@@ -78,7 +73,7 @@ bool pokemon_blink_eyes(
 ){
     eyes.clear();
     ticks = 0;
-    double zero = std::chrono::duration<double>(tick_zero - origin).count();
+    double zero = seconds_between(origin, tick_zero);
     for (size_t s = 0; s < streams.size(); s++){
         PokemonBlinkEye eye;
         eye.slot = s < slots.size() ? slots[s] : 0;
@@ -101,8 +96,7 @@ bool pokemon_blink_eyes(
     return true;
 }
 
-//  Seconds after the origin to tick 0: the first blink, moved to fit every blink's tick best.
-//  Fits a straight line through each blink's time against its tick number.
+//  The tick length: fits a straight line through each blink's time against its tick number.
 //  Every blink counts by where it sits over the whole span, so one more blink barely moves the result.
 //  "tick_seconds" is the length so far, used to give each blink its tick number.
 static double refine_tick_seconds(const std::vector<std::vector<BlinkEvent>>& streams, double tick_seconds){
@@ -247,9 +241,7 @@ PokemonBlinkRecovery reidentify_state_from_pokemon_blinks(
             continue;
         }
 
-        WallClock tick_zero = origin + std::chrono::duration_cast<WallDuration>(
-            std::chrono::duration<double>(fit_tick_zero(streams, fit.period_seconds))
-        );
+        WallClock tick_zero = origin + to_duration(fit_tick_zero(streams, fit.period_seconds));
 
         PokemonReidentifyRequest request;
         request.base_state = base_state;
@@ -303,9 +295,7 @@ static void drop_unwatched_blinks(
     for (std::vector<BlinkEvent>& stream : streams){
         std::vector<BlinkEvent> kept;
         for (const BlinkEvent& event : stream){
-            WallClock time = origin + std::chrono::duration_cast<WallDuration>(
-                std::chrono::duration<double>(event.seconds)
-            );
+            WallClock time = origin + to_duration(event.seconds);
             bool hidden = false;
             for (const std::pair<WallClock, WallClock>& span : unwatched){
                 hidden = hidden || (span.first <= time && time <= span.second);
@@ -325,8 +315,8 @@ static std::vector<PokemonBlinkUnwatched> unwatched_ticks(
 ){
     std::vector<PokemonBlinkUnwatched> out;
     for (const std::pair<WallClock, WallClock>& span : unwatched){
-        double from = std::chrono::duration<double>(span.first - tick_zero).count() / tick_seconds - 0.5;
-        double to = std::chrono::duration<double>(span.second - tick_zero).count() / tick_seconds + 0.5;
+        double from = seconds_between(tick_zero, span.first) / tick_seconds - 0.5;
+        double to = seconds_between(tick_zero, span.second) / tick_seconds + 0.5;
         if (to < 0 || ticks == 0){
             continue;
         }
@@ -342,8 +332,7 @@ static std::vector<PokemonBlinkUnwatched> unwatched_ticks(
 
 
 //  Move the blinks from "shift_from" on by how far they are off the ticks on average.
-//  Returns how far they were moved.
-static double shift_blinks_after(
+static void shift_blinks_after(
     std::vector<std::vector<BlinkEvent>>& streams,
     double shift_from, double zero_seconds, double tick_seconds
 ){
@@ -366,7 +355,6 @@ static double shift_blinks_after(
             }
         }
     }
-    return shift;
 }
 
 //  A misread blink can settle the interaction's rolls on the wrong count.
@@ -478,6 +466,7 @@ bool follow_state_from_pokemon_blinks(
     }
 
     size_t guesses_shown = pokemon_state.guesses.size();
+    const bool watching_pokemon = pokemon_state.pokemon_watcher < watchers.size();
 
     BlinkReader reader(
         env, context, watchers, callbacks, config, pokemon_state.thresholds, &pokemon_state.next_nudge
@@ -493,10 +482,29 @@ bool follow_state_from_pokemon_blinks(
         //  The blinks before and after a shift, such as the camera zooming in for the interaction.
         double shift_from = pokemon_state.shifted_after == WallClock::max()
             ? std::numeric_limits<double>::infinity()
-            : std::chrono::duration<double>(pokemon_state.shifted_after - origin).count();
+            : seconds_between(origin, pokemon_state.shifted_after);
+
+        //  The Pokemon's own blinks, once each can no longer change.
+        std::vector<WallClock> pokemon_blinks;
+        WallClock pokemon_watched_to = current_time() - std::chrono::milliseconds(800);
+        if (watching_pokemon){
+            for (const BlinkEvent& event : streams[pokemon_state.pokemon_watcher]){
+                WallClock when = origin + to_duration(event.seconds);
+                if (pokemon_state.pokemon_watched_from <= when && when <= pokemon_watched_to){
+                    pokemon_blinks.emplace_back(when);
+                }
+            }
+            streams.erase(streams.begin() + (ptrdiff_t)pokemon_state.pokemon_watcher);
+        }
 
         drop_unwatched_blinks(streams, origin, pokemon_state.unwatched);
-        if (!reader.any_new_blinks()){
+        if (watching_pokemon){
+            if (pokemon_blinks.size() <= pokemon_state.pokemon_blinks_seen){
+                continue;
+            }
+            pokemon_state.pokemon_blinks_seen = pokemon_blinks.size();
+            env.log("Pokemon blink " + std::to_string(pokemon_blinks.size()) + ".");
+        }else if (!reader.any_new_blinks()){
             continue;
         }
 
@@ -516,13 +524,10 @@ bool follow_state_from_pokemon_blinks(
         //  The blinks after a shift are left out, since they are off by a little.
         double tick_seconds = refine_tick_seconds(before, pokemon_state.model.tick_seconds);
         double zero_seconds = fit_tick_zero(before, tick_seconds);
-        WallClock tick_zero = origin + std::chrono::duration_cast<WallDuration>(
-            std::chrono::duration<double>(zero_seconds)
-        );
+        WallClock tick_zero = origin + to_duration(zero_seconds);
 
         if (any_after){
-            double shift = shift_blinks_after(streams, shift_from, zero_seconds, tick_seconds);
-            pokemon_state.shift_seconds = shift;
+            shift_blinks_after(streams, shift_from, zero_seconds, tick_seconds);
         }
 
         PokemonReidentifyRequest request;
@@ -538,6 +543,18 @@ bool follow_state_from_pokemon_blinks(
         if (!pokemon_blink_eyes(streams, pokemon_state.slots, origin, tick_zero, tick_seconds, request.eyes, request.ticks)){
             env.log("Two blinks were read on one tick. They are left for now.", COLOR_ORANGE);
             continue;
+        }
+        if (watching_pokemon){
+            request.pokemon_watch.watched = true;
+            request.pokemon_watch.from = seconds_between(tick_zero, pokemon_state.pokemon_watched_from);
+            request.pokemon_watch.to = seconds_between(tick_zero, pokemon_watched_to);
+            for (WallClock blink : pokemon_blinks){
+                request.pokemon_watch.blinks.emplace_back(seconds_between(tick_zero, blink));
+            }
+            //  Every tick so far has happened, though the player's blinks weren't seen.
+            request.ticks = std::max(
+                request.ticks, (uint64_t)std::max(request.pokemon_watch.to / tick_seconds, 0.0) + 1
+            );
         }
         if (request.ticks <= pokemon_state.ticks){
             continue;

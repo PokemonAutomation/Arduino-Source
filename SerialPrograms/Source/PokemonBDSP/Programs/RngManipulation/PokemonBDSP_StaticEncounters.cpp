@@ -32,6 +32,7 @@ const std::vector<StaticEncounter>& static_encounters(){
             //  Azelf's tail passes near the player's eye.
             0.7,
             StaticInteraction::Talk, 45,
+            false,
             {0.518750, 0.498150, 0.010417, 0.025926},
             {0.508300, 0.474100, 0.031250, 0.074100},
             9, 12, 0.1,
@@ -56,11 +57,35 @@ const std::vector<StaticEncounter>& static_encounters(){
             {0.507812, 0.452924, 0.015625, 0.042616},
             0.7,
             StaticInteraction::Talk, 45,
+            false,
             {0.518750, 0.498150, 0.010417, 0.025926},
             {0.508300, 0.474100, 0.031250, 0.074100},
             9, 12, 0.1,
             85,
             0.6, 0.25,
+        },
+        {
+            "mesprit",
+            1, 1,
+            0.85,
+            ScreenFade::Black,
+            //  Up into the cave, then left to Mesprit.
+            {
+                {DPAD_UP, 4300ms, 540ms},
+                {DPAD_LEFT, 1000ms, 500ms},
+            },
+            {0.476563, 0.452924, 0.015625, 0.042616},
+            0.7,
+            StaticInteraction::Talk, 45,
+            true,
+            //  The player's eye can't be seen after interacting.
+            {0, 0, 0, 0},
+            //  All of Mesprit's sway, up and down.
+            {0.526042, 0.180556, 0.036458, 0.087963},
+            //  Mesprit's own blinks settle the count.
+            12, 18, 0.1,
+            85,
+            1.0, 0.25,
         },
         {
             "dialga",
@@ -78,6 +103,7 @@ const std::vector<StaticEncounter>& static_encounters(){
             0.85,
             //  Started early enough for the dialogue box to come up and take its first A press.
             StaticInteraction::StepUp, 8,
+            false,
             //  The player's eye is not watched after stepping up, and stepping up adds no rolls.
             {0, 0, 0, 0},
             {0, 0, 0, 0},
@@ -101,6 +127,7 @@ const std::vector<StaticEncounter>& static_encounters(){
             0.85,
             //  Started early enough for the dialogue box to come up and take its first A press.
             StaticInteraction::StepUp, 8,
+            false,
             //  The player's eye is not watched after stepping up, and stepping up adds no rolls.
             {0, 0, 0, 0},
             {0, 0, 0, 0},

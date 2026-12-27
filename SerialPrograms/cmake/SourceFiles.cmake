@@ -1814,12 +1814,18 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_FossilRng.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RoamerNavigation.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RoamerNavigation.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RoamerRng.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RoamerRng.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterNavigation.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterNavigation.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterRng.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterRng.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateRecovery.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateRecovery.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticEncounterAimer.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticEncounterAimer.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticEncounters.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticEncounters.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticNavigation.cpp

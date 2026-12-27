@@ -22,6 +22,7 @@
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
 #include "PokemonBDSP/PokemonBDSP_Settings.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
+#include "PokemonBDSP/Inference/PokemonBDSP_BagDetector.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_BlinkRecovery.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTools.h"
@@ -295,11 +296,13 @@ bool WildRng::wanted(
 //  Checks a few frames, in case the bag is still opening.
 static bool bag_on_honey(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     context.wait_for_all_requests();
+    BagPocketDetector pocket;
+    BagCursorDetector cursor;
     for (size_t c = 0; c < 5; c++){
         VideoSnapshot frame = env.console.video().snapshot();
         if (frame
-            && bag_pocket_position(*frame.frame) == (int)BagPocket::OtherItems
-            && bag_cursor_position(*frame.frame) == 1
+            && pocket.detect(frame) == BagPocket::OtherItems
+            && cursor.detect(frame) == 1
         ){
             return true;
         }

@@ -612,53 +612,57 @@ bool TargetAdvancer::find_state_with_pokemon(
 }
 
 
-bool TargetAdvancer::static_interact(
+bool TargetAdvancer::watch_pokemon_eye(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    uint64_t after_tick, DpadPosition toward_pokemon,
-    const ImageFloatBox& interacting_eye_box, const ImageFloatBox& interacting_search_box,
-    uint32_t least_rolls, uint32_t most_rolls, double none_chance
+    const ImageFloatBox& search_box, WallClock began
 ){
-    if (m_watchers.size() != 1){
-        m_failure = "interacting only works with the player's eye alone";
-        return false;
-    }
-    //  Late enough that the tick's blink has been seen.
-    WallClock start = m_pokemon_state.tick_time(after_tick) + std::chrono::milliseconds(300);
-    if (current_time() + std::chrono::milliseconds(100) > start){
-        m_failure = "tick " + std::to_string(after_tick) + " passed before the interaction";
-        return false;
-    }
-    if (!follow_state_with_pokemon(env, context, start)){
-        return false;
-    }
+    //  The player's watcher is kept for the blinks it saw, but it stops watching.
+    m_callbacks.clear();
+    m_watchers[0]->hide_tracking_box();
 
-    context.wait_for_all_requests();
-    WallClock began = current_time();
-    //  The last B press closes the menu.
-    //  Hold toward the Pokemon over it and until after the A press, so no idle animation starts in between.
-    //  This only walks into the Pokemon.
-    //  Presses are only sent once something comes after them, so the whole sequence is queued at once.
-    //  An A press while the box is still up would only close it, so A comes 800ms after B.
-    ssf_press_dpad(context, toward_pokemon, 200ms, 1500ms, 0ms);
-    ssf_press_button(context, BUTTON_B, 800ms, 80ms, 0ms);
-    ssf_press_button(context, BUTTON_A, 0ms, 80ms, 0ms);
-    pbf_wait(context, 500ms);
-    //  Check that the box closed.
-    DetectorToFinder<ShortDialogDetector> closed(
-        "ShortDialogClosed", DetectorToFinder<ShortDialogDetector>::FinderType::GONE, 100ms
+    ShortDialogWatcher dialog;
+    if (wait_until(env.console, context, 5000ms, {{dialog}}) < 0){
+        m_failure = "the " + STRING_POKEMON + "'s dialogue box did not come up";
+        return false;
+    }
+    //  Let the camera finish moving.
+    context.wait_for(1500ms);
+
+    EyeCaptureResult captured = record_swaying_eye(
+        env.logger(), env.console.video(), static_cast<CancellableScope&>(context), "the Pokemon", search_box
     );
-    if (wait_until(env.console, context, began + 1500ms, {{closed}}) < 0){
-        m_failure = "the menu's dialogue box did not close";
+    if (!captured.success){
+        m_failure = "could not watch the " + STRING_POKEMON + "'s eye: " + captured.failure_reason;
         return false;
     }
+    m_watchers.emplace_back(std::make_unique<EyeBlinkWatcher>(
+        "Pokemon", captured.eyes[0], search_box, env.console.overlay(), COLOR_YELLOW
+    ));
+    m_callbacks.emplace_back(*m_watchers.back(), 16ms);
 
+    m_pokemon_state.pokemon_watcher = m_watchers.size() - 1;
+    m_pokemon_state.pokemon_watched_from = current_time() + 300ms;
+    m_pokemon_state.unwatched.emplace_back(began - 100ms, WallClock::max());
+    //  There is no time to learn the threshold from its blinks.
+    //  This is above what swaying lowers the match by, and below what a blink does.
+    m_pokemon_state.thresholds.emplace_back(0.15);
+    //  The ticks can't be checked against the player's blinks any more, so allow more error in them.
+    m_pokemon_state.model.edge_seconds = 0.15;
+    return true;
+}
+
+
+bool TargetAdvancer::watch_player_eye_again(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    const ImageFloatBox& eye_box, const ImageFloatBox& search_box, WallClock began
+){
     //  The old watcher's samples are kept, so the blinks seen so far still count.
     std::vector<BlinkMatchSample> earlier = m_watchers[0]->samples();
     stop_watching();
-    m_eye_box = interacting_eye_box;
+    m_eye_box = eye_box;
     //  The eye sways more when zoomed in, so it is looked for in a larger box.
     std::vector<BdspEyeTemplate> setups{
-        BdspEyeTemplate{"Player", interacting_eye_box, interacting_search_box, 0}
+        BdspEyeTemplate{"Player", eye_box, search_box, 0}
     };
 
     //  Wait for the dialogue box and for the player to hold still, without pressing anything more.
@@ -685,14 +689,63 @@ bool TargetAdvancer::static_interact(
 
     //  Blinks just after the eye is recorded again can be misread, so they are left out too.
     //  The first tick after the interaction can also come up to a tick early, so about a tick more is left out.
-    m_pokemon_state.unwatched.emplace_back(began - std::chrono::milliseconds(100), ended + std::chrono::milliseconds(2500));
+    m_pokemon_state.unwatched.emplace_back(began - 100ms, ended + 2500ms);
     //  The zoomed eye's blinks can be read a little sooner or later than before.
     m_pokemon_state.shifted_after = ended;
-    m_pokemon_state.shift_seconds = 0;
-    m_pokemon_state.model.extra_rolls.push_back({after_tick, least_rolls, most_rolls, none_chance});
+    return true;
+}
+
+
+bool TargetAdvancer::static_interact(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    const PokemonBlinkExtraRolls& rolls, DpadPosition toward_pokemon,
+    const ImageFloatBox& interacting_eye_box, const ImageFloatBox& interacting_search_box,
+    bool watch_pokemon
+){
+    if (m_watchers.size() != 1){
+        m_failure = "interacting only works with the player's eye alone";
+        return false;
+    }
+    //  Late enough that the tick's blink has been seen.
+    WallClock start = m_pokemon_state.tick_time(rolls.after_tick) + 300ms;
+    if (current_time() + 100ms > start){
+        m_failure = "tick " + std::to_string(rolls.after_tick) + " passed before the interaction";
+        return false;
+    }
+    if (!follow_state_with_pokemon(env, context, start)){
+        return false;
+    }
+
+    context.wait_for_all_requests();
+    WallClock began = current_time();
+    //  The last B press closes the menu.
+    //  Hold toward the Pokemon over it and until after the A press, so no idle animation starts in between.
+    //  This only walks into the Pokemon.
+    //  Presses are only sent once something comes after them, so the whole sequence is queued at once.
+    //  An A press while the box is still up would only close it, so A comes 800ms after B.
+    ssf_press_dpad(context, toward_pokemon, 200ms, 1500ms, 0ms);
+    ssf_press_button(context, BUTTON_B, 800ms, 80ms, 0ms);
+    ssf_press_button(context, BUTTON_A, 0ms, 80ms, 0ms);
+    pbf_wait(context, 500ms);
+    //  Check that the box closed.
+    DetectorToFinder<ShortDialogDetector> closed(
+        "ShortDialogClosed", DetectorToFinder<ShortDialogDetector>::FinderType::GONE, 100ms
+    );
+    if (wait_until(env.console, context, began + 1500ms, {{closed}}) < 0){
+        m_failure = "the menu's dialogue box did not close";
+        return false;
+    }
+
+    bool watching = watch_pokemon
+        ? watch_pokemon_eye(env, context, interacting_search_box, began)
+        : watch_player_eye_again(env, context, interacting_eye_box, interacting_search_box, began);
+    if (!watching){
+        return false;
+    }
+    m_pokemon_state.model.extra_rolls.push_back(rolls);
     m_pokemon_state.interaction_index = m_pokemon_state.model.extra_rolls.size() - 1;
-    m_pokemon_state.interaction_counted = m_pokemon_state.model.extra_rolls.back();
-    env.log("Interacted after tick " + std::to_string(after_tick) + ".", COLOR_BLUE);
+    m_pokemon_state.interaction_counted = rolls;
+    env.log("Interacted after tick " + std::to_string(rolls.after_tick) + ".", COLOR_BLUE);
     return true;
 }
 
@@ -820,7 +873,7 @@ bool TargetAdvancer::reach_target_with_pokemon(
         DexPlan plan;
         if (use_dex){
             //  Finding the state where a Pokemon blinks takes longer, so each trip leaves an extra minute before the press.
-        plan = m_dex.plan(distance, advances_per_second, 60);
+            plan = m_dex.plan(distance, advances_per_second, 60);
         }
         if (plan.kind == DexPlan::Kind::None){
             if (use_dex){

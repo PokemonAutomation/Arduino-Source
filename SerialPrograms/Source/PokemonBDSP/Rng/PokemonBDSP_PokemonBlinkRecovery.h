@@ -48,11 +48,15 @@ struct PokemonBlinkRecovery{
     std::vector<std::pair<WallClock, WallClock>> unwatched;
     //  Blinks after this, such as once the camera zooms in, are moved back onto the ticks by their average offset.
     WallClock shifted_after = WallClock::max();
-    double shift_seconds = 0;       //  how far they were moved, last time
     //  Where the interaction's rolls are in the model's extra rolls, and how they were first counted.
     //  If the blinks stop fitting the count they settle on, it is counted as at first again.
     size_t interaction_index = SIZE_MAX;
     PokemonBlinkExtraRolls interaction_counted;
+    //  Which watcher is on the Pokemon's own eye, if it is watched after the interaction, and since when.
+    //  The player's eye can't be seen then, so the ticks are counted on from its earlier blinks.
+    size_t pokemon_watcher = SIZE_MAX;
+    WallClock pokemon_watched_from = WallClock::max();
+    size_t pokemon_blinks_seen = 0;
     //  When to next move the right joystick so the screen does not dim.
     //  Kept here, since following is often called for only a few seconds at a time.
     WallClock next_nudge = WallClock::min();

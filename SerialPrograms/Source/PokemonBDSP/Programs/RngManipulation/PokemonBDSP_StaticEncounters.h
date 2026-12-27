@@ -38,8 +38,8 @@ enum class StaticInteraction{
     StepUp,
 };
 
-//  What Static RNG needs to know about where one target is met.
-//  Each target the program supports has an entry in the table in the .cpp file.
+//  What Static RNG and Roaming Legendary RNG need to know about where one target is met.
+//  Each target the programs support has an entry in the table in the .cpp file.
 //  The eye boxes are fixed, so nobody has to draw them while an attempt is running.
 //  They are for a 16:9 picture of the whole screen.
 struct StaticEncounter{
@@ -71,6 +71,11 @@ struct StaticEncounter{
 
     //  The rest of the interaction values are for Talk only.
 
+    //  Set if the camera moves to the Pokemon when interacting, so the player's eye can't be seen.
+    //  The Pokemon's own eye is watched in "interacting_search_box" instead,
+    //  and "interacting_eye_box" is not used.
+    bool watch_pokemon_eye;
+
     //  The player's eye after interacting with the Pokemon.
     //  The camera zooms in when interacting, so the eye moves and grows.
     ImageFloatBox interacting_eye_box;
@@ -84,7 +89,7 @@ struct StaticEncounter{
     uint32_t interact_most_rolls;
     double interact_none_chance;
 
-    //  Advances from the A press that starts the battle to the Pokemon being made.
+    //  Advances from the timed A press to the Pokemon being made.
     uint64_t start_advances;
     //  Before those, the overworld keeps rolling for about this long after the press is sent,
     //  give or take the spread.
@@ -92,7 +97,7 @@ struct StaticEncounter{
     double battle_gap_spread_seconds;
 };
 
-//  The encounter for a target, or nullptr if Static RNG does not support it.
+//  The encounter for a target, or nullptr if it is not in the table.
 const StaticEncounter* static_encounter(const std::string& target_slug);
 
 

@@ -163,7 +163,7 @@ public:
     void stop_watching();
 
 
-    //  "with_pokemon" versions: where a Pokemon blinks too, and its eye isn't watched.
+    //  "with_pokemon" versions: where a Pokemon blinks too.
     //  They keep guesses about the Pokemon's blinks along with the state.
     //  See PokemonBDSP_PokemonStateReidentifier.h.
     //  Advances are counted from the base state found, which each Pokedex trip moves on.
@@ -192,17 +192,19 @@ public:
     //  The next reach_target_with_pokemon() picks a later one.
     void skip_target_with_pokemon();
 
-    //  Keep watching until just after tick "after_tick", then close the menu and interact with the Pokemon.
+    //  Keep watching until just after tick "rolls.after_tick", then close the menu and interact with the Pokemon.
     //  "toward_pokemon" is held from closing the menu until after interacting.
     //  The camera may zoom in, so the eye is then watched in "interacting_search_box",
     //  once the dialogue box is up and the eye in "interacting_eye_box" holds still.
-    //  The rolls the interaction adds are counted as any from "least_rolls" to "most_rolls",
-    //  or none with the chance "none_chance", until later blinks settle it.
+    //  "rolls" are those the interaction may add, until later blinks settle the count.
+    //  If "watch_pokemon" is set, the player's eye can't be seen after interacting.
+    //  The Pokemon's own eye is found and watched in "interacting_search_box" instead,
+    //  and "interacting_eye_box" is not used.
     bool static_interact(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        uint64_t after_tick, DpadPosition toward_pokemon,
+        const PokemonBlinkExtraRolls& rolls, DpadPosition toward_pokemon,
         const ImageFloatBox& interacting_eye_box, const ImageFloatBox& interacting_search_box,
-        uint32_t least_rolls, uint32_t most_rolls, double none_chance
+        bool watch_pokemon
     );
 
     //  Keep watching until "until", and narrow the guesses about the Pokemon's blinks.
@@ -222,7 +224,6 @@ public:
 
     const BlinkRecovery& recovery() const{ return m_recovery; }
     uint8_t humanoids() const{ return m_humanoids; }
-    const ImageFloatBox& eye_box() const{ return m_eye_box; }
 
     uint64_t target_advance() const{ return m_target_advance; }
     uint64_t press_advance() const{ return m_press_advance; }
@@ -237,6 +238,17 @@ public:
     const std::string& failure() const{ return m_failure; }
 
 private:
+    //  With the interaction's A press made, watch the Pokemon's own eye, or the player's in its new place.
+    //  "began" is when the interaction started.
+    bool watch_pokemon_eye(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        const ImageFloatBox& search_box, WallClock began
+    );
+    bool watch_player_eye_again(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        const ImageFloatBox& eye_box, const ImageFloatBox& search_box, WallClock began
+    );
+
     //  Both versions of finding the state after a press. "watch" starts the eye watchers.
     bool find_state_from_press(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,

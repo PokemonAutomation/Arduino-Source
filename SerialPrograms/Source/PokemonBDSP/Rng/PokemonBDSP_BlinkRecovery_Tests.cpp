@@ -67,6 +67,13 @@ const char* const INTERACT_RECORDS[] = {
     "Uxie_Player_Pokemon_Interact",
 };
 
+//  Records where the Pokemon's own eye is watched after the interaction, since the player's can't be seen then.
+//  "Pokemon.csv" has its match scores, and summary.txt has the same lines as for the interactions above.
+const char* const WATCHED_RECORDS[] = {
+    "Mesprit_Player_Pokemon_Watched",
+    "Mesprit_Player_Pokemon_Watched_Caught",
+};
+
 
 struct BlinkRecord{
     std::vector<std::string> labels;
@@ -122,8 +129,10 @@ std::string load_blink_record(const std::string& name, BlinkRecord& record){
         record.slots.emplace_back((uint8_t)std::stoi(item));
     }
     std::vector<std::string> words = split_fields(summary["state"], ',');
+    //  A watched Pokemon has no slot, since only humanoids take turns to blink.
+    size_t slots = record.labels.size() - std::count(record.labels.begin(), record.labels.end(), "Pokemon");
     if (record.labels.empty() || record.thresholds.size() != record.labels.size()
-        || record.slots.size() != record.labels.size() || words.size() != 4
+        || record.slots.size() != slots || words.size() != 4
     ){
         return "The record's summary.txt is incomplete.";
     }
@@ -754,15 +763,14 @@ public:
         double pressed = (double)press_tick * tick_seconds + BDSP_PRESS_DELAY_SECONDS - tick_seconds / 2;
 
         PokemonBlinkMoment moment;
-        bool cut_short = false;
         if (!pick_pokemon_blink_moment(
             request.base_state, request.model, placed.guesses, (uint64_t)landed - START_ADVANCES,
-            pressed, pressed + 30, 0.1, moment, 20000, &cut_short
+            pressed, pressed + 30, moment
         )){
             return "Too many guesses to follow.";
         }
         if (!moment.found){
-            return std::format("No moment found{}.", cut_short ? ", the guesses grew too many" : "");
+            return "No moment found.";
         }
         double after = moment.seconds - pressed;
         if (after < 9.2 || after > 10.45){
@@ -888,6 +896,124 @@ private:
 };
 
 
+//  The interaction's rolls are found from the Pokemon's own blinks after it.
+//  Only one count may fit them.
+//  A missed blink may stop every count from fitting, but must never make a wrong one fit.
+class Test_PokemonWatched : public UnitTest{
+public:
+    Test_PokemonWatched(std::string record)
+        : UnitTest("PokemonBDSP::PokemonStateReidentifier - Watched - " + record)
+        , m_record(std::move(record))
+    {}
+
+    virtual UnitTestResult run(Logger&, CancellableScope&) const override{
+        BlinkRecord record;
+        std::string error = load_blink_record(m_record, record);
+        if (!error.empty()){
+            return error;
+        }
+        std::vector<std::string> interaction = split_fields(record.summary["extra_rolls"], ':');
+        std::vector<std::string> span = split_fields(record.summary["unwatched_epoch_ms"], '-');
+        int64_t expected = summary_number(record, "interact_rolls");
+        if (record.labels.size() != 2 || interaction.empty() || span.empty() || expected < 0
+            || summary_number(record, "first_advance") < 0 || summary_number(record, "tick_zero_epoch_ms") < 0
+        ){
+            return "The record's summary.txt has no interaction with a watched Pokemon.";
+        }
+
+        //  Both eyes' blinks are read again from their match scores.
+        std::vector<std::vector<BlinkEvent>> streams =
+            build_blink_streams(record.matches, record.thresholds, record.origin);
+        for (size_t s = 0; s < streams.size(); s++){
+            error = compare_events(streams[s], record.saved_blinks[s], 0.001);
+            if (!error.empty()){
+                return record.labels[s] + ": " + error;
+            }
+        }
+
+        uint64_t interact_tick = std::stoull(interaction[0]);
+        double tick_seconds = std::stod(record.summary["tick_seconds"]);
+        WallClock tick_zero(std::chrono::milliseconds(summary_number(record, "tick_zero_epoch_ms")));
+        WallClock began(std::chrono::milliseconds(std::stoll(span[0])));
+        auto after_tick_zero = [&](WallClock time){
+            return std::chrono::duration<double>(time - tick_zero).count();
+        };
+
+        PokemonReidentifyRequest request;
+        request.base_state = record.state;
+        request.search_min = (uint64_t)summary_number(record, "first_advance");
+        request.search_max = request.search_min;
+        request.model.humanoids = record.humanoids;
+        request.model.pokemon = (uint8_t)summary_number(record, "pokemon");
+        request.model.tick_seconds = tick_seconds;
+        //  As the program sets it once the player's eye can't be seen.
+        request.model.edge_seconds = 0.15;
+        if (!pokemon_blink_eyes(
+            {streams[0]}, {record.slots[0]}, record.origin, tick_zero, tick_seconds, request.eyes, request.ticks
+        )){
+            return "Two blinks were read on one tick.";
+        }
+
+        //  The program counts the Pokemon's blinks from 300ms after it starts watching,
+        //  up to 800ms ago, since a later one may still change.
+        double zero_seconds = std::chrono::duration<double>(tick_zero - record.origin).count();
+        request.pokemon_watch.watched = true;
+        request.pokemon_watch.from = after_tick_zero(record.matches[1].front().timestamp) + 0.3;
+        request.pokemon_watch.to = after_tick_zero(record.matches[1].back().timestamp) - 0.8;
+        for (const BlinkEvent& event : streams[1]){
+            request.pokemon_watch.blinks.emplace_back(event.seconds - zero_seconds);
+        }
+        request.ticks = std::max(request.ticks, (uint64_t)(request.pokemon_watch.to / tick_seconds) + 1);
+
+        //  The player's eye is not watched from the interaction on.
+        PokemonBlinkUnwatched unwatched;
+        unwatched.first = (uint64_t)std::ceil(std::max(after_tick_zero(began) / tick_seconds - 0.5, 0.0));
+        unwatched.last = request.ticks - 1;
+        request.unwatched.emplace_back(unwatched);
+
+        const std::vector<uint32_t> right{(uint32_t)expected};
+        std::vector<uint32_t> fits = counts_that_fit(request, interact_tick);
+        if (fits != right){
+            return std::format("Expected only {} roll(s) to fit, but {} did.", expected, show(fits));
+        }
+
+        for (size_t hidden = 0; hidden < request.pokemon_watch.blinks.size(); hidden++){
+            PokemonReidentifyRequest missed = request;
+            std::vector<double>& blinks = missed.pokemon_watch.blinks;
+            blinks.erase(blinks.begin() + (ptrdiff_t)hidden);
+            fits = counts_that_fit(missed, interact_tick);
+            if (!fits.empty() && fits != right){
+                return std::format("With Pokemon blink {} missed, {} roll(s) fit.", hidden + 1, show(fits));
+            }
+        }
+        return true;
+    }
+
+private:
+    //  The counts that fit when each is tried alone.
+    static std::vector<uint32_t> counts_that_fit(const PokemonReidentifyRequest& request, uint64_t interact_tick){
+        std::vector<uint32_t> ret;
+        for (uint32_t rolls = 0; rolls <= 16; rolls++){
+            PokemonReidentifyRequest alone = request;
+            alone.model.extra_rolls.push_back({interact_tick, rolls, rolls, 0});
+            if (reidentify_advances_with_pokemon(alone).success){
+                ret.emplace_back(rolls);
+            }
+        }
+        return ret;
+    }
+    static std::string show(const std::vector<uint32_t>& counts){
+        std::string ret;
+        for (uint32_t count : counts){
+            ret += (ret.empty() ? "" : ", ") + std::to_string(count);
+        }
+        return ret.empty() ? "none" : ret;
+    }
+
+    std::string m_record;
+};
+
+
 }   //  namespace
 
 
@@ -906,6 +1032,9 @@ void add_tests_BlinkRecovery(UnitTestDatabase& database){
     }
     for (const char* record : INTERACT_RECORDS){
         database.add<Test_PokemonInteract>(record);
+    }
+    for (const char* record : WATCHED_RECORDS){
+        database.add<Test_PokemonWatched>(record);
     }
 }
 

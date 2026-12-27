@@ -92,6 +92,18 @@ EyeCaptureResult record_eye_templates(
     const EyeCaptureConfig& config = EyeCaptureConfig()
 );
 
+//  The same for a Pokemon that sways too far for a fixed eye box, such as Mesprit.
+//  The eye is found in each frame by its yellow iris, which must be the only one in "search_box".
+//  Of the frames, the eye that looks the most like the others is kept.
+EyeCaptureResult record_swaying_eye(
+    Logger& logger,
+    VideoFeed& video,
+    CancellableScope& scope,
+    const std::string& label,
+    const ImageFloatBox& search_box,
+    const EyeCaptureConfig& config = EyeCaptureConfig()
+);
+
 
 }
 }
