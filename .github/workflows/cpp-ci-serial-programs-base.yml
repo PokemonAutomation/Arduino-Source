@@ -257,7 +257,7 @@ jobs:
         if: inputs.run-tests
         with:
           repository: 'PokemonAutomation/CommandLineTests'
-          ref: '8da82ab8be8e1119856a11244629c2dbfe4bc60d'
+          ref: '7423abddab1ab684efdcee35c92980ba7c1f6874'
           path: 'CommandLineTests'
 
       # The unit tests assume the downloadable resources they need are already downloaded
