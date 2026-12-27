@@ -54,7 +54,8 @@ const std::string MCP_TOOL_INSTRUCTIONS =
     "get_status, or omit it when only one panel is open.\n"
     "- Call screenshot to see the screen. run_controller_commands also returns a screenshot, "
     "taken settle_ms after its commands finish.\n"
-    "- run_controller_commands is refused while a program runs on the console. "
+    "- run_controller_commands is refused while a program runs on the console, unless get_status "
+    "says that the program allows controller commands. "
     "If the user wants you to take over, ask them to stop the program in SerialPrograms.\n"
     "- Menus usually need a short press (80 ms) and 300 to 800 ms to animate. "
     "Walk by tilting a stick for a duration.\n"
@@ -156,8 +157,9 @@ uint64_t resolve_console_id(const JsonObject& arguments){
 }
 
 
-//  Given a console ID, return an error message for the agent if a program is
-//  running on that console, otherwise an empty string.
+//  Given a console ID, return an error message for the agent if a program that
+//  doesn't allow controller commands is running on that console, otherwise an
+//  empty string.
 std::string running_program_error(uint64_t console_id){
     const std::map<uint64_t, PanelTrackingState> panels = PanelTracker::instance().all_panels();
     const std::map<uint64_t, uint64_t> console_to_panel = panel_consoles(panels);
@@ -167,6 +169,9 @@ std::string running_program_error(uint64_t console_id){
     }
     auto panel_iter = panels.find(console_iter->second);
     if (panel_iter == panels.end() || !panel_iter->second.has_program){
+        return "";
+    }
+    if (panel_iter->second.allow_commands_while_running){
         return "";
     }
     const ProgramState state = panel_iter->second.state;
@@ -322,8 +327,9 @@ std::string describe_console(uint64_t console_id, uint64_t panel_id){
 
 
 //  Given a panel ID and its state, return a line about the panel for
-//  get_status, e.g. "Panel 2: GameConsole:VirtualConsole, no program" or
-//  "Panel 4: NintendoSwitch:TurboA, program running".
+//  get_status, e.g. "Panel 2: GameConsole:VirtualConsole, no program",
+//  "Panel 4: NintendoSwitch:TurboA, program running" or
+//  "Panel 5: GameConsole:SnapshotDumper, program running, allows controller commands".
 std::string describe_panel(uint64_t panel_id, const PanelTrackingState& panel){
     std::string description = std::format("Panel {}: ", panel_id);
     //  Global Settings is the one panel without an identifier.
@@ -331,7 +337,8 @@ std::string describe_panel(uint64_t panel_id, const PanelTrackingState& panel){
     if (!panel.has_program){
         return description + ", no program";
     }
-    return description + ", program " + program_state_name(panel.state);
+    return description + ", program " + program_state_name(panel.state)
+        + (panel.allow_commands_while_running ? ", allows controller commands" : "");
 }
 
 

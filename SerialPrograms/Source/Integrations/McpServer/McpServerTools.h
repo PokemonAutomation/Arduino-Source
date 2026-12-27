@@ -28,8 +28,9 @@ extern const std::string MCP_TOOL_INSTRUCTIONS;
 //
 //  The controller tool
 //  sends command strings that each controller reads in its own format
-//  (`AbstractController::run_string_command()`), and refuses to run while a
-//  program runs on that console.
+//  (`AbstractController::run_string_command()`). While a program runs on that
+//  console, it refuses to run unless the program allows manual commands
+//  (`AllowCommandsWhenRunning::ENABLE_COMMANDS`).
 //
 //    - logger: Where the tools log, e.g. when an agent closes the app.
 //    - tool_scope: The scope that tool calls wait in, e.g. while controller
