@@ -11,6 +11,7 @@
 #include "Inference/PokemonBDSP_MenuCursorDetector.h"
 #include "Inference/PokemonBDSP_MenuDetector.h"
 #include "Inference/PokemonBDSP_SummaryReader.h"
+#include "Inference/PokemonBDSP_TownBannerDetector.h"
 #include "Rng/PokemonBDSP_BlinkRecovery_Tests.h"
 #include "PokemonBDSP_Tests.h"
 
@@ -27,6 +28,7 @@ void add_tests(UnitTestDatabase& database){
     add_tests_MenuCursorDetector(database);
     add_tests_MenuDetector(database);
     add_tests_SummaryReader(database);
+    add_tests_TownBannerDetector(database);
     add_tests_BlinkRecovery(database);
 }
 
