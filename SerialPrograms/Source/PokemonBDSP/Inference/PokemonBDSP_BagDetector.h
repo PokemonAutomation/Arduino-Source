@@ -55,7 +55,6 @@ public:
 
 
 //  Reads which bag pocket is selected.
-//  Based on bag_pocket_position() from the BDSP AutoStory work (PR #1717).
 class BagPocketDetector{
 public:
     BagPocketDetector(Color color = COLOR_RED);
@@ -73,7 +72,6 @@ private:
 
 
 //  Reads which of the seven visible item rows has the cursor.
-//  Based on bag_cursor_position() from the BDSP AutoStory work (PR #1717).
 class BagCursorDetector{
 public:
     BagCursorDetector(Color color = COLOR_RED);

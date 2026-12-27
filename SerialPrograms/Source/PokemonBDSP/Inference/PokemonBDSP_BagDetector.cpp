@@ -177,7 +177,6 @@ void add_tests_BagDetector(UnitTestDatabase& database){
     database.add<Test_BagDetector>(folder + "Treasures_Row4.png", BagPocket::Treasures, 4);
     database.add<Test_BagDetector>(folder + "KeyItems_Row5.png", BagPocket::KeyItems, 5);
 
-    //  Images from the AutoStory work (PR #1717).
     //  Row 0 is for empty pockets and open item menus.
     database.add<Test_BagDetector>(folder + "Medicine_Row0_ChoosePokemon.png", BagPocket::Medicine, 0);
     database.add<Test_BagDetector>(folder + "Medicine_Row0_UseItemMenu.png", BagPocket::Medicine, 0);
