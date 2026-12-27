@@ -126,7 +126,7 @@ std::vector<ImagePixelBox> AuctionFarmer::detect_dialog_boxes(const ImageViewRGB
         std::unique_ptr<WaterfillSession> session = make_WaterfillSession(border_matrix);
         auto iter = session->make_iterator(50);
         WaterfillObject object;
-        while (iter->find_next(object, true)){
+        while (iter->find_next(object, false)){
             //  Discard objects touching the edge of the screen or bottom right corner where the map is located or if the object is too small
             if (object.min_x == 0 || object.min_y == 0 // touching left or top edge
                 || object.max_x + 1 >= width || object.max_y + 1 >= height // touching right or bottom edge
@@ -150,7 +150,7 @@ std::vector<ImagePixelBox> AuctionFarmer::detect_dialog_boxes(const ImageViewRGB
             std::unique_ptr<WaterfillSession> yellow_session = make_WaterfillSession(yellow_matrix);
             auto yellow_iter = yellow_session->make_iterator(300);
             WaterfillObject yellow_object;
-            while (yellow_iter->find_next(yellow_object, true)){
+            while (yellow_iter->find_next(yellow_object, false)){
                 //  Discard small objects
                 if (object.width() < width * 0.0925 || object.height() < height * 0.0925){
                     continue;
