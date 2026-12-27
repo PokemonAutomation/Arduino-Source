@@ -110,6 +110,18 @@ public:
         m_sparse.clear();
     }
 
+    //  Return the number of set bits.
+    PA_FORCE_INLINE size_t count() const{
+        return m_sparse.size();
+    }
+    //  Get the position of the i-th set bit without clearing it. `i` must be less than `count()`.
+    //  The bits are in the order they were set.
+    PA_FORCE_INLINE void get_position(size_t& x, size_t& y, size_t i) const{
+        uint64_t position = m_sparse[i];
+        x = (uint32_t)position;
+        y = (size_t)(position >> 32);
+    }
+
     PA_FORCE_INLINE bool get(size_t x, size_t y) const{
         size_t index = x + y * m_width;
         size_t word = index / WORD_BITS;

@@ -225,7 +225,7 @@ bool BerryTreeDetector::process_frame(const ImageViewRGB32& frame, WallClock tim
     //  Create object iterator for this matrix.
     const size_t core_color_min_area = frame.width() / 100;
     const size_t core_color_max_area = frame.width() / 2;
-    auto finder = session->make_iterator(core_color_min_area);
+    auto finder = session->make_iterator(core_color_min_area, core_color_max_area);
     Kernels::Waterfill::WaterfillObject object;
 
     // item area is the lower left of the screen with the current selected item/pokemon.
@@ -241,9 +241,6 @@ bool BerryTreeDetector::process_frame(const ImageViewRGB32& frame, WallClock tim
     //  Iterate the objects for this matrix.
     while (finder->find_next(object, false)){
         //  Do something with candidate. (stored in "object")
-        if (object.area > core_color_max_area){
-            continue;
-        }
 
         // Skip the item area (lower left of the screen)
         if (object.center_of_gravity_x() >= item_area_x && object.center_of_gravity_y() >= item_area_y){
