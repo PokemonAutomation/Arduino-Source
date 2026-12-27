@@ -803,9 +803,8 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
             hits++;
         }
 
-        //  Keep every egg that hatched, and never reset past one.
         m_state_kept = false;
-        if (attempt->hatched){
+        if (attempt->hatched && outcome != BdspAttemptOutcome::Missed){
             keep_hatched_pokemon(env, context, BIKE_DIRECTION, (uint8_t)(BOX_SLOTS_USED + kept));
             kept++;
             reset = false;
