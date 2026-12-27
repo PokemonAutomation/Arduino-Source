@@ -34,15 +34,9 @@ std::vector<WaterfillObject> find_objects_inplace(PackedBinaryMatrixCore<Tile>& 
     WaterfillSession_t<Tile, TileRoutines> session(matrix);
     for (size_t r = 0; r < matrix.tile_height(); r++){
         for (size_t c = 0; c < matrix.tile_width(); c++){
-            while (true){
-                WaterfillObject object;
-                if (!session.find_object_in_tile(object, false, c, r)){
-                    break;
-                }
-                object.object.reset();
-                if (object.area >= min_area){
-                    ret.emplace_back(object);
-                }
+            WaterfillObject object;
+            while (session.find_object_in_tile(object, false, min_area, SIZE_MAX, c, r)){
+                ret.emplace_back(std::move(object));
             }
         }
     }
