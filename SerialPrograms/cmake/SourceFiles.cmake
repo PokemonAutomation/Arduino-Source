@@ -1667,6 +1667,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Inference/PokemonBDSP_DexListDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_DialogDetector.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h
+    Source/PokemonBDSP/Inference/PokemonBDSP_FlyPromptDetector.cpp
+    Source/PokemonBDSP/Inference/PokemonBDSP_FlyPromptDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_ItemWheelDetector.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_ItemWheelDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_MapDetector.cpp
