@@ -113,7 +113,7 @@ void FroslassFinder::run_iteration(
     );
 
     //Start path
-    env.console.log("Beginning Shiny Detection...");
+    env.console.log_info("Beginning Shiny Detection...");
 
     //Setup
     pbf_move_left_joystick(context, {-0.156, -1}, 160ms, 160ms);
@@ -167,7 +167,7 @@ void FroslassFinder::run_iteration(
         }
     }
 
-    env.console.log("No shiny detected, Reset game!");
+    env.console.log_info("No shiny detected, Reset game!");
     pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY0);
     fresh_from_reset = reset_game_from_home(
         env, env.console, context

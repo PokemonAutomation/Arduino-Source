@@ -83,7 +83,7 @@ bool SelfBoxTrade::move_to_next(
 ){
     //  Returns true if moved to next box.
 
-    env.log("Moving to next slot.");
+    env.log_info("Moving to next slot.");
     if (col < 5){
         env.run_in_parallel<ProController>(scope, [](ConsoleHandle& console, ProControllerContext& context){
             pbf_press_dpad(context, DPAD_RIGHT, 160ms, 1120ms);
@@ -139,14 +139,14 @@ void SelfBoxTrade::program(MultiSwitchProgramEnvironment& env, CancellableScope&
             ImageStats stats = image_stats(extract_box_reference(snapshot, box0));
             bool is_ok = is_white(stats);
             if (!is_ok){
-                console.log("Skipping empty slot.", COLOR_ORANGE);
+                console.log_info("Skipping empty slot.", COLOR_ORANGE);
                 ok.store(false, std::memory_order_release);
                 return;
             }
 
             std::string slug = (console.index() == 0 ? name_reader0 : name_reader1).read(snapshot);
             if (slug == "machoke" || slug == "haunter" || slug == "graveler" || slug == "kadabra"){
-                console.log("Skipping trade evolution: " + slug, COLOR_RED);
+                console.log_warning("Skipping trade evolution: " + slug);
                 ok.store(false, std::memory_order_release);
                 return;
             }

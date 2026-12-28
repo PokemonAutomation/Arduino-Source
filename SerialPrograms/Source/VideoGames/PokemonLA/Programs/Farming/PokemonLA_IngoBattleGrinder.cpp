@@ -183,12 +183,12 @@ bool IngoBattleGrinder::start_dialog(VideoStream& stream, ProControllerContext& 
 bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProControllerContext& context, std::map<size_t, size_t>& pokemon_move_attempts){
     IngoBattleGrinder_Descriptor::Stats& stats = env.current_stats<IngoBattleGrinder_Descriptor::Stats>();
 
-    env.console.log("Starting battle...");
+    env.console.log_info("Starting battle...");
 
     // Talk to Ingo to start conversation and select regular battles:
     // The dialogues are different between version 10 (the vanilla version) and later versions.
     bool version_10 = start_dialog(env.console, context);
-    env.log(std::string("Detected current version: ") + (version_10 ? "1.0" : "1.2"));
+    env.log_info(std::string("Detected current version: ") + (version_10 ? "1.0" : "1.2"));
 
     IngoOpponentMenuLocation menu_location = version_10
         ? INGO_OPPONENT_MENU_LOCATIONS_V10[OPPONENT.current_value()]
@@ -216,7 +216,7 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
     pbf_wait(context, 1000ms);
     context.wait_for_all_requests();
 
-    env.log("Finish selecting the opponent. Battle should start now.");
+    env.log_info("Finish selecting the opponent. Battle should start now.");
 
     // Which move (0, 1, 2 or 3) to use in next turn.
     size_t cur_move = 0;
@@ -268,7 +268,7 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
             }
         );
         if (ret < 0){
-            env.console.log("Error: Failed to find battle menu after 2 minutes.");
+            env.console.log_error("Error: Failed to find battle menu after 2 minutes.");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "Failed to find battle menu after 2 minutes.",
@@ -277,13 +277,13 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
         }
 
         if (ret == 0){
-            env.console.log("Our turn!", COLOR_BLUE);
+            env.console.log_info("Our turn!", COLOR_BLUE);
             stats.turns++;
 
             // User may want to switch the pokemon after some turns, to get more exp, or prevent if from
             // fainting.
             if (POKEMON_ACTIONS.switch_pokemon(cur_pokemon, num_turns)){
-                env.console.log("Switch pokemon");
+                env.console.log_info("Switch pokemon");
 
                 // Go to the switching pokemon screen:
                 pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
@@ -314,7 +314,7 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
                     if (cur_move == 3){
                         // Pokemon has zero PP on all moves. This should not happen as it will just use
                         // Struggle.
-                        env.console.log("No PP on all moves. Abort program.", COLOR_RED);
+                        env.console.log_error("No PP on all moves. Abort program.");
                         OperationFailedExceptionWithScreenshot::fire(
                             ErrorReportMode::SEND_ERROR_REPORT,
                             "No PP on all moves.",
@@ -326,7 +326,7 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
                     pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
                     // env.console.context().wait_for_all_requests();
                     cur_move++;
-                    env.console.log("No PP. Use next move, " + std::to_string(cur_move), COLOR_RED);
+                    env.console.log_info("No PP. Use next move, " + std::to_string(cur_move), COLOR_RED);
                     
                     style = POKEMON_ACTIONS.get_style(cur_pokemon, cur_move);
                 }
@@ -337,7 +337,7 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
                 if (last_battle == false){
                     last_battle = POKEMON_ACTIONS.stop_battle(cur_pokemon, pokemon_move_attempts[cur_pokemon]);
                     if (last_battle){
-                        env.log("Target move attempts reached: " + std::to_string(pokemon_move_attempts[cur_pokemon]) +
+                        env.log_info("Target move attempts reached: " + std::to_string(pokemon_move_attempts[cur_pokemon]) +
                             ". Stop program after this battle finishes.");
                     }
                 }
@@ -345,23 +345,23 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
 
             env.update_stats();
         }else if (ret == 1){
-            env.console.log("Transparent dialogue box.");
+            env.console.log_debug("Transparent dialogue box.");
             
             pbf_press_button(context, BUTTON_B, 160ms, 800ms);
             context.wait_for_all_requests();
         }else if(ret == 2){
-            env.console.log("Normal dialogue box.");
+            env.console.log_debug("Normal dialogue box.");
 
             pbf_press_button(context, BUTTON_B, 160ms, 800ms);
             context.wait_for_all_requests();
         }else if (ret == 3){
-            env.console.log("Pokemon fainted.", COLOR_RED);
+            env.console.log_info("Pokemon fainted.", COLOR_RED);
             stats.faint_switches++;
             env.update_stats();
 
             switch_cur_pokemon();
         }else{ // ret is 4
-            env.console.log("Battle finished.");
+            env.console.log_info("Battle finished.");
             break;
         }
     }

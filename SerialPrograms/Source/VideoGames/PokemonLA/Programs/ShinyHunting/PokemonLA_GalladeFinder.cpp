@@ -97,12 +97,12 @@ void GalladeFinder::run_iteration(SingleSwitchProgramEnvironment& env, ProContro
 
     // program should be started right in front of the entrance
     // so enter the sub region
-    env.console.log("Entering Snowpoint Temple...");
+    env.console.log_info("Entering Snowpoint Temple...");
     mash_A_to_enter_sub_area(env, env.console, context);
 
-    env.console.log("Beginning navigation to the Alpha Gallade...");
+    env.console.log_info("Beginning navigation to the Alpha Gallade...");
     // start the shiny detection, there's nothing initially
-    env.console.log("Enabling Shiny Detection...");
+    env.console.log_info("Enabling Shiny Detection...");
     {
         float shiny_coefficient = 1.0;
         std::atomic<OverworldShinyDetectedActionOption*> shiny_action(&SHINY_DETECTED_ENROUTE);
@@ -163,7 +163,7 @@ void GalladeFinder::run_iteration(SingleSwitchProgramEnvironment& env, ProContro
     };
 
     // then reset
-    env.console.log("No shiny detected, restarting the game!");
+    env.console.log_info("No shiny detected, restarting the game!");
 
     pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY0);
     reset_game_from_home(env, env.console, context);

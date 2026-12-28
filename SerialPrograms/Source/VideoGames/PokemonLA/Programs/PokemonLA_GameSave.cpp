@@ -66,7 +66,7 @@ bool save_game_from_overworld(
 ){
     OverlayBoxScope tab_box_scope(stream.overlay(), tab_box);
     OverlayBoxScope icon_box_scope(stream.overlay(), save_icon_box);
-    stream.log("Saving game...");
+    stream.log_info("Saving game...");
     stream.overlay().add_log("Saving game...", COLOR_WHITE);
 
     // Press DPAD_UP to open menu
@@ -116,7 +116,7 @@ bool save_game_from_overworld(
             stream
         );
     }
-    stream.log("Saving game... Done.");
+    stream.log_info("Saving game... Done.");
 
     return true;
 }

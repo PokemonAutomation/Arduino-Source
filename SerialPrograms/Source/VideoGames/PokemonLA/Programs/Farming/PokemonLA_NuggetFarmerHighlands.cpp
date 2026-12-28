@@ -113,7 +113,7 @@ bool NuggetFarmerHighlands::run_iteration(
     bool success = false;
 
 
-    env.console.log("Traveling to Charm's location...");
+    env.console.log_info("Traveling to Charm's location...");
     {
         DialogSurpriseDetector dialog_detector(env.console, env.console, true);
 
@@ -158,10 +158,10 @@ bool NuggetFarmerHighlands::run_iteration(
         );
         switch (ret){
         case 0:
-            env.console.log("Found Charm!", COLOR_BLUE);
+            env.console.log_info("Found Charm!", COLOR_BLUE);
             stats.charm++;
             mash_A_until_end_of_battle(env.console, context);
-            env.console.log("Battle succeeded!", COLOR_BLUE);
+            env.console.log_info("Battle succeeded!", COLOR_BLUE);
             success = true;
             break;
         case 1:
@@ -172,14 +172,14 @@ bool NuggetFarmerHighlands::run_iteration(
 
 
 #if 0
-    env.console.log("Traveling to Coin's location...");
+    env.console.log_info("Traveling to Coin's location...");
     {
 
     }
 #endif
 
 
-    env.console.log("Returning to Jubilife...");
+    env.console.log_info("Returning to Jubilife...");
 
 
     {

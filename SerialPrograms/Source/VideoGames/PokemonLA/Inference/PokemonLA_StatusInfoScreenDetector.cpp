@@ -75,7 +75,7 @@ PokemonDetails read_status_info(
         const double max_stddev = std::max(std::max(stddev.r, stddev.g), stddev.b);
         if(!is_solid(shiny_box_stats, {0.333333, 0.333333, 0.333333}, 0.2, 15) || max_stddev > 8.){
             ret.is_shiny = true;
-            logger.log("Detected Shiny via non-solid color!", COLOR_BLUE);
+            logger.info("Detected Shiny via non-solid color!", COLOR_BLUE);
         }
         else{
             // The shiny mark is a pale sparkle with a soft shadow on the plain cream background of the screen.
@@ -93,7 +93,7 @@ PokemonDetails read_status_info(
             );
             if (off_color_fraction >= min_off_color_fraction){
                 ret.is_shiny = true;
-                logger.log("Detected Shiny via few off-color pixels!", COLOR_BLUE);
+                logger.info("Detected Shiny via few off-color pixels!", COLOR_BLUE);
             }
         }
     }
@@ -104,22 +104,22 @@ PokemonDetails read_status_info(
         alpha_stats.average.r > alpha_stats.average.b + 30
     ){
         ret.is_alpha = true;
-        logger.log("Detected Alpha!", COLOR_BLUE);
+        logger.info("Detected Alpha!", COLOR_BLUE);
     }
 
     const ImageStats gender_stats = image_stats(extract_box_reference(frame, gender_box));
 //    cout << gender_stats.average << gender_stats.stddev << endl;
     if (is_solid(gender_stats, {0.333333, 0.333333, 0.333333}, 0.1, 10)){
         ret.gender = Gender::Genderless;
-        logger.log("Gender: Genderless");
+        logger.info("Gender: Genderless");
     }else if (gender_stats.average.b > gender_stats.average.g + 30 && gender_stats.average.b > gender_stats.average.r + 30){
         ret.gender = Gender::Male;
-        logger.log("Gender: Male");
+        logger.info("Gender: Male");
     }else if (gender_stats.average.r > gender_stats.average.g + 30 && gender_stats.average.r > gender_stats.average.b + 30){
         ret.gender = Gender::Female;
-        logger.log("Gender: Female");
+        logger.info("Gender: Female");
     }else{
-        logger.log("Gender: Unable to detect", COLOR_RED);
+        logger.warning("Gender: Unable to detect");
     }
 
     if (language == Language::None){

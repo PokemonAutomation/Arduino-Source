@@ -219,7 +219,7 @@ std::set<std::string> OutbreakFinder::read_travel_map_outbreaks(
 
     MapRegion current_region = detect_selected_region(env.console, context);
     if (current_region == MapRegion::NONE){
-        env.console.log("Unable to detect selected region.", COLOR_RED);
+        env.console.log_warning("Unable to detect selected region.");
         return std::set<std::string>();
     }
 
@@ -257,7 +257,7 @@ std::set<std::string> OutbreakFinder::read_travel_map_outbreaks(
         if (mmo_appears[i]){
             auto iter = desired_events.find(mmo_names[i]);
             if (iter != desired_events.end()){
-                env.console.log("Found a match!", COLOR_BLUE);
+                env.console.log_info("Found a match!", COLOR_BLUE);
                 found.insert(mmo_names[i]);
             }
             stats.mmos++;
@@ -269,7 +269,7 @@ std::set<std::string> OutbreakFinder::read_travel_map_outbreaks(
     while (true){
         current_region = detect_selected_region(env.console, context);
         if (current_region == MapRegion::NONE){
-            env.console.log("Unable to detect selected region.", COLOR_RED);
+            env.console.log_warning("Unable to detect selected region.");
             return std::set<std::string>();
         }
         if (start_region == MapRegion::NONE){
@@ -283,7 +283,7 @@ std::set<std::string> OutbreakFinder::read_travel_map_outbreaks(
             // MapRegion starts with None and JUBILIFE. Skip those two, so -2.
             const int wild_region_index = (int)current_region - 2;
             if (mmo_appears[wild_region_index]){
-                env.log(std::string(MAP_REGION_NAMES[(int)current_region]) + " have MMO.", COLOR_ORANGE);
+                env.log_info(std::string(MAP_REGION_NAMES[(int)current_region]) + " have MMO.", COLOR_ORANGE);
             }else{
                 OCR::StringMatchResult result = reader.read(env.console.video().snapshot());
                 if (!result.results.empty()){
@@ -292,7 +292,7 @@ std::set<std::string> OutbreakFinder::read_travel_map_outbreaks(
                 for (const auto& item : result.results){
                     auto iter = desired_events.find(item.second.token);
                     if (iter != desired_events.end()){
-                        env.console.log("Found a match!", COLOR_BLUE);
+                        env.console.log_info("Found a match!", COLOR_BLUE);
                         found.insert(item.second.token);
                     }
                 }
@@ -314,7 +314,7 @@ void OutbreakFinder::goto_region_and_return(
     bool inside_travel_map,
     bool fresh_from_reset
 ){
-    env.log("Go to a random region and back to refresh outbreaks...");
+    env.log_info("Go to a random region and back to refresh outbreaks...");
     env.console.overlay().add_log("Refresh outbreaks");
     OutbreakFinder_Descriptor::Stats& stats = env.current_stats<OutbreakFinder_Descriptor::Stats>();
 
@@ -397,7 +397,7 @@ void OutbreakFinder::goto_region_and_return(
             pbf_press_dpad(context, DPAD_DOWN, 160ms, 840ms);
             break;
         }
-        env.console.log("Did not detect option to return to Jubilife.", COLOR_RED);
+        env.console.log_warning("Did not detect option to return to Jubilife.");
         pbf_mash_button(context, BUTTON_B, 5000ms);
         stats.errors++;
     }
@@ -447,12 +447,12 @@ std::vector<std::string> OutbreakFinder::run_iteration(
                     os << outbreak << ", ";
                     env.console.overlay().add_log("Found " + outbreak, COLOR_GREEN);
                 }
-                env.log(os.str(), COLOR_GREEN);
+                env.log_info(os.str(), COLOR_GREEN);
 
                 return desired_outbreaks_found;
             }
             
-            env.log("No desired outbreak.");
+            env.log_info("No desired outbreak.");
         }
 
         // What we found is MMO symbols for MMO pokemon.
@@ -492,11 +492,11 @@ std::vector<std::string> OutbreakFinder::run_iteration(
                     os << pokemon << ", ";
                     env.console.overlay().add_log("Found " + pokemon, COLOR_GREEN);
                 }
-                env.log(os.str(), COLOR_GREEN);
+                env.log_info(os.str(), COLOR_GREEN);
                 return std::vector<std::string>(found_pokemon.begin(), found_pokemon.end());
             }
 
-            env.log("No target MMO sprite found. Reset game...");
+            env.log_info("No target MMO sprite found. Reset game...");
             env.console.overlay().add_log("No target MMO");
             pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY0);
             fresh_from_reset = reset_game_from_home(env, env.console, context);
@@ -529,7 +529,7 @@ void OutbreakFinder::program(SingleSwitchProgramEnvironment& env, ProControllerC
     if (RESET_GAME_AND_CONTINUE_SEARCHING){
         // the outbreak found by the last program run did not yield what the user wants.
         // so we reset the game now and skip the ongoing outbreaks
-        env.log("Reset game and skip ongoing outbreaks");
+        env.log_info("Reset game and skip ongoing outbreaks");
         pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY0);
         fresh_from_reset = reset_game_from_home(env, env.console, context);
 
@@ -545,15 +545,15 @@ void OutbreakFinder::program(SingleSwitchProgramEnvironment& env, ProControllerC
         std::ostringstream os;
         os << "Desired outbreaks: ";
         std::copy(desired_outbreaks.begin(), desired_outbreaks.end(), std::ostream_iterator<std::string>(os, ", "));
-        env.log(os.str());
+        env.log_info(os.str());
         os = std::ostringstream();
         os << "Desired first-wave MMO pokemon: ";
         std::copy(desired_MMO_pokemon.begin(), desired_MMO_pokemon.end(), std::ostream_iterator<std::string>(os, ", "));
-        env.log(os.str());
+        env.log_info(os.str());
         os = std::ostringstream();
         os << "Desired MMO pokemon with star: ";
         std::copy(desired_star_MMO_pokemon.begin(), desired_star_MMO_pokemon.end(), std::ostream_iterator<std::string>(os, ", "));
-        env.log(os.str());
+        env.log_info(os.str());
     }
 
     // desired_hisui_map_events: the slugs of travel map event. This includes
@@ -582,7 +582,7 @@ void OutbreakFinder::program(SingleSwitchProgramEnvironment& env, ProControllerC
     for (const auto& p : MMO_targets){
         os << "(" << p.first << ", " << p.second << ") ";
     }
-    env.log(os.str());
+    env.log_info(os.str());
 
     // Add MMO map event targets (e.g. "fieldlands-mmo") derived from user selected MMO pokemon to 
     // `desired_hisui_map_events`.

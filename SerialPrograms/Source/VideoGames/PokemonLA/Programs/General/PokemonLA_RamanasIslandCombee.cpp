@@ -160,12 +160,12 @@ bool RamanasCombeeFinder::handle_battle(SingleSwitchProgramEnvironment& env, Pro
     context.wait_for_all_requests();
 
     if (pokemon.name_candidates.find("combee") == pokemon.name_candidates.end()){
-        env.console.log("Not a Combee, leaving battle.");
+        env.console.log_info("Not a Combee, leaving battle.");
         exit_battle(env.console, context, ExitBattleMethod::RunAway);
         return false;
     }
 
-    env.console.log("Combee found");
+    env.console.log_info("Combee found");
     stats.found++;
 
     context.wait_for_all_requests();
@@ -182,7 +182,7 @@ void RamanasCombeeFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProC
         env.console, context,
         [&](ProControllerContext& context){
 
-            env.console.log("Checking Tree 1");
+            env.console.log_info("Checking Tree 1");
             change_mount(env.console,context,MountState::BRAVIARY_ON);
             pbf_move_left_joystick(context, {+0.874, +1}, 800ms, 160ms);
             pbf_press_button(context, BUTTON_B, 19120ms, 0ms);
@@ -190,7 +190,7 @@ void RamanasCombeeFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProC
             pbf_move_right_joystick(context, {0, -1}, 720ms, 160ms);
             check_tree_no_stop(env, context);
 
-            env.console.log("Checking Tree 2");
+            env.console.log_info("Checking Tree 2");
             pbf_press_button(context, BUTTON_PLUS, 160ms, 1600ms);
             pbf_move_left_joystick(context, {+0.898, +1}, 800ms, 160ms);
             context.wait_for_all_requests();
@@ -200,7 +200,7 @@ void RamanasCombeeFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProC
             pbf_move_right_joystick(context, {0, -1}, 720ms, 160ms);
             check_tree_no_stop(env, context);
 
-            env.console.log("Checking Tree 3");
+            env.console.log_info("Checking Tree 3");
             pbf_press_button(context, BUTTON_PLUS, 160ms, 1600ms);
             pbf_move_left_joystick(context, {-1, +0.531}, 800ms, 160ms);
             context.wait_for_all_requests();
@@ -210,7 +210,7 @@ void RamanasCombeeFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProC
             pbf_move_right_joystick(context, {0, -1}, 720ms, 160ms);
             check_tree_no_stop(env, context);
 
-            env.console.log("Checking Tree 4");
+            env.console.log_info("Checking Tree 4");
             pbf_press_button(context, BUTTON_PLUS, 160ms, 1600ms);
             pbf_move_left_joystick(context, {-0.609, -1}, 800ms, 160ms);
             context.wait_for_all_requests();
@@ -220,7 +220,7 @@ void RamanasCombeeFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProC
             pbf_move_right_joystick(context, {0, -1}, 720ms, 160ms);
             check_tree_no_stop(env, context);
 
-            env.console.log("Checking Tree 5");
+            env.console.log_info("Checking Tree 5");
             pbf_press_button(context, BUTTON_PLUS, 160ms, 1600ms);
             pbf_move_left_joystick(context, {+0.567, +1}, 800ms, 160ms);
             context.wait_for_all_requests();
@@ -236,12 +236,12 @@ void RamanasCombeeFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProC
 
     if (ret == 0){
         if (handle_battle(env, context)){
-            env.console.log("Battle found before last tree in the path.");
+            env.console.log_info("Battle found before last tree in the path.");
         }
 
     }else{
         check_tree(env, context);
-        env.console.log("Checked all trees in the path.");
+        env.console.log_info("Checked all trees in the path.");
     }
 
 }
@@ -253,7 +253,7 @@ void RamanasCombeeFinder::run_iteration(
     RamanasCombeeFinder_Descriptor::Stats& stats = env.current_stats<RamanasCombeeFinder_Descriptor::Stats>();
     stats.attempts++;
     env.update_stats();
-    env.console.log("Starting route and shiny detection...");
+    env.console.log_info("Starting route and shiny detection...");
 
     for (size_t c = 0; true; c++){
         context.wait_for_all_requests();
@@ -267,7 +267,7 @@ void RamanasCombeeFinder::run_iteration(
                 env.console
             );
         }
-        env.console.log("Not on Pokemon selection. Attempting to switch to it...", COLOR_ORANGE);
+        env.console.log_warning("Not on Pokemon selection. Attempting to switch to it...");
         pbf_press_button(context, BUTTON_X, 160ms, 1840ms);
     }
 
@@ -305,7 +305,7 @@ void RamanasCombeeFinder::run_iteration(
     if (ret == 0){
         on_shiny_sound(env, env.console, context, SHINY_DETECTED_ENROUTE, shiny_coefficient);
     }else if (ret == 1){
-        env.log("Character blacks out");
+        env.log_info("Character blacks out");
         // black out.
         stats.blackouts++;
         env.update_stats();

@@ -74,9 +74,9 @@ DialogueEllipseDetector::DialogueEllipseDetector(
         false, min_streak,
         [&](bool value){
             if (value){
-                m_logger.log("Detected transparent dialogue box ellipse button.", COLOR_PURPLE);
+                m_logger.debug("Detected transparent dialogue box ellipse button.", COLOR_PURPLE);
             }else{
-                m_logger.log("Transparent dialogue box ellipse button disappeared.", COLOR_PURPLE);
+                m_logger.debug("Transparent dialogue box ellipse button disappeared.", COLOR_PURPLE);
             }
         }
     )

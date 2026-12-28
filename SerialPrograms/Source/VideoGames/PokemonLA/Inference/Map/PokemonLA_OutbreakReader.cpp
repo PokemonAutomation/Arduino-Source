@@ -34,7 +34,7 @@ OCR::StringMatchResult OutbreakReader::read(const ImageViewRGB32& screen) const{
     ImageStats box1 = image_stats(extract_box_reference(screen, m_dialog_box1));
     double distance = euclidean_distance(box0.average, box1.average);
     if (distance < 20){
-        m_logger.log("No outbreak found.", COLOR_ORANGE);
+        m_logger.info("No outbreak found.", COLOR_ORANGE);
         return result;
     }
 

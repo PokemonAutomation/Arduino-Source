@@ -161,7 +161,7 @@ std::array<bool, 5> MMOQuestionMarkDetector::detect_MMO_on_hisui_map(const Image
                 os << WILD_REGION_SHORT_NAMES[i] << ", ";
             }
         }
-        m_logger.log(os.str(), COLOR_PURPLE);
+        m_logger.debug(os.str(), COLOR_PURPLE);
     }
 
     return detected;

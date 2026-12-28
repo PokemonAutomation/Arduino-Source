@@ -65,7 +65,7 @@ bool UnderAttackWatcher::process_frame(const ImageViewRGB32& frame, WallClock ti
 
     UnderAttackState last_state = this->state();
     if (last_state != best_state){
-        m_logger.log(
+        m_logger.debug(
             std::string("State changed from ") + UNDER_ATTACK_STRINGS[(int)last_state] +
             " to " + UNDER_ATTACK_STRINGS[(int)best_state] + ".",
             COLOR_PURPLE

@@ -101,9 +101,9 @@ ArcPhoneDetector::ArcPhoneDetector(
         false, min_streak,
         [&](bool value){
             if (value){
-                m_logger.log("Detected Arc Phone.", COLOR_PURPLE);
+                m_logger.debug("Detected Arc Phone.", COLOR_PURPLE);
             }else{
-                m_logger.log("Arc Phone has disappeared.", COLOR_PURPLE);
+                m_logger.debug("Arc Phone has disappeared.", COLOR_PURPLE);
             }
         }
     )
@@ -111,9 +111,9 @@ ArcPhoneDetector::ArcPhoneDetector(
         false, min_streak,
         [&](bool value){
             if (value){
-                m_logger.log("Detected (-) Button.", COLOR_PURPLE);
+                m_logger.debug("Detected (-) Button.", COLOR_PURPLE);
             }else{
-                m_logger.log("(-) button has disappeared.", COLOR_PURPLE);
+                m_logger.debug("(-) button has disappeared.", COLOR_PURPLE);
             }
         }
     )

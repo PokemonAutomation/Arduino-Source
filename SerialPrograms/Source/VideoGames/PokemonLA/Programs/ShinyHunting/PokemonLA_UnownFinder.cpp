@@ -131,7 +131,7 @@ void UnownFinder::run_iteration(
     change_mount(env.console, context, MountState::BRAVIARY_ON);
 
     // Start path
-    env.console.log("Beginning Shiny Detection...");
+    env.console.log_info("Beginning Shiny Detection...");
     {
         float shiny_coefficient = 1.0;
         std::atomic<OverworldShinyDetectedActionOption*> shiny_action(&SHINY_DETECTED_ENROUTE);
@@ -165,7 +165,7 @@ void UnownFinder::run_iteration(
         }
     };
 
-    env.console.log("No shiny detected, returning to Jubilife!");
+    env.console.log_info("No shiny detected, returning to Jubilife!");
     goto_camp_from_overworld(env, env.console, context);
     pbf_press_dpad(context, DPAD_RIGHT, 80ms, 80ms);
     goto_professor(env.console, context, Camp::MIRELANDS_MIRELANDS);

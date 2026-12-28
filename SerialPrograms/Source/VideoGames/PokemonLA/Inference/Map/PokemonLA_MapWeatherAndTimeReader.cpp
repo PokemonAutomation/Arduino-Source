@@ -85,7 +85,7 @@ Weather detect_weather_on_map(Logger& logger, const ImageViewRGB32& screen){
     for (auto result : match_result.results){
         os << result.second << "(" << result.first << ") ";
     }
-    logger.log(os.str(), COLOR_BLUE);
+    logger.info(os.str(), COLOR_BLUE);
 
     return get_weather(match_result.results.begin()->second);
 }
@@ -122,7 +122,7 @@ TimeOfDay detect_time_of_day_on_map(Logger& logger, const ImageViewRGB32& screen
     for (auto result : match_result.results){
         os << result.second << "(" << result.first << ") ";
     }
-    logger.log(os.str(), COLOR_BLUE);
+    logger.info(os.str(), COLOR_BLUE);
 
     return get_time_of_day(match_result.results.begin()->second);
 }

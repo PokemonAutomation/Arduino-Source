@@ -38,21 +38,21 @@ bool gamemenu_to_ingame(
     VideoStream& stream, ProControllerContext& context,
     Milliseconds mash_duration, Milliseconds enter_game_timeout
 ){
-    stream.log("Mashing A to enter game...");
+    stream.log_info("Mashing A to enter game...");
     BlackScreenOverWatcher detector(COLOR_RED, {0.2, 0.2, 0.6, 0.6});
     pbf_mash_button(context, BUTTON_A, mash_duration);
     context.wait_for_all_requests();
-    stream.log("Waiting to enter game...");
+    stream.log_info("Waiting to enter game...");
     int ret = wait_until(
         stream, context,
         std::chrono::milliseconds(enter_game_timeout),
         {{detector}}
     );
     if (ret == 0){
-        stream.log("Entered game!");
+        stream.log_info("Entered game!");
         return true;
     }else{
-        stream.log("Timed out waiting to enter game.", COLOR_RED);
+        stream.log_warning("Timed out waiting to enter game.");
         return false;
     }
 }
@@ -69,7 +69,7 @@ bool reset_game_from_home(
     ok &= reset_game_to_gamemenu(console, context);
 
     if (backup_save){
-        console.log("Loading backup save!");
+        console.log_info("Loading backup save!");
         pbf_wait(context, 1000ms);
         ssf_press_dpad(context, DPAD_UP, 0ms, 200ms);
         ssf_press_button(context, BUTTON_B | BUTTON_X, 1000ms, 200ms);
@@ -83,7 +83,7 @@ bool reset_game_from_home(
     if (!ok){
         dump_image(console.logger(), env.program_info(), console.video(), "StartGame");
     }
-    console.log("Entered game! Waiting out grace period.");
+    console.log_info("Entered game! Waiting out grace period.");
     pbf_wait(context, post_wait_time);
     context.wait_for_all_requests();
     return ok;

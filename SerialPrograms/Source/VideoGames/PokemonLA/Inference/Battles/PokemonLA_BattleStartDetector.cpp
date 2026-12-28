@@ -57,7 +57,7 @@ bool BattleStartDetector::process_frame(const ImageViewRGB32& frame, WallClock t
 
     if (detected && m_started == false){
         m_started = true;
-        m_logger.log("Detected battle start by black borders.");
+        m_logger.debug("Detected battle start by black borders.");
     }
 
     return detected;

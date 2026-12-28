@@ -117,7 +117,7 @@ void ShinyHuntCustomPath::do_non_listen_action(
     VideoStream& stream, ProControllerContext& context,
     const CustomPathTableRow& row
 ){
-    stream.log("Execute action " + row.action.current_display());
+    stream.log_info("Execute action " + row.action.current_display());
     switch(row.action){
     case PathAction::CHANGE_MOUNT:{
         MountState mountState = MountState::NOTHING;
@@ -267,7 +267,7 @@ void ShinyHuntCustomPath::program(SingleSwitchProgramEnvironment& env, ProContro
 
     if (TEST_PATH){
         // Run the test path immediately
-        env.log("Testing path...");
+        env.log_info("Testing path...");
         run_path(env, context);
         return;
     }
@@ -288,20 +288,20 @@ void ShinyHuntCustomPath::program(SingleSwitchProgramEnvironment& env, ProContro
             ++time_reset_run_count;
 
             if(RESET_METHOD == ResetMethod::SoftReset){
-                env.console.log("Resetting by closing the game.");
+                env.console.log_info("Resetting by closing the game.");
                 pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY0);
                 fresh_from_reset = reset_game_from_home(
                     env, env.console, context
                 );
             }else{
-                env.console.log("Resetting by going to village.");
+                env.console.log_info("Resetting by going to village.");
                 goto_camp_from_overworld(env, env.console, context);
 
                 // Now we are at this camp
                 const Camp camp = map_region_default_camp(location.region);
                 TimeOfDay target_time = TIME_OF_DAY;
                 if (target_time != TimeOfDay::NONE && time_reset_run_count >= RUNS_PER_TIME_RESET){
-                    env.log("Reset time to " + TIME_OF_DAY_NAMES[int(target_time)]);
+                    env.log_info("Reset time to " + TIME_OF_DAY_NAMES[int(target_time)]);
                     time_reset_run_count = 0;
                     change_time_of_day_at_tent(env.console, context, target_time, camp);
                     // Reset location again since we now are at the tent, not the camp warp spot

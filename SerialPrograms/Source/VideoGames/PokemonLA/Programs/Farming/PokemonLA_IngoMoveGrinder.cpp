@@ -177,7 +177,7 @@ bool IngoMoveGrinder::start_dialog(VideoStream& stream, ProControllerContext& co
 bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     IngoMoveGrinder_Descriptor::Stats& stats = env.current_stats<IngoMoveGrinder_Descriptor::Stats>();
 
-    env.console.log("Starting battle...");
+    env.console.log_info("Starting battle...");
 
     cur_pokemon = 0;
     cur_move = 0;
@@ -185,7 +185,7 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
     // Talk to Ingo to start conversation and select regular battles:
     // The dialogues are different between version 10 (the vanilla version) and later versions.
     bool version_10 = start_dialog(env.console, context);
-    env.log(std::string("Detected current version: ") + (version_10 ? "1.0" : "1.2"));
+    env.log_info(std::string("Detected current version: ") + (version_10 ? "1.0" : "1.2"));
 
     IngoOpponentMenuLocation menu_location = version_10
         ? INGO_OPPONENT_MENU_LOCATIONS_V10[OPPONENT.current_value()]
@@ -213,7 +213,7 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
     pbf_wait(context, 1000ms);
     context.wait_for_all_requests();
 
-    env.log("Finish selecting the opponent. Battle should start now.");
+    env.log_info("Finish selecting the opponent. Battle should start now.");
 
     while(true){
         const bool stop_on_detected = true;
@@ -235,7 +235,7 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
             }
         );
         if (ret < 0){
-            env.console.log("Error: Failed to find battle menu after 2 minutes.");
+            env.console.log_error("Error: Failed to find battle menu after 2 minutes.");
 //            auto snapshot = env.console.video().snapshot();
 //            dump_image(env.logger(), env.program_info(), "BattleMenuNotFound", snapshot);
             OperationFailedExceptionWithScreenshot::fire(
@@ -246,7 +246,7 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
         }
 
         if (ret == 0){
-            env.console.log("Our turn!", COLOR_BLUE);
+            env.console.log_info("Our turn!", COLOR_BLUE);
 
             Move move = POKEMON_ACTIONS.get_move(cur_pokemon, cur_move);
             if (move_issued[cur_pokemon][cur_move] < move.attempts){
@@ -260,12 +260,12 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
                     {
                         stats.move_attempts++;
                         move_issued[cur_pokemon][cur_move]++;
-                        env.console.log("Successfully attempted a new move " + debug_current_info() + debug_move_attempts_info());
+                        env.console.log_info("Successfully attempted a new move " + debug_current_info() + debug_move_attempts_info());
                     }
                     context.wait_for_all_requests();
                 }else{
                     pbf_press_button(context, BUTTON_B, 160ms, 2000ms);
-                    env.console.log("No PP left for pokemon " + std::to_string(cur_pokemon) + " and move " + std::to_string(cur_move));
+                    env.console.log_info("No PP left for pokemon " + std::to_string(cur_pokemon) + " and move " + std::to_string(cur_move));
                     if (get_next_move_to_switch_to() == 4){
                         // Press down to select pokemons
                         pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
@@ -277,7 +277,7 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
                     }
                 }
             }else{
-                env.console.log("Done grinding for pokemon " + std::to_string(cur_pokemon) + " and move " + std::to_string(cur_move));
+                env.console.log_info("Done grinding for pokemon " + std::to_string(cur_pokemon) + " and move " + std::to_string(cur_move));
                 if (get_next_move_to_switch_to() == 4){
                     // Press down to select pokemons
                     pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
@@ -290,23 +290,23 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
 
             env.update_stats();
         }else if (ret == 1){
-            env.console.log("Transparent dialogue box.");
+            env.console.log_debug("Transparent dialogue box.");
             
             pbf_press_button(context, BUTTON_B, 160ms, 800ms);
             context.wait_for_all_requests();
         }else if(ret == 2){
-            env.console.log("Normal dialogue box.");
+            env.console.log_debug("Normal dialogue box.");
 
             pbf_press_button(context, BUTTON_B, 160ms, 800ms);
             context.wait_for_all_requests();
         }else if (ret == 3){
-            env.console.log("Pokemon fainted.", COLOR_RED);
+            env.console.log_info("Pokemon fainted.", COLOR_RED);
             stats.faint_switches++;
             env.update_stats();
 
             go_to_next_pokemon(env, context);
         }else{ // ret is 4
-            env.console.log("Battle finished.");
+            env.console.log_info("Battle finished.");
             break;
         }
     }
@@ -319,12 +319,12 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
         {
             if (move_issued[i][j] < POKEMON_ACTIONS.get_move(i, j).attempts)
             {
-                env.console.log("Grinding will continue." + debug_move_attempts_info());
+                env.console.log_info("Grinding will continue." + debug_move_attempts_info());
                 return false;
             }
         }
     }
-    env.console.log("Grinding will stop." + debug_move_attempts_info());
+    env.console.log_info("Grinding will stop." + debug_move_attempts_info());
     return true;
 }
 
@@ -363,7 +363,7 @@ void IngoMoveGrinder::program(SingleSwitchProgramEnvironment& env, ProController
 
 void IngoMoveGrinder::go_to_next_move(SingleSwitchProgramEnvironment& env, ProControllerContext& context)
 {
-    env.console.log("Switch to next move " + debug_current_info() + debug_move_attempts_info());
+    env.console.log_info("Switch to next move " + debug_current_info() + debug_move_attempts_info());
     pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
     size_t next_move = get_next_move_to_switch_to();
     for (size_t i = 0; i < next_move - cur_move; ++i)
@@ -372,7 +372,7 @@ void IngoMoveGrinder::go_to_next_move(SingleSwitchProgramEnvironment& env, ProCo
     }
     pbf_press_button(context, BUTTON_B, 80ms, 1000ms);
     cur_move = next_move;
-    env.console.log("Switched to next move " + debug_current_info() + debug_move_attempts_info());
+    env.console.log_info("Switched to next move " + debug_current_info() + debug_move_attempts_info());
     context.wait_for_all_requests();
 }
 
@@ -386,11 +386,11 @@ void IngoMoveGrinder::go_to_next_pokemon(SingleSwitchProgramEnvironment& env, Pr
             env.console
         );
     }
-    env.console.log("Switch to next pokemon " + debug_current_info() + debug_move_attempts_info());
+    env.console.log_info("Switch to next pokemon " + debug_current_info() + debug_move_attempts_info());
     cur_pokemon = get_next_pokemon_to_switch_to();
     cur_move = 0;
     switch_pokemon(env.console, context, cur_pokemon);
-    env.console.log("Switched to next pokemon " + debug_current_info() + debug_move_attempts_info());
+    env.console.log_info("Switched to next pokemon " + debug_current_info() + debug_move_attempts_info());
     context.wait_for_all_requests();
 }
 

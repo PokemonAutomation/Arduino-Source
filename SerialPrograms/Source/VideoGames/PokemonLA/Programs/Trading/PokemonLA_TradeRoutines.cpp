@@ -62,7 +62,7 @@ void trade_current_pokemon(
             stats.m_errors++;
             tracker.report_unrecoverable_error(stream, "Failed to detect trade select prompt after 2 minutes.");
         }
-        stream.log("Detected trade prompt.");
+        stream.log_debug("Detected trade prompt.");
         context.wait_for(std::chrono::milliseconds(100));
         tracker.check_unrecoverable_error(stream.logger());
     }
@@ -82,7 +82,7 @@ void trade_current_pokemon(
             stats.m_errors++;
             tracker.report_unrecoverable_error(stream, "Failed to detect trade confirm prompt after 10 seconds.");
         }
-        stream.log("Detected trade confirm prompt.");
+        stream.log_debug("Detected trade confirm prompt.");
         context.wait_for(std::chrono::milliseconds(100));
         tracker.check_unrecoverable_error(stream.logger());
     }
@@ -101,7 +101,7 @@ void trade_current_pokemon(
             stats.m_errors++;
             tracker.report_unrecoverable_error(stream, "Failed to detect start of trade after 2 minutes.");
         }
-        stream.log("Detected start of trade.");
+        stream.log_debug("Detected start of trade.");
         context.wait_for(std::chrono::milliseconds(100));
         tracker.check_unrecoverable_error(stream.logger());
     }
@@ -120,7 +120,7 @@ void trade_current_pokemon(
             stats.m_errors++;
             tracker.report_unrecoverable_error(stream, "Failed to detect end of trade after 2 minutes.");
         }
-        stream.log("Detected end of trade.");
+        stream.log_debug("Detected end of trade.");
         context.wait_for(std::chrono::milliseconds(100));
         tracker.check_unrecoverable_error(stream.logger());
     }
@@ -136,7 +136,7 @@ void trade_current_pokemon(
 //            box_image->save("ExpectedBox.png");
             tracker.report_unrecoverable_error(stream, "Failed to return to box after 2 minutes after a trade.");
         }
-        stream.log("Detected box. Trade completed.");
+        stream.log_debug("Detected box. Trade completed.");
         tracker.check_unrecoverable_error(stream.logger());
     }
 }
