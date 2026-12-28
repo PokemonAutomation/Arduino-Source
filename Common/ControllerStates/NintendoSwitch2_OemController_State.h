@@ -24,13 +24,13 @@ namespace NintendoSwitch2{
 //
 //  Every S2 controller has two input report formats:
 //
-//  - 0x05 (common): one shape for every controller type. This is the
-//  "grip" format - what a charging grip presents for a docked Joy-Con 2
-//  L+R pair, and the stable alternate used by PC tools. All controllers
-//  can produce it.
-//  - Native side reports 0x07/0x08/0x09/0x0A (Joy-Con 2 L, Joy-Con 2 R,
-//  Pro Controller 2, NSO GameCube): the power-on default for a
-//  standalone controller of that type, and what the console uses for it.
+//    - 0x05 (common): one shape for every controller type. This is the
+//      "grip" format - what a charging grip presents for a docked Joy-Con 2
+//      L+R pair, and the stable alternate used by PC tools. All controllers
+//      can produce it.
+//    - Native side reports 0x07/0x08/0x09/0x0A (Joy-Con 2 L, Joy-Con 2 R,
+//      Pro Controller 2, NSO GameCube): the power-on default for a
+//      standalone controller of that type, and what the console uses for it.
 //
 //  The host picks the format with command 0x03 sub 0x0A over USB (the
 //  controller streams the selected report; power-up default is the native
@@ -43,8 +43,8 @@ namespace NintendoSwitch2{
 //  All structs below are the report payload MINUS the fields the
 //  firmware fills in - the same "header" information the S1 states omit:
 //
-//  - 0x05: 4-byte report counter at the start (struct is 59 bytes,
-//  63 on the wire)
+//    - 0x05: 4-byte report counter at the start (struct is 59 bytes,
+//      63 on the wire)
 //  - Native reports: 1-byte counter + 1-byte power info at the start
 //  ([0] ext power, [1] charging, [2:5] battery level, [6:7] reserved)
 //  (struct is 61 bytes, 63 on the wire)
@@ -319,13 +319,13 @@ bool OemController_State0x0A_equals(
 //
 //  motion_data[] holds the raw payload selected by motion_length:
 //
-//  - 0x28 (40 B, "ordinary"): bit-packed scheduler time, quaternion
-//  (smallest-three, 21-bit components, 2-bit omitted-component
-//  selector) plus explicit accelerometer (three samples, mixed
-//  14/13-bit) and gyroscope (two samples, 15-bit) values on a ~48.75 ms
-//  cadence with non-uniform internal timing.
-//  - 0x1e (30 B, "compact"): quaternion (25-bit components) plus 16-bit
-//  acceleration on a ~250 Hz cadence over USB.
+//    - 0x28 (40 B, "ordinary"): bit-packed scheduler time, quaternion
+//      (smallest-three, 21-bit components, 2-bit omitted-component
+//      selector) plus explicit accelerometer (three samples, mixed
+//      14/13-bit) and gyroscope (two samples, 15-bit) values on a ~48.75 ms
+//      cadence with non-uniform internal timing.
+//    - 0x1e (30 B, "compact"): quaternion (25-bit components) plus 16-bit
+//      acceleration on a ~250 Hz cadence over USB.
 //
 //  The two formats use DIFFERENT quaternion codecs (the BLE and USB
 //  compact forms also differ from each other), and several interleaved

@@ -31,11 +31,11 @@ struct FileLoggerConfig{
 
 
 //  A file logger that:
-//  1. Writes log messages to a file asynchronously via a background thread
-//  2. Supports log rotation when the file exceeds a configured size
-//  3. Notifies registered listeners when a log message is written (for UI integration)
-//  4. Keeps track of recent log lines for retrieval via get_last()
-//  5. Writes only lines at or above a minimum level, see `set_min_level()`
+//   1. Writes log messages to a file asynchronously via a background thread
+//   2. Supports log rotation when the file exceeds a configured size
+//   3. Notifies registered listeners when a log message is written (for UI integration)
+//   4. Keeps track of recent log lines for retrieval via get_last()
+//   5. Writes only lines at or above a minimum level, see `set_min_level()`
 //
 //  The Listener interface allows GUI components to receive log messages
 //  without the core logger depending on GUI.

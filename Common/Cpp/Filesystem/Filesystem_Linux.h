@@ -52,7 +52,7 @@ Path application_install_path(){
                         continue;
                     }
 
-                    //  1. Extract and tokenize the "pre" segment (before " - ")
+                    //   1. Extract and tokenize the "pre" segment (before " - ")
                     std::vector<std::string> pre;
                     {
                         std::string pre_str = line.substr(0, dash_sep);
@@ -63,7 +63,7 @@ Path application_install_path(){
                         }
                     }
 
-                    //  2. Extract and tokenize the "post" segment (after " - ")
+                    //   2. Extract and tokenize the "post" segment (after " - ")
                     std::vector<std::string> post;
                     {
                         std::string post_str = line.substr(dash_sep + 3);
@@ -74,12 +74,12 @@ Path application_install_path(){
                         }
                     }
 
-                    //  3. Validation bounds check
+                    //   3. Validation bounds check
                     if (pre.size() < 5 || post.size() < 2){
                         continue;
                     }
 
-                    //  4. Clean out octal space encodings using standard string operations
+                    //   4. Clean out octal space encodings using standard string operations
                     std::string mount_point = StringTools::replace(pre[4], "\\040", " ");
                     std::string source = StringTools::replace(post[1], "\\040", " ");
 

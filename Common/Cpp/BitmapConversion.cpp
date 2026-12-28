@@ -2,9 +2,9 @@
 //  (https://renenyffenegger.ch/notes/development/Base64/Encoding-and-decoding-base-64-with-cpp/)
 //
 //  These changes were made:
-//  1. String input/output interface
-//  2. Proper padding handling
-//  3. Explicit character validation
+//   1. String input/output interface
+//   2. Proper padding handling
+//   3. Explicit character validation
 
 #include "BitmapConversion.h"
 

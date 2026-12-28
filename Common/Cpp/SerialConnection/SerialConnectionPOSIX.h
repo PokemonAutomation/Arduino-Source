@@ -261,9 +261,9 @@ private:
     //  If write() returns 0 or negative, retry until success.
     //  Send the specified data to the serial port. Returns the # of bytes actually sent.
     //  This function is blocking and will only return when one of the following happens:
-    //  1. The data is fully sent out. (in which it will return bytes)
-    //  2. There is an error. (returns less than bytes)
-    //  3. The SerialConnection instance is getting destructed from a different thread.
+    //   1. The data is fully sent out. (in which it will return bytes)
+    //   2. There is an error. (returns less than bytes)
+    //   3. The SerialConnection instance is getting destructed from a different thread.
     //  If consecutive connection errors reach 100, throw ConnectionException.
     virtual size_t unreliable_send(const void* data, size_t bytes) noexcept override{
         WriteSpinLock lg(m_send_lock, "SerialConnection::send()");

@@ -102,12 +102,12 @@ private:
 //  by user.
 //
 //  Usage:
-//  1. Add as a member: DeferredStopButtonOption STOP_BUTTON;
-//  2. In constructor: PA_ADD_OPTION(STOP_BUTTON);
-//  3. At program start:
-//  DeferredStopButtonOption::ResetOnExit reset_on_exit(STOP_BUTTON);
-//  4. In main loop: if (STOP_BUTTON.should_stop()) break;
-//  5. On program exit: ResetOnExit will automatically reset the button via RAII
+//   1. Add as a member: DeferredStopButtonOption STOP_BUTTON;
+//   2. In constructor: PA_ADD_OPTION(STOP_BUTTON);
+//   3. At program start:
+//      DeferredStopButtonOption::ResetOnExit reset_on_exit(STOP_BUTTON);
+//   4. In main loop: if (STOP_BUTTON.should_stop()) break;
+//   5. On program exit: ResetOnExit will automatically reset the button via RAII
 class DeferredStopButtonOption : public ButtonOption{
 public:
     virtual ~DeferredStopButtonOption();

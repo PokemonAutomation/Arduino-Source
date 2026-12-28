@@ -47,8 +47,8 @@ public:
 
 
 //  Thrown when the user stops the program.
-//  - This should not be consumed except by the infra.
-//  - Non-infra are allowed to catch and rethrow this exception.
+//    - This should not be consumed except by the infra.
+//    - Non-infra are allowed to catch and rethrow this exception.
 class ProgramCancelledException : public Exception{
 public:
     virtual const char* name() const override{ return "ProgramCancelledException"; }
@@ -57,8 +57,8 @@ public:
 
 //  Thrown by BotBase connections when a command is issued while the connection
 //  is in a state that isn't accepting commands.
-//  - This should not be consumed except by the infra.
-//  - Non-infra are allowed to catch and rethrow this exception.
+//    - This should not be consumed except by the infra.
+//    - Non-infra are allowed to catch and rethrow this exception.
 class InvalidConnectionStateException : public Exception{
 public:
     InvalidConnectionStateException(std::string message) : m_message(std::move(message)) {}
