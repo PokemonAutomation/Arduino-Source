@@ -335,7 +335,7 @@ public:
 };
 
 
-} // anonymous namespace
+} //  anonymous namespace
 
 
 

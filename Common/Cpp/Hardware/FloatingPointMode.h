@@ -39,8 +39,8 @@
 namespace PokemonAutomation{
 
 
-// Return the current thread's floating-point control register, so it can be
-// restored later with `set_floating_point_control()`.
+//  Return the current thread's floating-point control register, so it can be
+//  restored later with `set_floating_point_control()`.
 inline uint64_t get_floating_point_control(){
 #if defined(__x86_64__) || defined(_M_X64)
     return _mm_getcsr();
@@ -53,7 +53,7 @@ inline uint64_t get_floating_point_control(){
 #endif
 }
 
-// Restore a value returned by `get_floating_point_control()`.
+//  Restore a value returned by `get_floating_point_control()`.
 inline void set_floating_point_control(uint64_t value){
 #if defined(__x86_64__) || defined(_M_X64)
     _mm_setcsr((unsigned int)value);
@@ -64,9 +64,9 @@ inline void set_floating_point_control(uint64_t value){
 #endif
 }
 
-// Turn on flush-to-zero for denormal floats on the current thread, until the
-// thread ends or the mode is changed again. Prefer `FlushDenormalsToZeroScope`,
-// which restores the previous mode.
+//  Turn on flush-to-zero for denormal floats on the current thread, until the
+//  thread ends or the mode is changed again. Prefer `FlushDenormalsToZeroScope`,
+//  which restores the previous mode.
 inline void enable_flush_denormals_to_zero(){
 #if defined(__x86_64__) || defined(_M_X64)
     //  0x8000: FTZ, flush denormal results to zero.
@@ -79,10 +79,10 @@ inline void enable_flush_denormals_to_zero(){
 }
 
 
-// Turn on flush-to-zero on the current thread for this object's lifetime, then
-// restore the previous mode. Wrap each ONNX Runtime `Run()` call in one: ONNX
-// Runtime runs part of each inference on the calling thread, which can be any
-// thread in this program, and its own thread pool doesn't cover that part.
+//  Turn on flush-to-zero on the current thread for this object's lifetime, then
+//  restore the previous mode. Wrap each ONNX Runtime `Run()` call in one: ONNX
+//  Runtime runs part of each inference on the calling thread, which can be any
+//  thread in this program, and its own thread pool doesn't cover that part.
 class FlushDenormalsToZeroScope{
 public:
     FlushDenormalsToZeroScope(const FlushDenormalsToZeroScope&) = delete;

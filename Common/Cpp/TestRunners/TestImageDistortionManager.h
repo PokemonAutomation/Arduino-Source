@@ -32,9 +32,9 @@ namespace PokemonAutomation{
 
 
 //  An affine color transform on RGB values in 0-255, with one row per output channel:
-//      R' = m[0][0] * R + m[0][1] * G + m[0][2] * B + m[0][3]
-//      G' = m[1][0] * R + m[1][1] * G + m[1][2] * B + m[1][3]
-//      B' = m[2][0] * R + m[2][1] * G + m[2][2] * B + m[2][3]
+//  R' = m[0][0] * R + m[0][1] * G + m[0][2] * B + m[0][3]
+//  G' = m[1][0] * R + m[1][1] * G + m[1][2] * B + m[1][3]
+//  B' = m[2][0] * R + m[2][1] * G + m[2][2] * B + m[2][3]
 using ColorTransform3x4 = std::array<std::array<double, 4>, 3>;
 
 

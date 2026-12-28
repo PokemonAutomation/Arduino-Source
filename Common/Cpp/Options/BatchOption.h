@@ -13,7 +13,7 @@
 
 namespace PokemonAutomation{
 
-// A ConfigOption that groups one or more options.
+//  A ConfigOption that groups one or more options.
 class BatchOption : public UiState<BatchOption, ConfigOption>{
 public:
     ~BatchOption();

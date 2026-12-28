@@ -52,7 +52,7 @@ public:
     uint8_t green   () const { return (uint8_t)(m_argb >>  8); }
     uint8_t blue    () const { return (uint8_t)(m_argb >>  0); }
 
-    // Example: "[0xFFFDBD00 A=255 R=253 G=189 B=00]"
+    //  Example: "[0xFFFDBD00 A=255 R=253 G=189 B=00]"
     std::string to_string() const;
 
 private:

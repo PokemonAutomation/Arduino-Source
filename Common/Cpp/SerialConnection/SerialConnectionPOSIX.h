@@ -153,58 +153,58 @@ public:
         options.c_lflag &= ~HUPCL;
 
         //  Configure for raw binary mode (8 bits, no parity, 1 stop bit)
-        // No parity
+        //  No parity
         options.c_cflag &= ~PARENB;
-        // 1 stop bit
+        //  1 stop bit
         options.c_cflag &= ~CSTOPB;
-        // Clear size bits
+        //  Clear size bits
         options.c_cflag &= ~CSIZE;
-        // 8 data bits
+        //  8 data bits
         options.c_cflag |= CS8;
-        // Ignore modem control lines. Important for USB-to-serial adapters (Arduino, etc.) that don't have real modem signals.
-        // Without this, the port may wait for carrier detect.
+        //  Ignore modem control lines. Important for USB-to-serial adapters (Arduino, etc.) that don't have real modem signals.
+        //  Without this, the port may wait for carrier detect.
         options.c_cflag |= CLOCAL;
-        // Enable receiver. Should be on by default, but some systems don't enable it automatically.
+        //  Enable receiver. Should be on by default, but some systems don't enable it automatically.
         options.c_cflag |= CREAD;
 
         //  Disable all input processing for raw binary mode.
         //  This prevents POSIX from treating the data as text and mangling it.
 
-        // Don't send SIGINT on break
+        //  Don't send SIGINT on break
         options.c_iflag &= ~BRKINT;
-        // Don't strip 8th bit. Critical for binary data
+        //  Don't strip 8th bit. Critical for binary data
         options.c_iflag &= ~ISTRIP;
-        // Don't map CR to NL
+        //  Don't map CR to NL
         options.c_iflag &= ~ICRNL;
-        // Disable XON/XOFF flow control (input & output)
+        //  Disable XON/XOFF flow control (input & output)
         options.c_iflag &= ~(IXON | IXOFF);
-        // Don't ring bell on full input buffer
+        //  Don't ring bell on full input buffer
         options.c_iflag &= ~IMAXBEL;
 
-        // Disable output processing
+        //  Disable output processing
         options.c_oflag &= ~OPOST;
-        // Don't map NL to CR-NL
+        //  Don't map NL to CR-NL
         options.c_oflag &= ~ONLCR;
 
-        // Disable all local processing for raw binary mode
+        //  Disable all local processing for raw binary mode
 
-        // Don't generate signals
+        //  Don't generate signals
         options.c_lflag &= ~ISIG;
-        // Disable canonical (line-based) mode
+        //  Disable canonical (line-based) mode
         options.c_lflag &= ~ICANON;
-        // Don't echo input
+        //  Don't echo input
         options.c_lflag &= ~ECHO;
-        // Don't erase character echo
+        //  Don't erase character echo
         options.c_lflag &= ~ECHOE;
-        // Disable extended input processing
+        //  Disable extended input processing
         options.c_lflag &= ~IEXTEN;
 
         //  Set blocking read with timeout so read() waits for data but can exit periodically
         //  to check m_exit flag. VMIN=0 with VTIME>0 means: wait up to VTIME for data,
         //  return 0 if timeout, or return immediately if any data arrives.
-        // Minimum characters to read (0 = return after timeout)
+        //  Minimum characters to read (0 = return after timeout)
         options.c_cc[VMIN] = 0;
-        // Read timeout in deciseconds (1 = 100ms)
+        //  Read timeout in deciseconds (1 = 100ms)
         options.c_cc[VTIME] = 1;
 
         if (tcsetattr(m_fd, TCSANOW, &options) == -1){
@@ -257,14 +257,14 @@ public:
 
 
 private:
-    // Send data, retrying until all bytes are sent or connection is closed.
-    // If write() returns 0 or negative, retry until success.
-    // Send the specified data to the serial port. Returns the # of bytes actually sent.
-    // This function is blocking and will only return when one of the following happens:
-    // 1. The data is fully sent out. (in which it will return bytes)
-    // 2. There is an error. (returns less than bytes)
-    // 3. The SerialConnection instance is getting destructed from a different thread.
-    // If consecutive connection errors reach 100, throw ConnectionException.
+    //  Send data, retrying until all bytes are sent or connection is closed.
+    //  If write() returns 0 or negative, retry until success.
+    //  Send the specified data to the serial port. Returns the # of bytes actually sent.
+    //  This function is blocking and will only return when one of the following happens:
+    //  1. The data is fully sent out. (in which it will return bytes)
+    //  2. There is an error. (returns less than bytes)
+    //  3. The SerialConnection instance is getting destructed from a different thread.
+    //  If consecutive connection errors reach 100, throw ConnectionException.
     virtual size_t unreliable_send(const void* data, size_t bytes) noexcept override{
         WriteSpinLock lg(m_send_lock, "SerialConnection::send()");
 
@@ -275,17 +275,17 @@ private:
             ssize_t sent = write(m_fd, ptr, remaining);
 
             if (sent > 0){
-                // Successfully wrote some bytes
+                //  Successfully wrote some bytes
                 ptr += sent;
                 remaining -= sent;
             }else{
-                // sent <= 0: either EAGAIN/EWOULDBLOCK or error
+                //  sent <= 0: either EAGAIN/EWOULDBLOCK or error
                 int error = errno;
                 if (error == EAGAIN || error == EWOULDBLOCK){
-                    // Device not ready, sleep briefly and retry
-                    usleep(1000);  // 1ms
+                    //  Device not ready, sleep briefly and retry
+                    usleep(1000);  //  1ms
                 }else{
-                    // Real error occurred
+                    //  Real error occurred
                     try{
                         process_error(
                             "Failed to write: " + std::to_string(bytes - remaining) +
@@ -305,16 +305,16 @@ private:
         return bytes - remaining;
     }
 
-    // Dedicated receive thread that loops to block waiting for data. When data is 
-    // received on the serial port, the loop immediately calls `on_recv` to notify
-    // listeners attached to the class to process data.
-    // This thread ends when the class is destructed.
+    //  Dedicated receive thread that loops to block waiting for data. When data is 
+    //  received on the serial port, the loop immediately calls `on_recv` to notify
+    //  listeners attached to the class to process data.
+    //  This thread ends when the class is destructed.
     //
-    // Details:
-    // read() blocks up to 100ms (VTIME=1) waiting for data to arrive.
-    // If data arrives, calls `on_recv()` to process data and loops to check m_eixt.
-    // If no data after timeout, it returns 0 and loops to check m_exit.
-    // This loop runs indefinitely until m_exit is set.
+    //  Details:
+    //  read() blocks up to 100ms (VTIME=1) waiting for data to arrive.
+    //  If data arrives, calls `on_recv()` to process data and loops to check m_eixt.
+    //  If no data after timeout, it returns 0 and loops to check m_exit.
+    //  This loop runs indefinitely until m_exit is set.
     void recv_loop(){
         char buffer[32];
         while (!m_exit.load(std::memory_order_acquire)){
@@ -323,12 +323,12 @@ private:
                 m_consecutive_errors.store(0, std::memory_order_release);
                 on_unreliable_recv(buffer, actual);
             }else if (actual < 0){
-                // Read error occurred
+                //  Read error occurred
                 int error = errno;
                 process_error("read serial POSIX() failed. Error = " + std::to_string(error));
                 usleep(1000);
             }
-            // actual == 0: timeout, no data received - just loop again to check m_exit
+            //  actual == 0: timeout, no data received - just loop again to check m_exit
         }
     }
     

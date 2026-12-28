@@ -9,9 +9,9 @@
 #include <QLineEdit>
 #include "StringWidget.h"
 
-// #include <iostream>
-// using std::cout;
-// using std::endl;
+//  #include <iostream>
+//  using std::cout;
+//  using std::endl;
 
 namespace PokemonAutomation{
 
@@ -68,8 +68,8 @@ void StringCellWidget::on_config_value_changed(void* object){
     }, Qt::QueuedConnection);
 }
 void StringCellWidget::on_config_visibility_changed(){
-    // Overwrite ConfigWidget::on_config_visibility_changed() because ConfigWidget cannot handle
-    // READ_ONLY state.
+    //  Overwrite ConfigWidget::on_config_visibility_changed() because ConfigWidget cannot handle
+    //  READ_ONLY state.
     this->setEnabled(true);
     QMetaObject::invokeMethod(this, [this]{
         const ConfigOptionState visibility = m_value.visibility();
@@ -144,8 +144,8 @@ void StringOptionWidget::on_config_value_changed(void* object){
     }, Qt::QueuedConnection);
 }
 void StringOptionWidget::on_config_visibility_changed(){
-    // Overwrite ConfigWidget::on_config_visibility_changed() because ConfigWidget cannot handle
-    // READ_ONLY state.
+    //  Overwrite ConfigWidget::on_config_visibility_changed() because ConfigWidget cannot handle
+    //  READ_ONLY state.
     this->setEnabled(true);
     QMetaObject::invokeMethod(this, [this]{
         const ConfigOptionState visibility = m_value.visibility();

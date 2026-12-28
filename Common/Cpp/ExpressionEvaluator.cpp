@@ -301,8 +301,8 @@ int64_t parse_expression(
                 throw ParseException("Invalid expression: unexpected -");
             }
 
-            // If we have at least two integers (x, y) in the stack, perform x - y
-            // If we have only one integer y in the stack, perform - y (by leaving x = 0)
+            //  If we have at least two integers (x, y) in the stack, perform x - y
+            //  If we have only one integer y in the stack, perform - y (by leaving x = 0)
 
             int64_t y = stack[stack.size() - 1];
             stack.pop_back();

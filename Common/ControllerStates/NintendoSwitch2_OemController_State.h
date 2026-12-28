@@ -25,12 +25,12 @@ namespace NintendoSwitch2{
 //  Every S2 controller has two input report formats:
 //
 //  - 0x05 (common): one shape for every controller type. This is the
-//    "grip" format - what a charging grip presents for a docked Joy-Con 2
-//    L+R pair, and the stable alternate used by PC tools. All controllers
-//    can produce it.
+//  "grip" format - what a charging grip presents for a docked Joy-Con 2
+//  L+R pair, and the stable alternate used by PC tools. All controllers
+//  can produce it.
 //  - Native side reports 0x07/0x08/0x09/0x0A (Joy-Con 2 L, Joy-Con 2 R,
-//    Pro Controller 2, NSO GameCube): the power-on default for a
-//    standalone controller of that type, and what the console uses for it.
+//  Pro Controller 2, NSO GameCube): the power-on default for a
+//  standalone controller of that type, and what the console uses for it.
 //
 //  The host picks the format with command 0x03 sub 0x0A over USB (the
 //  controller streams the selected report; power-up default is the native
@@ -44,10 +44,10 @@ namespace NintendoSwitch2{
 //  firmware fills in - the same "header" information the S1 states omit:
 //
 //  - 0x05: 4-byte report counter at the start (struct is 59 bytes,
-//    63 on the wire)
+//  63 on the wire)
 //  - Native reports: 1-byte counter + 1-byte power info at the start
-//    ([0] ext power, [1] charging, [2:5] battery level, [6:7] reserved)
-//    (struct is 61 bytes, 63 on the wire)
+//  ([0] ext power, [1] charging, [2:5] battery level, [6:7] reserved)
+//  (struct is 61 bytes, 63 on the wire)
 //
 //  The USB report ID byte is also added by the firmware (BLE
 //  notifications omit it; USB reports prepend it). The unknown_0xNN
@@ -92,25 +92,25 @@ extern const OemController_RumbleStateGC OemController_RumbleStateGC_NEUTRAL_STA
 
 
 struct OemController_State0x05_Optical{
-    uint16_t position_x;   // absolute position (Joy-Con 2 only; zeros elsewhere)
+    uint16_t position_x;   //  absolute position (Joy-Con 2 only; zeros elsewhere)
     uint16_t position_y;
-    uint16_t status0;      // low byte tracks the native coveredness/lift-off byte
-    uint16_t status1;      // lift-off distance?; semantics open
+    uint16_t status0;      //  low byte tracks the native coveredness/lift-off byte
+    uint16_t status1;      //  lift-off distance?; semantics open
 };
 
 struct OemController_State0x05_Magnetometer{
-    int16_t x;   // 0.15 uT/LSB (feature bit 7)
+    int16_t x;   //  0.15 uT/LSB (feature bit 7)
     int16_t y;
     int16_t z;
 };
 
 struct OemController_State0x05_Motion{
-    uint32_t timestamp;   // microseconds (some controllers report it incorrectly)
-    int16_t  temperature; // deviation from 25C (1/126.9 C/LSB)
-    int16_t  accel_x;     // default FSR +/-8G (8.0/32767 G/LSB)
+    uint32_t timestamp;   //  microseconds (some controllers report it incorrectly)
+    int16_t  temperature; //  deviation from 25C (1/126.9 C/LSB)
+    int16_t  accel_x;     //  default FSR +/-8G (8.0/32767 G/LSB)
     int16_t  accel_y;
     int16_t  accel_z;
-    int16_t  gyro_x;      // default FSR +/-2000dps (2000.0/32767 dps/LSB)
+    int16_t  gyro_x;      //  default FSR +/-2000dps (2000.0/32767 dps/LSB)
     int16_t  gyro_y;
     int16_t  gyro_z;
 };
@@ -147,15 +147,15 @@ struct OemController_State0x05{
     OemController_State0x05_Magnetometer magnetometer;
 
     uint16_t battery_voltage_mv;
-    uint8_t  charging_state;    // rises and settles on 0x34 when charging, 0x20 when full
-    uint16_t battery_current;   // encoding unknown (feature bit 5)
+    uint8_t  charging_state;    //  rises and settles on 0x34 when charging, 0x20 when full
+    uint16_t battery_current;   //  encoding unknown (feature bit 5)
     uint8_t  unknown_0x24[5];
-    uint8_t  unknown_0x29;      // always 0x01
+    uint8_t  unknown_0x29;      //  always 0x01
 
     OemController_State0x05_Motion motion;
 
-    uint8_t left_trigger;     // NSO GameCube only
-    uint8_t right_trigger;    // NSO GameCube only
+    uint8_t left_trigger;     //  NSO GameCube only
+    uint8_t right_trigger;    //  NSO GameCube only
     uint8_t reserved;
 };
 
@@ -175,7 +175,7 @@ bool OemController_State0x05_equals(
 struct OemController_State0x07_Optical{
     int16_t delta_x;
     int16_t delta_y;
-    uint8_t coveredness;   // ~0xff uncovered/lifted, ~0x00 resting on a surface
+    uint8_t coveredness;   //  ~0xff uncovered/lifted, ~0x00 resting on a surface
 };
 
 //  Exact prefix of OemController_State0x07.
@@ -186,13 +186,13 @@ struct OemController_State0x07_Buttons{
 };
 
 struct OemController_State0x07{
-    uint8_t buttons0;      // MSB->LSB: Lstickclick Minus ZL L | Up Left Right Down
-    uint8_t buttons1;      // MSB->LSB: SL SR | - - - - - | Capture
-    uint8_t unknown_0x04;  // observed 0x07
+    uint8_t buttons0;      //  MSB->LSB: Lstickclick Minus ZL L | Up Left Right Down
+    uint8_t buttons1;      //  MSB->LSB: SL SR | - - - - - | Capture
+    uint8_t unknown_0x04;  //  observed 0x07
     uint8_t stick[3];
     uint8_t unknown_0x08;
     OemController_State0x07_Optical optical;
-    uint8_t motion_length; // 0x28 ordinary / 0x1e compact / 0x00
+    uint8_t motion_length; //  0x28 ordinary / 0x1e compact / 0x00
     uint8_t motion_data[40];
     uint8_t reserved[8];
 };
@@ -221,13 +221,13 @@ struct OemController_State0x08_Buttons{
 };
 
 struct OemController_State0x08{
-    uint8_t buttons0;      // MSB->LSB: Rstickclick Plus ZR R | X Y A B
-    uint8_t buttons1;      // MSB->LSB: SL SR | C | - - - | Home
-    uint8_t unknown_0x04;  // observed 0x07
+    uint8_t buttons0;      //  MSB->LSB: Rstickclick Plus ZR R | X Y A B
+    uint8_t buttons1;      //  MSB->LSB: SL SR | C | - - - | Home
+    uint8_t unknown_0x04;  //  observed 0x07
     uint8_t stick[3];
     uint8_t unknown_0x08;
     OemController_State0x07_Optical optical;
-    uint8_t nfc_state;     // 0x00-0x07, 0x00 = idle
+    uint8_t nfc_state;     //  0x00-0x07, 0x00 = idle
     uint8_t motion_length;
     uint8_t motion_data[40];
     uint8_t reserved[7];
@@ -260,10 +260,10 @@ struct OemController_State0x09{
     //  MSB->LSB, byte2: - - - C GL GR Capture Home
     uint8_t left_stick[3];
     uint8_t right_stick[3];
-    uint8_t unknown_0x0B;  // 0x38 if feature bit 5 is set, otherwise 0x30
-    uint8_t nfc_state;     // 0x00-0x07, 0x00 = idle
-    uint8_t headset_audio_state;   // 0x07/0x0F headset, 0x05/0x0D headphones, 0x00 otherwise
-    uint8_t motion_length; // 0x28 ordinary / 0x1e compact / 0x00
+    uint8_t unknown_0x0B;  //  0x38 if feature bit 5 is set, otherwise 0x30
+    uint8_t nfc_state;     //  0x00-0x07, 0x00 = idle
+    uint8_t headset_audio_state;   //  0x07/0x0F headset, 0x05/0x0D headphones, 0x00 otherwise
+    uint8_t motion_length; //  0x28 ordinary / 0x1e compact / 0x00
     uint8_t motion_data[40];
     uint8_t reserved[8];
 };
@@ -298,7 +298,7 @@ struct OemController_State0x0A{
     //  MSB->LSB, byte2: - - - C | - - | Capture Home
     uint8_t left_stick[3];
     uint8_t right_stick[3];
-    uint8_t unknown_0x0B;  // 0x38 if feature bit 5 is set, otherwise 0x30
+    uint8_t unknown_0x0B;  //  0x38 if feature bit 5 is set, otherwise 0x30
     uint8_t left_trigger;
     uint8_t right_trigger;
     uint8_t motion_length;
@@ -320,12 +320,12 @@ bool OemController_State0x0A_equals(
 //  motion_data[] holds the raw payload selected by motion_length:
 //
 //  - 0x28 (40 B, "ordinary"): bit-packed scheduler time, quaternion
-//    (smallest-three, 21-bit components, 2-bit omitted-component
-//    selector) plus explicit accelerometer (three samples, mixed
-//    14/13-bit) and gyroscope (two samples, 15-bit) values on a ~48.75 ms
-//    cadence with non-uniform internal timing.
+//  (smallest-three, 21-bit components, 2-bit omitted-component
+//  selector) plus explicit accelerometer (three samples, mixed
+//  14/13-bit) and gyroscope (two samples, 15-bit) values on a ~48.75 ms
+//  cadence with non-uniform internal timing.
 //  - 0x1e (30 B, "compact"): quaternion (25-bit components) plus 16-bit
-//    acceleration on a ~250 Hz cadence over USB.
+//  acceleration on a ~250 Hz cadence over USB.
 //
 //  The two formats use DIFFERENT quaternion codecs (the BLE and USB
 //  compact forms also differ from each other), and several interleaved

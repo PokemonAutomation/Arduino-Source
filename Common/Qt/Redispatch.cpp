@@ -36,7 +36,7 @@ void run_on_object_thread_and_wait(QObject* object, std::function<void()> lambda
     }
 
 //    static int c = 0;
-//    c++;
+//  c++;
 
     Mutex lock;
     ConditionVariable cv;

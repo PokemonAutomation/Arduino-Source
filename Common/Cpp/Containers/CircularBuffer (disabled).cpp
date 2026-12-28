@@ -307,7 +307,7 @@ void ConvertedStreamReader::push_back(const void* data, size_t bytes){
         bytes -= raw_bytes;
         objects -= block;
         m_end += block;
-//        stored += block;
+//  stored += block;
         index_e = (size_t)m_end & mask;
     }
 
@@ -320,7 +320,7 @@ void ConvertedStreamReader::push_back(const void* data, size_t bytes){
         bytes -= raw_bytes;
 //        objects -= block;
         m_end += block;
-//        stored += block;
+//  stored += block;
 //        index_e = (size_t)m_end & mask;
     }
 

@@ -354,7 +354,7 @@ void ReliableStreamConnection::on_packet(const PacketHeader* packet){
     case PABB2_PacketParser_RESULT_CHECKSUM_FAIL:
         m_logger.log(
             "[RSC]: CHECKSUM MISMATCH: Received bad data from device: bytes = " + std::to_string(packet->packet_bytes),
-//            "[RSC]: CHECKSUM MISMATCH: Received bad data from device: bytes = " + tostr(packet),
+//  "[RSC]: CHECKSUM MISMATCH: Received bad data from device: bytes = " + tostr(packet),
             COLOR_RED
         );
         return;

@@ -115,12 +115,12 @@ std::string RandomCodeWidget::random_code_string() const{
 void RandomCodeWidget::update_labels(){
     RaidCodeOption current = m_value;
     if (current.random_digits() == 0){
-//        m_label_code->setText("Raid Code: ");
+//  m_label_code->setText("Raid Code: ");
 //        m_code_row->setEnabled(true);
         m_box_code->setEnabled(true);
         m_under_text->setText(QString::fromStdString(sanitized_code(current.code_string())));
     }else{
-//        m_label_code->setText("RNG Seed: ");
+//  m_label_code->setText("RNG Seed: ");
 //        m_code_row->setEnabled(false);
         m_box_code->setEnabled(false);
         m_under_text->setText(QString::fromStdString("Random Code: " + random_code_string()));

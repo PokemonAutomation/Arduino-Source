@@ -26,24 +26,24 @@ enum class LockMode{
 };
 enum class ConfigOptionState{
     ENABLED,
-    DISABLED, // aka locked
+    DISABLED, //  aka locked
     HIDDEN,
 };
 
 
-// Abstract base class for An option of a program, like the number of boxes of
-// eggs to hatch, the number of frames to skip, or what type of pokeballs to throw.
-// It is responsible for setting the UI (by calling make_QtWidget()) of this option.
-// It also uses load_json() and to_json() to load and save the option to
-// a json file, so that the program can remember what user has selected.
+//  Abstract base class for An option of a program, like the number of boxes of
+//  eggs to hatch, the number of frames to skip, or what type of pokeballs to throw.
+//  It is responsible for setting the UI (by calling make_QtWidget()) of this option.
+//  It also uses load_json() and to_json() to load and save the option to
+//  a json file, so that the program can remember what user has selected.
 class ConfigOption : public UiState<>{
 public:
-    // the objects that listen to changes on the ConfigOption should inherit
-    // this Listener struct and call ConfigOption::add_listener() to add themselves
-    // to the listener set.
-    // Afterwards, whenever the config state is changed, all added listeners'
-    // corresponding member functions (e.g. value_changed()) will get called by
-    // the config option.
+    //  the objects that listen to changes on the ConfigOption should inherit
+    //  this Listener struct and call ConfigOption::add_listener() to add themselves
+    //  to the listener set.
+    //  Afterwards, whenever the config state is changed, all added listeners'
+    //  corresponding member functions (e.g. value_changed()) will get called by
+    //  the config option.
     struct Listener{
         //  When the config option value is changed, all added listeners' 
         //  value_changed() will get called. 

@@ -68,8 +68,8 @@ private:
     Pimpl<IntegerEnumDropdownDatabaseImpl> m_core;
 };
 
-// Create a simple StringSelectDatabase from a list of slugs.
-// The display names of each entry will be the same as their slugs and enum_values will be their indices.
+//  Create a simple StringSelectDatabase from a list of slugs.
+//  The display names of each entry will be the same as their slugs and enum_values will be their indices.
 IntegerEnumDropdownDatabase create_integer_enum_dropdown_database(const std::vector<std::string>& slugs);
 
 

@@ -83,15 +83,15 @@ protected:
     //  This class needs special handling for subclasses.
     //
     //  1.  The constructors of all sub-classes should be protected except for
-    //      the most-derived class.
+    //  the most-derived class.
     //
     //  2.  The most-derived class must be marked final.
     //
     //  3.  The most-derived class must call "attach()" at the end of its
-    //      constructor.
+    //  constructor.
     //
     //  4.  The most-derived class must call "detach()" at the start of its
-    //      destructor.
+    //  destructor.
     //
     //  The moment you attach to a scope, the scope may call "cancel()" on you
     //  at any time - even before you are done constructing. Therefore you must

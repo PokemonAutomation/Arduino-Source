@@ -164,8 +164,8 @@ void EditableTableWidget::update_value(){
     std::vector<std::shared_ptr<EditableTableRow>> latest = m_value.current_refs();
 //    cout << "m_current.size() = " << m_current.size() << ", latest.size() = " << latest.size() << endl;
 
-//    //  Adding cells to a table overwrites their visibility. Store all the cells
-//    //  here so we can correct their visibility later.
+//  //  Adding cells to a table overwrites their visibility. Store all the cells
+//  //  here so we can correct their visibility later.
 //    std::vector<ConfigWidget*> cell_widgets;
 
     //  Iterate the old and new rows and resolve only the differences.

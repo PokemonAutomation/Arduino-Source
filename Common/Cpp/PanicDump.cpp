@@ -15,13 +15,13 @@ namespace PokemonAutomation{
 void panic_dump(const char* location, const char* message){
     std::string body;
     body += "\xef\xbb\xbf"; //  UTF-8 BOM
-//    body += "Panic Dump:\r\n";
+//  body += "Panic Dump:\r\n";
 
     body += "Caught Location: ";
     body += location;
     body += "\r\n\r\n";
 
-//    body += "Exception: ";
+//  body += "Exception: ";
     body += message;
     body += "\r\n";
 

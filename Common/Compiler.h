@@ -54,8 +54,8 @@ template <typename type> using c_ref  = type const&__restrict__;
 template <typename type> using r_rref = type &&__restrict__;
 #endif
 
-// Align a struct on x-byte boundary.
-// It's the minimum alignment for a struct or a struct member.
+//  Align a struct on x-byte boundary.
+//  It's the minimum alignment for a struct or a struct member.
 #define PA_ALIGN_STRUCT(x) __attribute__((aligned(x)))
 
 #pragma GCC diagnostic ignored "-Wunused-parameter"

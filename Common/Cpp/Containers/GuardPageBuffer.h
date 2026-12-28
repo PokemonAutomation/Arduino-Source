@@ -71,10 +71,10 @@ private:
 //  no-access. The array is placed so that its end touches that page.
 //  Example with 4 KB pages and `GuardPageBuffer<float> buffer(18)`:
 //  1. The data needs 18 * 4 = 72 bytes, so it maps 1 data page and 1 guard
-//     page (8 KB in total).
+//  page (8 KB in total).
 //  2. `buffer.data()` points 72 bytes before the guard page.
 //  3. `buffer[17]` is the last valid element. Reading `buffer[18]`, or a
-//     16-float vector load at `buffer.data() + 16`, crashes.
+//  16-float vector load at `buffer.data() + 16`, crashes.
 //
 //  Where it is used: the kernel unit tests use it for the input and output
 //  buffers of the kernels under test, for example in
@@ -86,13 +86,13 @@ private:
 //    constructed or destroyed, and they start as zero bytes.
 //  - Only accesses after the end are caught, not accesses before the start.
 //  - By default, `data()` is only aligned to alignof(Object). For a kernel
-//    that needs aligned pointers, pass a larger "alignment", for example
-//    PA_ALIGNMENT (64 bytes) for `fft_abs()`. The start is then rounded
-//    down, which can leave a gap of up to alignment - 1 bytes before the
-//    guard page. Accesses in that gap are not caught, so use sizes that are
-//    a multiple of the alignment when you can.
+//  that needs aligned pointers, pass a larger "alignment", for example
+//  PA_ALIGNMENT (64 bytes) for `fft_abs()`. The start is then rounded
+//  down, which can leave a gap of up to alignment - 1 bytes before the
+//  guard page. Accesses in that gap are not caught, so use sizes that are
+//  a multiple of the alignment when you can.
 //  - Each buffer maps at least 2 pages with a system call, so it is slower
-//    than a heap buffer and only meant for tests.
+//  than a heap buffer and only meant for tests.
 //
 //  Throws std::bad_alloc if the OS cannot map or protect the pages, and
 //  InternalProgramError if "alignment" is not a power of two.

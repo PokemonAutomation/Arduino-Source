@@ -21,49 +21,49 @@
 namespace PokemonAutomation{
 
 
-// Configuration for the FileLogger.
+//  Configuration for the FileLogger.
 struct FileLoggerConfig{
-    std::string file_path;                          // Path to the log file, assuming UTF-8
-    size_t max_queue_size = 10000;                  // Max pending log entries before blocking
-    size_t max_file_size_bytes = 50 * 1024 * 1024;  // Max file size before rotation (50MB default)
-    size_t last_log_max_lines = 10000;              // Max lines to keep in memory for get_last()
+    std::string file_path;                          //  Path to the log file, assuming UTF-8
+    size_t max_queue_size = 10000;                  //  Max pending log entries before blocking
+    size_t max_file_size_bytes = 50 * 1024 * 1024;  //  Max file size before rotation (50MB default)
+    size_t last_log_max_lines = 10000;              //  Max lines to keep in memory for get_last()
 };
 
 
-// A file logger that:
-// 1. Writes log messages to a file asynchronously via a background thread
-// 2. Supports log rotation when the file exceeds a configured size
-// 3. Notifies registered listeners when a log message is written (for UI integration)
-// 4. Keeps track of recent log lines for retrieval via get_last()
-// 5. Writes only lines at or above a minimum level, see `set_min_level()`
+//  A file logger that:
+//  1. Writes log messages to a file asynchronously via a background thread
+//  2. Supports log rotation when the file exceeds a configured size
+//  3. Notifies registered listeners when a log message is written (for UI integration)
+//  4. Keeps track of recent log lines for retrieval via get_last()
+//  5. Writes only lines at or above a minimum level, see `set_min_level()`
 //
-// The Listener interface allows GUI components to receive log messages
-// without the core logger depending on GUI.
+//  The Listener interface allows GUI components to receive log messages
+//  without the core logger depending on GUI.
 class FileLogger : public Logger{
 public:
-    // Construct a FileLogger with the given configuration.
-    // The log file is created if it doesn't exist, or appended to if it does.
-    // A UTF-8 BOM is written to new files.
+    //  Construct a FileLogger with the given configuration.
+    //  The log file is created if it doesn't exist, or appended to if it does.
+    //  A UTF-8 BOM is written to new files.
     FileLogger(ThreadPool& thread_pool, FileLoggerConfig config);
 
     ~FileLogger();
     void stop() noexcept;
 
-    // Set the minimum level of the lines written to the file.
-    // Before this function is called, the default log level is `LogLevel::Debug`.
+    //  Set the minimum level of the lines written to the file.
+    //  Before this function is called, the default log level is `LogLevel::Debug`.
     void set_min_level(LogLevel level);
 
-    // Log one line to file.
-    // Implemented Logger interface.
-    // Skip the line if `level` is below the minimum level, see `set_min_level()`.
+    //  Log one line to file.
+    //  Implemented Logger interface.
+    //  Skip the line if `level` is below the minimum level, see `set_min_level()`.
     virtual void log(
         const std::string& msg,
         Color color = Color(),
         LogLevel level = LogLevel::Info
     ) override;
-    // Log one line to file.
-    // Implemented Logger interface.
-    // Skip the line if `level` is below the minimum level, see `set_min_level()`.
+    //  Log one line to file.
+    //  Implemented Logger interface.
+    //  Skip the line if `level` is below the minimum level, see `set_min_level()`.
     virtual void log(
         std::string&& msg,
         Color color = Color(),
@@ -71,27 +71,27 @@ public:
     ) override;
 
 private:
-    // Normalize newlines: convert \r\n to \n, remove trailing newline.
+    //  Normalize newlines: convert \r\n to \n, remove trailing newline.
     static std::string normalize_newlines(const std::string& msg);
 
-    // Convert message to file format (with \r\n line endings for Windows compatibility).
+    //  Convert message to file format (with \r\n line endings for Windows compatibility).
     static std::string to_file_str(const std::string& msg);
 
-    // Internal log processing (called from background thread).
+    //  Internal log processing (called from background thread).
     void internal_log(const std::string& msg, Color color);
 
-    // Background thread loop that processes the log queue.
+    //  Background thread loop that processes the log queue.
     void thread_loop();
 
-    // Rotate the log file if it exceeds the configured max size.
-    // Renames the current file to "<basename>-<timestamp>.log" and creates a new file.
+    //  Rotate the log file if it exceeds the configured max size.
+    //  Renames the current file to "<basename>-<timestamp>.log" and creates a new file.
     void rotate_log_file();
 
 private:
     FileLoggerConfig m_config;
     FileIO m_file;
 
-    // Lines below this level are not written.
+    //  Lines below this level are not written.
     std::atomic<LogLevel> m_min_level = LogLevel::Debug;
 
     mutable Mutex m_lock;

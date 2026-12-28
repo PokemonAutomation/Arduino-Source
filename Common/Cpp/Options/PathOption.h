@@ -19,7 +19,7 @@ public:
     PathCell(
         LockMode lock_while_program_is_running,
         std::string default_value,
-        std::string filter_string, // e.g. "*.json"
+        std::string filter_string, //  e.g. "*.json"
         std::string placeholder_text,
         bool is_directory = false
     );
