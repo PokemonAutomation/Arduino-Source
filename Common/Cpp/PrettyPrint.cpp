@@ -80,14 +80,14 @@ std::string tostr_ui_bytes(IntegerType bytes){
     //  xxx suffix
 
     //  Conditions:
-    //  "bytes" must be non-negative
+    //      "bytes" must be non-negative
 
     std::string out;
     if (bytes < 1000){
         //  Downcast to a more efficient type.
         uint32_t sbytes = (uint32_t)bytes;
         if (bytes < 10){
-//  out += " ";
+//            out += " ";
         }
         out += std::to_string(sbytes);
         out += byte_prefix(0);
@@ -153,7 +153,7 @@ std::string tostr_ui_bytes(IntegerType bytes){
         sbytes += 500;
         sbytes /= 1000;
 
-//  out += " ";
+//        out += " ";
         out += std::to_string(sbytes);
         out += byte_prefix(suffix_index);
         return out;

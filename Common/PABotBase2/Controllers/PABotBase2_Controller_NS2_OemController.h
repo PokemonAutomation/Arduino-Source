@@ -23,10 +23,10 @@ namespace PABotBase2{
 //  Each S2 target CID presents its real controller's input report format,
 //  matching the real controller's behavior:
 //
-//  PABB_CID_NintendoSwitch2_WiredController    (0x1010, grip/combined)  0x05
-//  PABB_CID_NintendoSwitch2_WiredProController / _WirelessProController  0x09
-//  PABB_CID_NintendoSwitch2_WiredLeftJoycon / _WirelessLeftJoycon       0x07
-//  PABB_CID_NintendoSwitch2_WiredRightJoycon / _WirelessRightJoycon     0x08
+//    PABB_CID_NintendoSwitch2_WiredController    (0x1010, grip/combined)  0x05
+//    PABB_CID_NintendoSwitch2_WiredProController / _WirelessProController  0x09
+//    PABB_CID_NintendoSwitch2_WiredLeftJoycon / _WirelessLeftJoycon       0x07
+//    PABB_CID_NintendoSwitch2_WiredRightJoycon / _WirelessRightJoycon     0x08
 //
 //  (The NSO GameCube's 0x0A is available to a future GC CID.) The target
 //  streams that format by default and implements 0x03/0x0A so the host
