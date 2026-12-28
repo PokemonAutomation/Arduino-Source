@@ -249,15 +249,32 @@ jobs:
           name: Standalone Executable (os=${{inputs.os}})
           path: ${{env.UPLOAD_FOLDER}}/SerialPrograms.exe
 
-      # Use one fixed commit of the test images, so a change in that repo can't break CI here until
-      # a PR updates `ref`. Use the full 40-character commit ID: actions/checkout takes a shorter one
-      # for a branch or tag name. The "Testing" section of CONTRIBUTING.md says when to update it.
+      # Resolve the wildcard before checkout. Only stable releases in this major are compatible.
+      - name: Resolve CommandLineTests version
+        id: test-images
+        if: inputs.run-tests
+        shell: bash
+        env:
+          VERSION: 'v1.*'
+        run: |
+          tags=$(git ls-remote --tags --refs --sort=-version:refname \
+            https://github.com/PokemonAutomation/CommandLineTests.git "refs/tags/$VERSION")
+          while read -r sha ref; do
+            if [[ "$ref" =~ ^refs/tags/v[1-9][0-9]*(\.(0|[1-9][0-9]*)){2}$ ]]; then
+              echo "Using CommandLineTests $ref ($sha)"
+              echo "ref=$ref" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done <<< "$tags"
+          echo "::error::No stable CommandLineTests release matches $VERSION"
+          exit 1
+
       - name: Checkout CommandLineTests
         uses: actions/checkout@v7
         if: inputs.run-tests
         with:
           repository: 'PokemonAutomation/CommandLineTests'
-          ref: '7423abddab1ab684efdcee35c92980ba7c1f6874'
+          ref: ${{ steps.test-images.outputs.ref }}
           path: 'CommandLineTests'
 
       # The unit tests assume the downloadable resources they need are already downloaded

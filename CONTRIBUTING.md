@@ -48,13 +48,19 @@ program is usually in #automation-chat and #automation-help.
 - Test images are stored in the separate
   [CommandLineTests repository](https://github.com/PokemonAutomation/CommandLineTests).
   Add images there and the corresponding test code and test cases in this repository.
-- CI uses one fixed commit of the CommandLineTests repository, set by `ref:` in the "Checkout
-  CommandLineTests" step of `.github/workflows/cpp-ci-serial-programs-base.yml`. If your PR
-  needs newer images, update it. You can use a commit from an open image PR while testing,
-  then switch to the merged commit. If you rename or delete images, update the code and
-  `ref:` together right away.
-- If a test fails only on your computer, check out the CommandLineTests commit that CI uses
-  and run it again.
+- CI uses the latest stable [CommandLineTests release](https://github.com/PokemonAutomation/CommandLineTests/tags)
+  matching `VERSION` in the "Resolve CommandLineTests version" step of
+  [the shared workflow](.github/workflows/cpp-ci-serial-programs-base.yml). Check the
+  release preview on the image PR. If its major version matches the wildcard, merge the
+  image PR and rerun CI once the tag appears. No workflow edit is needed.
+- Renaming, removing or replacing a fixture, changing an existing image's capture label,
+  or updating distortion profiles starts a new major version. To adopt it, update the
+  wildcard (for example, from `v1.*` to `v2.*`) together with the affected code and tests.
+  New images added to that major version become available once CI adopts it.
+- To test an open image PR, you can temporarily use its full commit ID as `ref:` in the
+  "Checkout CommandLineTests" step. Restore the resolved tag before merging.
+- To reproduce a CI run locally, look up the tag in "Resolve CommandLineTests version",
+  check out that tag in CommandLineTests and run the tests with `--augment-color-distortions`.
 - If you also tested on real hardware, say so in the PR description: what you ran, and for how
   long.
 
