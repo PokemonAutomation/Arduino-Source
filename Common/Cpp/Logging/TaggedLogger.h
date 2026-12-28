@@ -20,12 +20,12 @@ namespace PokemonAutomation{
 //  Format: "<level letter><timestamp> - [<tags>]: <message>"
 //
 //  Example usage:
-//  FileLogger file_logger(config);
-//  TaggedLogger tagged(file_logger, "Network");
-//  tagged.log("Connection established");
-//  // Output: "I2024-01-15 10:30:45.123 - [Network]: Connection established"
-//  tagged.log("Connection lost", LogLevel::Warning);
-//  // Output: "W2024-01-15 10:30:46.456 - [Network]: Connection lost"
+//    FileLogger file_logger(config);
+//    TaggedLogger tagged(file_logger, "Network");
+//    tagged.log("Connection established");
+//    // Output: "I2024-01-15 10:30:45.123 - [Network]: Connection established"
+//    tagged.log("Connection lost", LogLevel::Warning);
+//    // Output: "W2024-01-15 10:30:46.456 - [Network]: Connection lost"
 class TaggedLogger : public Logger{
 public:
     //  Construct a TaggedLogger that wraps the given base logger.
