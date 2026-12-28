@@ -390,7 +390,7 @@ bool HeldItemFarmerSafariZone::check_for_held_item(ConsoleHandle& console, ProCo
     if (returned_to_building){
         open_party_menu_from_overworld(console, context, StartMenuContext::STANDARD);
     } 
-    else {
+    else{
         open_party_menu_from_overworld(console, context, StartMenuContext::SAFARI_ZONE);
     }
 

@@ -72,7 +72,7 @@ static std::array<size_t, 2> find_occupied_slots_in_box(
                 boxes_data.push_back(std::nullopt); //empty optional to make sorting easier later
                 ss << "\u274c ";    //  "X"
             }
-            else {
+            else{
                 if (first_pokemon_slot[0] == SIZE_MAX){
                     first_pokemon_slot = { row, col };
                 }

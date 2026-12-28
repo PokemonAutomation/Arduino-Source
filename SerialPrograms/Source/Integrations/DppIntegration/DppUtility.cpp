@@ -80,7 +80,7 @@ int64_t Utility::get_value_from_input(
     return -1;
 }
 
-namespace {
+namespace{
 //  Extract an integer from a dpp parameter value.
 //
 //  dpp delivers parameter values in several forms depending on how the

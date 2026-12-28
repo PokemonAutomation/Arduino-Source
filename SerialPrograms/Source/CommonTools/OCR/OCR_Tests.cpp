@@ -243,7 +243,7 @@ void add_tests_multiline_OCR(UnitTestDatabase& database){
 //  Weighted Levenshtein distance tests (pure logic, no images).
 // ============================================================================
 
-namespace {
+namespace{
 
 //  Substitution cost of 1.0 for every distinct pair: reproduces the
 //  unweighted Levenshtein distance.

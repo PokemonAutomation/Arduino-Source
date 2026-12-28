@@ -128,7 +128,7 @@ public:
 };
 
 
-namespace {
+namespace{
 
 const static ImageFloatBox DIALOG_ARROW_BOX{0.727, 0.868, 0.037, 0.086};
 

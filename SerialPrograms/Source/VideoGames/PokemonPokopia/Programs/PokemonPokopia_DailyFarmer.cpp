@@ -194,7 +194,7 @@ void DailyFarmer::add_todays_stamp(SingleSwitchProgramEnvironment& env, ProContr
         env.update_stats();
         env.console.log("Added today's stamp");
     }
-    else {
+    else{
         // If this is reached something went wrong but should be recoverable
         env.console.log("Failed to add today's stamp, exiting PC. Please report this as a bug");
     }

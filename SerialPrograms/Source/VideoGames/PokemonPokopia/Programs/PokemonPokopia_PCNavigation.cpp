@@ -597,7 +597,7 @@ void open_menu_option(ConsoleHandle& console, ProControllerContext& context, PCM
         if (target_selector.detect(screen)){
             last_detected_box = target_selector.last_detected();
         }
-        else {
+        else{
             context.wait_for(500ms);
             continue;
         }
@@ -612,7 +612,7 @@ void open_menu_option(ConsoleHandle& console, ProControllerContext& context, PCM
                 return;
             }
         }
-        else {
+        else{
             console.log("PC Menu option opened"); // For subsequent menus without selectors
             return;
         }

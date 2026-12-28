@@ -22,7 +22,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonLZA{
 
-namespace {
+namespace{
 
 std::array<ImageFloatBox, 6> get_boxes(){
     std::array<ImageFloatBox, 6> boxes;

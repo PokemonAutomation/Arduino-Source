@@ -125,7 +125,7 @@ ShinyHunt_HyperspaceLegendary::ShinyHunt_HyperspaceLegendary()
     PA_ADD_OPTION(NOTIFICATIONS);
 }
 
-namespace {
+namespace{
 
 // Save on the rooftop, facing the Latias spawning platform, but without having it spawned
 // Note that this program is different from other PLZA legendary programs in that it uses image analysis to identify the shiny.

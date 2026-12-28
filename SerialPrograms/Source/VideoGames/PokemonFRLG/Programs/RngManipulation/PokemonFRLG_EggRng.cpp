@@ -932,7 +932,9 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
                 false
             );
 
-            if (!hit_seed) { continue; }
+            if (!hit_seed){
+                continue;
+            }
 
             held_finished = held_frame_check(
                 env, context, stats,
@@ -977,7 +979,9 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
                 true
             );
 
-            if (!hit_seed) { continue; }
+            if (!hit_seed){
+                continue;
+            }
 
             pickup_finished = pickup_frame_check(
                 env, context, stats,
