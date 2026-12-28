@@ -31,8 +31,8 @@ public:
         this->setPlaceholderText(QString::fromStdString(parent.m_value.placeholder_text()));
 
 //        QPalette palette = this->palette();
-//  palette.setColor(QPalette::Text, "blue");
-//  palette.setColor(QPalette::PlaceholderText, "red");
+//        palette.setColor(QPalette::Text, "blue");
+//        palette.setColor(QPalette::PlaceholderText, "red");
 //        this->setPalette(palette);
 
 //        QColor default_color = this->textColor();
