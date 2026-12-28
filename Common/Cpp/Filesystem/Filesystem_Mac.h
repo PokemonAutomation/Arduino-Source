@@ -90,13 +90,13 @@ std::filesystem::path CFString_to_path(CFStringRef cfString){
         return {};
     }
 
-    //   1. Get the exact buffer size needed for the file system representation
+    //  1. Get the exact buffer size needed for the file system representation
     CFIndex maxLength = CFStringGetMaximumSizeOfFileSystemRepresentation(cfString);
 
-    //   2. Allocate a buffer to store the raw file system bytes
+    //  2. Allocate a buffer to store the raw file system bytes
     std::vector<char> buffer(maxLength);
 
-    //   3. Extract the file system representation directly into the buffer
+    //  3. Extract the file system representation directly into the buffer
     if (CFStringGetFileSystemRepresentation(cfString, buffer.data(), buffer.size())){
         return std::filesystem::path(buffer.data());
     }
@@ -132,7 +132,7 @@ Path application_install_path(){
     return application_binary_directory();
 }
 Path application_scratch_path(){
-    //   1. Replicate Home folder resolution (~/)
+    //  1. Replicate Home folder resolution (~/)
     const char* home_env = std::getenv("HOME");
     Filesystem::Path app_support_path;
 
@@ -142,17 +142,17 @@ Path application_scratch_path(){
         app_support_path = Filesystem::current_path();
     }
 
-    //   2. Replicate standard macOS AppDataLocation structure programmatically
+    //  2. Replicate standard macOS AppDataLocation structure programmatically
     std::string app_name = get_macos_executable_name();
     app_support_path = app_support_path / "Library" / "Application Support" / app_name;
 
-    //   3. Append your profile path
+    //  3. Append your profile path
     if (!g_startup_profile.empty()){
         app_support_path /= "Profiles";
         app_support_path /= g_startup_profile;
     }
 
-    //   4. Create directory structure
+    //  4. Create directory structure
     Filesystem::create_directories(app_support_path);
 
     return app_support_path.string() + "/";
