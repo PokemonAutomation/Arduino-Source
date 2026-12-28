@@ -134,7 +134,7 @@ void WattFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerConte
     }else{
         //  First subdivide the number of skips into batches of 60 because the roll_den function only goes up to 60.
         for (uint32_t c = 0; c < SKIPS; c++){
-            env.log("Fetch Attempts: " + tostr_u_commas(c));
+            env.log_info("Fetch Attempts: " + tostr_u_commas(c));
 
             home_roll_date_enter_game_autorollback(env.console, context, year);
             pbf_mash_button(context, BUTTON_B, 720ms);

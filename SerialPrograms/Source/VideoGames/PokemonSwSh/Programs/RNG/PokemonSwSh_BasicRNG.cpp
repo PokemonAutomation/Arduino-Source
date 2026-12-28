@@ -28,7 +28,7 @@ Xoroshiro128PlusState find_rng_state(
     for (size_t i = 0; i < 128; i++){
         context.wait_for_all_requests();
         std::string text = std::to_string(i + 1) + "/128";
-        stream.log("RNG: Attack animation " + text);
+        stream.log_info("RNG: Attack animation " + text);
         OrbeetleAttackAnimationDetector::Detection detection = detector.run(save_screenshots, log_image_values);
         uint64_t last_bit = 0;
         switch (detection){
@@ -61,8 +61,8 @@ Xoroshiro128PlusState find_rng_state(
     for (size_t j = 0; j < 128; j++){
         rng.next();
     }
-    stream.log("RNG: state[0] = " + tostr_hex(rng.get_state().s0));
-    stream.log("RNG: state[1] = " + tostr_hex(rng.get_state().s1));
+    stream.log_debug("RNG: state[0] = " + tostr_hex(rng.get_state().s0));
+    stream.log_debug("RNG: state[1] = " + tostr_hex(rng.get_state().s1));
     return rng.get_state();
 }
 
@@ -143,13 +143,13 @@ std::pair<Xoroshiro128PlusState, uint64_t> refind_rng_state_and_animations(
     }
 
     distance += sequence.size();
-    stream.log("RNG: needed " + std::to_string(sequence.size()) + " animations.");
-    stream.log("RNG: new state is " + std::to_string(distance + min_advances) + " advances from last known state.");
+    stream.log_info("RNG: needed " + std::to_string(sequence.size()) + " animations.");
+    stream.log_info("RNG: new state is " + std::to_string(distance + min_advances) + " advances from last known state.");
     for (size_t advance = 0; advance < distance; advance++){
         rng.next();
     }
-    stream.log("RNG: state[0] = " + tostr_hex(rng.get_state().s0));
-    stream.log("RNG: state[1] = " + tostr_hex(rng.get_state().s1));
+    stream.log_debug("RNG: state[0] = " + tostr_hex(rng.get_state().s0));
+    stream.log_debug("RNG: state[1] = " + tostr_hex(rng.get_state().s1));
 
     return { rng.get_state(), sequence.size() };
 }
@@ -166,7 +166,7 @@ void do_rng_advances(
     for (size_t i = 0; i < advances; i++){
         if ((i + 1) % 10 == 0){
             std::string text = std::to_string(i + 1) + "/" + std::to_string(advances);
-            stream.log("RNG advance: " + text);
+            stream.log_info("RNG advance: " + text);
             stream.overlay().add_log("Advancing: " + text, COLOR_GREEN);
         }
         pbf_press_button(

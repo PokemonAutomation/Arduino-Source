@@ -23,14 +23,14 @@ bool connect_to_internet_with_inference(
     Milliseconds post_wait_time,
     Milliseconds timeout_ticks
 ){
-    stream.log("Connecting to internet...");
+    stream.log_info("Connecting to internet...");
     //  Enter Y-COMM.
     bool ok = true;
 //    cout << "Waiting for Y-COMM to open..." << endl;
     for (size_t attempts = 0;;){
         YCommMenuWatcher detector(true);
         if (detector.detect(stream.video().snapshot())){
-            stream.log("Y-COMM detected.");
+            stream.log_debug("Y-COMM detected.");
             break;
         }
 
@@ -42,10 +42,10 @@ bool connect_to_internet_with_inference(
             {detector}
         );
         if (result == 0){
-            stream.log("Y-COMM detected.");
+            stream.log_debug("Y-COMM detected.");
             break;
         }
-        stream.log("Failed to detect Y-COMM.", COLOR_RED);
+        stream.log_warning("Failed to detect Y-COMM.");
 
         attempts++;
         if (attempts >= 9){
@@ -78,9 +78,9 @@ bool connect_to_internet_with_inference(
             {{detector}}
         );
         if (result == 0){
-            stream.log("Y-COMM no longer detected. Assume done connected to internet.");
+            stream.log_info("Y-COMM no longer detected. Assume done connected to internet.");
         }else{
-            stream.log("Failed to see Y-COMM go away after timeout.", COLOR_RED);
+            stream.log_warning("Failed to see Y-COMM go away after timeout.");
             ok = false;
         }
     }

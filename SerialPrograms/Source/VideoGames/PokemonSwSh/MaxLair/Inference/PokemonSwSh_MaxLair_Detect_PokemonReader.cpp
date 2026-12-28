@@ -176,7 +176,7 @@ ImageMatch::ImageMatchResult read_pokemon_sprite_set(
     //  Try with exact matcher.
     if (allow_exact_match_fallback){
         if (result.results.size() != 1 || result.results.begin()->first > SpeciesReadDatabase::RETRY_ALPHA){
-            logger.log("Retrying with exact sprite matcher...");
+            logger.debug("Retrying with exact sprite matcher...");
             max_alpha = SpeciesReadDatabase::EXACT_MAX_ALPHA;
             result = database.exact_sprite_reader->match(
                 screen, box,
@@ -242,7 +242,7 @@ ImageMatch::ImageMatchResult read_pokemon_sprite_set_with_item(
 
     //  Try with exact matcher.
     if (result.results.empty() || result.results.begin()->first > SpeciesReadDatabase::RETRY_ALPHA){
-        logger.log("Retrying with left-side exact sprite matcher...");
+        logger.debug("Retrying with left-side exact sprite matcher...");
         max_alpha = SpeciesReadDatabase::EXACT_MAX_ALPHA;
         ImageFloatBox half_box = box;
         half_box.width /= 2;
@@ -284,17 +284,17 @@ std::string read_pokemon_sprite_with_item(
         return "";
     }
     if (iter->first > SpeciesReadDatabase::CROPPED_MAX_ALPHA){
-        logger.log("No good sprite match found.", COLOR_RED);
+        logger.warning("No good sprite match found.");
         return "";
     }
     if (result.results.size() > 2){
-        logger.log("Multiple \"ok\" sprite matches with no clear winner.", COLOR_RED);
+        logger.warning("Multiple \"ok\" sprite matches with no clear winner.");
         return "";
     }
 
     const std::map<std::string, Pokemon>& RENTALS = all_rental_pokemon();
     if (RENTALS.find(iter->second) == RENTALS.end()){
-        logger.log("Read " + STRING_POKEMON + " sprite is not a valid rental.", COLOR_RED);
+        logger.warning("Read " + STRING_POKEMON + " sprite is not a valid rental.");
         return "";
     }
 
@@ -345,7 +345,7 @@ std::string read_pokemon_name_sprite(
     //  No hit on sprite. Use OCR.
     if (!sprite_hit){
         std::string ret = ocr_unique ? *ocr_slugs.begin() : "";
-        logger.log("Failed to read sprite. Using OCR result: " + ret, COLOR_RED);
+        logger.warning("Failed to read sprite. Using OCR result: " + ret);
 //        dump_image(logger, screen, "MaxLair-read_name_sprite");
         return ret;
     }
@@ -353,7 +353,7 @@ std::string read_pokemon_name_sprite(
     //  No hit on OCR. Use sprite.
     if (!ocr_hit){
         std::string ret = sprite_hit ? std::move(iter->second) : "";
-        logger.log("Failed to read name. Using sprite result: " + ret, COLOR_RED);
+        logger.warning("Failed to read name. Using sprite result: " + ret);
         ocr_watchdog.push_result(false);
 //        dump_image(logger, screen, "MaxLair-read_name_sprite");
         return ret;
@@ -367,7 +367,7 @@ std::string read_pokemon_name_sprite(
         }
     }
     if (!common.empty()){
-        logger.log("Sprite and OCR agree. Picking best one: " + common.begin()->second, COLOR_BLUE);
+        logger.debug("Sprite and OCR agree. Picking best one: " + common.begin()->second, COLOR_BLUE);
         return std::move(common.begin()->second);
     }
 
@@ -375,19 +375,19 @@ std::string read_pokemon_name_sprite(
 
     //  If there is only one sprite match, use it.
     if (result.results.size() == 1){
-        logger.log("Sprite and OCR disagree. Attempt to arbitrate... Picking: " + result.results.begin()->second, COLOR_RED);
+        logger.warning("Sprite and OCR disagree. Attempt to arbitrate... Picking: " + result.results.begin()->second);
         ocr_watchdog.push_result(false);
         return std::move(result.results.begin()->second);
     }
 
     //  If there is only one OCR match, use it.
     if (ocr_slugs.size() == 1){
-        logger.log("Sprite and OCR disagree. Attempt to arbitrate... Picking: " + *ocr_slugs.begin(), COLOR_RED);
+        logger.warning("Sprite and OCR disagree. Attempt to arbitrate... Picking: " + *ocr_slugs.begin());
         return *ocr_slugs.begin();
     }
 
     //  At this point, both OCR and sprites have multiple items in completely disjoint sets.
-    logger.log("Sprite and OCR disagree so badly that no arbitration will be attempted.", COLOR_RED);
+    logger.warning("Sprite and OCR disagree so badly that no arbitration will be attempted.");
     ocr_watchdog.push_result(false);
 
     dump_image(logger, MODULE_NAME, "MaxLair-read_name_sprite", screen);

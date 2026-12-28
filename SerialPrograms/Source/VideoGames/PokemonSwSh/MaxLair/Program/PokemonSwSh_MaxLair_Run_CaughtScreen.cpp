@@ -42,7 +42,7 @@ StateMachineAction process_entrance(
     WallClock start = current_time();
     while (true){
         if (current_time() - start > std::chrono::seconds(60)){
-            stream.log("Unable to find entrance after 60 seconds.", COLOR_RED);
+            stream.log_warning("Unable to find entrance after 60 seconds.");
             runtime.session_stats.add_error();
             dump_image(stream.logger(), MODULE_NAME, stream.video(), "FailedToDetectEntrance");
             return StateMachineAction::RESET_RECOVER;
@@ -77,26 +77,26 @@ StateMachineAction process_entrance(
         switch (ret){
         case 0:
         case 1:
-            stream.log("Detected entrance.");
+            stream.log_info("Detected entrance.");
             return StateMachineAction::KEEP_GOING;
         case 2:
-            stream.log("Detected prompt.");
+            stream.log_debug("Detected prompt.");
             pbf_press_button(context, BUTTON_A, 80ms, 320ms);
             break;
         case 3:
-            stream.log("Detected dialog triangle.");
+            stream.log_debug("Detected dialog triangle.");
             pbf_press_button(context, BUTTON_B, 80ms, 320ms);
             break;
         case 4:
-            stream.log("Detected dialog box.");
+            stream.log_debug("Detected dialog box.");
             pbf_press_button(context, BUTTON_B, 80ms, 320ms);
             break;
         case 5:
-            stream.log("Detected receive " + Pokemon::STRING_POKEMON + ".");
+            stream.log_debug("Detected receive " + Pokemon::STRING_POKEMON + ".");
             pbf_press_button(context, BUTTON_B, 80ms, 320ms);
             break;
         default:
-            stream.log("No recognized state after 10 seconds.", COLOR_RED);
+            stream.log_warning("No recognized state after 10 seconds.");
             pbf_press_button(context, BUTTON_B, 80ms, 320ms);
             pbf_press_button(context, BUTTON_X, 80ms, 320ms);   //  In case we landed in the nickname menu.
         }
@@ -113,7 +113,7 @@ StateMachineAction process_entrance(
         {entrance_detector}
     );
     if (ret < 0){
-        stream.log("Unable to find entrance after 60 seconds.", COLOR_RED);
+        stream.log_warning("Unable to find entrance after 60 seconds.");
         runtime.session_stats.add_error();
         dump_image(stream.logger(), MODULE_NAME, stream.video(), "FailedToDetectEntrance");
         return StateMachineAction::RESET_RECOVER;
@@ -212,7 +212,7 @@ StateMachineAction run_caught_screen(
 
     switch (action){
     case CaughtScreenAction::STOP_PROGRAM:
-        console.log("Stopping program...", COLOR_PURPLE);
+        console.log_info("Stopping program...", COLOR_PURPLE);
         synchronize_caught_screen(console_index, console, context, state_tracker);
         return StateMachineAction::STOP_PROGRAM;
 
@@ -221,7 +221,7 @@ StateMachineAction run_caught_screen(
             runtime.path_stats.clear();
         }
         if (shinies.empty() || shinies[0] == 3){
-            console.log("Quitting back to entrance.", COLOR_PURPLE);
+            console.log_info("Quitting back to entrance.", COLOR_PURPLE);
             tracker.leave_summary();
             synchronize_caught_screen(console_index, console, context, state_tracker);
             pbf_press_dpad(context, DPAD_DOWN, 80ms, 400ms);
@@ -229,7 +229,7 @@ StateMachineAction run_caught_screen(
             pbf_press_button(context, BUTTON_A, 80ms, 920ms);
             return process_entrance(runtime, console, context, entrance);
         }else{
-            console.log("Taking non-boss shiny and returning to entrance...", COLOR_BLUE);
+            console.log_info("Taking non-boss shiny and returning to entrance...", COLOR_BLUE);
             tracker.scroll_to(shinies[0]);
             tracker.enter_summary();    //  Enter summary to verify you're on the right mon.
             tracker.leave_summary();
@@ -247,7 +247,7 @@ StateMachineAction run_caught_screen(
         }
 
     case CaughtScreenAction::RESET:
-        console.log("Resetting game...", COLOR_BLUE);
+        console.log_info("Resetting game...", COLOR_BLUE);
         synchronize_caught_screen(console_index, console, context, state_tracker);
         pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY_SAFE0);
         reset_game_from_home_with_inference(

@@ -29,7 +29,7 @@ Health read_in_battle_hp_box(Logger& logger, const ImageViewRGB32& sprite, const
     ImageStats stats = image_stats(sprite);
 //    cout << stats.average << stats.stddev << endl;
     if (is_solid(stats, {0., 0.389943, 0.610057})){
-        logger.log("HP Read: Dead", COLOR_BLUE);
+        logger.debug("HP Read: Dead", COLOR_BLUE);
         return {0, 1};
     }
     double hp = read_hp_bar(logger, hp_bar);
@@ -154,7 +154,7 @@ int8_t read_pp_text(Logger& logger, const ImageViewRGB32& image){
         }
     }
     if (!ok){
-        logger.log("OCR Result: Invalid text ratio.", COLOR_RED);
+        logger.warning("OCR Result: Invalid text ratio.");
         return -1;
     }
 
@@ -173,7 +173,7 @@ int8_t read_pp_text(Logger& logger, const ImageViewRGB32& image){
     }
     str += "\" -> (";
     str += pp < 0 ? "? PP)" : std::to_string((int)pp) + " PP)";
-    logger.log(str, pp < 0 ? COLOR_RED : COLOR_BLUE);
+    logger.debug(str, pp < 0 ? COLOR_RED : COLOR_BLUE);
 
     return pp;
 }

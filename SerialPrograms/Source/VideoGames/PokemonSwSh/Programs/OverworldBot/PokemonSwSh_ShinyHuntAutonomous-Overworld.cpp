@@ -247,11 +247,11 @@ bool ShinyHuntAutonomousOverworld::find_encounter(
 
             switch (result){
             case 0:
-                stream.log("Unexpected Battle.", COLOR_RED);
+                stream.log_warning("Unexpected Battle.");
                 run_away(stream, context, EXIT_BATTLE_TIMEOUT0);
                 return false;
             case 1:
-                stream.log("Battle started!");
+                stream.log_info("Battle started!");
                 return true;
             }
         }
@@ -262,18 +262,17 @@ bool ShinyHuntAutonomousOverworld::find_encounter(
 //        env.log("target: " + std::to_string(target.first));
 
         if (target.first < 0){
-            stream.log("No targets found.", COLOR_ORANGE);
+            stream.log_info("No targets found.", COLOR_ORANGE);
             continue;
         }
         if (target.first > MAX_TARGET_ALPHA){
-            stream.log(
+            stream.log_debug(
                 std::string("Target too Weak: ") +
                 (target.second.mark == OverworldMark::EXCLAMATION_MARK ? "Exclamation" : "Question") +
                 " at [" +
                 tostr_default(target.second.delta_x) + " , " +
                 tostr_default(-target.second.delta_y) + "], alpha = " +
-                tostr_default(target.first),
-                COLOR_ORANGE
+                tostr_default(target.first)
             );
             continue;
         }
@@ -290,7 +289,7 @@ bool ShinyHuntAutonomousOverworld::charge_at_target(
     const std::pair<double, OverworldTarget>& target
 ) const{
     OverlayBoxScope target_box(stream.overlay(), target.second.box, COLOR_YELLOW);
-    stream.log(
+    stream.log_debug(
         std::string("Best Target: ") +
         (target.second.mark == OverworldMark::EXCLAMATION_MARK ? "Exclamation" : "Question") +
         " at [" +
@@ -304,7 +303,7 @@ bool ShinyHuntAutonomousOverworld::charge_at_target(
     double stick_x = trajectory.joystick_fx;
     double stick_y = trajectory.joystick_fy;
     double angle = std::atan2(stick_y, stick_x) * 57.295779513082320877;
-    stream.log(
+    stream.log_debug(
         "Trajectory: Distance = " + std::to_string(trajectory.distance_in_millis.count()) +
         "ms, Direction = " + tostr_default(angle) + " degrees"
     );
@@ -353,10 +352,10 @@ bool ShinyHuntAutonomousOverworld::charge_at_target(
 
     switch (result){
     case 0:
-        stream.log("Unexpected Battle.", COLOR_RED);
+        stream.log_warning("Unexpected Battle.");
         return true;
     case 1:
-        stream.log("Battle started!");
+        stream.log_info("Battle started!");
         return true;
     default:
         return false;

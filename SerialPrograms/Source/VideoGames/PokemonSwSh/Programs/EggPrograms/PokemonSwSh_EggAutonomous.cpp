@@ -225,7 +225,7 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
         );
     }
 
-    env.log("Starting with " + std::to_string(num_eggs_in_party) + " eggs in the party and " + 
+    env.log_info("Starting with " + std::to_string(num_eggs_in_party) + " eggs in the party and " + 
         std::to_string(num_eggs_in_column_0) + " eggs in the first box column.");
 
     // select top Pokemon in party
@@ -259,7 +259,7 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
     while(m_num_pokemon_kept < MAX_KEEPERS){
         try{
             if (TOUCH_DATE_INTERVAL.ok_to_touch_now()){
-                env.log("Touching date to prevent rollover.");
+                env.log_info("Touching date to prevent rollover.");
                 env.console.overlay().add_log("Touching date", COLOR_WHITE);
                 go_home(env.console, context);
                 touch_date_from_home(env.console, context, ConsoleSettings::instance().SETTINGS_TO_HOME_DELAY0);
@@ -270,7 +270,7 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
             if (run_batch(env, context, stats)){
                 break;
             }
-            env.log("stats: " + stats.to_str(StatsTracker::DISPLAY_ON_SCREEN));
+            env.log_info("stats: " + stats.to_str(StatsTracker::DISPLAY_ON_SCREEN));
             // We successfully finish one egg loop iteration without any error thrown.
             // So we reset the failure counter.
             consecutive_failures = 0;
@@ -348,7 +348,7 @@ bool EggAutonomous::run_batch(
     // - bike loops of LOOPS_PER_FETCH times. Bike loops begin at lady or nursery front door, end at lady.
     // - if not enough eggs fetched, talk to lady to try fetching an egg.
     while (num_eggs_hatched < 5 || num_eggs_retrieved < total_eggs_to_fetch){
-        env.log("Eggs hatched: " + std::to_string(num_eggs_hatched) +
+        env.log_info("Eggs hatched: " + std::to_string(num_eggs_hatched) +
             "/5. Eggs fetched: " + std::to_string(num_eggs_retrieved) + "/" + std::to_string(total_eggs_to_fetch));
 
         // NOTE: the egg hatching detector cannot be constantly running, 
@@ -358,7 +358,7 @@ bool EggAutonomous::run_batch(
         switch(phase){
         case EggAutoPhase::BIKE_LOOP:{
             env.console.overlay().add_log("Loop " + std::to_string(total_bike_loop_count+1), COLOR_WHITE);
-            env.console.log("Bike Loop " + std::to_string(total_bike_loop_count+1));
+            env.console.log_info("Bike Loop " + std::to_string(total_bike_loop_count+1));
             bool hatch_detected = run_bike_loop(env, context);
             if (hatch_detected){
                 phase = EggAutoPhase::HATCHING;
@@ -379,7 +379,7 @@ bool EggAutonomous::run_batch(
                 if (num_eggs_retrieved < total_eggs_to_fetch){
                     phase = EggAutoPhase::FETCH_EGG;
                 }else{
-                    env.log("Done retrieving eggs. Resume bike loop to hatch eggs.");
+                    env.log_info("Done retrieving eggs. Resume bike loop to hatch eggs.");
                     // done retrieving eggs
                     // resume hatching eggs if needed
                     phase = EggAutoPhase::BIKE_LOOP;
@@ -388,7 +388,7 @@ bool EggAutonomous::run_batch(
             continue;
         }
         case EggAutoPhase::HATCHING:{
-            env.console.log("Hatching egg.");
+            env.console.log_info("Hatching egg.");
             num_eggs_hatched = hatch_routine(env, context, stats, num_eggs_hatched);
             // env.log("Hatched eggs " + std::to_string(num_eggs_hatched) + "/5");
             env.console.overlay().add_log("Found egg " + std::to_string(num_eggs_retrieved) + "/" + std::to_string(total_eggs_to_fetch), COLOR_WHITE);
@@ -396,7 +396,7 @@ bool EggAutonomous::run_batch(
             continue;
         }
         case EggAutoPhase::FLY_RESET:{
-            env.console.log("Call flying taxi to reset position.");
+            env.console.log_info("Call flying taxi to reset position.");
             const bool fly_from_overworld = true;
             bool hatch_detected = call_flying_taxi(env, context, fly_from_overworld);
             if (hatch_detected){
@@ -407,7 +407,7 @@ bool EggAutonomous::run_batch(
             continue;
         }
         case EggAutoPhase::FETCH_EGG:{
-            env.console.log("Talk to lady to fetch egg.");
+            env.console.log_info("Talk to lady to fetch egg.");
             EggFetchResult fetch_result = talk_to_lady_to_fetch_egg(env, context, stats);
             if (fetch_result.hatch_detected){
                 phase = EggAutoPhase::HATCHING;
@@ -497,7 +497,7 @@ bool EggAutonomous::run_bike_loop(
             }
         );
         if (ret2 == 0){
-            env.console.log("Hatching detected during bike loop.");
+            env.console.log_info("Hatching detected during bike loop.");
             return true;
         }else{
             OperationFailedExceptionWithScreenshot::fire(
@@ -516,9 +516,9 @@ void EggAutonomous::exceed_bike_loop_limit(
     ProControllerContext& context,
     size_t max_bike_loop_count
 ){
-    env.console.log("Reached max number of bike loops " + std::to_string(max_bike_loop_count));
+    env.console.log_info("Reached max number of bike loops " + std::to_string(max_bike_loop_count));
     env.console.overlay().add_log("Error: max loops " + std::to_string(max_bike_loop_count), COLOR_WHITE);
-    env.console.log("Take a screenshot of party to debug.");
+    env.console.log_info("Take a screenshot of party to debug.");
     // Now take a photo at the player's party for dumping debug info:
     // Enter Rotom Phone menu
     menus_to_mainmenu(env.console, context);
@@ -599,10 +599,10 @@ bool EggAutonomous::call_flying_taxi(
             env.console.overlay().add_log("Call Flying Taxi", COLOR_WHITE);
             if (fly_from_overworld){
                 // Open menu
-                env.log("Fly from overworld to reset position");
+                env.log_info("Fly from overworld to reset position");
                 menus_to_mainmenu(env.console, context);
             }else{
-                env.log("Fly from menu to reset position");
+                env.log_info("Fly from menu to reset position");
             }
 
             navigate_to_menu_app(env.console, context, TOWN_MAP_APP_INDEX);            
@@ -612,7 +612,7 @@ bool EggAutonomous::call_flying_taxi(
 
     bool hatch_detected = ret == 0;
     if (hatch_detected){
-        env.console.log("Hatching detected while trying to call flying taxi.");
+        env.console.log_info("Hatching detected while trying to call flying taxi.");
     }else {
         fly_home(context, false);
         mash_B_until_y_comm_icon(env.console, context, "Cannot detect end of flying taxi animation.");
@@ -651,7 +651,7 @@ EggFetchResult EggAutonomous::talk_to_lady_to_fetch_egg(
     ProControllerContext& context,
     EggAutonomous_Descriptor::Stats& stats
 ){
-    env.log("Fetching egg");
+    env.log_info("Fetching egg");
     stats.m_fetch_attempts++;
     env.update_stats();
 
@@ -681,11 +681,11 @@ EggFetchResult EggAutonomous::talk_to_lady_to_fetch_egg(
         );
         switch (ret){
         case 0: // overworld
-            env.log("Detected Overworld...", COLOR_BLUE);
+            env.log_debug("Detected Overworld...", COLOR_BLUE);
             seen_overworld++;
             if (seen_overworld > 10){
                 // No NPC found
-                env.log("Stuck in Overworld. Daycare lady not found.", COLOR_BLUE);
+                env.log_info("Stuck in Overworld. Daycare lady not found.", COLOR_BLUE);
                 return EggFetchResult{
                     .found_egg = false,
                     .hatch_detected = false,
@@ -695,18 +695,18 @@ EggFetchResult EggAutonomous::talk_to_lady_to_fetch_egg(
             pbf_press_button(context, BUTTON_A, 160ms, 100ms);
             continue;            
         case 1: // egg_arrow_detector
-            env.log("Found egg");            
+            env.log_info("Found egg");            
             found_egg = true;
             // Press A to get the egg
             ssf_press_button(context, BUTTON_A, 320ms, 160ms);
             continue;        
         case 2: // black_dialog
             if (found_egg){
-                env.log("Received egg");
+                env.log_info("Received egg");
                 egg_status_known = true;  // break the loop. then mash B
 
             }else{ // this black dialog might actually be a hatching egg.
-                env.log("Hatching detected while trying to talk to lady to fetch egg.");
+                env.log_info("Hatching detected while trying to talk to lady to fetch egg.");
                 return EggFetchResult{
                     .found_egg = false,
                     .hatch_detected = true,
@@ -715,11 +715,11 @@ EggFetchResult EggAutonomous::talk_to_lady_to_fetch_egg(
             }
             continue;
         case 3: // white_dialog
-            env.log("Detected dialog box...", COLOR_BLUE);
+            env.log_debug("Detected dialog box...", COLOR_BLUE);
             pbf_press_button(context, BUTTON_A, 160ms, 40ms);
             continue;            
         case 4: // no_egg_arrow_detector
-            env.log("No egg");
+            env.log_info("No egg");
             env.console.overlay().add_log("No egg", COLOR_WHITE);
             found_egg = false;
             egg_status_known = true;  // break the loop. then mash B
@@ -778,7 +778,7 @@ bool EggAutonomous::process_hatched_pokemon(
     EggAutonomous_Descriptor::Stats& stats,
     bool need_taxi
 ){
-    env.log("Checking hatched pokemon.");
+    env.log_info("Checking hatched pokemon.");
     env.console.overlay().add_log("Checking hatched pokemon", COLOR_WHITE);
 
     menus_to_boxsystem(env.console, context);
@@ -834,7 +834,7 @@ bool EggAutonomous::process_hatched_pokemon(
 
             bool shiny = shiny_symbol.detect(screen);
             if (shiny){
-                env.log("Pokemon " + std::to_string(i_hatched) + " is shiny!", COLOR_BLUE);
+                env.log_info("Pokemon " + std::to_string(i_hatched) + " is shiny!", COLOR_BLUE);
                 env.console.overlay().add_log("Pokemon " + std::to_string(i_hatched+1) + "/5 is shiny!", COLOR_YELLOW);
                 stats.m_shinies++;
                 env.update_stats();
@@ -846,7 +846,7 @@ bool EggAutonomous::process_hatched_pokemon(
                     screen
                 );
             }else{
-                env.log("Pokemon " + std::to_string(i_hatched) + " is not shiny.", COLOR_PURPLE);
+                env.log_info("Pokemon " + std::to_string(i_hatched) + " is not shiny.", COLOR_PURPLE);
                 env.console.overlay().add_log("Pokemon " + std::to_string(i_hatched+1) + "/5 not shiny", COLOR_WHITE);
             }
             // Note: we assume the pokemon storage UI is in the state of judging pokemon stats.
@@ -854,8 +854,8 @@ bool EggAutonomous::process_hatched_pokemon(
             
             IvJudgeReader::Results IVs = iv_reader.read(env.console, screen);
             StatsHuntGenderFilter gender = gender_detector.detect(screen);
-            env.log(IVs.to_string(), COLOR_GREEN);
-            env.log("Gender: " + gender_to_string(gender), COLOR_GREEN);
+            env.log_info(IVs.to_string(), COLOR_GREEN);
+            env.log_info("Gender: " + gender_to_string(gender), COLOR_GREEN);
             NatureReader::Results nature = nature_detector.read(env.console.logger(), screen);
 
             StatsHuntAction action = FILTERS0.get_action(shiny, gender, nature.nature, IVs);
@@ -873,12 +873,12 @@ bool EggAutonomous::process_hatched_pokemon(
             };
             switch (action){
             case StatsHuntAction::StopProgram:
-                env.log("Program stop requested...");
+                env.log_info("Program stop requested...");
                 env.console.overlay().add_log("Request program stop", COLOR_WHITE);
                 send_keep_notification();
                 return true;
             case StatsHuntAction::Keep:
-                env.log("Moving Pokemon to keep box...", COLOR_BLUE);
+                env.log_info("Moving Pokemon to keep box...", COLOR_BLUE);
                 m_num_pokemon_kept++;
                 env.console.overlay().add_log("Keep pokemon " + std::to_string(m_num_pokemon_kept) + "/" + std::to_string(MAX_KEEPERS), COLOR_YELLOW);
                 send_keep_notification();
@@ -917,7 +917,7 @@ bool EggAutonomous::process_hatched_pokemon(
                 box_scroll(context, DPAD_DOWN);
                 
                 if (m_num_pokemon_kept >= MAX_KEEPERS){
-                    env.log("Max keepers reached. Stopping program...");
+                    env.log_info("Max keepers reached. Stopping program...");
                     env.console.overlay().add_log("Max Keepers reached.", COLOR_WHITE);
                     // Stopping here skips the save at the end of the batch, so save now
                     // or the last kept pokemon is lost if the game is reset.
@@ -929,7 +929,7 @@ bool EggAutonomous::process_hatched_pokemon(
                 }
                 break;
             case StatsHuntAction::Discard:
-                env.log("Releasing Pokemon...", COLOR_PURPLE);
+                env.log_info("Releasing Pokemon...", COLOR_PURPLE);
                 env.console.overlay().add_log("Release Pokemon", COLOR_WHITE);
 
                 // ssf_press_button2(context, BUTTON_A, 60, 10);

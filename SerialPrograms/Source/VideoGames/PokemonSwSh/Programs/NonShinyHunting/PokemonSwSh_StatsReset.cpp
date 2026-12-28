@@ -140,9 +140,9 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 {{detector}}
             );
             if (result == 0){
-                env.log(STRING_POKEMON + " receive menu detected.", COLOR_PURPLE);
+                env.log_info(STRING_POKEMON + " receive menu detected.", COLOR_PURPLE);
             }else{
-                env.log(STRING_POKEMON + " receive menu timed out.", COLOR_RED);
+                env.log_warning(STRING_POKEMON + " receive menu timed out.");
             }
         }
         stats.attempts++;
@@ -182,7 +182,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
 
     stats.matches++;
     env.update_stats();
-    env.log("Result Found!", COLOR_BLUE);
+    env.log_info("Result Found!", COLOR_BLUE);
 
     pbf_wait(context, 5000ms);
     pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 5000ms);

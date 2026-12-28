@@ -78,7 +78,7 @@ int16_t move_to_ball(
         return 0;
     }
     if (ret > 0){
-        stream.log("Fast ball scrolling overshot by " + std::to_string(ret) + " slot(s).", COLOR_RED);
+        stream.log_warning("Fast ball scrolling overshot by " + std::to_string(ret) + " slot(s).");
     }
     uint16_t quantity = reader.read_quantity(stream.video().snapshot());
     return quantity == 0 ? -1 : quantity;
@@ -123,20 +123,20 @@ CatchResults throw_balls(
         switch (result){
         case 0:
             if (current_time() < start + std::chrono::seconds(5)){
-                stream.log("BasicCatcher: Unable to throw ball.", COLOR_RED);
+                stream.log_warning("BasicCatcher: Unable to throw ball.");
                 return {CatchResult::CANNOT_THROW_BALL, balls_used};
             }
-            stream.log("BasicCatcher: Failed to catch.", COLOR_ORANGE);
+            stream.log_info("BasicCatcher: Failed to catch.", COLOR_ORANGE);
             if (balls_used >= ball_limit){
-                stream.log("Reached the limit of " + std::to_string(ball_limit) + " balls.", COLOR_RED);
+                stream.log_warning("Reached the limit of " + std::to_string(ball_limit) + " balls.");
                 return {CatchResult::BALL_LIMIT_REACHED, balls_used};
             }
             continue;
         case 1:
-            stream.log("BasicCatcher: End of battle detected.", COLOR_PURPLE);
+            stream.log_info("BasicCatcher: End of battle detected.", COLOR_PURPLE);
             return {CatchResult::POKEMON_FAINTED, balls_used};
         default:
-            stream.log("BasicCatcher: Timed out.", COLOR_RED);
+            stream.log_warning("BasicCatcher: Timed out.");
             return {CatchResult::TIMED_OUT, balls_used};
         }
     }
@@ -149,7 +149,7 @@ CatchResults basic_catcher(
     const std::string& ball_slug, uint16_t ball_limit
 ){
     context.wait_for_all_requests();
-    stream.log("Attempting to catch with: " + ball_slug);
+    stream.log_info("Attempting to catch with: " + ball_slug);
 
     CatchResults results = throw_balls(stream, context, language, ball_slug, ball_limit);
     switch (results.result){
@@ -168,7 +168,7 @@ CatchResults basic_catcher(
     //  Wait for end of battle.
 //    console.video().snapshot()->save("test0.png");
     {
-        stream.log("Waiting for black screen end...");
+        stream.log_debug("Waiting for black screen end...");
         BlackScreenOverWatcher black_screen_detector;
         run_until<ProControllerContext>(
             stream, context,
@@ -177,7 +177,7 @@ CatchResults basic_catcher(
             },
             {{black_screen_detector}}
         );
-        stream.log("Waiting for black screen end... Found!");
+        stream.log_debug("Waiting for black screen end... Found!");
     }
 
     //  Look for the orange caught screen.
@@ -196,10 +196,10 @@ CatchResults basic_catcher(
 
         switch (result){
         case 0:
-            stream.log("BasicCatcher: The wild " + STRING_POKEMON + " was caught!", COLOR_BLUE);
+            stream.log_info("BasicCatcher: The wild " + STRING_POKEMON + " was caught!", COLOR_BLUE);
             break;
         default:
-            stream.log("BasicCatcher: The wild " + STRING_POKEMON + " fainted.", COLOR_RED);
+            stream.log_warning("BasicCatcher: The wild " + STRING_POKEMON + " fainted.");
             results.result = CatchResult::POKEMON_FAINTED;
             return results;
         }
@@ -208,7 +208,7 @@ CatchResults basic_catcher(
 //    pbf_wait(context, 5000ms);
 //    console.video().snapshot()->save("test2.png");
     {
-        stream.log("Waiting for black screen end...");
+        stream.log_debug("Waiting for black screen end...");
         BlackScreenOverWatcher black_screen_detector;
         run_until<ProControllerContext>(
             stream, context,
@@ -217,7 +217,7 @@ CatchResults basic_catcher(
             },
             {{black_screen_detector}}
         );
-        stream.log("Waiting for black screen end... Found!");
+        stream.log_debug("Waiting for black screen end... Found!");
     }
 
     results.result = CatchResult::POKEMON_CAUGHT;

@@ -461,13 +461,13 @@ void CramomaticRNG::program(SingleSwitchProgramEnvironment& env, ProControllerCo
 
         //  Touch the date.
         if (TOUCH_DATE_INTERVAL.ok_to_touch_now()){
-            env.log("Touching date to prevent rollover.");
+            env.log_info("Touching date to prevent rollover.");
             ssf_press_button(context, BUTTON_HOME, GameSettings::instance().GAME_TO_HOME_DELAY_SAFE0, 160ms);
             touch_date_from_home(env.console, context, ConsoleSettings::instance().SETTINGS_TO_HOME_DELAY0);
             resume_game_no_interact(env.console, context, ConsoleSettings::instance().TOLERATE_SYSTEM_UPDATE_MENU_FAST);
         }
 
-        env.console.log("Cram-o-matic RNG iteration: " + std::to_string(iteration));
+        env.console.log_info("Cram-o-matic RNG iteration: " + std::to_string(iteration));
         navigate_to_party(env, context);
         context.wait_for_all_requests();
 
@@ -504,7 +504,7 @@ void CramomaticRNG::program(SingleSwitchProgramEnvironment& env, ProControllerCo
 
         CramomaticTarget target = calculate_target(env, rng.get_state(), BALL_TABLE.selected_balls());
         bool sport = target.ball_type == CramomaticBallType::Sport;
-        env.console.log("Needed advances: " + std::to_string(target.needed_advances));
+        env.console.log_info("Needed advances: " + std::to_string(target.needed_advances));
         num_apricorn_one -= sport ? 2 : 4;
         num_apricorn_two -= sport ? 2 : 0;
 

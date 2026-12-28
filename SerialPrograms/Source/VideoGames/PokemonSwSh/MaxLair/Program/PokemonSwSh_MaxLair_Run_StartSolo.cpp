@@ -44,16 +44,16 @@ bool wait_for_a_player(
     );
     switch (result){
     case 0:
-        stream.log("Connected to lobby.");
+        stream.log_info("Connected to lobby.");
         break;
     case 1:
-        stream.log("Detected entrance... Did you get disconnected?", COLOR_RED);
+        stream.log_warning("Detected entrance... Did you get disconnected?");
         return false;
     case 2:
-        stream.log("Detected false start. Did you join the wrong lobby?", COLOR_RED);
+        stream.log_warning("Detected false start. Did you join the wrong lobby?");
         return false;
     default:
-        stream.log("Timed out connecting to lobby.", COLOR_RED);
+        stream.log_warning("Timed out connecting to lobby.");
         return false;
     }
     return true;
@@ -81,13 +81,13 @@ bool wait_for_lobby_ready(
     );
     switch (result){
     case 0:
-        stream.log("Detected lobby ready...");
+        stream.log_debug("Detected lobby ready...");
         return true;
     case 1:
-        stream.log("Detected entrance... Did you get disconnected?", COLOR_RED);
+        stream.log_warning("Detected entrance... Did you get disconnected?");
         return false;
     case 2:
-        stream.log("Detected false start. Did you join the wrong lobby?", COLOR_RED);
+        stream.log_warning("Detected false start. Did you join the wrong lobby?");
         return false;
     }
     return true;
@@ -98,7 +98,7 @@ bool start_adventure(
 ){
     LobbyMinReadyDetector ready_detector(consoles, true);
     if (ready_detector.ready_players(stream.video().snapshot()) < consoles){
-        stream.log("Number of players less than expected. Did someone join the wrong lobby?", COLOR_RED);
+        stream.log_warning("Number of players less than expected. Did someone join the wrong lobby?");
         return false;
     }
 
@@ -119,7 +119,7 @@ bool start_adventure(
     case 0:
         return true;
     default:
-        stream.log("Timed out starting raid.", COLOR_RED);
+        stream.log_warning("Timed out starting raid.");
         return false;
     }
 }
@@ -134,7 +134,7 @@ bool start_raid_self_solo(
     std::shared_ptr<const ImageRGB32>& entrance, size_t boss_slot,
     ReadableQuantity999& ore
 ){
-    stream.log("Entering lobby...");
+    stream.log_info("Entering lobby...");
 
     GlobalState& state = state_tracker[0];
 
@@ -164,7 +164,7 @@ bool start_raid_host_solo(
     const StatsTracker& session_stats,
     ReadableQuantity999& ore
 ){
-    console.log("Entering lobby...");
+    console.log_info("Entering lobby...");
 
     GlobalState& state = state_tracker[0];
 

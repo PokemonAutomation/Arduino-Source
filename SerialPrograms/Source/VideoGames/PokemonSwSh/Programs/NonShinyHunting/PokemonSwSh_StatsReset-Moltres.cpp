@@ -114,7 +114,7 @@ void StatsResetMoltres::program(SingleSwitchProgramEnvironment& env, ProControll
 
     while (true){
         context.wait_for_all_requests();
-        env.log("Wait for moltres to attack you.", COLOR_PURPLE);
+        env.log_info("Wait for moltres to attack you.", COLOR_PURPLE);
         {
             StandardBattleMenuWatcher fight_detector(false);
             int result = run_until<ProControllerContext>(
@@ -127,7 +127,7 @@ void StatsResetMoltres::program(SingleSwitchProgramEnvironment& env, ProControll
                 {{fight_detector}}
             );
             if (result == 0){
-                env.log("New fight detected.", COLOR_PURPLE);
+                env.log_info("New fight detected.", COLOR_PURPLE);
                 pbf_mash_button(context, BUTTON_B, 1000ms);
             }
         }
@@ -143,13 +143,13 @@ void StatsResetMoltres::program(SingleSwitchProgramEnvironment& env, ProControll
         }
 
         context.wait_for_all_requests();
-        env.log("Exit the fight.", COLOR_PURPLE);
+        env.log_info("Exit the fight.", COLOR_PURPLE);
         for (int i = 0; i < 20; i++){
             pbf_press_button(context, BUTTON_B, 80ms, 1000ms);
         }
 
         context.wait_for_all_requests();
-        env.log("Check the stats.", COLOR_PURPLE);
+        env.log_info("Check the stats.", COLOR_PURPLE);
         pbf_press_button(context, BUTTON_X , 80ms, GameSettings::instance().OVERWORLD_TO_MENU_DELAY0);
         pbf_press_dpad  (context, DPAD_UP  , 80ms, 500ms);
         pbf_press_button(context, BUTTON_A , 80ms, 2000ms);
@@ -181,7 +181,7 @@ void StatsResetMoltres::program(SingleSwitchProgramEnvironment& env, ProControll
             );
 
             context.wait_for_all_requests();
-            env.log("Wait for moltres to attack you.", COLOR_PURPLE);
+            env.log_info("Wait for moltres to attack you.", COLOR_PURPLE);
             {
                 StandardBattleMenuWatcher fight_detector(false);
                 int ret = run_until<ProControllerContext>(
@@ -194,7 +194,7 @@ void StatsResetMoltres::program(SingleSwitchProgramEnvironment& env, ProControll
                     {{fight_detector}}
                 );
                 if (ret == 0){
-                    env.log("New fight detected.", COLOR_PURPLE);
+                    env.log_info("New fight detected.", COLOR_PURPLE);
                     pbf_mash_button(context, BUTTON_B, 1000ms);
                     pbf_press_dpad(context, DPAD_UP , 80ms, 1000ms);
                     pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
@@ -205,7 +205,7 @@ void StatsResetMoltres::program(SingleSwitchProgramEnvironment& env, ProControll
             }
 
             context.wait_for_all_requests();
-            env.log("Let's camp.", COLOR_PURPLE);
+            env.log_info("Let's camp.", COLOR_PURPLE);
             pbf_press_button(context, BUTTON_X  , 80ms, GameSettings::instance().OVERWORLD_TO_MENU_DELAY0);
             pbf_press_dpad  (context, DPAD_RIGHT, 80ms, 1000ms);
             pbf_press_dpad  (context, DPAD_DOWN , 80ms, 1000ms);
@@ -215,7 +215,7 @@ void StatsResetMoltres::program(SingleSwitchProgramEnvironment& env, ProControll
             pbf_press_button(context, BUTTON_A  , 80ms, 7000ms);
 
             context.wait_for_all_requests();
-            env.log("Let's save.", COLOR_PURPLE);
+            env.log_info("Let's save.", COLOR_PURPLE);
             pbf_press_button(context, BUTTON_X , 80ms, GameSettings::instance().OVERWORLD_TO_MENU_DELAY0);
             pbf_press_button(context, BUTTON_R , 80ms, 1000ms);
             pbf_press_button(context, BUTTON_A , 80ms, 1000ms);
@@ -223,7 +223,7 @@ void StatsResetMoltres::program(SingleSwitchProgramEnvironment& env, ProControll
         }
     }
 
-    env.log("Result Found!", COLOR_BLUE);
+    env.log_info("Result Found!", COLOR_BLUE);
     stats.matches++;
 
     env.update_stats();

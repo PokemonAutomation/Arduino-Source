@@ -110,7 +110,7 @@ GlobalState GlobalStateTracker::synchronize(
     m_state_epoch++;
 
     time_point timestamp = current_time();
-    logger.log("Synchronizing...", COLOR_MAGENTA);
+    logger.info("Synchronizing...", COLOR_MAGENTA);
 
     m_master_consoles[index] = m_consoles[index];
     m_master_consoles[index].timestamp = timestamp;
@@ -133,7 +133,7 @@ GlobalState GlobalStateTracker::synchronize(
         time_point now = current_time();
         if (now > time_limit){
             m_state_epoch++;
-            logger.log("GlobalStateTracker::synchronize() timed out.", COLOR_RED);
+            logger.warning("GlobalStateTracker::synchronize() timed out.");
             group_clear_status(m_groups[index]);
             update_groups_unprotected();
             return infer_actual_state_unprotected(index);

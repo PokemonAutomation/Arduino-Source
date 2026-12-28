@@ -102,7 +102,7 @@ ShinyType determine_shiny_status(
     double best_star = sparkles.best_star();
     double best_square = sparkles.best_square();
 
-    logger.log(
+    logger.info(
         "ShinyDetector: Overall Alpha = " + tostr_default(alpha) +
         ", Star Alpha = " + tostr_default(best_star) +
         ", Square Alpha = " + tostr_default(best_square),
@@ -110,19 +110,19 @@ ShinyType determine_shiny_status(
     );
 
     if (alpha < GameSettings::instance().SHINY_ALPHA_THRESHOLD){
-        logger.log("ShinyDetector: Not Shiny.", COLOR_PURPLE);
+        logger.info("ShinyDetector: Not Shiny.", COLOR_PURPLE);
         return ShinyType::NOT_SHINY;
     }
     if (best_star > 0 && best_star > best_square){
-        logger.log("ShinyDetector: Detected Star Shiny!", COLOR_BLUE);
+        logger.info("ShinyDetector: Detected Star Shiny!", COLOR_BLUE);
         return ShinyType::STAR_SHINY;
     }
     if (best_square > 0 && best_square > best_star * 2){
-        logger.log("ShinyDetector: Detected Square Shiny!", COLOR_BLUE);
+        logger.info("ShinyDetector: Detected Square Shiny!", COLOR_BLUE);
         return ShinyType::SQUARE_SHINY;
     }
 
-    logger.log("ShinyDetector: Detected Shiny! But ambiguous shiny type.", COLOR_BLUE);
+    logger.info("ShinyDetector: Detected Shiny! But ambiguous shiny type.", COLOR_BLUE);
     return ShinyType::UNKNOWN_SHINY;
 }
 
@@ -138,7 +138,7 @@ ShinyDetectionResult detect_shiny_battle(
         {{tracker}}
     );
     if (result < 0){
-        stream.log("ShinyDetector: Battle menu not found after timeout.", COLOR_RED);
+        stream.log_warning("ShinyDetector: Battle menu not found after timeout.");
         return ShinyDetectionResult{ShinyType::UNKNOWN, 0, std::make_shared<ImageRGB32>()};
     }
     double alpha;

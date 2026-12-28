@@ -31,7 +31,7 @@ std::vector<PathNode> select_path(
     const GlobalState& state,
     size_t player_index
 ){
-    logger.log(
+    logger.debug(
         "Player " + std::to_string(player_index) +
         ": Choosing a path... State =>\n" + state.dump(),
         COLOR_PURPLE
@@ -55,7 +55,7 @@ std::vector<PathNode> select_path(
         }
         str += "\n";
     }
-    logger.log(str);
+    logger.debug(str);
 
     //  Can't do anything since there's no path detection yet.
     return paths[random(0, (int)paths.size() - 1)][0].path_slot;

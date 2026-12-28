@@ -120,7 +120,7 @@ void WattTraderFarmer::buy_one(SingleSwitchProgramEnvironment& env, ProControlle
         context.wait_for(200ms);
         switch (ret){
         case 0:
-            env.log("Detected dialog...", COLOR_BLUE);
+            env.log_debug("Detected dialog...", COLOR_BLUE);
             if (!purchased){
                 stats.failed++;
                 env.update_stats();
@@ -128,14 +128,14 @@ void WattTraderFarmer::buy_one(SingleSwitchProgramEnvironment& env, ProControlle
             pbf_press_button(context, BUTTON_B, 200ms, 800ms);
             return;
         case 1:
-            env.log("Detected item select...", COLOR_BLUE);
+            env.log_debug("Detected item select...", COLOR_BLUE);
             if (purchased){
                 return;
             }
             pbf_press_button(context, BUTTON_A, 200ms, 800ms);
             continue;
         case 2:
-            env.log("Detected quantity select...", COLOR_BLUE);
+            env.log_debug("Detected quantity select...", COLOR_BLUE);
             stats.success++;
             env.update_stats();
             pbf_press_dpad(context, DPAD_DOWN, 200ms, 800ms);
@@ -144,7 +144,7 @@ void WattTraderFarmer::buy_one(SingleSwitchProgramEnvironment& env, ProControlle
             purchased = true;
             continue;
         default:
-            env.log("No recognized state after 5 seconds.", COLOR_RED);
+            env.log_warning("No recognized state after 5 seconds.");
             stats.errors++;
             env.update_stats();
             pbf_mash_button(context, BUTTON_B, 5000ms);

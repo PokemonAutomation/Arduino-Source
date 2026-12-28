@@ -41,7 +41,7 @@ StringSelectDatabase make_name_database(const std::vector<std::string>& slugs){
                 sprite->icon
             ));
         }else{
-            global_logger_tagged().log("No sprite for: " + slug);
+            global_logger_tagged().warning("No sprite for: " + slug);
             database.add_entry(StringSelectEntry(
                 slug,
                 name.display_name()

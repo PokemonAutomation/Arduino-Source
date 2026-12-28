@@ -170,7 +170,7 @@ void GenerateDexModelSession::iterate_species(){
             OCR::WHITE_TEXT_FILTERS()
         );
         if (result.results.empty()){
-            m_stream.log("Unable to read " + STRING_POKEMON + "name.", COLOR_RED);
+            m_stream.log_warning("Unable to read " + STRING_POKEMON + "name.");
             return;
         }
         slug = result.results.begin()->second.token;

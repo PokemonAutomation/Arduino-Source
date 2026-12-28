@@ -52,14 +52,14 @@ void run_path_select(
     std::vector<PathNode> path = select_path(stream.logger(), inferred, player_index);
     uint8_t slot;
     if (path.empty()){
-        stream.log("No available paths due to read errors. Picking left-most path.", COLOR_RED);
+        stream.log_warning("No available paths due to read errors. Picking left-most path.");
         slot = 0;
     }else{
         slot = path[0].path_slot;
     }
     state.last_best_path = std::move(path);
 
-    stream.log("Choosing path " + std::to_string((int)slot) + ".", COLOR_PURPLE);
+    stream.log_info("Choosing path " + std::to_string((int)slot) + ".", COLOR_PURPLE);
 
     for (uint8_t c = 0; c < slot; c++){
         pbf_press_dpad(context, DPAD_RIGHT, 80ms, 400ms);

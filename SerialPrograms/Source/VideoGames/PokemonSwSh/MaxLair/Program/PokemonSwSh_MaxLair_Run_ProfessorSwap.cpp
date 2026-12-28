@@ -41,12 +41,12 @@ void run_professor_swap(
 
     bool swap = should_swap_with_professor(stream.logger(), inferred, player_index);
     if (swap){
-        stream.log("Choosing to swap.", COLOR_PURPLE);
+        stream.log_info("Choosing to swap.", COLOR_PURPLE);
         std::lock_guard<Mutex> lg(runtime.m_delay_lock);
         pbf_press_button(context, BUTTON_A, 200ms, 800ms);
         context.wait_for_all_requests();
     }else{
-        stream.log("Choosing not to swap.", COLOR_PURPLE);
+        stream.log_info("Choosing not to swap.", COLOR_PURPLE);
         pbf_press_button(context, BUTTON_B, 200ms, 800ms);
     }
     context.wait_for_all_requests();
@@ -61,7 +61,7 @@ void run_professor_swap(
             {detector}
         );
         if (result < 0){
-            stream.log("Timed out waiting for black screen.", COLOR_RED);
+            stream.log_warning("Timed out waiting for black screen.");
             return;
         }
     }
@@ -75,12 +75,12 @@ void run_professor_swap(
             INFERENCE_RATE
         );
         if (result < 0){
-            stream.log("Timed out waiting for path screen.", COLOR_RED);
+            stream.log_warning("Timed out waiting for path screen.");
             return;
         }
     }
 
-    stream.log("Found path screen. Reading party...");
+    stream.log_info("Found path screen. Reading party...");
     context.wait_for(std::chrono::milliseconds(100));
 
     VideoSnapshot screen = stream.video().snapshot();

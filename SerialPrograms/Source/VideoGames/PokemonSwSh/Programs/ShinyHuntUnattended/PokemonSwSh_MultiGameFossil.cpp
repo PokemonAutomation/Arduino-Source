@@ -53,7 +53,7 @@ void run_fossil_batch(
         game_slot = 0;
     }
 
-    console.log(
+    console.log_info(
         std::string("Batch:") +
         "\nGame Slot: " + std::to_string(game_slot) +
         "\nUser Slot: " + std::to_string(user_slot) +

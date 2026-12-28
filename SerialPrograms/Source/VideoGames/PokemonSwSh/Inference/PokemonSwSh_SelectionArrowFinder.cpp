@@ -62,15 +62,14 @@ bool is_selection_arrow(const ImageViewRGB32& image, const WaterfillObject& obje
             true
         );
     }catch (InternalProgramError&){
-        global_logger_tagged().log(
+        global_logger_tagged().error(
             "Mismatching matrix and image size.\n"
             "    Image: " + std::to_string(image.width()) + "x" + std::to_string(image.height()) +
             "    Cropped: " + std::to_string(cropped.width()) + "x" + std::to_string(cropped.height()) +
             "    Matrix: " + std::to_string(matrix_width) + "x" + std::to_string(matrix_height) +
             "    Object: " + std::to_string(object.width()) + "x" + std::to_string(object.height()) +
             "    Object X: " + std::to_string(object.min_x) + "-" + std::to_string(object.max_x) +
-            "    Object Y: " + std::to_string(object.min_y) + "-" + std::to_string(object.max_y),
-            COLOR_RED
+            "    Object Y: " + std::to_string(object.min_y) + "-" + std::to_string(object.max_y)
         );
         dump_image(global_logger_tagged(), ProgramInfo(), "is_selection_arrow_size_mismatch", image);
         throw;

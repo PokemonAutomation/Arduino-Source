@@ -26,7 +26,7 @@ CaughtPokemonScreen::CaughtPokemonScreen(VideoStream& stream, ProControllerConte
     , m_total(count_catches(stream.overlay(), stream.video().snapshot()))
 {
     if (m_total == 0 || m_total > 4){
-        stream.log("Detected " + std::to_string(m_total) + " catches. Something is wrong.", COLOR_RED);
+        stream.log_warning("Detected " + std::to_string(m_total) + " catches. Something is wrong.");
     }
 }
 
@@ -133,7 +133,7 @@ void CaughtPokemonScreen::process_detection(Detection detection){
         );
     case SummaryShinySymbolDetector::Detection::NOT_SHINY:
         if (!mon.read){
-            m_stream.log("Not shiny.", COLOR_BLUE);
+            m_stream.log_info("Not shiny.", COLOR_BLUE);
             mon.shiny = false;
             mon.read = true;
         }else if (mon.shiny){
@@ -146,7 +146,7 @@ void CaughtPokemonScreen::process_detection(Detection detection){
         break;
     case SummaryShinySymbolDetector::Detection::SHINY:
         if (!mon.read){
-            m_stream.log("Found shiny!", COLOR_BLUE);
+            m_stream.log_info("Found shiny!", COLOR_BLUE);
             mon.shiny = true;
             mon.read = true;
         }else if (!mon.shiny){

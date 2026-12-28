@@ -119,7 +119,7 @@ StateMachineAction run_state_iteration(
     switch (result){
     case 0:
         if (starting){
-            console.log("Current State: " + STRING_POKEMON + " Select");
+            console.log_info("Current State: " + STRING_POKEMON + " Select");
             run_select_pokemon(
                 console_index,
                 console, context,
@@ -129,7 +129,7 @@ StateMachineAction run_state_iteration(
             );
             return StateMachineAction::KEEP_GOING;
         }else{
-            console.log("Current State: " + STRING_POKEMON + " Swap");
+            console.log_info("Current State: " + STRING_POKEMON + " Swap");
             run_swap_pokemon(
                 console_index,
                 runtime,
@@ -140,19 +140,19 @@ StateMachineAction run_state_iteration(
             return StateMachineAction::KEEP_GOING;
         }
     case 1:
-        console.log("Current State: Path Select");
+        console.log_info("Current State: Path Select");
         run_path_select(env, console_index, console, context, global_state);
         return StateMachineAction::KEEP_GOING;
     case 2:
-        console.log("Current State: Item Select");
+        console.log_info("Current State: Item Select");
         run_item_select(console_index, console, context, global_state);
         return StateMachineAction::KEEP_GOING;
     case 3:
-        console.log("Current State: Professor Swap");
+        console.log_info("Current State: Professor Swap");
         run_professor_swap(console_index, runtime, console, context, global_state);
         return StateMachineAction::KEEP_GOING;
     case 4:
-        console.log("Current State: Move Select");
+        console.log_info("Current State: Move Select");
         return run_move_select(
             env, console_index,
             console, context,
@@ -163,7 +163,7 @@ StateMachineAction run_state_iteration(
             battle_menu.cheer()
         );
     case 5:
-        console.log("Current State: Catch Select");
+        console.log_info("Current State: Catch Select");
         return throw_balls(
             runtime,
             env, console_index,
@@ -174,7 +174,7 @@ StateMachineAction run_state_iteration(
             decider
         );
     case 6:
-        console.log("Current State: Caught Menu");
+        console.log_info("Current State: Caught Menu");
         return run_caught_screen(
             runtime,
             env, console_index,
@@ -183,7 +183,7 @@ StateMachineAction run_state_iteration(
             entrance
         );
     case 7:
-        console.log("Current State: Entrance");
+        console.log_info("Current State: Entrance");
         run_entrance(
             runtime,
             env, console_index,
@@ -193,13 +193,13 @@ StateMachineAction run_state_iteration(
         );
         return StateMachineAction::DONE_WITH_ADVENTURE;
     case 8:
-        console.log("Current State: Frozen Screen", COLOR_RED);
+        console.log_warning("Current State: Frozen Screen");
 //        pbf_mash_button(context, BUTTON_B, 1000ms);
 //        context.wait_for_all_requests();
 //        return StateMachineAction::KEEP_GOING;
         return StateMachineAction::RESET_RECOVER;
     default:
-        console.log("Program hang. No state detected after 5 minutes.", COLOR_RED);
+        console.log_warning("Program hang. No state detected after 5 minutes.");
         dump_image(console.logger(), MODULE_NAME, console.video(), "ProgramHang");
         global_state.mark_as_dead(console_index);
         return StateMachineAction::RESET_RECOVER;

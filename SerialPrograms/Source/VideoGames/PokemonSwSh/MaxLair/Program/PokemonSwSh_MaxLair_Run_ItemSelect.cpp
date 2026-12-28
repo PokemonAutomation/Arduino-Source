@@ -38,7 +38,7 @@ void run_item_select(
     GlobalState inferred = state_tracker.synchronize(stream.logger(), console_index);
 
     int8_t item_index = select_item(stream.logger(), inferred, player_index);
-    stream.log("Choosing item " + std::to_string((int)item_index) + ".", COLOR_PURPLE);
+    stream.log_info("Choosing item " + std::to_string((int)item_index) + ".", COLOR_PURPLE);
 
     if (item_index < 0){
         pbf_press_button(context, BUTTON_B, 80ms, 400ms);

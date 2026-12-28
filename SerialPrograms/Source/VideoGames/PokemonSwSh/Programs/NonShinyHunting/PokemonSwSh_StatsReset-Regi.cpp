@@ -136,7 +136,7 @@ void StatsResetRegi::program(SingleSwitchProgramEnvironment& env, ProControllerC
 
         bool regi_caught = false;
         while (!regi_caught){
-            env.log("Talk to regi.", COLOR_PURPLE);
+            env.log_info("Talk to regi.", COLOR_PURPLE);
             context.wait_for_all_requests();
             {
                 StandardBattleMenuWatcher fight_detector(false);
@@ -150,12 +150,12 @@ void StatsResetRegi::program(SingleSwitchProgramEnvironment& env, ProControllerC
                     {{fight_detector}}
                 );
                 if (result == 0){
-                    env.log("New fight detected, let's begin to throw balls.", COLOR_PURPLE);
+                    env.log_info("New fight detected, let's begin to throw balls.", COLOR_PURPLE);
                     pbf_mash_button(context, BUTTON_B, 1000ms);
                 }
             }
 
-            env.log("Catch regi.", COLOR_PURPLE);
+            env.log_info("Catch regi.", COLOR_PURPLE);
             CatchResults result = basic_catcher(env.console, context, LANGUAGE, BALL_SELECT.slug(), 999);
             switch (result.result){
             case CatchResult::POKEMON_CAUGHT:
@@ -201,7 +201,7 @@ void StatsResetRegi::program(SingleSwitchProgramEnvironment& env, ProControllerC
             }
         }
 
-        env.log("Check the stats.", COLOR_PURPLE);
+        env.log_info("Check the stats.", COLOR_PURPLE);
         for (int i = 0; i < 20; i++){
             pbf_press_button(context, BUTTON_B, 80ms, 1000ms);
         }
@@ -235,7 +235,7 @@ void StatsResetRegi::program(SingleSwitchProgramEnvironment& env, ProControllerC
         }
     }
 
-    env.log("Result Found!", COLOR_BLUE);
+    env.log_info("Result Found!", COLOR_BLUE);
     stats.matches++;
 
     env.update_stats();

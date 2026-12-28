@@ -29,10 +29,10 @@ void run_entrance(
     GlobalState& state = state_tracker[console_index];
 
     if (!state.adventure_started){
-        stream.log("Failed to start raid.", COLOR_RED);
+        stream.log_warning("Failed to start raid.");
         runtime.session_stats.add_error();
     }else if (state.wins == 0){
-        stream.log("Lost on first raid.", COLOR_PURPLE);
+        stream.log_info("Lost on first raid.", COLOR_PURPLE);
         runtime.session_stats.add_run(0);
         if (console_index == runtime.host_index){
             runtime.path_stats.clear();
@@ -54,7 +54,7 @@ void run_entrance(
         
         if (!boss_slug.empty()){
             save_path = runtime.actions.is_in_save_list(boss_slug);
-            stream.log("Boss: " + boss_slug + ", should save: " + (save_path ? "Yes" : "No"), COLOR_BLUE);
+            stream.log_info("Boss: " + boss_slug + ", should save: " + (save_path ? "Yes" : "No"), COLOR_BLUE);
         }
     }else{
         save_path = followed_path;
@@ -80,11 +80,11 @@ void run_entrance(
         );
         switch (ret){
         case 0:
-            stream.log("Detected dialog menu.");
+            stream.log_debug("Detected dialog menu.");
             pbf_press_button(context, BUTTON_B, 80ms, 160ms);
             continue;
         case 1:{
-            stream.log("Detected arrow.");
+            stream.log_debug("Detected arrow.");
             if (!save_path){
                 pbf_press_button(context, BUTTON_B, 80ms, 160ms);
                 continue;
@@ -99,7 +99,7 @@ void run_entrance(
             }
 
             // List of bosses is full, stop the program
-            stream.log("Cannot save path – saved list is full. Stopping program.", COLOR_RED);
+            stream.log_error("Cannot save path – saved list is full. Stopping program.");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::NO_ERROR_REPORT,
                 "Paths list is full. Program stopped.",
@@ -107,7 +107,7 @@ void run_entrance(
             );
         }
         case 2:
-            stream.log("Detected overworld.");
+            stream.log_debug("Detected overworld.");
             return;
         default:
             throw OperationFailedExceptionWithScreenshot(

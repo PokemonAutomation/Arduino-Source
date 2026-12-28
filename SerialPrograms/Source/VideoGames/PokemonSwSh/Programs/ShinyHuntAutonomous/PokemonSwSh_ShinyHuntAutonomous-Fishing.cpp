@@ -148,23 +148,23 @@ void ShinyHuntAutonomousFishing::program(SingleSwitchProgramEnvironment& env, Pr
             );
             switch (result){
             case 0:
-                env.log("Missed a hook.", COLOR_RED);
+                env.log_warning("Missed a hook.");
                 stats.m_misses++;
                 pbf_mash_button(context, BUTTON_B, 2000ms);
                 continue;
             case 1:
-                env.log("Detected hook!", COLOR_PURPLE);
+                env.log_info("Detected hook!", COLOR_PURPLE);
                 ssf_press_button_ptv(context, BUTTON_A, 120ms);
 //                pbf_mash_button(context, BUTTON_A, 1000ms);
                 break;
             case 2:
-                env.log("Unexpected battle menu.", COLOR_RED);
+                env.log_warning("Unexpected battle menu.");
                 stats.add_error();
                 env.update_stats();
                 run_away(env.console, context, EXIT_BATTLE_TIMEOUT0);
                 continue;
             default:
-                env.log("Timed out.", COLOR_RED);
+                env.log_warning("Timed out.");
                 stats.add_error();
                 env.update_stats();
                 pbf_mash_button(context, BUTTON_B, 2000ms);
@@ -172,7 +172,7 @@ void ShinyHuntAutonomousFishing::program(SingleSwitchProgramEnvironment& env, Pr
             }
             context.wait_for(std::chrono::seconds(3));
             if (miss_detector.detect(env.console.video().snapshot())){
-                env.log("False alarm! We actually missed.", COLOR_RED);
+                env.log_warning("False alarm! We actually missed.");
                 stats.m_misses++;
                 pbf_mash_button(context, BUTTON_B, 2000ms);
                 continue;

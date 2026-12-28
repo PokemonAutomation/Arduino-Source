@@ -99,10 +99,10 @@ bool ShinyHuntAutonomousRegigigas2::kill_and_return(VideoStream& stream, ProCont
             pbf_mash_button(context, BUTTON_A, 250ms);
             break;
         case 1:
-            stream.log("Detected overworld.");
+            stream.log_debug("Detected overworld.");
             return true;
         default:
-            stream.log("No state detected after 30 seconds.", COLOR_RED);
+            stream.log_warning("No state detected after 30 seconds.");
             return false;
         }
     }
@@ -133,7 +133,7 @@ void ShinyHuntAutonomousRegigigas2::program(SingleSwitchProgramEnvironment& env,
 
     while (true){
         for (uint8_t pp = REVERSAL_PP; pp > 0; pp--){
-            env.log("Starting Regigigas Encounter: " + tostr_u_commas(stats.encounters() + 1));
+            env.log_info("Starting Regigigas Encounter: " + tostr_u_commas(stats.encounters() + 1));
 
             pbf_mash_button(context, BUTTON_A, 5s);
             context.wait_for_all_requests();
@@ -156,7 +156,7 @@ void ShinyHuntAutonomousRegigigas2::program(SingleSwitchProgramEnvironment& env,
                     }
                     break;
                 }
-                env.log("Detected battle start.");
+                env.log_debug("Detected battle start.");
             }
 
             ShinyDetectionResult result = detect_shiny_battle(

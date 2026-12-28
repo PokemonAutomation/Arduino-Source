@@ -52,14 +52,14 @@ bool wait_for_all_join(
     );
     switch (result){
     case 0:
-        stream.log("Detected " + std::to_string(start_players) + " players in lobby!");
+        stream.log_debug("Detected " + std::to_string(start_players) + " players in lobby!");
         return true;
     case 1:
-        stream.log("Detected entrance... Did you get disconnected?", COLOR_RED);
+        stream.log_warning("Detected entrance... Did you get disconnected?");
 //        dump_image(stream, MODULE_NAME, "wait_for_all_join", stream.video().snapshot());
         return false;
     default:
-        stream.log("Timed out waiting for everyone to join.", COLOR_RED);
+        stream.log_warning("Timed out waiting for everyone to join.");
 //        dump_image(stream, MODULE_NAME, "wait_for_all_join", stream.video().snapshot());
         return false;
     }
@@ -137,7 +137,7 @@ bool start_raid_local(
         );
     }
 
-    env.log("Entering lobby...");
+    env.log_info("Entering lobby...");
 
     std::string code = settings.RAID_CODE.get_code();
 
@@ -213,7 +213,7 @@ bool start_raid_local(
     env.run_in_parallel<ProController>(scope, [&](ConsoleHandle& console, ProControllerContext& context){
         //  Wait for all consoles to join.
         if (!joined_tracker.report_joined()){
-            console.log("Not everyone was able to join.", COLOR_RED);
+            console.log_warning("Not everyone was able to join.");
             errors.fetch_add(1);
             return;
         }
@@ -225,7 +225,7 @@ bool start_raid_local(
     env.run_in_parallel<ProController>(scope, [&](ConsoleHandle& console, ProControllerContext& context){
         size_t index = console.index();
         if (!wait_for_all_join(console, context, *entrance[index], env.consoles())){
-            console.log("Switches joined into different raids.", COLOR_RED);
+            console.log_warning("Switches joined into different raids.");
             errors.fetch_add(1);
             return;
         }
@@ -290,7 +290,7 @@ bool start_raid_host(
         );
     }
 
-    env.log("Entering lobby...");
+    env.log_info("Entering lobby...");
 
     std::string code = settings.RAID_CODE.get_code();
     std::string boss;
@@ -370,7 +370,7 @@ bool start_raid_host(
     env.run_in_parallel<ProController>(scope, [&](ConsoleHandle& console, ProControllerContext& context){
         //  Wait for all consoles to join.
         if (!joined_tracker.report_joined()){
-            console.log("Not everyone was able to join.", COLOR_RED);
+            console.log_warning("Not everyone was able to join.");
             errors.fetch_add(1);
             return;
         }
@@ -382,7 +382,7 @@ bool start_raid_host(
     env.run_in_parallel<ProController>(scope, [&](ConsoleHandle& console, ProControllerContext& context){
         size_t index = console.index();
         if (!wait_for_all_join(console, context, *entrance[index], env.consoles())){
-            console.log("Switches joined into different raids.", COLOR_RED);
+            console.log_warning("Switches joined into different raids.");
             errors.fetch_add(1);
             return;
         }

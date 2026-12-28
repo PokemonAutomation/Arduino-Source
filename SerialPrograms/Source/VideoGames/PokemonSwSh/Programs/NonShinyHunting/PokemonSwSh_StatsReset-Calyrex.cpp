@@ -163,7 +163,7 @@ void StatsResetCalyrex::program(SingleSwitchProgramEnvironment& env, ProControll
 
         bool calyrex_caught = false;
         while (!calyrex_caught){
-            env.log("Talk to calyrex.", COLOR_PURPLE);
+            env.log_info("Talk to calyrex.", COLOR_PURPLE);
             context.wait_for_all_requests();
             {
                 StandardBattleMenuWatcher fight_detector(false);
@@ -177,7 +177,7 @@ void StatsResetCalyrex::program(SingleSwitchProgramEnvironment& env, ProControll
                     {{fight_detector}}
                 );
                 if (result == 0){
-                    env.log("New fight detected, let's begin to throw balls.", COLOR_PURPLE);
+                    env.log_info("New fight detected, let's begin to throw balls.", COLOR_PURPLE);
                     pbf_mash_button(context, BUTTON_B, 1000ms);
                 }
             }
@@ -228,7 +228,7 @@ void StatsResetCalyrex::program(SingleSwitchProgramEnvironment& env, ProControll
             }
         }
 
-        env.log("Unfuse calyrex.", COLOR_PURPLE);
+        env.log_info("Unfuse calyrex.", COLOR_PURPLE);
         for (int i = 0; i < 40; i++){
             pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
         }
@@ -245,7 +245,7 @@ void StatsResetCalyrex::program(SingleSwitchProgramEnvironment& env, ProControll
         pbf_press_button(context, BUTTON_A  , 80ms, 2000ms);
         context.wait_for_all_requests();
 
-        env.log("Check the stats.", COLOR_PURPLE);
+        env.log_info("Check the stats.", COLOR_PURPLE);
         for (int i = 0; i < 10; i++){
             pbf_press_button(context, BUTTON_B, 80ms, 1000ms);
         }
@@ -298,7 +298,7 @@ void StatsResetCalyrex::program(SingleSwitchProgramEnvironment& env, ProControll
         }
     }
     stats.matches++;
-    env.log("Result Found!", COLOR_BLUE);
+    env.log_info("Result Found!", COLOR_BLUE);
     env.update_stats();
     send_program_finished_notification(
         env, NOTIFICATION_PROGRAM_FINISH,

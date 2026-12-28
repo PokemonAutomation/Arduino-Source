@@ -18,7 +18,7 @@ void move_to_corner(
     bool correction, Milliseconds TRANSITION_DELAY
 ){
     if (correction){
-        logger.log("Performing auto-correction.");
+        logger.info("Performing auto-correction.");
         //  Move down to building exit and exit.
         pbf_move_left_joystick(context, {0, -1}, 4000ms, TRANSITION_DELAY);
         pbf_move_left_joystick(context, {0, -1}, 2400ms, TRANSITION_DELAY);
@@ -98,23 +98,23 @@ void run_regi_light_puzzle(
     switch (regi){
     case RegiGolem::Regirock:
         regirock(context);
-        logger.log("Starting Regirock Encounter: " + tostr_u_commas(encounter + 1));
+        logger.info("Starting Regirock Encounter: " + tostr_u_commas(encounter + 1));
         break;
     case RegiGolem::Regice:
         regice(context);
-        logger.log("Starting Regice Encounter: " + tostr_u_commas(encounter + 1));
+        logger.info("Starting Regice Encounter: " + tostr_u_commas(encounter + 1));
         break;
     case RegiGolem::Registeel:
         registeel(context);
-        logger.log("Starting Registeel Encounter: " + tostr_u_commas(encounter + 1));
+        logger.info("Starting Registeel Encounter: " + tostr_u_commas(encounter + 1));
         break;
     case RegiGolem::Regieleki:
         regieleki(context);
-        logger.log("Starting Regieleki Encounter: " + tostr_u_commas(encounter + 1));
+        logger.info("Starting Regieleki Encounter: " + tostr_u_commas(encounter + 1));
         break;
     case RegiGolem::Regidrago:
         regidrago(context);
-        logger.log("Starting Regidrago Encounter: " + tostr_u_commas(encounter + 1));
+        logger.info("Starting Regidrago Encounter: " + tostr_u_commas(encounter + 1));
         break;
     }
 }

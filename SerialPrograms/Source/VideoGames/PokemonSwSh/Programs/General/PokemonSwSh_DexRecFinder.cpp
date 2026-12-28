@@ -216,16 +216,16 @@ void DexRecFinder::program(SingleSwitchProgramEnvironment& env, ProControllerCon
             stats.attempts++;
             if (found){
                 if (excluded){
-                    env.log("Found desired, but contains exclusion.", COLOR_BLUE);
+                    env.log_info("Found desired, but contains exclusion.", COLOR_BLUE);
                     stats.excluded++;
                 }else{
-                    env.log("Found a match!", COLOR_BLUE);
+                    env.log_info("Found a match!", COLOR_BLUE);
                     stats.matches++;
                     break;
                 }
             }
             if (bad_read){
-                env.log("Read Errors. Pausing for user to see.", COLOR_RED);
+                env.log_warning("Read Errors. Pausing for user to see.");
                 stats.errors++;
                 pbf_wait(context, VIEW_TIME0);
             }

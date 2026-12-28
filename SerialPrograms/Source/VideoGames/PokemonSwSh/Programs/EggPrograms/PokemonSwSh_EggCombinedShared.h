@@ -239,7 +239,7 @@ struct EggCombinedSession{
             for (uint8_t column = 0; column < 6; column++){
                 //  Touch the date.
                 if (TOUCH_DATE_INTERVAL.ok_to_touch_now()){
-                    console.log("Touching date to prevent rollover.");
+                    console.log_info("Touching date to prevent rollover.");
                     pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY_SAFE0);
                     touch_date_from_home(console, context, ConsoleSettings::instance().SETTINGS_TO_HOME_DELAY0);
                     resume_game_no_interact(console, context, ConsoleSettings::instance().TOLERATE_SYSTEM_UPDATE_MENU_FAST);

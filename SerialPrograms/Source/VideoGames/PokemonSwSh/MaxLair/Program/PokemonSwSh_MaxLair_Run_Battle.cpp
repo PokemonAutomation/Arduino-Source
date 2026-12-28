@@ -35,9 +35,9 @@ bool process_header_read(
         return state.opponent_fits_stage();
     }
     if (mon.size() > 1){
-        logger.log("Ambiguous Read Result: " + set_to_str(mon), COLOR_PURPLE);
+        logger.info("Ambiguous Read Result: " + set_to_str(mon), COLOR_PURPLE);
         if (state.opponent.size() == 1 && mon.find(*state.opponent.begin()) != mon.end()){
-            logger.log(
+            logger.info(
                 "Using previous known value to disambiguate: " + set_to_str(mon),
                 COLOR_PURPLE
             );
@@ -45,9 +45,8 @@ bool process_header_read(
         }
     }
     if (state.opponent.size() == 1){
-        logger.log(
-            "Failed to read opponent from battle. Using previously known value: " + set_to_str(state.opponent),
-            COLOR_ORANGE
+        logger.warning(
+            "Failed to read opponent from battle. Using previously known value: " + set_to_str(state.opponent)
         );
         return state.opponent_fits_stage();
     }
@@ -78,7 +77,7 @@ bool read_battle_menu(
 
     VideoSnapshot snapshot;
     if (retry){
-        stream.log("Unable to read opponent from battle. Attempting to read from summary.", COLOR_ORANGE);
+        stream.log_warning("Unable to read opponent from battle. Attempting to read from summary.");
         pbf_press_button(context, BUTTON_Y, 80ms, 1000ms);
         pbf_press_dpad(context, DPAD_UP, 80ms, 400ms);
         pbf_press_button(context, BUTTON_A, 80ms, 2000ms);
@@ -91,9 +90,8 @@ bool read_battle_menu(
 
         if (state.wins == 3 && !state.boss.empty()){
             if (!state.opponent.empty() && *state.opponent.begin() != state.boss){
-                stream.log(
-                    "Inconsistent Boss: Expected " + state.boss + ", Read: " + *state.opponent.begin(),
-                    COLOR_RED
+                stream.log_warning(
+                    "Inconsistent Boss: Expected " + state.boss + ", Read: " + *state.opponent.begin()
                 );
             }
             state.opponent = {state.boss};
@@ -103,7 +101,7 @@ bool read_battle_menu(
 
 
     if (!state.accept_opponent()){
-        stream.log("Boss found before 3 wins. Something is seriously out-of-sync.", COLOR_RED);
+        stream.log_warning("Boss found before 3 wins. Something is seriously out-of-sync.");
         dump_image(stream.logger(), MODULE_NAME, "BossBeforeEnd", snapshot);
         return false;
     }
@@ -123,7 +121,7 @@ bool read_battle_menu(
     if (currently_dmaxed){
         player.dmax_turns_left--;
         if (player.dmax_turns_left <= 0){
-            stream.log("State Inconsistency: dmax_turns_left <= 0 && currently_dmaxed == true", COLOR_RED);
+            stream.log_warning("State Inconsistency: dmax_turns_left <= 0 && currently_dmaxed == true");
             player.dmax_turns_left = 1;
         }
     }else{
@@ -132,11 +130,11 @@ bool read_battle_menu(
             state.players[player_index].pokemon = std::move(name);
         }
         if (player.dmax_turns_left > 1){
-            stream.log("State Inconsistency: dmax_turns_left > 0 && currently_dmaxed == false", COLOR_RED);
+            stream.log_warning("State Inconsistency: dmax_turns_left > 0 && currently_dmaxed == false");
             state.move_slot = 0;
         }
         if (player.dmax_turns_left == 1){
-            stream.log("End of Dmax.");
+            stream.log_info("End of Dmax.");
             state.move_slot = 0;
         }
         player.dmax_turns_left = 0;
@@ -177,7 +175,7 @@ bool read_battle_menu(
     //    int8_t move_slot = arrow_finder.get_slot();
         int8_t move_slot = arrow_finder.detect(screen);
         if (move_slot < 0){
-            stream.log("Unable to detect move slot.", COLOR_RED);
+            stream.log_warning("Unable to detect move slot.");
 //            dump_image(stream.logger(), MODULE_NAME, "MoveSlot", screen);
 //            pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
 //            pbf_press_dpad(context, DPAD_RIGHT, 2000ms, 0ms);
@@ -186,12 +184,11 @@ bool read_battle_menu(
             pbf_mash_button(context, BUTTON_B, 1000ms);
             continue;
         }else{
-            stream.log("Current Move Slot: " + std::to_string(move_slot), COLOR_BLUE);
+            stream.log_debug("Current Move Slot: " + std::to_string(move_slot), COLOR_BLUE);
         }
         if (move_slot != state.move_slot){
-            stream.log(
-                "Move Slot Mismatch: Expected = " + std::to_string(state.move_slot) + ", Actual = " + std::to_string(move_slot),
-                COLOR_RED
+            stream.log_warning(
+                "Move Slot Mismatch: Expected = " + std::to_string(state.move_slot) + ", Actual = " + std::to_string(move_slot)
             );
         }
         state.move_slot = move_slot;
@@ -232,10 +229,10 @@ StateMachineAction run_move_select(
     bool all_moves_blocked = false;
 
     for (size_t attempts = 0;; attempts++){
-        stream.log("Selecting move...");
+        stream.log_info("Selecting move...");
 
         if (cheer_only){
-            stream.log("Choosing move Cheer. (you are dead)", COLOR_PURPLE);
+            stream.log_info("Choosing move Cheer. (you are dead)", COLOR_PURPLE);
 //            pbf_mash_button(context, BUTTON_A, 2000ms);
 //            context.wait_for_all_requests();
             break;
@@ -246,7 +243,7 @@ StateMachineAction run_move_select(
             inferred,
             player_index
         );
-        stream.log(
+        stream.log_info(
             "Choosing move " + std::to_string((int)move.first) + (move.second ? " (dmax)." : "."),
             COLOR_PURPLE
         );
@@ -266,7 +263,7 @@ StateMachineAction run_move_select(
         if (all_moves_blocked){
             //  If we had trouble selecting a move, then we're probably stuck in a self-target loop.
             //  Force target the opponent.
-            stream.log("Force targeting opponent due to inability to select a move after multiple attempts...", COLOR_RED);
+            stream.log_warning("Force targeting opponent due to inability to select a move after multiple attempts...");
             pbf_press_button(context, BUTTON_A, 160ms, 2000ms);
             pbf_press_dpad(context, DPAD_UP, 2000ms, 0ms);
         }
@@ -294,7 +291,7 @@ StateMachineAction run_move_select(
 
         //  Battle menu detected. It means the move wasn't selectable.
 
-        stream.log("Move not selectable.", COLOR_RED);
+        stream.log_warning("Move not selectable.");
         player.move_blocked[state.move_slot] = true;
 
         bool no_moves = true;
@@ -302,7 +299,7 @@ StateMachineAction run_move_select(
             no_moves &= player.move_blocked[c];
         }
         if (no_moves){
-            stream.log("All moves reported as blocked. This is impossible. Clearing state.", COLOR_RED);
+            stream.log_warning("All moves reported as blocked. This is impossible. Clearing state.");
             for (size_t c = 0; c < 4; c++){
                 player.move_blocked[c] = false;
             }
@@ -314,9 +311,8 @@ StateMachineAction run_move_select(
         //  Reset position.
         pbf_mash_button(context, BUTTON_B, 2000ms);
         if (attempts >= 5){
-            stream.log(
-                "Failed to select a move after 5 attempts. Performing full cursor reset...",
-                COLOR_RED
+            stream.log_warning(
+                "Failed to select a move after 5 attempts. Performing full cursor reset..."
             );
             pbf_press_dpad(context, DPAD_RIGHT, 2000ms, 0ms);
             pbf_press_dpad(context, DPAD_UP, 2000ms, 0ms);

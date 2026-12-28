@@ -59,7 +59,7 @@ void enter_loading_game(
 ){
     openedgame_to_gamemenu(stream, context, GameSettings::instance().START_GAME_WAIT0);
 
-    stream.log("enter_loading_game(): Game Loaded. Entering game...", COLOR_PURPLE);
+    stream.log_info("enter_loading_game(): Game Loaded. Entering game...", COLOR_PURPLE);
     enter_game(context, backup_save, GameSettings::instance().ENTER_GAME_MASH1, 0ms);
     context.wait_for_all_requests();
 
@@ -77,13 +77,13 @@ void enter_loading_game(
 
             VideoSnapshot screen = stream.video().snapshot();
             if (!screen){
-                stream.log("enter_loading_game(): Screenshot failed.", COLOR_PURPLE);
+                stream.log_info("enter_loading_game(): Screenshot failed.", COLOR_PURPLE);
                 throttler.set_period(std::chrono::milliseconds(1000));
             }else{
                 bool black = is_black(extract_box_reference(screen, box));
                 if (black){
                     if (!black_found){
-                        stream.log("enter_loading_game(): Game entry started.", COLOR_PURPLE);
+                        stream.log_info("enter_loading_game(): Game entry started.", COLOR_PURPLE);
                     }
                     black_found = true;
                 }else if (black_found){
@@ -92,12 +92,12 @@ void enter_loading_game(
             }
 
             if (throttler.end_iteration(context)){
-                stream.log("enter_loading_game(): Game entry timed out. Proceeding with default start delay.", COLOR_RED);
+                stream.log_warning("enter_loading_game(): Game entry timed out. Proceeding with default start delay.");
                 break;
             }
         }
     }
-    stream.log("enter_loading_game(): Game started.", COLOR_PURPLE);
+    stream.log_info("enter_loading_game(): Game started.", COLOR_PURPLE);
 
     if (post_wait_time != 0ms){
         pbf_wait(context, post_wait_time);

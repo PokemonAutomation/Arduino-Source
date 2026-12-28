@@ -28,7 +28,7 @@ bool should_swap_with_newly_caught(
     size_t player_index,
     const std::string options[2]
 ){
-    logger.log(
+    logger.debug(
         "Player " + std::to_string(player_index) +
         ": Deciding whether to swap with newly caught... State =>\n" + state.dump(),
         COLOR_PURPLE
@@ -37,7 +37,7 @@ bool should_swap_with_newly_caught(
     using namespace papkmnlib;
 
     if (options[1].empty()){
-        logger.log("Unable to read replacement candidate. Taking if you have the least HP.", COLOR_RED);
+        logger.warning("Unable to read replacement candidate. Taking if you have the least HP.");
         return swap_if_least_hp(state, player_index);
     }
 
@@ -74,7 +74,7 @@ bool should_swap_with_newly_caught(
     }
 
     if (rank.empty()){
-        logger.log("Unable to compute decisions. Taking if you have the least HP.", COLOR_RED);
+        logger.warning("Unable to compute decisions. Taking if you have the least HP.");
         return swap_if_least_hp(state, player_index);
     }
 
@@ -88,7 +88,7 @@ bool should_swap_with_newly_caught(
         }
         dump += "\n";
     }
-    logger.log(dump);
+    logger.debug(dump);
 
     return rank.begin()->second == (int8_t)player_index;
 }

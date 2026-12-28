@@ -145,11 +145,11 @@ bool PurpleBeamFinder::run(SingleSwitchProgramEnvironment& env, ProControllerCon
         { arrow_detector }
     );
     if (ret < 0){
-        env.log("Failed to detect cursor.", COLOR_RED);
+        env.log_warning("Failed to detect cursor.");
         stats.errors++;
         return false;
     }
-    env.log("Detected initial prompt.");
+    env.log_debug("Detected initial prompt.");
 
     pbf_mash_button(context, BUTTON_A, 400ms);
     pbf_wait(context, 800ms);
@@ -163,11 +163,11 @@ bool PurpleBeamFinder::run(SingleSwitchProgramEnvironment& env, ProControllerCon
         { arrow_detector }
     );
     if (ret < 0){
-        env.log("Failed to detect save confirmation.", COLOR_RED);
+        env.log_warning("Failed to detect save confirmation.");
         stats.errors++;
         return false;
     }
-    env.log("Detected save confirmation.");
+    env.log_debug("Detected save confirmation.");
 
     BeamSetter::Detection detection;
     {

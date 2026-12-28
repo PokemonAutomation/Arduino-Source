@@ -107,8 +107,8 @@ void SeedFinder::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         }
 
         // clean up STATE_0 and STATE_1
-        env.console.log("Known state: " + tostr_hex(state.s0));
-        env.console.log("Known state: " + tostr_hex(state.s1));
+        env.console.log_debug("Known state: " + tostr_hex(state.s0));
+        env.console.log_debug("Known state: " + tostr_hex(state.s1));
         STATE_0.set(tostr_hex(state.s0));
         STATE_1.set(tostr_hex(state.s1));
     }

@@ -55,7 +55,7 @@ BeamSetter::Detection BeamSetter::run(
     //  Grab baseline image.
     VideoSnapshot baseline_image = m_stream.video().snapshot();
     if (!baseline_image){
-        m_stream.log("BeamSetter(): Screenshot failed.", COLOR_PURPLE);
+        m_stream.log_info("BeamSetter(): Screenshot failed.", COLOR_PURPLE);
         return Detection::NO_DETECTION;
     }
 
@@ -84,7 +84,7 @@ BeamSetter::Detection BeamSetter::run(
         //  Take screenshot.
         VideoSnapshot current_screenshot = m_stream.video().snapshot();
         if (!current_screenshot){
-            m_stream.log("BeamSetter(): Screenshot failed.", COLOR_PURPLE);
+            m_stream.log_info("BeamSetter(): Screenshot failed.", COLOR_PURPLE);
             return Detection::NO_DETECTION;
         }
 
@@ -166,18 +166,18 @@ BeamSetter::Detection BeamSetter::run(
         str += ", sigma = " + tostr_default(best_sigma);
 
         if (purple){
-            m_stream.log(str, COLOR_BLUE);
-            m_stream.log("BeamSetter(): Purple beam found!", COLOR_BLUE);
+            m_stream.log_info(str, COLOR_BLUE);
+            m_stream.log_info("BeamSetter(): Purple beam found!", COLOR_BLUE);
             if (save_screenshot){
                 current_screenshot->save("PurpleBeam-" + now_to_filestring() + ".png");
             }
             return Detection::PURPLE;
         }else{
-            m_stream.log(str, COLOR_PURPLE);
+            m_stream.log_info(str, COLOR_PURPLE);
         }
 
         if (low_stddev_flag && text_stddev > 100){
-            m_stream.log("BeamSetter(): No beam detected with text. Resetting.", COLOR_BLUE);
+            m_stream.log_info("BeamSetter(): No beam detected with text. Resetting.", COLOR_BLUE);
             return Detection::RED_ASSUMED;
         }
 

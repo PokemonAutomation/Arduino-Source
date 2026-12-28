@@ -178,7 +178,7 @@ BerryFarmer2::Rustling BerryFarmer2::check_rustling(SingleSwitchProgramEnvironme
     );
     switch (ret){
     case 0:{
-        env.console.log("BerryFarmer: Initial Rustling detected.");
+        env.console.log_info("BerryFarmer: Initial Rustling detected.");
         WallClock initial_rustling_time = current_time();
         result = Rustling::Slow;
 
@@ -192,7 +192,7 @@ BerryFarmer2::Rustling BerryFarmer2::check_rustling(SingleSwitchProgramEnvironme
         );
 
         if (ret1 == 0){
-            env.console.log("BerryFarmer: Secondary Rustling detected.");
+            env.console.log_info("BerryFarmer: Secondary Rustling detected.");
             WallClock secondary_rustling_time = current_time();
             if (std::chrono::duration_cast<Milliseconds>(secondary_rustling_time - initial_rustling_time).count() <= RUSTLING_INTERVAL){
                 result = Rustling::Fast;
@@ -201,7 +201,7 @@ BerryFarmer2::Rustling BerryFarmer2::check_rustling(SingleSwitchProgramEnvironme
         break;
     }
     case 1:
-        env.log("Unexpected battle menu.", COLOR_RED);
+        env.log_warning("Unexpected battle menu.");
         stats.add_error();
         env.update_stats();
         pbf_mash_button(context, BUTTON_B, 1000ms);
@@ -209,7 +209,7 @@ BerryFarmer2::Rustling BerryFarmer2::check_rustling(SingleSwitchProgramEnvironme
         result = Rustling::Battle;
         break;
     case 2:{
-        env.console.log("BerryFarmer: Battle Start detected.");
+        env.console.log_info("BerryFarmer: Battle Start detected.");
 //        wait_until(env.console, context, std::chrono::seconds(START_BATTLE_TIMEOUT), { battle_menu_detector });
 
         //  Detect shiny.
@@ -276,7 +276,7 @@ uint16_t BerryFarmer2::do_secondary_attempts(SingleSwitchProgramEnvironment& env
     }
     if (current_rustling == Rustling::Battle){
         pbf_mash_button(context, BUTTON_B, 1000ms);
-        env.console.log("Clearing dialog boxes...");
+        env.console.log_info("Clearing dialog boxes...");
 //        run_away(env.console, context, EXIT_BATTLE_TIMEOUT);
 //        context.wait_for_all_requests();
     }
@@ -300,7 +300,7 @@ void BerryFarmer2::program(SingleSwitchProgramEnvironment& env, ProControllerCon
     while (c < FETCH_ATTEMPTS){
         env.update_stats();
         uint16_t iteration_attempts = 1;
-        env.log("Fetch Attempts: " + tostr_u_commas(c));
+        env.log_info("Fetch Attempts: " + tostr_u_commas(c));
         
         home_roll_date_enter_game_autorollback(env.console, context, year);
         stats.days++;

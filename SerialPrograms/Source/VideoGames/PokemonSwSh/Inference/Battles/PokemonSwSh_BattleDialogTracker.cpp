@@ -44,12 +44,12 @@ bool EncounterDialogTracker::process_frame(const ImageViewRGB32& screen, WallClo
 
     if (!dialog_on){
         m_end_dialog = timestamp;
-        m_logger.log("DialogTracker: Dialog on -> off. Starting timer.", COLOR_PURPLE);
+        m_logger.debug("DialogTracker: Dialog on -> off. Starting timer.", COLOR_PURPLE);
         return false;
     }
 
     std::chrono::milliseconds gap_duration = std::chrono::duration_cast<std::chrono::milliseconds>(timestamp - m_end_dialog);
-    m_logger.log(
+    m_logger.debug(
         "DialogTracker: Dialog off -> on. " +
         tostr_default(gap_duration.count() / 1000.) + " seconds",
         COLOR_PURPLE
@@ -62,27 +62,27 @@ bool EncounterDialogTracker::process_frame(const ImageViewRGB32& screen, WallClo
     switch (state){
     case EncounterState::BEFORE_ANYTHING:
         m_state.store((EncounterState)((size_t)state + 1), std::memory_order_release);
-        m_logger.log("DialogTracker: Starting wild animation.", COLOR_PURPLE);
+        m_logger.debug("DialogTracker: Starting wild animation.", COLOR_PURPLE);
         break;
     case EncounterState::WILD_ANIMATION:
         m_wild_animation_duration = gap_duration;
         m_state.store((EncounterState)((size_t)state + 1), std::memory_order_release);
-        m_logger.log("DialogTracker: Starting your animation.", COLOR_PURPLE);
+        m_logger.debug("DialogTracker: Starting your animation.", COLOR_PURPLE);
         break;
     case EncounterState::YOUR_ANIMATION:
         m_your_animation_duration = gap_duration;
         m_state.store((EncounterState)((size_t)state + 1), std::memory_order_release);
-        m_logger.log("DialogTracker: Starting post-entry.", COLOR_PURPLE);
+        m_logger.debug("DialogTracker: Starting post-entry.", COLOR_PURPLE);
         break;
     case EncounterState::POST_ENTRY:
-        m_logger.log("DialogTracker: Starting post-entry.", COLOR_PURPLE);
+        m_logger.debug("DialogTracker: Starting post-entry.", COLOR_PURPLE);
         break;
     }
     return false;
 }
 void EncounterDialogTracker::push_end(WallClock timestamp){
     std::chrono::milliseconds gap_duration = std::chrono::duration_cast<std::chrono::milliseconds>(timestamp - m_end_dialog);
-    m_logger.log(
+    m_logger.debug(
         "DialogTracker: End " +
         tostr_default(gap_duration.count() / 1000.) + " seconds",
         COLOR_PURPLE

@@ -124,7 +124,7 @@ void AutonomousBallThrower::program(SingleSwitchProgramEnvironment& env, ProCont
     bool pokemon_caught = false;
     while (!pokemon_caught){
         context.wait_for_all_requests();
-        env.log("Wait for a pokemon to attack you.", COLOR_PURPLE);
+        env.log_info("Wait for a pokemon to attack you.", COLOR_PURPLE);
         {
             StandardBattleMenuWatcher fight_detector(false);
             int result = run_until<ProControllerContext>(
@@ -138,7 +138,7 @@ void AutonomousBallThrower::program(SingleSwitchProgramEnvironment& env, ProCont
                 {{fight_detector}}
             );
             if (result == 0){
-                env.log("New fight detected.", COLOR_PURPLE);
+                env.log_info("New fight detected.", COLOR_PURPLE);
                 pbf_mash_button(context, BUTTON_B, 1000ms);
             }
         }
@@ -188,7 +188,7 @@ void AutonomousBallThrower::program(SingleSwitchProgramEnvironment& env, ProCont
         }
     }
 
-    env.log("Result Found!", COLOR_BLUE);
+    env.log_info("Result Found!", COLOR_BLUE);
 
     send_program_finished_notification(
         env, NOTIFICATION_PROGRAM_FINISH,
