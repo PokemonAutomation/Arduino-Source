@@ -41,9 +41,36 @@ public:
 
     }
 
+    //  A thin bright line behind the arrow can touch it and make the object too tall.
+    //  The top of the arrow is its widest part, so skip the rows above it that have few bright pixels.
+    virtual double rmsd_original(
+        Resolution input_resolution,
+        const ImageViewRGB32& original_image,
+        const WaterfillObject& object
+    ) const override{
+        WaterfillObject arrow = object;
+        while (arrow.height() > 1 && is_thin_row(original_image, arrow, arrow.min_y)){
+            arrow.min_y++;
+        }
+        return WaterfillTemplateMatcher::rmsd_original(input_resolution, original_image, arrow);
+    }
+
     static const ImageMatch::WaterfillTemplateMatcher& instance(){
         static DialogArrowMatcher matcher;
         return matcher;
+    }
+
+private:
+    //  Return true if less than a quarter of the object's width is bright on this row of the image.
+    static bool is_thin_row(const ImageViewRGB32& image, const WaterfillObject& object, size_t y){
+        size_t bright_pixels = 0;
+        for (size_t x = object.min_x; x < object.max_x; x++){
+            const Color pixel(image.pixel(x, y));
+            if (pixel.red() >= 200 && pixel.green() >= 200 && pixel.blue() >= 200){
+                bright_pixels++;
+            }
+        }
+        return bright_pixels * 4 < object.width();
     }
 };
 
