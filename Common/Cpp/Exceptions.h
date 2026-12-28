@@ -30,8 +30,8 @@ template <typename ExceptionType, class... Args>
 
 
 //  Definitions:
-//  Catch:   To catch the exception using a try-catch.
-//  Consume: To catch the exception and not rethrow it.
+//      Catch:   To catch the exception using a try-catch.
+//      Consume: To catch the exception and not rethrow it.
 
 
 //  Base class. Don't use this directly. This is for the infra to catch everything.
