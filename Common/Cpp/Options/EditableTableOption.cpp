@@ -19,7 +19,7 @@ namespace PokemonAutomation{
 
 
 //EditableTableRow::EditableTableRow(void*)
-//  : m_parent(nullptr)
+//    : m_parent(nullptr)
 //    , m_index((size_t)0 - 1)
 //{}
 EditableTableRow::EditableTableRow(EditableTableOption& parent_table)

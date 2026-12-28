@@ -82,7 +82,7 @@ ColorTransform3x4 invert(const ColorTransform3x4& transform, const std::string& 
 }
 
 //  Return the transform that applies `first` and then `second`:
-//  second(first(x)) = M2 * (M1 * x + b1) + b2 = (M2 * M1) * x + (M2 * b1 + b2)
+//      second(first(x)) = M2 * (M1 * x + b1) + b2 = (M2 * M1) * x + (M2 * b1 + b2)
 //  Colors aren't clipped to 0-255 between the two steps, unlike applying them one at a time.
 ColorTransform3x4 compose(const ColorTransform3x4& first, const ColorTransform3x4& second){
     ColorTransform3x4 ret;
