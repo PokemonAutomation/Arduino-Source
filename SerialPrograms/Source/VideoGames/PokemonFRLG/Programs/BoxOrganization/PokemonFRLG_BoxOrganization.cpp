@@ -658,7 +658,7 @@ void execute_box_sorting_plan(
                         "Box Sorter: Unexpected closed hand at the end of the chain.", env.console
                     );
                 }
-            } else if (!selection->closed){
+            }else if (!selection->closed){
                 OperationFailedExceptionWithScreenshot::fire(
                     ErrorReportMode::SEND_ERROR_REPORT,
                     "Box Sorter: Unexpected open hand before the end of the chain.", env.console

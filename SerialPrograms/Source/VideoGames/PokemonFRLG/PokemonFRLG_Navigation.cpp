@@ -539,7 +539,7 @@ void flee_battle(ConsoleHandle& console, ProControllerContext& context){
         if (ret2 == 0){
             console.log("Running away...");
         }
-        else {
+        else{
             // Even though we failed to detect the "ran away" dialog, we might have still successfully fled. 
             // Attempt the next detections as a possible recovery.
             console.log("flee_battle(): Failed to detect flee dialog.", COLOR_RED);
@@ -563,7 +563,7 @@ void flee_battle(ConsoleHandle& console, ProControllerContext& context){
             console.log("flee_battle(): Detected battle menu after attempting to flee. Attempt " + std::to_string(errors) + "/5", COLOR_RED);
             continue;
         }
-        else {
+        else{
             console.log("flee_battle(): failed to detect transition to overworld. Attempting to open start menu to verify successful flee.", COLOR_RED);
             
             open_start_menu(console, context);

@@ -19,7 +19,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
-namespace {
+namespace{
     // pull one side out of each (held, pickup) pair, sorted and de-duplicated
     std::vector<AdvRngState> states_from_pairs(
         const std::vector<std::pair<AdvRngState, AdvRngState>>& pairs,

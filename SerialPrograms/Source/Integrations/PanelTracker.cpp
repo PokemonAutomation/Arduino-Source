@@ -20,7 +20,7 @@ namespace PokemonAutomation{
 
 using namespace std::chrono_literals;
 
-namespace {
+namespace{
 
 //  Resolve an ID against a tracker map. MAX_ID means "the only one": it
 //  resolves to the single entry when the map holds exactly one, and is an

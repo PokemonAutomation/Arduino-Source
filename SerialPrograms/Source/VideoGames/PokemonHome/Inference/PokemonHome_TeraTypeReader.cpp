@@ -25,7 +25,7 @@ using namespace Kernels::Waterfill;
 using Pokemon::PokemonTeraType;
 using Pokemon::POKEMON_TERA_TYPE_SLUGS;
 
-namespace {
+namespace{
 
 class TypeSprite {
 public:

@@ -61,7 +61,7 @@ void close_start_menu(ConsoleHandle& console, ProControllerContext& context){
     console.log("Start menu closed.");
 }
 
-namespace {
+namespace{
 
 bool move_cursor_impl(
     ConsoleHandle& console,

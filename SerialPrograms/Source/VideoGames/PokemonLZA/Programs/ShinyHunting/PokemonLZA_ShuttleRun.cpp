@@ -84,7 +84,7 @@ ShinyHunt_ShuttleRun::ShinyHunt_ShuttleRun()
     PA_ADD_OPTION(NOTIFICATIONS);
 }
 
-namespace {
+namespace{
 
 
 void route_alpha_pidgeot(SingleSwitchProgramEnvironment& env, ProControllerContext& context){

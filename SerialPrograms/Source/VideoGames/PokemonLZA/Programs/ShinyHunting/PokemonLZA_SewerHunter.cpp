@@ -86,7 +86,7 @@ ShinyHunt_SewerHunter::ShinyHunt_SewerHunter()
     PA_ADD_OPTION(NOTIFICATIONS);
 }
 
-namespace {
+namespace{
 
 void fly_back_to_sewers_entrance(ConsoleHandle& console, ProControllerContext& context){
     pbf_press_button(context, BUTTON_PLUS, 240ms, 80ms); // open map

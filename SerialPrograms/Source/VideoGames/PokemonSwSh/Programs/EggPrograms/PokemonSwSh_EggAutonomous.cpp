@@ -613,7 +613,7 @@ bool EggAutonomous::call_flying_taxi(
     bool hatch_detected = ret == 0;
     if (hatch_detected){
         env.console.log_info("Hatching detected while trying to call flying taxi.");
-    }else {
+    }else{
         fly_home(context, false);
         mash_B_until_y_comm_icon(env.console, context, "Cannot detect end of flying taxi animation.");
     }
@@ -1144,7 +1144,9 @@ size_t EggAutonomous::count_eggs_in_party(VideoStream& stream, const ImageViewRG
     for (uint8_t row = 0; row < 6; row++){
         BoxEggDetector egg(SlotLocation::PARTY, row);
         bool is_egg = egg.detect(screen);
-        if (is_egg) { num_eggs++; }
+        if (is_egg){
+            num_eggs++;
+        }
     }
 
     return num_eggs;
@@ -1155,7 +1157,9 @@ size_t EggAutonomous::count_empty_slots_in_party(VideoStream& stream, const Imag
     for (uint8_t row = 0; row < 6; row++){
         BoxEmptySlotDetector slot(SlotLocation::PARTY, row, 0);
         bool is_empty = slot.detect(screen);
-        if (is_empty) { num_empty++; }
+        if (is_empty){
+            num_empty++;
+        }
     }
 
     return num_empty;
@@ -1167,7 +1171,9 @@ size_t EggAutonomous::count_eggs_in_first_box_column(VideoStream& stream, const 
     for (uint8_t row = 0; row < 5; row++){
         BoxEggDetector egg(SlotLocation::BOX, row);
         bool is_egg = egg.detect(screen);
-        if (is_egg) { num_eggs++; }
+        if (is_egg){
+            num_eggs++;
+        }
     }
 
     return num_eggs;
@@ -1179,7 +1185,9 @@ size_t EggAutonomous::count_empty_slots_in_first_box_column(VideoStream& stream,
     for (uint8_t row = 0; row < 5; row++){
         BoxEmptySlotDetector slot(SlotLocation::BOX, row, 0);
         bool is_empty = slot.detect(screen);
-        if (is_empty) { num_empty++; }
+        if (is_empty){
+            num_empty++;
+        }
     }
 
     return num_empty;

@@ -128,7 +128,7 @@ void ShinyHunt_FlySpotReset::on_config_value_changed(void* object){
     }
 }
 
-namespace {
+namespace{
 
 // Return if the loop should stop
 using route_func = std::function<

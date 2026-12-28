@@ -33,15 +33,27 @@ ResourceDownload::ResourceDownload(GlobalResourceDownloadManager& download_manag
 DownloadThread ResourceDownload::initialize_download_thread(){
 
     DownloadThread::Hooks generic_row_hooks{
-        .is_ready_to_start = [this] { return GlobalResourceDownloadManager::instance().is_download_ready_to_start(m_name); },
-        .on_finished       = [this](bool success) { 
+        .is_ready_to_start = [this]{
+            return GlobalResourceDownloadManager::instance().is_download_ready_to_start(m_name);
+        },
+        .on_finished = [this](bool success) {
             report_download_finished(success); 
         },
-        .report_failed     = [this] { report_download_failed(); },
-        .report_exception_caught  = [this](const char* error_msg) { report_unexpected_exception_caught(error_msg); },
-        .report_download_progress  = [this](uint64_t bytes_done, uint64_t total_bytes) { report_download_progress(bytes_done, total_bytes); },
-        .report_hash_progress  = [this](uint64_t bytes_done, uint64_t total_bytes) { report_hash_progress(bytes_done, total_bytes); },
-        .report_unzip_progress  = [this](uint64_t bytes_done, uint64_t total_bytes) { report_unzip_progress(bytes_done, total_bytes); }
+        .report_failed = [this]{
+            report_download_failed();
+        },
+        .report_exception_caught = [this](const char* error_msg){
+            report_unexpected_exception_caught(error_msg);
+        },
+        .report_download_progress = [this](uint64_t bytes_done, uint64_t total_bytes){
+            report_download_progress(bytes_done, total_bytes);
+        },
+        .report_hash_progress = [this](uint64_t bytes_done, uint64_t total_bytes){
+            report_hash_progress(bytes_done, total_bytes);
+        },
+        .report_unzip_progress = [this](uint64_t bytes_done, uint64_t total_bytes){
+            report_unzip_progress(bytes_done, total_bytes);
+        }
     };
 
     return DownloadThread{generic_row_hooks, m_resource_metadata, m_lock, m_cv};

@@ -26,7 +26,7 @@ namespace PokemonAutomation{
 namespace ML{
 
 
-namespace {
+namespace{
     // Add prefix RESOURCE_PATH() to path if needed so caller can simply
     // provide a path relative to RESOURCE_PATH()
     std::string to_resource_filepath(const std::string& path){

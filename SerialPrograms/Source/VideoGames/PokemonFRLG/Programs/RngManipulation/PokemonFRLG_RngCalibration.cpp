@@ -580,7 +580,7 @@ bool update_history(
 
     if (uncal_advances.size() == 1){
         mode = uncal_advances[0];
-    }else {        
+    }else{        
         // check advance history for repeated values
         std::vector<uint64_t> counts;
         uint64_t best = 0;

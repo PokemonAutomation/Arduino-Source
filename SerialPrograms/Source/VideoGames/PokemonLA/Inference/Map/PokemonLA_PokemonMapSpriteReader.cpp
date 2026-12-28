@@ -1024,7 +1024,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
 
 
 
-namespace {
+namespace{
 
 //  Match each MMO question mark found in a test image to a target location, for `Test_MMOSpriteMatcher`.
 //  Use a greedy strategy to match each `detected_boxes` center to the closest 2D coordinates in `targets`.

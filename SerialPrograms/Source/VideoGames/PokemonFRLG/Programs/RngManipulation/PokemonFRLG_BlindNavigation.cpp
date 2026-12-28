@@ -381,7 +381,7 @@ void use_sweet_scent(ProControllerContext& context, uint64_t ingame_delay, bool 
     // navigate to last party slot
     pbf_press_button(context, BUTTON_PLUS, 200ms, 300ms);
     pbf_move_left_joystick(context, {0, -1}, 200ms, 300ms);
-    if (safari_zone) { // there is an extra menu option at the top of the start menu
+    if (safari_zone){ // there is an extra menu option at the top of the start menu
         pbf_move_left_joystick(context, {0, -1}, 200ms, 300ms); 
     }
     pbf_press_button(context, BUTTON_A, 200ms, 1000ms);

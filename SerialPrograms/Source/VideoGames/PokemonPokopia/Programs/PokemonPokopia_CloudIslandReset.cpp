@@ -330,7 +330,7 @@ bool CloudIslandReset::buy_recipes(SingleSwitchProgramEnvironment& env, ProContr
         }
         RecipeType recipe_type = item_is_recipe(env.console, context, i);
         // recipe_type = RecipeType::SINGLE; // Bypass for testing
-        // if (i != 1) { continue; } // Bypass for testing
+        // if (i != 1){ continue; } // Bypass for testing
         switch (recipe_type){
         // For now, treat all recipes types with the same priority
         // TODO: Recipes costs are assumed to be 400 here but recipes can be on sale and cheaper ones can be prioritized
@@ -428,7 +428,7 @@ void CloudIslandReset::program(SingleSwitchProgramEnvironment& env, ProControlle
         if (COLLECT_MEW_STAMPS && !all_stamps_mew){
             all_stamps_mew = add_todays_stamp(env, context);
         }
-        else {
+        else{
             exit_pc(env.console, context); // Exit PC since first access always force opens stamp card
         }
 
