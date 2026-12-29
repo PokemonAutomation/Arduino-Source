@@ -36,11 +36,15 @@ enum class MenuCursorPosition{
 
 std::string menu_cursor_to_string(MenuCursorPosition pos);
 
-//  Identifies the selected X-menu icon in the default story unlock order.
-//  User-reordered icons are not supported. Uses relative grayscale brightness
-//  at two selection borders, not a fixed dark RGB threshold or icon templates.
-//  Grayscale reduces sensitivity to tint; clipping and heavy blur can still
-//  erase the border contrast. Callers should wait for a stable menu frame.
+//  Where "item" sits in a menu with "icon_count" icons, which fill rows of four.
+//  Returns -1 if that menu doesn't have it.
+int menu_cursor_slot(MenuCursorPosition item, int icon_count);
+
+// Identifies the selected X-menu icon in the default story unlock order.
+// User-reordered icons are not supported. Uses relative grayscale brightness
+// at two selection borders, not a fixed dark RGB threshold or icon templates.
+// Grayscale reduces sensitivity to tint; clipping and heavy blur can still
+// erase the border contrast. Callers should wait for a stable menu frame.
 class MenuCursorDetector{
 public:
     explicit MenuCursorDetector(Color color = COLOR_RED);
