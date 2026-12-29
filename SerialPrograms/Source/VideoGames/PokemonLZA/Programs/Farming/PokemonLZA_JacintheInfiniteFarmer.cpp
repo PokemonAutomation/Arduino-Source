@@ -27,34 +27,34 @@ namespace PokemonLZA{
 using namespace Pokemon;
 
 
-// Jacinthe infinite battle flow:
-// - Button A overworld
-// - Flat white dialog x 2
-// - Selection arrow for three menuitem: "give a try", "can you give me spiel again", "I'll pass"
-// - Flat white excited dialog
-// - Flat white dialog
-// - Black screen
-// - Enter pre-battle animation
-// - Pre-battle dialog (no background, white arrow)
-// - Battle
-//   - Aurorus uses protect first turn
-//   - Mega evolve Clefable
-//   - Clefable uses protect first turn
-// - Given +8100 poke dollar
-// - Flat white dialog
-// - Black screen
-// - Flat white dialog
-// - Selection arrow for two item: "let's start", "no thanks"
-// - If choose let's start:
-//   - Flat white dialog
-//   - Pre-battle dialog
-//   - <loop> ...
-// - If choose no thanks:
-//  - Flat white dialog
-//  - Selection arrow for two item: "let's keep going", "I'm done"
-//  - choose 2nd
-//  - Flat white dialog x3
-//  - Button A overworld <finish battle>
+//  Jacinthe infinite battle flow:
+//    - Button A overworld
+//    - Flat white dialog x 2
+//    - Selection arrow for three menuitem: "give a try", "can you give me spiel again", "I'll pass"
+//    - Flat white excited dialog
+//    - Flat white dialog
+//    - Black screen
+//    - Enter pre-battle animation
+//    - Pre-battle dialog (no background, white arrow)
+//    - Battle
+//    - Aurorus uses protect first turn
+//    - Mega evolve Clefable
+//    - Clefable uses protect first turn
+//    - Given +8100 poke dollar
+//    - Flat white dialog
+//    - Black screen
+//    - Flat white dialog
+//    - Selection arrow for two item: "let's start", "no thanks"
+//    - If choose let's start:
+//    - Flat white dialog
+//    - Pre-battle dialog
+//    - <loop> ...
+//    - If choose no thanks:
+//    - Flat white dialog
+//    - Selection arrow for two item: "let's keep going", "I'm done"
+//    - choose 2nd
+//    - Flat white dialog x3
+//    - Button A overworld <finish battle>
 
 
 JacintheInfiniteFarmer_Descriptor::JacintheInfiniteFarmer_Descriptor()
@@ -149,7 +149,7 @@ bool JacintheInfiniteFarmer::talk_to_jacinthe(SingleSwitchProgramEnvironment& en
             dialog
         };
         if (seen_selection_arrow && confirm_entering_battle){
-            // seen selection arrow means we may now enter battle, which transitions with a black screen
+            //  seen selection arrow means we may now enter battle, which transitions with a black screen
             callbacks.push_back(black_screen);
         }
 
@@ -162,19 +162,19 @@ bool JacintheInfiniteFarmer::talk_to_jacinthe(SingleSwitchProgramEnvironment& en
 
         switch (ret){
         case 0:
-            // There cases where the function detects A button:
-            // - At start of the program, press A to start talking to Jacinthe
-            // - When stopping the battle, the program finishes all the dialog with Jacinthe and returns
-            //   to the overworld, where button A appears.
-            // - When we lose to Jacinthe, we have some dialog after the battle and returns to the overworld.
+            //  There cases where the function detects A button:
+            //    - At start of the program, press A to start talking to Jacinthe
+            //    - When stopping the battle, the program finishes all the dialog with Jacinthe and returns
+            //      to the overworld, where button A appears.
+            //    - When we lose to Jacinthe, we have some dialog after the battle and returns to the overworld.
             env.log_debug("Detected A button.");
             env.console.overlay().add_log("Button A Detected");
             if (STOP_AFTER_CURRENT.should_stop()){
-                return true; // true means the program should stop
+                return true; //  true means the program should stop
             }
             
             if (seen_flat_white_dialog){
-                // we shouldn't stop the program but we find A button. This means we lost.
+                //  we shouldn't stop the program but we find A button. This means we lost.
                 stats.defeats++;
                 env.update_stats();
             }
@@ -184,14 +184,14 @@ bool JacintheInfiniteFarmer::talk_to_jacinthe(SingleSwitchProgramEnvironment& en
         case 1:
             env.log_debug("Detected selection arrow.");
             seen_selection_arrow = true;
-            // This is when Jacinthe is asking whether you want
-            // to start the battle or continue the battle
+            //  This is when Jacinthe is asking whether you want
+            //  to start the battle or continue the battle
             if (STOP_AFTER_CURRENT.should_stop()){
                 env.console.overlay().add_log("Dialog Choice: Cancel");
                 pbf_press_button(context, BUTTON_B, 160ms, 80ms);
             }else{
                 confirm_entering_battle = true;
-                // confirm entering battle
+                //  confirm entering battle
                 env.console.overlay().add_log("Dialog Choice: Confirm");
                 pbf_press_button(context, BUTTON_A, 160ms, 80ms);
             }
@@ -219,12 +219,12 @@ bool JacintheInfiniteFarmer::talk_to_jacinthe(SingleSwitchProgramEnvironment& en
                     env.console
                 );
             }
-            // mash B to clear up pre-battle transparency dialog
+            //  mash B to clear up pre-battle transparency dialog
             env.log_info("Clearing transparent battle dialog");
             env.console.overlay().add_log("Clear Battle Dialog");
             pbf_mash_button(context, BUTTON_B, 6s);
             context.wait_for_all_requests();
-            // battle starts
+            //  battle starts
             return false;
 
         default:

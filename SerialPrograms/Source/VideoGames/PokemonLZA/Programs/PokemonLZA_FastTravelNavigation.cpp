@@ -89,7 +89,7 @@ bool navigate_to_destination_page_in_fast_travel_menu_routine(
         LocationItem top_location = first_and_last_locations_on_page[0];
         LocationItem bottom_location = first_and_last_locations_on_page[1];
 
-        // Workaround: lumiose-sewers-1 and lumiose-sewers-2 have the same OCR result, dont use them for paging
+        //  Workaround: lumiose-sewers-1 and lumiose-sewers-2 have the same OCR result, dont use them for paging
         if (top_location.location == Location::LUMIOSE_SEWERS_1 || top_location.location == Location::LUMIOSE_SEWERS_2){
             OCR::StringMatchResult result = location_name_reader.read_location_name(console.video().snapshot(), console.logger(), language, 1);
             result.clear_beyond_log10p(LocationNameOCR::MAX_LOG10P);
@@ -134,7 +134,7 @@ bool navigate_to_destination_page_in_fast_travel_menu(
     do{
         navigate_to_destination_page_in_fast_travel_menu_routine(console, context, language, target_destination);
 
-        pbf_wait(context, 1s); // Account for video lag by making confirmation
+        pbf_wait(context, 1s); //  Account for video lag by making confirmation
         context.wait_for_all_requests();
 
         bool found = navigate_to_destination_page_in_fast_travel_menu_routine(console, context, language, target_destination);
@@ -174,7 +174,7 @@ bool navigate_to_destination_within_page_routine(
         if (selector_index == -1){
             return false;
         }
-        // The target location can move due to how the game scrolls the list
+        //  The target location can move due to how the game scrolls the list
         if (selector_index == target_index){
             console.log_info("Found destination: " + target_destination.slug);
             return true;
@@ -205,7 +205,7 @@ bool navigate_to_destination_within_page(
     do{
         navigate_to_destination_within_page_routine(console, context, language, target_destination);
 
-        pbf_wait(context, 1s); // Account for video lag by making confirmation
+        pbf_wait(context, 1s); //  Account for video lag by making confirmation
         context.wait_for_all_requests();
 
         bool found = navigate_to_destination_within_page_routine(console, context, language, target_destination);
@@ -225,33 +225,33 @@ bool navigate_to_lumiose_sewers_location(
     console.log_debug("Navigating to lumiose sewers location for: " + target_destination.slug);
     console.overlay().add_log("Navigating to " + target_destination.slug);
     LocationNameReader location_name_reader;
-    // Use this box to detect cafe woof icon to differentiate between lumiose-sewers-1 and lumiose-sewers-2
+    //  Use this box to detect cafe woof icon to differentiate between lumiose-sewers-1 and lumiose-sewers-2
     const ImageFloatBox& cafe_woof_box = {0.537000, 0.783000, 0.043000, 0.077000};
-    // Zoom in for detection
+    //  Zoom in for detection
     for (int i = 0; i < 5; i++){
-        pbf_move_right_joystick(context, {0, +1}, 100ms, 300ms); // Zoom in
+        pbf_move_right_joystick(context, {0, +1}, 100ms, 300ms); //  Zoom in
     }
-    // Set filter to facilities to reduce number of locations on the list
+    //  Set filter to facilities to reduce number of locations on the list
     set_fast_travel_menu_filter(console, context, FAST_TRAVEL_FILTER::FACILITIES);
     context.wait_for_all_requests();
 
     WallClock deadline = current_time() + 60s;
     do{
-        // Set selector to second to last spot
+        //  Set selector to second to last spot
         do{
             int current_selector_index = get_current_selector_index(console, FAST_TRAVEL_ARROW_BOX(), FAST_TRAVEL_SPACING);
             if (current_selector_index == -1){
                 return false;
             }
             if (current_selector_index == (LocationNameReader::PAGE_SIZE - 2)){
-                pbf_wait(context, 1s); // Account for video lag by making confirmation
+                pbf_wait(context, 1s); //  Account for video lag by making confirmation
                 context.wait_for_all_requests();
                 current_selector_index = get_current_selector_index(console, FAST_TRAVEL_ARROW_BOX(), FAST_TRAVEL_SPACING);
                 if (current_selector_index == (LocationNameReader::PAGE_SIZE - 2)){
                     break;
                 }
             }
-            // Only move down
+            //  Only move down
             int delta = (LocationNameReader::PAGE_SIZE - 2) - current_selector_index;
             for (; delta > 0; delta--){
                 pbf_press_dpad(context, DPAD_DOWN, 100ms, 200ms);
@@ -259,7 +259,7 @@ bool navigate_to_lumiose_sewers_location(
             context.wait_for_all_requests();
         } while (current_time() < deadline);
 
-        // Read second to last spot only
+        //  Read second to last spot only
         LocationItem second_to_last_location;
         OCR::StringMatchResult result = location_name_reader.read_location_name(
             console.video().snapshot(),
@@ -273,32 +273,32 @@ bool navigate_to_lumiose_sewers_location(
             second_to_last_location = get_location_item_from_slug(item.second.token);
         }
         
-        // lumiose-sewers-# in position
+        //  lumiose-sewers-# in position
         if (second_to_last_location.location == Location::LUMIOSE_SEWERS_1 || second_to_last_location.location == Location::LUMIOSE_SEWERS_2){
             console.log_debug("Hovering over sewer location");
             MapIconDetector cafe_woof_icon(COLOR_ORANGE, MapIconType::CafeFlyable, cafe_woof_box, &console.overlay());
-            // cafe woof icon detected means lumiose-sewers-1
+            //  cafe woof icon detected means lumiose-sewers-1
             if (cafe_woof_icon.detect(console.video().snapshot()) && target_destination.location == Location::LUMIOSE_SEWERS_1){
-                pbf_wait(context, 1s); // Account for video lag by making confirmation
+                pbf_wait(context, 1s); //  Account for video lag by making confirmation
                 context.wait_for_all_requests();
                 if (cafe_woof_icon.detect(console.video().snapshot())){
                     console.log_debug("Lumiose Sewers 1 detected");
                     for (int i = 0; i < 5; i++){
-                        pbf_move_right_joystick(context, {0, -1}, 100ms, 300ms); // Zoom out
+                        pbf_move_right_joystick(context, {0, -1}, 100ms, 300ms); //  Zoom out
                     }
                     context.wait_for_all_requests();
                     return true;
                 }
             }
-            // cafe woof icon not detected means lumiose-sewers-2
-            // there are no unobstructable icons near lumiose-sewers-2 to use for detection
+            //  cafe woof icon not detected means lumiose-sewers-2
+            //  there are no unobstructable icons near lumiose-sewers-2 to use for detection
             else if (!cafe_woof_icon.detect(console.video().snapshot()) && target_destination.location == Location::LUMIOSE_SEWERS_2){
-                pbf_wait(context, 1s); // Account for video lag by making confirmation
+                pbf_wait(context, 1s); //  Account for video lag by making confirmation
                 context.wait_for_all_requests();
                 if (!cafe_woof_icon.detect(console.video().snapshot())){
                     console.log_debug("Lumiose Sewers 2 detected");
                     for (int i = 0; i < 5; i++){
-                        pbf_move_right_joystick(context, {0, -1}, 100ms, 300ms); // Zoom out
+                        pbf_move_right_joystick(context, {0, -1}, 100ms, 300ms); //  Zoom out
                     }
                     context.wait_for_all_requests();
                     return true;
@@ -320,7 +320,7 @@ bool navigate_to_destination_in_fast_travel_menu(
 ){
     console.log_info("Navigating to destination in fast travel menu: " + target_destination.slug);
     console.overlay().add_log("Navigating to " + target_destination.slug);
-    // lumiose-sewers-1 and lumiose-sewers-2 have the same OCR result, handle that case separately here
+    //  lumiose-sewers-1 and lumiose-sewers-2 have the same OCR result, handle that case separately here
     if (target_destination.location == Location::LUMIOSE_SEWERS_1 || target_destination.location == Location::LUMIOSE_SEWERS_2){
         return navigate_to_lumiose_sewers_location(console, context, language, target_destination);
     }
@@ -418,7 +418,7 @@ void set_fast_travel_menu_filter(
     do{
         set_fast_travel_menu_filter_routine(console, context, filter);
 
-        pbf_wait(context, 1s); // Account for video lag by making confirmation
+        pbf_wait(context, 1s); //  Account for video lag by making confirmation
         context.wait_for_all_requests();
 
         bool found = set_fast_travel_menu_filter_routine(console, context, filter);
@@ -549,7 +549,7 @@ FastTravelState open_map_and_fly_to(ConsoleHandle& console, ProControllerContext
         );
     }
     ret = wait_until(
-        console, context, 30s, // 30s to load overworld on Switch 1
+        console, context, 30s, //  30s to load overworld on Switch 1
         {overworld}
     );
     switch(ret){

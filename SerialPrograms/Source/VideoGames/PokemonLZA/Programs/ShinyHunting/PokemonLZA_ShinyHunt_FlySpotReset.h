@@ -61,7 +61,7 @@ private:
 };
 
 
-}  // namespace PokemonLZA
-}  // namespace NintendoSwitch
-}  // namespace PokemonAutomation
+}   //  namespace PokemonLZA
+}   //  namespace NintendoSwitch
+}   //  namespace PokemonAutomation
 #endif

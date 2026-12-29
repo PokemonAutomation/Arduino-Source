@@ -78,7 +78,7 @@ ShinyHunt_HyperspaceHunter::ShinyHunt_HyperspaceHunter()
         "<br>Cal. per sec: 1 Star: 1 Cal./s, 2 Star: 1.6 Cal./s, 3 Star: 3.5 Cal./s, 4 Star: 7.5 Cal./s, 5 Star: 10 Cal./s. "
         "Each reset takes between 0.6-1.0 sec of the timer.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        100, 0 // default, min
+        100, 0 //  default, min
     )
     , MIN_CALORIE_REMAINING(
         "<b>Minimum Cal. allowed While Resetting in Hyperspace:</b><br>The program will stop if the Calorie number is at or below this value."
@@ -87,7 +87,7 @@ ShinyHunt_HyperspaceHunter::ShinyHunt_HyperspaceHunter()
         "Each reset takes between 0.6-1.0 sec of the timer."
         "<br>Use a donut with AT LEAST ONE flavor power for the program to read Calorie number correctly.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        120, 0, 9999 // default, min, max
+        120, 0, 9999 //  default, min, max
     )
     // , PER_SPAWN_TABLE(
     //     "Custom Per Spawn Reset Command Table:",
@@ -153,7 +153,7 @@ ShinyHunt_HyperspaceHunter::ShinyHunt_HyperspaceHunter()
     PA_ADD_OPTION(NOTIFICATIONS);
 }
 
-// Fly Spot Reset method - same as hyperspace_wild_zone route in FlySpotReset
+//  Fly Spot Reset method - same as hyperspace_wild_zone route in FlySpotReset
 void ShinyHunt_HyperspaceHunter::use_fly_spot_reset(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context)
@@ -178,7 +178,7 @@ void ShinyHunt_HyperspaceHunter::use_fly_spot_reset(
         env.console, context,
         [&](ProControllerContext& context){
             
-            // Fly reset loop
+            //  Fly reset loop
             while (true){
                 const bool zoom_to_max = false;
                 const bool require_icons = false;
@@ -192,7 +192,7 @@ void ShinyHunt_HyperspaceHunter::use_fly_spot_reset(
                     );
                 }
 
-                // Fly from map to reset spawns
+                //  Fly from map to reset spawns
                 std::shared_ptr<const ImageRGB32> overworld_screen;
                 FastTravelState travel_status = fly_from_map(env.console, context, &overworld_screen);
                 if (travel_status != FastTravelState::SUCCESS){
@@ -242,7 +242,7 @@ void ShinyHunt_HyperspaceHunter::use_fly_spot_reset(
                     env.log_info(std::format("Reached reset limit {}", static_cast<uint64_t>(NUM_RESETS)));
                     break;
                 }
-            } // end fly reset loop
+            } //  end fly reset loop
         },
         {{shiny_detector}}
     );
@@ -251,7 +251,7 @@ void ShinyHunt_HyperspaceHunter::use_fly_spot_reset(
 }
 
 
-// Shuttle Run method - 
+//  Shuttle Run method - 
 void ShinyHunt_HyperspaceHunter::use_shuttle_run(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context)
@@ -259,7 +259,7 @@ void ShinyHunt_HyperspaceHunter::use_shuttle_run(
 
     ShinyHunt_HyperspaceHunter_Descriptor::Stats& stats = env.current_stats<ShinyHunt_HyperspaceHunter_Descriptor::Stats>();
 
-    // game reset loop
+    //  game reset loop
     while(true){
         size_t num_resets = 0;
         ShinySoundHandler shiny_sound_handler(SHINY_DETECTED);
@@ -279,7 +279,7 @@ void ShinyHunt_HyperspaceHunter::use_shuttle_run(
         int ret = run_until<ProControllerContext>(
             env.console, context,
             [&](ProControllerContext& context){
-                // Shuttle run loop
+                //  Shuttle run loop
                 while(true){
                     ssf_press_button(context, BUTTON_B, 0ms, 500ms, 0ms);
                     if (FORWARD_RUN_ROLL_TIME.get() == Milliseconds(0)){
@@ -310,9 +310,9 @@ void ShinyHunt_HyperspaceHunter::use_shuttle_run(
                         env.log_info(std::format("Reached reset limit {}", static_cast<uint64_t>(NUM_RESETS)));
                         break;
                     }
-                } // end shuttle run
+                } //  end shuttle run
 
-                // Run forward to check shiny
+                //  Run forward to check shiny
                 if (SHINY_CHECK_RUN_TIME.get() > Milliseconds(0)){
                     ssf_press_button(context, BUTTON_B, 0ms, 500ms, 0ms);
                     if (FORWARD_RUN_ROLL_TIME.get() == Milliseconds(0)){
@@ -322,7 +322,7 @@ void ShinyHunt_HyperspaceHunter::use_shuttle_run(
                         const auto hold_time = FORWARD_RUN_TIME.get() + SHINY_CHECK_RUN_TIME.get() - FORWARD_RUN_ROLL_TIME.get();
                         pbf_controller_state(context, BUTTON_Y, DPAD_NONE, {0, +1}, {0, 0}, hold_time);
                     }
-                    // wait some time to listen to shiny sound
+                    //  wait some time to listen to shiny sound
                     pbf_wait(context, 2000ms);
                     context.wait_for_all_requests();
                 }
@@ -332,14 +332,14 @@ void ShinyHunt_HyperspaceHunter::use_shuttle_run(
 
         shiny_sound_handler.process_pending(context);
         if (ret == 0){
-            // there is shiny sound and user requested to stop program when shiny sound:
+            //  there is shiny sound and user requested to stop program when shiny sound:
             return;
         }
         
-        // Reset game
+        //  Reset game
         go_home(env.console, context);
         reset_game_from_home(env, env.console, context);
-    } // end game reset loop
+    } //  end game reset loop
 }
 
 
@@ -369,6 +369,6 @@ void ShinyHunt_HyperspaceHunter::program(SingleSwitchProgramEnvironment& env, Pr
 }
 
 
-}  // namespace PokemonLZA
-}  // namespace NintendoSwitch
-}  // namespace PokemonAutomation
+}   //  namespace PokemonLZA
+}   //  namespace NintendoSwitch
+}   //  namespace PokemonAutomation

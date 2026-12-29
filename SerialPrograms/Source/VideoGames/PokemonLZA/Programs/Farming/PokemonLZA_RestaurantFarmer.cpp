@@ -132,12 +132,12 @@ bool RestaurantFarmer::run_lobby(SingleSwitchProgramEnvironment& env, ProControl
             env.console, context,
             10000ms,
             {
-                buttonA, // 0
-                arrow,   // 1
-                dialog0, // 2
-                dialog1, // 3 
-                item_receive, // 4
-                battle_menu,  // 5
+                buttonA, //  0
+                arrow, //  1
+                dialog0, //  2
+                dialog1, //  3 
+                item_receive, //  4
+                battle_menu, //  5
             }
         );
         context.wait_for(100ms);
@@ -153,9 +153,9 @@ bool RestaurantFarmer::run_lobby(SingleSwitchProgramEnvironment& env, ProControl
 
         case 1:
             env.log_debug("Detected selection arrow.");
-            // This is when the restaurant receptionist is asking whether you want
-            // to start the round
-            // Mash A for 5 sec to clear rest of the dialog and enter battle
+            //  This is when the restaurant receptionist is asking whether you want
+            //  to start the round
+            //  Mash A for 5 sec to clear rest of the dialog and enter battle
             pbf_mash_button(context, BUTTON_A, 5000ms);
             return false;
 
@@ -225,12 +225,12 @@ void RestaurantFarmer::run_round(SingleSwitchProgramEnvironment& env, ProControl
                 pbf_mash_button(context, BUTTON_B, 120s);
             },
             {
-                buttonA,      // 0
-                arrow,        // 1
-                item_receive, // 2
-                dialog0,      // 3
-                dialog1,      // 4
-                battle_menu,  // 5
+                buttonA,        //  0
+                arrow,          //  1
+                item_receive, //  2
+                dialog0,        //  3
+                dialog1,        //  4
+                battle_menu,    //  5
             }
         );
 

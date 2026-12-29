@@ -63,7 +63,7 @@ bool TrainerBattleState::attempt_one_attack(
     if (ret < 0){
         command.stop_session_and_rethrow();
         context.wait_for(250ms);
-        // No move effectiveness symbol found
+        //  No move effectiveness symbol found
         m_consecutive_failures++;
         if (m_consecutive_failures >= 3){
             run_lock_recovery(console, context);

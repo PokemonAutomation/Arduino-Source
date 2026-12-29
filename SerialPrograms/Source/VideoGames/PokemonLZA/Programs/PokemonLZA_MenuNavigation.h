@@ -19,17 +19,17 @@ using ProControllerContext = ControllerContext<ProController>;
 
 namespace PokemonLZA{
 
-// From overworld, press X to enter main menu
+//  From overworld, press X to enter main menu
 void overworld_to_main_menu(
     ConsoleHandle& console, ProControllerContext& context
 );
 
-// From overworld, press X to enter main menu, then A to enter box system
+//  From overworld, press X to enter main menu, then A to enter box system
 void overworld_to_box_system(
     ConsoleHandle& console, ProControllerContext& context
 );
 
-// From box system, press B until overworld is reached
+//  From box system, press B until overworld is reached
 void box_system_to_overworld(
     ConsoleHandle& console, ProControllerContext& context
 );

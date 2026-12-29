@@ -21,7 +21,7 @@ namespace NintendoSwitch{
 namespace PokemonLZA{
 
 
-// Detect donut power icons
+//  Detect donut power icons
 class FlavorPowerIconDetector{
 public:
     FlavorPowerIconDetector(Logger& logger, int position);
@@ -29,7 +29,7 @@ public:
     void make_overlays(VideoOverlaySet& items) const;
 
     // Currently the only implementation is to detect the flavor power level (1-3)
-    // If no such power at this row, return -1.
+    //  If no such power at this row, return -1.
     int detect(const ImageViewRGB32& screen);
 
 private:
@@ -41,17 +41,17 @@ private:
 };
 
 
-// Use OCR to detect donut flavor power texts
+//  Use OCR to detect donut flavor power texts
 class FlavorPowerDetector : public StaticScreenDetector{
 public:
-    // position: 0, 1 or 2. We have at most three powers on one donut.
+    //  position: 0, 1 or 2. We have at most three powers on one donut.
     FlavorPowerDetector(Logger& logger, Color color, Language language, int position);
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
     virtual bool detect(const ImageViewRGB32& screen) override;
 
-    // Return detected power string. Return empty string if not detected.
-    // Return empty string if no power text found.
+    //  Return detected power string. Return empty string if not detected.
+    //  Return empty string if no power text found.
     std::string detect_power(const ImageViewRGB32& screen);
 
 protected:
@@ -64,7 +64,7 @@ protected:
     FlavorPowerIconDetector m_icon_detector;
 };
 
-// Detect the quest in a given position
+//  Detect the quest in a given position
 class FlavorPowerWatcher : public VisualInferenceCallback{
 public:
     ~FlavorPowerWatcher();

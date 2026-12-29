@@ -41,7 +41,7 @@ TestBoxCellInfo_Descriptor::TestBoxCellInfo_Descriptor()
 TestBoxCellInfo::TestBoxCellInfo(){}
 
 
-// A watcher that keeps shows current box cell info
+//  A watcher that keeps shows current box cell info
 class TestBoxCellInfoWatcher : public VisualInferenceCallback{
 public:
     TestBoxCellInfoWatcher(SingleSwitchProgramEnvironment& env, Color color = COLOR_RED, VideoOverlay* overlay = nullptr)
@@ -62,7 +62,7 @@ public:
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override{
         bool box_cursor_found = m_box_detector.process_frame(frame, timestamp);
         if (!box_cursor_found){
-            return false; // not in box view
+            return false; //  not in box view
         }
 
         auto coord = m_box_detector.detected_location();
@@ -73,7 +73,7 @@ public:
             m_last_row = coord.row;
             m_last_col = coord.col;
 
-            // we are in a new cell, reset detectors. Prepare to update log once determined info on the new cell
+            //  we are in a new cell, reset detectors. Prepare to update log once determined info on the new cell
             m_sth_in_cell_detector.reset_state();
             m_info_watcher.reset_state();
             m_need_to_update_log_once_determined = true;
@@ -84,7 +84,7 @@ public:
 
         
 
-        // detector is not determined, this means sth may have changed, we need to update the log
+        //  detector is not determined, this means sth may have changed, we need to update the log
         if (!sth_in_cell_determined || !is_info_determined){
             // cout << "sth not determined! need to update log" << endl;
             // cout << "box cursor found? " << box_cursor_found << " sth in cell determined? " << sth_in_cell_determined

@@ -94,11 +94,11 @@ bool BoxShinyDetector::detect(const ImageViewRGB32& screen){
     size_t min_area = size_t(screen_rel_size_2 * min_area_1080p);
 
     const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
-        {0xff000000, 0xff3c3c3c}, // 60
-        {0xff000000, 0xff646464}, // 100
-        {0xff000000, 0xff8c8c8c}, // 140
-        {0xff000000, 0xffb4b4b4}, // 180
-        {0xff000000, 0xffc8c8c8}, // 200
+        {0xff000000, 0xff3c3c3c}, //  60
+        {0xff000000, 0xff646464}, //  100
+        {0xff000000, 0xff8c8c8c}, //  140
+        {0xff000000, 0xffb4b4b4}, //  180
+        {0xff000000, 0xffc8c8c8}, //  200
     };
 
     const double max_rsmd = 100.0;
@@ -250,9 +250,9 @@ bool BoxDexNumberDetector::detect(const ImageViewRGB32& screen){
         const bool text_inside_range = true;
         const bool prioritize_numeric_only_results = true;
         const size_t width_max = SIZE_MAX;
-        // To accommodate the dex number "No. xxx" for all language, we have to make the dex number crop to cover the "dot" character
+        //  To accommodate the dex number "No. xxx" for all language, we have to make the dex number crop to cover the "dot" character
         // for some languages. We have to use `min_digit_area` to filter out the dot when doing OCR.
-        // The min digit area computation is that any dot with size smaller than image_crop.height()/5 is filtered out when OCR.
+        //  The min digit area computation is that any dot with size smaller than image_crop.height()/5 is filtered out when OCR.
         const size_t min_digit_area = dex_image_crop.height()*dex_image_crop.height() / 25;
         return OCR::read_number_waterfill_multifilter(
             m_logger,
@@ -267,9 +267,9 @@ bool BoxDexNumberDetector::detect(const ImageViewRGB32& screen){
         );
 #endif
     }();
-    // Replacing white background with zero-alpha color so that they won't be counted in
+    //  Replacing white background with zero-alpha color so that they won't be counted in
     // the following image_stats()
-    // The white background is defined as the color between 0xffa0a0a0 and 0xffffffff.
+    //  The white background is defined as the color between 0xffa0a0a0 and 0xffffffff.
     const bool replace_color_within_range = true;
     ImageRGB32 region = filter_rgb32_range(
         extract_box_reference(screen, m_dex_type_box),

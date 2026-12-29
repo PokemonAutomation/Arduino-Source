@@ -21,7 +21,7 @@ namespace NintendoSwitch{
 namespace PokemonLZA{
 
 
-// Common white dialog box
+//  Common white dialog box
 class FlatWhiteDialogDetector : public StaticScreenDetector{
 public:
     FlatWhiteDialogDetector(Color color = COLOR_RED, VideoOverlay* overlay = nullptr);
@@ -53,7 +53,7 @@ public:
 };
 
 
-// Blue dialog box for when receiving an item
+//  Blue dialog box for when receiving an item
 class BlueDialogDetector : public StaticScreenDetector{
 public:
     BlueDialogDetector(Color color = COLOR_RED, VideoOverlay* overlay = nullptr);
@@ -85,8 +85,8 @@ public:
 };
 
 
-// A blue dialog box slightly bigger than BlueDialogDetector with item profile picture
-// that appears after BlueDialogDetector to show the item description.
+//  A blue dialog box slightly bigger than BlueDialogDetector with item profile picture
+//  that appears after BlueDialogDetector to show the item description.
 class ItemReceiveDetector : public StaticScreenDetector{
 public:
     ItemReceiveDetector(Color color = COLOR_RED, VideoOverlay* overlay = nullptr);
@@ -150,7 +150,7 @@ public:
 };
 
 
-// Transparent dialog box shows when entering a trainer battle 
+//  Transparent dialog box shows when entering a trainer battle 
 class TransparentBattleDialogDetector : public StaticScreenDetector{
 public:
     TransparentBattleDialogDetector(Color color = COLOR_RED, VideoOverlay* overlay = nullptr);
@@ -181,7 +181,7 @@ public:
 };
 
 
-// Light blue dialog box for holograms
+//  Light blue dialog box for holograms
 class LightBlueDialogDetector : public StaticScreenDetector{
 public:
     LightBlueDialogDetector(Color color = COLOR_RED, VideoOverlay* overlay = nullptr);

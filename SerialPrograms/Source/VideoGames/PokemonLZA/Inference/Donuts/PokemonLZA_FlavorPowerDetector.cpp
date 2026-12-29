@@ -28,7 +28,7 @@ namespace NintendoSwitch{
 namespace PokemonLZA{
 
 
-// OCR flavor power texts
+//  OCR flavor power texts
 class FlavorPowerReader : public OCR::SmallDictionaryMatcher{
 public:
     static constexpr double MAX_LOG10P = -1.40;
@@ -98,7 +98,7 @@ void FlavorPowerIconDetector::make_overlays(VideoOverlaySet& items) const{
 int FlavorPowerIconDetector::detect(const ImageViewRGB32& screen){
     const ImageStats icon_box_stats = image_stats(extract_box_reference(screen, m_icon_box));
     if (is_solid(icon_box_stats, {0.342,0.339,0.319})){
-        // this flavor power is empty
+        //  this flavor power is empty
         return -1;
     }
 
@@ -131,12 +131,12 @@ int FlavorPowerIconDetector::detect(const ImageViewRGB32& screen){
     };
 
     if (is_black(empty_space_stats, 250, 50)){
-        // the power has no sub-types
+        //  the power has no sub-types
         const ImageViewRGB32 image_crop = extract_box_reference(screen, m_subtype_free_number_box);
         int number = ocr_number(image_crop);
         return number;
     }else{
-        // we have sub-types
+        //  we have sub-types
         const ImageViewRGB32 image_crop = extract_box_reference(screen, m_subtype_number_box);
         int number = ocr_number(image_crop);
         return number;
@@ -161,7 +161,7 @@ bool FlavorPowerDetector::detect(const ImageViewRGB32& screen){
 
 std::string FlavorPowerDetector::detect_power(const ImageViewRGB32& screen){
     const int detected_power_level = m_icon_detector.detect(screen);
-    if (detected_power_level < 0){ // empty flavor power text
+    if (detected_power_level < 0){ //  empty flavor power text
         return "";
     }
     std::multimap<double, std::string> results;
@@ -204,12 +204,12 @@ std::string FlavorPowerDetector::detect_power(const ImageViewRGB32& screen){
         for (const auto& result : results){
             ret += std::format("({}: {}), ", result.first, result.second);
         }
-        return ret.substr(0, ret.size() - 2); // -2 to remove the last ", "
+        return ret.substr(0, ret.size() - 2); //  -2 to remove the last ", "
     };
 
-    // More than one match result. Use Flavor Power Icon detector to disambiguate
+    //  More than one match result. Use Flavor Power Icon detector to disambiguate
 
-    // Check if all results are the same except for the last character
+    //  Check if all results are the same except for the last character
     std::string base_string;
     bool all_same_except_last = true;
 
@@ -235,11 +235,11 @@ std::string FlavorPowerDetector::detect_power(const ImageViewRGB32& screen){
         );
     }
 
-    // All results differ only in last character, use icon detector to disambiguate
+    //  All results differ only in last character, use icon detector to disambiguate
     
     // Convert power level (1, 2, 3) to character ('1', '2', '3')
     char expected_last_char = (char)('0' + detected_power_level);
-    // Find the result with matching last character
+    //  Find the result with matching last character
     for (const auto& result : results){
         const std::string& slug = result.second;
         if (!slug.empty() && slug.back() == expected_last_char){

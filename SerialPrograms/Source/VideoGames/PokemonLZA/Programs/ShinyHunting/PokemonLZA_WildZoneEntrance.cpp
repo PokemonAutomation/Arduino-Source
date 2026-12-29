@@ -158,11 +158,11 @@ ShinyHunt_WildZoneEntrance::ShinyHunt_WildZoneEntrance()
 
 void ShinyHunt_WildZoneEntrance::on_config_value_changed(void* object){
     if (MOVEMENT.current_value() <= 1){
-        // no entering zone, disable related options
+        //  no entering zone, disable related options
         WALK_TIME_IN_ZONE.set_visibility(ConfigOptionState::DISABLED);
         RUNNING.set_visibility(ConfigOptionState::DISABLED);
     }else{
-        // entering zone
+        //  entering zone
         WALK_TIME_IN_ZONE.set_visibility(ConfigOptionState::ENABLED);
         RUNNING.set_visibility(ConfigOptionState::ENABLED);
     }
@@ -170,8 +170,8 @@ void ShinyHunt_WildZoneEntrance::on_config_value_changed(void* object){
 
 
 
-// After fast travel, move forward to enter wild zone.
-// This function is robust against day/night changes.
+//  After fast travel, move forward to enter wild zone.
+//  This function is robust against day/night changes.
 void go_to_entrance(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -180,19 +180,19 @@ void go_to_entrance(
     double starting_direction = 0;
     double joystick_x = 0;
     if (wildzone == Location::WILD_ZONE_1){
-        // The fast travel point of Wild Zone 1 does not face the zone entrance directly. We need
-        // to turn a little bit to the right
+        //  The fast travel point of Wild Zone 1 does not face the zone entrance directly. We need
+        //  to turn a little bit to the right
         starting_direction = get_facing_direction(env.console, context);
         joystick_x = 0.133;
     }
     int ret = run_towards_gate_with_A_button(env.console, context, joystick_x, +1, 10s);
     switch(ret){
-    case 0: // detected button A. Reached gate
+    case 0: //  detected button A. Reached gate
         break;
-    case 1: // day/night change happened.
+    case 1: //  day/night change happened.
         if (wildzone == Location::WILD_ZONE_1 && 
             get_angle_between_facing_directions(starting_direction, get_facing_direction(env.console, context)) > 2.5){
-            joystick_x = 0; // we've already turned. Just need to go forward to enter the zone
+            joystick_x = 0; //  we've already turned. Just need to go forward to enter the zone
         }
         ret = run_towards_gate_with_A_button(env.console, context, joystick_x, +1, 10s);
         if (ret != 0){
@@ -244,20 +244,20 @@ void fast_travel_outside_zone(
 }
 
 
-// Go back to zone entrance by fast travel if possible or by running backwards
+//  Go back to zone entrance by fast travel if possible or by running backwards
 // if under attack by wild pokemon.
-// After leaving the gate, do a fast travel to the current zone to reset spawns.
+//  After leaving the gate, do a fast travel to the current zone to reset spawns.
 //
-// This is called by do_one_wild_zone_trip() at end of a trip, or by
-// program() when a shiny sound is detected.
+//  This is called by do_one_wild_zone_trip() at end of a trip, or by
+//  program() when a shiny sound is detected.
 //
-// The function handles day/night changes on its own.
-// TODO: day/night change handling is still under development
+//  The function handles day/night changes on its own.
+//  TODO: day/night change handling is still under development
 //
-// Note: day/night change can happen at any time, including when the player
-// character is pressing A to enter the zone. When this happens, the button
-// press is eaten and the character will be still outside the zone.
-// leave_zone_and_reset_spawns() also handles this case.
+//  Note: day/night change can happen at any time, including when the player
+//  character is pressing A to enter the zone. When this happens, the button
+//  press is eaten and the character will be still outside the zone.
+//  leave_zone_and_reset_spawns() also handles this case.
 void leave_zone_and_reset_spawns(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -274,28 +274,28 @@ void leave_zone_and_reset_spawns(
     const bool has_alert_eye = latest_frame ? alert_eye_detector.detect(latest_frame): false;
 
     if (!has_alert_eye){
-        // we are not being chased by wild pokemon. Try to fast travel back to entrance.
+        //  we are not being chased by wild pokemon. Try to fast travel back to entrance.
 
         // Open map is robust against day/night change. So after open_map()
-        // we are sure we are in map view
+        //  we are sure we are in map view
         FastTravelState travel_status = open_map_and_fly_in_place(env.console, context, to_max_zoom_level_on_map);
-        // since we have set up max zoom now, we don't need to do that again when calling fast_travel_outside_zone() later
+        //  since we have set up max zoom now, we don't need to do that again when calling fast_travel_outside_zone() later
         to_max_zoom_level_on_map = false;
         if (travel_status == FastTravelState::SUCCESS){
-            // we were in the zone and now successfully travel back to entrance
+            //  we were in the zone and now successfully travel back to entrance
             env.log_info("Leave zone successfully by fast travel");
             return;
         }else if (travel_status == FastTravelState::NOT_AT_FLY_SPOT){
-            // we cannot fast travel at current location. This means we are actually outside
-            // the wild zone!
-            // Assume we are still outside the entrance, probably due to the mashing A to enter
-            // zone button press was eaten by a day/night change.
+            //  we cannot fast travel at current location. This means we are actually outside
+            //  the wild zone!
+            //  Assume we are still outside the entrance, probably due to the mashing A to enter
+            //  zone button press was eaten by a day/night change.
             
             env.log_info("Not at fly spot now, probably still outside zone at entrance.");
             env.console.overlay().add_log("Still at Entrance");
 
-            // From zone entrance, fast travel back to the zone entrance
-            // to reset player character orientation
+            //  From zone entrance, fast travel back to the zone entrance
+            //  to reset player character orientation
             move_map_cursor_from_entrance_to_zone(env.console, context, wild_zone);
 
             travel_status = fly_from_map(env.console, context);
@@ -310,8 +310,8 @@ void leave_zone_and_reset_spawns(
             return;
         }
 
-        // travel_status == FastTravelState::PURSUED, we are being attacked by wild pokemon.
-        // mash B to close map and return to overworld
+        //  travel_status == FastTravelState::PURSUED, we are being attacked by wild pokemon.
+        //  mash B to close map and return to overworld
         map_to_overworld(env.console, context);
         // if (STATIC_GLOBALS.DEVELOPER_MODE){
         //     dump_debug_image(env.console, "AlertEyeDetector", "FalseNegative", latest_frame);
@@ -321,7 +321,7 @@ void leave_zone_and_reset_spawns(
     stats.chased++;
     env.update_stats();
 
-    walk_time_in_zone += 2s; // give some extra time
+    walk_time_in_zone += 2s; //  give some extra time
     env.log_info("Escaping");
     env.console.overlay().add_log("Escaping Back to Entrance");
     
@@ -329,9 +329,9 @@ void leave_zone_and_reset_spawns(
 
     int ret = run_towards_gate_with_A_button(env.console, context, 0, -1, walk_time_in_zone);
     switch (ret){
-    case 0: // Found button A. Reached the gate.
+    case 0: //  Found button A. Reached the gate.
         break;
-    case 1: // Day/night change happened.
+    case 1: //  Day/night change happened.
         {
             const double cur_direction = get_facing_direction(env.console, context);
             const double direction_change = get_angle_between_facing_directions(starting_direction, cur_direction);
@@ -340,12 +340,12 @@ void leave_zone_and_reset_spawns(
             
             double joystick_y = +1;
             if (direction_change > 150.0){
-                // we are facing towards the gate
+                //  we are facing towards the gate
                 env.log_info("Running forward");
                 env.console.overlay().add_log("Running Forward");
                 joystick_y = +1;
             }else if(direction_change < 30.0){
-                // we are facing away from the gate
+                //  we are facing away from the gate
                 env.log_info("Running back");
                 env.console.overlay().add_log("Running Back");
                 joystick_y = -1;
@@ -357,7 +357,7 @@ void leave_zone_and_reset_spawns(
                 );
             }
 
-            // Running forward or backward depends on character facing to go back to zone entrance
+            //  Running forward or backward depends on character facing to go back to zone entrance
             ret = run_towards_gate_with_A_button(env.console, context, 0, joystick_y, walk_time_in_zone);
             if (ret != 0){
                 stats.errors++;
@@ -381,63 +381,63 @@ void leave_zone_and_reset_spawns(
     }
     shiny_sound_handler.process_pending(context);
 
-    // Found button A, so we are at the entrance.
-    // Mash A to leave Zone.
+    //  Found button A, so we are at the entrance.
+    //  Mash A to leave Zone.
 
     std::string extra_eror_msg = " This is after leaving zone.";
 
-    // Due to day/night change may eating the mashing button A sequence, we may still be inside the zone!
-    // We need to check if we can fast travel 
+    //  Due to day/night change may eating the mashing button A sequence, we may still be inside the zone!
+    //  We need to check if we can fast travel 
     if (leave_zone_gate(env.console, context)){
         shiny_sound_handler.process_pending(context);
-        // Do a fast travel outside the gate to reset spawns
+        //  Do a fast travel outside the gate to reset spawns
         fast_travel_outside_zone(env, context, wild_zone, to_max_zoom_level_on_map, std::move(extra_eror_msg));
         return;
     }
 
-    // there is a day/night change while leaving the zone. We don't know if we are still inside the zone.
+    //  there is a day/night change while leaving the zone. We don't know if we are still inside the zone.
     //
-    // We can't call leave_zone_gate() again because at Wild Zone 4 there are npcs outside the gate that can
-    // press A to talk to. If the program can get stuck into talking to the npc.
+    //  We can't call leave_zone_gate() again because at Wild Zone 4 there are npcs outside the gate that can
+    //  press A to talk to. If the program can get stuck into talking to the npc.
 
     FastTravelState travel_status = open_map_and_fly_in_place(env.console, context, to_max_zoom_level_on_map);
     if (travel_status == FastTravelState::SUCCESS){
-        // We can fast travel and we fast traveled. This means we were inside the gate but now safe.
+        //  We can fast travel and we fast traveled. This means we were inside the gate but now safe.
         env.log_info("We fast traveled. We were inside the gate but now safe for next trip");
         return;
     }else if(travel_status == FastTravelState::NOT_AT_FLY_SPOT){
         env.log_info("We cannot fast travel in place. We left zone successfully");
-        // we cannot fast travel at current location. So we have left the zone!
-        // Fast travel to the zone gate to reset spawn
+        //  we cannot fast travel at current location. So we have left the zone!
+        //  Fast travel to the zone gate to reset spawn
         const bool map_already_opened = true;
         fast_travel_outside_zone(env, context, wild_zone, to_max_zoom_level_on_map,
             std::move(extra_eror_msg), map_already_opened);
         return;
     }
-    // We cannot fast travel: we are still being chased by wild pokemon
+    //  We cannot fast travel: we are still being chased by wild pokemon
     env.log_info("We cannot fast travel. Still chased by pokemon");
     
-    // Mash B to close map and return to overworld
+    //  Mash B to close map and return to overworld
     map_to_overworld(env.console, context);
-    // Mash A to leave zone gate
+    //  Mash A to leave zone gate
     env.log_info("Mashing A again to leave zone");
     leave_zone_gate(env.console, context);
     shiny_sound_handler.process_pending(context);
-    // Do a fast travel outside the gate to reset spawns
+    //  Do a fast travel outside the gate to reset spawns
     env.log_info("Finally, we should have left the zone");
     fast_travel_outside_zone(env, context, wild_zone, to_max_zoom_level_on_map, std::move(extra_eror_msg));
 }
 
-// After fast travel back to a wild zone, go through entrance and move forward.
-// Then call `leave_zone_and_reset_spawns()` to leave zone and reset the spawns
+//  After fast travel back to a wild zone, go through entrance and move forward.
+//  Then call `leave_zone_and_reset_spawns()` to leave zone and reset the spawns
 //
-// The part of moving into zone is robust against day/night change while
-// `leave_zone_and_reset_spawns()` will handle the day/night change there.
+//  The part of moving into zone is robust against day/night change while
+//  `leave_zone_and_reset_spawns()` will handle the day/night change there.
 //
-// movement_mode:
-// 0: No movement between fast travel. Always outside gate. Safe from wild pokemon
-// 1: Approach the gate but don't enter. Always outside gate. Safe from wild pokemon
-// 2: Enter gate and may go deep based on `walk_time_in_zone` and `running`. Not safe.
+//  movement_mode:
+//  0: No movement between fast travel. Always outside gate. Safe from wild pokemon
+//  1: Approach the gate but don't enter. Always outside gate. Safe from wild pokemon
+//  2: Enter gate and may go deep based on `walk_time_in_zone` and `running`. Not safe.
 void do_one_wild_zone_trip(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -459,21 +459,21 @@ void do_one_wild_zone_trip(
         shiny_sound_handler.process_pending(context);
     }
     if (movement_mode == 2){
-        // Mash button A to enter the zone.
+        //  Mash button A to enter the zone.
         pbf_mash_button(context, BUTTON_A, 2000ms);
         context.wait_for_all_requests();
 
-        // Wait for the overworld party view to be back. That is when
-        // the player is given control again after the entering gate animation.
-        // We use 50s here to account for day night change
+        //  Wait for the overworld party view to be back. That is when
+        //  the player is given control again after the entering gate animation.
+        //  We use 50s here to account for day night change
         wait_until_overworld(env.console, context, 50s);
         env.console.log_info("Detected overworld after entering zone.");
 
         shiny_sound_handler.process_pending(context);
-        // Day/night change can happen before or after the button A mash, so we are not
-        // sure if we are in the zone or not! But at end of the travel we will fast
-        // travel back to entrance and have a way to work on both cases.
-        // move forward
+        //  Day/night change can happen before or after the button A mash, so we are not
+        //  sure if we are in the zone or not! But at end of the travel we will fast
+        //  travel back to entrance and have a way to work on both cases.
+        //  move forward
         if (walk_time_in_zone > Milliseconds::zero()){
             if (running){
                 env.console.overlay().add_log("Running");
@@ -488,7 +488,7 @@ void do_one_wild_zone_trip(
     }
 
     if (movement_mode <= 1){
-        // we are not in the zone. so no wild pokemon handling!
+        //  we are not in the zone. so no wild pokemon handling!
         fast_travel_outside_zone(env, context, wild_zone, to_max_zoom_level_on_map);
     }else{
         leave_zone_and_reset_spawns(
@@ -499,7 +499,7 @@ void do_one_wild_zone_trip(
         );
     }
 
-    // Now if everything works fine, we are back at the entrance via a fast travel
+    //  Now if everything works fine, we are back at the entrance via a fast travel
 
     stats.visits++;
     env.update_stats();
@@ -548,14 +548,14 @@ void ShinyHunt_WildZoneEntrance::program(SingleSwitchProgramEnvironment& env, Pr
                         shiny_sound_handler,
                         to_max_zoom_level_on_map
                     );
-                    // Fast travel auto saves the game. So now the map is fixed at max zoom level.
-                    // We no longer needs to zoom in future.
+                    //  Fast travel auto saves the game. So now the map is fixed at max zoom level.
+                    //  We no longer needs to zoom in future.
                     to_max_zoom_level_on_map = false;
 
-                    // No failure. Reset consecutive failure counter.
+                    //  No failure. Reset consecutive failure counter.
                     consecutive_failures = 0;
 
-                    // Stop once the user-set visit limit is reached. 0 means no limit.
+                    //  Stop once the user-set visit limit is reached. 0 means no limit.
                     if (NUM_VISITS > 0 && stats.visits >= NUM_VISITS){
                         env.log_info("Reached max number of visits: " + std::to_string(NUM_VISITS));
                         break;
@@ -570,7 +570,7 @@ void ShinyHunt_WildZoneEntrance::program(SingleSwitchProgramEnvironment& env, Pr
                             pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 0ms);
                             context.wait_for_all_requests();
                         }
-                        go_home(env.console, context); // go Home to preserve game state for debugging
+                        go_home(env.console, context); //  go Home to preserve game state for debugging
                         throw;
                     }
                     env.log_warning("Error encountered. Resetting...");
@@ -580,7 +580,7 @@ void ShinyHunt_WildZoneEntrance::program(SingleSwitchProgramEnvironment& env, Pr
                     env.console.overlay().add_log("Error Found. Reset Game", COLOR_RED);
                     go_home(env.console, context);
                     reset_game_from_home(env, env.console, context);
-                    to_max_zoom_level_on_map = true; // map zoom level reset after game reset
+                    to_max_zoom_level_on_map = true; //  map zoom level reset after game reset
                 }
                 send_program_status_notification(env, NOTIFICATION_STATUS);
             }
@@ -597,4 +597,4 @@ void ShinyHunt_WildZoneEntrance::program(SingleSwitchProgramEnvironment& env, Pr
 }
 
 
-}  // namespace PokemonAutomation::NintendoSwitch::PokemonLZA
+}   //  namespace PokemonAutomation::NintendoSwitch::PokemonLZA

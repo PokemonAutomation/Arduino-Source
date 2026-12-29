@@ -23,7 +23,7 @@ namespace PokemonLZA{
 class DonutBerriesReader;
 
 struct PageIngredients{
-    // the line index of the current selected berry, < BERRY_PAGE_LINES
+    //  the line index of the current selected berry, < BERRY_PAGE_LINES
     int8_t selected = -1;
     std::set<std::string> item[DonutBerriesReader::BERRY_PAGE_LINES];
 };
@@ -79,7 +79,7 @@ private:
 void add_donut_berries(
     VideoStream& stream, ProControllerContext& context,
     Language language,
-    const std::map<std::string, uint8_t>& berries  //  {slug, quantity}
+    const std::map<std::string, uint8_t>& berries   //  {slug, quantity}
 );
 
 

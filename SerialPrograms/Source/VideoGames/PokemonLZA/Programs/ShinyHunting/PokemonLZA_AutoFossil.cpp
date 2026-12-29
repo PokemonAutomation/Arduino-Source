@@ -32,16 +32,16 @@ namespace PokemonLZA{
 
 using namespace Pokemon;
 
-// event sequence:
-// Button "A" on top of researcher Reg when in overworld 
-// Flat white dialog box(?) with name Reg x 3
-// Flat white dialog box(?) with name Reg + fossil selection menu, green right arrow
-// Flat white dialog box(?) with name Reg x 2
-// Flash of white screen
-// Flat white dialog box (?) with name Reg x 1
-// Blue dialog of "You received <fossil pokemon>". This dialog can be cleared by button B as well.
-// Flat white dialog box (?) with name Reg x 2
-// Back to overworld, A button shown
+//  event sequence:
+//  Button "A" on top of researcher Reg when in overworld 
+//  Flat white dialog box(?) with name Reg x 3
+//  Flat white dialog box(?) with name Reg + fossil selection menu, green right arrow
+//  Flat white dialog box(?) with name Reg x 2
+//  Flash of white screen
+//  Flat white dialog box (?) with name Reg x 1
+//  Blue dialog of "You received <fossil pokemon>". This dialog can be cleared by button B as well.
+//  Flat white dialog box (?) with name Reg x 2
+//  Back to overworld, A button shown
 
 AutoFossil_Descriptor::AutoFossil_Descriptor()
     : SingleSwitchProgramDescriptor(
@@ -143,8 +143,8 @@ void AutoFossil::program(SingleSwitchProgramEnvironment& env, ProControllerConte
 
     DeferredStopButtonOption::ResetOnExit reset_on_exit(STOP_AFTER_CURRENT);
 
-    const size_t num_fossils_to_revive = NUM_FOSSILS; // at least 1
-    const size_t num_boxes = (num_fossils_to_revive+29) / 30;  // at least 1
+    const size_t num_fossils_to_revive = NUM_FOSSILS; //  at least 1
+    const size_t num_boxes = (num_fossils_to_revive+29) / 30;   //  at least 1
     while(true){
         if (STOP_AFTER_CURRENT.should_stop()){
             break;
@@ -167,16 +167,16 @@ void AutoFossil::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 send_program_finished_notification(env, NOTIFICATION_STATUS);
                 return;
             }
-            // go to next page
+            //  go to next page
             pbf_press_button(context, BUTTON_R, 200ms, 200ms);
         }
         if (found_match){
-            // We didn't return early so we must be continuing after finding a match
+            //  We didn't return early so we must be continuing after finding a match
             box_system_to_overworld(env.console, context);
             save_game_to_menu(env.console, context);
             pbf_mash_button(context, BUTTON_B, 2000ms);
         }else{
-            // checked all boxes, no match
+            //  checked all boxes, no match
             go_home(env.console, context);
             reset_game_from_home(env, env.console, context);
         }
@@ -222,17 +222,17 @@ void AutoFossil::revive_one_fossil(SingleSwitchProgramEnvironment& env, ProContr
         case 0:
             env.log_debug("Detected A button.");
             if (seen_selection_arrow){
-                // we finish one round of fossil reviving
+                //  we finish one round of fossil reviving
                 stats.fossils++;
                 env.update_stats();
                 return;
             }
-            // press A to start dialog with researcher Reg to start reviving a new fossil
+            //  press A to start dialog with researcher Reg to start reviving a new fossil
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 1:
             env.log_debug("Detected selection arrow.");
-            // This is when the Reg asks you which fossil to revive
+            //  This is when the Reg asks you which fossil to revive
             for (size_t i = 0; i < WHICH_FOSSIL.current_value(); i++){
                 pbf_press_dpad(context, DPAD_DOWN, 40ms, 40ms);
             }
@@ -249,9 +249,9 @@ void AutoFossil::revive_one_fossil(SingleSwitchProgramEnvironment& env, ProContr
         case 3:
             env.log_debug("Detected blue dialog.");
             pbf_press_button(context, BUTTON_B, 80ms, 40ms);
-            // in normal cases when blue dialog box is detected, we already seen the selection
+            //  in normal cases when blue dialog box is detected, we already seen the selection
             // arrow. But just in case somehow the program misses the selection arrow detection,
-            // we can still set it to true here to ensure subsequent program execution is smooth.
+            //  we can still set it to true here to ensure subsequent program execution is smooth.
             seen_selection_arrow = true;
             continue;
 
@@ -267,7 +267,7 @@ void AutoFossil::revive_one_fossil(SingleSwitchProgramEnvironment& env, ProContr
     }
 }
 
-// start at box system, check fossils one by one
+//  start at box system, check fossils one by one
 bool AutoFossil::check_fossils_in_one_box(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     size_t num_checked_fossils_in_previous_boxes, size_t num_fossils_in_box)
@@ -349,8 +349,8 @@ bool AutoFossil::check_fossils_in_one_box(
                 box_row++;
                 size_t remaining_fossils = num_fossils_in_box - 1 - i;
                 if (remaining_fossils < 6){
-                    // we don't have enough fossils in this last row, so we move
-                    // from left to right
+                    //  we don't have enough fossils in this last row, so we move
+                    //  from left to right
                     box_col = 0;
                     next_cell_right = true;
                 }else{

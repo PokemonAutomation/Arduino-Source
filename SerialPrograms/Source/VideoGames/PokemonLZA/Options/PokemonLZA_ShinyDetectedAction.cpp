@@ -208,10 +208,10 @@ bool ShinySoundHandler::on_shiny_sound(
     if (m_pending_video.load(std::memory_order_acquire)){
         stream.log_warning("Back-to-back shiny sounds. Suppressing video.");
     }else{
-        // Write timestamp to be read by process_pending() to determine whether
-        // to delay video recording
+        //  Write timestamp to be read by process_pending() to determine whether
+        //  to delay video recording
         m_detected_time = now;
-        // Signals to process_pending() to record video
+        //  Signals to process_pending() to record video
         m_pending_video.store(true, std::memory_order_release);
     }
 
@@ -220,13 +220,13 @@ bool ShinySoundHandler::on_shiny_sound(
 
 void ShinySoundHandler::process_pending(ProControllerContext& context){
     if (!m_pending_video.load(std::memory_order_acquire)){
-        // No pending video to record
+        //  No pending video to record
         return;
     }
-    // Need to process video recording request
+    //  Need to process video recording request
     if (!m_option.TAKE_VIDEO){
-        // User does not ask to take a video
-        // Unlock: set m_pending_video to false to be done with video recording request
+        //  User does not ask to take a video
+        //  Unlock: set m_pending_video to false to be done with video recording request
         m_pending_video.store(false, std::memory_order_release);
         return;
     }
@@ -245,7 +245,7 @@ void ShinySoundHandler::process_pending(ProControllerContext& context){
 
     context.wait_for_all_requests();
 
-    // Unlock: set m_pending_video to false to be done with video recording
+    //  Unlock: set m_pending_video to false to be done with video recording
     m_pending_video.store(false, std::memory_order_release);
 }
 

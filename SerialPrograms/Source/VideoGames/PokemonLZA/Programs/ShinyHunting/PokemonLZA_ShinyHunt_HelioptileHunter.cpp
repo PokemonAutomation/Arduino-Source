@@ -111,18 +111,18 @@ WeatherTimeState get_weather_time_state(
     open_map(env.console, context, false, true);
     context.wait_for_all_requests();
 
-    // zoom fully in
+    //  zoom fully in
     pbf_move_right_joystick(context, {0, 1}, 900ms, 120ms);
     context.wait_for_all_requests();
-    // hide icons
+    //  hide icons
     pbf_press_button(context, BUTTON_MINUS, 80ms, 120ms);
     context.wait_for_all_requests();
 
     VideoSnapshot screen = env.console.video().snapshot();
-    // Log every weather type so uploaded user logs distinguish unsuitable
-    // weather from missed or ambiguous detections. These small-region checks
-    // run between controller sequences; retain them for support troubleshooting.
-    // Keep the Sunny-or-Clear acceptance rule, including multiple matches.
+    //  Log every weather type so uploaded user logs distinguish unsuitable
+    //  weather from missed or ambiguous detections. These small-region checks
+    //  run between controller sequences; retain them for support troubleshooting.
+    //  Keep the Sunny-or-Clear acceptance rule, including multiple matches.
     const std::array<WeatherIconType, 6> types = {
         WeatherIconType::Sunny, WeatherIconType::Clear, WeatherIconType::Rain,
         WeatherIconType::Cloudy, WeatherIconType::Foggy, WeatherIconType::Rainbow,
@@ -157,8 +157,8 @@ WeatherTimeState get_weather_time_state(
     bool daytime = dayNightDetector.state() != DayNightState::NIGHT;
     bool correct_weather = matches[0] || matches[1];
 
-    // Mirror the detector's terrain sample so the day/night threshold can be
-    // checked against capture brightness without changing the detector itself.
+    //  Mirror the detector's terrain sample so the day/night threshold can be
+    //  checked against capture brightness without changing the detector itself.
     const ImageStats terrain = image_stats(
         extract_box_reference(screen, ImageFloatBox(0.30, 0.55, 0.15, 0.18))
     );
@@ -210,7 +210,7 @@ void find_weather(SingleSwitchProgramEnvironment& env, ProControllerContext& con
 }
 
 void reach_bench(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    //Go to poke center
+    //  Go to poke center
     FastTravelState result = open_map_and_fly_to(
         env.console, context, Language::English,
         Location::MAGENTA_POKEMON_CENTER, false, true
@@ -229,7 +229,7 @@ void reach_bench(SingleSwitchProgramEnvironment& env, ProControllerContext& cont
         );
     }
     context.wait_for_all_requests();
-    //Go to bench
+    //  Go to bench
     pbf_move_left_joystick(context, {-1, 0},  700ms, 200ms);
     pbf_move_left_joystick(context, {0, +1}, 500ms, 200ms);
 }
@@ -277,7 +277,7 @@ void execute_fixed_routine(SingleSwitchProgramEnvironment& env, ConsoleHandle& c
     context.wait_for_all_requests();
     pbf_press_button(context, BUTTON_A, 500ms, 1500ms);
 
-    //moving forward
+    //  moving forward
     ssf_press_button(context, BUTTON_B, 0ms, 2000ms, 0ms);
     pbf_move_left_joystick(context, {0, +1}, 2000ms, 700ms);
     context.wait_for_all_requests();
@@ -285,11 +285,11 @@ void execute_fixed_routine(SingleSwitchProgramEnvironment& env, ConsoleHandle& c
     ssf_press_button(context, BUTTON_B, 0ms, 2500ms, 0ms);
     pbf_move_left_joystick(context, {0, +1}, 2500ms, 500ms);
 
-    //moving back
+    //  moving back
     ssf_press_button(context, BUTTON_B, 0ms, 5s, 0ms);
     pbf_move_left_joystick(context, {0, -1}, 5s, 500ms);
 
-    //leave WZ
+    //  leave WZ
     pbf_press_button(context, BUTTON_A, 500ms, 1500ms);
     context.wait_for_all_requests();
 }
@@ -315,8 +315,8 @@ void ShinyHunt_HelioptileHunter::program(SingleSwitchProgramEnvironment& env, Pr
         int hunt_loops = 0;
         std::string cycle_end_reason = "loop_limit";
         while (hunt_loops < 65){
-            // Begin each cycle by re-rolling weather at the bench. A cycle ends
-            // after 65 completed hunt loops or when the weather/time check fails.
+            //  Begin each cycle by re-rolling weather at the bench. A cycle ends
+            //  after 65 completed hunt loops or when the weather/time check fails.
             if (hunt_loops == 0){
                 env.log_info("[Helioptile][Decision] action=reach_bench reason=cycle_start");
                 reach_bench(env, context);
@@ -327,11 +327,11 @@ void ShinyHunt_HelioptileHunter::program(SingleSwitchProgramEnvironment& env, Pr
                 WeatherTimeState state = get_weather_time_state(env, context, false);
                 if (state.correct_weather && state.daytime){
                     env.log_info("[Helioptile][Decision] action=continue_hunt");
-                    // Zoom fully out before moving map cursor for fast travel.
+                    //  Zoom fully out before moving map cursor for fast travel.
                     pbf_move_right_joystick(context, {0, -1}, 900ms, 120ms);
-                    // Re-show icons before moving the map cursor to the destination.
+                    //  Re-show icons before moving the map cursor to the destination.
                     pbf_press_button(context, BUTTON_MINUS, 80ms, 120ms);
-                    //these extra waits help prevent early execution of the map move which sometimes fired early during testing
+                    //  these extra waits help prevent early execution of the map move which sometimes fired early during testing
                     context.wait_for_all_requests();
                     pbf_wait(context, 100ms);
                     move_map_cursor_from_entrance_to_zone(env.console, context, Location::WILD_ZONE_14);

@@ -40,12 +40,12 @@ bool HyperspaceCalorieDetector::detect(const ImageViewRGB32& screen){
     const bool text_inside_range = true;
     const bool prioritize_numeric_only_results = true;
     const size_t width_max = SIZE_MAX;
-    // The calorie crop includes the "," in Calorie numbers like "1,000".
-    // We have to use `min_digit_area` to filter out "," when doing OCR.
-    // The min digit area computation is that any dot with size smaller than calorie_image_crop.height()/5 is filtered out when OCR.
+    //  The calorie crop includes the "," in Calorie numbers like "1,000".
+    //  We have to use `min_digit_area` to filter out "," when doing OCR.
+    //  The min digit area computation is that any dot with size smaller than calorie_image_crop.height()/5 is filtered out when OCR.
     const size_t min_digit_area = calorie_image_crop.height()*calorie_image_crop.height() / 25;
     m_calorie_number = 0;
-    // Ensure the `filters.size()` equals to the value used to warm up OCR object cache in warm_ocr()
+    //  Ensure the `filters.size()` equals to the value used to warm up OCR object cache in warm_ocr()
     const std::vector<std::pair<uint32_t, uint32_t>> filters = {
         {0xff808080, 0xffffffff},
         {0xffa0a0a0, 0xffffffff},
@@ -99,13 +99,13 @@ bool HyperspaceCalorieLimitWatcher::process_frame(const ImageViewRGB32& frame, W
         return false;
     }
 
-    // Debug possible Calorie number reading failure:
+    //  Debug possible Calorie number reading failure:
     if (m_last_calorie_images.size() == 0){
         m_last_calorie_images.emplace_front(calorie, frame.copy());
     }else{
         uint16_t last_calorie = m_last_calorie_images.front().first;
         if (calorie > last_calorie){
-            // calorie shouldn't go up!
+            //  calorie shouldn't go up!
             for (const auto& p : m_last_calorie_images){
                 p.second.save(DEBUG_PATH() + "/HyperspaceCalorieLimitWatcher/PossibleWrongCalorie_" + std::to_string(p.first) + ".png");
             }

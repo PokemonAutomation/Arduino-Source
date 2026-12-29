@@ -73,7 +73,7 @@ void ClothingBuyer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
     while (category_rotation_count < NUM_CATEGORY){
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
 
-        //In sub-menu for item.
+        //  In sub-menu for item.
         while (true){
             pbf_press_button(context, BUTTON_A, 160ms, 180ms);
 
@@ -91,7 +91,7 @@ void ClothingBuyer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
             switch (ret){
             case 0:
                 env.log_info("Purchase item.");
-                //Purchase Y/N detected.
+                //  Purchase Y/N detected.
                 pbf_press_button(context, BUTTON_A, 160ms, 500ms);
                 pbf_wait(context, 1000ms);
                 context.wait_for_all_requests();
@@ -107,7 +107,7 @@ void ClothingBuyer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
                 );
                 break;
             case 1:
-                //Item already bought or out of money. Close dialog.
+                //  Item already bought or out of money. Close dialog.
                 env.log_info("Item already bought or out of money.");
                 send_program_status_notification(
                     env, NOTIFICATION_STATUS_UPDATE,
@@ -130,7 +130,7 @@ void ClothingBuyer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
             pbf_press_dpad(context, DPAD_DOWN, 80ms, 180ms);
             context.wait_for_all_requests();
 
-            //Check if we are back at the top of the sub-menu
+            //  Check if we are back at the top of the sub-menu
             SelectionArrowWatcher top_category_item(
                 COLOR_YELLOW, &env.console.overlay(),
                 SelectionArrowType::RIGHT,
@@ -148,17 +148,17 @@ void ClothingBuyer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
             }
         }
 
-        //Exit sub-menu
+        //  Exit sub-menu
         pbf_press_button(context, BUTTON_B, 160ms, 200ms);
         context.wait_for_all_requests();
         
-        //Next item on top menu
+        //  Next item on top menu
         env.log_info("Moving on to next item.");
         pbf_press_dpad(context, DPAD_DOWN, 80ms, 80ms);
         context.wait_for_all_requests();
 
 
-        //Check if category complete
+        //  Check if category complete
         SelectionArrowWatcher top_item(
             COLOR_YELLOW, &env.console.overlay(),
             SelectionArrowType::RIGHT,

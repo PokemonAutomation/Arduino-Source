@@ -69,7 +69,7 @@ PageIngredients BerrySession::read_screen(std::shared_ptr<const ImageRGB32> scre
     GlobalThreadPools::computation_normal().run_in_parallel(
         [&](size_t index){
             if (index < DonutBerriesReader::BERRY_PAGE_LINES){
-                // Read text at line `index`
+                //  Read text at line `index`
                 OCR::StringMatchResult result = reader.read_berry_page_with_ocr(*screen, m_stream.logger(), m_language, index);
                 result.clear_beyond_log10p(DonutBerriesOCR::MAX_LOG10P);
                 result.clear_beyond_spread(DonutBerriesOCR::MAX_LOG10P_SPREAD);
@@ -77,7 +77,7 @@ PageIngredients BerrySession::read_screen(std::shared_ptr<const ImageRGB32> scre
                     ret.item[index].insert(item.second.token);
                 }
             }else{
-                // Read current selected icon
+                //  Read current selected icon
                 image_result = reader.read_berry_page_with_icon_matcher(*screen, ret.selected);
                 image_result.clear_beyond_spread(DonutBerriesReader::ALPHA_SPREAD);
                 image_result.log(m_stream.logger(), DonutBerriesReader::MAX_ALPHA);
@@ -88,7 +88,7 @@ PageIngredients BerrySession::read_screen(std::shared_ptr<const ImageRGB32> scre
         OCR::allow_parallel_ocr() ? 1 : (size_t)-1
     );
 
-#if 0 //Todo: Image match isn't the best since quantity covers it
+#if 0 //  Todo: Image match isn't the best since quantity covers it
     do{
         std::set<std::string>& ocr_result = ret.item[ret.selected];
 
@@ -255,9 +255,9 @@ void BerrySession::add_berries(
             all_hyper_berries = false;
         }
     }
-    stream.log_info(log_msg.substr(0, log_msg.size() - 2)); // -2 to remove the trailing ", "
+    stream.log_info(log_msg.substr(0, log_msg.size() - 2)); //  -2 to remove the trailing ", "
 
-    // Compute whether we should go from top to bottom or bottom to top to search for berries:
+    //  Compute whether we should go from top to bottom or bottom to top to search for berries:
     
     std::vector<std::pair<std::string, uint8_t>> ordered_berries;
 
@@ -272,32 +272,32 @@ void BerrySession::add_berries(
     const size_t total_movment_bottomup = BERRY_ORDER.size() - BERRY_ORDER[ordered_berries.front().first] - (all_normal_berries ? NUM_HYPER_BERRIES : 0);
     bool move_topdown = total_movement_topdown <= total_movment_bottomup;
     if (all_hyper_berries && move_topdown){
-        // Press minus button twice to change to Hyperspace berry-only menu
+        //  Press minus button twice to change to Hyperspace berry-only menu
         pbf_press_button(context, BUTTON_MINUS, 100ms, 500ms);
         pbf_press_button(context, BUTTON_MINUS, 100ms, 700ms);
         context.wait_for_all_requests();
     }else if (all_normal_berries && !move_topdown){
-        // Press minus button once to change to normal berry-only menu
+        //  Press minus button once to change to normal berry-only menu
         pbf_press_button(context, BUTTON_MINUS, 100ms, 700ms);
         context.wait_for_all_requests();
     }
     
     if (move_topdown){
-        // reverse the order so that we can pop back
+        //  reverse the order so that we can pop back
         std::reverse(ordered_berries.begin(), ordered_berries.end());
     }else{
-        // Move cursor to bottom of the list
+        //  Move cursor to bottom of the list
         pbf_press_dpad(context, DPAD_UP, 100ms, 500ms);
         context.wait_for_all_requests();
 
-        // A controller bug could appear here:
+        //  A controller bug could appear here:
         // In normal cases, we call pbf_press_dpad(...DPAD_UP...); context.wait_for_all_requests();
-        // then start searching berries from bottom up. But sometimes the controller will ignore the "wait" command
-        // and read the current berry page before DPAD_UP has taken effect. This will break the program as it cannot
-        // find the berries on the last page.
-        // The code has a fail-safe: if it fails to find the berry, it will go through the entire list again. But
-        // this takes a lot of time.
-        // So instead, here we just wait until the berry selection moves to the bottom of the page:
+        //  then start searching berries from bottom up. But sometimes the controller will ignore the "wait" command
+        //  and read the current berry page before DPAD_UP has taken effect. This will break the program as it cannot
+        //  find the berries on the last page.
+        //  The code has a fail-safe: if it fails to find the berry, it will go through the entire list again. But
+        //  this takes a lot of time.
+        //  So instead, here we just wait until the berry selection moves to the bottom of the page:
         DonutBerriesSelectionWatcher bottom_berry_selection(DonutBerriesSelectionDetector::LAST_BERRY_PAGE_ROW);
         wait_until(stream, context, std::chrono::seconds(5), {bottom_berry_selection});
     }
@@ -354,7 +354,7 @@ void BerrySession::add_berries(
             */
         }
         ordered_berries.pop_back();
-    } // end while (!ordered_berries.empty())
+    } //  end while (!ordered_berries.empty())
 }
 
 

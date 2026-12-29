@@ -37,12 +37,12 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 private:
-    // Handle all the logic of talking to the restaurant receptionist.
-    // Return true when the user clicks the button STOP_AFTER_CURRENT to stop or the required amount of rounds is
-    // reached. Return false when it enters battle.
+    //  Handle all the logic of talking to the restaurant receptionist.
+    //  Return true when the user clicks the button STOP_AFTER_CURRENT to stop or the required amount of rounds is
+    //  reached. Return false when it enters battle.
     bool run_lobby(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
-    // Handle all battle logic. Return when it detects the blue dialog box meaning the player character is at
-    // the receptionist receiving reward items.
+    //  Handle all battle logic. Return when it detects the blue dialog box meaning the player character is at
+    //  the receptionist receiving reward items.
     void run_round(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
 private:

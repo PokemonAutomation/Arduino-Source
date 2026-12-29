@@ -117,10 +117,10 @@ bool WigglytuffFarmer::run_lobby(SingleSwitchProgramEnvironment& env, ProControl
             env.console, context,
             30000ms,
             {
-                buttonA, // 0
-                arrow,   // 1
-                dialog, // 2
-                battle_menu,  // 3
+                buttonA, //  0
+                arrow, //  1
+                dialog, //  2
+                battle_menu, //  3
             }
         );
         context.wait_for(100ms);
@@ -136,9 +136,9 @@ bool WigglytuffFarmer::run_lobby(SingleSwitchProgramEnvironment& env, ProControl
 
         case 1:
             env.log_debug("lobby: Detected selection arrow.");
-            // This is when the rich boy asking whether you want
-            // to start the round
-            // Mash A for 5 sec to clear rest of the dialog and enter battle
+            //  This is when the rich boy asking whether you want
+            //  to start the round
+            //  Mash A for 5 sec to clear rest of the dialog and enter battle
             pbf_mash_button(context, BUTTON_A, 5000ms);
             return false;
 
@@ -186,8 +186,8 @@ void WigglytuffFarmer::run_round(SingleSwitchProgramEnvironment& env, ProControl
                 pbf_mash_button(context, BUTTON_B, 120s);
             },
             {
-                buttonA,      // 0
-                battle_menu,  // 1
+                buttonA,        //  0
+                battle_menu,    //  1
             }
         );
 

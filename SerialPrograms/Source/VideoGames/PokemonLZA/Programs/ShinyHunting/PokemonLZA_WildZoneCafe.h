@@ -45,5 +45,5 @@ private:
 };
 
 
-}  // namespace PokemonAutomation::NintendoSwitch::PokemonLZA
+}   //  namespace PokemonAutomation::NintendoSwitch::PokemonLZA
 #endif

@@ -116,10 +116,10 @@ void do_one_cafe_trip(
     const bool has_alert_eye = latest_frame ? alert_eye_detector.detect(latest_frame): false;
 
     if (!has_alert_eye){
-        // we are not being chased by wild pokemon. Try to fast travel back to entrance.
+        //  we are not being chased by wild pokemon. Try to fast travel back to entrance.
 
         // Open map is robust against day/night change. So after open_map()
-        // we are sure we are in map view
+        //  we are sure we are in map view
         bool can_fast_travel = open_map(env.console, context, to_zoom_to_max, true);
         to_zoom_to_max = false;
 
@@ -161,7 +161,7 @@ void do_one_cafe_trip(
         //     dump_debug_image(env.console, "AlertEyeDetector", "FalseNegative", latest_frame);
         // }
     }
-    // we are being chased by wild pokemon
+    //  we are being chased by wild pokemon
 
     stats.chased++;
     env.update_stats();
@@ -188,9 +188,9 @@ void do_one_cafe_trip(
 
     int ret = run_towards_gate_with_A_button(env.console, context, move_x, move_y, Seconds(10));
     switch (ret){
-    case 0: // Found button A. Reached the gate.
+    case 0: //  Found button A. Reached the gate.
         break;
-    case 1: // day night change happened
+    case 1: //  day night change happened
         {
             const double cur_direction = get_facing_direction(env.console, context);
             const double direction_change = get_angle_between_facing_directions(starting_direction, cur_direction);
@@ -198,12 +198,12 @@ void do_one_cafe_trip(
                 + tostr_fixed(starting_direction, 0) + " to " + tostr_fixed(cur_direction, 0) + " deg");
 
             if (direction_change > 30){
-                // we are already facing the gate
+                //  we are already facing the gate
                 move_x = 0; move_y = +1;
                 env.log_info("Running forward");
                 env.console.overlay().add_log("Running Forward");
             }
-            // Running forward or backward depends on character facing to go back to zone entrance
+            //  Running forward or backward depends on character facing to go back to zone entrance
             ret = run_towards_gate_with_A_button(env.console, context, move_x, move_y, Seconds(10));
             if (ret != 0){
                 stats.errors++;
@@ -227,11 +227,11 @@ void do_one_cafe_trip(
     }
     shiny_sound_handler.process_pending(context);
 
-    // Found button A, so we are at the entrance.
-    // Mash A to leave Zone.
+    //  Found button A, so we are at the entrance.
+    //  Mash A to leave Zone.
     if (!leave_zone_gate(env.console, context)){
-        // day/night change happens while leaving
-        // Try leave again
+        //  day/night change happens while leaving
+        //  Try leave again
         leave_zone_gate(env.console, context);
     }
     shiny_sound_handler.process_pending(context);
@@ -239,7 +239,7 @@ void do_one_cafe_trip(
     // do a fast travel back to cafe
     bool can_fast_travel = open_map(env.console, context, to_zoom_to_max, true);
     if (!can_fast_travel){
-        // cannot fast travel outside zone. Chased by wild pokemon that used Dig?
+        //  cannot fast travel outside zone. Chased by wild pokemon that used Dig?
         stats.errors++;
         env.update_stats();
         OperationFailedExceptionWithScreenshot::fire(
@@ -249,7 +249,7 @@ void do_one_cafe_trip(
         );
     }
     
-    // move map cursor to cafe:
+    //  move map cursor to cafe:
     pbf_wait(context, 300ms);
     switch(cafe){
     case Location::CAFE_BATAILLE:
@@ -296,7 +296,7 @@ void ShinyHunt_WildZoneCafe::program(SingleSwitchProgramEnvironment& env, ProCon
     ShinySoundHandler shiny_sound_handler(SHINY_DETECTED);
 
     PokemonLA::ShinySoundDetector shiny_detector(env.console, [&](float error_coefficient) -> bool {
-        // Warning: This callback will be run from a different thread than this function.
+        //  Warning: This callback will be run from a different thread than this function.
         stats.shinies++;
         env.update_stats();
         env.console.overlay().add_log("Shiny Sound Detected!", COLOR_YELLOW);
@@ -318,15 +318,15 @@ void ShinyHunt_WildZoneCafe::program(SingleSwitchProgramEnvironment& env, ProCon
                         env, context,
                         CAFE, shiny_sound_handler, to_max_zoom_level_on_map
                     );
-                    // Fast travel auto saves the game. So now the map is fixed at max zoom level.
-                    // We no longer needs to zoom in future.
+                    //  Fast travel auto saves the game. So now the map is fixed at max zoom level.
+                    //  We no longer needs to zoom in future.
                     to_max_zoom_level_on_map = false;
                     stats.visits++;
                     env.update_stats();
                     if (NUM_VISITS > 0 && stats.visits >= NUM_VISITS){
                         break;
                     }
-                    // No failure. Reset consecutive failure counter.
+                    //  No failure. Reset consecutive failure counter.
                     consecutive_failures = 0;
                 }catch (OperationFailedException&){
                     consecutive_failures++;
@@ -338,7 +338,7 @@ void ShinyHunt_WildZoneCafe::program(SingleSwitchProgramEnvironment& env, ProCon
                             pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 0ms);
                             context.wait_for_all_requests();
                         }
-                        go_home(env.console, context); // go Home to preserve game state for debugging
+                        go_home(env.console, context); //  go Home to preserve game state for debugging
                         throw;
                     }
                     env.log_warning("Error encountered. Resetting...");
@@ -355,8 +355,8 @@ void ShinyHunt_WildZoneCafe::program(SingleSwitchProgramEnvironment& env, ProCon
         {{shiny_detector}}
     );
 
-    // Shiny sound detected and user requested stopping the program when
-    // detected shiny sound.
+    //  Shiny sound detected and user requested stopping the program when
+    //  detected shiny sound.
     shiny_sound_handler.process_pending(context);
 
     go_home(env.console, context);
@@ -364,4 +364,4 @@ void ShinyHunt_WildZoneCafe::program(SingleSwitchProgramEnvironment& env, ProCon
 }
 
 
-}  // namespace PokemonAutomation::NintendoSwitch::PokemonLZA
+}   //  namespace PokemonAutomation::NintendoSwitch::PokemonLZA

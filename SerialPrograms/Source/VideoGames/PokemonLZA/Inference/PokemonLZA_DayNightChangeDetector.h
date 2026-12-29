@@ -18,7 +18,7 @@ namespace NintendoSwitch{
 namespace PokemonLZA{
 
 
-// Detect day/night change
+//  Detect day/night change
 class DayNightChangeWatcher : public VisualInferenceCallback{
 public:
     DayNightChangeWatcher(Color color);

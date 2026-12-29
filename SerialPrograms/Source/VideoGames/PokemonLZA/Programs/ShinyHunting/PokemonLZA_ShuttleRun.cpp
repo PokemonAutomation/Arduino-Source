@@ -117,7 +117,7 @@ void route_alpha_pidgeot(SingleSwitchProgramEnvironment& env, ProControllerConte
         pbf_move_left_joystick(context, {+1, 0}, 800ms, 0ms);
         pbf_move_left_joystick(context, {0, +1}, 4400ms, 0ms);
         pbf_move_left_joystick(context, {-1, 0},  300ms, 0ms);
-        pbf_press_button(context, BUTTON_A, 500ms, 2500ms); // elevator up
+        pbf_press_button(context, BUTTON_A, 500ms, 2500ms); //  elevator up
         ssf_press_button(context, BUTTON_B, 0ms, 500ms, 0ms);
         pbf_move_left_joystick(context, {0, +1}, 900ms, 0ms);
         pbf_move_left_joystick(context, {-1, 0},  2000ms, 0ms);
@@ -137,12 +137,12 @@ void route_wild_zone_3_tower(SingleSwitchProgramEnvironment& env, ProControllerC
         const bool face_west = get_angle_between_facing_directions(direction, 270.0) < 10.0;
         const bool face_south = get_angle_between_facing_directions(direction, 180.0) < 10.0;
         const bool face_north = get_angle_between_facing_directions(direction, 0.0) < 10.0;
-        if (face_east || face_west){ // we are at downstairs
+        if (face_east || face_west){ //  we are at downstairs
             been_at_downstairs = true;
         }
         else if (been_at_downstairs){
-            // we are not at downstairs right now, but we've been to the downstairs, so we 
-            // must be at upstairs
+            //  we are not at downstairs right now, but we've been to the downstairs, so we 
+            //  must be at upstairs
             been_at_upstairs_after_downstairs = true;
         }
         if (face_east || face_south){
@@ -162,13 +162,13 @@ void route_wild_zone_3_tower(SingleSwitchProgramEnvironment& env, ProControllerC
         wait_until_overworld(env.console, context, 50s);
 
         if (been_at_upstairs_after_downstairs){
-            // we've finished one run of the tower
+            //  we've finished one run of the tower
             return;
         }
     }
 }
 
-} // namespace
+} //  namespace
 
 void ShinyHunt_ShuttleRun::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     ShinyHunt_ShuttleRun_Descriptor::Stats& stats =
@@ -229,6 +229,6 @@ void ShinyHunt_ShuttleRun::program(SingleSwitchProgramEnvironment& env, ProContr
 }
 
 
-}  // namespace PokemonLZA
-}  // namespace NintendoSwitch
-}  // namespace PokemonAutomation
+}   //  namespace PokemonLZA
+}   //  namespace NintendoSwitch
+}   //  namespace PokemonAutomation
