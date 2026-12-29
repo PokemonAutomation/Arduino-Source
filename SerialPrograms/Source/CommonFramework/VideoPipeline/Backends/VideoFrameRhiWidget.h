@@ -52,6 +52,10 @@ private:
     virtual void releaseResources() override;
 
     bool upload_frame(QRhiResourceUpdateBatch* updates);
+    void upload_plane(
+        QRhiResourceUpdateBatch* updates, QRhiTexture* texture,
+        const void* data, size_t source_bytes_per_row, int rows
+    );
     void update_bindings();
     void log_pipeline_failure(const char* message);
 
@@ -77,6 +81,16 @@ private:
     int m_layout = -1;
     int m_width = 0;
     int m_height = 0;
+
+    //  Staging buffers the planes are copied into before upload, so that the
+    //  per-frame upload does not allocate. See upload_plane(). Two sets,
+    //  alternating per frame; a frame uploads at most 2 planes (luma and
+    //  chroma, or just the converted image).
+    static const int STAGE_PLANE_COUNT = 2;
+    QByteArray m_stage[2][STAGE_PLANE_COUNT];
+    int m_stage_plane = 0;
+    bool m_stage_alternation = false;
+
     bool m_logged_fallback = false;
     bool m_logged_pipeline_failure = false;
 

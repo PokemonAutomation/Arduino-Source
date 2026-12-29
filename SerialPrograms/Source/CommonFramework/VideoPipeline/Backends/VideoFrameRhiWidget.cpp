@@ -45,6 +45,11 @@ const float VERTICES[] = {
 
 #ifdef PA_RHI_PREFER_VULKAN
 //  OpenGL on NVIDIA's Wayland driver leaks memory with every frame; Vulkan does not.
+//  The probe runs once per process, during the first widget's construction, on the
+//  GUI thread: it initializes the Vulkan driver, enumerates devices, and creates
+//  and destroys a QVulkanInstance and a QRhi before QRhiWidget creates its own.
+//  On some drivers that is a noticeable one-time startup cost; accepted for the
+//  check it buys.
 bool use_vulkan(){
     static const bool use = []{
         if (!QGuiApplication::platformName().startsWith("wayland")){
@@ -97,18 +102,6 @@ Layout shader_layout(FramePixelFormat pixel_format){
     default:
         return LAYOUT_UNSUPPORTED;
     }
-}
-
-void upload_plane(
-    QRhiResourceUpdateBatch* updates, QRhiTexture* texture,
-    const void* data, size_t bytes_per_row, int rows
-){
-    //  This copies the bytes, so "data" only needs to live until this returns.
-    QRhiTextureSubresourceUploadDescription description(
-        data, (quint32)(bytes_per_row * rows)
-    );
-    description.setDataStride((quint32)bytes_per_row);
-    updates->uploadTexture(texture, QRhiTextureUploadEntry(0, 0, description));
 }
 
 }
@@ -309,6 +302,11 @@ bool VideoFrameRhiWidget::upload_frame(QRhiResourceUpdateBatch* updates){
         update_bindings();
     }
 
+    //  Stage this frame's planes into the other set of buffers than the last
+    //  frame's, so a write never finds the buffer still referenced by an older
+    //  update batch (see upload_plane()).
+    m_stage_alternation = !m_stage_alternation;
+    m_stage_plane = 0;
     if (mapped){
         const YUVFramePlane* planes = mapped->view().planes;
         upload_plane(updates, m_texture.get(), planes[0].data, planes[0].bytes_per_row, height);
@@ -319,6 +317,65 @@ bool VideoFrameRhiWidget::upload_frame(QRhiResourceUpdateBatch* updates){
         upload_plane(updates, m_texture.get(), image.data(), image.bytes_per_row(), height);
     }
     return true;
+}
+
+
+//  Copies the plane into a persistent staging buffer and uploads that. The
+//  buffer is reused across frames, so this allocates nothing per frame: the
+//  "QRhiTextureSubresourceUploadDescription(data, size)" constructor would
+//  deep-copy the whole plane into a fresh QByteArray every frame instead.
+//  upload_frame() alternates "m_stage_alternation" and resets "m_stage_plane"
+//  for each new frame.
+//      The description built from a QByteArray only takes a reference, and a
+//      batch keeps that reference until the pool hands the batch out again, at
+//      the next render()'s "nextResourceUpdateBatch()". Measured with Qt 6.10's
+//      Null backend over 300 frames: writing at that point never detached the
+//      buffer, i.e. one set would suffice. The second set is kept so that no
+//      write can ever find the buffer referenced, whatever a future Qt does
+//      with the pool: a COW detach would silently reallocate every frame.
+//      Copying also de-pads the rows, so the upload stride is the texture's
+//      own tight row even when the source's "bytes_per_row" has padding.
+void VideoFrameRhiWidget::upload_plane(
+    QRhiResourceUpdateBatch* updates, QRhiTexture* texture,
+    const void* data, size_t source_bytes_per_row, int rows
+){
+    size_t texel_bytes;
+    switch (texture->format()){
+    case QRhiTexture::RGBA8:
+        texel_bytes = 4;
+        break;
+    case QRhiTexture::R8:
+        texel_bytes = 1;
+        break;
+    case QRhiTexture::RG8:
+        texel_bytes = 2;
+        break;
+    default:
+        Q_UNREACHABLE();
+    }
+    const size_t row_bytes = (size_t)texture->pixelSize().width() * texel_bytes;
+    const size_t bytes = row_bytes * (size_t)rows;
+
+    QByteArray& buffer = m_stage[m_stage_alternation ? 1 : 0][m_stage_plane++];
+    //  No allocation while the buffer is big enough and nothing else references
+    //  it, which the alternation guarantees. It only reallocates when the
+    //  resolution grows.
+    buffer.resize((int)bytes);
+    uint8_t* dst = reinterpret_cast<uint8_t*>(buffer.data());
+    const uint8_t* src = reinterpret_cast<const uint8_t*>(data);
+    if (source_bytes_per_row == row_bytes){
+        memcpy(dst, src, bytes);
+    }else{
+        for (int r = 0; r < rows; r++){
+            memcpy(dst, src, row_bytes);
+            dst += row_bytes;
+            src += source_bytes_per_row;
+        }
+    }
+
+    QRhiTextureSubresourceUploadDescription description(buffer);
+    description.setDataStride((quint32)row_bytes);
+    updates->uploadTexture(texture, QRhiTextureUploadEntry(0, 0, description));
 }
 
 void VideoFrameRhiWidget::render(QRhiCommandBuffer* cb){
