@@ -11,10 +11,10 @@
 #include <string>
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Time.h"
-#include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "CommonTools/Async/InferenceRoutines.h"
+#include "CommonTools/InferenceCallbacks/VisualInferenceCallback.h"
 #include "CommonTools/VisualDetectors/BlackScreenDetector.h"
 #include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
@@ -31,27 +31,13 @@ namespace PokemonBDSP{
 using namespace std::chrono_literals;
 
 
-//  Wait until "read" gives the same nonzero answer on 3 frames in a row.
-static int read_steady(
-    VideoStream& stream, ProControllerContext& context,
-    const std::function<int(const ImageViewRGB32&)>& read,
-    std::chrono::milliseconds timeout
+//  After the pending button presses, wait until "watcher" gets a steady reading.
+//  Returns false if it doesn't.
+static bool wait_for_reading(
+    VideoStream& stream, ProControllerContext& context, VisualInferenceCallback& watcher
 ){
     context.wait_for_all_requests();
-    WallClock deadline = current_time() + timeout;
-    int previous = 0;
-    size_t streak = 0;
-    while (current_time() < deadline){
-        VideoSnapshot frame = stream.video().snapshot();
-        int value = frame ? read(*frame.frame) : 0;
-        streak = value != 0 && value == previous ? streak + 1 : 1;
-        previous = value;
-        if (value != 0 && streak >= 3){
-            return value;
-        }
-        context.wait_for(100ms);
-    }
-    return 0;
+    return wait_until(stream, context, 3s, {{watcher}}) >= 0;
 }
 
 
@@ -83,25 +69,14 @@ static int menu_slot(MenuCursorPosition item, int icons){
 
 
 bool move_menu_cursor_to(VideoStream& stream, ProControllerContext& context, MenuCursorPosition target){
-    MenuCursorDetector detector;
-    int icons = 0;
-    auto read_cursor = [&](const ImageViewRGB32& frame){
-        int count = 0;
-        MenuCursorPosition at = detector.detect(frame, &count);
-        if (at == MenuCursorPosition::UNKNOWN){
-            return 0;
-        }
-        icons = count;
-        return (int)at + 1;
-    };
-
     for (size_t attempt = 0; attempt < 3; attempt++){
-        int read = read_steady(stream, context, read_cursor, 3000ms);
-        if (read == 0){
+        MenuCursorWatcher cursor;
+        if (!wait_for_reading(stream, context, cursor)){
             stream.log_warning("Could not read the menu cursor.");
             return false;
         }
-        MenuCursorPosition current = (MenuCursorPosition)(read - 1);
+        MenuCursorPosition current = cursor.last_detected();
+        int icons = cursor.icon_count();
         if (current == target){
             return true;
         }
@@ -124,8 +99,8 @@ bool move_menu_cursor_to(VideoStream& stream, ProControllerContext& context, Men
             pbf_press_dpad(context, steps > 0 ? DPAD_RIGHT : DPAD_LEFT, 80ms, 300ms);
         }
     }
-    int read = read_steady(stream, context, read_cursor, 3000ms);
-    return read != 0 && (MenuCursorPosition)(read - 1) == target;
+    MenuCursorWatcher cursor;
+    return wait_for_reading(stream, context, cursor) && cursor.last_detected() == target;
 }
 
 bool close_overworld_dialog(VideoStream& stream, ProControllerContext& context){
@@ -169,24 +144,16 @@ bool open_menu_to(VideoStream& stream, ProControllerContext& context, MenuCursor
 }
 
 
-//  Which pocket is selected (1-8), or 0 if it cannot be read.
-static int read_bag_pocket(VideoStream& stream, ProControllerContext& context){
-    BagPocketDetector detector;
-    return read_steady(
-        stream, context,
-        [&](const ImageViewRGB32& frame){ return (int)detector.detect(frame); },
-        3000ms
-    );
+//  Which pocket is selected, or Unknown if it cannot be read.
+static BagPocket read_bag_pocket(VideoStream& stream, ProControllerContext& context){
+    BagPocketWatcher watcher;
+    return wait_for_reading(stream, context, watcher) ? watcher.last_detected() : BagPocket::Unknown;
 }
 
 //  Which visible row has the cursor (1-7), or 0 if it cannot be read.
 static int read_bag_cursor(VideoStream& stream, ProControllerContext& context){
-    BagCursorDetector detector;
-    return read_steady(
-        stream, context,
-        [&](const ImageViewRGB32& frame){ return detector.detect(frame); },
-        3000ms
-    );
+    BagCursorWatcher watcher;
+    return wait_for_reading(stream, context, watcher) ? watcher.last_detected() : 0;
 }
 
 
@@ -194,19 +161,18 @@ bool bag_navigate_to_pocket(VideoStream& stream, ProControllerContext& context, 
     if (pocket == BagPocket::Unknown){
         throw InternalProgramError(&stream.logger(), PA_CURRENT_FUNCTION, "No bag pocket was given.");
     }
-    int target = (int)pocket;
     for (size_t attempt = 0; attempt < 3; attempt++){
-        int current = read_bag_pocket(stream, context);
-        if (current == 0){
+        BagPocket current = read_bag_pocket(stream, context);
+        if (current == BagPocket::Unknown){
             stream.log_warning("Could not read which bag pocket is selected.");
             return false;
         }
-        if (current == target){
+        if (current == pocket){
             return true;
         }
         //  The pockets wrap around; go the shorter way.
-        int right = (target - current + 8) % 8;
-        int left = (current - target + 8) % 8;
+        int right = ((int)pocket - (int)current + 8) % 8;
+        int left = ((int)current - (int)pocket + 8) % 8;
         DpadPosition direction = right <= left ? DPAD_RIGHT : DPAD_LEFT;
         int presses = right <= left ? right : left;
         for (int c = 0; c < presses; c++){
@@ -214,7 +180,7 @@ bool bag_navigate_to_pocket(VideoStream& stream, ProControllerContext& context, 
         }
         pbf_wait(context, 350ms);
     }
-    return read_bag_pocket(stream, context) == target;
+    return read_bag_pocket(stream, context) == pocket;
 }
 
 
