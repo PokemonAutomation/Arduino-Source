@@ -33,15 +33,15 @@ WallpaperImageResult load_background_image(const QString& path){
     return {std::move(image), {}};
 }
 
-// Return true if `path` names an SVG file, judged by its extension
+//  Return true if `path` names an SVG file, judged by its extension
 bool is_svg_path(const QString& path){
     const std::string extension = Filesystem::Path(path.toStdString()).extension().string();
     return StringTools::ends_with_ci(extension, ".svg")
         || StringTools::ends_with_ci(extension, ".svgz");
 }
 
-// Return the built-in wallpaper for the current theme: the SVG version if the
-// resource folder has it, otherwise the PNG version.
+//  Return the built-in wallpaper for the current theme: the SVG version if the
+//  resource folder has it, otherwise the PNG version.
 QString get_theme_default_path(){
     const bool dark_mode = QApplication::palette().color(QPalette::Active, QPalette::Window).lightness() < 128
         || GlobalSettings::instance().THEME->get() == UiThemeMode::DARK_MODE;
@@ -63,10 +63,10 @@ bool is_default_path(const QString& path){
         || path == WallpaperWidget::DEFAULT_WALLPAPER_DARK_SVG_PATH;
 }
 
-// Return the rectangle, in widget coordinates, that a wallpaper of `source_size`
-// covers inside a widget of `widget_size` for `fit_mode` (FILL, FIT or STRETCH).
-// The rectangle is centered. For FILL it can be larger than the widget, and the parts
-// outside the widget are cropped. E.g. a 1088x992 wallpaper in a 1600x1000 widget:
+//  Return the rectangle, in widget coordinates, that a wallpaper of `source_size`
+//  covers inside a widget of `widget_size` for `fit_mode` (FILL, FIT or STRETCH).
+//  The rectangle is centered. For FILL it can be larger than the widget, and the parts
+//  outside the widget are cropped. E.g. a 1088x992 wallpaper in a 1600x1000 widget:
 //   FILL:    1600x1459 at (0, -229)
 //   FIT:     1097x1000 at (252, 0)
 //   STRETCH: 1600x1000 at (0, 0)
@@ -133,7 +133,7 @@ void WallpaperWidget::set_image(bool enabled, const QString& path){
 
     m_path = requested_path;
     m_error.clear();
-    // Release the previous image before decoding its replacement.
+    //  Release the previous image before decoding its replacement.
     m_pixmap = QPixmap();
     m_svg.reset();
     m_scaled_pixmap = QPixmap();
@@ -196,7 +196,7 @@ QPixmap WallpaperWidget::render_svg(qreal pixel_ratio){
         return QPixmap();
     }
 
-    // e.g. a 1728x1117 window on a 2x Retina screen gives a 3456x2234 pixmap.
+    //  e.g. a 1728x1117 window on a 2x Retina screen gives a 3456x2234 pixmap.
     QPixmap pixmap((pixmap_size * pixel_ratio).toSize());
     pixmap.setDevicePixelRatio(pixel_ratio);
     pixmap.fill(Qt::transparent);
@@ -225,15 +225,15 @@ void WallpaperWidget::paintEvent(QPaintEvent*){
     }
 
     if (m_svg){
-        // Render the SVG again whenever the widget size or screen scale changes, so
-        // it is always drawn at full resolution.
+        //  Render the SVG again whenever the widget size or screen scale changes, so
+        //  it is always drawn at full resolution.
         const qreal pixel_ratio = devicePixelRatioF();
         if (m_scaled_pixmap.isNull() || m_cached_size != size() || m_cached_pixel_ratio != pixel_ratio){
             m_scaled_pixmap = render_svg(pixel_ratio);
             m_cached_size = size();
             m_cached_pixel_ratio = pixel_ratio;
         }
-        // The pixmap is null when there is nothing to draw, e.g. at zero widget size.
+        //  The pixmap is null when there is nothing to draw, e.g. at zero widget size.
         if (!m_scaled_pixmap.isNull()){
             if (m_fit_mode == WallpaperImageFitMode::TILE){
                 painter.drawTiledPixmap(rect(), m_scaled_pixmap);

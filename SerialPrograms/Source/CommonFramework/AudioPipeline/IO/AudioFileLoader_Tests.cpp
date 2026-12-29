@@ -567,10 +567,10 @@ public:
 //
 //  A missing mp3 fails right away on both decode paths. Qt reports a missing
 //  file as an error inside QAudioDecoder::start(), before start() returns:
-//  - load_full_audio() returns no data. It must not wait in its event loop
-//    for a decoder signal that already fired, or it would never return.
-//  - start() returns false. It used to read the start result before the
-//    decoder's thread had set it, so it always returned true.
+//    - load_full_audio() returns no data. It must not wait in its event loop
+//      for a decoder signal that already fired, or it would never return.
+//    - start() returns false. It used to read the start result before the
+//      decoder's thread had set it, so it always returned true.
 //
 class Mp3MissingFileTest : public UnitTest{
 public:

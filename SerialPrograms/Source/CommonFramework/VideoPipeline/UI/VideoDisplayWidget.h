@@ -32,7 +32,7 @@ class VideoDisplayWindow;
 
 class VideoDisplayWidget;
 
-// Render the FPS of the incoming video stream as a text overlay on the video window
+//  Render the FPS of the incoming video stream as a text overlay on the video window
 class VideoSourceFPS : public OverlayStat{
 public:
     VideoSourceFPS(VideoDisplayWidget& parent)
@@ -44,7 +44,7 @@ private:
     VideoDisplayWidget& m_parent;
 };
 
-// Render the FPS of the rendering thread of the video window as a text overlay on the window
+//  Render the FPS of the rendering thread of the video window as a text overlay on the window
 class VideoDisplayFPS : public OverlayStat{
 public:
     VideoDisplayFPS(VideoDisplayWidget& parent)
@@ -64,11 +64,11 @@ private:
 //  on top of the video content.
 class VideoDisplayWidget : public WidgetStackFixedAspectRatio, private VideoSession::StateListener{
 public:
-    // holder: parent's layout that holds this VideoDisplayWidget
-    // id: the ID to differentiate multiple video views. For multi-Switch automation programs, this id
-    //   is the console ID.
-    // command_receiver: whenever there is a keyboard or focus event, forward the event to this
-    //   command_receiver object.
+    //  holder: parent's layout that holds this VideoDisplayWidget
+    //  id: the ID to differentiate multiple video views. For multi-Switch automation programs, this id
+    //  is the console ID.
+    //  command_receiver: whenever there is a keyboard or focus event, forward the event to this
+    //  command_receiver object.
     VideoDisplayWidget(
         QWidget& parent, QLayout& holder,
         size_t id,
@@ -82,9 +82,9 @@ public:
 
     VideoOverlayWidget& overlay(){ return *m_overlay; }
 
-    // Move the video display widget to a new Qt window, so that we can make it full screen.
-    // We need to go to a new window to do fullscreen because Qt cannot fullscreen a widget unless
-    // it's a window.
+    //  Move the video display widget to a new Qt window, so that we can make it full screen.
+    //  We need to go to a new window to do fullscreen because Qt cannot fullscreen a widget unless
+    //  it's a window.
     void move_to_new_window();
     void move_back_from_window();
 
@@ -92,8 +92,8 @@ protected:
     virtual void post_startup(VideoSource* source) override;
     virtual void pre_shutdown() override;
 
-    // Override QWidget::mouseDoubleClickEvent().
-    // When double click, call move_to_new_window() to move to a new window to be ready for full screen.
+    //  Override QWidget::mouseDoubleClickEvent().
+    //  When double click, call move_to_new_window() to move to a new window to be ready for full screen.
     virtual void mouseDoubleClickEvent(QMouseEvent *event) override;
 
     virtual void mousePressEvent(QMouseEvent* event) override;

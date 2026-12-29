@@ -40,30 +40,30 @@ private:
 
     //  Asynchronous changes to the overlays.
 
-    // callback function from VideoOverlaySession on overlay boxes enabled
+    //  callback function from VideoOverlaySession on overlay boxes enabled
     virtual void on_overlay_enabled_boxes (bool enabled) override{async_update();}
-    // callback function from VideoOverlaySession on overlay text enabled
+    //  callback function from VideoOverlaySession on overlay text enabled
     virtual void on_overlay_enabled_text  (bool enabled) override{async_update();}
-    // callback function from VideoOverlaySession on overlay images enabled
+    //  callback function from VideoOverlaySession on overlay images enabled
     virtual void on_overlay_enabled_images(bool enabled) override{async_update();}
-    // callback function from VideoOverlaySession on overlay log enabled
+    //  callback function from VideoOverlaySession on overlay log enabled
     virtual void on_overlay_enabled_log   (bool enabled) override{async_update();}
-    // callback function from VideoOverlaySession on overlay stats enabled
+    //  callback function from VideoOverlaySession on overlay stats enabled
     virtual void on_overlay_enabled_stats (bool enabled) override{async_update();}
 
-    // callback function from VideoOverlaySession on overlay boxes updated
+    //  callback function from VideoOverlaySession on overlay boxes updated
     virtual void on_overlay_update_boxes (const std::shared_ptr<const std::vector<OverlayBox>>& boxes) override;
-    // callback function from VideoOverlaySession on overlay text updated
+    //  callback function from VideoOverlaySession on overlay text updated
     virtual void on_overlay_update_text  (const std::shared_ptr<const std::vector<OverlayText>>& texts) override;
-    // callback function from VideoOverlaySession on overlay images updated
+    //  callback function from VideoOverlaySession on overlay images updated
     virtual void on_overlay_update_images(const std::shared_ptr<const std::vector<OverlayImage>>& images) override;
-    // callback function from VideoOverlaySession on overlay images updated
+    //  callback function from VideoOverlaySession on overlay images updated
     virtual void on_overlay_update_log   (const std::shared_ptr<const std::vector<OverlayLogLine>>& logs) override;
 
     virtual void on_watchdog_timeout() override;
 
     virtual void resizeEvent(QResizeEvent* event) override;
-    // render video overlay, override QWidget::paintEvent()
+    //  render video overlay, override QWidget::paintEvent()
     virtual void paintEvent(QPaintEvent*) override;
 
 
@@ -74,12 +74,12 @@ private:
 
 
 private:
-    // Call QWidget::update() to notify Qt to schedule a re-rendering of the overlay widget.
+    //  Call QWidget::update() to notify Qt to schedule a re-rendering of the overlay widget.
     //
-    // Threads other than the main thread may change video overlay, causing this VideoOverlayWidget, which
-    // listens to video overlay change, to get called on the non-main thread.
-    // Since QWidget::update() must be called on the main thread to not crash, we have to use this
-    // async_update() to avoid that.
+    //  Threads other than the main thread may change video overlay, causing this VideoOverlayWidget, which
+    //  listens to video overlay change, to get called on the non-main thread.
+    //  Since QWidget::update() must be called on the main thread to not crash, we have to use this
+    //  async_update() to avoid that.
     void async_update();
 
 

@@ -180,9 +180,9 @@ void VideoDisplayWidget::move_to_new_window(){
     if (m_window){
         return;
     }
-    // The constructor of VideoDisplayWindow handles the transfer of this VideoDisplayWidget to the new window.
-    // The constructor also displays the window.
-    // So there is nothing else to do in VideoDisplayWidget::move_to_new_window() besides building VideoDisplayWindow.
+    //  The constructor of VideoDisplayWindow handles the transfer of this VideoDisplayWidget to the new window.
+    //  The constructor also displays the window.
+    //  So there is nothing else to do in VideoDisplayWidget::move_to_new_window() besides building VideoDisplayWindow.
     this->set_size_policy(EXPAND_TO_BOX);
     m_window.reset(new VideoDisplayWindow(this));
     m_underlay->setHidden(false);
@@ -210,8 +210,8 @@ void VideoDisplayWidget::mouseDoubleClickEvent(QMouseEvent* event){
 //    if (!STATIC_GLOBALS.DEVELOPER_MODE){
 //        return;
 //    }
-    // If this widget is not already inside a VideoDisplayWindow, move it
-    // into a VideoDisplayWindow
+    //  If this widget is not already inside a VideoDisplayWindow, move it
+    //  into a VideoDisplayWindow
     if (!m_window){
         move_to_new_window();
     }else{

@@ -57,12 +57,12 @@ public:
 
     void report_action_state_updated();
 
-public: // ResourceDownload::Listener
+public: //  ResourceDownload::Listener
     virtual void on_download_progress(uint64_t bytes_done, uint64_t total_bytes) override;
     virtual void on_unzip_progress(uint64_t bytes_done, uint64_t total_bytes) override;
     virtual void on_hash_progress(uint64_t bytes_done, uint64_t total_bytes) override;
 
-    // NOTE: this runs regardless of success or failure
+    //  NOTE: this runs regardless of success or failure
     virtual void on_download_finished(bool success, const std::string& resource_slug) override;
 
 public:
@@ -73,18 +73,18 @@ public:
 
     void ensure_remote_metadata_loaded();
     std::string predownload_warning_summary(const DownloadedResourceMetadata& remote_metadata);
-    // get the DownloadedResourceMetadata from the remote JSON, that corresponds to this button/row
+    //  get the DownloadedResourceMetadata from the remote JSON, that corresponds to this button/row
     const DownloadedResourceMetadata& fetch_remote_metadata();
-    // DownloadedResourceMetadata initialize_local_metadata();
+    //DownloadedResourceMetadata initialize_local_metadata();
 
     void start_download();
     
     void start_delete();
 
-    // READY: can come from any state
-    // PRE_DOWNLOAD, PRE_DELETE, PRE_CANCEL: can only come from READY
-    // DELETING, CANCELLING: can only come from their respective PRE state
-    // DOWNLOADING: can come from either PRE_DOWNLOAD or PRE_CANCEL
+    //  READY: can come from any state
+    //  PRE_DOWNLOAD, PRE_DELETE, PRE_CANCEL: can only come from READY
+    //  DELETING, CANCELLING: can only come from their respective PRE state
+    //  DOWNLOADING: can come from either PRE_DOWNLOAD or PRE_CANCEL
     void update_action_state(ActionState state);
 
     ActionState get_action_state();
@@ -93,8 +93,8 @@ public:
 
     void cancel_download_thread();
 
-    // - updates m_download_ptr to point to the given download_ptr
-    // - adds this object as a listener to download_ptr
+    //    - updates m_download_ptr to point to the given download_ptr
+    //    - adds this object as a listener to download_ptr
     void connect_with_download(std::shared_ptr<ResourceDownload> download_ptr);
 
 private:

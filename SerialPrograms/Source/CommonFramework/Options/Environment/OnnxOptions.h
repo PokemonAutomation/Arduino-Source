@@ -66,7 +66,7 @@ public:
         PA_ADD_OPTION(HARDWARE_THREADS);
         PA_ADD_STATIC(m_description);
         PA_ADD_OPTION(USE_GPU);
-//        PA_ADD_OPTION(PRIORITY);  //  Not used yet.
+//  PA_ADD_OPTION(PRIORITY);  //  Not used yet.
         PA_ADD_OPTION(MAX_INTRA_OP_THREADS);
         PA_ADD_OPTION(MAX_INTER_OP_THREADS);
 

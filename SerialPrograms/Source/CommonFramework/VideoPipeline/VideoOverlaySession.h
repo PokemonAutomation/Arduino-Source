@@ -40,8 +40,8 @@ public:
     static constexpr size_t LOG_MAX_LINES = 20;
 
 public:
-    // Video overlay UI class (e.g. VideoOverlayWidget) inherits this listener to listen
-    // to the overlay session.
+    //  Video overlay UI class (e.g. VideoOverlayWidget) inherits this listener to listen
+    //  to the overlay session.
     struct ContentListener{
         //  VideoOverlaySession will call these when they change.
 
@@ -51,17 +51,17 @@ public:
         virtual void on_overlay_enabled_log    (bool enabled){}
         virtual void on_overlay_enabled_stats  (bool enabled){}
 
-        // Returns a copy to avoid the caller (UI object) accessing the data async while the data
-        // is modified by VideoOverlaySession::add/remove_box().
+        //  Returns a copy to avoid the caller (UI object) accessing the data async while the data
+        //  is modified by VideoOverlaySession::add/remove_box().
         virtual void on_overlay_update_boxes  (const std::shared_ptr<const std::vector<OverlayBox>>& boxes){}
-        // Returns a copy to avoid the caller (UI object) accessing the data async while the data
-        // is modified by VideoOverlaySession::add/remove_text().
+        //  Returns a copy to avoid the caller (UI object) accessing the data async while the data
+        //  is modified by VideoOverlaySession::add/remove_text().
         virtual void on_overlay_update_text   (const std::shared_ptr<const std::vector<OverlayText>>& texts){}
-        // Returns a copy to avoid the caller (UI object) accessing the data async while the data
-        // is modified by VideoOverlaySession::add/remove_image().
+        //  Returns a copy to avoid the caller (UI object) accessing the data async while the data
+        //  is modified by VideoOverlaySession::add/remove_image().
         virtual void on_overlay_update_images (const std::shared_ptr<const std::vector<OverlayImage>>& images){}
-        // Returns a copy to avoid the caller (UI object) accessing the data async while the data
-        // is modified by VideoOverlaySession::add/remove_log().
+        //  Returns a copy to avoid the caller (UI object) accessing the data async while the data
+        //  is modified by VideoOverlaySession::add/remove_log().
         virtual void on_overlay_update_log    (const std::shared_ptr<const std::vector<OverlayLogLine>>& boxes){}
 
     };
@@ -94,21 +94,21 @@ public:
     void set_enabled_log   (bool enabled);
     void set_enabled_stats (bool enabled);
 
-    // Called by rendering infra to access a copy of the stored overlay boxes.
-    // Returns a copy to avoid the caller (UI object) accessing the data async while the data
-    // is modified by VideoOverlaySession::add/remove_box().
+    //  Called by rendering infra to access a copy of the stored overlay boxes.
+    //  Returns a copy to avoid the caller (UI object) accessing the data async while the data
+    //  is modified by VideoOverlaySession::add/remove_box().
     std::vector<OverlayBox> boxes() const;
-    // Called by rendering infra to access the overlay texts.
-    // Returns a copy to avoid the caller (UI object) accessing the data async while the data
-    // is modified by VideoOverlaySession::add/remove_text().
+    //  Called by rendering infra to access the overlay texts.
+    //  Returns a copy to avoid the caller (UI object) accessing the data async while the data
+    //  is modified by VideoOverlaySession::add/remove_text().
     std::vector<OverlayText> texts() const;
-    // Called by rendering infra to access the overlay images.
-    // Returns a copy to avoid the caller (UI object) accessing the data async while the data
-    // is modified by VideoOverlaySession::add/remove_image().
+    //  Called by rendering infra to access the overlay images.
+    //  Returns a copy to avoid the caller (UI object) accessing the data async while the data
+    //  is modified by VideoOverlaySession::add/remove_image().
     std::vector<OverlayImage> images() const;
-    // Called by rendering infra to access the overlay logs.
-    // Returns a copy to avoid the caller (UI object) accessing the data async while the data
-    // is modified by VideoOverlaySession::add/remove_log().
+    //  Called by rendering infra to access the overlay logs.
+    //  Returns a copy to avoid the caller (UI object) accessing the data async while the data
+    //  is modified by VideoOverlaySession::add/remove_log().
     std::vector<OverlayLogLine> log_texts() const;
 
     std::vector<OverlayStatSnapshot> stats() const;

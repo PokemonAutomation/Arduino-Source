@@ -21,8 +21,8 @@ class AudioDisplayWidget;
 class AudioSelectorWidget;
 
 
-// TODO: if needed, can add state of FFT parameters (FFT length, sliding
-// window step, etc.) here.
+//  TODO: if needed, can add state of FFT parameters (FFT length, sliding
+//  window step, etc.) here.
 class AudioOption{
     static const std::string JSON_INPUT_FORMAT;
     static const std::string JSON_OUTPUT_DEVICE;

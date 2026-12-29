@@ -18,13 +18,13 @@ namespace PokemonAutomation{
 
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
-// SettingsDownloadButtonWidget
+//  SettingsDownloadButtonWidget
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 template class RegisterUiStateQtWidget<SettingsDownloadButtonWidget>;
 SettingsDownloadButtonWidget::~SettingsDownloadButtonWidget(){
-    // cout << "Destructor for SettingsDownloadButtonWidget" << endl;
-    // m_value.disconnect(this);
+    //cout << "Destructor for SettingsDownloadButtonWidget" << endl;
+    //m_value.disconnect(this);
     m_value.remove_button_listener(*this);
 }
 SettingsDownloadButtonWidget::SettingsDownloadButtonWidget(QWidget& parent, SettingsResourceDownloadButton& value)
@@ -38,11 +38,11 @@ SettingsDownloadButtonWidget::SettingsDownloadButtonWidget(QWidget& parent, Sett
     layout->setContentsMargins(0, 0, 0, 0);
 
     m_button = new QPushButton("Download", this);
-    // m_widget = this;
+    //m_widget = this;
 
     layout->addWidget(m_button);
 
-    // cout << "Constructor for SettingsDownloadButtonWidget" << endl;
+    //cout << "Constructor for SettingsDownloadButtonWidget" << endl;
 
     QFont font;
     font.setBold(true);
@@ -54,8 +54,8 @@ SettingsDownloadButtonWidget::SettingsDownloadButtonWidget(QWidget& parent, Sett
     m_button->setMinimumWidth(minWidth);
 
 
-    // when the button is clicked, runs row.update_action_state(), which updates the button state
-    // also, fetch json
+    //  when the button is clicked, runs row.update_action_state(), which updates the button state
+    //  also, fetch json
     connect(
         m_button, &QPushButton::clicked,
         this, [this](){
@@ -68,7 +68,7 @@ SettingsDownloadButtonWidget::SettingsDownloadButtonWidget(QWidget& parent, Sett
     );
 
 
-    // add QObject that manages the Download confirmation popup
+    //  add QObject that manages the Download confirmation popup
     SettingsDownloadPopupWidget* popup = new SettingsDownloadPopupWidget(m_row);
     popup->setParent(this);
 
@@ -86,7 +86,7 @@ void SettingsDownloadButtonWidget::on_change_text(const std::string& text){
 
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
-// SettingsDeleteButtonWidget
+//  SettingsDeleteButtonWidget
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 template class RegisterUiStateQtWidget<SettingsDeleteButtonWidget>;
@@ -103,7 +103,7 @@ SettingsDeleteButtonWidget::SettingsDeleteButtonWidget(QWidget& parent, Settings
     layout->setContentsMargins(0, 0, 0, 0);
 
     m_button = new QPushButton("Delete", this);
-    // m_widget = m_button;
+    //m_widget = m_button;
 
     layout->addWidget(m_button);
 
@@ -118,8 +118,8 @@ SettingsDeleteButtonWidget::SettingsDeleteButtonWidget(QWidget& parent, Settings
     m_button->setMinimumWidth(minWidth);
 
 
-    // when the button is clicked, runs row.update_action_state(), which updates the button state
-    // also, show the delete confirm box
+    //  when the button is clicked, runs row.update_action_state(), which updates the button state
+    //  also, show the delete confirm box
     connect(
         m_button, &QPushButton::clicked,
         this, [&](bool){
@@ -128,7 +128,7 @@ SettingsDeleteButtonWidget::SettingsDeleteButtonWidget(QWidget& parent, Settings
             }
             m_row.update_action_state(ActionState::PRE_DELETE);
             show_delete_confirm_box();
-            // cout << "Clicked Delete Button" << endl;
+            //cout << "Clicked Delete Button" << endl;
         }
     );
 
@@ -177,7 +177,7 @@ void SettingsDeleteButtonWidget::show_delete_confirm_box(){
 
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
-// SettingsCancelButtonWidget
+//  SettingsCancelButtonWidget
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 template class RegisterUiStateQtWidget<SettingsCancelButtonWidget>;
@@ -194,7 +194,7 @@ SettingsCancelButtonWidget::SettingsCancelButtonWidget(QWidget& parent, Settings
     layout->setContentsMargins(0, 0, 0, 0);
 
     m_button = new QPushButton("Cancel", this);
-    // m_widget = m_button;
+    //m_widget = m_button;
 
     layout->addWidget(m_button);
 
@@ -208,8 +208,8 @@ SettingsCancelButtonWidget::SettingsCancelButtonWidget(QWidget& parent, Settings
     int minWidth = metrics.horizontalAdvance("Cancelling...");
     m_button->setMinimumWidth(minWidth);
 
-    // when the button is clicked, runs row.update_action_state(), which updates the button state
-    // also, set cancel state to true
+    //  when the button is clicked, runs row.update_action_state(), which updates the button state
+    //  also, set cancel state to true
     connect(
         m_button, &QPushButton::clicked,
         this, [&](bool){
@@ -256,8 +256,8 @@ void SettingsCancelButtonWidget::show_cancel_confirm_box(){
         cout << "Clicked Yes to Cancel" << endl;
 
         if (!m_row.is_given_action_state(ActionState::PRE_CANCEL)){ 
-            // if the download finishes and goes back to READY state before the user clicks Yes to cancel
-            // then nothing happens
+            //  if the download finishes and goes back to READY state before the user clicks Yes to cancel
+            //  then nothing happens
             return;
         }
 
@@ -280,33 +280,33 @@ void SettingsCancelButtonWidget::show_cancel_confirm_box(){
 
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
-// SettingsProgressBarWidget
+//  SettingsProgressBarWidget
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 template class RegisterUiStateQtWidget<SettingsProgressBarWidget>;
 SettingsProgressBarWidget::~SettingsProgressBarWidget(){
-    // cout << "Destructor for SettingsProgressBarWidget" << endl;
+    //cout << "Destructor for SettingsProgressBarWidget" << endl;
     m_value.remove_progress_listener(*this);
 }
 SettingsProgressBarWidget::SettingsProgressBarWidget(QWidget& parent, SettingsResourceProgressBar& value)
     : QWidget(&parent)
     , ConfigWidget(value, *this)
     , m_value(value)
-    // , m_row(value.row)
+    //, m_row(value.row)
 {
 
-    // 1. Instantiate the widgets
+    //  1. Instantiate the widgets
     m_status_label = new QLabel("", this);
     m_progress_bar = new QProgressBar(this);
 
-    // cout << "Constructor for SettingsProgressBarWidget" << endl;
+    //cout << "Constructor for SettingsProgressBarWidget" << endl;
 
-    // 2. Configure the progress bar
+    //  2. Configure the progress bar
     m_progress_bar->setRange(0, 100);
     m_progress_bar->setValue(0);
-    m_progress_bar->setTextVisible(true); // Shows % inside the bar
+    m_progress_bar->setTextVisible(true); //  Shows % inside the bar
 
-    // 3. Create a horizontal layout to hold them
+    //  3. Create a horizontal layout to hold them
     QHBoxLayout *layout = new QHBoxLayout();
     layout->addWidget(m_status_label);
     layout->addWidget(m_progress_bar);
@@ -343,7 +343,7 @@ void SettingsProgressBarWidget::update_progress_bar(uint64_t bytes_done, uint64_
     double percent = total_bytes > 0 ? (static_cast<double>(bytes_done) / total_bytes) * 100.0 : 0;
     int current_percent = static_cast<int>(percent);
     int last_percentage = m_progress_bar->value();
-    // Only update UI if integer value has changed
+    //  Only update UI if integer value has changed
     if (current_percent != last_percentage){
         update_progress_bar(current_percent);
     }
@@ -368,7 +368,7 @@ void SettingsProgressBarWidget::on_reset_progress(){
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
-// SettingsDownloadPopupWidget
+//  SettingsDownloadPopupWidget
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 SettingsDownloadPopupWidget::~SettingsDownloadPopupWidget(){
     m_row.remove_listener(*this);
@@ -392,8 +392,8 @@ void SettingsDownloadPopupWidget::show_download_confirm_box(
 
     box.setTextFormat(Qt::RichText);
     std::string text = message_body;
-    // text += make_text_url(link_url, link_text);
-    // text += get_changes(node);
+    //text += make_text_url(link_url, link_text);
+    //text += get_changes(node);
 
 
     box.setWindowTitle(QString::fromStdString(title));
@@ -417,8 +417,8 @@ void SettingsDownloadPopupWidget::show_download_confirm_box(
     }
 }
 
-// when json has been fetched, open the update box. 
-// When click Ok in update box, start the download. If click cancel, re-enable the download button
+//  when json has been fetched, open the update box. 
+//  When click Ok in update box, start the download. If click cancel, re-enable the download button
 void SettingsDownloadPopupWidget::on_metadata_fetch_finished(const std::string& popup_message){
     QMetaObject::invokeMethod(this, [this, popup_message]{
         show_download_confirm_box("Download", popup_message);
@@ -427,7 +427,7 @@ void SettingsDownloadPopupWidget::on_metadata_fetch_finished(const std::string& 
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
-// SettingsDownloadErrorWidget
+//  SettingsDownloadErrorWidget
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 template class RegisterUiStateQtWidget<SettingsDownloadErrorWidget>;
 SettingsDownloadErrorWidget::~SettingsDownloadErrorWidget(){
@@ -443,7 +443,7 @@ SettingsDownloadErrorWidget::SettingsDownloadErrorWidget(QWidget& parent, Settin
 
 void SettingsDownloadErrorWidget::show_download_failed_box(const std::string& resource_slug){
     std::cerr << "SettingsDownloadErrorWidget::show_download_failed_box: Error: Download failed for " << resource_slug << ". Check your internet connection and check you have enough disk space." << std::endl;
-    if (m_popup_is_open.exchange(true)){ // only show popups if one isn't already open
+    if (m_popup_is_open.exchange(true)){ //  only show popups if one isn't already open
         return;
     }
 
@@ -467,7 +467,7 @@ void SettingsDownloadErrorWidget::show_error_box(std::string error_msg){
 
 }
 
-// GlobalResourceDownloadManager::Listener
+//  GlobalResourceDownloadManager::Listener
 //
 void SettingsDownloadErrorWidget::on_download_failed(const std::string& resource_slug){
     QMetaObject::invokeMethod(this, [this, resource_slug]{

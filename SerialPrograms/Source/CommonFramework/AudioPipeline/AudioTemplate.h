@@ -15,8 +15,8 @@
 namespace PokemonAutomation{
 
 
-// Hold the spectrogram of an audio, used as a template to
-// match sounds from an audio stream.
+//  Hold the spectrogram of an audio, used as a template to
+//  match sounds from an audio stream.
 class AudioTemplate{
 public:
     ~AudioTemplate();
@@ -43,7 +43,7 @@ public:
         return (float*)((char*)m_spectrogram.data() + window_index * m_bytes_per_spectrum);
     }
 
-//    void scale(float s){ for (auto& v: m_spectrogram) v *= s; }
+//  void scale(float s){ for (auto& v: m_spectrogram) v *= s; }
 
 private:
     size_t m_num_windows = 0;
@@ -52,8 +52,8 @@ private:
     AlignedVector<float> m_spectrogram;
 };
 
-// Load AudioTemplate from disk. Accept .wav format on any OS.
-// Loading .mp3 format however is dependent on Qt's platform-dependent backend.
+//  Load AudioTemplate from disk. Accept .wav format on any OS.
+//  Loading .mp3 format however is dependent on Qt's platform-dependent backend.
 AudioTemplate load_audio_template(const std::string& filename, size_t sample_rate = 48000);
 
 

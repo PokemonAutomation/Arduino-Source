@@ -147,7 +147,7 @@ void ProgramSession::report_download_error(const std::string& message){
     push_download_error(message);
 }
 void ProgramSession::report_download_added(std::shared_ptr<ResourceDownload> download_ptr){
-    // std::lock_guard<Mutex> lg(m_lock);
+    //std::lock_guard<Mutex> lg(m_lock);
     m_listeners.run_method(&Listener::download_added, std::move(download_ptr));
 }
 void ProgramSession::report_all_downloads_done(){
@@ -398,7 +398,7 @@ void ProgramSession::run_program(){
             }
             report_error(message);
             e.send_fatal_error_notif_and_telemetry_report(*env, m_instance->NOTIFICATION_ERROR_FATAL);
-        }catch (OperationFailedException& e){ // no screenshot
+        }catch (OperationFailedException& e){ //  no screenshot
             logger().log("Program stopped with an exception!", COLOR_RED);
             env->log_to_ui("- Program Error -", COLOR_RED);
 
@@ -484,25 +484,25 @@ RequiredResourceResult ProgramSession::find_missing_resources(){
 
         switch(version_status){
         case ResourceVersionStatus::CURRENT:
-            // we have this resource, check the next one
+            //  we have this resource, check the next one
             continue;
         case ResourceVersionStatus::FUTURE_VERSION:
-            // we have this resource, check the next one
-            // however, the resource that was downloaded is more updated than what the program is expecting
-            // warn the user to upgrade CC.
+            //  we have this resource, check the next one
+            //  however, the resource that was downloaded is more updated than what the program is expecting
+            //  warn the user to upgrade CC.
             upgrade_warning = true;
             continue;
         case ResourceVersionStatus::OUTDATED:
         case ResourceVersionStatus::NOT_APPLICABLE:{
-            // we don't have the resource. check remote to see if correct version is available.
+            //  we don't have the resource. check remote to see if correct version is available.
             DownloadedResourceMetadata remote_resource = get_remote_resource_metadata_from_resource_slug(resource_type);
             DownloadedResourceMetadata expected_resource = get_expected_resource_metadata_from_resource_slug(resource_type);
             uint16_t expected_version_num = expected_resource.version_num.value();
             uint16_t remote_version_num = remote_resource.version_num.value();
 
             if (expected_version_num < remote_version_num){
-                // remote version is more updated than we expect
-                // warn the user to upgrade CC.
+                //  remote version is more updated than we expect
+                //  warn the user to upgrade CC.
                 upgrade_warning = true;
 
             }else if (expected_version_num > remote_version_num){
@@ -535,25 +535,25 @@ bool ProgramSession::download_prereqs(CancellableScope& scope){
                 "This likely means that your version of Computer Control is out of date. "
                 "We recommend that you upgrade the Computer Control program.";
             report_error(warning_string);
-            // cout << warning_string << endl;
+            //cout << warning_string << endl;
         }
         if (missing_resources.empty()){
-            // cout << "required_download_list is empty. Start the program." << endl;
+            //cout << "required_download_list is empty. Start the program." << endl;
 
             return true;
         }
 
-        // 1. Create a C++ standard promise to hold the final boolean result
+        //  1. Create a C++ standard promise to hold the final boolean result
         std::promise<bool> download_promise;
         std::future<bool> download_future = download_promise.get_future();
 
-        // ProgramMissingResourceTracker is responsible for calling report_error() if
-        // the download fails, or if exceptions are thrown within the download.
+        //  ProgramMissingResourceTracker is responsible for calling report_error() if
+        //  the download fails, or if exceptions are thrown within the download.
         ProgramMissingResourceTracker missing_resource_tracker(scope, download_promise, *this);
 
         GlobalResourceDownloadManager& global_download_manager = GlobalResourceDownloadManager::instance();
         for (const std::string& resource_slug : missing_resources){
-            // cout << download_ptr->get_name() << endl;
+            //cout << download_ptr->get_name() << endl;
 
             auto download_ptr = global_download_manager.add_to_download_list(resource_slug);
             if (!download_ptr){
@@ -565,8 +565,8 @@ bool ProgramSession::download_prereqs(CancellableScope& scope){
         }
         missing_resource_tracker.finalize_initial_batch();
 
-        // Block until the ProgramMissingResourceTracker calls set_value(), 
-        // when the downloads all succeed, or one fails, or the user clicks "Stop Program"
+        //  Block until the ProgramMissingResourceTracker calls set_value(), 
+        //  when the downloads all succeed, or one fails, or the user clicks "Stop Program"
         bool success = download_future.get();
 
         report_all_downloads_done();

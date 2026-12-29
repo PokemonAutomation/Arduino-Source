@@ -142,9 +142,9 @@ void AudioDisplayWidget::render_spectrograph(){
         painter.fillRect(rect(), graph_image);
     }
 
-    // Now render overlays:
+    //  Now render overlays:
 
-    // Each window has width: widgetWidth / (m_num_freq_windows-1) on the spectrogram
+    //  Each window has width: widgetWidth / (m_num_freq_windows-1) on the spectrogram
     const float FFTWindowWidth = widgetWidth / float(snapshot.image.width() - 1);
 
     for (const auto& box : snapshot.overlays){

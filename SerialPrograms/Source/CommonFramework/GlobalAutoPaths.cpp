@@ -88,7 +88,7 @@ std::string get_user_file_path(){
     return RUNTIME_BASE_PATH();
 }
 
-} // anonymous namespace
+} //  anonymous namespace
 
 
 

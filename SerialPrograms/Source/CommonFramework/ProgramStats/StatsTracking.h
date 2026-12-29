@@ -23,15 +23,15 @@ public:
     StatsTracker() = default;
     virtual ~StatsTracker() = default;
 
-    // How to print stats to string when calling to_str()
+    //  How to print stats to string when calling to_str()
     enum PrintMode{
-        DUMP,                // For logging: show all stats regardless of their DisplayMode. 
-        DISPLAY_ON_SCREEN,   // For UI display: obey each stat's DisplayMode.
-        SAVE_TO_STATS_FILE,  // For persisting stats to disk: skip ALWAYS_HIDDEN stats when
-                             // the stat value is 0 to improve stat file readability.
+        DUMP, //  For logging: show all stats regardless of their DisplayMode. 
+        DISPLAY_ON_SCREEN, //  For UI display: obey each stat's DisplayMode.
+        SAVE_TO_STATS_FILE, //  For persisting stats to disk: skip ALWAYS_HIDDEN stats when
+                             //  the stat value is 0 to improve stat file readability.
     };
 
-    // Create a string showing the stats to display on UI
+    //  Create a string showing the stats to display on UI
     virtual std::string to_str(PrintMode mode) const;
 
     void parse_and_append_line(const std::string& line);
@@ -41,11 +41,11 @@ protected:
 //    static constexpr bool HIDDEN_IF_ZERO = true;
 //    static constexpr bool ALWAYS_VISIBLE = false;
 
-    // How stats are displayed on the UI
+    //  How stats are displayed on the UI
     enum DisplayMode{
-        ALWAYS_VISIBLE, // this stat is always visible
-        HIDDEN_IF_ZERO, // if this stat value is 0, hide it from showing on UI
-        ALWAYS_HIDDEN,  // always hide this stat from UI
+        ALWAYS_VISIBLE, //  this stat is always visible
+        HIDDEN_IF_ZERO, //  if this stat value is 0, hide it from showing on UI
+        ALWAYS_HIDDEN, //  always hide this stat from UI
     };
 
     struct Stat{
@@ -70,8 +70,8 @@ protected:
 };
 
 
-// Create a markup string to show current and past stats.
-// If override_current is not empty, replace the string for current stats with override_current.
+//  Create a markup string to show current and past stats.
+//  If override_current is not empty, replace the string for current stats with override_current.
 std::string stats_to_bar(
     Logger& logger,
     const StatsTracker* historical,

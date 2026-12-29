@@ -16,8 +16,8 @@
 
 namespace PokemonAutomation{
 
-// A bounding box as part of the video overlay
-// Check CommonFramework/VideoPipeline/VideoOverlay.h to see how it's used.
+//  A bounding box as part of the video overlay
+//  Check CommonFramework/VideoPipeline/VideoOverlay.h to see how it's used.
 struct OverlayBox{
     Color color;
     ImageFloatBox box;
@@ -34,21 +34,21 @@ struct OverlayBox{
 
 
 
-// A text as part of the video overlay.
-// Check CommonFramework/VideoPipeline/VideoOverlay.h to see how it's used.
+//  A text as part of the video overlay.
+//  Check CommonFramework/VideoPipeline/VideoOverlay.h to see how it's used.
 struct OverlayText{
-    // Text color.
+    //  Text color.
     Color color;
-    // Text content.
-    // Note overlay cannot handle newline character "\n".
+    //  Text content.
+    //  Note overlay cannot handle newline character "\n".
     std::string message;
-    // x coordinate of the text start, range: 0.0-1.0.
+    //  x coordinate of the text start, range: 0.0-1.0.
     double x;
-    // y coordinate of the text start, range: 0.0-1.0.
+    //  y coordinate of the text start, range: 0.0-1.0.
     double y;
-    // Font point size. This value is relative to the video overlay widget height. So you can
-    // set it without considering overlay widget resolution.
-    // Value of 4.0 gives a large, comfortable font size while not too large to clutter the screen.
+    //  Font point size. This value is relative to the video overlay widget height. So you can
+    //  set it without considering overlay widget resolution.
+    //  Value of 4.0 gives a large, comfortable font size while not too large to clutter the screen.
     double font_size;
 
     OverlayText(
@@ -63,21 +63,21 @@ struct OverlayText{
     {}
 };
 
-// An image as part of the video overlay.
-// Allow transparency to create mask overlay.
-// Check CommonFramework/VideoPipeline/VideoOverlay.h to see how it's used.
-// e.g. OverlayImage(image, {x=0.5, y=0.5, width=0.5, height=0.5}) will render
-// an overlay image on the lower right quadrant of the view.
-// Note: for efficiency, the image stored is just a pointer. Be careful not to
-// modify the image data async or release it before the rendering code calls it.
+//  An image as part of the video overlay.
+//  Allow transparency to create mask overlay.
+//  Check CommonFramework/VideoPipeline/VideoOverlay.h to see how it's used.
+//  e.g. OverlayImage(image, {x=0.5, y=0.5, width=0.5, height=0.5}) will render
+//  an overlay image on the lower right quadrant of the view.
+//  Note: for efficiency, the image stored is just a pointer. Be careful not to
+//  modify the image data async or release it before the rendering code calls it.
 struct OverlayImage{
-    // Image view. The image data must live longer than the OverlayImage.
-    // Its alpha channel will be used during rendering.
+    //  Image view. The image data must live longer than the OverlayImage.
+    //  Its alpha channel will be used during rendering.
     ImageViewRGB32 image;
-    // starting x coordinate of the image in the video window, range: 0.0-1.0.
-    // starting y coordinate of the image in the video window, range: 0.0-1.0.
-    // relative width of the image in the video window, range: 0.0-1.0
-    // relative height of the image in the video window, range: 0.0-1.0
+    //  starting x coordinate of the image in the video window, range: 0.0-1.0.
+    //  starting y coordinate of the image in the video window, range: 0.0-1.0.
+    //  relative width of the image in the video window, range: 0.0-1.0
+    //  relative height of the image in the video window, range: 0.0-1.0
     ImageFloatBox box;
     
     OverlayImage(
@@ -89,8 +89,8 @@ struct OverlayImage{
 };
 
 
-// A log line to show as part of overlay.
-// Check CommonFramework/VideoPipeline/VideoOverlay.h to see how it's used.
+//  A log line to show as part of overlay.
+//  Check CommonFramework/VideoPipeline/VideoOverlay.h to see how it's used.
 struct OverlayLogLine{
     Color color;
     std::string message;

@@ -58,9 +58,9 @@ VideoOverlayWidget::VideoOverlayWidget(QWidget& parent, VideoOverlaySession& ses
 }
 
 void VideoOverlayWidget::async_update(){
-    // by using QMetaObject::invokeMethod, we can call this->update() on a non-main thread
-    // without trigger Qt crash, as normally this->update() can only be called on the main
-    // thread.
+    //  by using QMetaObject::invokeMethod, we can call this->update() on a non-main thread
+    //  without trigger Qt crash, as normally this->update() can only be called on the main
+    //  thread.
     QMetaObject::invokeMethod(this, [this]{ this->update(); });
 }
 

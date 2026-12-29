@@ -61,7 +61,7 @@ void set_working_directory(){
     const std::string bundle_suffix = ".app" + bundle_dir;
     if (app_dir.size() > bundle_suffix.size() &&
         app_dir.compare(app_dir.size() - bundle_suffix.size(), bundle_suffix.size(), bundle_suffix) == 0){
-        // a macOS bundle. Change working directory to the folder that hosts the .app folder.
+        //  a macOS bundle. Change working directory to the folder that hosts the .app folder.
         const std::string app_bundle_path = app_dir.substr(0, app_dir.size() - bundle_dir.size());
         const Filesystem::Path base_folder_path = Filesystem::Path(app_bundle_path).parent_path();
         std::error_code ec;
@@ -72,7 +72,7 @@ void set_working_directory(){
 namespace PokemonAutomation{
 
 
-// Define the global logger singleton for this GUI application.
+//  Define the global logger singleton for this GUI application.
 FileLogger& global_file_logger(){
     static FileLogger logger(
         GlobalThreadPools::unlimited_normal(),
@@ -180,11 +180,11 @@ int run_program(int argc, char *argv[]){
     QApplication application(argc, argv);
 #endif
 
-    // Parse command line args:
+    //  Parse command line args:
     const CommandLineParsedArgs args = parse_command_line_args(argc, argv);
 
 #ifdef PA_DPP
-    // Configure OpenSSL before DPP or background tasks create a TLS context.
+    //  Configure OpenSSL before DPP or background tasks create a TLS context.
     std::string dpp_cert_message;
     bool dpp_cert_error = false;
     {
@@ -203,8 +203,8 @@ int run_program(int argc, char *argv[]){
             if (use_bundled_cert){
                 dpp_cert_error = !qputenv("SSL_CERT_FILE", cert_path.c_str());
 #ifdef _WIN32
-                // OpenSSL uses the release CRT even when Qt uses the debug CRT.
-                // Set both environment copies so OpenSSL can find the bundle.
+                //  OpenSSL uses the release CRT even when Qt uses the debug CRT.
+                //  Set both environment copies so OpenSSL can find the bundle.
                 const HMODULE crt = LoadLibraryExW(L"ucrtbase.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
                 ScopeExit unload_crt([crt]{
                     if (crt){
@@ -261,9 +261,9 @@ int run_program(int argc, char *argv[]){
     qRegisterMetaType<Resolution>("Resolution");
 
 #if defined(__linux) || defined(__APPLE__)
-    // By default Qt uses native menubar but this only works on Windows.
-    // We use menubar in our ButtonDiagram window to choose which controller's button mapping image to show.
-    // So we fix it by don't using native menubar on non-Windows OS.
+    //  By default Qt uses native menubar but this only works on Windows.
+    //  We use menubar in our ButtonDiagram window to choose which controller's button mapping image to show.
+    //  So we fix it by don't using native menubar on non-Windows OS.
     QCoreApplication::setAttribute(Qt::AA_DontUseNativeMenuBar);
 #endif
 
@@ -306,7 +306,7 @@ int run_program(int argc, char *argv[]){
     GlobalThreadPools::qt_worker_threadpool();
     GlobalThreadPools::qt_event_threadpool();
 
-    // Handle command line args
+    //  Handle command line args
     if (args.command_line_test_mode){
         GlobalSettings::instance().COMMAND_LINE_TEST_MODE = true;
     }
@@ -410,7 +410,7 @@ int run_program(int argc, char *argv[]){
 
     MainWindow w;
     w.show();
-    w.raise(); // bring the window to front on macOS
+    w.raise(); //  bring the window to front on macOS
     set_permissions(w);
 
     const int ret = application.exec();
@@ -427,14 +427,14 @@ int run_program(int argc, char *argv[]){
 
 int main(int argc, char *argv[]){
 #if 0
-    // Retrieve and store program name
+    //  Retrieve and store program name
     set_program_path(argv[0]);
 #endif
 
 #if defined(__linux__)
-    // Qt multimedia, default to gstreamer to prevent flickering
-    // Easier than the alternative which is compiling qt6multimedia with QT_DEFAULT_MEDIA_BACKEND
-    // See: https://doc.qt.io/qt-6.5/qtmultimedia-index.html
+    //  Qt multimedia, default to gstreamer to prevent flickering
+    //  Easier than the alternative which is compiling qt6multimedia with QT_DEFAULT_MEDIA_BACKEND
+    //  See: https://doc.qt.io/qt-6.5/qtmultimedia-index.html
     if (qEnvironmentVariableIsEmpty("QT_MEDIA_BACKEND")){
         qputenv("QT_MEDIA_BACKEND", "gstreamer");
     }
@@ -472,8 +472,8 @@ int main(int argc, char *argv[]){
 
 //
 //  Workaround Qt 6.9 thread-adoption bug on Windows.
-//      https://github.com/PokemonAutomation/Arduino-Source/issues/570
-//      https://bugreports.qt.io/browse/QTBUG-131892
+//  https://github.com/PokemonAutomation/Arduino-Source/issues/570
+//  https://bugreports.qt.io/browse/QTBUG-131892
 //
 //  Joining threads on Qt 6.9+ Windows will hang!
 //

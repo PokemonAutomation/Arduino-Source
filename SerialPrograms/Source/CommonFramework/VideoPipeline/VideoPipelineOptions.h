@@ -38,7 +38,7 @@ public:
             "This option is not supported by all video frameworks. Set to a value of 0 to disable Auto-Reset.",
             LockMode::UNLOCK_WHILE_RUNNING,
 #if defined(__linux__)
-            0 // Default to disabled on linux, auto-resets briefly output black frames
+            0 //  Default to disabled on linux, auto-resets briefly output black frames
 #else
             5
 #endif

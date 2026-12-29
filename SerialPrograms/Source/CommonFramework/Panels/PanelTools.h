@@ -17,17 +17,17 @@ class JsonValue;
 class PanelSession;
 class PanelDescriptor;
 
-// Abstract base class of a panel holder.
-// It is named as the owner of all the panel instances.
-// A panel instance, CommonFramework/Panels/PanelSession.h:PanelSession holds
-// both the program panel UI and the implementation of the actual program logic.
+//  Abstract base class of a panel holder.
+//  It is named as the owner of all the panel instances.
+//  A panel instance, CommonFramework/Panels/PanelSession.h:PanelSession holds
+//  both the program panel UI and the implementation of the actual program logic.
 //
-// Currently the main window is the only class that implements PanelHolder.
-// The reference of this panel holder is passed to various UI objects so that
-// when they do sth they can call back to the main window. e.g. when the progra
-// start button is pressed by user, the button code needs to lock the program
-// list UI. This is achieved by letting the button code calls PanelHolder::on_busy()
-// which is implemented by the main window
+//  Currently the main window is the only class that implements PanelHolder.
+//  The reference of this panel holder is passed to various UI objects so that
+//  when they do sth they can call back to the main window. e.g. when the progra
+//  start button is pressed by user, the button code needs to lock the program
+//  list UI. This is achieved by letting the button code calls PanelHolder::on_busy()
+//  which is implemented by the main window
 struct PanelHolder{
     //  Returns true if ready for new panel.
     virtual bool report_new_panel_intent(const PanelDescriptor& descriptor) = 0;
@@ -37,9 +37,9 @@ struct PanelHolder{
         std::unique_ptr<PanelSession> panel
     ) = 0;
 
-    // called when an automation program is running
+    //  called when an automation program is running
     virtual void on_busy() = 0;
-    // called when no automation program is not running
+    //  called when no automation program is not running
     virtual void on_idle() = 0;
 };
 
@@ -68,29 +68,29 @@ struct PanelEntry{
 };
 
 
-// Used by `make_panel()` to link the panel instance to the panel descriptor.
-// For more details, see `make_panel()` defined below.
+//  Used by `make_panel()` to link the panel instance to the panel descriptor.
+//  For more details, see `make_panel()` defined below.
 template <typename Instance>
 class PanelDescriptorWrapper : public Instance::Descriptor{
 public:
-    // Instance must be an inherited class of PanelSession and its constructor must be
-    // Instance(const Descriptor&)
+    //  Instance must be an inherited class of PanelSession and its constructor must be
+    //  Instance(const Descriptor&)
     virtual std::unique_ptr<PanelSession> make_panel() const override{
         return std::make_unique<Instance>(*this);
     }
 };
 
-// Called by a program panel list factory to create a panel descriptor.
-// A panel descriptor holds various info (title, title color, etc.) about a program panel
-// and can also create the corresponding panel.
+//  Called by a program panel list factory to create a panel descriptor.
+//  A panel descriptor holds various info (title, title color, etc.) about a program panel
+//  and can also create the corresponding panel.
 //
-// template type `Descriptor` is a derived class of CommonFramework/Panels/PanelDescriptor.h:PanelDescriptor
-// and `Instance` is the program panel UI instance, derived class of 
-// CommonFramework/Panels/PanelSession.h:Panelnstance.
+//  template type `Descriptor` is a derived class of CommonFramework/Panels/PanelDescriptor.h:PanelDescriptor
+//  and `Instance` is the program panel UI instance, derived class of 
+//  CommonFramework/Panels/PanelSession.h:Panelnstance.
 //
-// Each panel descriptor instance should have implemented `make_panel()` to create the panel instance.
-// But writing this creation for each unique program implementation is repetitive. In stead, this function
-// uses `PanelDescriptorWrapper` to implement `make_panel()`.
+//  Each panel descriptor instance should have implemented `make_panel()` to create the panel instance.
+//  But writing this creation for each unique program implementation is repetitive. In stead, this function
+//  uses `PanelDescriptorWrapper` to implement `make_panel()`.
 template <typename Instance>
 std::unique_ptr<PanelDescriptor> make_panel(){
     return std::make_unique<PanelDescriptorWrapper<Instance>>();

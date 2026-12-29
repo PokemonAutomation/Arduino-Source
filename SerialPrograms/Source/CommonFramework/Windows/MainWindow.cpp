@@ -64,10 +64,10 @@ MainWindow::MainWindow(QWidget* parent)
         GlobalSettings::instance().WINDOW_SIZE->WIDTH,
         GlobalSettings::instance().WINDOW_SIZE->HEIGHT
     );
-    // move main window to desired position on startup
-    // auto const screen_geometry = QGuiApplication::primaryScreen()->availableGeometry();
-    // uint32_t const screen_width = (uint32_t)screen_geometry.width();
-    // uint32_t const screen_height = (uint32_t)screen_geometry.height();
+    //  move main window to desired position on startup
+    //auto const screen_geometry = QGuiApplication::primaryScreen()->availableGeometry();
+    //uint32_t const screen_width = (uint32_t)screen_geometry.width();
+    //uint32_t const screen_height = (uint32_t)screen_geometry.height();
     int32_t x_pos_main = GlobalSettings::instance().WINDOW_SIZE->X_POS;
     int32_t y_pos_main = GlobalSettings::instance().WINDOW_SIZE->Y_POS;
     int32_t move_x_main = move_x_within_screen_bounds(x_pos_main);
@@ -239,8 +239,8 @@ MainWindow::MainWindow(QWidget* parent)
             keyboard, &QPushButton::clicked,
             this, [button = m_button_diagram.get()](bool){
                 button->show();
-                button->raise(); // bring the window to front on macOS
-                button->activateWindow(); // bring the window to front on Windows
+                button->raise(); //  bring the window to front on macOS
+                button->activateWindow(); //  bring the window to front on Windows
             }
         );
     }
@@ -254,22 +254,22 @@ MainWindow::MainWindow(QWidget* parent)
             output, &QPushButton::clicked,
             this, [&](bool){
                 m_output_window->show();
-                m_output_window->raise(); // bring the window to front on macOS
-                m_output_window->activateWindow(); // bring the window to front on Windows
+                m_output_window->raise(); //  bring the window to front on macOS
+                m_output_window->activateWindow(); //  bring the window to front on Windows
             }
         );
-        // get snapshot of the saved initial x/y position, since activating the window seems to change the window coordinates, 
-        // which then causes initial x/y position to change, due to triggering moveEvent().
+        //  get snapshot of the saved initial x/y position, since activating the window seems to change the window coordinates, 
+        //  which then causes initial x/y position to change, due to triggering moveEvent().
         int32_t x_pos_log = GlobalSettings::instance().LOG_WINDOW_SIZE->X_POS;
         int32_t y_pos_log = GlobalSettings::instance().LOG_WINDOW_SIZE->Y_POS;    
 
-        if (GlobalSettings::instance().LOG_WINDOW_STARTUP){ // show the Output Window on startup
+        if (GlobalSettings::instance().LOG_WINDOW_STARTUP){ //  show the Output Window on startup
             m_output_window->show();
-            m_output_window->raise(); // bring the window to front on macOS
-            m_output_window->activateWindow(); // bring the window to front on Windows
+            m_output_window->raise(); //  bring the window to front on macOS
+            m_output_window->activateWindow(); //  bring the window to front on Windows
         }
 
-        // move the output window to desired position on startup
+        //  move the output window to desired position on startup
         int32_t move_x_log = move_x_within_screen_bounds(x_pos_log);
         int32_t move_y_log = move_y_within_screen_bounds(y_pos_log);
         m_output_window->move(move_x_log, move_y_log);
@@ -293,7 +293,7 @@ MainWindow::MainWindow(QWidget* parent)
     hbox->addLayout(right, 4);
     right->setAlignment(Qt::AlignTop);
 
-    // Load the program panel specified in the persistent setting.
+    //  Load the program panel specified in the persistent setting.
     m_program_list->load_persistent_panel();
 
     GlobalSettings::instance().WINDOW_SIZE->WIDTH.add_listener(*this);
@@ -323,7 +323,7 @@ MainWindow::~MainWindow(){
 int32_t move_x_within_screen_bounds(int32_t x_pos){
     auto static const screen_geometry = QGuiApplication::primaryScreen()->availableGeometry();
     uint32_t static const screen_width = (uint32_t)screen_geometry.width();    
-     // ensure move_x is greater than 0, but less than screen_width
+     //  ensure move_x is greater than 0, but less than screen_width
     return scale_dpi_width(std::max(0, std::min(x_pos, (int32_t)(screen_width*0.97))));
 
 }
@@ -331,7 +331,7 @@ int32_t move_x_within_screen_bounds(int32_t x_pos){
 int32_t move_y_within_screen_bounds(int32_t y_pos){
     auto static const screen_geometry = QGuiApplication::primaryScreen()->availableGeometry();
     uint32_t const screen_height = (uint32_t)screen_geometry.height();  
-    // ensure move_y is greater than 0, but less than screen_height
+    //  ensure move_y is greater than 0, but less than screen_height
     return scale_dpi_width(std::max(0, std::min(y_pos, (int32_t)(screen_height*0.97))));
 
 }
@@ -532,13 +532,13 @@ void MainWindow::update_wallpaper(){
     const QString surface = QStringLiteral("rgba(%1, %2, %3, 215)")
         .arg(surface_color.red()).arg(surface_color.green()).arg(surface_color.blue());
     const QString stylesheet = QString::fromLatin1(
-        // Shared wallpaper surfaces: apply the same translucent theme color.
+        //  Shared wallpaper surfaces: apply the same translucent theme color.
         "QWidget#backgroundProgramSelect { background-color: %1; }"
         "QGroupBox#backgroundSupportBox { background-color: %1; }"
         "QWidget#backgroundProgramHeader { background-color: %1; }"
         "QWidget#backgroundScrollContents { background-color: %1; }"
 
-        // Shared layout containers and viewports: reveal the wallpaper surfaces.
+        //  Shared layout containers and viewports: reveal the wallpaper surfaces.
         "QWidget#backgroundSidebarBody { background-color: transparent; }"
         "QListWidget#backgroundProgramList { background-color: transparent; }"
         "QWidget#backgroundProgramListViewport { background-color: transparent; }"
@@ -546,7 +546,7 @@ void MainWindow::update_wallpaper(){
         "QScrollArea#backgroundScrollArea { background-color: transparent; border: none; }"
         "QWidget#backgroundScrollViewport { background-color: transparent; }"
 
-        // QDarkStyle compatibility: its global QWidget background makes these containers opaque.
+        //  QDarkStyle compatibility: its global QWidget background makes these containers opaque.
         "QLabel, QLabel:disabled { background-color: transparent; }"
         "QGroupBox, QGroupBox:disabled { background-color: transparent; }"
         "QWidget[backgroundContainer=\"true\"] { background-color: transparent; }"

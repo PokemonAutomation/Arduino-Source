@@ -57,7 +57,7 @@ AudioInputChoiceList build_input_choices(
     const NativeAudioInfo& info,
     const std::string& display_name
 ){
-    // Get native audio formats
+    //  Get native audio formats
     NativeAudioFormats native = native_input_formats(info);
     global_logger_tagged().log(native_formats_to_str(display_name, native.formats, native.current));
 

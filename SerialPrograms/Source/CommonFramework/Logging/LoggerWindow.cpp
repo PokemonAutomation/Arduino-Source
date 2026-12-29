@@ -54,8 +54,8 @@ void LoggerWindow::log(const std::string& msg, Color color, LogLevel level){
 }
 
 QString LoggerWindow::to_window_str(const std::string& msg, Color color){
-    // Convert message to HTML for display in QTextEdit.
-    // Replace spaces with &nbsp; and newlines with <br>.
+    //  Convert message to HTML for display in QTextEdit.
+    //  Replace spaces with &nbsp; and newlines with <br>.
     std::string str;
     if (color){
         str += "<font color=\"" + QColor((uint32_t)color).name().toStdString() + "\">";
@@ -144,9 +144,9 @@ LoggerWindow::~LoggerWindow(){
 }
 
 void LoggerWindow::replay_history(){
-    // TODO: possible thread contention
-    // another thread may call `LoggerWindow::log()` at the same time `replay_history()`
-    // is called. This can cause one log line to be added twice.
+    //  TODO: possible thread contention
+    //  another thread may call `LoggerWindow::log()` at the same time `replay_history()`
+    //  is called. This can cause one log line to be added twice.
     {
         WriteSpinLock lg(m_lock, nullptr);
         m_pending.clear();

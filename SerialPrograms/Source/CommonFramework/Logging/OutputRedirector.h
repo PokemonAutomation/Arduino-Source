@@ -15,11 +15,11 @@
 namespace PokemonAutomation{
 
 
-// Convenience class that redirects a stream to the global logger.
-// This is a thin wrapper around Common/Cpp/Logging/OutputRedirector that
-// automatically uses global_logger_raw() as the target logger.
+//  Convenience class that redirects a stream to the global logger.
+//  This is a thin wrapper around Common/Cpp/Logging/OutputRedirector that
+//  automatically uses global_logger_raw() as the target logger.
 //
-// Example usage:
+//  Example usage:
 //   OutputRedirector redirect_stdout(std::cout, "stdout", Color());
 //   OutputRedirector redirect_stderr(std::cerr, "stderr", COLOR_RED);
 class GlobalOutputRedirector{

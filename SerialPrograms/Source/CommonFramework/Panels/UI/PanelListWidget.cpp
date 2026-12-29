@@ -37,14 +37,14 @@ PanelListWidget::PanelListWidget(
     setObjectName(QStringLiteral("backgroundProgramList"));
     viewport()->setObjectName(QStringLiteral("backgroundProgramListViewport"));
 //    QFontMetrics fm(this->font());
-    // this->setStyleSheet(
-    //     "QListWidget::item {"
-    //     "    margin: 0px;"
-    //     "    padding: 0px;"     // Removes internal padding
-    //     "    border: none;"
-    //     "    height: 20px;"     // FORCE a specific height (adjust this number)
-    //     "}"
-    // );
+    //this->setStyleSheet(
+    //  "QListWidget::item {"
+    //  "    margin: 0px;"
+    //  "    padding: 0px;"     // Removes internal padding
+    //  "    border: none;"
+    //  "    height: 20px;"     // FORCE a specific height (adjust this number)
+    //  "}"
+    //  );
 
     int vertical_padding = 2;
     int row_height = this->fontMetrics().height() + vertical_padding;
@@ -70,7 +70,7 @@ PanelListWidget::PanelListWidget(
             throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Duplicate program name: " + display_name);
         }
 
-//        addItem(QString::fromStdString("DM Elvis for FREE SHINIES!!!"));
+//  addItem(QString::fromStdString("DM Elvis for FREE SHINIES!!!"));
         Color color = descriptor->color();
         if (color){
             QColor qcolor = QColor((uint32_t)color);

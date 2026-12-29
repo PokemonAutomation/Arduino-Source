@@ -65,23 +65,23 @@ ImageRGB32 OpenCV_load_image(const std::string& filename){
 
     if (img.type() != CV_8UC4){
         switch (img.channels()){
-        case 3: // BGR or RGB (OpenCV type 16)
-            // This adds a 100% opaque alpha channel (A=255) automatically
+        case 3: //  BGR or RGB (OpenCV type 16)
+            //  This adds a 100% opaque alpha channel (A=255) automatically
             cv::cvtColor(img, img, cv::COLOR_BGR2BGRA);
             break;
 
-        case 1: // Grayscale (OpenCV type 0)
-            // This replicates the gray channel to B, G, and R, and adds A=255
+        case 1: //  Grayscale (OpenCV type 0)
+            //  This replicates the gray channel to B, G, and R, and adds A=255
             cv::cvtColor(img, img, cv::COLOR_GRAY2BGRA);
             break;
 
-        case 2: // Rare format: Grayscale + Alpha
+        case 2: //  Rare format: Grayscale + Alpha
             global_logger_tagged().log("2-channel image is not supported:" + filename);
             return ImageRGB32();
 
         default:
-            // Fallback for exotic formats (like 16-bit or float images):
-            // Force depth scale down to 8-bit, then recurse or convert
+            //  Fallback for exotic formats (like 16-bit or float images):
+            //  Force depth scale down to 8-bit, then recurse or convert
             img.convertTo(img, CV_8UC4);
         }
     }

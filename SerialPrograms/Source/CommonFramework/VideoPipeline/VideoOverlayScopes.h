@@ -15,8 +15,8 @@ namespace PokemonAutomation{
 
 
 
-// A box as part of the video overlay.
-// It handles its own life time on video overlay: once it's destroyed, it removes itself from VideoOverlay.
+//  A box as part of the video overlay.
+//  It handles its own life time on video overlay: once it's destroyed, it removes itself from VideoOverlay.
 class OverlayBoxScope : public OverlayBox{
 public:
     ~OverlayBoxScope(){
@@ -96,8 +96,8 @@ public:
     }
 
 public:
-    // the copied `image` is moved into OverlayImageScope
-    // so after this constructor, the caller can freely modify or delete `image`.
+    //  the copied `image` is moved into OverlayImageScope
+    //  so after this constructor, the caller can freely modify or delete `image`.
     OverlayImageScope(
         VideoOverlay& overlay,
         ImageRGB32 image,
@@ -126,15 +126,15 @@ public:
 
 private:
     VideoOverlay& m_overlay;
-    // owns image content, in contrast to OverlayImage::image which is just a pointer
+    //  owns image content, in contrast to OverlayImage::image which is just a pointer
     ImageRGB32 m_image_data;
 };
 
 
 
-// Used to clear log messages on video overlay automatically.
-// Place this at the beginning of a program, so that when the program exits, it will
-// clear the log messages from the overlay automatically.
+//  Used to clear log messages on video overlay automatically.
+//  Place this at the beginning of a program, so that when the program exits, it will
+//  clear the log messages from the overlay automatically.
 class OverlayLogTextScope{
     OverlayLogTextScope(const OverlayLogTextScope&) = delete;
     void operator=(const OverlayLogTextScope&) = delete;
@@ -152,13 +152,13 @@ private:
 };
 
 
-// Used by video inference sessions to manage inference boxes.
-// VideoOverlaySet will be passed to the inference callbacks in a session
-// to store inference boxes. When the session ends, VideoOverlaySet::clear()
-// is called to release those inference boxes. The boxes are also cleared
-// automatically when VideoOverlaySet is destroyed.
-// In this way, the user will see the inference boxes on the video overlay UI
-// and those boxes will leave the UI after the session ends.
+//  Used by video inference sessions to manage inference boxes.
+//  VideoOverlaySet will be passed to the inference callbacks in a session
+//  to store inference boxes. When the session ends, VideoOverlaySet::clear()
+//  is called to release those inference boxes. The boxes are also cleared
+//  automatically when VideoOverlaySet is destroyed.
+//  In this way, the user will see the inference boxes on the video overlay UI
+//  and those boxes will leave the UI after the session ends.
 class VideoOverlaySet{
 public:
     VideoOverlaySet(VideoOverlay& overlay)

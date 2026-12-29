@@ -181,8 +181,8 @@ AudioSelectorWidget::AudioSelectorWidget(QWidget& parent, AudioSession& session)
     );
 #endif
 
-    // only in developer mode:
-    // record audio
+    //  only in developer mode:
+    //  record audio
     if (GlobalSettings::instance().AUDIO_PIPELINE->SHOW_RECORD_FREQUENCIES){
         connect(m_record_button, &QPushButton::clicked, this, [this](bool){
             m_record_is_on = !m_record_is_on;

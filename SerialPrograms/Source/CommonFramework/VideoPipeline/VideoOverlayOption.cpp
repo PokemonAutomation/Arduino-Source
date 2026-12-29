@@ -41,7 +41,7 @@ void VideoOverlayOption::load_json(const JsonValue& json){
     if (obj->read_boolean(tmp, JSON_IMAGES)){
         images.store(tmp, std::memory_order_relaxed);
     }else{
-        // by default the image overlay is on
+        //  by default the image overlay is on
         images.store(true, std::memory_order_relaxed);
     }
     if (obj->read_boolean(tmp, JSON_LOG)){

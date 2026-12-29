@@ -8,9 +8,9 @@
 #include "SettingsResourceDownloadOptions.h"
 
 
-// #include <iostream>
-// using std::cout;
-// using std::endl;
+//#include <iostream>
+//using std::cout;
+//using std::endl;
 
 namespace PokemonAutomation{
 
@@ -29,9 +29,9 @@ void SettingsResourceButton::change_text(const std::string& text){
 
 
 //////////////////////////////////////
-// SettingsResourceDownloadButton
+//  SettingsResourceDownloadButton
 //////////////////////////////////////
-// SettingsResourceDownloadButton::~SettingsResourceDownloadButton(){}
+//SettingsResourceDownloadButton::~SettingsResourceDownloadButton(){}
 SettingsResourceDownloadButton::SettingsResourceDownloadButton(SettingsResourceDownloadRow& p_row)
     : UiState<SettingsResourceDownloadButton, ConfigOption>(LockMode::UNLOCK_WHILE_RUNNING)
     , row(p_row)
@@ -46,7 +46,7 @@ void SettingsResourceDownloadButton::set_enabled(bool enabled){
 
 
 //////////////////////////////////////
-// SettingsResourceDeleteButton
+//  SettingsResourceDeleteButton
 //////////////////////////////////////
 SettingsResourceDeleteButton::SettingsResourceDeleteButton(SettingsResourceDownloadRow& p_row)
     : UiState<SettingsResourceDeleteButton, ConfigOption>(LockMode::UNLOCK_WHILE_RUNNING)
@@ -61,7 +61,7 @@ void SettingsResourceDeleteButton::set_enabled(bool enabled){
 }
 
 //////////////////////////////////////
-// SettingsResourceCancelButton
+//  SettingsResourceCancelButton
 //////////////////////////////////////
 SettingsResourceCancelButton::SettingsResourceCancelButton(SettingsResourceDownloadRow& p_row)
     : UiState<SettingsResourceCancelButton, ConfigOption>(LockMode::UNLOCK_WHILE_RUNNING)
@@ -75,7 +75,7 @@ void SettingsResourceCancelButton::set_enabled(bool enabled){
     set_visibility(enabled ? ConfigOptionState::ENABLED : ConfigOptionState::DISABLED);
 }
 //////////////////////////////////////
-// SettingsResourceProgressBar
+//  SettingsResourceProgressBar
 //////////////////////////////////////
 SettingsResourceProgressBar::SettingsResourceProgressBar(SettingsResourceDownloadRow& p_row)
     : UiState<SettingsResourceProgressBar, ConfigOption>(LockMode::UNLOCK_WHILE_RUNNING)
@@ -102,7 +102,7 @@ void SettingsResourceProgressBar::reset_progress(){
 }
 
 ////////////////////////////////
-// ResourceDownload::Listener
+//  ResourceDownload::Listener
 ////////////////////////////////
 void SettingsResourceProgressBar::on_download_progress(uint64_t bytes_done, uint64_t total_bytes){
     change_text("Downloading");
@@ -121,7 +121,7 @@ void SettingsResourceProgressBar::on_hash_progress(uint64_t bytes_done, uint64_t
 }
 
 //////////////////////////////////////
-// SettingsDownloadPopup
+//  SettingsDownloadPopup
 //////////////////////////////////////
 SettingsDownloadPopup::SettingsDownloadPopup(SettingsResourceDownloadRow& p_row)
     : UiState<SettingsDownloadPopup, ConfigOption>(LockMode::LOCK_WHILE_RUNNING)
@@ -129,7 +129,7 @@ SettingsDownloadPopup::SettingsDownloadPopup(SettingsResourceDownloadRow& p_row)
 {}
 
 //////////////////////////////////////
-// SettingsDownloadError
+//  SettingsDownloadError
 //////////////////////////////////////
 SettingsDownloadError::SettingsDownloadError()
     : UiState<SettingsDownloadError, ConfigOption>(LockMode::LOCK_WHILE_RUNNING)

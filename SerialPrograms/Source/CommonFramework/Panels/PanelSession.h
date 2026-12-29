@@ -17,10 +17,10 @@ namespace PokemonAutomation{
 
 class JsonValue;
 
-// Class to represent one instance of a pokemon automation program.
-// Since programs are listed in the program panels, so this class is called PanelSession.
-// Its derived classes hold all the program data and program logic. It also calls
-// `make_widget()` to generate the UI for the program.
+//  Class to represent one instance of a pokemon automation program.
+//  Since programs are listed in the program panels, so this class is called PanelSession.
+//  Its derived classes hold all the program data and program logic. It also calls
+//  `make_widget()` to generate the UI for the program.
 class PanelSession : public UiState<PanelSession>, public TrackablePanel{
 public:
     explicit PanelSession(const PanelDescriptor& descriptor);

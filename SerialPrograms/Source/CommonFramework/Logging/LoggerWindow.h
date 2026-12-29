@@ -20,8 +20,8 @@
 namespace PokemonAutomation{
 
 
-// A Qt window that displays log output from a FileWindowLogger.
-// Uses Qt signals/slots for thread-safe updates from the logger's background thread.
+//  A Qt window that displays log output from a FileWindowLogger.
+//  Uses Qt signals/slots for thread-safe updates from the logger's background thread.
 class LoggerWindow final
     : public QMainWindow
     , public ConfigOption::Listener
@@ -42,12 +42,12 @@ public:
     LoggerWindow(QWidget* parent);
     virtual ~LoggerWindow();
 
-    // Called by FileWindowLogger to display a log message.
+    //  Called by FileWindowLogger to display a log message.
 
-    // Callback function registered to the global logger.
-    // The global logger's background thread call it to display a log to the window.
-    // Thread-safe: emits a signal that is handled on the UI thread.
-    // Lines below the level chosen by `GlobalSettings::LOG_WINDOW_LEVEL`.
+    //  Callback function registered to the global logger.
+    //  The global logger's background thread call it to display a log to the window.
+    //  Thread-safe: emits a signal that is handled on the UI thread.
+    //  Lines below the level chosen by `GlobalSettings::LOG_WINDOW_LEVEL`.
     void log(
         const std::string& msg,
         Color color = Color(),

@@ -30,7 +30,7 @@
 //#include "CommonFramework/Logging/Logger.h"
 #include "CommonFramework/Panels/ProgramDescriptor.h"
 #include "CommonFramework/Tools/ProgramEnvironment.h"
-// #include "CommonFramework/ResourceDownload/ProgramMissingResourceTracker.h"
+//#include "CommonFramework/ResourceDownload/ProgramMissingResourceTracker.h"
 #include "Integrations/ProgramTrackerInterfaces.h"
 
 namespace PokemonAutomation{
@@ -69,19 +69,19 @@ public:
     ProgramSession(const ProgramDescriptor& descriptor);
 
     //  Before the child-most class begins destruction, you must first:
-    //      1.  Stop the program.
-    //      2.  Join the program thread.
+    //   1. Stop the program.
+    //   2. Join the program thread.
     virtual ~ProgramSession();
 
     const ProgramDescriptor& descriptor() const{ return m_descriptor; }
     Logger& logger(){ return m_logger; }
 
 
-    // - return struct that contains the list of missing resources and boolean upgrade_warning.
-    // - upgrade_warning: is true if we need to warn the user to upgrade CC. 
-    // i.e. the resource that was/will be downloaded is more updated than what the program is expecting
-    // - a resource is considered to be missing if its ResourceVersionStatus is OUTDATED or NOT_APPLICABLE.
-    // - throw OperationFailedException if one of the required_resources isn't found within remote_resource_download_list
+    //    - return struct that contains the list of missing resources and boolean upgrade_warning.
+    //    - upgrade_warning: is true if we need to warn the user to upgrade CC.
+    //      i.e. the resource that was/will be downloaded is more updated than what the program is expecting
+    //    - a resource is considered to be missing if its ResourceVersionStatus is OUTDATED or NOT_APPLICABLE.
+    //    - throw OperationFailedException if one of the required_resources isn't found within remote_resource_download_list
     RequiredResourceResult find_missing_resources();
 
     bool download_prereqs(CancellableScope& scope);
@@ -170,7 +170,7 @@ private:
     std::atomic<WallClock> m_last_state_change;
     std::atomic<ProgramState> m_state;
 
-    // ProgramMissingResourceTracker m_missing_resource_tracker;
+    //ProgramMissingResourceTracker m_missing_resource_tracker;
 
     AsyncTask m_program_thread;
 

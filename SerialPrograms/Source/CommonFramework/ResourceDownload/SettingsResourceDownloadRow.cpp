@@ -24,7 +24,7 @@ namespace PokemonAutomation{
 
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
-// SettingsResourceDownloadRow
+//  SettingsResourceDownloadRow
 /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
@@ -124,7 +124,7 @@ void SettingsResourceDownloadRow::update_table_label(bool success){
 
 
 SettingsResourceDownloadRow::~SettingsResourceDownloadRow(){
-    // cout << "~SettingsResourceDownloadRow" << endl;
+    //cout << "~SettingsResourceDownloadRow" << endl;
     if (m_data->m_download_ptr){
         m_data->m_download_ptr->remove_listener(*this); 
     }
@@ -188,7 +188,7 @@ const DownloadedResourceMetadata& SettingsResourceDownloadRow::fetch_remote_meta
         }
     }
 
-    // if corresponding remote_metadata not found
+    //  if corresponding remote_metadata not found
     throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, 
             "fetch_remote_metadata: Resource no longer available for download. We recommend updating the Computer Control program.");
 
@@ -212,7 +212,7 @@ void SettingsResourceDownloadRow::ensure_remote_metadata_loaded(){
                 }
             });
             
-            // std::this_thread::sleep_for(std::chrono::seconds(1));
+            //std::this_thread::sleep_for(std::chrono::seconds(1));
             std::string predownload_warning;
             try {
                 const DownloadedResourceMetadata& remote_metadata = fetch_remote_metadata();
@@ -220,20 +220,20 @@ void SettingsResourceDownloadRow::ensure_remote_metadata_loaded(){
             }catch(OperationFailedException& e){
                 predownload_warning = e.message();
             }
-            // cout << "Fetched remote metadata" << endl;
-            // throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "testing");
-            // Logger& logger = global_logger_tagged();
-            // throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, "test");
+            //cout << "Fetched remote metadata" << endl;
+            //throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "testing");
+            //Logger& logger = global_logger_tagged();
+            //throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, "test");
 
             report_metadata_fetch_finished(predownload_warning);
             success = true;
 
         }catch(OperationFailedException&){
-            // cout << "failed" << endl;
+            //cout << "failed" << endl;
             GlobalResourceDownloadManager::instance().report_download_failed(m_data->m_resource_slug);
             return;
         }catch(...){
-            // cout << "Exception thrown in thread" << endl;
+            //cout << "Exception thrown in thread" << endl;
             GlobalResourceDownloadManager::instance().report_unexpected_exception_caught("Error: SettingsResourceDownloadButton::ensure_remote_metadata_loaded: Unknown exception. Report this as an error.");
             return;
         }
@@ -280,7 +280,7 @@ void SettingsResourceDownloadRow::start_download(){
 
     update_action_state(ActionState::DOWNLOADING);
 
-    cancel_download_thread(); // cancels old download thread
+    cancel_download_thread(); //  cancels old download thread
 
     try{
         std::shared_ptr<ResourceDownload> download_ptr = GlobalResourceDownloadManager::instance().add_to_download_list(m_data->m_resource_slug);
@@ -301,9 +301,9 @@ void SettingsResourceDownloadRow::start_delete(){
                 update_action_state(ActionState::READY);
             });
 
-            // throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "test.");
-            // Logger& logger = global_logger_tagged();
-            // throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, "test");
+            //throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "test.");
+            //Logger& logger = global_logger_tagged();
+            //throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, "test");
 
             if (!is_given_action_state(ActionState::PRE_DELETE)){
                 return;
@@ -313,7 +313,7 @@ void SettingsResourceDownloadRow::start_delete(){
             std::string resource_name = m_data->m_local_metadata.resource_name;
 
             std::string resource_directory = DOWNLOADED_RESOURCE_PATH() + resource_name;
-            // delete directory and the old resource
+            //  delete directory and the old resource
             Filesystem::remove_all(resource_directory);
 
         }catch(OperationFailedException& e){
@@ -337,8 +337,8 @@ void SettingsResourceDownloadRow::update_action_state(ActionState state){
     {
         switch (state){
         case ActionState::PRE_DOWNLOAD:
-            // action state can only enter the PRE_DOWNLOAD state 
-            // if going from the READY state
+            //  action state can only enter the PRE_DOWNLOAD state 
+            //  if going from the READY state
             if (m_data->m_action_state == ActionState::READY){
                 m_download_button.set_enabled(false);
                 m_delete_button.set_enabled(false);
@@ -367,8 +367,8 @@ void SettingsResourceDownloadRow::update_action_state(ActionState state){
             }
             break;
         case ActionState::PRE_DELETE:
-            // action state can only enter the PRE_DELETE state 
-            // if going from the READY state
+            //  action state can only enter the PRE_DELETE state 
+            //  if going from the READY state
             if (m_data->m_action_state == ActionState::READY){
                 m_download_button.set_enabled(false);
                 m_delete_button.set_enabled(false);
@@ -382,8 +382,8 @@ void SettingsResourceDownloadRow::update_action_state(ActionState state){
             }
             break;
         case ActionState::DELETING:
-            // action state can only enter the DELETING state 
-            // if going from the PRE_DELETE state
+            //  action state can only enter the DELETING state 
+            //  if going from the PRE_DELETE state
             if (m_data->m_action_state == ActionState::PRE_DELETE){
                 m_download_button.set_enabled(false);
                 m_delete_button.set_enabled(false);
@@ -397,8 +397,8 @@ void SettingsResourceDownloadRow::update_action_state(ActionState state){
             }
             break;
         case ActionState::PRE_CANCEL:
-            // action state can only enter the PRE_CANCEL state 
-            // if going from the DOWNLOADING state
+            //  action state can only enter the PRE_CANCEL state 
+            //  if going from the DOWNLOADING state
             if (m_data->m_action_state == ActionState::DOWNLOADING){ 
                 m_download_button.set_enabled(false);
                 m_delete_button.set_enabled(false);
@@ -412,8 +412,8 @@ void SettingsResourceDownloadRow::update_action_state(ActionState state){
             }
             break;
         case ActionState::CANCELLING:
-            // action state can only enter the CANCELLING state 
-            // if going from the PRE_CANCEL state
+            //  action state can only enter the CANCELLING state 
+            //  if going from the PRE_CANCEL state
             if (m_data->m_action_state == ActionState::PRE_CANCEL){ 
                 m_download_button.set_enabled(false);
                 m_delete_button.set_enabled(false);
@@ -458,7 +458,7 @@ bool SettingsResourceDownloadRow::is_given_action_state(ActionState state){
 }
 
 void SettingsResourceDownloadRow::cancel_download_thread(){
-    if (m_data->m_download_ptr){ // if download is active
+    if (m_data->m_download_ptr){ //  if download is active
         m_data->m_download_ptr->cancel_download();
     }
 }
@@ -476,7 +476,7 @@ void SettingsResourceDownloadRow::connect_with_download(std::shared_ptr<Resource
 
 
 /////////////////////////
-// Listener
+//  Listener
 /////////////////////////
 void SettingsResourceDownloadRow::add_listener(Listener& listener){
     auto scope = m_lifetime_sanitizer.check_scope();
@@ -512,7 +512,7 @@ void SettingsResourceDownloadRow::report_action_state_updated(){
 
 
 ////////////////////////////////
-// ResourceDownload::Listener
+//  ResourceDownload::Listener
 ////////////////////////////////
 void SettingsResourceDownloadRow::on_download_progress(uint64_t bytes_done, uint64_t total_bytes){
     report_download_progress(bytes_done, total_bytes);
@@ -525,8 +525,8 @@ void SettingsResourceDownloadRow::on_hash_progress(uint64_t bytes_done, uint64_t
 }
 
 void SettingsResourceDownloadRow::on_download_finished(bool success, const std::string& resource_slug){
-    // we can't run `download_ptr->remove_listener(*this)` in this function
-    // since it results in deadlock, since this function is part of the listener loop
+    //  we can't run `download_ptr->remove_listener(*this)` in this function
+    //  since it results in deadlock, since this function is part of the listener loop
 //    m_data->m_download_ptr.reset();
 
     update_action_state(ActionState::READY);

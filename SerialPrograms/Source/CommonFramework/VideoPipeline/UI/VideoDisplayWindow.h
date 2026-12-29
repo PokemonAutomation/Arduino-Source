@@ -19,10 +19,10 @@ namespace PokemonAutomation{
 //  This window is built by VideoDisplayWidget.
 class VideoDisplayWindow : public QMainWindow{
 public:
-    // The constructor of VideoDisplayWindow transfers of the ownership of VideoDisplayWidget from its parent
-    // SwitchSystemWidget to VideoDisplayWindow, and making SwitchSystemWidget the parent of the
-    // VideoDisplayWindow.
-    // The constructor then displays the window.
+    //  The constructor of VideoDisplayWindow transfers of the ownership of VideoDisplayWidget from its parent
+    //  SwitchSystemWidget to VideoDisplayWindow, and making SwitchSystemWidget the parent of the
+    //  VideoDisplayWindow.
+    //  The constructor then displays the window.
     VideoDisplayWindow(VideoDisplayWidget* display_widget);
     ~VideoDisplayWindow();
 
@@ -35,9 +35,9 @@ private:
 
     void mouseDoubleClickEvent(QMouseEvent *event) override;
 
-    // Override key and focus event handlers to pass those events back to the parent widget.
-    // The parent widget is SwitchSystemWidget. It needs to listen to key and focus events to
-    // realize virtual keyboard functionality.
+    //  Override key and focus event handlers to pass those events back to the parent widget.
+    //  The parent widget is SwitchSystemWidget. It needs to listen to key and focus events to
+    //  realize virtual keyboard functionality.
     virtual void keyPressEvent(QKeyEvent* event) override;
     virtual void keyReleaseEvent(QKeyEvent* event) override;
     virtual void focusInEvent(QFocusEvent* event) override;

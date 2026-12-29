@@ -23,8 +23,8 @@ public:
     struct Hooks {
         std::function<bool()> is_ready_to_start;
         std::function<void(bool success)> on_finished;
-        // std::function<void(const DownloadedResourceMetadata&)> run_download;
-        // std::function<void(bool success)> update_label;
+        //std::function<void(const DownloadedResourceMetadata&)> run_download;
+        //std::function<void(bool success)> update_label;
         std::function<void()> report_failed;
         std::function<void(const char*)> report_exception_caught;
         std::function<void(uint64_t bytes_done, uint64_t total_bytes)> report_download_progress;
@@ -39,7 +39,7 @@ public:
 public:
     void start_download_thread();
 
-    // throws OperationCancelledException if the user cancels the action
+    //  throws OperationCancelledException if the user cancels the action
     void run_download(DownloadedResourceMetadata resource_metadata);
 
     

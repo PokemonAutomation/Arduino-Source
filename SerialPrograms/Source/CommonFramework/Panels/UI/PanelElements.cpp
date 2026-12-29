@@ -222,7 +222,7 @@ RunnablePanelActionBar::RunnablePanelActionBar(
 {
     QVBoxLayout* layout = new QVBoxLayout(this);
 
-//    layout->addWidget(new QPushButton("Start Raid Now!", this));
+//  layout->addWidget(new QPushButton("Start Raid Now!", this));
 
     QHBoxLayout* action_layout = new QHBoxLayout();
     layout->addLayout(action_layout);
@@ -265,7 +265,7 @@ RunnablePanelActionBar::RunnablePanelActionBar(
         }
     );
 
-    // F5 only starts the program and never stops it
+    //  F5 only starts the program and never stops it
     QShortcut* start_shortcut = new QShortcut(QKeySequence(Qt::Key_F5), this);
     start_shortcut->setContext(Qt::ApplicationShortcut);
     connect(

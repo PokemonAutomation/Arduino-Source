@@ -18,22 +18,22 @@ namespace PokemonAutomation{
 namespace Kernels{
 namespace Waterfill{
     class WaterfillObject;
-} // end namespace Waterfill
-} // end namespace Kernels
+} //  end namespace Waterfill
+} //  end namespace Kernels
 
 
 //  Deprecated
 using pxint_t = size_t;
 
-// An axis aligned box in the image pixel space. Used for getting a crop from an image for various
-// visual detection.
-// The box is measured in pixel units. Image coordinate system is:
-// - x axis from left to right, range: [0, image_width)
-// - y axis from top to bottom, range: [0, image_height)
-// min_x: leftmost pixel coordinate of the box
-// min_y: topmost pixel coordinate of the box
-// max_x: 1 + rightmost pixel coordinate of the box
-// max_y: 1 + bottommost pixel coordinate of the box
+//  An axis aligned box in the image pixel space. Used for getting a crop from an image for various
+//  visual detection.
+//  The box is measured in pixel units. Image coordinate system is:
+//    - x axis from left to right, range: [0, image_width)
+//    - y axis from top to bottom, range: [0, image_height)
+//  min_x: leftmost pixel coordinate of the box
+//  min_y: topmost pixel coordinate of the box
+//  max_x: 1 + rightmost pixel coordinate of the box
+//  max_y: 1 + bottommost pixel coordinate of the box
 struct ImagePixelBox : public Rectangle<size_t>{
     ImagePixelBox() = default;
     ImagePixelBox(size_t p_min_x, size_t p_min_y, size_t p_max_x, size_t p_max_y);
@@ -66,17 +66,17 @@ struct ImagePixelBox : public Rectangle<size_t>{
     size_t center_distance_to_point_y(const size_t y) const;
 };
 
-// An axis aligned box in the normalized image space. Used for getting a crop from an image for various
-// visual detection.
-// The box is measured relative to the original image size. The coordinate system is:
-// - x axis from left to right, range: [0.0, 1.0)
-// - y axis from top to bottom, range: [0.0, 1.0)
-// In this way, the box can be defined independent of the original image's resolution, allowing visual
-// inference code to work on all video stream and image resolutions.
-// x: leftmost coordinate of the box, range: [0.0, 1.0)
-// y: topmost coordinate of the box, range: [0.0, 1.0)
-// width: width of the box relative to the image width, range: [0.0, 1.0)
-// height: height of the box relative to the image height, range: [0.0, 1.0)
+//  An axis aligned box in the normalized image space. Used for getting a crop from an image for various
+//  visual detection.
+//  The box is measured relative to the original image size. The coordinate system is:
+//    - x axis from left to right, range: [0.0, 1.0)
+//    - y axis from top to bottom, range: [0.0, 1.0)
+//  In this way, the box can be defined independent of the original image's resolution, allowing visual
+//  inference code to work on all video stream and image resolutions.
+//  x: leftmost coordinate of the box, range: [0.0, 1.0)
+//  y: topmost coordinate of the box, range: [0.0, 1.0)
+//  width: width of the box relative to the image width, range: [0.0, 1.0)
+//  height: height of the box relative to the image height, range: [0.0, 1.0)
 struct ImageFloatBox{
     double x;
     double y;
@@ -117,8 +117,8 @@ ImageViewHSV32 extract_box_reference(const ImageViewHSV32& image, const ImageFlo
 
 
 //  Given:
-//      -   "inference_box" is a box within "original_image".
-//      -   "box" is a box within "inference_box".
+//    - "inference_box" is a box within "original_image".
+//    - "box" is a box within "inference_box".
 //
 //  Translate "box" into a new box in the original image.
 //
@@ -151,9 +151,9 @@ ImageFloatBox pixelbox_to_floatbox(const ImageViewRGB32& image, const ImagePixel
 
 
 //  Given:
-//      -   "inner" is a feature within an "object".
-//      -   "inner_relative_to_image" is the box for the "inner" feature relative to the image.
-//      -   "inner_relative_to_object" is the box for the "inner" feature within the object.
+//    - "inner" is a feature within an "object".
+//    - "inner_relative_to_image" is the box for the "inner" feature relative to the image.
+//    - "inner_relative_to_object" is the box for the "inner" feature within the object.
 //
 //  Return the enclosing box for the object in the original image.
 //
@@ -169,10 +169,10 @@ ImagePixelBox extract_object_from_inner_feature(
     const ImageFloatBox& inner_relative_to_object
 );
 
-// Draw a box on the image. Used for debugging purposes:
-// save inference results to an image on the disk.
-// color: the color of the pixel. See Common/Cpp/Color.h:Color on the color format.
-// thickness: thickness (in unit of pixels) of the box border.
+//  Draw a box on the image. Used for debugging purposes:
+//  save inference results to an image on the disk.
+//  color: the color of the pixel. See Common/Cpp/Color.h:Color on the color format.
+//  thickness: thickness (in unit of pixels) of the box border.
 void draw_box(ImageRGB32& image, const ImagePixelBox& pixel_box, uint32_t color, size_t thickness = 1);
 
 

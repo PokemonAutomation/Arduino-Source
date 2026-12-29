@@ -47,7 +47,7 @@ struct LabelCellOption::Data{
         m_resolution.width = width;
         m_resolution.height = height;
     }
-//    Data(std::string text, ImageRGB32 icon)
+//  Data(std::string text, ImageRGB32 icon)
 //        : m_text(std::move(text))
 //        , m_icon_owner(std::move(icon))
 //        , m_icon(m_icon_owner)
@@ -97,7 +97,7 @@ void LabelCellOption::load_json(const JsonValue&){
 }
 
 void LabelCellOption::set_text(std::string x){
-    // sanitize(x);
+    //sanitize(x);
     {
         WriteSpinLock lg(m_data->m_lock);
         if (m_data->m_text == x){

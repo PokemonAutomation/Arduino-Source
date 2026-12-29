@@ -37,9 +37,9 @@
 #include "CommonFramework/Options/DeviceDropdownAliases.h"
 #include "GlobalSettingsPanel.h"
 
-// #include <iostream>
-// using std::cout;
-// using std::endl;
+//#include <iostream>
+//using std::cout;
+//using std::endl;
 
 namespace PokemonAutomation{
 
@@ -208,7 +208,7 @@ GlobalSettings::GlobalSettings()
         "If enabling, you must restart the program for it to take effect.",
         LockMode::UNLOCK_WHILE_RUNNING,
         true
-//        IS_BETA_VERSION
+//  IS_BETA_VERSION
     )
     , ERROR_REPORTS(CONSTRUCT_TOKEN)
     , DEVELOPER_TOKEN(
@@ -226,8 +226,8 @@ GlobalSettings::GlobalSettings()
     PA_ADD_OPTION(WALLPAPER);
     PA_ADD_OPTION(OCR_LIBRARY);
 
-    // gated behind Dev mode. see GlobalSettings::load_json
-    // PA_ADD_OPTION(OCR_WARNING); // TODO: enable this when Tesseract is no longer a default resource.
+    //  gated behind Dev mode. see GlobalSettings::load_json
+    //  PA_ADD_OPTION(OCR_WARNING); // TODO: enable this when Tesseract is no longer a default resource.
     PA_ADD_OPTION(RESOURCE_DOWNLOAD_TABLE);
     PA_ADD_OPTION(DOWNLOAD_ERROR);
 
@@ -257,7 +257,7 @@ GlobalSettings::GlobalSettings()
     PA_ADD_OPTION(DUMP_VIDEO_FORMATS);
     PA_ADD_OPTION(SAVE_DEBUG_IMAGES);
 
-    // gated behind Dev mode. see GlobalSettings::load_json
+    //  gated behind Dev mode. see GlobalSettings::load_json
     PA_ADD_OPTION(SAVE_DEBUG_VIDEOS_ON_SWITCH);
 //    PA_ADD_OPTION(NAUGHTY_MODE);
 
@@ -267,7 +267,7 @@ GlobalSettings::GlobalSettings()
     PA_ADD_OPTION(VIDEO_PIPELINE);
 
     add_option(ControllerSettings::instance().COMMAND_QUEUE_LIMIT, "COMMAND_QUEUE_LIMIT");
-    // gated behind Dev mode. see GlobalSettings::load_json
+    //  gated behind Dev mode. see GlobalSettings::load_json
     add_option(ControllerSettings::instance().DEVICE_LOGGING_FLAG, "DEVICE_LOGGING_FLAG");
 
 
@@ -309,8 +309,8 @@ void GlobalSettings::load_json(const JsonValue& json){
     STATIC_GLOBALS.load_json(json);
     BatchOption::load_json(json);
 
-    // cout << "DEVELOPER_MODE: " << STATIC_GLOBALS.DEVELOPER_MODE << endl;
-    // cout << "INTERNAL_DEVELOPER_MODE: " << STATIC_GLOBALS.INTERNAL_DEVELOPER_MODE << endl;
+    //cout << "DEVELOPER_MODE: " << STATIC_GLOBALS.DEVELOPER_MODE << endl;
+    //cout << "INTERNAL_DEVELOPER_MODE: " << STATIC_GLOBALS.INTERNAL_DEVELOPER_MODE << endl;
     const bool developer_mode = STATIC_GLOBALS.DEVELOPER_MODE;
 
     ConfigOptionState devmode_visibility = developer_mode
@@ -366,7 +366,7 @@ void GlobalSettings::on_config_value_changed(void* object){
 void GlobalSettings::on_press(ButtonCell& button){
 #ifdef QT_CORE_LIB
     if (&button == &OPEN_BASE_FOLDER_BUTTON){
-        // Open the runtime base folder in the system file manager
+        //  Open the runtime base folder in the system file manager
         QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdString(RUNTIME_BASE_PATH())));
         return;
     }

@@ -16,10 +16,10 @@ namespace PokemonAutomation{
 
 class CollapsibleGroupBox;
 
-// A base class to define the UI widgets of a program panel.
-// A PanelSession can call make_widget() to create it.
-// Its derived classes can call make_header() to create a collapsible program header
-// that shows program title, link to online documentation and others.
+//  A base class to define the UI widgets of a program panel.
+//  A PanelSession can call make_widget() to create it.
+//  Its derived classes can call make_header() to create a collapsible program header
+//  that shows program title, link to online documentation and others.
 class PanelWidget : public QWidget, public UiComponentQtWidget{
 public:
     using ParentState = PanelSession;
@@ -28,7 +28,7 @@ public:
     PanelWidget(QWidget& parent, PanelSession& session);
     virtual ~PanelWidget() = default;
 
-//    PanelSession& session(){ return m_session; }
+//  PanelSession& session(){ return m_session; }
 
     virtual QWidget& widget() override{
         return *this;

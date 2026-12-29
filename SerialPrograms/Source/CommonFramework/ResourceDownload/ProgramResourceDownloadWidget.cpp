@@ -16,7 +16,7 @@ namespace PokemonAutomation{
 
 
 ////////////////////////////////////////////
-// ProgramResourceDownloadRowWidget
+//  ProgramResourceDownloadRowWidget
 ////////////////////////////////////////////
 
 ProgramResourceDownloadRowWidget::~ProgramResourceDownloadRowWidget(){
@@ -29,17 +29,17 @@ ProgramResourceDownloadRowWidget::ProgramResourceDownloadRowWidget(QWidget& pare
 {
 
     QHBoxLayout* mainLayout = new QHBoxLayout(this);
-    // Create a label for the specific task
+    //  Create a label for the specific task
     m_resource_name = new QLabel(QString::fromStdString(download_ptr->get_name()), this);
     m_resource_name->setFixedWidth(300);
     mainLayout->addWidget(m_resource_name);
 
-    // Create a label for the status
+    //  Create a label for the status
     m_status_label = new QLabel("", this);
     m_status_label->setFixedWidth(70);
     mainLayout->addWidget(m_status_label);
 
-    // Create the progress bar
+    //  Create the progress bar
     m_progress_bar = new QProgressBar(this);
     m_progress_bar->setRange(0, 100);
     m_progress_bar->setValue(0);
@@ -56,12 +56,12 @@ void ProgramResourceDownloadRowWidget::update_progress_bar(uint64_t bytes_done, 
     double percent = total_bytes > 0 ? (static_cast<double>(bytes_done) / total_bytes) * 100.0 : 0;
     int current_percent = static_cast<int>(percent);
     int last_percentage = m_progress_bar->value();
-    // Only update UI if integer value has changed
+    //  Only update UI if integer value has changed
     if (current_percent == last_percentage){
         return;
     }
 
-    // current_percent has changed. update the progress bar
+    //  current_percent has changed. update the progress bar
     m_status_label->setText(QString::fromStdString(text));
     m_progress_bar->setValue(current_percent);
 }
@@ -82,22 +82,22 @@ void ProgramResourceDownloadRowWidget::on_hash_progress(uint64_t bytes_done, uin
     }, Qt::QueuedConnection);
 }
 
-// void ProgramResourceDownloadRowWidget::on_download_failed(const std::string& resource_slug){
-//     std::cerr << "ProgramResourceDownloadRowWidget::on_download_failed: Error" << std::endl;
-//     QMetaObject::invokeMethod(this, [resource_slug]{
-//         QMessageBox box;
-//         box.critical(nullptr, "Error", 
-//             QString::fromStdString("Error: Download failed for " + resource_slug + ". Check your internet connection and check you have enough disk space."));
-//     });
-// }
+//void ProgramResourceDownloadRowWidget::on_download_failed(const std::string& resource_slug){
+//  std::cerr << "ProgramResourceDownloadRowWidget::on_download_failed: Error" << std::endl;
+//  QMetaObject::invokeMethod(this, [resource_slug]{
+//  QMessageBox box;
+//  box.critical(nullptr, "Error", 
+//  QString::fromStdString("Error: Download failed for " + resource_slug + ". Check your internet connection and check you have enough disk space."));
+//  });
+//}
 
 ////////////////////////////////////////////
-// ProgramResourceDownloadTableWidget
+//  ProgramResourceDownloadTableWidget
 ////////////////////////////////////////////
 
 ProgramResourceDownloadTableWidget::~ProgramResourceDownloadTableWidget(){
-    // m_missing_resource_tracker.remove_tracker_listener(*this);
-    // GlobalResourceDownloadManager::instance().remove_download_listener(*this);
+    //m_missing_resource_tracker.remove_tracker_listener(*this);
+    //GlobalResourceDownloadManager::instance().remove_download_listener(*this);
 }
 ProgramResourceDownloadTableWidget::ProgramResourceDownloadTableWidget(QWidget& parent)
     : QWidget (&parent)
@@ -127,7 +127,7 @@ void ProgramResourceDownloadTableWidget::remove_all_downloads(){
     if (!current_layout) return;
 
     while (current_layout->count() > 0){
-        QLayoutItem* item = current_layout->takeAt(0); // Always take the current front item
+        QLayoutItem* item = current_layout->takeAt(0); //  Always take the current front item
         if (QWidget* widget = item->widget()){
             widget->deleteLater();
         }

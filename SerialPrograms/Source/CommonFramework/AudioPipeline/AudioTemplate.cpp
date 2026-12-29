@@ -69,9 +69,9 @@ AudioTemplate load_audio_template(const std::string& filename, size_t sample_rat
             ? Kernels::KaiserWindow::get_kaiser_window_k(FFT_LENGTH_POWER_OF_TWO)
             : nullptr;
 
-        // If sample count < FFT input requirement, we pad zeros in the end to do one FFT.
-        // Otherwise, we don't pad zeros and compute FFT as much as possible using fixed
-        // window step.
+        //  If sample count < FFT input requirement, we pad zeros in the end to do one FFT.
+        //  Otherwise, we don't pad zeros and compute FFT as much as possible using fixed
+        //  window step.
         if (num_samples < NUM_FFT_SAMPLES){
             num_windows = 1;
             audio_template = AudioTemplate(num_frequencies, 1);

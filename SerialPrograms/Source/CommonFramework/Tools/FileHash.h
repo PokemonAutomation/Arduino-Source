@@ -15,7 +15,7 @@
 namespace PokemonAutomation{
 
 
-// uses SHA 256
+//  uses SHA 256
 std::string hash_file(
     CancellableScope* scope,
     const std::string& file_path,
