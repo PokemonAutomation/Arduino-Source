@@ -8,6 +8,7 @@
 #define PokemonAutomation_PokemonBDSP_BoxDetector_H
 
 #include "Common/Cpp/Color.h"
+#include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "CommonTools/InferenceCallbacks/VisualInferenceCallback.h"
 #include "CommonTools/VisualDetector.h"
@@ -29,7 +30,8 @@ private:
     ImageFloatBox m_left;
     ImageFloatBox m_right;
     ImageFloatBox m_bottom;
-    ImageFloatBox m_row;
+    ImageFloatBox m_box_list;
+    ImageFloatBox m_search;
 };
 
 
@@ -40,6 +42,9 @@ public:
     virtual void make_overlays(VideoOverlaySet& items) const override;
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 };
+
+
+void add_tests_BoxDetector(UnitTestDatabase& database);
 
 
 
