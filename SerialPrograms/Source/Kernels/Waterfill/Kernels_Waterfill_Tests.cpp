@@ -304,6 +304,7 @@ private:
 //    - It returns exactly the objects whose area is in the range given to `make_iterator()`.
 //    - The pixels it keeps for each object are right. The test reads them after the search ended
 //      and the session is gone, because some callers keep the objects that long.
+//    - `WaterfillObject::merge_assume_no_overlap()` of all the objects keeps all their pixels.
 //  A simple flood fill in this class gives the expected objects.
 class Test_Waterfill_FindNext : public UnitTest{
 public:
@@ -448,6 +449,24 @@ private:
                 }
             }
             TEST_RESULT_COMPONENT_EQUAL_STR(pixel_count, object.area, object_name + " number of pixels");
+        }
+
+        //  Merge all the objects into one. Start with every second object, so that the others add
+        //  their tiles between the tiles that the merged object already has.
+        Waterfill::WaterfillObject merged;
+        for (size_t start = 0; start < 2; start++){
+            for (size_t i = start; i < objects.size(); i += 2){
+                merged.merge_assume_no_overlap(objects[i]);
+            }
+        }
+        for (size_t bit = 0; merged.object && bit < bits.size(); bit++){
+            //  The loop above set the area of each returned object to 0.
+            const size_t object_id = expected.bit_to_object_id[bit];
+            const bool expected_pixel = object_id != NO_OBJECT && expected.object_id_to_area[object_id] == 0;
+            if (merged.object->get(bit % width, bit / width) != expected_pixel){
+                return "merged object has a wrong pixel at ("
+                    + std::to_string(bit % width) + ", " + std::to_string(bit / width) + ")";
+            }
         }
         return "";
     }

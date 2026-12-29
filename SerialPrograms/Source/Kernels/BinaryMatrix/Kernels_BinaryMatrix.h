@@ -157,9 +157,7 @@ public:
 
     virtual void clear() = 0;
 
-    virtual void operator^=(const SparseBinaryMatrix_IB& x) = 0;
     virtual void operator|=(const SparseBinaryMatrix_IB& x) = 0;
-    virtual void operator&=(const SparseBinaryMatrix_IB& x) = 0;
 
 public:
     virtual size_t width() const = 0;

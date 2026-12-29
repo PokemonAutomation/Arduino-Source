@@ -7,7 +7,7 @@
 #ifndef PokemonAutomation_Kernels_Waterfill_Session_TPP
 #define PokemonAutomation_Kernels_Waterfill_Session_TPP
 
-#include <map>
+#include <vector>
 #include "Common/Cpp/Exceptions.h"
 #include "Kernels/Kernels_BitSet.h"
 #include "Kernels/BinaryMatrix/Kernels_BinaryMatrix_t.h"
@@ -135,6 +135,7 @@ private:
 
     //  Reused scratch buffers. Only used inside "find_object()".
     BitSet2D m_busy_tiles;
+    //  Record which tiles are touched by the current object
     BitSet2D m_object_tiles;
 };
 
@@ -353,17 +354,17 @@ bool WaterfillSession_t<Tile, TileRoutines>::find_object(
     size_t tile_max_x = 0;
     size_t tile_max_y = 0;
 
-    std::unique_ptr<std::map<TileIndex, Tile>> sparse_set;
+    using IndexedTile = typename SparseBinaryMatrixCore<Tile>::IndexedTile;
+    std::vector<IndexedTile> kept_tiles;
     if (keep_object){
-        sparse_set = std::make_unique<std::map<TileIndex, Tile>>();
+        kept_tiles.reserve(m_object_tiles.count());
     }
 
     while (m_object_tiles.pop(x, y)){
-//        m_dirty_tiles.emplace_back(x, y);
         Tile& recorded_tile = m_object.tile(x, y);
 
-        if (sparse_set){
-            (*sparse_set)[TileIndex{x, y}] = recorded_tile;
+        if (keep_object){
+            kept_tiles.push_back(IndexedTile{TileIndex(x, y), recorded_tile});
         }
 
         if (!(tile_min_x < x && x < tile_max_x && tile_min_y < y && y < tile_max_y)){
@@ -393,9 +394,9 @@ bool WaterfillSession_t<Tile, TileRoutines>::find_object(
 
     object = std::move(stats);
 
-    if (sparse_set){
+    if (keep_object){
         auto ptr = std::make_unique<SparseBinaryMatrix_t<Tile>>(m_source->width(), m_source->height());
-        ptr->get().set_data(std::move(*sparse_set));
+        ptr->get().set_data(std::move(kept_tiles));
         object.object = std::move(ptr);
     }
 

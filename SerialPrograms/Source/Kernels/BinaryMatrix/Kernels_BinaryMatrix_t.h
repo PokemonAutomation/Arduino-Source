@@ -118,23 +118,11 @@ public:
 
     virtual void clear() override{ m_matrix.clear(); }
 
-    virtual void operator^=(const SparseBinaryMatrix_IB& x) override{
-        if (this->type() != x.type()){
-            throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Mismatching matrix types.");
-        }
-        m_matrix ^= static_cast<const SparseBinaryMatrix_t&>(x).m_matrix;
-    }
     virtual void operator|=(const SparseBinaryMatrix_IB& x) override{
         if (this->type() != x.type()){
             throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Mismatching matrix types.");
         }
         m_matrix |= static_cast<const SparseBinaryMatrix_t&>(x).m_matrix;
-    }
-    virtual void operator&=(const SparseBinaryMatrix_IB& x) override{
-        if (this->type() != x.type()){
-            throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Mismatching matrix types.");
-        }
-        m_matrix &= static_cast<const SparseBinaryMatrix_t&>(x).m_matrix;
     }
 
     virtual std::string dump() const override{ return m_matrix.dump(); }

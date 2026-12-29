@@ -90,38 +90,52 @@ void SparseBinaryMatrixCore<Tile>::clear(){
     m_data.clear();
 }
 template <typename Tile>
-void SparseBinaryMatrixCore<Tile>::set_data(std::map<TileIndex, Tile> data){
-    m_data = std::move(data);
+void SparseBinaryMatrixCore<Tile>::set_data(std::vector<IndexedTile> tiles){
+    m_data = std::move(tiles);
+    std::sort(m_data.begin(), m_data.end(), CompareIndex());
 }
 
-template <typename Tile>
-void SparseBinaryMatrixCore<Tile>::operator^=(const SparseBinaryMatrixCore& x){
-    m_logical_width = std::max(m_logical_width, x.m_logical_width);
-    m_logical_height = std::max(m_logical_height, x.m_logical_height);
-    m_tile_width = std::max(m_tile_width, x.m_tile_width);
-    m_tile_height = std::max(m_tile_height, x.m_tile_height);
-    for (const auto& tile : x.m_data){
-        this->tile(tile.first) ^= tile.second;
-    }
-}
 template <typename Tile>
 void SparseBinaryMatrixCore<Tile>::operator|=(const SparseBinaryMatrixCore& x){
     m_logical_width = std::max(m_logical_width, x.m_logical_width);
     m_logical_height = std::max(m_logical_height, x.m_logical_height);
     m_tile_width = std::max(m_tile_width, x.m_tile_width);
     m_tile_height = std::max(m_tile_height, x.m_tile_height);
-    for (const auto& tile : x.m_data){
-        this->tile(tile.first) |= tile.second;
+
+    //  Combine the tiles that both matrices store, and count the tiles that only `x` stores.
+    //  Both lists are sorted, so each search can start where the last one ended.
+    size_t new_tile_count = 0;
+    auto iter = m_data.begin();
+    for (const IndexedTile& x_tile : x.m_data){
+        iter = std::lower_bound(iter, m_data.end(), x_tile, CompareIndex());
+        if (iter == m_data.end() || x_tile.index < iter->index){
+            new_tile_count++;
+        }else{
+            iter->tile |= x_tile.tile;
+        }
     }
-}
-template <typename Tile>
-void SparseBinaryMatrixCore<Tile>::operator&=(const SparseBinaryMatrixCore& x){
-    m_logical_width = std::max(m_logical_width, x.m_logical_width);
-    m_logical_height = std::max(m_logical_height, x.m_logical_height);
-    m_tile_width = std::max(m_tile_width, x.m_tile_width);
-    m_tile_height = std::max(m_tile_height, x.m_tile_height);
-    for (const auto& tile : x.m_data){
-        this->tile(tile.first) &= tile.second;
+
+    //  Insert the tiles that only `x` stores. Fill `m_data` from the back: move the old tiles
+    //  towards the end and put the new tiles between them. This way each old tile moves at
+    //  most once, and the old tiles in front of the first new tile stay where they are.
+    size_t old_tile_count = m_data.size();
+    m_data.resize(old_tile_count + new_tile_count, IndexedTile{TileIndex(0, 0), Tile()});
+    auto x_tile = x.m_data.rbegin();
+    while (new_tile_count > 0){
+        IndexedTile& destination = m_data[old_tile_count + new_tile_count - 1];
+        if (old_tile_count > 0 && x_tile->index < m_data[old_tile_count - 1].index){
+            //  The last old tile comes after all the remaining tiles of `x`.
+            destination = m_data[old_tile_count - 1];
+            old_tile_count--;
+        }else if (old_tile_count > 0 && !(m_data[old_tile_count - 1].index < x_tile->index)){
+            //  Both matrices store this tile, so it is already combined.
+            ++x_tile;
+        }else{
+            //  old tiles are all moved, or the current new tile is after the remaining old tile:
+            destination = *x_tile;
+            new_tile_count--;
+            ++x_tile;
+        }
     }
 }
 
