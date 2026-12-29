@@ -43,11 +43,11 @@ inline bool has_flag(FileMode mode, FileMode flag){
 //  and better performance than std::ofstream.
 //
 //  Example usage:
-//    FileIO file;
-//    if (file.open(path, FileMode::APPEND | FileMode::BINARY)){
-//        file.write(data.data(), data.size());
-//        file.flush();
-//    }
+//      FileIO file;
+//      if (file.open(path, FileMode::APPEND | FileMode::BINARY)){
+//          file.write(data.data(), data.size());
+//          file.flush();
+//      }
 //
 class FileIO{
 public:

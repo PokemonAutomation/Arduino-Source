@@ -48,14 +48,14 @@ public:
     }
 
     //  Log a line at `level`, in the level's color from `log_level_color()`, e.g.
-    //  logger.log("Unable to read the stat box.", LogLevel::Error);   // red
+    //   logger.log("Unable to read the stat box.", LogLevel::Error);   // red
     inline void log(const std::string& msg, LogLevel level){
         log(msg, log_level_color(level), level);
     }
 
     //  Per-log-level methods below, e.g.
-    //  logger.warning("Did not find the stat box.");          // orange
-    //  logger.info("Found the stat box.", COLOR_BLUE);        // blue
+    //   logger.warning("Did not find the stat box.");          // orange
+    //   logger.info("Found the stat box.", COLOR_BLUE);        // blue
 
     inline void verbose(const std::string& msg){
         log(msg, LogLevel::Verbose);
