@@ -1691,6 +1691,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Inference/PokemonBDSP_SelectionArrow.h
     Source/PokemonBDSP/Inference/PokemonBDSP_SummaryReader.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h
+    Source/PokemonBDSP/Inference/PokemonBDSP_TownBannerDetector.cpp
+    Source/PokemonBDSP/Inference/PokemonBDSP_TownBannerDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_VSSeekerReaction.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_VSSeekerReaction.h
     Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.cpp
