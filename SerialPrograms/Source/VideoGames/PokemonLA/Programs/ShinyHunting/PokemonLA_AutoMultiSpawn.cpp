@@ -45,31 +45,31 @@ namespace PokemonLA{
 using namespace Pokemon;
 
 const int MAX_DESPAWN_COUNT[] = {
-    2 // Mirelands - Hippopotas
+    2 //  Mirelands - Hippopotas
 };
 
-// The spawned pokemon we want to remove to advance a path
+//  The spawned pokemon we want to remove to advance a path
 const std::set<std::string> TARGET_POKEMON[] = {
-    {"hippopotas", "hippowdon"} // Mirelands - Hippopotas
+    {"hippopotas", "hippowdon"} //  Mirelands - Hippopotas
 };
 
-// Possible nearby pokemon that we may focus onto near the spawn point.
+//  Possible nearby pokemon that we may focus onto near the spawn point.
 const std::set<std::string> WILD_NEARBY_POKEMON[] = {
-    {"stunky", "skuntank", "carnivine"} // Mirelands - Hippopotas
+    {"stunky", "skuntank", "carnivine"} //  Mirelands - Hippopotas
 };
 
-// Focus on a pokemon, change focus if possible until one of the target pokemon is found.
-// Then throw the current item/pokemon to start a battle or catch/hit the pokemon.
+//  Focus on a pokemon, change focus if possible until one of the target pokemon is found.
+//  Then throw the current item/pokemon to start a battle or catch/hit the pokemon.
 // 
-// If a target pokemon is focused, the function returns immediately when the item/pokemon is throw, with
+//  If a target pokemon is focused, the function returns immediately when the item/pokemon is throw, with
 // return value: (true, target pokemon details).
-// If it fails to find any pokemon, return (false, empty details).
-// If it can focus on one pokemon but cannot find a target pokemon, return (true, empty details).
+//  If it fails to find any pokemon, return (false, empty details).
+//  If it can focus on one pokemon but cannot find a target pokemon, return (true, empty details).
 //
-// Currently it hardcoded to do maximum 4 focus change attempts before giving up.
-// If it cannot find the target pokemon or OCR pokemon name reading fails, it returns
-// an empty PokemonDetails.
-// Otherwise, it returns the details of the pokemon thrown at.
+//  Currently it hardcoded to do maximum 4 focus change attempts before giving up.
+//  If it cannot find the target pokemon or OCR pokemon name reading fails, it returns
+//  an empty PokemonDetails.
+//  Otherwise, it returns the details of the pokemon thrown at.
 std::pair<bool, PokemonDetails> control_focus_to_throw(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -77,19 +77,19 @@ std::pair<bool, PokemonDetails> control_focus_to_throw(
     const std::set<std::string>& nearby_pokemon,
     Language language
 ){
-    // A session that creates a new thread to send button commands to controller
+    //  A session that creates a new thread to send button commands to controller
     AsyncCommandSession<ProController> session(
         context,
         env.console.logger(),
         env.console.controller<ProController>()
     );
 
-    // First, let controller press ZL non-stop to start focusing on a pokemon
+    //  First, let controller press ZL non-stop to start focusing on a pokemon
     session.dispatch([](ProControllerContext& context){
         pbf_press_button(context, BUTTON_ZL, 80000ms, 0ms);
     });
 
-    // We try at most 4 focus change attempts
+    //  We try at most 4 focus change attempts
     int max_focus_change_attempt = 4;
     for (int focus_index = 0; focus_index <= max_focus_change_attempt; focus_index++){
         WildPokemonFocusDetector focus_detector(env.console.logger(), env.console);
@@ -100,33 +100,33 @@ std::pair<bool, PokemonDetails> control_focus_to_throw(
         
         if (ret < 0){
             env.log_warning("Failed to focus on one pokemon.");
-            session.stop_session_and_rethrow(); // Stop the commands
+            session.stop_session_and_rethrow(); //  Stop the commands
             return std::make_pair(false, PokemonDetails());
         }
 
-        // We have successfully focused on one pokemon.
-        // Wait for a while so that the pokemon name is fully rendered, to avoid mis-read pokemon name.
+        //  We have successfully focused on one pokemon.
+        //  Wait for a while so that the pokemon name is fully rendered, to avoid mis-read pokemon name.
         context.wait_for(std::chrono::milliseconds(300));
-        // Read its details and detect whether we can change focus.
+        //  Read its details and detect whether we can change focus.
         auto focused_frame = env.console.video().snapshot();
         PokemonDetails details = read_focused_wild_pokemon_info(env.console, env.console, focused_frame, language);
         bool can_change_focus = detect_change_focus(env.console, env.console, focused_frame);
 
         if (details.name_candidates.size() == 0){
-            // Somehow the program detects a pokemon focus, but cannot read any names
+            //  Somehow the program detects a pokemon focus, but cannot read any names
             env.log_warning("Warning: Focus on a pokemon but cannot read pokemon name.");
-            session.stop_session_and_rethrow(); // Stop the commands
+            session.stop_session_and_rethrow(); //  Stop the commands
             return std::make_pair(false, PokemonDetails());
         }
 
-        { // log pokemon name candidates
+        { //  log pokemon name candidates
             std::ostringstream os;
             std::copy(details.name_candidates.begin(), details.name_candidates.end(), std::ostream_iterator<std::string>(os, " "));
             env.log_info("Focused pokemon name candidates " + os.str());
         }
 
         bool found_nearby_pokemon = false;
-        { // Filter out names that are not target pokemon
+        { //  Filter out names that are not target pokemon
             std::set<std::string> filtered_names;
             for (const auto& name : details.name_candidates){
                 if (target_pokemon.find(name) != target_pokemon.end()){
@@ -141,9 +141,9 @@ std::pair<bool, PokemonDetails> control_focus_to_throw(
         }
 
         if (details.name_candidates.size() > 0){
-            // We are focusing on a target pokemon
-            // Press ZR to throw sth.
-            // Dispatch a new series of commands that overwrites the last ones
+            //  We are focusing on a target pokemon
+            //  Press ZR to throw sth.
+            //  Dispatch a new series of commands that overwrites the last ones
             session.dispatch([](ProControllerContext& context){
                 pbf_press_button(context, BUTTON_ZL | BUTTON_ZR, 240ms, 0ms);
                 pbf_press_button(context, BUTTON_ZL, 400ms, 0ms);
@@ -157,18 +157,18 @@ std::pair<bool, PokemonDetails> control_focus_to_throw(
             return std::make_pair(true, details);
         }
 
-        // Target pokemon not focused:
+        //  Target pokemon not focused:
 
         if (can_change_focus == false){
-            // We focused onto a pokemon that is not the target pokemon, and there is only one
-            // pokemon that can be focused on.
+            //  We focused onto a pokemon that is not the target pokemon, and there is only one
+            //  pokemon that can be focused on.
             if (found_nearby_pokemon){
                 // We focused on a nearby pokemon, so the player character's location is most likely correct,
-                // just we are unlucky that the target pokemon is too far from our current position or the
-                // player character is facing a wrong direction.
+                //  just we are unlucky that the target pokemon is too far from our current position or the
+                //  player character is facing a wrong direction.
                 env.log_info("Only one pokemon can be focused. No target pokemon nearby.");
             }else{
-                // We focused on an unexpected pokemon. Maybe the trip is wrong.
+                //  We focused on an unexpected pokemon. Maybe the trip is wrong.
                 env.log_info("Focus on an unexpected pokemon.");
             }
             
@@ -177,14 +177,14 @@ std::pair<bool, PokemonDetails> control_focus_to_throw(
         }
 
         if (focus_index < max_focus_change_attempt){
-            // We focused onto a pokemon that is not the target pokemon, but there are other pokemon that can be focused.
-            // Press A to change focus.
+            //  We focused onto a pokemon that is not the target pokemon, but there are other pokemon that can be focused.
+            //  Press A to change focus.
             session.dispatch([](ProControllerContext& context){
                 pbf_press_button(context, BUTTON_ZL | BUTTON_A, 240ms, 0ms);
                 pbf_press_button(context, BUTTON_ZL, 80000ms, 0ms);
             });
 
-            // Wait some time to let the button A press executed, the game focused on another pokemon
+            //  Wait some time to let the button A press executed, the game focused on another pokemon
             context.wait_for(std::chrono::milliseconds(600));
         }
     }
@@ -247,7 +247,7 @@ std::vector<int> parse_multispawn_path(SingleSwitchProgramEnvironment& env, cons
     std::vector<int> path_despawns;
     std::string raw_path = path + "|";
     for (size_t pos = 0, next_pos = 0; (next_pos = raw_path.find('|', pos)) != std::string::npos; pos = next_pos + 1){
-        if (pos == next_pos){ // In the case it's just one "|"
+        if (pos == next_pos){ //  In the case it's just one "|"
             continue;
         }
 
@@ -283,12 +283,12 @@ void AutoMultiSpawn::program(SingleSwitchProgramEnvironment& env, ProControllerC
     MultiSpawn spawn = SPAWN;
     const int max_num_despawn = MAX_DESPAWN_COUNT[(size_t)spawn];
 
-    // Parse input path string:
+    //  Parse input path string:
     std::vector<int> path_despawns = parse_multispawn_path(env, PATH, max_num_despawn);
     std::vector<TimeOfDay> path_times;
     // We + 1 here because we need one more time change to read the desired target pokemon at the end (usually a shiny alpha)
     for (size_t i = 0; i < path_despawns.size() + 1; i++){
-        // TODO: if murkrow path is added, need to output 'N'
+        //  TODO: if murkrow path is added, need to output 'N'
         path_times.push_back(i % 2 == 0 ? TimeOfDay::MORNING : TimeOfDay::MIDDAY);
     }
     
@@ -307,11 +307,11 @@ void AutoMultiSpawn::program(SingleSwitchProgramEnvironment& env, ProControllerC
     change_time_of_day_at_tent(env.console, context, path_times[0], Camp::MIRELANDS_MIRELANDS);
 
     for (size_t iStep = 0; iStep < path_despawns.size(); iStep++){
-        // - Teleport to a camp
-        // - From camp, go to the spawn point
-        // - Battle the pokemon there to remove them
-        // - Teleport back to camp
-        // - Got to tent to change time of day
+        //    - Teleport to a camp
+        //    - From camp, go to the spawn point
+        //    - Battle the pokemon there to remove them
+        //    - Teleport back to camp
+        //    - Got to tent to change time of day
         advance_one_path_step(env, context, max_num_despawn, path_despawns[iStep], path_times[iStep], path_times[iStep+1]);
 
         std::ostringstream os;
@@ -336,7 +336,7 @@ void AutoMultiSpawn::advance_one_path_step(
     TimeOfDay next_time
 ){
 
-    // Switch to pokemon selection so that we can press X to throw a pokemon out to start a battle
+    //  Switch to pokemon selection so that we can press X to throw a pokemon out to start a battle
     for (size_t c = 0; true; c++){
         context.wait_for_all_requests();
         auto snapshot = env.console.video().snapshot();
@@ -357,12 +357,12 @@ void AutoMultiSpawn::advance_one_path_step(
 
     fast_travel_from_overworld(env, env.console, context, TravelLocations::instance().Mirelands_Mirelands);
     
-    // We try at most three battles to remove pokemon
+    //  We try at most three battles to remove pokemon
     size_t already_removed_pokemon = 0;
     size_t remained_to_remove = num_to_despawn;
     size_t pokemon_left = num_spawned_pokemon;
     for (int i = 0; i < 3; i++){
-        // Go to spawn point to start a battle, remove some pokemon, then return to camp.
+        //  Go to spawn point to start a battle, remove some pokemon, then return to camp.
         size_t num_pokemon_removed = try_one_battle_to_remove_pokemon(env, context, pokemon_left, remained_to_remove);
         already_removed_pokemon += num_pokemon_removed;
         env.log_info(
@@ -382,8 +382,8 @@ void AutoMultiSpawn::advance_one_path_step(
         pokemon_left -= num_pokemon_removed;
 
         // XXX
-        // Check weather. If weather does not match the weather at the beginning of the path step, then
-        // weather change refreshed the spawn. This advance is broken.
+        //  Check weather. If weather does not match the weather at the beginning of the path step, then
+        //  weather change refreshed the spawn. This advance is broken.
 
         if (remained_to_remove == 0){
             break;
@@ -397,35 +397,35 @@ void AutoMultiSpawn::advance_one_path_step(
         );
     }
 
-    // All pokemon removed. Now go to tent to change time of day.
+    //  All pokemon removed. Now go to tent to change time of day.
     change_time_of_day_at_tent(env.console, context, next_time, Camp::MIRELANDS_MIRELANDS);
 }
 
-// From camp, go to spawn, do one battle to remove pokemon. If no error, return camp
+//  From camp, go to spawn, do one battle to remove pokemon. If no error, return camp
 size_t AutoMultiSpawn::try_one_battle_to_remove_pokemon(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
     size_t num_left,
     size_t num_to_despawn
 ){
-    // Try to go to spawn point and focus on one pokemon
+    //  Try to go to spawn point and focus on one pokemon
     PokemonDetails focused_pokemon;
     const size_t num_tries = 5;
     for (size_t i = 0; i < num_tries; i++){
-        // From camp go to the spawn point, try focusing on one pokemon.
-        // Return the pokemon details if found the target pokemon. Otherwise if cannot find one, return empty details.
+        //  From camp go to the spawn point, try focusing on one pokemon.
+        //  Return the pokemon details if found the target pokemon. Otherwise if cannot find one, return empty details.
         focused_pokemon = go_to_spawn_point_and_try_focusing_pokemon(env, context, num_left);
 
         if (focused_pokemon.name_candidates.size() > 0){
-            // We found one
+            //  We found one
             env.log_info("Focused on one pokemon and starting battle.");
             break;
         }
         env.log_warning("Cannot focus on any pokemon. Retry.");
-        // TODO: escape routine may scare wild pokemon. A better way is to reset and load from the backup save?
-        // or load from a previous save?
+        //  TODO: escape routine may scare wild pokemon. A better way is to reset and load from the backup save?
+        //  or load from a previous save?
         fast_travel_from_overworld(env, env.console, context, TravelLocations::instance().Mirelands_Mirelands);
-        // TODO: May need to reset time of day here
+        //  TODO: May need to reset time of day here
     }
 
     if (focused_pokemon.name_candidates.size() == 0){
@@ -436,7 +436,7 @@ size_t AutoMultiSpawn::try_one_battle_to_remove_pokemon(
         );
     }
     
-    // We have found a target pokemon and initiated a pokemon battle
+    //  We have found a target pokemon and initiated a pokemon battle
     env.log_info("Now waiting for pokemon battle to begin...");
     BattleSpriteWatcher battle_sprite_watcher(env.console.logger(), env.console.overlay());
     wait_until(
@@ -461,8 +461,8 @@ size_t AutoMultiSpawn::try_one_battle_to_remove_pokemon(
         int seconds_to_wait = 60;
         if (battle_starting){
             callbacks.emplace_back(battle_sprite_watcher);
-            // When battle starts, assume your pokemon is the fastest, your turn should
-            // arrive very quickly.
+            //  When battle starts, assume your pokemon is the fastest, your turn should
+            //  arrive very quickly.
             seconds_to_wait = 30;
         }
 
@@ -488,26 +488,26 @@ size_t AutoMultiSpawn::try_one_battle_to_remove_pokemon(
             battle_starting = false;
         }
 
-        if (ret == 0){  // battle ends
+        if (ret == 0){  //  battle ends
             env.log_info("Battle ends");
             if (num_initial_sprites == 0 || battle_menu_detectd == false){
-                // num_initial_sprites == 0: battle ends but no sprite detected. So there is only one pokemon in the battle and it is removed
-                // battle_menu_detectd == false: we don't go to battle menu before battle ends. This means there is only skittish pokemon and
-                // it/they flee. Because skittish pokemon cannot be multi-battled, so there is only one skittish pokemon.
+                //  num_initial_sprites == 0: battle ends but no sprite detected. So there is only one pokemon in the battle and it is removed
+                //  battle_menu_detectd == false: we don't go to battle menu before battle ends. This means there is only skittish pokemon and
+                //  it/they flee. Because skittish pokemon cannot be multi-battled, so there is only one skittish pokemon.
                 //
-                // Note we need `battle_menu_detectd == false` condition because if battle ends without entering battle menu, battle sprite
-                // watcher will have lots of false positives when the upper and lower dark borders gradually fade away.
+                //  Note we need `battle_menu_detectd == false` condition because if battle ends without entering battle menu, battle sprite
+                //  watcher will have lots of false positives when the upper and lower dark borders gradually fade away.
                 num_removed_pokemon = 1;
             }else{
-                // More than one pokemon attended the battle and they all fled.
-                // We think our pokemon is strong enough to defeat all the wild pokemon in the battle, so it is not possible
-                // that the battle ends because we lost.
+                //  More than one pokemon attended the battle and they all fled.
+                //  We think our pokemon is strong enough to defeat all the wild pokemon in the battle, so it is not possible
+                //  that the battle ends because we lost.
                 num_removed_pokemon = num_initial_sprites;
             }
             break;
         }
 
-        // now in battle menu
+        //  now in battle menu
         battle_menu_detectd = true;
         const auto sprite_detection_frame = env.console.video().snapshot().frame;
         const auto sprites_remain = battle_sprite_watcher.detect_sprites(*sprite_detection_frame);
@@ -523,8 +523,8 @@ size_t AutoMultiSpawn::try_one_battle_to_remove_pokemon(
         env.log_info("Found battle menu, num sprites removed: " + std::to_string(num_removed_pokemon));
         
         if (num_removed_pokemon > num_to_despawn){
-            // Oh no, we removed more than needed.
-            // XXX can try to reset the game to fix this. But for now let user handles this.
+            //  Oh no, we removed more than needed.
+            //  XXX can try to reset the game to fix this. But for now let user handles this.
             env.log_error("Removed more than needed!");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
@@ -533,16 +533,16 @@ size_t AutoMultiSpawn::try_one_battle_to_remove_pokemon(
             );
         }else if (num_removed_pokemon < num_to_despawn){
 
-            // Press A to select moves
+            //  Press A to select moves
             pbf_press_button(context, BUTTON_A, 80ms, 800ms);
             context.wait_for_all_requests();
             use_next_move_with_pp(env.console, context, 0, cur_move);
             continue;
         }
         
-        // num_removed_pokemon == num_to_despawn:
-        // We removed exactly what we need.
-        // Escape battle
+        //  num_removed_pokemon == num_to_despawn:
+        //  We removed exactly what we need.
+        //  Escape battle
         env.log_info("Running from battle...");
         pbf_press_button(context, BUTTON_B, 160ms, 1800ms);
         pbf_press_button(context, BUTTON_A, 160ms, 800ms);
@@ -569,16 +569,16 @@ PokemonDetails AutoMultiSpawn::go_to_spawn_point_and_try_focusing_pokemon(
     ProControllerContext& context,
     size_t nun_pokemon_left
 ){
-    // From camp fly to the spawn point, focus on a target pokemon and start a battle
+    //  From camp fly to the spawn point, focus on a target pokemon and start a battle
     change_mount(env.console, context, MountState::BRAVIARY_ON);
     pbf_wait(context, 320ms);
     
-    // Move to spawn location on Braviary
-    pbf_move_left_joystick(context, {+1, -0.291}, 1200ms, 0ms); // 170
+    //  Move to spawn location on Braviary
+    pbf_move_left_joystick(context, {+1, -0.291}, 1200ms, 0ms); //  170
     pbf_press_button(context, BUTTON_B, 1600ms, 80ms);
-    pbf_mash_button(context, BUTTON_B, 12000ms); // 1450
+    pbf_mash_button(context, BUTTON_B, 12000ms); //  1450
 
-    // Descend down from the air:
+    //  Descend down from the air:
     for (int i = 0; i < 2 ; i++){
         change_mount(env.console, context, MountState::BRAVIARY_OFF);
         context.wait_for(std::chrono::milliseconds(300));
@@ -591,20 +591,20 @@ PokemonDetails AutoMultiSpawn::go_to_spawn_point_and_try_focusing_pokemon(
     //     pbf_press_button(context, BUTTON_PLUS, 160ms, 1200ms); // fall down again
     // }
     // In case the character hits a tree and change the Braviary mount state due to the hit,
-    // use visual feedback to make sure the character is now dismounted.
+    //  use visual feedback to make sure the character is now dismounted.
     change_mount(env.console, context, MountState::BRAVIARY_OFF);
     pbf_wait(context, 400ms);
     
-    // Move forward on foot
+    //  Move forward on foot
     pbf_move_left_joystick(context, {0, +1}, 1280ms, 0ms);
 
     context.wait_for_all_requests();
 
-    // Try three focus sessions:
+    //  Try three focus sessions:
     const int max_focus_try = 5;
     for (int i = 0; i < max_focus_try; i++){
-        // ret.first: whether we can focus on some pokemon
-        // ret.second: the details of the target pokemon being focused, or empty if no target pokemon found.
+        //  ret.first: whether we can focus on some pokemon
+        //  ret.second: the details of the target pokemon being focused, or empty if no target pokemon found.
         MultiSpawn spawn = SPAWN;
         const auto ret = control_focus_to_throw(
             env, context,
@@ -623,8 +623,8 @@ PokemonDetails AutoMultiSpawn::go_to_spawn_point_and_try_focusing_pokemon(
         }
 
         if (i == 2 && nun_pokemon_left == 1){
-            // If its' only one pokemon to despawn, then we don't need to worry about scare multiple pokemon at once.
-            // We can move closer.
+            //  If its' only one pokemon to despawn, then we don't need to worry about scare multiple pokemon at once.
+            //  We can move closer.
             pbf_move_left_joystick(context, {0, +1}, 1200ms, 480ms);
             context.wait_for_all_requests();
         }

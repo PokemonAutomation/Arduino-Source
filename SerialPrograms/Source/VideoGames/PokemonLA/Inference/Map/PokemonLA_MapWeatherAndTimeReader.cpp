@@ -40,7 +40,7 @@ const ImageMatch::SilhouetteDictionaryMatcher& WEATHER_ICON_MATCHER(){
 ImageMatch::SilhouetteDictionaryMatcher BUILD_TIME_OF_DAY_ICON_MATCHER(){
     ImageMatch::SilhouetteDictionaryMatcher matcher;
     for (size_t i = 0; i < NUM_TIMES_OF_DAY; i++){
-        // +1 here to skip the name of TimeOfDay::NONE
+        //  +1 here to skip the name of TimeOfDay::NONE
         matcher.add(TIME_OF_DAY_NAMES[i+1], ALL_TIME_OF_DAY_ICONS()[i]);
     }
     return matcher;
@@ -57,22 +57,22 @@ const ImageMatch::SilhouetteDictionaryMatcher& TIME_OF_DAY_ICON_MATCHER(){
 Weather detect_weather_on_map(Logger& logger, const ImageViewRGB32& screen){
     const ImageFloatBox box{0.0285, 0.069, 0.025, 0.044};
     
-    // Get a loose crop of the weather icon
+    //  Get a loose crop of the weather icon
     ImageViewRGB32 cropped_image = extract_box_reference(screen, box);
 
     // image.save("./weather_crop.png");
-    // Get a tight crop:
+    //  Get a tight crop:
     const ImagePixelBox tight_box = ImageMatch::enclosing_rectangle_with_pixel_filter(
         cropped_image,
-        // The filter is a lambda function that returns true on white weather icon pixels.
+        //  The filter is a lambda function that returns true on white weather icon pixels.
         [](Color pixel){
             return (uint32_t)pixel.red() + pixel.green() + pixel.blue() > 600;
         }
     );
     cropped_image = extract_box_reference(cropped_image, tight_box);
 
-    // Replace the background dark pixels (outside the range from 0xffa0a0a0 to 0xffffffff) with
-    // 0-alpha black pixels.
+    //  Replace the background dark pixels (outside the range from 0xffa0a0a0 to 0xffffffff) with
+    //  0-alpha black pixels.
     const bool replace_range = false;
     ImageRGB32 icon_image = filter_rgb32_range(
         cropped_image,
@@ -94,21 +94,21 @@ Weather detect_weather_on_map(Logger& logger, const ImageViewRGB32& screen){
 TimeOfDay detect_time_of_day_on_map(Logger& logger, const ImageViewRGB32& screen){
     const ImageFloatBox box{0.910, 0.070, 0.034, 0.041};
     
-    // Get a loose crop of the time of day icon
+    //  Get a loose crop of the time of day icon
     ImageViewRGB32 cropped_image = extract_box_reference(screen, box);
 
-    // Get a tight crop:
+    //  Get a tight crop:
     const ImagePixelBox tight_box = ImageMatch::enclosing_rectangle_with_pixel_filter(
         cropped_image,
-        // The filter is a lambda function that returns true on white time of day icon pixels.
+        //  The filter is a lambda function that returns true on white time of day icon pixels.
         [](Color pixel){
             return (uint32_t)pixel.red() + pixel.green() + pixel.blue() > 600;
         }
     );
     cropped_image = extract_box_reference(cropped_image, tight_box);
 
-    // Replace the background dark pixels (outside the range from 0xffa0a0a0 to 0xffffffff) with
-    // 0-alpha black pixels.
+    //  Replace the background dark pixels (outside the range from 0xffa0a0a0 to 0xffffffff) with
+    //  0-alpha black pixels.
     const bool replace_range = false;
     ImageRGB32 icon_image = filter_rgb32_range(
         cropped_image,
@@ -147,7 +147,7 @@ public:
         Logger& logger, CancellableScope& scope,
         const std::vector<ImageRGB32>& images
     ) const override{
-        // two keywords: <Weather name> <Time of day name>
+        //  two keywords: <Weather name> <Time of day name>
         if (m_keywords.size() < 2){
             std::stringstream ss;
             ss << "Error: not enough number of keywords in the filename. Found only " << m_keywords.size() << "." << std::endl;

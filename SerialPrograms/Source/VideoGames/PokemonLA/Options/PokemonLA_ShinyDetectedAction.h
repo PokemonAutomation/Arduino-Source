@@ -97,7 +97,7 @@ void on_shiny_sound(
     float error_coefficient
 );
 
-// Alternative for matches (shiny/alphas) not found by sound.
+//  Alternative for matches (shiny/alphas) not found by sound.
 void on_battle_match_found(
     ProgramEnvironment& env, VideoStream& stream, ProControllerContext& context,
     BattleMatchActionOption& options,

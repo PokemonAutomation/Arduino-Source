@@ -58,10 +58,10 @@ std::set<std::string> enter_region_and_read_MMO(
     MapRegion region = MapRegion::NONE;
     TravelLocation location = TravelLocations::instance().Fieldlands_Fieldlands;
     Camp camp = Camp::FIELDLANDS_FIELDLANDS;
-    // When you open the map in a region, the map cursor is initialized at your current location
-    // on map. But when you land in a region, the initial location is a camp, the map cursor
-    // will show a text box "xxx Camp - Take a rest or do some crafting". This may occlude some
-    // MMO question marks. So we have to move the map cursor away after we land in the region.
+    //  When you open the map in a region, the map cursor is initialized at your current location
+    //  on map. But when you land in a region, the initial location is a camp, the map cursor
+    //  will show a text box "xxx Camp - Take a rest or do some crafting". This may occlude some
+    //  MMO question marks. So we have to move the map cursor away after we land in the region.
     double map_cursor_move_x = 0;
     double map_cursor_move_y = 0;
     const Milliseconds map_cursor_move_duration = 400ms;
@@ -114,14 +114,14 @@ std::set<std::string> enter_region_and_read_MMO(
     env.log_info("Go to " + std::string(MAP_REGION_NAMES[int(region)]) + " to check MMO.");
     goto_camp_from_jubilife(env, env.console, context, location, fresh_from_reset);
 
-    // Open map
+    //  Open map
     pbf_press_button(context, BUTTON_MINUS, 400ms, 800ms);
     context.wait_for_all_requests();
 
-    // Take a photo of the map before 
+    //  Take a photo of the map before 
     VideoSnapshot question_mark_image = env.console.video().snapshot();
 
-    // Fix zoom level:
+    //  Fix zoom level:
     const int zoom_level = read_map_zoom_level(question_mark_image);
     if (zoom_level < 0){
         OperationFailedExceptionWithScreenshot::fire(
@@ -140,18 +140,18 @@ std::set<std::string> enter_region_and_read_MMO(
         question_mark_image = env.console.video().snapshot();
     }
 
-    // Move cursor away so that it does not show a text box that occludes MMO sprites.
+    //  Move cursor away so that it does not show a text box that occludes MMO sprites.
     pbf_move_left_joystick(context, {map_cursor_move_x, map_cursor_move_y}, map_cursor_move_duration, 240ms);
     context.wait_for_all_requests();
 
-    // Fix Missions & Requests tab:
+    //  Fix Missions & Requests tab:
     if (is_map_mission_tab_raised(question_mark_image)){
         pbf_press_button(context, BUTTON_R, 400ms, 800ms);
         context.wait_for_all_requests();
         question_mark_image = env.console.video().snapshot();
     }
 
-    // Now detect question marks:
+    //  Now detect question marks:
     MMOQuestionMarkDetector question_mark_detector(env.logger());
 
     const auto quest_results = question_mark_detector.detect_MMOs_on_region_map(question_mark_image);
@@ -162,7 +162,7 @@ std::set<std::string> enter_region_and_read_MMO(
         env.log_info(os.str());
     }
 
-    // Clean the detected boxes, make them square.
+    //  Clean the detected boxes, make them square.
     std::vector<ImagePixelBox> new_boxes;
     for (size_t i = 0; i < quest_results.size(); i++){
         const auto& box = quest_results[i];
@@ -174,16 +174,16 @@ std::set<std::string> enter_region_and_read_MMO(
         new_boxes.push_back(new_box);
     }
 
-    // Leave map view, back to overworld
+    //  Leave map view, back to overworld
     pbf_press_button(context, BUTTON_B, 160ms, 400ms);
 
-    // Now go to Mai to see the reviewed map
+    //  Now go to Mai to see the reviewed map
     goto_Mai_from_camp(env.logger(), context, camp);
 
     pbf_mash_button(context, BUTTON_A, 2800ms);
     context.wait_for_all_requests();
 
-    // Wait for the last dialog box before the MMO pokemon sprites are revealed.
+    //  Wait for the last dialog box before the MMO pokemon sprites are revealed.
     {
         EventDialogDetector event_dialog_detector(env.logger(), env.console.overlay(), true);
         int ret = wait_until(env.console, context, std::chrono::seconds(10), {{event_dialog_detector}});
@@ -241,13 +241,13 @@ std::set<std::string> enter_region_and_read_MMO(
         mmo_sprites_overlay.add(COLOR_BLUE, pixelbox_to_floatbox(question_mark_image, new_boxes[i]));
     }
 
-    // Move cursor away so that it does not show a text box that occludes MMO sprites.
+    //  Move cursor away so that it does not show a text box that occludes MMO sprites.
     pbf_move_left_joystick(context, {map_cursor_move_x, map_cursor_move_y}, map_cursor_move_duration, 240ms);
     context.wait_for_all_requests();
 
     std::set<std::string> found;
 
-    // Check MMO results:
+    //  Check MMO results:
     std::vector<std::string> sprites;
     VideoSnapshot sprites_screen = env.console.video().snapshot();
     for (size_t i = 0; i < new_boxes.size(); i++){
@@ -261,7 +261,7 @@ std::set<std::string> enter_region_and_read_MMO(
         }
     }
 
-    // Check star MMO results:
+    //  Check star MMO results:
     std::vector<ImagePixelBox> star_boxes;
     for (size_t i = 0; i < new_boxes.size(); i++){
         const auto& sprite_box = new_boxes[i];

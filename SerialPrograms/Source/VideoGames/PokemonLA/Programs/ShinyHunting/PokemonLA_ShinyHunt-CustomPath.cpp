@@ -194,7 +194,7 @@ void ShinyHuntCustomPath::do_non_listen_action(
     }
     default:
         break;
-    } // end switch action
+    } //  end switch action
     context.wait_for_all_requests();
 }
 
@@ -266,13 +266,13 @@ void ShinyHuntCustomPath::program(SingleSwitchProgramEnvironment& env, ProContro
     require_player(env.console, context, BUTTON_LCLICK);
 
     if (TEST_PATH){
-        // Run the test path immediately
+        //  Run the test path immediately
         env.log_info("Testing path...");
         run_path(env, context);
         return;
     }
 
-    // How many runs so far after last time reset
+    //  How many runs so far after last time reset
     uint32_t time_reset_run_count = 0;
 
     bool fresh_from_reset = false;
@@ -297,14 +297,14 @@ void ShinyHuntCustomPath::program(SingleSwitchProgramEnvironment& env, ProContro
                 env.console.log_info("Resetting by going to village.");
                 goto_camp_from_overworld(env, env.console, context);
 
-                // Now we are at this camp
+                //  Now we are at this camp
                 const Camp camp = map_region_default_camp(location.region);
                 TimeOfDay target_time = TIME_OF_DAY;
                 if (target_time != TimeOfDay::NONE && time_reset_run_count >= RUNS_PER_TIME_RESET){
                     env.log_info("Reset time to " + TIME_OF_DAY_NAMES[int(target_time)]);
                     time_reset_run_count = 0;
                     change_time_of_day_at_tent(env.console, context, target_time, camp);
-                    // Reset location again since we now are at the tent, not the camp warp spot
+                    //  Reset location again since we now are at the tent, not the camp warp spot
                     goto_camp_from_overworld(env, env.console, context);
                 }
                 goto_professor(env.console.logger(), context, camp);

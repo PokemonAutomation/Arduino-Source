@@ -18,7 +18,7 @@ namespace PokemonLA{
 
 
 ShinySoundDetector::ShinySoundDetector(Logger& logger, DetectedCallback detected_callback)
-    // Use a yellow as the detection color because the shiny animation is yellow.
+    //  Use a yellow as the detection color because the shiny animation is yellow.
     : AudioPerSpectrumDetectorBase(
         logger,
         "ShinySoundDetector",

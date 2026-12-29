@@ -28,10 +28,10 @@ namespace NintendoSwitch{
 namespace PokemonLA{
 
 namespace{
-    // This box covers all possible locations of the yellow arrow
+    //  This box covers all possible locations of the yellow arrow
     ImageFloatBox YELLOW_ARROW_BOX{0.720, 0.759, 0.049, 0.128};
 
-    // The color range of the arrow in the template image, PokemonLA/YellowArrow-Template.png.
+    //  The color range of the arrow in the template image, PokemonLA/YellowArrow-Template.png.
     constexpr Color TEMPLATE_MIN_COLOR(0xff808008);
     constexpr Color TEMPLATE_MAX_COLOR(0xffffffff);
 }
@@ -111,14 +111,14 @@ bool DialogYellowArrowDetector::process_frame(const ImageViewRGB32& frame, WallC
         {combine_rgb(140, 140, 0), combine_rgb(255, 255, 180)},
     };
 
-    // The arrow is always the same size on screen: about 260 pixels on a 1920x1080 screenshot.
+    //  The arrow is always the same size on screen: about 260 pixels on a 1920x1080 screenshot.
     const double screen_scale = frame.height() / 1080.0;
     const size_t min_size = size_t(200 * screen_scale * screen_scale);
     const size_t max_size = size_t(350 * screen_scale * screen_scale);
 
     const double max_rmsd = 85;
 
-    // rmsd_masked() comparison is like a shape/contour comparison.
+    //  rmsd_masked() comparison is like a shape/contour comparison.
     const double max_rmsd_masked = 320;
 
     const bool detected = match_template_masked_by_waterfill(

@@ -55,15 +55,15 @@ using FeatureVector = std::vector<FeatureType>;
 
 using ImageMatch::ExactImageDictionaryMatcher;
 
-// We set each sprite resolution to be 50 x 50 during image matching.
+//  We set each sprite resolution to be 50 x 50 during image matching.
 const size_t IMAGE_TEMPLATE_SIZE = 50;
-// The amount of pixel offset allowed in color matching
+//  The amount of pixel offset allowed in color matching
 const size_t IMAGE_COLOR_MATCH_EXTRA_SIDE_EXT = 2;
 
 const size_t EXTENDED_IMAGE_SIZE = IMAGE_TEMPLATE_SIZE + IMAGE_COLOR_MATCH_EXTRA_SIDE_EXT * 2;
 
-// Defined locally stored data for matching MMO sprites:
-// Store data belonging to one sprite
+//  Defined locally stored data for matching MMO sprites:
+//  Store data belonging to one sprite
 struct PerSpriteMatchingData{
     
     FeatureVector feature;
@@ -112,19 +112,19 @@ std::string feature_to_str(const FeatureVector& a){
 void run_Sobel_gradient_filter(const ImageViewRGB32& image, std::function<void(size_t x, size_t y, int sum_x[3], int sum_y[3])> process_gradient){
     const size_t width = image.width();
     const size_t height = image.height();
-    // Kernel for computing gradient along x axis
+    //  Kernel for computing gradient along x axis
     const int kx[3][3] = {
         {-1, 0, 1},
         {-2, 0, 2},
         {-1, 0, 1},
     };
-    // kernel for gradient along y axis
+    //  kernel for gradient along y axis
     const int ky[3][3] = {
         { 1,  2,  1},
         { 0,  0,  0},
         {-1, -2, -1},
     };
-    const int ksz = 3; // kernel size
+    const int ksz = 3; //  kernel size
     if (width <= ksz || height <= ksz){
         return;
     }
@@ -141,12 +141,12 @@ void run_Sobel_gradient_filter(const ImageViewRGB32& image, std::function<void(s
                     uint32_t p = image.pixel(x + sx, y + sy);
                     int alpha = p >> 24;
                     if (alpha < 128){
-                        // We don't compute gradient when there is a pixel in the kernel
-                        // scope that is transparent
+                        //  We don't compute gradient when there is a pixel in the kernel
+                        //  scope that is transparent
                         has_alpha_pixel = true;
                         break;
                     }
-                    for (int ch = 0; ch < 3; ch++){ // rgb channel
+                    for (int ch = 0; ch < 3; ch++){ //  rgb channel
                         int shift = ch * 8;
                         int c = (uint32_t(0xff) & p >> shift);
 
@@ -157,7 +157,7 @@ void run_Sobel_gradient_filter(const ImageViewRGB32& image, std::function<void(s
                 if (has_alpha_pixel){
                     break;
                 }
-            } // end of kernel operation
+            } //  end of kernel operation
             if (has_alpha_pixel){
                 continue;
             }
@@ -311,9 +311,9 @@ FeatureVector compute_gradient_histogram(const ImageViewRGB32& image){
         //     output_image->setPixelColor(x, y, QColor(gxc, gyc, 0));
         // }
 
-        double angle = std::atan2(gy, gx); // range in -pi, pi
+        double angle = std::atan2(gy, gx); //  range in -pi, pi
         int bin_idx = int((angle + M_PI) * inverse_division_angle);
-        // clamp bin to [0, 11]
+        //  clamp bin to [0, 11]
         bin_idx = std::min(std::max(bin_idx, 0), num_angle_divisions-1);
         bin[bin_idx]++;
     });
@@ -326,19 +326,19 @@ FeatureVector compute_gradient_histogram(const ImageViewRGB32& image){
     return result;
 }
 
-} // end anonymous namespace
+} //  end anonymous namespace
 
 // Given a sprite image, return the average colors of its upper left, lower left and lower right quarters,
-// divided by the mean of those 9 numbers. The division removes the overall brightness, which depends on
-// the capture card: on a dim card, the average colors of a bright sprite like Snover are closer to those
-// of a darker sprite like Graveler than to its own.
-// `match_pokemon_map_sprite_feature()` compares these features to pick the candidate sprites.
+//  divided by the mean of those 9 numbers. The division removes the overall brightness, which depends on
+//  the capture card: on a dim card, the average colors of a bright sprite like Snover are closer to those
+//  of a darker sprite like Graveler than to its own.
+//  `match_pokemon_map_sprite_feature()` compares these features to pick the candidate sprites.
 FeatureVector compute_feature(const ImageViewRGB32& input_image){
     ImageRGB32 image = input_image.copy();
     size_t width = image.width();
     size_t height = image.height();
 
-    // Set pixel outside the sprite circle to transparent:
+    //  Set pixel outside the sprite circle to transparent:
     double r = (width + height) / 4.0;
     double center_x  = (width-1) / 2.0f;
     double center_y = (height-1) / 2.0f;
@@ -351,16 +351,16 @@ FeatureVector compute_feature(const ImageViewRGB32& input_image){
         }
     }    
 
-    // Divide the image into 4 areas, compute average color on each.
-    // Note: we skip the upper right area because that area may overlap with
-    // the berry or star (bonus wave) symbol.
+    //  Divide the image into 4 areas, compute average color on each.
+    //  Note: we skip the upper right area because that area may overlap with
+    //  the berry or star (bonus wave) symbol.
     const int num_divisions = 2;
     const double portion = 1.0 / (double)num_divisions;
     FeatureVector result;
     for (int i = 0; i < num_divisions; i++){
         for (int j = 0; j < num_divisions; j++){
             if (i == 1 && j == 0){
-                continue; // skip the berry / bonus wave overlapping area
+                continue; //  skip the berry / bonus wave overlapping area
             }
             ImageFloatBox box{i*portion, j*portion, portion, portion};
             auto sub_image = extract_box_reference(image, box);
@@ -374,7 +374,7 @@ FeatureVector compute_feature(const ImageViewRGB32& input_image){
     }
 
     const FeatureType mean = std::accumulate(result.begin(), result.end(), FeatureType(0)) / (FeatureType)result.size();
-    if (mean > 0){  // The mean is 0 on an all-black image.
+    if (mean > 0){  //  The mean is 0 on an all-black image.
         for (FeatureType& value : result){
             value /= mean;
         }
@@ -478,28 +478,28 @@ std::multimap<double, std::string> match_pokemon_map_sprite_feature(const ImageV
 
 
 ImageHSV32 compute_MMO_sprite_color_hsv(const ImageViewRGB32& image_rgb){
-    // Convert the image to HSV during ImageHSV32 class construction
+    //  Convert the image to HSV during ImageHSV32 class construction
     ImageHSV32 result = [&](){
         if (image_rgb.width() == EXTENDED_IMAGE_SIZE || image_rgb.height() == EXTENDED_IMAGE_SIZE){
             return ImageHSV32(image_rgb);
         }
-        // First scale the image
+        //  First scale the image
         return ImageHSV32(image_rgb.scale_to(EXTENDED_IMAGE_SIZE, EXTENDED_IMAGE_SIZE));
     }();
     
     const size_t width = result.width();
     const size_t height = result.height();
     
-    // Set all the pixels outside the sprite area transparent to avoid matching the template to background colors.
+    //  Set all the pixels outside the sprite area transparent to avoid matching the template to background colors.
     double r = (width + height) / 4.0;
     double center_x  = (width-1) / 2.0f;
     double center_y = (height-1) / 2.0f;
-    // -r/12 to remove some boundary areas
+    //  -r/12 to remove some boundary areas
     double dist2_th = (r - r/12) * (r - r/12);
     for (size_t y = 0; y < height; y++){
         for (size_t x = 0; x < width; x++){
             if ((x-center_x)*(x-center_x) + (y-center_y)*(y-center_y) >= dist2_th){
-                // color outside of the sprite circle is set to zero transparency
+                //  color outside of the sprite circle is set to zero transparency
                 result.pixel(x, y) = uint32_t(0);
             }
             // else if (x > center_x && y < center_y){
@@ -513,14 +513,14 @@ ImageHSV32 compute_MMO_sprite_color_hsv(const ImageViewRGB32& image_rgb){
 }
 
 
-// For a sprite on the screenshot, create gradient image of it
+//  For a sprite on the screenshot, create gradient image of it
 ImageRGB32 compute_MMO_sprite_gradient(const ImageViewRGB32& image){
 
     ImageRGB32 result = [&](){
         if (image.width() == IMAGE_TEMPLATE_SIZE || image.height() == IMAGE_TEMPLATE_SIZE){
             return smooth_image(image);
         }
-        // First scale the image
+        //  First scale the image
         return smooth_image(image.scale_to(IMAGE_TEMPLATE_SIZE, IMAGE_TEMPLATE_SIZE));
     }();
     result = compute_image_gradient(result);
@@ -531,16 +531,16 @@ ImageRGB32 compute_MMO_sprite_gradient(const ImageViewRGB32& image){
         return result;
     }
 
-    // Remove gradients outside of the image area
+    //  Remove gradients outside of the image area
     double r = (width + height) / 4.0;
     double center_x  = (width-1) / 2.0f;
     double center_y = (height-1) / 2.0f;
-    // -r/8 to remove some boundary areas
+    //  -r/8 to remove some boundary areas
     double dist2_th = (r - r/8) * (r - r/8);
     for (size_t y = 0; y < height; y++){
         for (size_t x = 0; x < width; x++){
             if ((x-center_x)*(x-center_x) + (y-center_y)*(y-center_y) >= dist2_th){
-                // gradients outside of the sprite circle is set to zero
+                //  gradients outside of the sprite circle is set to zero
                 result.pixel(x, y) = combine_argb(0,0,0,0);
             }
             // else if (x > center_x && y < center_y){
@@ -587,8 +587,8 @@ double compute_MMO_sprite_gradient_distance(const ImageViewRGB32& gradient_templ
 
 #ifdef USE_IMAGE_LEVEL_TRANSLATION
     score = FLT_MAX;
-    for (int oy = -max_offset; oy <= max_offset; oy++){ // offset_y
-        for (int ox = -max_offset; ox <= max_offset; ox++){ // offset_x
+    for (int oy = -max_offset; oy <= max_offset; oy++){ //  offset_y
+        for (int ox = -max_offset; ox <= max_offset; ox++){ //  offset_x
 
             float match_score = 0.0;
             int num_gradients = 0;
@@ -598,8 +598,8 @@ double compute_MMO_sprite_gradient_distance(const ImageViewRGB32& gradient_templ
                     if (is_transparent(g)){
                         continue;
                     }
-                    int my = (int)(y + oy); // moved y
-                    int mx = (int)(x + ox); // moved x
+                    int my = (int)(y + oy); //  moved y
+                    int mx = (int)(x + ox); //  moved x
                     if (mx < 0 || mx >= tempt_width || my < 0 || my >= tempt_height){
                         continue;
                     }
@@ -645,10 +645,10 @@ double compute_MMO_sprite_gradient_distance(const ImageViewRGB32& gradient_templ
             }
 
             float min_pixel_score = FLT_MAX;
-            for (int oy = -max_offset; oy <= max_offset; oy++){ // offset_y
-                for (int ox = -max_offset; ox <= max_offset; ox++){ // offset_x
-                    int my = (int)(y + oy); // moved y
-                    int mx = (int)(x + ox); // moved x
+            for (int oy = -max_offset; oy <= max_offset; oy++){ //  offset_y
+                for (int ox = -max_offset; ox <= max_offset; ox++){ //  offset_x
+                    int my = (int)(y + oy); //  moved y
+                    int mx = (int)(x + ox); //  moved x
                     if (mx < 0 || mx >= tempt_width || my < 0 || my >= tempt_height){
                         continue;
                     }
@@ -677,7 +677,7 @@ double compute_MMO_sprite_gradient_distance(const ImageViewRGB32& gradient_templ
                         ));
                     }
                 }
-            } // end offset
+            } //  end offset
 
             if (min_pixel_score < FLT_MAX){
                 score += min_pixel_score;
@@ -702,8 +702,8 @@ double compute_MMO_sprite_gradient_distance(const ImageViewRGB32& gradient_templ
             }
 
             double min_block_score = FLT_MAX;
-            for (int oy = -max_offset; oy <= max_offset; oy++){ // offset_y
-                for (int ox = -max_offset; ox <= max_offset; ox++){ // offset_x
+            for (int oy = -max_offset; oy <= max_offset; oy++){ //  offset_y
+                for (int ox = -max_offset; ox <= max_offset; ox++){ //  offset_x
 
                     double block_score = 0.0;
                     int block_size = 0;
@@ -718,8 +718,8 @@ double compute_MMO_sprite_gradient_distance(const ImageViewRGB32& gradient_templ
                                 continue;
                             }
 
-                            int ty = by + oy; // template y
-                            int tx = bx + ox; // template x
+                            int ty = by + oy; //  template y
+                            int tx = bx + ox; //  template x
                             if (tx < 0 || tx >= tempt_width || ty < 0 || ty >= tempt_height){
                                 continue;
                             }
@@ -735,7 +735,7 @@ double compute_MMO_sprite_gradient_distance(const ImageViewRGB32& gradient_templ
                     block_score = block_score / block_size;
                     min_block_score = std::min(min_block_score, block_score);
                 }
-            } // end offset
+            } //  end offset
 
             if (min_block_score < FLT_MAX){
                 score += min_block_score;
@@ -749,10 +749,10 @@ double compute_MMO_sprite_gradient_distance(const ImageViewRGB32& gradient_templ
     return score;
 }
 
-// Given two HSV colors, return their squared distance.
-// The hue difference counts in proportion to the lower saturation of the two colors. The hue of a nearly
-// white or gray pixel is mostly noise: a small color shift of the capture card can turn it from yellow
-// to blue.
+//  Given two HSV colors, return their squared distance.
+//  The hue difference counts in proportion to the lower saturation of the two colors. The hue of a nearly
+//  white or gray pixel is mostly noise: a small color shift of the capture card can turn it from yellow
+//  to blue.
 double compute_hsv_dist2(uint32_t template_color, uint32_t color){
     int t_h = (uint32_t(0xff) & (template_color >> 16));
     int t_s = (uint32_t(0xff) & (template_color >> 8));
@@ -823,7 +823,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         dump_debug_image(logger, debug_path, result.slug, extract_box_reference(screen, box.expand_as(5)));
     };
 
-    // configs for the algorithm:
+    //  configs for the algorithm:
     const size_t num_feature_candidates = 10;
     const double color_difference_threshold = 15.0;
     const double gradient_confidence_threshold = 2.0;
@@ -832,8 +832,8 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
     MapSpriteMatchResult result;
     logger.debug("Start map MMO sprite matching:");
 
-    // This map has the match score for all sprites.
-    // This map must be not empty for subsequent computation.
+    //  This map has the match score for all sprites.
+    //  This map must be not empty for subsequent computation.
     const auto& feature_map = match_pokemon_map_sprite_feature(extract_box_reference(screen, box), region);
     
     for (const auto& p : feature_map){
@@ -855,7 +855,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         logger.debug(os.str());
     }
 
-    // Should not happen if we correctly loads the sprite data.
+    //  Should not happen if we correctly loads the sprite data.
     if (result.candidates.size() == 0){
         return result;
     }
@@ -883,7 +883,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         }
     }
 
-    // Build a map from sprite to their color score and output scores for debugging
+    //  Build a map from sprite to their color score and output scores for debugging
     std::map<std::string, double> color_match_sprite_scores;
     int result_count = 0;
     for (const auto& p : result.color_match_results){
@@ -914,15 +914,15 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
     result.color_score = color_top->first;
 
     if (color_second == result.color_match_results.end()){
-        // we only have one color match result.
+        //  we only have one color match result.
         result.color_lead = DBL_MAX;
         logger.debug("Single color match result: " + color_top_slug);
         save_debug_image_if_required(result);
         return result;
     }
 
-    // We have some sprites which have closer scores to the top color match:
-    // Find the difference between the top and second match score
+    //  We have some sprites which have closer scores to the top color match:
+    //  Find the difference between the top and second match score
     result.color_lead = color_second->first - result.color_score;
     {
         std::ostringstream os;
@@ -967,7 +967,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         result_count++;
     }
 
-    // In case the gradient match is not confident, rely again on the color match:
+    //  In case the gradient match is not confident, rely again on the color match:
     auto gradient_top = result.gradient_match_results.begin();
     const auto& gradient_top_slug = gradient_top->second;
     auto gradient_second = gradient_top;
@@ -991,8 +991,8 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         return result;
     }
 
-    // The diff between top and second gradient match is close
-    // Let's check their color score:
+    //  The diff between top and second gradient match is close
+    //  Let's check their color score:
     result.graident_top_color_score = color_match_sprite_scores[gradient_top_slug];
     result.gradient_second_color_score = color_match_sprite_scores[gradient_second_slug];
     double color_diff = result.gradient_second_color_score - result.graident_top_color_score;
@@ -1005,9 +1005,9 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         logger.debug(os.str());
     }
     
-    // If color score is more confident in telling those two sprites apart
+    //  If color score is more confident in telling those two sprites apart
     if (std::fabs(color_diff) > result.gradient_lead * color_to_gradient_confidence_scale){ 
-        if (color_diff < 0){ // second gradient sprite is better in color matching than the first gradient sprite:
+        if (color_diff < 0){ //  second gradient sprite is better in color matching than the first gradient sprite:
             result.pick_gradient_second = true;
             std::swap(result.slug, result.second_slug);
             logger.debug("Switch to more confident color result: " + result.slug);
@@ -1065,7 +1065,7 @@ std::vector<size_t> match_MMO_boxes_to_test_targets(
         return a.dist_sqr < b.dist_sqr;
     });
 
-    // Greedy matching based on the shortest distance
+    //  Greedy matching based on the shortest distance
     std::vector<size_t> matched_target_index(detected_boxes.size(), SIZE_MAX);
     std::vector<bool> target_matched(targets.size(), false);
     for (const Candidate& candidate : candidates){
@@ -1159,7 +1159,7 @@ public:
         for (size_t i = 0; i < target_sprites.size(); i++){
             std::string& slug = target_sprites[i].slug;
             if (slug.size() > 1 && slug.back() == '?'){
-                slug.pop_back();  // remove '?'
+                slug.pop_back();    //  remove '?'
                 target_is_optional[i] = true;
             }
         }
@@ -1215,7 +1215,7 @@ public:
             if (target_found[t]){
                 continue;
             }
-            // target is not found:
+            //  target is not found:
             if (target_is_optional[t]){
                 logger.debug(
                     "Optional question mark of " + target_sprites[t].slug + " at " +

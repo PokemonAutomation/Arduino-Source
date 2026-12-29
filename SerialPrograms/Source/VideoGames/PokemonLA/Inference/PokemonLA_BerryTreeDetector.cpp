@@ -34,15 +34,15 @@ namespace NintendoSwitch{
 namespace PokemonLA{
 
 
-// Merge boxes that overlap with each other, meaning ImagePixelBox::overlap_with() return true.
+//  Merge boxes that overlap with each other, meaning ImagePixelBox::overlap_with() return true.
 // return a vector of boxes that are merged versions of the input boxes.
-// Note this function will order the input vector.
-// Note the returned boxes may still overlap with each other. This is because the algorithm
-// essentially find the connected components of the input boxes and return the bounding box of each
-// connected component. Although any two connected components don't overlap with each other, their
-// bounding boxes may still overlap.
+//  Note this function will order the input vector.
+//  Note the returned boxes may still overlap with each other. This is because the algorithm
+//  essentially find the connected components of the input boxes and return the bounding box of each
+//  connected component. Although any two connected components don't overlap with each other, their
+//  bounding boxes may still overlap.
 std::vector<ImagePixelBox> merge_overlapping_boxes(std::vector<ImagePixelBox>& boxes){
-    // sort boxes according to min_x. If two boxes have same min_x, compare min_y
+    //  sort boxes according to min_x. If two boxes have same min_x, compare min_y
     std::sort(boxes.begin(), boxes.end(), [](const ImagePixelBox& a, const ImagePixelBox& b){
         return a.min_x < b.min_x ? true : (a.min_x == b.min_x ? a.min_y < b.min_y : false);
     });
@@ -51,7 +51,7 @@ std::vector<ImagePixelBox> merge_overlapping_boxes(std::vector<ImagePixelBox>& b
 
     for (size_t i = 0; i < boxes.size(); i++){
         for (size_t j = i + 1; j < boxes.size(); j++){
-            // box_j and the ones behind it won't overlap with cur_box.
+            //  box_j and the ones behind it won't overlap with cur_box.
             if (boxes[j].min_x >= boxes[i].max_x){
                 // break;
             }
@@ -71,7 +71,7 @@ std::vector<ImagePixelBox> merge_overlapping_boxes(std::vector<ImagePixelBox>& b
         }
         
         if(rep_box != i){
-            // merge the child box i with the rep_box
+            //  merge the child box i with the rep_box
             it->second.merge_with(boxes[i]);
         }
     }
@@ -93,8 +93,8 @@ bool detect_sphere(const Kernels::Waterfill::WaterfillObject& object, ImageRGB32
     if (object.area >= 900){
         threshold = 0.5;
     }else if (object.area >= 100){
-        // For area size (assuming square shape) from 10.0 to 30.0, linearly raise
-        // threshold from 0.3 to 0.5.
+        //  For area size (assuming square shape) from 10.0 to 30.0, linearly raise
+        //  threshold from 0.3 to 0.5.
         threshold = 0.3 + 0.2 * (std::sqrt(object.area) - 10.0) / 20.0;
     }
     const size_t stop = (size_t)(threshold * object.area);
@@ -138,7 +138,7 @@ namespace{
 
 using ColorPair = std::pair<Color, Color>;
 
-// Color of a tree at a certain time/weather
+//  Color of a tree at a certain time/weather
 struct TreeColor{
     ColorPair fruit_core;
 
@@ -156,8 +156,8 @@ struct TreeColor{
 enum class BerryTreeType{
     APRICON,
     ORAN,
-    LEPPA, // fieldlands: blue-leaf leppa
-    SITRUS  // fieldlands: blue-leaf sitrus
+    LEPPA, //  fieldlands: blue-leaf leppa
+    SITRUS  //  fieldlands: blue-leaf sitrus
 };
 
 std::map<MapRegion, std::map<BerryTreeType, std::vector<TreeColor>>> all_tree_colors = {
@@ -167,7 +167,7 @@ std::map<MapRegion, std::map<BerryTreeType, std::vector<TreeColor>>> all_tree_co
             {
                 BerryTreeType::APRICON,
                 {
-                    // Nightfall color
+                    //  Nightfall color
                     TreeColor(
                         ColorPair(Color(110, 65, 35), Color(160, 110, 65)),
                         ColorPair(Color(60, 45, 10), Color(210, 160, 130)),
@@ -189,7 +189,7 @@ std::string to_str(const ImagePixelBox& box){
 }
 
 
-}  // anonymous namespace
+}   //  anonymous namespace
 
 
 
@@ -203,14 +203,14 @@ void BerryTreeDetector::make_overlays(VideoOverlaySet& items) const{
 //  Return true if the inference session should stop.
 bool BerryTreeDetector::process_frame(const ImageViewRGB32& frame, WallClock timestamp){
     
-    // First, use the core-color of the berry to find candidate locations:
+    //  First, use the core-color of the berry to find candidate locations:
 
-    // Run waterfill:
-    // pixels within the color range are marked as 1 in matrices:
+    //  Run waterfill:
+    //  pixels within the color range are marked as 1 in matrices:
     PackedBinaryMatrix matrix = compress_rgb32_to_binary_multirange(frame, {
-            // light color:
+            //  light color:
             {combine_rgb(110, 60, 25), combine_rgb(190, 130, 105)},
-            // dark color
+            //  dark color
             {combine_rgb(90, 40, 10), combine_rgb(130, 60, 50)}
             // {combine_rgb(70, 30, 0), combine_rgb(130, 80, 100)} 
             // {combine_rgb(70, 30, 0), combine_rgb(160, 110, 100)}
@@ -228,8 +228,8 @@ bool BerryTreeDetector::process_frame(const ImageViewRGB32& frame, WallClock tim
     auto finder = session->make_iterator(core_color_min_area, core_color_max_area);
     Kernels::Waterfill::WaterfillObject object;
 
-    // item area is the lower left of the screen with the current selected item/pokemon.
-    // We won't do any berry detection on that area as it's covered with item/pokemon sprites.
+    //  item area is the lower left of the screen with the current selected item/pokemon.
+    //  We won't do any berry detection on that area as it's covered with item/pokemon sprites.
     const size_t item_area_x = size_t(frame.width() * 0.78);
     const size_t item_area_y = size_t(frame.height() * 0.752);
     const ImagePixelBox character_area(
@@ -246,15 +246,15 @@ bool BerryTreeDetector::process_frame(const ImageViewRGB32& frame, WallClock tim
         if (object.center_of_gravity_x() >= item_area_x && object.center_of_gravity_y() >= item_area_y){
             continue;
         }
-        // Skip if it overlaps with the main character.
+        //  Skip if it overlaps with the main character.
         if (character_area.is_inside((size_t)object.center_of_gravity_x(), (size_t)object.center_of_gravity_y())){
             continue;
         }
         
-        // The size of the core-color area
+        //  The size of the core-color area
         size_t size = std::max(object.width(), object.height());
 
-        // Increase the size to cover the full berry and surrounding area:
+        //  Increase the size to cover the full berry and surrounding area:
         pxint_t radius = (pxint_t)size;
 
         ImagePixelBox box;
@@ -280,12 +280,12 @@ bool BerryTreeDetector::process_frame(const ImageViewRGB32& frame, WallClock tim
 
         draw_box(debug_image, candidate_box, uint32_t(COLOR_RED), 1);
 
-        // Waterfill using the full range of berry color:
+        //  Waterfill using the full range of berry color:
         auto full_color_matrix = compress_rgb32_to_binary_multirange(
             extract_box_reference(frame, candidate_box), {
-            // light color:
+            //  light color:
             {combine_rgb(140, 100, 30), combine_rgb(255, 200, 180)},
-            // bright color
+            //  bright color
             // {combine_rgb(70, 30, 0), combine_rgb(130, 80, 100)} 
             {combine_rgb(70, 30, 0), combine_rgb(160, 110, 100)}
         });
@@ -296,7 +296,7 @@ bool BerryTreeDetector::process_frame(const ImageViewRGB32& frame, WallClock tim
         const size_t berry_min_area = core_color_min_area * 3;
         finder = session->make_iterator(berry_min_area);
 
-        // Find the object at the center of the berry candidate region
+        //  Find the object at the center of the berry candidate region
         const bool keep_object = true;
         if (session->find_object_on_bit(object, keep_object, candidate_box.width()/2, candidate_box.height()/2) == false){
             continue;
@@ -319,7 +319,7 @@ bool BerryTreeDetector::process_frame(const ImageViewRGB32& frame, WallClock tim
         berry_boxes.push_back(box);
     }
 
-    // Check leaf color around berries
+    //  Check leaf color around berries
     for (const auto& berry_box : berry_boxes){
         draw_box(debug_image, berry_box, uint32_t(COLOR_GREEN), 1);
 

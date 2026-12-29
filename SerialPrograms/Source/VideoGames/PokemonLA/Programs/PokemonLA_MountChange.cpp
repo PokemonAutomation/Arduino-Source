@@ -119,7 +119,7 @@ void dismount(VideoStream& stream, ProControllerContext& context){
         case MountState::BASCULEGION_OFF:
         case MountState::SNEASLER_OFF:
         case MountState::BRAVIARY_OFF:
-            // Already unmount
+            //  Already unmount
             return;
         default:
             break;
@@ -130,7 +130,7 @@ void dismount(VideoStream& stream, ProControllerContext& context){
             continue;
         }
 
-        // We are mounted. Press + to unmount
+        //  We are mounted. Press + to unmount
         pbf_press_button(context, BUTTON_PLUS, 160ms, 840ms);
     }
 

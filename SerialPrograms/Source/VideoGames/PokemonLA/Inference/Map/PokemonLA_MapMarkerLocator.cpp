@@ -27,12 +27,12 @@ namespace PokemonLA{
 
 
 double get_orientation_on_map(const ImageViewRGB32& screen, bool avoid_lava_area){
-    // The map region of the entire screen
+    //  The map region of the entire screen
     const ImageFloatBox box(0.271, 0.059, 0.458, 0.833);
 
     const ImageViewRGB32 region = extract_box_reference(screen, box);
 
-    // Find the red pixels that form the red arrow
+    //  Find the red pixels that form the red arrow
     PackedBinaryMatrix matrix = compress_rgb32_to_binary_multirange(region,
     {
         {combine_rgb(200, 0, 0), combine_rgb(255, 180, 180)},
@@ -51,7 +51,7 @@ double get_orientation_on_map(const ImageViewRGB32& screen, bool avoid_lava_area
     auto finder = session->make_iterator(min_area);
     Kernels::Waterfill::WaterfillObject red_marker_obj;
     bool found_red_marker = false;
-    // Since the lava area in coastlands is also red, to avoid confusion, we avoid the lava area:
+    //  Since the lava area in coastlands is also red, to avoid confusion, we avoid the lava area:
     const size_t lava_min_x = (size_t)(screen.width() * 0.636);
     const size_t lava_max_x = (size_t)(screen.width() * 0.7 + 0.5);
     const size_t lava_min_y = (size_t)(screen.height() * 0.124);
@@ -60,7 +60,7 @@ double get_orientation_on_map(const ImageViewRGB32& screen, bool avoid_lava_area
         const size_t center_x = (size_t)red_marker_obj.center_of_gravity_x();
         const size_t center_y = (size_t)red_marker_obj.center_of_gravity_y();
         if (center_x >= lava_min_x && center_x <= lava_max_x && center_y >= lava_min_y && center_y <= lava_max_y){
-            // Skip lava area
+            //  Skip lava area
             continue;
         }
         // cout << red_marker_obj.area << endl;
@@ -74,13 +74,13 @@ double get_orientation_on_map(const ImageViewRGB32& screen, bool avoid_lava_area
     }
 
     const size_t stop = (size_t)(0.85 * red_marker_obj.area);
-    // matrix2 stores pixels that are at the end points of the red marker.
+    //  matrix2 stores pixels that are at the end points of the red marker.
     PackedBinaryMatrix matrix2 = remove_center_pixels(red_marker_obj, stop).first;
 
     draw_matrix_on_image(matrix2, combine_rgb(0, 0, 255), output, red_marker_obj.min_x, red_marker_obj.min_y);
 
-    // Get those end point regions from matrix2 into marker_ends.
-    // The object in marker_ends are in the local coordinate system of the red marker
+    //  Get those end point regions from matrix2 into marker_ends.
+    //  The object in marker_ends are in the local coordinate system of the red marker
     const size_t local_marker_center_x = (size_t)red_marker_obj.center_of_gravity_x() - red_marker_obj.min_x;
     const size_t local_marker_center_y = (size_t)red_marker_obj.center_of_gravity_y() - red_marker_obj.min_y;
     session->set_source(matrix2);
@@ -95,7 +95,7 @@ double get_orientation_on_map(const ImageViewRGB32& screen, bool avoid_lava_area
         return FLT_MAX;
     }
 
-    // The angle of each marker end relative to the marker center
+    //  The angle of each marker end relative to the marker center
     double end_angles[3] = {0.0, 0.0, 0.0};
     for (int i = 0; i < 3; i++){
         ptrdiff_t x = (ptrdiff_t)marker_ends[i].center_of_gravity_x() - (ptrdiff_t)local_marker_center_x;
@@ -107,9 +107,9 @@ double get_orientation_on_map(const ImageViewRGB32& screen, bool avoid_lava_area
         end_angles[i] = angle;
     }
 
-    // end_angle_distance[i], the angular distance between end_angles[i] and end_angles[(i+1)%3]
+    //  end_angle_distance[i], the angular distance between end_angles[i] and end_angles[(i+1)%3]
     double end_angle_distances[3] = {0.0, 0.0, 0.0};
-    // Find out which two ends form the smallest angular distance between them
+    //  Find out which two ends form the smallest angular distance between them
     int min_angle_distance_index = 0;
     for (int i = 0; i < 3; i++){
         end_angle_distances[i] = std::fabs(end_angles[i] - end_angles[(i+1)%3]);
@@ -122,9 +122,9 @@ double get_orientation_on_map(const ImageViewRGB32& screen, bool avoid_lava_area
         }
     }
 
-    // so now the marker end with the index: min_angle_distance_index and (min_angle_distance_index+1)%3 form
-    // the smallest angular distance between two ends. The other one, min_angle_distance_index+2)%3 must be
-    // the end where the red marker points to!
+    //  so now the marker end with the index: min_angle_distance_index and (min_angle_distance_index+1)%3 form
+    //  the smallest angular distance between two ends. The other one, min_angle_distance_index+2)%3 must be
+    //  the end where the red marker points to!
     double red_marker_direction = end_angles[(min_angle_distance_index+2)%3];
     cout << "Found red marker direction " << red_marker_direction << endl;
 

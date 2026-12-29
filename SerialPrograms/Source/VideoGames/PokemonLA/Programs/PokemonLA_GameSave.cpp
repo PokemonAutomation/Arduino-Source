@@ -45,9 +45,9 @@ bool save_tab_selected(const ImageViewRGB32 &screen){
 
 bool save_tab_disabled(const ImageViewRGB32 &screen){
 
-    // Replace white background with zero-alpha color so that they won't be counted in
+    //  Replace white background with zero-alpha color so that they won't be counted in
     // the following image_stats()
-    // The white background is defined as the color between 0xffa0a0a0 and 0xffffffff.
+    //  The white background is defined as the color between 0xffa0a0a0 and 0xffffffff.
     const bool replace_background = true;
     ImageRGB32 region = filter_rgb32_range(
         extract_box_reference(screen, save_icon_box),
@@ -69,7 +69,7 @@ bool save_game_from_overworld(
     stream.log_info("Saving game...");
     stream.overlay().add_log("Saving game...", COLOR_WHITE);
 
-    // Press DPAD_UP to open menu
+    //  Press DPAD_UP to open menu
     pbf_press_dpad(context, DPAD_UP, 160ms, 960ms);
     context.wait_for_all_requests();
     auto snapshot = stream.video().snapshot();
@@ -140,7 +140,7 @@ public:
         const std::vector<ImageRGB32>& images
     ) const override{
 
-        // two keywords: <True/False> <True/False>
+        //  two keywords: <True/False> <True/False>
         if (m_keywords.size() < 2){
             std::stringstream ss;
             ss << "Error: not enough number of keywords in the filename. Found only " << m_keywords.size() << "." << std::endl;

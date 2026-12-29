@@ -23,7 +23,7 @@ std::array<ImageRGB32, NUM_WEATHER> BUILD_WEATHER_ICONS(){
         const auto& weather_name = WEATHER_NAMES[i];
         const std::string image_path = image_folder_path + weather_name + ".png";
         // std::cout << image_path << std::endl;
-        // Trim the image to remove 0-alpha boundaries.
+        //  Trim the image to remove 0-alpha boundaries.
         ImageRGB32 image(ImageMatch::trim_image_alpha(ImageRGB32(image_path)).copy());
         ret[i] = std::move(image);
     }
@@ -42,11 +42,11 @@ std::array<ImageRGB32, NUM_TIMES_OF_DAY> BUILD_TIME_OF_DAY_ICONS(){
 
     std::array<ImageRGB32, NUM_TIMES_OF_DAY> ret;
     for (size_t i = 0; i < NUM_TIMES_OF_DAY; i++){
-        // +1 here to skip TimeOfDay::NONE
+        //  +1 here to skip TimeOfDay::NONE
         const auto& time_name = TIME_OF_DAY_NAMES[i+1];
         const std::string image_path = image_folder_path + time_name + ".png";
         // std::cout << image_path << std::endl;
-        // Trim the image to remove 0-alpha boundaries.
+        //  Trim the image to remove 0-alpha boundaries.
         ImageRGB32 image(ImageMatch::trim_image_alpha(ImageRGB32(image_path)).copy());
         ret[i] = std::move(image);
     }

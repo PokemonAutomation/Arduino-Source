@@ -22,21 +22,21 @@ namespace PokemonLA{
 
 int read_map_zoom_level(const ImageViewRGB32& screen){
     
-    // The three locations of the yellow disk on the zoom gauge, from left to right.
-    // Left most is Hisui map, zoom level 0. Right most is local view, zoom level 2.
+    //  The three locations of the yellow disk on the zoom gauge, from left to right.
+    //  Left most is Hisui map, zoom level 0. Right most is local view, zoom level 2.
     const ImageFloatBox boxes[3] = {
         {0.780, 0.085, 0.008, 0.014},
         {0.795, 0.082, 0.010, 0.019},
         {0.807, 0.081, 0.014, 0.022},
     };
 
-    // The color range of the yellow disk that indicates zoom level.
-    // The gauge is translucent, so a yellow berry icon on the map can show through it in a paler
-    // yellow, e.g. (170, 175, 124). The blue channel range limit excludes that.
+    //  The color range of the yellow disk that indicates zoom level.
+    //  The gauge is translucent, so a yellow berry icon on the map can show through it in a paler
+    //  yellow, e.g. (170, 175, 124). The blue channel range limit excludes that.
     const uint32_t min_yellow = combine_rgb(160, 160, 0);
     const uint32_t max_yellow = combine_rgb(255, 255, 110);
 
-    // At least this fraction of a box must be yellow for the disk to be there.
+    //  At least this fraction of a box must be yellow for the disk to be there.
     const double min_yellow_fraction = 0.1;
 
     double largest_yellow_fraction = min_yellow_fraction;

@@ -222,7 +222,7 @@ void NuggetFarmerHighlands::program(SingleSwitchProgramEnvironment& env, ProCont
     //  Connect the controller.
     require_player(env.console, context, BUTTON_LCLICK);
 
-    // Put a save here so that when the program reloads from error it won't break.
+    //  Put a save here so that when the program reloads from error it won't break.
     save_game_from_overworld(env, env.console, context);
 
     bool fresh_from_reset = false;

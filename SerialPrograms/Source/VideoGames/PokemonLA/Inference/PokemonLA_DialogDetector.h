@@ -16,7 +16,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonLA{
 
-// Detect surprise dialogue that is used in cases like the bandits stop you.
+//  Detect surprise dialogue that is used in cases like the bandits stop you.
 class DialogSurpriseDetector : public VisualInferenceCallback{
 public:
     DialogSurpriseDetector(Logger& logger, VideoOverlay& overlay, bool stop_on_detected);
@@ -39,9 +39,9 @@ private:
     ArcPhoneDetector m_arc_phone;
 };
 
-// Detect normal dialogue that is used in cases like when you talk to gate guard Ross when leaving the village.
-// Note: it can only detect dialogue boxes with a title. Title appears when you talk to an NPC with known names.
-//   The Galaxy member at each camp that gives you access to the ranch and shop has no dialogue title.
+//  Detect normal dialogue that is used in cases like when you talk to gate guard Ross when leaving the village.
+//  Note: it can only detect dialogue boxes with a title. Title appears when you talk to an NPC with known names.
+//  The Galaxy member at each camp that gives you access to the ranch and shop has no dialogue title.
 class NormalDialogDetector : public VisualInferenceCallback{
 public:
     NormalDialogDetector(Logger& logger, VideoOverlay& overlay, bool stop_on_detected);
@@ -66,7 +66,7 @@ private:
     ImageFloatBox m_right_white;
 };
 
-// Detect event dialogue that is used in cases like when you interact with the tent in a camp.
+//  Detect event dialogue that is used in cases like when you interact with the tent in a camp.
 class EventDialogDetector : public VisualInferenceCallback{
 public:
     EventDialogDetector(Logger& logger, VideoOverlay& overlay, bool stop_on_detected);

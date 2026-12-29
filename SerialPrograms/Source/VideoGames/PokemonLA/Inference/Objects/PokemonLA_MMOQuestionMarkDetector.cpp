@@ -29,7 +29,7 @@ using namespace Kernels::Waterfill;
 
 namespace{
 
-// Match the dark blue background of the question mark
+//  Match the dark blue background of the question mark
 class MMOQuestionMarkBackgroundMatcher : public ImageMatch::WaterfillTemplateMatcher{
 public:
     MMOQuestionMarkBackgroundMatcher();
@@ -54,7 +54,7 @@ const MMOQuestionMarkBackgroundMatcher& MMOQuestionMarkBackgroundMatcher::instan
 }
 
 
-// Match the main curve of the question mark
+//  Match the main curve of the question mark
 class MMOQuestionMarkCurveMatcher : public ImageMatch::WaterfillTemplateMatcher{
 public:
     MMOQuestionMarkCurveMatcher();
@@ -80,7 +80,7 @@ const MMOQuestionMarkCurveMatcher& MMOQuestionMarkCurveMatcher::instance(){
 
 
 
-// The boxes that cover the locations on the Hisui map that MMO question marks will appear.
+//  The boxes that cover the locations on the Hisui map that MMO question marks will appear.
 const std::array<ImageFloatBox, 5> hisui_map_boxes{{
     {0.362, 0.670, 0.045, 0.075},
     {0.683, 0.555, 0.039, 0.076},
@@ -133,7 +133,7 @@ bool detect_MMO_question_mark(const PokemonAutomation::ImageViewRGB32& frame, co
     return detected;
 }
 
-} // anonymous namespace
+} //  anonymous namespace
 
 
 MMOQuestionMarkDetector::MMOQuestionMarkDetector(Logger& logger)
@@ -270,8 +270,8 @@ public:
             }
 
             if (hisui_kw_found){
-                // We have found the "Hisui" keyword. So the next words will be the index of the region on the Hisui map
-                // that has MMO.
+                //  We have found the "Hisui" keyword. So the next words will be the index of the region on the Hisui map
+                //  that has MMO.
                 try{
                     int region = std::stoi(word);
                     if (region < 0 || region > 4){
@@ -284,7 +284,7 @@ public:
                     return "Error: keyword must be a region number, ranging in [0, 4], but got " + word;
                 }
             }else if (region_kw_found){
-                // Found "Region" keyword, read a number as how many MMOs on the region map, and a region name.
+                //  Found "Region" keyword, read a number as how many MMOs on the region map, and a region name.
                 if (target_region_index < 0){
                     for (size_t index = 0; index < 5; index++){
                         if (word == WILD_REGION_SHORT_NAMES[index]){
@@ -331,7 +331,7 @@ public:
                     " but should be " + std::to_string(target) + ".";
                 }
             }
-        }else{ // Region keyword found
+        }else{ //  Region keyword found
             if (target_region_index < 0 || target_num_MMOs_on_region_map < 0){
                 cerr << "Error: need a region name and a number of MMOs in the filename (e.g. image-Fieldlands_5.png)." << endl;
                 return "Error: need a region name and a number of MMOs in the filename (e.g. image-Fieldlands_5.png).";

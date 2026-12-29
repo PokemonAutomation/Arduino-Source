@@ -32,13 +32,13 @@ private:
     bool m_stop_on_detected;
     std::atomic<bool> m_detected;
 
-    // The white background of the current selected pokemon's name and types:
+    //  The white background of the current selected pokemon's name and types:
     ImageFloatBox m_white_bg_1;
     ImageFloatBox m_white_bg_2;
     ImageFloatBox m_white_bg_3;
     ImageFloatBox m_white_bg_4;
 
-    // The dark blue background of "Ready to battle":
+    //  The dark blue background of "Ready to battle":
     ImageFloatBox m_ready_to_battle_bg_1;
     ImageFloatBox m_ready_to_battle_bg_2;
 

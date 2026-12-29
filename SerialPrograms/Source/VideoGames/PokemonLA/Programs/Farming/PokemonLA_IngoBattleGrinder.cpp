@@ -90,7 +90,7 @@ IngoBattleGrinder::IngoBattleGrinder()
 
 
 bool IngoBattleGrinder::start_dialog(VideoStream& stream, ProControllerContext& context){
-    // First press A to start talking with Ingo.
+    //  First press A to start talking with Ingo.
     pbf_press_button(context, BUTTON_A, 160ms, 1200ms);
     context.wait_for_all_requests();
 
@@ -185,8 +185,8 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
 
     env.console.log_info("Starting battle...");
 
-    // Talk to Ingo to start conversation and select regular battles:
-    // The dialogues are different between version 10 (the vanilla version) and later versions.
+    //  Talk to Ingo to start conversation and select regular battles:
+    //  The dialogues are different between version 10 (the vanilla version) and later versions.
     bool version_10 = start_dialog(env.console, context);
     env.log_info(std::string("Detected current version: ") + (version_10 ? "1.0" : "1.2"));
 
@@ -194,7 +194,7 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
         ? INGO_OPPONENT_MENU_LOCATIONS_V10[OPPONENT.current_value()]
         : INGO_OPPONENT_MENU_LOCATIONS_V12[OPPONENT.current_value()];
 
-    // Choose which opponent
+    //  Choose which opponent
     if (menu_location.page < 0){
         throw UserSetupError(env.console, "Opponent doesn't exist in this version of the game.");
     }
@@ -211,35 +211,35 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
         pbf_press_dpad(context, DPAD_DOWN, 80ms, 480ms);
     }
 
-    // Press the button to select the opponent
+    //  Press the button to select the opponent
     pbf_press_button(context, BUTTON_A, 80ms, 920ms);
     pbf_wait(context, 1000ms);
     context.wait_for_all_requests();
 
     env.log_info("Finish selecting the opponent. Battle should start now.");
 
-    // Which move (0, 1, 2 or 3) to use in next turn.
+    //  Which move (0, 1, 2 or 3) to use in next turn.
     size_t cur_move = 0;
-    // The battle-order index of the current pokemon on the battle field.
-    // This index starts at 0. Whenever a new pokemon is sent to battle, the index adds by 1.
-    // It is equal to how many pokemon have left the battle.
-    // Note: battle order is different than party order, which is the order of the pokemon in the party.
-    // When the player selects a pokemon in the lower right corner of the screen in the overworld using "L"
-    // and "R" buttons, this pokemon will be sent to the battle first, with battle-order index of 0. But this
-    // pokemon can be in any place in the party list, therefore can have any party-order index.
+    //  The battle-order index of the current pokemon on the battle field.
+    //  This index starts at 0. Whenever a new pokemon is sent to battle, the index adds by 1.
+    //  It is equal to how many pokemon have left the battle.
+    //  Note: battle order is different than party order, which is the order of the pokemon in the party.
+    //  When the player selects a pokemon in the lower right corner of the screen in the overworld using "L"
+    //  and "R" buttons, this pokemon will be sent to the battle first, with battle-order index of 0. But this
+    //  pokemon can be in any place in the party list, therefore can have any party-order index.
     size_t cur_pokemon = 0;
-    // How many turns have passed for the current pokemon in this battle.
-    // This turn count is reset to zero when a new pokemon is sent to battle.
+    //  How many turns have passed for the current pokemon in this battle.
+    //  This turn count is reset to zero when a new pokemon is sent to battle.
     size_t num_turns = 0;
-    // Used to skip fainted pokemon in the party when switching a pokemon
-    // This is the party-order index of the pokemon to switch to.
-    // The index is the index in the pokemon party list.
+    //  Used to skip fainted pokemon in the party when switching a pokemon
+    //  This is the party-order index of the pokemon to switch to.
+    //  The index is the index in the pokemon party list.
     size_t next_pokemon_to_switch_to = 0;
 
-    // Whether this is the last battle. After the last battle ends, stops the program.
+    //  Whether this is the last battle. After the last battle ends, stops the program.
     bool last_battle = false;
 
-    // Switch pokemon and update the battle states:
+    //  Switch pokemon and update the battle states:
     auto switch_cur_pokemon = [&](){
         cur_move = 0;
         num_turns = 0;
@@ -251,10 +251,10 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
     while(true){
         const bool stop_on_detected = true;
         BattleMenuDetector battle_menu_detector(env.console, env.console, stop_on_detected);
-        // dialogue ellipse appears on a semi-transparent dialog box if you win the fight.
+        //  dialogue ellipse appears on a semi-transparent dialog box if you win the fight.
         DialogueEllipseDetector dialogue_ellipse_detector(env.console, env.console, std::chrono::milliseconds(200), stop_on_detected);
         BattlePokemonSwitchDetector pokemon_switch_detector(env.console, env.console, stop_on_detected);
-        // normal dialogue appears if you lose the fight.
+        //  normal dialogue appears if you lose the fight.
         NormalDialogDetector normal_dialogue_detector(env.console, env.console, stop_on_detected);
         ArcPhoneDetector arc_phone_detector(env.console, env.console, std::chrono::milliseconds(200), stop_on_detected);
         int ret = wait_until(
@@ -280,40 +280,40 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
             env.console.log_info("Our turn!", COLOR_BLUE);
             stats.turns++;
 
-            // User may want to switch the pokemon after some turns, to get more exp, or prevent if from
-            // fainting.
+            //  User may want to switch the pokemon after some turns, to get more exp, or prevent if from
+            //  fainting.
             if (POKEMON_ACTIONS.switch_pokemon(cur_pokemon, num_turns)){
                 env.console.log_info("Switch pokemon");
 
-                // Go to the switching pokemon screen:
+                //  Go to the switching pokemon screen:
                 pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
 
                 switch_cur_pokemon();
             }else{
-                // Choose move to use!
+                //  Choose move to use!
                 if (cur_pokemon == 0){
-                    // We collect the stat of move attempts of the first pokemon.
+                    //  We collect the stat of move attempts of the first pokemon.
                     stats.lead_move_attempts++;
                 }
 
-                // Press A to select moves
+                //  Press A to select moves
                 pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
                 context.wait_for_all_requests();
 
-                // Use move. 
-                // Use while loop to go to next move if the current move has no PP.
-                // No PP is detected by checking whether the pixels on the selected move menu item is still the same
-                // after about one second.
-                // Note: if the pokemon has no PP on any moves and results to Struggle, the fight animation should
-                // ensure we won't get the same pixels on the area that the move menu item would appear, so we won't
-                // get stuck in this while loop.
+                //  Use move. 
+                //  Use while loop to go to next move if the current move has no PP.
+                //  No PP is detected by checking whether the pixels on the selected move menu item is still the same
+                //  after about one second.
+                //  Note: if the pokemon has no PP on any moves and results to Struggle, the fight animation should
+                //  ensure we won't get the same pixels on the area that the move menu item would appear, so we won't
+                //  get stuck in this while loop.
                 MoveStyle style = POKEMON_ACTIONS.get_style(cur_pokemon, cur_move);
                 const bool check_move_success = true;
                 while (use_move(env.console, context, cur_pokemon, cur_move, style, check_move_success) == false){
-                    // We are still on the move selection screen. No PP.
+                    //  We are still on the move selection screen. No PP.
                     if (cur_move == 3){
-                        // Pokemon has zero PP on all moves. This should not happen as it will just use
-                        // Struggle.
+                        //  Pokemon has zero PP on all moves. This should not happen as it will just use
+                        //  Struggle.
                         env.console.log_error("No PP on all moves. Abort program.");
                         OperationFailedExceptionWithScreenshot::fire(
                             ErrorReportMode::SEND_ERROR_REPORT,
@@ -322,7 +322,7 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
                         );
                     }
                     
-                    // Go to the next move.
+                    //  Go to the next move.
                     pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
                     // env.console.context().wait_for_all_requests();
                     cur_move++;
@@ -333,7 +333,7 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
 
                 num_turns++;
                 pokemon_move_attempts[cur_pokemon]++;
-                // Check whether to stop battle
+                //  Check whether to stop battle
                 if (last_battle == false){
                     last_battle = POKEMON_ACTIONS.stop_battle(cur_pokemon, pokemon_move_attempts[cur_pokemon]);
                     if (last_battle){
@@ -360,7 +360,7 @@ bool IngoBattleGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
             env.update_stats();
 
             switch_cur_pokemon();
-        }else{ // ret is 4
+        }else{ //  ret is 4
             env.console.log_info("Battle finished.");
             break;
         }
@@ -390,7 +390,7 @@ void IngoBattleGrinder::program(SingleSwitchProgramEnvironment& env, ProControll
     //     return;
     // }
 
-    // pokemon index -> number of move attempts made so far
+    //  pokemon index -> number of move attempts made so far
     std::map<size_t, size_t> pokemon_move_attempts;
 
     while (true){

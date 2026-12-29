@@ -52,7 +52,7 @@ void SkipToFullMoon::program(SingleSwitchProgramEnvironment& env, ProControllerC
     require_player(env.console, context, BUTTON_LCLICK);
 
     while (true){
-        // Open menu
+        //  Open menu
         pbf_press_dpad(context, DPAD_UP, 160ms, 960ms);
         context.wait_for_all_requests();
 
@@ -67,27 +67,27 @@ void SkipToFullMoon::program(SingleSwitchProgramEnvironment& env, ProControllerC
         }
 
         if (compatibility == ItemCompatibility::COMPATIBLE){
-            // Ursaring can evolve, it's full moon now.
+            //  Ursaring can evolve, it's full moon now.
             break;
         }
 
-        // Do another time skip:
+        //  Do another time skip:
 
-        // Close menu
+        //  Close menu
         pbf_press_button(context, BUTTON_B, 160ms, 800ms);
-        // Character turn around to face the tent
+        //  Character turn around to face the tent
         pbf_move_left_joystick(context, {0, +1}, 160ms, 800ms);
-        // Press A to show the "how long do you rest" dialogue
+        //  Press A to show the "how long do you rest" dialogue
         pbf_press_button(context, BUTTON_A, 80ms, 800ms);
-        // Press A to show the time menu
+        //  Press A to show the time menu
         pbf_press_button(context, BUTTON_A, 80ms, 240ms);
-        // Move the selection to "Until nightfall"
+        //  Move the selection to "Until nightfall"
         pbf_press_dpad(context, DPAD_UP, 80ms, 240ms);
         pbf_press_dpad(context, DPAD_UP, 80ms, 400ms);
 
-        // Press A to sleep to next night
+        //  Press A to sleep to next night
         pbf_press_button(context, BUTTON_A, 160ms, 400ms);
-        // Sleeping
+        //  Sleeping
         pbf_wait(context, 8000ms);
         context.wait_for_all_requests();
 
@@ -102,7 +102,7 @@ void SkipToFullMoon::program(SingleSwitchProgramEnvironment& env, ProControllerC
         // if (ret != 0){
         //     std::cout << "ERROR! Cannot detect the dialogue ellipse" << std::endl;
         // }
-        // Press B to clear the "You Pokemon happy and healthy" dialogue.
+        //  Press B to clear the "You Pokemon happy and healthy" dialogue.
         // pbf_press_button(context, BUTTON_B, 160ms, 800ms);
 
 

@@ -18,10 +18,10 @@ enum class ItemCompatibility{
     INCOMPATIBLE,
 };
 
-// Detect whether an item can be used on the lead pokemon.
-// The game shows blue "Compatible" if it can be used, red "Incompatible" otherwise.
-// This function uses the color of the text to detect which one is shown.
-// Return ItemCompatibility::NONE if the detection fails.
+//  Detect whether an item can be used on the lead pokemon.
+//  The game shows blue "Compatible" if it can be used, red "Incompatible" otherwise.
+//  This function uses the color of the text to detect which one is shown.
+//  Return ItemCompatibility::NONE if the detection fails.
 ItemCompatibility detect_item_compatibility(const ImageViewRGB32& screen);
 
 

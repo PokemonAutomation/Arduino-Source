@@ -28,11 +28,11 @@ public:
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 
 private:
-    // The black screen when the dialog of "Everything went black!" appears
+    //  The black screen when the dialog of "Everything went black!" appears
     ImageFloatBox m_black_screen;
-    // The yellow arrow pointing to the white button on the "Everything went black!" dialog box.
+    //  The yellow arrow pointing to the white button on the "Everything went black!" dialog box.
     DialogYellowArrowDetector m_yellow_arrow_detector;
-    // The bottom white space of the "Return to Base Camp" button.
+    //  The bottom white space of the "Return to Base Camp" button.
     // ImageFloatBox m_return_camp_bottom;
 
     // ButtonDetector m_button_Y_detector;

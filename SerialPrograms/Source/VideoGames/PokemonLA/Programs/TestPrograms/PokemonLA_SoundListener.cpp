@@ -83,8 +83,8 @@ void SoundListener::program(SingleSwitchProgramEnvironment& env, CancellableScop
 
     std::unique_ptr<AudioInferenceCallback> detector;
     auto action = [&](float error_coefficient) -> bool{
-        // This lambda function will be called when the sound is detected.
-        // Its return will determine whether to stop the program:
+        //  This lambda function will be called when the sound is detected.
+        //  Its return will determine whether to stop the program:
         return STOP_ON_DETECTED_SOUND;
     };
 
@@ -119,8 +119,8 @@ void SoundListener::program(SingleSwitchProgramEnvironment& env, CancellableScop
 }
 
 
-// A function used to search for the alpha roar on LA audio dump.
-// But we didn't find the shiny sound :P
+//  A function used to search for the alpha roar on LA audio dump.
+//  But we didn't find the shiny sound :P
 void search_alpha_roar_from_audio_dump(){
 
     const size_t SAMPLE_RATE = 48000;
@@ -168,7 +168,7 @@ void search_alpha_roar_from_audio_dump(){
 
         os << "#W " << audio.num_windows() << " ";
 
-        // match!
+        //  match!
         float minScore = FLT_MAX;
         std::vector<AudioSpectrum> new_spectrums;
         size_t numStreamWindows = std::max(matcher.num_matched_windows(), audio.num_windows());
@@ -179,7 +179,7 @@ void search_alpha_roar_from_audio_dump(){
                 const float * freq = audio.get_window(audioIdx);
                 memcpy(freqVector.data(), freq, sizeof(float) * audio.num_frequencies());
             }else{
-                // add zero-freq window
+                //  add zero-freq window
             }
             new_spectrums.emplace_back(
                 audioIdx, SAMPLE_RATE,
@@ -187,7 +187,7 @@ void search_alpha_roar_from_audio_dump(){
             );
             float score = matcher.match(new_spectrums);
             minScore = std::min(score, minScore);
-        } // end audio Idx
+        } //  end audio Idx
 
         os << "dist " << minScore << std::endl;
         fout << os.str();

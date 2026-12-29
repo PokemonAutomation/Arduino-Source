@@ -47,7 +47,7 @@ const std::array<std::string, NUM_TIME_CHANGE_CHOICES> TIME_OF_DAY_NAMES = {
 char timeOfDayOneLetter(TimeOfDay time){
     switch (time){
     case TimeOfDay::NONE:
-        return 'S'; // "S"ame time, no change on time of day
+        return 'S'; //  "S"ame time, no change on time of day
     case TimeOfDay::MORNING:
         return 'M';
     case TimeOfDay::MIDDAY:

@@ -113,7 +113,7 @@ RamanasCombeeFinder:: RamanasCombeeFinder()
 void RamanasCombeeFinder::check_tree_no_stop(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     context.wait_for_all_requests();
     disable_shiny_sound(context);
-    // Throw pokemon
+    //  Throw pokemon
     pbf_press_button(context, BUTTON_ZR, 500ms, 1500ms);
     context.wait_for_all_requests();
     env.current_stats<RamanasCombeeFinder_Descriptor::Stats>().trees++;
@@ -306,11 +306,11 @@ void RamanasCombeeFinder::run_iteration(
         on_shiny_sound(env, env.console, context, SHINY_DETECTED_ENROUTE, shiny_coefficient);
     }else if (ret == 1){
         env.log_info("Character blacks out");
-        // black out.
+        //  black out.
         stats.blackouts++;
         env.update_stats();
         if (SAVE_DEBUG_VIDEO){
-            // Take a video to know why it blacks out
+            //  Take a video to know why it blacks out
             pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 2000ms);
             context.wait_for_all_requests();
         }

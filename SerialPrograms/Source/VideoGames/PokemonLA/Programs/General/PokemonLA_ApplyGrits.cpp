@@ -20,7 +20,7 @@ using namespace Pokemon;
 
 namespace{
 
-// For each grit item, how many levels it can increase:
+//  For each grit item, how many levels it can increase:
 const size_t grit_level_increase[4] = {3, 3, 3, 1};
 
 }
@@ -64,49 +64,49 @@ ApplyGrits::ApplyGrits()
 }
 
 void ApplyGrits::ApplyGritsOnOnePokemon(SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t pokemon_index){
-    // Start the function when the game is in the item menu, with cursor hovering over Grit Dust
-    // Grit Gravel, Grit Pebble and Grit Rock must be on the right side of Grit Dust, in the correct order.
+    //  Start the function when the game is in the item menu, with cursor hovering over Grit Dust
+    //  Grit Gravel, Grit Pebble and Grit Rock must be on the right side of Grit Dust, in the correct order.
 
     for (size_t grit_index = 0; grit_index < 4; grit_index++){
         
         if (grit_index > 0){
-            // Move to the next Grit item
+            //  Move to the next Grit item
             pbf_press_dpad(context, DPAD_RIGHT, 160ms, 400ms);
         }
 
-        // Press A to open the item menu of Grit Dust
+        //  Press A to open the item menu of Grit Dust
         pbf_press_button(context, BUTTON_A, 160ms, 400ms);
-        // Press A again to use the item
+        //  Press A again to use the item
         pbf_press_button(context, BUTTON_A, 160ms, 400ms);
 
-        // Move down the pokemon list
+        //  Move down the pokemon list
         for (size_t i = 0; i < pokemon_index; i++){
             pbf_press_dpad(context, DPAD_DOWN, 160ms, 640ms);
         }
 
-        // Select the pokemon
+        //  Select the pokemon
         pbf_press_button(context, BUTTON_A, 160ms, 640ms);
 
-        // For each of the size pokemon attributes: HP, Attack, Defense, Sp. Atk, Sp. Def, Speed
+        //  For each of the size pokemon attributes: HP, Attack, Defense, Sp. Atk, Sp. Def, Speed
         for (size_t attr_index = 0; attr_index < 6; attr_index++){
             if (attr_index > 0){
-                // Move to the next attribute
+                //  Move to the next attribute
                 pbf_press_dpad(context, DPAD_DOWN, 160ms, 400ms);
             }
             for (size_t i = 0; i < grit_level_increase[grit_index]; i++){
-                // One press to apply the Grit item
+                //  One press to apply the Grit item
                 pbf_press_button(context, BUTTON_A, 160ms, 800ms);
-                // Second press to clear the message box, whether it is applied successfully or not.
+                //  Second press to clear the message box, whether it is applied successfully or not.
                 pbf_press_button(context, BUTTON_A, 160ms, 800ms);
             }
         }
 
-        // Press B twice to back to item selection
+        //  Press B twice to back to item selection
         pbf_press_button(context, BUTTON_B, 160ms, 400ms);
         pbf_press_button(context, BUTTON_B, 160ms, 400ms);
     }
 
-    // Move back to hovering over Grit Dust
+    //  Move back to hovering over Grit Dust
     pbf_press_dpad(context, DPAD_LEFT, 160ms, 400ms);
     pbf_press_dpad(context, DPAD_LEFT, 160ms, 400ms);
     pbf_press_dpad(context, DPAD_LEFT, 160ms, 400ms);

@@ -35,22 +35,22 @@ public:
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 
 private:
-    // The upper bound of the transparent dark pokemon tab shown in lower left of the screen when focusing on
-    // one pokemon. It should the pokemon name, lv, gender, whether caught before, alpha status and shiny status.
+    //  The upper bound of the transparent dark pokemon tab shown in lower left of the screen when focusing on
+    //  one pokemon. It should the pokemon name, lv, gender, whether caught before, alpha status and shiny status.
     ImageFloatBox m_pokemon_tab_upper_bound;
     ImageFloatBox m_pokemon_tab_lower_bound;
     ImageFloatBox m_pokemon_tab_left_bound;
     ImageFloatBox m_pokemon_tab_right_bound;
 };
 
-// Read the pokemon details: name, alpha, shiny, gender from the focused tab.
+//  Read the pokemon details: name, alpha, shiny, gender from the focused tab.
 PokemonDetails read_focused_wild_pokemon_info(
     Logger& logger, VideoOverlay& overlay,
     const ImageViewRGB32& frame,
     Language language
 );
 
-// Detect the A button to know whether you can press A to change focus.
+//  Detect the A button to know whether you can press A to change focus.
 bool detect_change_focus(Logger& logger, VideoOverlay& overlay, const ImageViewRGB32& frame);
 
 

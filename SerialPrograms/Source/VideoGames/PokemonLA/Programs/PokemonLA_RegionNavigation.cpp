@@ -259,7 +259,7 @@ void goto_camp_from_jubilife(
     bool fresh_from_reset
 ){
     stream.overlay().add_log("Travel to " + std::string(MAP_REGION_NAMES[int(location.region)]));
-    // Move backwards and talk to guard to open the map.
+    //  Move backwards and talk to guard to open the map.
     context.wait_for_all_requests();
     open_travel_map_from_jubilife(env, stream, context, fresh_from_reset);
     context.wait_for(std::chrono::milliseconds(500));
@@ -302,13 +302,13 @@ void goto_camp_from_jubilife(
     mash_A_to_change_region(env, stream, context);
 
     if (location.warp_sub_slot == 0){
-        // The destination is a camp.
-        // No need to do a warp in the region.
+        //  The destination is a camp.
+        //  No need to do a warp in the region.
         return;
     }
 
-    // The destination is not a camp.
-    // It's a settlement or arena that requires another warp:
+    //  The destination is not a camp.
+    //  It's a settlement or arena that requires another warp:
 
     //  Open the map.
     pbf_press_button(context, BUTTON_MINUS, 160ms, 240ms);
@@ -574,18 +574,18 @@ void goto_Mai_from_camp(
 ){
     switch (camp){
     case Camp::FIELDLANDS_FIELDLANDS:
-        // 80 - 128, time - 400
+        //  80 - 128, time - 400
         pbf_move_left_joystick(context, {-0.336, -1}, 2400ms, 0ms);
         return;
     case Camp::MIRELANDS_MIRELANDS:
         pbf_move_left_joystick(context, {-1, +0.062}, 2480ms, 0ms);
         return;
     case Camp::COASTLANDS_BEACHSIDE:
-        // 255, 150 -170, 600 too long
+        //  255, 150 -170, 600 too long
         pbf_move_left_joystick(context, {+1, -0.291}, 4400ms, 0ms);
         return;
     case Camp::HIGHLANDS_HIGHLANDS:
-        // 255, 150 - 170
+        //  255, 150 - 170
         pbf_move_left_joystick(context, {+1, -0.291}, 2960ms, 0ms);
         return;
     case Camp::ICELANDS_SNOWFIELDS:

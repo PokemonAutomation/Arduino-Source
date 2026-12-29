@@ -26,7 +26,7 @@ void change_time_of_day_at_tent(
     Camp camp
 ){
     stream.overlay().add_log("Change time to " + std::string(TIME_OF_DAY_NAMES[int(target_time)]), COLOR_WHITE);
-    // Move to the tent
+    //  Move to the tent
     switch (camp)
     {
     case Camp::FIELDLANDS_FIELDLANDS:
@@ -74,7 +74,7 @@ void change_time_of_day_at_tent(
         break;
     }
 
-    // Press A to interact with tent
+    //  Press A to interact with tent
     pbf_press_button(context, BUTTON_A, 240ms, 240ms);
     context.wait_for_all_requests();
 
@@ -82,7 +82,7 @@ void change_time_of_day_at_tent(
     DialogYellowArrowDetector yellow_arrow_detector(stream.logger(), stream.overlay(), stop_on_detected);
 
     context.wait_for_all_requests();
-    // Wait for the dialog box to show up
+    //  Wait for the dialog box to show up
     int ret = wait_until(
         stream, context, std::chrono::seconds(5), {{yellow_arrow_detector}}
     );
@@ -94,12 +94,12 @@ void change_time_of_day_at_tent(
         );
     }
 
-    // Press A to clear the dialog box, and show the time menu
+    //  Press A to clear the dialog box, and show the time menu
     // pbf_wait(context, 40);
     pbf_press_button(context, BUTTON_A, 240ms, 640ms);
     stream.log_info("Change time of day to " + std::string(TIME_OF_DAY_NAMES[int(target_time)]));
 
-    // Move down the menu to find the target time
+    //  Move down the menu to find the target time
 
     int num_movements = (int)target_time;
     DpadPosition dpad_dir = DPAD_DOWN;
@@ -111,11 +111,11 @@ void change_time_of_day_at_tent(
         pbf_press_dpad(context, dpad_dir, 240ms, 560ms);
     }
 
-    // Press A to start resting
+    //  Press A to start resting
     pbf_press_button(context, BUTTON_A, 240ms, 800ms);
     context.wait_for_all_requests();
 
-    // Wait for the dialog box to show up
+    //  Wait for the dialog box to show up
     ret = wait_until(
         stream, context, std::chrono::seconds(30), {{yellow_arrow_detector}}
     );
@@ -127,7 +127,7 @@ void change_time_of_day_at_tent(
         );
     }
 
-    // Press A again to clear the dialog box
+    //  Press A again to clear the dialog box
     pbf_press_button(context, BUTTON_A, 240ms, 800ms);
 
     context.wait_for_all_requests();

@@ -42,11 +42,11 @@ public:
 
 
 
-// A program option about which pokemon to use which move styles during battle, and whether to switch out
-// after some turns.
-// This table option is used in IngoBattleGrinder program to set the action of each pokemon sent out to
-// battle.
-// The pokemon order is defined as the order they are sent onto the battle.
+//  A program option about which pokemon to use which move styles during battle, and whether to switch out
+//  after some turns.
+//  This table option is used in IngoBattleGrinder program to set the action of each pokemon sent out to
+//  battle.
+//  The pokemon order is defined as the order they are sent onto the battle.
 
 class BattlePokemonActionRow : public EditableTableRow{
 public:
@@ -65,19 +65,19 @@ class BattlePokemonActionTable : public EditableTableOption_t<BattlePokemonActio
 public:
     BattlePokemonActionTable();
 
-    // Get which style to use according to the info in the table.
-    // pokemon: pokemon index, usually at range [0, 5]
-    // move: move index, range [0, 3]
+    //  Get which style to use according to the info in the table.
+    //  pokemon: pokemon index, usually at range [0, 5]
+    //  move: move index, range [0, 3]
     MoveStyle get_style(size_t pokemon, size_t move) const;
 
-    // Whether to switch the pokemon at current turns.
-    // pokemon: pokemon index, usually at range [0, 5]
-    // num_turns: num turns passed so far since the pokemon is sent to the battle.
+    //  Whether to switch the pokemon at current turns.
+    //  pokemon: pokemon index, usually at range [0, 5]
+    //  num_turns: num turns passed so far since the pokemon is sent to the battle.
     bool switch_pokemon(size_t pokemon, size_t num_turns) const;
-    // Whether to stop battling after a certain number of move attempts are made on
-    // a pokemon.
-    // pokemon: pokemon index, usually at range [0, 5]
-    // num_move_attempts: number of move attempts made from this pokemon so far.
+    //  Whether to stop battling after a certain number of move attempts are made on
+    //  a pokemon.
+    //  pokemon: pokemon index, usually at range [0, 5]
+    //  num_move_attempts: number of move attempts made from this pokemon so far.
     bool stop_battle(size_t pokemon, size_t num_move_attempts) const;
 
 private:
@@ -89,15 +89,15 @@ private:
 
 
 
-// A program option used by MagikarpMoveGrinder. To easily grind pokemon moves against a Magikarp which
-// only knows Splash.
-// Each row in the table option sets which style the first move of a pokemon to use on the Magikarp.
-// Since it's most efficient to grind non-damaging moves on Magikarp, the program is designed to grind
-// only non-damaging moves. There are not many pokemon whose pokedex researches require grinding more
-// than one non-damaging moves, so the program only grinds one move (the first move) per pokemon.
-// The pokemon order is defined as the order they are sent onto the battle.
+//  A program option used by MagikarpMoveGrinder. To easily grind pokemon moves against a Magikarp which
+//  only knows Splash.
+//  Each row in the table option sets which style the first move of a pokemon to use on the Magikarp.
+//  Since it's most efficient to grind non-damaging moves on Magikarp, the program is designed to grind
+//  only non-damaging moves. There are not many pokemon whose pokedex researches require grinding more
+//  than one non-damaging moves, so the program only grinds one move (the first move) per pokemon.
+//  The pokemon order is defined as the order they are sent onto the battle.
 
-// Used by MagikarpMoveGrinder, for each pokemon, set what style the first move to use
+//  Used by MagikarpMoveGrinder, for each pokemon, set what style the first move to use
 class OneMoveBattlePokemonActionRow : public EditableTableRow{
 public:
     OneMoveBattlePokemonActionRow(EditableTableOption& parent_table);
@@ -113,8 +113,8 @@ public:
 
     size_t num_pokemon() const{ return current_rows(); }
 
-    // Get which style to use according to the info in the table.
-    // pokemon: pokemon index, range [0, 5]
+    //  Get which style to use according to the info in the table.
+    //  pokemon: pokemon index, range [0, 5]
     MoveStyle get_style(size_t pokemon);
 
 private:

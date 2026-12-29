@@ -263,7 +263,7 @@ bool BurmyFinder::check_tree(SingleSwitchProgramEnvironment& env, ProControllerC
 void BurmyFinder::check_tree_no_stop(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     context.wait_for_all_requests();
     disable_shiny_sound(context);
-    // Throw pokemon
+    //  Throw pokemon
     pbf_press_button(context, BUTTON_ZR, 500ms, 1500ms);
     context.wait_for_all_requests();
     env.current_stats<BurmyFinder_Descriptor::Stats>().trees++;
@@ -294,15 +294,15 @@ void BurmyFinder::go_to_height_camp(SingleSwitchProgramEnvironment& env, ProCont
     );
     if (ret == 0){
         env.log_warning("Warning: found inside a battle when trying to return to camp.");
-        // Unexpected battle during movement to camp
+        //  Unexpected battle during movement to camp
         if (SAVE_DEBUG_VIDEO){
-            // Take a video to know why it enters battle during return trip
+            //  Take a video to know why it enters battle during return trip
             pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 2000ms);
             context.wait_for_all_requests();
         }
-        // Finish battle
+        //  Finish battle
         handle_battle(env, context);
-        // Go back to camp
+        //  Go back to camp
         fast_travel_from_overworld(env, env.console, context, TravelLocations::instance().Fieldlands_Heights);
     }
 }
@@ -324,7 +324,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
         [&](ProControllerContext& context){
             switch (path){
             case 0:
-                //============ Tree 0=============//
+                //  ============ Tree 0=============//
                 env.console.log_info("Checking tree: 0");
                 pbf_move_left_joystick(context, {+1, +0.336}, 160ms, 500ms);
                 pbf_press_button(context, BUTTON_ZL, 160ms, 600ms);
@@ -337,7 +337,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 0;
                 check_tree_no_stop(env, context);
 
-                //============ Tree 1=============//
+                //  ============ Tree 1=============//
                 env.console.log_info("Checking tree: 1");
                 pbf_press_button(context, BUTTON_PLUS, 160ms, 1000ms);
                 pbf_move_left_joystick(context, {+1, +0.922}, 1000ms, 0ms);
@@ -350,7 +350,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 1;
                 check_tree_no_stop(env, context);
 
-                //============ Tree 2=============//
+                //  ============ Tree 2=============//
                 env.console.log_info("Checking tree: 2");
                 pbf_press_button(context, BUTTON_PLUS, 160ms, 800ms);
                 pbf_move_left_joystick(context, {+1, -0.016}, 1000ms, 0ms);
@@ -363,7 +363,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 2;
                 check_tree_no_stop(env, context);
 
-                //============ Tree 3=============//
+                //  ============ Tree 3=============//
                 env.console.log_info("Checking tree: 3");
                 pbf_press_button(context, BUTTON_PLUS, 160ms, 800ms);
                 pbf_move_left_joystick(context, {-1, +0.258}, 1000ms, 0ms);
@@ -376,7 +376,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 3;
                 break;
             case 1:
-                //============ Tree 4=============//
+                //  ============ Tree 4=============//
                 env.console.log_info("Checking tree: 4");
                 pbf_move_left_joystick(context, {+1, -0.291}, 160ms, 500ms);
                 pbf_press_button(context, BUTTON_ZL, 160ms, 500ms);
@@ -389,7 +389,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 4;
                 check_tree_no_stop(env, context);
 
-                //============ Tree 5=============//
+                //  ============ Tree 5=============//
                 env.console.log_info("Checking tree: 5");
                 pbf_press_button(context, BUTTON_PLUS, 160ms, 1000ms);
                 pbf_move_left_joystick(context, {+1, -0.488}, 1000ms, 0ms);
@@ -402,7 +402,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 5;
                 check_tree_no_stop(env, context);
 
-                //============ Tree 6=============//
+                //  ============ Tree 6=============//
                 env.console.log_info("Checking tree: 6");
                 pbf_press_button(context, BUTTON_PLUS, 160ms, 1000ms);
                 pbf_move_left_joystick(context, {-1, -0.016}, 1000ms, 0ms);
@@ -415,7 +415,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 6;
                 break;
             case 2:
-                //============ Tree 7=============//
+                //  ============ Tree 7=============//
                 env.console.log_info("Checking tree: 7");
                 pbf_move_left_joystick(context, {+0.409, -1}, 160ms, 500ms);
                 change_mount(env.console, context, MountState::BRAVIARY_ON);
@@ -428,7 +428,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 7;
                 check_tree_no_stop(env, context);
 
-                //============ Tree 8=============//
+                //  ============ Tree 8=============//
                 env.console.log_info("Checking tree: 8");
                 pbf_press_button(context, BUTTON_PLUS, 160ms, 1000ms);
                 pbf_move_left_joystick(context, {+1, -0.803}, 500ms, 500ms);
@@ -440,7 +440,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 8;
                 check_tree_no_stop(env, context);
 
-                //============ Tree 9=============//
+                //  ============ Tree 9=============//
                 env.console.log_info("Checking tree: 8");
                 pbf_press_button(context, BUTTON_PLUS, 160ms, 1000ms);
                 pbf_move_left_joystick(context, {-0.297, +1}, 500ms, 500ms);
@@ -453,7 +453,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 9;
                 check_tree_no_stop(env, context);
 
-                //============ Tree 10=============//
+                //  ============ Tree 10=============//
                 env.console.log_info("Checking tree: 10");
                 pbf_press_button(context, BUTTON_PLUS, 160ms, 1000ms);
                 pbf_move_left_joystick(context, {-1, -0.843}, 500ms, 500ms);
@@ -465,7 +465,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 10;
                 check_tree_no_stop(env, context);
 
-                //============ Tree 11=============//
+                //  ============ Tree 11=============//
                 env.console.log_info("Checking tree: 11");
                 pbf_press_button(context, BUTTON_PLUS, 160ms, 1000ms);
                 pbf_move_left_joystick(context, {+0.134, +1}, 500ms, 500ms);
@@ -478,7 +478,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 11;
                 break;
             case 3:
-                //============ Tree 12=============//
+                //  ============ Tree 12=============//
                 env.console.log_info("Checking tree: 12");
                 pbf_move_left_joystick(context, {+0.157, -1}, 160ms, 160ms);
                 change_mount(env.console, context, MountState::BRAVIARY_ON);
@@ -491,7 +491,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 12;
                 check_tree_no_stop(env, context);
 
-                //============ Tree 13=============//
+                //  ============ Tree 13=============//
                 env.console.log_info("Checking tree: 13");
                 pbf_move_left_joystick(context, {+0.157, +1}, 160ms, 160ms);
                 change_mount(env.console, context, MountState::BRAVIARY_ON);
@@ -503,7 +503,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 13;
                 check_tree_no_stop(env, context);
 
-                //============ Tree 14=============//
+                //  ============ Tree 14=============//
                 env.console.log_info("Checking tree: 14");
                 pbf_move_left_joystick(context, {+1, -0.213}, 160ms, 500ms);
                 pbf_press_button(context, BUTTON_ZL, 160ms, 500ms);
@@ -515,7 +515,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
                 last_checked_tree = 14;
                 check_tree_no_stop(env, context);
 
-                //============ Tree 15=============//
+                //  ============ Tree 15=============//
                 env.console.log_info("Checking tree: 15");
                 pbf_move_left_joystick(context, {+0.567, +1}, 160ms, 500ms);
                 pbf_press_button(context, BUTTON_ZL, 160ms, 500ms);
@@ -541,7 +541,7 @@ size_t BurmyFinder::grouped_path(SingleSwitchProgramEnvironment& env, ProControl
             tree_counter.tree[last_checked_tree]++;
         }
     }else{
-        // Check last tree
+        //  Check last tree
         if (check_tree(env, context)){
             tree_counter.tree[last_checked_tree]++;
         }
@@ -806,11 +806,11 @@ void BurmyFinder::run_iteration(
         on_shiny_sound(env, env.console, context, SHINY_DETECTED_ENROUTE, shiny_coefficient);
     }else if (ret == 1){
         env.log_info("Character blacks out");
-        // black out.
+        //  black out.
         stats.blackouts++;
         env.update_stats();
         if (SAVE_DEBUG_VIDEO){
-            // Take a video to know why it blacks out
+            //  Take a video to know why it blacks out
             pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 2000ms);
             context.wait_for_all_requests();
         }

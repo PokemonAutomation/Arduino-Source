@@ -53,11 +53,11 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 private:
-    // Helper methods
+    //  Helper methods
     void select_starting_location(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
     void talk_to_box_npc(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
-    // Location selection
+    //  Location selection
     EnumDropdownOption<StartingLocation> STARTING_LOCATION;
 
     SimpleIntegerOption<uint16_t> NUM_BOXES;

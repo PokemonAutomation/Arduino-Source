@@ -98,7 +98,7 @@ PostMMOSpawnReset::PostMMOSpawnReset()
 void PostMMOSpawnReset::run_iteration(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     PostMMOSpawnReset_Descriptor::Stats& stats = env.current_stats<PostMMOSpawnReset_Descriptor::Stats>();
 
-    // From game to Switch Home
+    //  From game to Switch Home
     pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY0);
     {
         float shiny_coefficient = 1.0;
@@ -115,7 +115,7 @@ void PostMMOSpawnReset::run_iteration(SingleSwitchProgramEnvironment& env, ProCo
                 reset_game_from_home(env, env.console, context);
                 env.console.log_info("Entered game! Checking shiny sound...");
 
-                // forward portion
+                //  forward portion
                 if (TURN_DURATION0.get() > 0ms){
                     pbf_move_right_joystick(context, {+1, 0}, TURN_DURATION0, 0ms);
                 }else if (TURN_DURATION0.get() < 0ms){
@@ -156,10 +156,10 @@ void PostMMOSpawnReset::program(SingleSwitchProgramEnvironment& env, ProControll
             stats.errors++;
             e.send_recoverable_error_notif_and_telemetry_report(env, NOTIFICATION_ERROR_RECOVERABLE);
 
-            // run_iteration() restarts the game first then listens to shiny sound.
+            //  run_iteration() restarts the game first then listens to shiny sound.
             // If there is any error generated when the game is running and is caught here,
             // we just do nothing to handle the error as in the next iteration of run_iteration()
-            // the game will be immediately restarted.
+            //  the game will be immediately restarted.
         }
     }
 
