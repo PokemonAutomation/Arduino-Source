@@ -811,6 +811,8 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiUniforms_Tests.h
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiWidget.cpp
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiWidget.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoSourceRhiDisplay.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoSourceRhiDisplay.h
     Source/CommonFramework/VideoPipeline/CameraInfo.cpp
     Source/CommonFramework/VideoPipeline/CameraInfo.h
     Source/CommonFramework/VideoPipeline/CopiedYUVFrame.cpp
