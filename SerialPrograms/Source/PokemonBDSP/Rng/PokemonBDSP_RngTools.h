@@ -74,6 +74,16 @@ BlinkRecovery recover_state_or_find_eyes_again(
 //  The player's eye in the overworld.
 std::vector<BdspEyeTemplate> player_eye(const ImageFloatBox& eye_box);
 
+//  Have the user draw the eye box with "draw_box", then wait for the player to hold still in it.
+//  If that never happens, the box may be in the wrong place, so ask again, up to a few times.
+//  "eye_box" is set to the box drawn.
+bool draw_steady_eye_box(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    const std::function<ImageFloatBox()>& draw_box,
+    const BlinkSceneConfig& scene, const std::string& scene_name,
+    ImageFloatBox& eye_box
+);
+
 //  In the overworld, open the registered item menu so the idle animations stop,
 //  and wait for the player to hold still.
 //  "eye_box" is around the player's eye.
@@ -85,9 +95,15 @@ bool open_player_blinks(
     double minimum_steadiness = BlinkSceneConfig().minimum_steadiness
 );
 
+//  With the registered item menu's last B press to come,
+//  close the menu and press A to talk to the Pokemon next to the player.
+//  The A press comes 1000ms after this starts.
+void close_menu_and_talk(ProControllerContext& context, DpadPosition toward_pokemon);
+
 //  In the overworld, start watching the player's eye.
-//  "draw_box", if set, runs once the player is holding still
+//  "draw_box", if set, runs once the dialogue box is up
 //  and returns the box to use instead of "eye_box".
+//  "eye_box" is not checked then, since it may be in the wrong place.
 //  "other_eyes" are watched too, after the player's.
 bool start_eye_watcher(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,

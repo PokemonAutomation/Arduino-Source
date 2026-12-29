@@ -1818,6 +1818,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RoamerNavigation.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RoamerRng.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RoamerRng.h
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_SecretBaseNavigation.cpp
+    Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_SecretBaseNavigation.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterNavigation.cpp
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterNavigation.h
     Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StarterRng.cpp

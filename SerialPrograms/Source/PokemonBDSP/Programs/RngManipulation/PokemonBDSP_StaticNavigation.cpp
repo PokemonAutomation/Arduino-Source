@@ -5,7 +5,6 @@
  */
 
 #include <chrono>
-#include "Common/Cpp/PrettyPrint.h"
 #include "CommonTools/VisualDetector.h"
 #include "CommonTools/Async/InferenceRoutines.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
@@ -34,18 +33,10 @@ bool walk_to_static_pokemon(
         return false;
     }
 
-    ScreenFade fade = encounter.entrance_fade;
-    if (!walk_until_faded(env.console, context, {0, +1}, fade)){
-        failure = "the screen never faded at the entrance";
+    if (!walk_to_next_area(env.console, context, {0, +1}, encounter.entrance_fade)){
+        failure = "could not enter the " + STRING_POKEMON + "'s area";
         return false;
     }
-    WallClock faded_time = current_time();
-    double faded_seconds = wait_until_shown(env.console, context, faded_time, fade);
-    if (faded_seconds < 0){
-        failure = "the screen stayed faded at the entrance";
-        return false;
-    }
-    env.log_debug("The " + STRING_POKEMON + "'s area showed " + tostr_default(faded_seconds) + "s after the screen faded.");
 
     for (const StaticEncounterStep& step : encounter.walk_to_pokemon){
         pbf_press_dpad(context, step.direction, step.hold, step.release);
@@ -90,7 +81,6 @@ bool step_up_to_static_pokemon(
     env.log_info("Stepped up to the " + STRING_POKEMON + ".", COLOR_BLUE);
     return true;
 }
-
 
 
 }

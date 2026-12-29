@@ -70,13 +70,13 @@ RngStopConditionsOption::RngStopConditionsOption(const std::string& description,
 {}
 
 
-RngEyeBoxOption::RngEyeBoxOption(std::string label)
+RngEyeBoxOption::RngEyeBoxOption(std::string label, ImageFloatBox box)
     : BoxOption(
         std::move(label),
         LockMode::LOCK_WHILE_RUNNING,
         BoxOption::EnableMode::ALWAYS_ENABLED,
         false,
-        {0.475, 0.440, 0.025, 0.045},
+        box,
         false       //  Most users draw the box instead.
     )
 {

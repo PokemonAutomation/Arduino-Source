@@ -9,7 +9,6 @@
 #include <optional>
 #include <vector>
 #include "Common/Cpp/Exceptions.h"
-#include "CommonFramework/StaticGlobals.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
@@ -72,12 +71,6 @@ StaticRng::StaticRng()
     , USE_EYE_BOX("Eye Box Ready")
     , BALL_SELECT("master-ball")
     , ADVANCES_CORRECTION(-100, 60)
-    , KEEP_GOING_AFTER_HIT(
-        "<b>Keep going after a hit:</b> (developer mode)<br>"
-        "Any shiny is lost on the reset.",
-        LockMode::LOCK_WHILE_RUNNING,
-        false
-    )
     , GO_HOME_WHEN_DONE(false)
     , NOTIFICATION_HIT("Static Target Hit")
     , NOTIFICATION_SHINY("Shiny found")
@@ -88,7 +81,7 @@ StaticRng::StaticRng()
         &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
-    , m_aimer(EYE_BOX, DRAW_EYE_BOX, USE_EYE_BOX, COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY)
+    , m_aimer(DRAW_EYE_BOX, USE_EYE_BOX, COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY)
 {
     PA_ADD_OPTION(LANGUAGE);
     PA_ADD_OPTION(POKEMON);
@@ -106,9 +99,6 @@ StaticRng::StaticRng()
     PA_ADD_OPTION(TARGET_DISPLAY);
     PA_ADD_OPTION(MAX_RESETS);
     PA_ADD_OPTION(DEX_SEARCH_ADVANCES);
-    if (STATIC_GLOBALS.DEVELOPER_MODE){
-        PA_ADD_OPTION(KEEP_GOING_AFTER_HIT);
-    }
     PA_ADD_OPTION(TAKE_VIDEO);
     PA_ADD_OPTION(GO_HOME_WHEN_DONE);
     PA_ADD_OPTION(NOTIFICATIONS);
@@ -124,10 +114,6 @@ void StaticRng::on_config_value_changed(void*){
     );
 }
 
-
-uint8_t StaticRng::synchronize_nature() const{
-    return SYNCHRONIZE_NATURE.lead(LEAD_SYNCHRONIZE).synchronize_nature;
-}
 
 BdspAttemptOutcome StaticRng::check_outcome(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, StaticEncounterAimer::Attempt& attempt
@@ -153,11 +139,6 @@ BdspAttemptOutcome StaticRng::check_outcome(
 }
 
 
-bool StaticRng::keep_going_after_hit() const{
-    return STATIC_GLOBALS.DEVELOPER_MODE && KEEP_GOING_AFTER_HIT;
-}
-
-
 BdspAttemptOutcome StaticRng::run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     reset_displays(COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY);
 
@@ -180,21 +161,18 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     if (encounter == nullptr){
         throw InternalProgramError(&env.logger(), PA_CURRENT_FUNCTION, "No encounter is set up for this target.");
     }
-    m_aimer.reset_run(*encounter, synchronize_nature(), DEX_SEARCH_ADVANCES, ADVANCES_CORRECTION);
+    m_aimer.reset_run(
+        *encounter, EYE_BOX,
+        SYNCHRONIZE_NATURE.lead(LEAD_SYNCHRONIZE).synchronize_nature,
+        DEX_SEARCH_ADVANCES, ADVANCES_CORRECTION
+    );
 
     ResetLoopConfig loop;
     loop.max_resets = MAX_RESETS;
     loop.advancer = &m_aimer.advancer();
     bool hit = run_reset_loop(
         env, context, loop, stats.resets, stats.errors,
-        [&]{
-            BdspAttemptOutcome outcome = run_attempt(env, context);
-            if (outcome == BdspAttemptOutcome::Hit && keep_going_after_hit()){
-                env.log_info("Hit. Keeping going to collect more attempts.", COLOR_BLUE);
-                return BdspAttemptOutcome::Missed;
-            }
-            return outcome;
-        }
+        [&]{ return run_attempt(env, context); }
     );
 
     env.update_stats();

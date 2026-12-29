@@ -152,9 +152,7 @@ static bool walk_through_door(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const JoystickPosition& direction
 ){
-    if (!walk_until_faded(env.console, context, direction)
-        || wait_until_shown(env.console, context, current_time()) < 0
-    ){
+    if (!walk_to_next_area(env.console, context, direction)){
         return false;
     }
     pbf_wait(context, 500ms);

@@ -10,7 +10,6 @@
 #include <string>
 #include <vector>
 #include "Common/Cpp/Exceptions.h"
-#include "CommonFramework/StaticGlobals.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
@@ -18,6 +17,7 @@
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTargets.h"
 #include "PokemonBDSP_RoamerNavigation.h"
 #include "PokemonBDSP_RoamerRng.h"
+#include "PokemonBDSP_SecretBaseNavigation.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -66,22 +66,14 @@ std::unique_ptr<StatsTracker> RoamerRng_Descriptor::make_stats() const{
 
 RoamerRng::RoamerRng()
     : POKEMON(
-        "<b>" + STRING_POKEMON + ":</b><br>"
-        "Save the game outside Mesprit's cave, with the Marking Map app selected on the Pok\u00e9tch.<br>"
-        "Repels must be the first item in the Other Items pocket.<br>"
-        "The lead must be stronger than the wild " + STRING_POKEMON + " on Route 202, but no higher than level 50.",
-        std::vector<std::string>{"mesprit"},
+        "<b>" + STRING_POKEMON + ":</b>",
+        std::vector<std::string>{"mesprit", "cresselia"},
         "mesprit"
     )
+    , SECRET_BASE_EYE_BOX("Eye Box (Secret Base)", SECRET_BASE_DEFAULT_EYE_BOX)
     , USE_EYE_BOX("Eye Box Ready")
     , BALL_SELECT("master-ball")
     , ADVANCES_CORRECTION(-100, 60)
-    , KEEP_GOING_AFTER_HIT(
-        "<b>Keep going after a hit:</b> (developer mode)<br>"
-        "Any shiny is lost on the reset.",
-        LockMode::LOCK_WHILE_RUNNING,
-        false
-    )
     , GO_HOME_WHEN_DONE(false)
     , NOTIFICATION_HIT("Roaming Target Hit")
     , NOTIFICATION_SHINY("Shiny found")
@@ -92,7 +84,7 @@ RoamerRng::RoamerRng()
         &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
-    , m_aimer(EYE_BOX, DRAW_EYE_BOX, USE_EYE_BOX, COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY)
+    , m_aimer(DRAW_EYE_BOX, USE_EYE_BOX, COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY)
 {
     PA_ADD_OPTION(LANGUAGE);
     PA_ADD_OPTION(POKEMON);
@@ -102,6 +94,7 @@ RoamerRng::RoamerRng()
     PA_ADD_OPTION(DRAW_EYE_BOX);
     PA_ADD_OPTION(USE_EYE_BOX);
     PA_ADD_OPTION(EYE_BOX);
+    PA_ADD_OPTION(SECRET_BASE_EYE_BOX);
     PA_ADD_OPTION(BALL_SELECT);
     PA_ADD_OPTION(ADVANCES_CORRECTION);
     PA_ADD_OPTION(AUTO_CORRECT);
@@ -110,35 +103,45 @@ RoamerRng::RoamerRng()
     PA_ADD_OPTION(TARGET_DISPLAY);
     PA_ADD_OPTION(MAX_RESETS);
     PA_ADD_OPTION(DEX_SEARCH_ADVANCES);
-    if (STATIC_GLOBALS.DEVELOPER_MODE){
-        PA_ADD_OPTION(KEEP_GOING_AFTER_HIT);
-    }
     PA_ADD_OPTION(TAKE_VIDEO);
     PA_ADD_OPTION(GO_HOME_WHEN_DONE);
     PA_ADD_OPTION(NOTIFICATIONS);
 
+    POKEMON.add_listener(*this);
     LEAD_SYNCHRONIZE.add_listener(*this);
     RoamerRng::on_config_value_changed(this);
 }
 
 
+bool RoamerRng::is_cresselia() const{
+    return POKEMON.slug() == "cresselia";
+}
+
 void RoamerRng::on_config_value_changed(void*){
     SYNCHRONIZE_NATURE.set_visibility(
         LEAD_SYNCHRONIZE ? ConfigOptionState::ENABLED : ConfigOptionState::HIDDEN
     );
+    //  Cresselia's eye box is for the secret base, where the camera is much closer.
+    bool secret_base = is_cresselia();
+    EYE_BOX.set_visibility(secret_base ? ConfigOptionState::HIDDEN : ConfigOptionState::ENABLED);
+    SECRET_BASE_EYE_BOX.set_visibility(secret_base ? ConfigOptionState::ENABLED : ConfigOptionState::HIDDEN);
 }
 
 
 bool RoamerRng::meet_roamer(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, std::string& failure
 ){
-    if (!leave_mesprit_cave(env, context, failure)){
+    bool cresselia = is_cresselia();
+    if (cresselia
+        ? !leave_cresselia_clearing(env, context, failure)
+        : !leave_mesprit_cave(env, context, failure)
+    ){
         return false;
     }
     if (!show_small_poketch(env, context, failure)){
         return false;
     }
-    FlyFrom from = FlyFrom::LakeVerity;
+    FlyFrom from = cresselia ? FlyFrom::CanalaveCity : FlyFrom::LakeVerity;
     while (true){
         if (!fly_to_sandgem_town(env, context, from, failure)
             || !walk_to_route_202(env, context, failure)
@@ -210,7 +213,9 @@ void RoamerRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         throw InternalProgramError(&env.logger(), PA_CURRENT_FUNCTION, "No encounter is set up for this target.");
     }
     m_aimer.reset_run(
-        *encounter, SYNCHRONIZE_NATURE.lead(LEAD_SYNCHRONIZE).synchronize_nature,
+        *encounter,
+        is_cresselia() ? SECRET_BASE_EYE_BOX : EYE_BOX,
+        SYNCHRONIZE_NATURE.lead(LEAD_SYNCHRONIZE).synchronize_nature,
         DEX_SEARCH_ADVANCES, ADVANCES_CORRECTION
     );
 
@@ -219,14 +224,7 @@ void RoamerRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     loop.advancer = &m_aimer.advancer();
     bool hit = run_reset_loop(
         env, context, loop, stats.resets, stats.errors,
-        [&]{
-            BdspAttemptOutcome outcome = run_attempt(env, context);
-            if (outcome == BdspAttemptOutcome::Hit && STATIC_GLOBALS.DEVELOPER_MODE && KEEP_GOING_AFTER_HIT){
-                env.log_info("Hit. Continuing, to collect more attempts.", COLOR_BLUE);
-                return BdspAttemptOutcome::Missed;
-            }
-            return outcome;
-        }
+        [&]{ return run_attempt(env, context); }
     );
 
     env.update_stats();

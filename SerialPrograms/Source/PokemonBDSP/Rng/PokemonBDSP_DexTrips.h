@@ -33,7 +33,7 @@ namespace PokemonBDSP{
 //  Scrolling the Pokedex list from one end to the other advances the RNG many times,
 //  which reaches far-off targets sooner than waiting for blinks.
 
-//  From the overworld, open the Pokedex list. The Pokedex must be in the menu.
+//  From the overworld, open the Pokedex list, for the Sinnoh Pokedex. The Pokedex must be in the menu.
 bool open_pokedex(VideoStream& stream, ProControllerContext& context);
 
 //  With the list open, scroll from one end to the other "passes" times.
@@ -137,7 +137,7 @@ struct TripResult{
     int64_t added = 0;          //  how many advances the trip added on top of the blinks
     double seconds = 0;         //  how long the scrolling or the steps took
     size_t passes = 0;          //  Pokedex scrolls: how many passes were made
-    size_t moves = 0;           //  Pokedex scrolls: how many moves down to the step pair
+    size_t moves = 0;           //  Pokedex trips: how many moves down to the step pair
 };
 
 //  The button presses of a Pokedex trip, from leaving the blinks to closing the Pokedex.
@@ -145,7 +145,7 @@ struct TripResult{
 struct DexTripPresses{
     WallClock left_at{};        //  when the blinks were left
     size_t passes = 0;          //  scrolls: how many passes were made
-    size_t moves = 0;           //  scrolls: how many moves down to the step pair
+    size_t moves = 0;           //  how many moves down to the step pair
     double seconds = 0;         //  how long the scrolling or the steps took
     std::string failure_reason;
 };
@@ -187,7 +187,8 @@ TripResult dex_scroll_trip(
 //  open the Pokedex and move the cursor between two entries next to each other "steps" times,
 //  waiting "step_wait" after each move, then come back and find the state again,
 //  looking up to "search_margin" advances past the blinks alone.
-//  The cursor must already be on one of the two, and "on_first" says which: true for the upper one.
+//  If the cursor is not on a seen entry with another next to it, it is first moved down to one.
+//  "on_first" says which of the two the cursor is on: true for the upper one.
 //  It is updated for where the cursor ends up.
 TripResult dex_step_trip(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,

@@ -27,6 +27,16 @@ struct StaticEncounterStep{
     Milliseconds release;
 };
 
+//  Where the state is found at the start of an attempt.
+enum class StaticRecoveryPlace{
+    //  Outside the Pokemon's area, where the game was saved.
+    Outside,
+    //  In the player's secret base.
+    //  The game was saved in the Grand Underground, below the base's entrance,
+    //  and going up from there leads to just outside the Pokemon's area.
+    SecretBase,
+};
+
 //  How the encounter is started from where the blinks are watched.
 enum class StaticInteraction{
     //  Press A to talk to the Pokemon.
@@ -36,6 +46,9 @@ enum class StaticInteraction{
     //  The player's eye can't be seen afterward, so the press is timed from the blinks before the step.
     //  A dialogue box comes up, which takes one A press before the one that starts the battle.
     StepUp,
+    //  Turn up to the Pokemon and press A to talk to it, and that press is the timed one.
+    //  It is timed from the blinks before closing the menu.
+    TimedTalk,
 };
 
 //  What Static RNG and Roaming Legendary RNG need to know about where one target is met.
@@ -50,9 +63,11 @@ struct StaticEncounter{
     uint8_t humanoids;
     uint8_t pokemon;
 
+    StaticRecoveryPlace recovery_place;
+
     //  How alike the player's eye must look from one check to the next to be holding still outside.
-    //  Lower when something moves near the eye.
-    double outside_eye_steadiness;
+    //  Lower when something moves near the eye. Not used for the secret base.
+    double outside_eye_steadiness = 0.85;
 
     //  The color the screen fades to on entering the Pokemon's area.
     ScreenFade entrance_fade;
@@ -61,33 +76,30 @@ struct StaticEncounter{
 
     //  The player's eye near the Pokemon, with the registered item's dialogue box up.
     ImageFloatBox beside_eye_box;
-    //  How alike the player's eye must look from one check to the next to be holding still.
-    //  Lower when something moves near the eye.
-    double eye_steadiness;
+    //  The same as "outside_eye_steadiness", near the Pokemon.
+    double eye_steadiness = 0.85;
 
     StaticInteraction interaction;
     //  How long before the press to start the interaction.
+    //  For TimedTalk, how long before the press to stop watching the blinks.
     double interact_ahead_seconds;
 
-    //  The rest of the interaction values are for Talk only.
+    //  The next three values are for Talk only.
 
-    //  Set if the camera moves to the Pokemon when interacting, so the player's eye can't be seen.
-    //  The Pokemon's own eye is watched in "interacting_search_box" instead,
-    //  and "interacting_eye_box" is not used.
-    bool watch_pokemon_eye;
+    //  Set if the player's eye can't be seen after interacting.
+    //  The Pokemon's own eye is watched in "interacting_search_box" instead.
+    bool watch_pokemon_eye = false;
+    //  The player's eye after interacting, when the camera zooms in. Not used with "watch_pokemon_eye".
+    ImageFloatBox interacting_eye_box{0, 0, 0, 0};
+    //  A larger box that the eye is found and followed in, since it sways more when zoomed.
+    ImageFloatBox interacting_search_box{0, 0, 0, 0};
 
-    //  The player's eye after interacting with the Pokemon.
-    //  The camera zooms in when interacting, so the eye moves and grows.
-    ImageFloatBox interacting_eye_box;
-    //  A larger box around it that the eye is found and followed in, since it sways more when zoomed.
-    ImageFloatBox interacting_search_box;
-
-    //  The rolls closing the menu and interacting add, such as by an idle animation while the camera zooms in.
-    //  Until the blinks settle it, each count from the least to the most is as likely,
-    //  or none at all with "interact_none_chance", for when no idle animation plays.
-    uint32_t interact_least_rolls;
-    uint32_t interact_most_rolls;
-    double interact_none_chance;
+    //  The rolls the interaction adds: any count from the least to the most,
+    //  or none at all with "interact_none_chance".
+    //  For Talk, later blinks settle the count.
+    uint32_t interact_least_rolls = 0;
+    uint32_t interact_most_rolls = 0;
+    double interact_none_chance = 0;
 
     //  Advances from the timed A press to the Pokemon being made.
     uint64_t start_advances;

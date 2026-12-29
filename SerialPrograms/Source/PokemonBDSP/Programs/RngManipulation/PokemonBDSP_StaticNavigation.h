@@ -33,7 +33,6 @@ bool step_up_to_static_pokemon(
 );
 
 
-
 }
 }
 }

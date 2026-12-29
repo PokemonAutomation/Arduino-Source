@@ -10,7 +10,6 @@
 #include "Common/Cpp/PrettyPrint.h"
 #include "CommonTools/Async/InferenceRoutines.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
-#include "NintendoSwitch/Commands/NintendoSwitch_Commands_Superscalar.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.h"
@@ -123,9 +122,24 @@ bool TargetAdvancer::watch_player_eye(
         env, context, eye_box, draw, m_watchers, m_callbacks, failure, m_other_eyes, minimum_steadiness
     )){
         m_failure = "could not watch the player's eye: " + failure;
+        if (draw_box){
+            //  The box that was drawn did not work, so ask again next time.
+            m_eye_box_drawn = false;
+        }
         return false;
     }
     return true;
+}
+
+void TargetAdvancer::draw_eye_box(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    BoxOption& eye_box, BoxConfirmButton& use_box
+){
+    wait_for_drawn_box(
+        env.logger(), env.console.overlay(), context,
+        eye_box, use_box, std::chrono::minutes(10)
+    );
+    m_eye_box_drawn = true;
 }
 
 bool TargetAdvancer::watch_player_eye(
@@ -136,11 +150,7 @@ bool TargetAdvancer::watch_player_eye(
     std::function<ImageFloatBox()> draw_box;
     if (draw && !m_eye_box_drawn){
         draw_box = [&](){
-            wait_for_drawn_box(
-                env.logger(), env.console.overlay(), context,
-                eye_box, use_box, std::chrono::minutes(10)
-            );
-            m_eye_box_drawn = true;
+            draw_eye_box(env, context, eye_box, use_box);
             return (ImageFloatBox)eye_box;
         };
     }
@@ -219,6 +229,45 @@ bool TargetAdvancer::start_attempt(
     reset_attempt();
     return watch_player_eye(env, context, eye_box, draw, use_box, minimum_steadiness)
         && solve_state(env, context, config);
+}
+
+bool TargetAdvancer::start_attempt(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    BoxOption& eye_box, bool draw, BoxConfirmButton& use_box, const TargetAdvancerConfig& config,
+    const BlinkSceneConfig& scene, const std::string& scene_name
+){
+    reset_attempt();
+    m_minimum_steadiness = scene.minimum_steadiness;
+    m_eye_box = eye_box;
+    bool still;
+    bool drawing = draw && !m_eye_box_drawn;
+    if (drawing){
+        //  The old box may be in the wrong place, so it is not checked before drawing.
+        still = draw_steady_eye_box(
+            env, context,
+            [&]{
+                draw_eye_box(env, context, eye_box, use_box);
+                return (ImageFloatBox)eye_box;
+            },
+            scene, scene_name, m_eye_box
+        );
+    }else{
+        still = wait_for_blink_scene(env, context, player_eye(m_eye_box), scene, scene_name);
+    }
+    std::vector<BdspEyeTemplate> eyes = player_eye(m_eye_box);
+    std::string failure;
+    if (!still){
+        m_failure = "the player never held still for the blinks";
+    }else if (!watch_eyes(env, context, eyes, m_watchers, m_callbacks, failure)){
+        m_failure = "could not watch the player's eye: " + failure;
+    }else{
+        return solve_state(env, context, config);
+    }
+    if (drawing){
+        //  The box that was drawn did not work, so ask again next time.
+        m_eye_box_drawn = false;
+    }
+    return false;
 }
 
 
@@ -576,7 +625,14 @@ void TargetAdvancer::record_dex_trip(
 ){
     if (plan.kind == DexPlan::Kind::Scroll){
         m_dex.record_scroll(logger, passes, moves, added, seconds);
-    }else if (!m_dex.open_measured()){
+        return;
+    }
+    //  Moving to the step pair adds an unknown amount, so such a trip can't be used as a measurement.
+    //  The Pokedex keeps its place, so the next trip starts on the pair.
+    if (moves > 0){
+        return;
+    }
+    if (!m_dex.open_measured()){
         m_dex.record_open(logger, added, trip_seconds);
     }else if (!m_dex.steps_measured()){
         m_dex.record_steps(logger, plan.count, added, seconds);
@@ -718,15 +774,7 @@ bool TargetAdvancer::static_interact(
 
     context.wait_for_all_requests();
     WallClock began = current_time();
-    //  The last B press closes the menu.
-    //  Hold toward the Pokemon over it and until after the A press, so no idle animation starts in between.
-    //  This only walks into the Pokemon.
-    //  Presses are only sent once something comes after them, so the whole sequence is queued at once.
-    //  An A press while the box is still up would only close it, so A comes 800ms after B.
-    ssf_press_dpad(context, toward_pokemon, 200ms, 1500ms, 0ms);
-    ssf_press_button(context, BUTTON_B, 800ms, 80ms, 0ms);
-    ssf_press_button(context, BUTTON_A, 0ms, 80ms, 0ms);
-    pbf_wait(context, 500ms);
+    close_menu_and_talk(context, toward_pokemon);
     //  Check that the box closed.
     DetectorToFinder<ShortDialogDetector> closed(
         "ShortDialogClosed", DetectorToFinder<ShortDialogDetector>::FinderType::GONE, 100ms

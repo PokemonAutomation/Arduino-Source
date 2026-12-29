@@ -57,7 +57,10 @@ public:
 
 class RngEyeBoxOption : public BoxOption{
 public:
-    RngEyeBoxOption(std::string label = "Eye Box");
+    RngEyeBoxOption(
+        std::string label = "Eye Box",
+        ImageFloatBox box = {0.475, 0.440, 0.025, 0.045}
+    );
 };
 
 class RngDrawEyeBoxOption : public BooleanCheckBoxOption{

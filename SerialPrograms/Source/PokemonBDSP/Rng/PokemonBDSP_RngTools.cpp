@@ -15,6 +15,7 @@
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "CommonTools/Async/InferenceRoutines.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
+#include "NintendoSwitch/Commands/NintendoSwitch_Commands_Superscalar.h"
 #include "Pokemon/Pokemon_Notification.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "Pokemon/Pokemon_Xorshift128.h"
@@ -133,9 +134,29 @@ static void open_registered_items(ProControllerContext& context){
     pbf_move_left_joystick(context, {0, +1}, 100ms, 100ms);
 }
 
-bool open_player_blinks(
+bool draw_steady_eye_box(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const ImageFloatBox& eye_box,
+    const std::function<ImageFloatBox()>& draw_box,
+    const BlinkSceneConfig& scene, const std::string& scene_name,
+    ImageFloatBox& eye_box
+){
+    for (size_t tries = 0; tries < 3; tries++){
+        if (tries > 0){
+            env.log_warning("Nothing held still in the eye box. Draw it again.");
+        }
+        eye_box = draw_box();
+        if (wait_for_blink_scene(env, context, player_eye(eye_box), scene, scene_name)){
+            return true;
+        }
+    }
+    return false;
+}
+
+//  open_player_blinks(), waiting for "eyes" to hold still.
+//  With no eyes, this only waits for the dialogue box.
+static bool open_blinks(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    const std::vector<BdspEyeTemplate>& eyes,
     double minimum_steadiness
 ){
     BlinkSceneConfig scene = dialog_blink_scene(5);
@@ -148,7 +169,7 @@ bool open_player_blinks(
     ShortDialogDetector dialog;
     for (size_t attempt = 0; attempt < 2; attempt++){
         open_registered_items(context);
-        if (!wait_for_blink_scene(env, context, player_eye(eye_box), scene, "Overworld blinks")){
+        if (!wait_for_blink_scene(env, context, eyes, scene, "Overworld blinks")){
             return false;
         }
         //  The box takes two B presses to close.
@@ -164,6 +185,25 @@ bool open_player_blinks(
     return false;
 }
 
+bool open_player_blinks(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    const ImageFloatBox& eye_box,
+    double minimum_steadiness
+){
+    return open_blinks(env, context, player_eye(eye_box), minimum_steadiness);
+}
+
+void close_menu_and_talk(ProControllerContext& context, DpadPosition toward_pokemon){
+    //  Hold toward the Pokemon until after the A press, so no idle animation starts in between.
+    //  This only walks into the Pokemon.
+    //  Presses are only sent once something comes after them, so the whole sequence is queued at once.
+    //  An A press while the box is still up would only close it, so A comes 800ms after B.
+    ssf_press_dpad(context, toward_pokemon, 200ms, 1500ms, 0ms);
+    ssf_press_button(context, BUTTON_B, 800ms, 80ms, 0ms);
+    ssf_press_button(context, BUTTON_A, 0ms, 80ms, 0ms);
+    pbf_wait(context, 500ms);
+}
+
 
 bool start_eye_watcher(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
@@ -175,16 +215,32 @@ bool start_eye_watcher(
     const std::vector<BdspEyeTemplate>& other_eyes,
     double minimum_steadiness
 ){
-    //  Open the box, unless one is already up.
+    //  Open the dialogue box, unless one is already up.
+    //  If the eye box is about to be drawn, don't wait for the player to hold still in the old one.
     ShortDialogDetector dialog;
     VideoSnapshot frame = env.console.video().snapshot();
     if (!frame || !dialog.detect(frame)){
-        if (!open_player_blinks(env, context, eye_box, minimum_steadiness)){
+        std::vector<BdspEyeTemplate> eyes;
+        if (!draw_box){
+            eyes = player_eye(eye_box);
+        }
+        if (!open_blinks(env, context, eyes, minimum_steadiness)){
             failure_reason = "the dialogue box from Plus never came up with the player holding still";
             return false;
         }
     }
-    std::vector<BdspEyeTemplate> setups = player_eye(draw_box ? draw_box() : eye_box);
+    ImageFloatBox box = eye_box;
+    if (draw_box){
+        BlinkSceneConfig scene = dialog_blink_scene(2);
+        scene.minimum_steadiness = minimum_steadiness;
+        //  Another press could close the dialogue box.
+        scene.retry_press = [](ProControllerContext&){};
+        if (!draw_steady_eye_box(env, context, draw_box, scene, "Drawn eye box", box)){
+            failure_reason = "nothing held still in the eye box that was drawn";
+            return false;
+        }
+    }
+    std::vector<BdspEyeTemplate> setups = player_eye(box);
     setups.insert(setups.end(), other_eyes.begin(), other_eyes.end());
     return watch_eyes(env, context, setups, watchers, callbacks, failure_reason);
 }

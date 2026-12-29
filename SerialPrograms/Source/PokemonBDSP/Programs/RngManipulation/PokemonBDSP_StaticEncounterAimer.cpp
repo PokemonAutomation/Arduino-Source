@@ -13,6 +13,7 @@
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/PokemonBDSP_Settings.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
+#include "PokemonBDSP_SecretBaseNavigation.h"
 #include "PokemonBDSP_StaticEncounterAimer.h"
 #include "PokemonBDSP_StaticNavigation.h"
 
@@ -25,11 +26,10 @@ using namespace std::chrono_literals;
 
 
 StaticEncounterAimer::StaticEncounterAimer(
-    BoxOption& eye_box, BooleanCheckBoxOption& draw_eye_box, BoxConfirmButton& use_eye_box,
+    BooleanCheckBoxOption& draw_eye_box, BoxConfirmButton& use_eye_box,
     BlinkCollectionDisplay& collection_display, RngStateDisplay& state_display, RngTargetDisplay& target_display
 )
-    : m_eye_box(eye_box)
-    , m_draw_eye_box(draw_eye_box)
+    : m_draw_eye_box(draw_eye_box)
     , m_use_eye_box(use_eye_box)
     , m_state_display(state_display)
     , m_target_display(target_display)
@@ -37,11 +37,12 @@ StaticEncounterAimer::StaticEncounterAimer(
 {}
 
 void StaticEncounterAimer::reset_run(
-    const StaticEncounter& encounter, uint8_t synchronize_nature,
+    const StaticEncounter& encounter, BoxOption& eye_box, uint8_t synchronize_nature,
     uint64_t dex_search_advances, int64_t correction
 ){
     m_advancer.reset_run();
     m_encounter = &encounter;
+    m_eye_box = &eye_box;
     m_synchronize_nature = synchronize_nature;
     m_dex_search_advances = dex_search_advances;
     m_correction.reset(correction);
@@ -85,9 +86,25 @@ StaticAttempt StaticEncounterAimer::to_judge(const Attempt& attempt) const{
 bool StaticEncounterAimer::find_state_outside(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
+    if (m_encounter->recovery_place == StaticRecoveryPlace::SecretBase){
+        if (!enter_secret_base(env, context, attempt.failure)){
+            return false;
+        }
+        TargetAdvancerConfig config;
+        config.humanoids = 1;
+        if (!m_advancer.start_attempt(
+            env, context, *m_eye_box, m_draw_eye_box, m_use_eye_box, config,
+            secret_base_blink_scene(), "Secret base"
+        )){
+            attempt.failure = m_advancer.failure();
+            return false;
+        }
+        return true;
+    }
+
     //  By default, the number of humanoids is found from the blinks.
     if (!m_advancer.start_attempt(
-        env, context, m_eye_box, m_draw_eye_box, m_use_eye_box, TargetAdvancerConfig(),
+        env, context, *m_eye_box, m_draw_eye_box, m_use_eye_box, TargetAdvancerConfig(),
         m_encounter->outside_eye_steadiness
     )){
         attempt.failure = m_advancer.failure();
@@ -103,8 +120,13 @@ bool StaticEncounterAimer::walk_in(
     const BlinkRecovery& recovery = m_advancer.recovery();
     attempt.base_state = recovery.state;
     attempt.leave_advance = recovery.clock.advance_at(current_time());
-    env.log_info("Leaving the blinks outside at advance " + std::to_string(attempt.leave_advance) + ".", COLOR_BLUE);
+    env.log_info("Leaving the blinks at advance " + std::to_string(attempt.leave_advance) + ".", COLOR_BLUE);
     m_advancer.stop_watching();
+    if (m_encounter->recovery_place == StaticRecoveryPlace::SecretBase
+        && !leave_secret_base_to_overworld(env, context, attempt.failure)
+    ){
+        return false;
+    }
     return walk_to_static_pokemon(env, context, *m_encounter, attempt.failure);
 }
 
@@ -128,10 +150,10 @@ bool StaticEncounterAimer::find_state_inside(
     model.pokemon = m_encounter->pokemon;
     model.tick_seconds = GameSettings::instance().BLINK_TICK_SECONDS;
 
-    //  The walk in takes a few hundred advances at most.
+    //  Looking much further than the walk in takes risks a wrong match when a blink is misread.
     if (!m_advancer.find_state_with_pokemon(
         env, context, config, model, attempt.base_state,
-        attempt.leave_advance, attempt.leave_advance + 5000
+        attempt.leave_advance, attempt.leave_advance + 4000
     )){
         attempt.failure = m_advancer.failure();
         return false;
@@ -195,7 +217,9 @@ WallClock StaticEncounterAimer::estimate_press_time(const Attempt& attempt) cons
 PokemonBlinkExtraRolls StaticEncounterAimer::interaction_rolls(uint64_t after_tick) const{
     return PokemonBlinkExtraRolls{
         after_tick, m_encounter->interact_least_rolls, m_encounter->interact_most_rolls,
-        m_encounter->interact_none_chance
+        m_encounter->interact_none_chance,
+        //  Cresselia's blink timer keeps running through the timed press.
+        m_encounter->interaction != StaticInteraction::TimedTalk
     };
 }
 
@@ -206,9 +230,11 @@ PokemonBlinkModel StaticEncounterAimer::model_with_interaction(const Attempt& at
     if (attempt.interacted || m_encounter->interaction == StaticInteraction::StepUp){
         return model;
     }
-    WallClock interact_time = std::max(
-        current_time() + 200ms, press_time - to_duration(m_encounter->interact_ahead_seconds)
-    );
+    //  For TimedTalk, the interaction is the press itself.
+    double ahead_seconds = m_encounter->interaction == StaticInteraction::TimedTalk
+        ? 0
+        : m_encounter->interact_ahead_seconds;
+    WallClock interact_time = std::max(current_time() + 200ms, press_time - to_duration(ahead_seconds));
     model.extra_rolls.push_back(interaction_rolls(
         std::max(pokemon_state.ticks, pokemon_state.tick_after(interact_time))
     ));
@@ -216,18 +242,15 @@ PokemonBlinkModel StaticEncounterAimer::model_with_interaction(const Attempt& at
 }
 
 
-//  With the dialogue box up, the blinks are left this long before the A press that starts the battle.
-const double PRESS_LEAD_SECONDS = 0.5;
-
 double StaticEncounterAimer::plan_from_seconds(const Attempt& attempt) const{
     double now_seconds = seconds_between(m_advancer.pokemon_state().tick_zero, current_time());
     //  Leave time to close the menu and interact with the Pokemon before the press, or just to press after.
-    //  Talking takes about 4 s. Stepping up is always done its full time ahead.
-    double interact_seconds = m_encounter->interaction == StaticInteraction::StepUp
-        ? m_encounter->interact_ahead_seconds
-        : 4;
+    //  Talking takes about 4 s. The others are always done their full time ahead.
+    double interact_seconds = m_encounter->interaction == StaticInteraction::Talk
+        ? 4
+        : m_encounter->interact_ahead_seconds;
     double from_seconds = now_seconds
-        + (attempt.interacted ? PRESS_LEAD_SECONDS : interact_seconds) + m_encounter->battle_gap_seconds;
+        + (attempt.interacted ? 0.5 : interact_seconds) + m_encounter->battle_gap_seconds;
     //  The press already planned may move a little sooner, since it was planned with that time left.
     if (attempt.have_press){
         from_seconds = std::min(from_seconds, attempt.moment.seconds - 0.5);
@@ -377,7 +400,8 @@ bool StaticEncounterAimer::aim_inside(
             switch (plan_press(env, attempt)){
             case PressPlan::Ready:{
                 if (attempt.interacted){
-                    WallClock leave = attempt.press_time - to_duration(PRESS_LEAD_SECONDS);
+                    //  Leave the blinks just before the press.
+                    WallClock leave = attempt.press_time - 500ms;
                     if (leave <= now + 200ms){
                         return true;
                     }
@@ -392,6 +416,10 @@ bool StaticEncounterAimer::aim_inside(
                 if (m_encounter->interaction == StaticInteraction::StepUp){
                     //  Nothing more can be learned after stepping up, so the press stays as planned.
                     return step_up_to_pokemon(env, context, attempt);
+                }
+                if (m_encounter->interaction == StaticInteraction::TimedTalk){
+                    //  The timed press is the interaction, so the press stays as planned.
+                    return true;
                 }
                 if (!interact_with_pokemon(env, context, attempt)){
                     return false;
@@ -482,9 +510,21 @@ bool StaticEncounterAimer::press_a_on_time(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
     //  After stepping up, the blinks were saved and left already.
-    if (m_encounter->interaction == StaticInteraction::Talk){
+    if (m_encounter->interaction != StaticInteraction::StepUp){
         m_advancer.save_record_with_pokemon(env, "aimed");
         m_advancer.stop_watching();
+    }
+
+    if (m_encounter->interaction == StaticInteraction::TimedTalk){
+        //  close_menu_and_talk() makes its A press 1000ms after it starts.
+        if (!wait_until_moment(context, env.logger(), attempt.press_time - 1000ms)){
+            attempt.failure = "the moment to close the menu passed before the press";
+            return false;
+        }
+        close_menu_and_talk(context, DPAD_UP);
+        context.wait_for_all_requests();
+        env.log_info("Closed the menu and made the timed A press.", COLOR_BLUE);
+        return true;
     }
 
     //  The Pokemon's dialogue box has been up since interacting with it.

@@ -85,7 +85,7 @@ public:
     void set_other_eyes(std::vector<BdspEyeTemplate> eyes);
 
     //  In the overworld, start watching the player's eye, and any eyes from set_other_eyes().
-    //  "draw_box", if set, runs once the player is holding still
+    //  "draw_box", if set, runs once the dialogue box is up
     //  and returns the box to use instead of "eye_box".
     //  "minimum_steadiness" is how alike the eye must look from one check to the next
     //  before it is watched, also after each Pokedex trip.
@@ -119,6 +119,13 @@ public:
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
         BoxOption& eye_box, bool draw, BoxConfirmButton& use_box, const TargetAdvancerConfig& config,
         double minimum_steadiness = BlinkSceneConfig().minimum_steadiness
+    );
+    //  The same where the player holds still without the registered item menu.
+    //  "scene" waits for that, and "scene_name" is for the log.
+    bool start_attempt(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        BoxOption& eye_box, bool draw, BoxConfirmButton& use_box, const TargetAdvancerConfig& config,
+        const BlinkSceneConfig& scene, const std::string& scene_name
     );
 
     //  After the press, with the player moved and the blinks left,
@@ -238,6 +245,12 @@ public:
     const std::string& failure() const{ return m_failure; }
 
 private:
+    //  Ask the user to draw the eye box.
+    void draw_eye_box(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        BoxOption& eye_box, BoxConfirmButton& use_box
+    );
+
     //  With the interaction's A press made, watch the Pokemon's own eye, or the player's in its new place.
     //  "began" is when the interaction started.
     bool watch_pokemon_eye(

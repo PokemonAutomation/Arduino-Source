@@ -43,13 +43,13 @@ static bool blink_scene_ready(
     const BlinkSceneConfig& config,
     bool& filter_seen
 ){
+    context.wait_for_all_requests();
     WallClock deadline = current_time() + config.attempt_timeout;
     std::vector<ImageRGB32> previous(setups.size());
     size_t streak = 0;
     double best_seen = -1;
     while (current_time() < deadline){
-        pbf_wait(context, 250ms);
-        context.wait_for_all_requests();
+        context.wait_for(250ms);
 
         VideoSnapshot frame = env.console.video().snapshot();
         if (!frame || (config.frame_filter && !config.frame_filter(frame))){
@@ -444,12 +444,13 @@ void BlinkReader::log_new_blinks(){
 }
 
 
-//  prevent the screen from dimming with the right joystick
+//  Prevent the screen from dimming with the right joystick.
+//  Up is used because left and right zoom the camera in the secret base.
 void keep_awake_if_due(ProControllerContext& context, WallClock& next, Seconds interval){
     if (current_time() < next){
         return;
     }
-    pbf_move_right_joystick(context, {1.0, 0.0}, 80ms, 0ms);
+    pbf_move_right_joystick(context, {0.0, 1.0}, 80ms, 0ms);
     context.wait_for_all_requests();
     next = current_time() + interval;
 }

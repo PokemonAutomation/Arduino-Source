@@ -50,6 +50,22 @@ bool open_pokedex(VideoStream& stream, ProControllerContext& context){
         stream.log_warning("The Pokedex list did not come up.");
         return false;
     }
+
+    //  Once unlocked, the National Pokedex always comes up first.
+    //  The Sinnoh one has fewer entries that were not seen, so switch to it.
+    for (size_t tries = 0; tries < 3; tries++){
+        VideoSnapshot frame = stream.video().snapshot();
+        if (!frame || !DexListDetector::is_national(frame)){
+            return true;
+        }
+        pbf_press_button(context, BUTTON_R, 160ms, 500ms);
+        context.wait_for_all_requests();
+        DexListWatcher sinnoh(DexListCheck::Sinnoh);
+        if (wait_until(stream, context, 3s, {sinnoh}) >= 0){
+            return true;
+        }
+    }
+    stream.log_warning("Could not switch to the Sinnoh Pokedex. Using the National one.");
     return true;
 }
 
@@ -109,6 +125,55 @@ size_t scroll_pokedex(
     return done;
 }
 
+
+//  With the list open, make sure the cursor is on a seen entry with another next to it.
+//  Stepping between two entries that were not seen adds no advances.
+//  "on_first" says which of the two the cursor is on, and is updated.
+//  The list may have opened at the top, so look down from the cursor.
+//  "moves" is set to how many moves were made, even if there is no such pair.
+//  Returns false if there is none.
+static bool move_to_seen_pair(
+    VideoStream& stream, ProControllerContext& context, bool& on_first, size_t& moves
+){
+    moves = 0;
+    //  The National Dex has 493 entries.
+    while (moves < 500){
+        context.wait_for_all_requests();
+        VideoSnapshot frame = stream.video().snapshot();
+        if (!frame || !DexListDetector::list_open(frame)){
+            stream.log_warning("The Pokedex list is not showing.");
+            return false;
+        }
+        if (DexListDetector::entry_seen(frame, 0)){
+            if (!on_first && DexListDetector::entry_seen(frame, -1)){
+                return true;
+            }
+            if (DexListDetector::entry_seen(frame, 1)){
+                on_first = true;
+                return true;
+            }
+        }
+        if (DexListDetector::at_bottom(frame)){
+            break;
+        }
+        //  Go to the first pair showing, or as far as the last full row.
+        int down = 3;
+        for (int row = 1; row < 3; row++){
+            if (DexListDetector::entry_seen(frame, row) && DexListDetector::entry_seen(frame, row + 1)){
+                down = row;
+                break;
+            }
+        }
+        for (int c = 0; c < down; c++){
+            pbf_press_dpad(context, DPAD_DOWN, 80ms, 250ms);
+            moves++;
+        }
+        //  Let the list stop moving.
+        pbf_wait(context, 300ms);
+    }
+    stream.log_warning("No two seen " + STRING_POKEMON + " next to each other were found in the " + STRING_POKEDEX + ".");
+    return false;
+}
 
 
 void DexHistory::clear(){
@@ -237,9 +302,9 @@ void DexHistory::record_steps(Logger& logger, size_t steps, int64_t advances, do
     }
     m_per_step = (double)(advances - m_open) / (double)steps;
     m_step_seconds = seconds / (double)steps;
-    if (m_per_step <= 0){
-        logger.warning("Steps add nothing, so they are not used. Leave the " + STRING_POKEDEX
-            + " cursor on a seen entry, with the entry below it seen too.");
+    //  Steps between entries that were not seen add nothing, but the count can be off by an advance or two.
+    if (m_per_step < 2){
+        logger.warning("Steps add almost nothing, so they are not used.");
         m_per_step = 0;
         return;
     }
@@ -556,6 +621,10 @@ bool dex_step_presses(
     }
     //  Let the first entry finish loading before stepping.
     pbf_wait(context, 1000ms);
+    if (move_to_seen_pair(env.console, context, on_first, presses.moves) && presses.moves > 0){
+        env.log_info("Moved down " + std::to_string(presses.moves) + " entries, to two that were seen.");
+        pbf_wait(context, 1000ms);
+    }
     context.wait_for_all_requests();
     //  Down from the upper entry, up from the lower one.
     WallClock step_start = current_time();
@@ -594,6 +663,7 @@ TripResult dex_step_trip(
         env, context, eye_box, watchers, callbacks, display, blink_config,
         presses.left_at, search_margin, 0, false, recovery
     );
+    ret.moves = presses.moves;
     ret.seconds = presses.seconds;
     if (!ret.success){
         return ret;

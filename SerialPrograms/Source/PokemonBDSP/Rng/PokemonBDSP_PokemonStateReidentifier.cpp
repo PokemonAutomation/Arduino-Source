@@ -41,9 +41,9 @@ const PokemonBlinkExtraRolls* PokemonBlinkModel::unsettled_rolls(uint64_t tick) 
     }
     return nullptr;
 }
-bool PokemonBlinkModel::interacted_after(uint64_t tick) const{
+bool PokemonBlinkModel::timer_restarts_after(uint64_t tick) const{
     for (const PokemonBlinkExtraRolls& extra : extra_rolls){
-        if (extra.after_tick == tick){
+        if (extra.after_tick == tick && extra.restarts_timer){
             return true;
         }
     }
@@ -357,8 +357,8 @@ void step_tick(
             }
             next.next_advance = position + model.humanoids + model.extra_rolls_after(tick);
             next.next_tick = tick + 1;
-            //  After the interaction, the next blink can be anywhere up to the longest gap again.
-            if (model.interacted_after(tick)){
+            //  Once the timer starts over, the next blink can be anywhere up to the longest gap again.
+            if (model.timer_restarts_after(tick)){
                 for (size_t i = 0; i < count; i++){
                     next.windows[i].earliest = boundary;
                     next.windows[i].latest = boundary + model.tick_seconds + BDSP_POKEMON_BLINK_MAX_SECONDS

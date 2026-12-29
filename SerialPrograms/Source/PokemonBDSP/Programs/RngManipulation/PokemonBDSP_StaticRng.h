@@ -11,7 +11,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
@@ -57,9 +56,6 @@ private:
     //  Check for a shiny, catch the Pokemon otherwise, and see which advance made it.
     BdspAttemptOutcome check_outcome(SingleSwitchProgramEnvironment& env, ProControllerContext& context, StaticEncounterAimer::Attempt& attempt);
 
-    uint8_t synchronize_nature() const;
-    bool keep_going_after_hit() const;
-
 private:
     RngLanguageOption LANGUAGE;
 
@@ -83,7 +79,6 @@ private:
 
     RngMaxResetsOption MAX_RESETS;
     RngDexSearchAdvancesOption DEX_SEARCH_ADVANCES;
-    BooleanCheckBoxOption KEEP_GOING_AFTER_HIT;     //  developer mode only
 
     RngTakeVideoOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;

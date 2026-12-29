@@ -36,7 +36,7 @@ const size_t BDSP_MAX_POKEMON = 4;
 
 //  Rolls the player made happen by interacting with the Pokemon.
 //  They come right after tick "after_tick"'s rolls, before anything in the next tick.
-//  The Pokemon turns to face the player then, and its blink timer starts over.
+//  Usually, the Pokemon turns to face the player then, and its blink timer starts over.
 //  Until later blinks settle the count, each from "least" to "most" is as likely,
 //  or none were added at all, with the chance "none_chance".
 struct PokemonBlinkExtraRolls{
@@ -44,6 +44,8 @@ struct PokemonBlinkExtraRolls{
     uint32_t least = 1;
     uint32_t most = 1;
     double none_chance = 0;
+    //  Whether the Pokemon's blink timer starts over.
+    bool restarts_timer = true;
 
     bool settled() const{ return least == most && none_chance == 0; }
     void settle(uint32_t count){
@@ -74,8 +76,8 @@ struct PokemonBlinkModel{
     uint64_t extra_rolls_after(uint64_t tick) const;
     //  The rolls added right after tick "tick" whose count is not settled yet, or nullptr.
     const PokemonBlinkExtraRolls* unsettled_rolls(uint64_t tick) const;
-    //  Whether the player interacted with the Pokemon right after tick "tick".
-    bool interacted_after(uint64_t tick) const;
+    //  Whether the Pokemon's blink timer starts over right after tick "tick".
+    bool timer_restarts_after(uint64_t tick) const;
 };
 
 
@@ -184,16 +186,11 @@ struct PokemonBlinkMoment{
     double odds = 0;
 };
 
-//  The moment from "from_seconds" to "to_seconds" when the guesses are likeliest to have taken exactly "rolls" rolls,
-//  counting the rolls from the known state.
-//  A guess only counts when no roll of its can happen close to the moment.
-//  Of the best moments, it is the middle of the longest stretch of them, and the soonest such stretch.
-//  The guesses are followed with nothing to check them against, so they can grow too many to follow.
-//  The moments up to there are used then.
-//  When the real moment may be up to "spread_seconds" either side of the one aimed at,
-//  the odds are averaged over that span, so moments with room on both sides are preferred.
-//  With "allow_unsure" set, moments close to a blink or a tick count too, by how likely each guess is to agree.
-//  This is for when the wanted rolls only last a moment, between a Pokemon's blink and a tick.
+//  Find the moment from "from_seconds" to "to_seconds" when the guesses are likeliest
+//  to have taken exactly "rolls" rolls, counted from the known state.
+//  The middle of the longest stretch of such moments is used.
+//  "spread_seconds" is how far off the real moment may be, either way. The odds are averaged over it.
+//  Moments close to a guess's next roll don't count for it, unless "allow_unsure" is set.
 //  Returns false if there are too many guesses to follow before "from_seconds".
 bool pick_pokemon_blink_moment(
     const Pokemon::Xorshift128State& base_state,

@@ -9,7 +9,6 @@
 
 #include <memory>
 #include <string>
-#include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
@@ -35,7 +34,7 @@ public:
 };
 
 
-//  RNG for a Pokemon that roams after it is met: Mesprit.
+//  RNG for a Pokemon that roams after it is met: Mesprit or Cresselia.
 //  It is made when it is set loose, so that press is the one that is timed (see PokemonBDSP_StaticEncounterAimer).
 //  It is then tracked down with the Poketch to see what was made.
 class RoamerRng : public SingleSwitchProgramInstance, public ConfigOption::Listener{
@@ -47,6 +46,8 @@ public:
 
 private:
     virtual void on_config_value_changed(void* object) override;
+
+    bool is_cresselia() const;
 
     BdspAttemptOutcome run_attempt(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
@@ -66,6 +67,7 @@ private:
     RngStopConditionsOption FILTERS;
 
     RngEyeBoxOption EYE_BOX;
+    RngEyeBoxOption SECRET_BASE_EYE_BOX;    //  for Cresselia
     RngDrawEyeBoxOption DRAW_EYE_BOX;
     BoxConfirmButton USE_EYE_BOX;
 
@@ -80,7 +82,6 @@ private:
 
     RngMaxResetsOption MAX_RESETS;
     RngDexSearchAdvancesOption DEX_SEARCH_ADVANCES;
-    BooleanCheckBoxOption KEEP_GOING_AFTER_HIT;     //  developer mode only
 
     RngTakeVideoOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;

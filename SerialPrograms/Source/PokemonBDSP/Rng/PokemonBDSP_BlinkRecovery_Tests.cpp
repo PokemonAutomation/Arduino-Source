@@ -993,7 +993,7 @@ private:
     //  The counts that fit when each is tried alone.
     static std::vector<uint32_t> counts_that_fit(const PokemonReidentifyRequest& request, uint64_t interact_tick){
         std::vector<uint32_t> ret;
-        for (uint32_t rolls = 0; rolls <= 16; rolls++){
+        for (uint32_t rolls = 0; rolls <= 18; rolls++){
             PokemonReidentifyRequest alone = request;
             alone.model.extra_rolls.push_back({interact_tick, rolls, rolls, 0});
             if (reidentify_advances_with_pokemon(alone).success){

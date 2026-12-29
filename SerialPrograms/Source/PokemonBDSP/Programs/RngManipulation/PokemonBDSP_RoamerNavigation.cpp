@@ -5,6 +5,7 @@
  */
 
 #include <chrono>
+#include <optional>
 #include "CommonTools/VisualDetector.h"
 #include "CommonTools/Async/InferenceRoutines.h"
 #include "CommonTools/VisualDetectors/BlackScreenDetector.h"
@@ -35,6 +36,33 @@ namespace{
 
 using DialogFinder = DetectorToFinder<ShortDialogDetector>;
 
+//  Press A until a dialogue box comes up.
+bool press_a_until_dialog(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
+    for (size_t tries = 0; tries < 4; tries++){
+        pbf_press_button(context, BUTTON_A, 160ms, 0ms);
+        context.wait_for_all_requests();
+        ShortDialogWatcher dialog;
+        if (wait_until(env.console, context, 2s, {{dialog}}) == 0){
+            return true;
+        }
+    }
+    return false;
+}
+
+//  Mash B until no dialogue box shows for "quiet".
+bool mash_b_until_dialog_ends(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context, std::chrono::milliseconds quiet
+){
+    DialogFinder finished("DialogFinished", DialogFinder::FinderType::GONE, quiet);
+    return run_until<ProControllerContext>(
+        env.console, context,
+        [](ProControllerContext& context){
+            pbf_mash_button(context, BUTTON_B, 180s);
+        },
+        {{finished}}
+    ) == 0;
+}
+
 //  Wait for the last area's banner to go away, so it isn't taken for the next one's.
 bool wait_for_banner_gone(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, std::string& failure
@@ -56,7 +84,7 @@ bool step_across_border(
     if (!wait_for_banner_gone(env, context, failure)){
         return false;
     }
-    //  Walking up to the border can end a few steps past it.
+    //  After walking up to Route 202, the border is a few steps away.
     for (size_t tries = 0; tries < 6; tries++){
         //  The first press also has to turn the player around.
         //  Held that long when already facing the right way, it would take two steps.
@@ -80,6 +108,18 @@ bool step_into_town_and_back(
         && step_across_border(env, context, DPAD_UP, failure);
 }
 
+//  The banner takes a moment to show, so walking up to Route 202 ends three steps past the border.
+//  Go back down those steps without crossing the border, since the roaming Pokemon would move.
+void step_back_to_border(ProControllerContext& context){
+    //  The first press also has to turn the player around.
+    pbf_press_dpad(context, DPAD_DOWN, 300ms, 500ms);
+    pbf_press_dpad(context, DPAD_DOWN, 160ms, 500ms);
+    pbf_press_dpad(context, DPAD_DOWN, 160ms, 500ms);
+    //  Turn to face up again.
+    pbf_press_dpad(context, DPAD_UP, 100ms, 500ms);
+    context.wait_for_all_requests();
+}
+
 }
 
 
@@ -98,15 +138,7 @@ bool leave_mesprit_cave(
     }
 
     //  The box also goes away for a moment partway through, so it has to stay gone.
-    DialogFinder finished("DialogFinished", DialogFinder::FinderType::GONE, 5000ms);
-    int ret = run_until<ProControllerContext>(
-        env.console, context,
-        [](ProControllerContext& context){
-            pbf_mash_button(context, BUTTON_B, 180s);
-        },
-        {{finished}}
-    );
-    if (ret < 0){
+    if (!mash_b_until_dialog_ends(env, context, 5000ms)){
         failure = "the dialogue after Mesprit left did not end";
         return false;
     }
@@ -115,15 +147,83 @@ bool leave_mesprit_cave(
     pbf_press_dpad(context, DPAD_RIGHT, 240ms, 500ms);
     pbf_press_dpad(context, DPAD_RIGHT, 240ms, 500ms);
     context.wait_for_all_requests();
-    if (!walk_until_faded(env.console, context, {0, -1}, ScreenFade::White)){
-        failure = "the screen never faded when leaving the cave";
-        return false;
-    }
-    if (wait_until_shown(env.console, context, current_time(), ScreenFade::White) < 0){
-        failure = "the screen stayed faded after leaving the cave";
+    if (!walk_to_next_area(env.console, context, {0, -1}, ScreenFade::White)){
+        failure = "could not leave the cave";
         return false;
     }
     context.wait_for(1000ms);
+    return true;
+}
+
+
+bool leave_cresselia_clearing(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context, std::string& failure
+){
+    //  Cresselia teleports away before the dialogue box comes up.
+    ShortDialogWatcher dialog;
+    if (wait_until(env.console, context, 15s, {{dialog}}) < 0){
+        failure = "no dialogue came up after the timed A press";
+        return false;
+    }
+    if (!mash_b_until_dialog_ends(env, context, 3000ms)){
+        failure = "the dialogue after Cresselia left did not end";
+        return false;
+    }
+
+    env.log_info("Collecting the feather.", COLOR_BLUE);
+    //  Held longer than needed, since the feather blocks the way.
+    pbf_press_dpad(context, DPAD_UP, 1000ms, 500ms);
+    if (!press_a_until_dialog(env, context)){
+        env.log_warning("The feather was not seen to be collected.");
+    }else if (!mash_b_until_dialog_ends(env, context, 3000ms)){
+        failure = "the dialogue after collecting the feather did not end";
+        return false;
+    }
+
+    env.log_info("Leaving the clearing.", COLOR_BLUE);
+    if (!walk_to_next_area(env.console, context, {0, -1}, ScreenFade::White)){
+        failure = "could not leave the clearing";
+        return false;
+    }
+    context.wait_for(1500ms);
+
+    //  Walk to the sailor.
+    //  These presses are held longer than needed, since each ends against something solid.
+    pbf_press_dpad(context, DPAD_DOWN, 2000ms, 500ms);
+    pbf_press_dpad(context, DPAD_LEFT, 1800ms, 500ms);
+    pbf_press_dpad(context, DPAD_UP, 2000ms, 500ms);
+    pbf_press_dpad(context, DPAD_LEFT, 3500ms, 500ms);
+    pbf_press_dpad(context, DPAD_UP, 1500ms, 500ms);
+    pbf_press_dpad(context, DPAD_LEFT, 1800ms, 500ms);
+    pbf_press_dpad(context, DPAD_DOWN, 3200ms, 500ms);
+    pbf_press_dpad(context, DPAD_RIGHT, 1400ms, 500ms);
+    //  Nothing stops the player beside the sailor, so take two single steps.
+    pbf_press_dpad(context, DPAD_DOWN, 240ms, 500ms);
+    pbf_press_dpad(context, DPAD_DOWN, 240ms, 500ms);
+    //  Turn to face him.
+    pbf_press_dpad(context, DPAD_RIGHT, 240ms, 1000ms);
+    context.wait_for_all_requests();
+
+    env.log_info("Returning to Canalave City.", COLOR_BLUE);
+    if (!press_a_until_dialog(env, context)){
+        failure = "could not talk to the sailor";
+        return false;
+    }
+    std::optional<ScreenFade> fade = run_until_faded(
+        env.console, context,
+        [](ProControllerContext& context){
+            pbf_mash_button(context, BUTTON_A, 30s);
+        }
+    );
+    if (!fade){
+        failure = "the sailor did not set sail";
+        return false;
+    }
+    //  The screen fades twice on the way.
+    if (!wait_until_fades_end(env.console, context, *fade, 8000ms)){
+        failure = "Canalave City did not show after sailing";
+        return false;
+    }
     return true;
 }
 
@@ -178,6 +278,14 @@ bool fly_to_sandgem_town(
                 pbf_press_dpad(context, DPAD_RIGHT, 80ms, 500ms);
             }
             break;
+        case FlyFrom::CanalaveCity:
+            for (size_t c = 0; c < 5; c++){
+                pbf_press_dpad(context, DPAD_RIGHT, 80ms, 500ms);
+            }
+            for (size_t c = 0; c < 4; c++){
+                pbf_press_dpad(context, DPAD_DOWN, 80ms, 500ms);
+            }
+            break;
         case FlyFrom::Route202:
             for (size_t c = 0; c < 2; c++){
                 pbf_press_dpad(context, DPAD_DOWN, 80ms, 500ms);
@@ -215,7 +323,7 @@ bool fly_to_sandgem_town(
             env.log_warning("The screen did not fade to fly.");
             continue;
         }
-        if (wait_until_shown(env.console, context, current_time(), ScreenFade::White) < 0){
+        if (!wait_until_shown(env.console, context, ScreenFade::White)){
             failure = "the screen stayed faded while flying";
             return false;
         }
@@ -248,9 +356,7 @@ bool walk_to_route_202(
         failure = "did not reach Route 202 from Sandgem Town";
         return false;
     }
-    //  The banner takes a moment to show, so the player may be past the border.
-    //  Stepping in and out of the town lines the player up with it.
-    return step_into_town_and_back(env, context, failure);
+    return true;
 }
 
 
@@ -269,6 +375,9 @@ bool wait_for_roamer_on_route_202(
                 "The " + STRING_POKEMON + " is on Route 202, after " + std::to_string(trips) + " trip(s) into town.",
                 COLOR_BLUE
             );
+            if (trips == 0){
+                step_back_to_border(context);
+            }
             return true;
         }
         //  Without the Poketch, the icon would never be seen.
@@ -288,8 +397,8 @@ bool enter_grass_with_repel(
         failure = "could not use the Repel";
         return false;
     }
-    pbf_press_dpad(context, DPAD_UP, 780ms, 1220ms);
-    pbf_press_dpad(context, DPAD_LEFT, 1857ms, 500ms);
+    pbf_press_dpad(context, DPAD_UP, 800ms, 1000ms);
+    pbf_press_dpad(context, DPAD_LEFT, 1850ms, 500ms);
     context.wait_for_all_requests();
     return true;
 }

@@ -32,9 +32,10 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
-//  The state is found outside the Pokemon's area, and the player walks in right away.
-//  Inside, the Pokemon blinks as well, and its eye can't be watched from the player's side,
-//  so the state is placed again from the player's blinks alone (see PokemonBDSP_PokemonStateReidentifier).
+//  The state is found outside the Pokemon's area or in the player's secret base,
+//  and the player walks in right away.
+//  Inside, the Pokemon blinks as well, but only the player's eye can be watched before interacting.
+//  The state is placed again from the player's blinks (see PokemonBDSP_PokemonStateReidentifier).
 //  A far target is brought closer by scrolling the Pokedex inside, as in the other programs.
 class StaticEncounterAimer{
 public:
@@ -69,13 +70,14 @@ public:
 public:
     //  Keeps references to the options and displays.
     StaticEncounterAimer(
-        BoxOption& eye_box, BooleanCheckBoxOption& draw_eye_box, BoxConfirmButton& use_eye_box,
+        BooleanCheckBoxOption& draw_eye_box, BoxConfirmButton& use_eye_box,
         BlinkCollectionDisplay& collection_display, RngStateDisplay& state_display, RngTargetDisplay& target_display
     );
 
-    //  Call at the start of each run. "encounter" must outlive it.
+    //  Call at the start of each run. "encounter" and "eye_box" must outlive it.
+    //  "eye_box" is around the player's eye where the state is first found.
     void reset_run(
-        const StaticEncounter& encounter, uint8_t synchronize_nature,
+        const StaticEncounter& encounter, BoxOption& eye_box, uint8_t synchronize_nature,
         uint64_t dex_search_advances, int64_t correction
     );
 
@@ -94,7 +96,7 @@ private:
     //  The steps of an attempt, in order.
     //  Each returns false with a reason in Attempt::failure if the attempt should be abandoned.
 
-    //  Outside the Pokemon's area, find the state from the blinks.
+    //  Outside the Pokemon's area or in the secret base, find the state from the blinks.
     bool find_state_outside(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     //  Walk in and up to the Pokemon.
     bool walk_in(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
@@ -109,6 +111,7 @@ private:
     //  Once its dialogue box is up, press A once, ready for the press that starts the battle.
     bool step_up_to_pokemon(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     //  With the Pokemon's dialogue box up, press A on time.
+    //  For TimedTalk, close the menu first instead.
     bool press_a_on_time(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 
     //  Pick the soonest target, and scroll the Pokedex toward it if it is far.
@@ -119,7 +122,8 @@ private:
     //  The rolls the interaction adds, when made after tick "after_tick".
     PokemonBlinkExtraRolls interaction_rolls(uint64_t after_tick) const;
     //  The blink model with the interaction's rolls, if it is still to come.
-    //  They are counted the encounter's "interact_ahead_seconds" before "press_time".
+    //  They are counted the encounter's "interact_ahead_seconds" before "press_time",
+    //  or at "press_time" for TimedTalk.
     PokemonBlinkModel model_with_interaction(const Attempt& attempt, WallClock press_time) const;
 
     enum class PressPlan{
@@ -138,7 +142,6 @@ private:
     bool waiting_to_settle(const Attempt& attempt) const;
 
 private:
-    BoxOption& m_eye_box;
     BooleanCheckBoxOption& m_draw_eye_box;
     BoxConfirmButton& m_use_eye_box;
     RngStateDisplay& m_state_display;
@@ -146,6 +149,8 @@ private:
 
     //  Where the target is met: the walk to it and the fixed eye boxes.
     const StaticEncounter* m_encounter = nullptr;
+    //  The player's eye where the state is first found.
+    BoxOption* m_eye_box = nullptr;
     uint8_t m_synchronize_nature = Pokemon::BDSP_NO_SYNCHRONIZE;
     uint64_t m_dex_search_advances = 0;
     AdvancesCorrection m_correction;
