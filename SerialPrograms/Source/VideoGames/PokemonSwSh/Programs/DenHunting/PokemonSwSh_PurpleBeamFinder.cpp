@@ -95,7 +95,7 @@ PurpleBeamFinder::PurpleBeamFinder()
     )
 //    , MAX_STDDEV(
 //        "<b>Maximum Standard Deviation:</b><br>Range: 0 - 768",
-//  10, 0, 768
+//        10, 0, 768
 //    )
     , MIN_BRIGHTNESS(
         "<b>Minimum Brightness:</b><br>Range: 0 - 768",
