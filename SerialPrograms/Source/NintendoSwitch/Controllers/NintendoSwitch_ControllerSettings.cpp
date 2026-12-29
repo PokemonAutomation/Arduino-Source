@@ -327,7 +327,7 @@ std::unique_ptr<EditableTableRow> ControllerSettingsRow::clone() const{
 }
 void ControllerSettingsRow::on_config_value_changed(void* object){
     if (object == &button_color ||
-//  object == &body_color ||
+//        object == &body_color ||
         object == &left_grip ||
         object == &right_grip
     ){

@@ -180,7 +180,7 @@ TestProgram::TestProgram()
     , NOTIFICATION_TEST("Test", true, true, ImageAttachmentMode::JPG)
     , NOTIFICATIONS({
         &NOTIFICATION_TEST,
-//  &NOTIFICATION_ERROR_RECOVERABLE,
+//        &NOTIFICATION_ERROR_RECOVERABLE,
         &NOTIFICATION_ERROR_FATAL,
     })
 {
@@ -248,7 +248,7 @@ void TestProgram::program(MultiSwitchProgramEnvironment& env, CancellableScope& 
 
     [[maybe_unused]] Logger& logger = env.logger();
     [[maybe_unused]] ConsoleHandle& console = env.console(0);
-//  [[maybe_unused]] BotBase& botbase = env.console(0);
+//    [[maybe_unused]] BotBase& botbase = env.console(0);
     [[maybe_unused]] VideoFeed& feed = env.console(0);
     [[maybe_unused]] VideoOverlay& overlay = env.console(0);
 //    ProControllerContext context(scope, console.controller<ProController>());
