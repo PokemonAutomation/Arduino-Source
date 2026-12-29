@@ -144,6 +144,30 @@ MenuCursorPosition MenuCursorDetector::detect(const ImageViewRGB32& screen, int*
     return LAYOUTS[count - 2][selected];
 }
 
+
+MenuCursorWatcher::MenuCursorWatcher(Color color, std::chrono::milliseconds duration)
+    : MenuCursorDetector(color)
+    , VisualInferenceCallback("MenuCursorWatcher")
+    , m_duration(duration)
+{}
+void MenuCursorWatcher::make_overlays(VideoOverlaySet& items) const{
+    MenuCursorDetector::make_overlays(items);
+}
+bool MenuCursorWatcher::process_frame(const ImageViewRGB32& frame, WallClock timestamp){
+    int count = 0;
+    MenuCursorPosition detected = detect(frame, &count);
+    if (detected != m_current || count != m_current_icon_count){
+        m_current = detected;
+        m_current_icon_count = count;
+        m_start = timestamp;
+    }
+    bool steady = detected != MenuCursorPosition::UNKNOWN && timestamp - m_start >= m_duration;
+    m_last_detected = steady ? detected : MenuCursorPosition::UNKNOWN;
+    m_last_icon_count = steady ? count : 0;
+    return steady;
+}
+
+
 namespace{
 
 class Test_MenuCursorDetector : public ImageUnitTest{
@@ -173,6 +197,59 @@ public:
 private:
     MenuCursorPosition m_expected;
     int m_count;
+};
+
+
+//  Feeds the watcher a changing screen.
+class Test_MenuCursorWatcher : public ImageUnitTest{
+public:
+    Test_MenuCursorWatcher()
+        : ImageUnitTest(
+            "PokemonBDSP::MenuCursorWatcher - Steady",
+            {
+                "PokemonBDSP/MenuDetector/Bag_6_01.png",
+                "PokemonBDSP/MenuDetector/Options_8_01.png",
+                "PokemonBDSP/MenuDetector/Home_False.png",
+            }
+        )
+    {}
+
+    UnitTestResult run_on_images(Logger&, CancellableScope&, const std::vector<ImageRGB32>& images) const override{
+        using P = MenuCursorPosition;
+        struct Step{
+            size_t image;
+            int milliseconds;
+            MenuCursorPosition position;
+            int count;
+        };
+        //  Moving the cursor or closing the menu starts the 200ms over.
+        const Step STEPS[] = {
+            {0,   0, P::UNKNOWN, 0},
+            {0, 150, P::UNKNOWN, 0},
+            {1, 200, P::UNKNOWN, 0},
+            {1, 350, P::UNKNOWN, 0},
+            {1, 400, P::OPTIONS, 8},
+            {2, 450, P::UNKNOWN, 0},
+            {2, 700, P::UNKNOWN, 0},
+            {0, 750, P::UNKNOWN, 0},
+            {0, 950, P::BAG,     6},
+        };
+        MenuCursorWatcher watcher;
+        const WallClock start = current_time();
+        for (const Step& step : STEPS){
+            bool done = watcher.process_frame(images[step.image], start + std::chrono::milliseconds(step.milliseconds));
+            if (done != (step.position != P::UNKNOWN)
+                || watcher.last_detected() != step.position || watcher.icon_count() != step.count
+            ){
+                return std::format(
+                    "At {}ms: expected {} / {} icons, read {} / {} icons (done: {}).", step.milliseconds,
+                    menu_cursor_to_string(step.position), step.count,
+                    menu_cursor_to_string(watcher.last_detected()), watcher.icon_count(), done
+                );
+            }
+        }
+        return true;
+    }
 };
 
 }
@@ -214,6 +291,26 @@ void add_tests_MenuCursorDetector(UnitTestDatabase& database){
     database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/TrainerCard_6_03.png", P::CARD, 6);
     database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/TrainerCard_6_04.png", P::CARD, 6);
     database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/TrainerCard_6_05.png", P::CARD, 6);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Bag_2.png", P::BAG, 2);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Options_2.png", P::OPTIONS, 2);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Pokemon_3.png", P::POKEMON, 3);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Bag_3.png", P::BAG, 3);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Options_3.png", P::OPTIONS, 3);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/BagDetector/NoBag_SpanishMainMenu.png", P::BAG, 5);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Pokedex_8_01.png", P::POKEDEX, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Pokedex_8_02.png", P::POKEDEX, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Pokemon_8_01.png", P::POKEMON, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Pokemon_8_02.png", P::POKEMON, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Bag_8_01.png", P::BAG, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Bag_8_02.png", P::BAG, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Trainer-Card_8_01.png", P::CARD, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Trainer-Card_8_02.png", P::CARD, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Town-Map_8_01.png", P::MAP, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Town-Map_8_02.png", P::MAP, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Ball-Capsule_8_01.png", P::CAPSULES, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Ball-Capsule_8_02.png", P::CAPSULES, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Options_8_01.png", P::OPTIONS, 8);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Options_8_02.png", P::OPTIONS, 8);
     database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/SelectionAnimation.png", P::UNKNOWN, 0);
     database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Synthetic_Ambiguous.png", P::UNKNOWN, 0);
     database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/Synthetic_NoSelection.png", P::UNKNOWN, 0);
@@ -228,6 +325,9 @@ void add_tests_MenuCursorDetector(UnitTestDatabase& database){
     database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/IntroBarry_False.png", P::UNKNOWN, 0);
     database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/FloaromaOldManDialog_False.png", P::UNKNOWN, 0);
     database.add<Test_MenuCursorDetector>("PokemonBDSP/MenuDetector/FloaromaCloudShadows_False.png", P::UNKNOWN, 0);
+    database.add<Test_MenuCursorDetector>("PokemonBDSP/BagDetector/NoBag_SpanishOptions.png", P::UNKNOWN, 0);
+
+    database.add<Test_MenuCursorWatcher>();
 }
 
 }

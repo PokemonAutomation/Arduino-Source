@@ -86,6 +86,26 @@ BagPocket BagPocketDetector::detect(const ImageViewRGB32& screen){
 }
 
 
+BagPocketWatcher::BagPocketWatcher(Color color, std::chrono::milliseconds duration)
+    : BagPocketDetector(color)
+    , VisualInferenceCallback("BagPocketWatcher")
+    , m_duration(duration)
+{}
+void BagPocketWatcher::make_overlays(VideoOverlaySet& items) const{
+    BagPocketDetector::make_overlays(items);
+}
+bool BagPocketWatcher::process_frame(const ImageViewRGB32& frame, WallClock timestamp){
+    BagPocket detected = detect(frame);
+    if (detected != m_current){
+        m_current = detected;
+        m_start = timestamp;
+    }
+    bool steady = detected != BagPocket::Unknown && timestamp - m_start >= m_duration;
+    m_last_detected = steady ? detected : BagPocket::Unknown;
+    return steady;
+}
+
+
 BagCursorDetector::BagCursorDetector(Color color)
     : m_color(color)
     , m_bag(color)
@@ -125,6 +145,26 @@ int BagCursorDetector::detect(const ImageViewRGB32& screen){
 }
 
 
+BagCursorWatcher::BagCursorWatcher(Color color, std::chrono::milliseconds duration)
+    : BagCursorDetector(color)
+    , VisualInferenceCallback("BagCursorWatcher")
+    , m_duration(duration)
+{}
+void BagCursorWatcher::make_overlays(VideoOverlaySet& items) const{
+    BagCursorDetector::make_overlays(items);
+}
+bool BagCursorWatcher::process_frame(const ImageViewRGB32& frame, WallClock timestamp){
+    int detected = detect(frame);
+    if (detected != m_current){
+        m_current = detected;
+        m_start = timestamp;
+    }
+    bool steady = detected != 0 && timestamp - m_start >= m_duration;
+    m_last_detected = steady ? detected : 0;
+    return steady;
+}
+
+
 
 namespace{
 
@@ -159,6 +199,61 @@ public:
 private:
     BagPocket m_pocket;
     int m_row;
+};
+
+
+//  Feeds the watchers a changing screen.
+class Test_BagWatchers : public ImageUnitTest{
+public:
+    Test_BagWatchers()
+        : ImageUnitTest(
+            "PokemonBDSP::BagWatchers - Steady",
+            {
+                "PokemonBDSP/BagDetector/Medicine_Row1.png",
+                "PokemonBDSP/BagDetector/Balls_Row6.png",
+                "PokemonBDSP/BagDetector/NoBag_SpanishOverworld.png",
+            }
+        )
+    {}
+
+    UnitTestResult run_on_images(Logger&, CancellableScope&, const std::vector<ImageRGB32>& images) const override{
+        struct Step{
+            size_t image;
+            int milliseconds;
+            BagPocket pocket;
+            int row;
+        };
+        //  Moving the cursor or closing the bag starts the 200ms over.
+        const Step STEPS[] = {
+            {0,   0, BagPocket::Unknown,  0},
+            {0, 150, BagPocket::Unknown,  0},
+            {1, 200, BagPocket::Unknown,  0},
+            {1, 350, BagPocket::Unknown,  0},
+            {1, 400, BagPocket::Balls,    6},
+            {2, 450, BagPocket::Unknown,  0},
+            {2, 700, BagPocket::Unknown,  0},
+            {0, 750, BagPocket::Unknown,  0},
+            {0, 950, BagPocket::Medicine, 1},
+        };
+        BagPocketWatcher pocket;
+        BagCursorWatcher cursor;
+        const WallClock start = current_time();
+        for (const Step& step : STEPS){
+            const WallClock timestamp = start + std::chrono::milliseconds(step.milliseconds);
+            bool pocket_done = pocket.process_frame(images[step.image], timestamp);
+            bool cursor_done = cursor.process_frame(images[step.image], timestamp);
+            if (pocket_done != (step.pocket != BagPocket::Unknown) || pocket.last_detected() != step.pocket
+                || cursor_done != (step.row != 0) || cursor.last_detected() != step.row
+            ){
+                return std::format(
+                    "At {}ms: expected pocket/row {}/{}, read {}/{} (done: {}/{}).", step.milliseconds,
+                    (int)step.pocket, step.row, (int)pocket.last_detected(), cursor.last_detected(),
+                    pocket_done, cursor_done
+                );
+            }
+        }
+        return true;
+    }
 };
 
 }
@@ -232,6 +327,8 @@ void add_tests_BagDetector(UnitTestDatabase& database){
         "ItemWheelDetector/PokeMart_True.png", "SummaryReader/Page1/magby_eng.png"}){
         database.add<Test_BagDetector>(std::string("PokemonBDSP/") + image, BagPocket::Unknown, 0);
     }
+
+    database.add<Test_BagWatchers>();
 }
 
 
