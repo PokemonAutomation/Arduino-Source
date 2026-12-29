@@ -154,12 +154,12 @@ uint8_t get_max_move_power(const Move& move){
     Type move_type = move.type();
     uint8_t move_power = move.base_power();
 
-    // TODO: check for a few of the multihit moves and stuff that has different values
+    //  TODO: check for a few of the multihit moves and stuff that has different values
 
     // if we pass all of our other checks, we're good to do the standard move
     int found_idx = 0;
 
-    // quick iteration to find index where power is between these values
+    //  quick iteration to find index where power is between these values
     for (int ii = 0; ii < 7; ii++)
     {
         if (max_move_bounds[ii][0] <= move_power && move_power <= max_move_bounds[ii][1])

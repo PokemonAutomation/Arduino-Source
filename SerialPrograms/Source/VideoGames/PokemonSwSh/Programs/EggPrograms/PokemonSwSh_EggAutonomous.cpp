@@ -193,7 +193,7 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
         require_player(env.console, context, BUTTON_B);
     }
 
-    if (DEBUG_PROCESSING_HATCHED){ // only for debugging
+    if (DEBUG_PROCESSING_HATCHED){ //  only for debugging
         const bool need_taxi = true;
         process_hatched_pokemon(env, context, stats, need_taxi);
         return;
@@ -228,9 +228,9 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
     env.log_info("Starting with " + std::to_string(num_eggs_in_party) + " eggs in the party and " + 
         std::to_string(num_eggs_in_column_0) + " eggs in the first box column.");
 
-    // select top Pokemon in party
+    //  select top Pokemon in party
     box_scroll(context, DPAD_LEFT);
-    // Change box view to judge or stats
+    //  Change box view to judge or stats
     Language language = LANGUAGE;
     if (language == Language::None){
         change_view_to_stats_or_judge(env.console, context);
@@ -238,7 +238,7 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
         change_view_to_judge(env.console, context, language);
     }
 
-    // go back to overworld
+    //  go back to overworld
     mash_B_until_y_comm_icon(env.console, context, "Cannot return to overworld.");
 
     if (AUTO_SAVING == AutoSave::AfterStartAndKeep){
@@ -266,13 +266,13 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
                 resume_game_no_interact(env.console, context, ConsoleSettings::instance().TOLERATE_SYSTEM_UPDATE_MENU_FAST);
             }
 
-            // Hatch one batch of eggs. If run_batch() returns true, stop the egg loop.
+            //  Hatch one batch of eggs. If run_batch() returns true, stop the egg loop.
             if (run_batch(env, context, stats)){
                 break;
             }
             env.log_info("stats: " + stats.to_str(StatsTracker::DISPLAY_ON_SCREEN));
-            // We successfully finish one egg loop iteration without any error thrown.
-            // So we reset the failure counter.
+            //  We successfully finish one egg loop iteration without any error thrown.
+            //  So we reset the failure counter.
             consecutive_failures = 0;
         }catch (OperationFailedExceptionWithScreenshot& e){
             stats.m_errors++;
@@ -280,12 +280,12 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
             e.send_recoverable_error_notif_and_telemetry_report(env, NOTIFICATION_ERROR_RECOVERABLE);
             
             if (SAVE_DEBUG_VIDEO){
-                // Take a video to give more context for debugging
+                //  Take a video to give more context for debugging
                 pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 2000ms);
                 context.wait_for_all_requests();
             }
 
-            // If there is no auto save, then we shouldn't reset to game to lose previous progress.
+            //  If there is no auto save, then we shouldn't reset to game to lose previous progress.
             if (AUTO_SAVING == AutoSave::NoAutoSave){
                 throw;
             }
@@ -316,11 +316,11 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
     GO_HOME_WHEN_DONE.run_end_of_program(context);
 }
 
-// Run one iteration of the egg loop:
-// - Hatch five eggs while fetch five eggs.
-// - Check if pokemon needs to be kept. Keep them if needed.
-// - Put five eggs from storage to party. Save game if needed.
-// Return true if the egg loop should stop.
+//  Run one iteration of the egg loop:
+//    - Hatch five eggs while fetch five eggs.
+//    - Check if pokemon needs to be kept. Keep them if needed.
+//    - Put five eggs from storage to party. Save game if needed.
+//  Return true if the egg loop should stop.
 bool EggAutonomous::run_batch(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -333,7 +333,7 @@ bool EggAutonomous::run_batch(
     size_t num_eggs_retrieved = 0;
 
     EggAutoPhase phase = EggAutoPhase::BIKE_LOOP;
-    if (m_player_at_loop_start == false){ // reset position
+    if (m_player_at_loop_start == false){ //  reset position
         phase = EggAutoPhase::FLY_RESET;
     }
 
@@ -344,16 +344,16 @@ bool EggAutonomous::run_batch(
     size_t num_eggs_hatched = 0;
     m_player_at_loop_start = false;
     
-    // Each iteration in the while-loop is made by:
-    // - bike loops of LOOPS_PER_FETCH times. Bike loops begin at lady or nursery front door, end at lady.
-    // - if not enough eggs fetched, talk to lady to try fetching an egg.
+    //  Each iteration in the while-loop is made by:
+    //    - bike loops of LOOPS_PER_FETCH times. Bike loops begin at lady or nursery front door, end at lady.
+    //    - if not enough eggs fetched, talk to lady to try fetching an egg.
     while (num_eggs_hatched < 5 || num_eggs_retrieved < total_eggs_to_fetch){
         env.log_info("Eggs hatched: " + std::to_string(num_eggs_hatched) +
             "/5. Eggs fetched: " + std::to_string(num_eggs_retrieved) + "/" + std::to_string(total_eggs_to_fetch));
 
         // NOTE: the egg hatching detector cannot be constantly running, 
-        // since it only detects the black dialog box, and speaking to the lady will also produce a black dialog box.
-        // therefore, each phase has its own egg hatching detector, so it can be more easily turned on and off.
+        //  since it only detects the black dialog box, and speaking to the lady will also produce a black dialog box.
+        //  therefore, each phase has its own egg hatching detector, so it can be more easily turned on and off.
 
         switch(phase){
         case EggAutoPhase::BIKE_LOOP:{
@@ -365,7 +365,7 @@ bool EggAutonomous::run_batch(
                 continue;
             }
 
-            // done Bike loop
+            //  done Bike loop
             ++num_loops_since_last_fetch_attempt;
             ++total_bike_loop_count;
             if (total_bike_loop_count >= MAX_BIKE_LOOP_COUNT){
@@ -374,14 +374,14 @@ bool EggAutonomous::run_batch(
             }
 
             if (num_loops_since_last_fetch_attempt < LOOPS_PER_FETCH){
-                phase = EggAutoPhase::BIKE_LOOP; // repeat bike loop
+                phase = EggAutoPhase::BIKE_LOOP; //  repeat bike loop
             }else{
                 if (num_eggs_retrieved < total_eggs_to_fetch){
                     phase = EggAutoPhase::FETCH_EGG;
                 }else{
                     env.log_info("Done retrieving eggs. Resume bike loop to hatch eggs.");
-                    // done retrieving eggs
-                    // resume hatching eggs if needed
+                    //  done retrieving eggs
+                    //  resume hatching eggs if needed
                     phase = EggAutoPhase::BIKE_LOOP;
                 }
             }
@@ -420,7 +420,7 @@ bool EggAutonomous::run_batch(
                     env.update_stats();
                 }
 
-                if (!fetch_result.spoke_to_lady){ // never spoke to lady
+                if (!fetch_result.spoke_to_lady){ //  never spoke to lady
                     phase = EggAutoPhase::FLY_RESET;
                 }else{
                     // if spoke to lady, back to the bike loop regardless of the success of the egg fetch
@@ -434,19 +434,19 @@ bool EggAutonomous::run_batch(
         }
     }
 
-    // - Go to pokemon storage.
-    // - Check the hatched pokemon, keep shiny pokemon and those that match the stats requirements. Release the rest.
-    // - Retrieve the stored egg column to the party.
-    // - Call flying taxi to reset player location if needed
-    // Return true if the program should stop
+    //    - Go to pokemon storage.
+    //    - Check the hatched pokemon, keep shiny pokemon and those that match the stats requirements. Release the rest.
+    //    - Retrieve the stored egg column to the party.
+    //    - Call flying taxi to reset player location if needed
+    //  Return true if the program should stop
     size_t last_num_pokemon_kept = m_num_pokemon_kept;
     if (process_hatched_pokemon(env, context, stats, !m_player_at_loop_start)){
-        // While checking hatched pokemon, we find that We need to stop the program:
+        //  While checking hatched pokemon, we find that We need to stop the program:
         return true;
     }
     num_eggs_in_column_0_at_batch_start = 0;
     m_num_eggs_in_party_at_batch_start = 5;
-    // after process_hatched_pokemon(), the player location is at the start of bike loop
+    //  after process_hatched_pokemon(), the player location is at the start of bike loop
     m_player_at_loop_start = true;
 
     bool save = false;
@@ -487,7 +487,7 @@ bool EggAutonomous::run_bike_loop(
         {{no_overworld}}
     );
 
-    if (ret == 0){ // no overworld detected. Check if we find egg hatching.
+    if (ret == 0){ //  no overworld detected. Check if we find egg hatching.
         BlackDialogBoxWatcher2 egg_hatching_detector;
         int ret2 = wait_until(
             env.console, context,
@@ -519,12 +519,12 @@ void EggAutonomous::exceed_bike_loop_limit(
     env.console.log_info("Reached max number of bike loops " + std::to_string(max_bike_loop_count));
     env.console.overlay().add_log("Error: max loops " + std::to_string(max_bike_loop_count), COLOR_WHITE);
     env.console.log_info("Take a screenshot of party to debug.");
-    // Now take a photo at the player's party for dumping debug info:
-    // Enter Rotom Phone menu
+    //  Now take a photo at the player's party for dumping debug info:
+    //  Enter Rotom Phone menu
     menus_to_mainmenu(env.console, context);
-    // Select Pokemon App
+    //  Select Pokemon App
     navigate_to_menu_app(env.console, context, POKEMON_APP_INDEX);
-    // From menu enter Pokemon App
+    //  From menu enter Pokemon App
     ssf_press_button(context, BUTTON_A, GameSettings::instance().MENU_TO_POKEMON_DELAY0, EGG_BUTTON_HOLD_DELAY);
     context.wait_for_all_requests();
 
@@ -542,7 +542,7 @@ size_t EggAutonomous::hatch_routine(
     EggAutonomous_Descriptor::Stats& stats,
     size_t num_eggs_hatched
 ){
-    // confirm we are starting with the hatching screen
+    //  confirm we are starting with the hatching screen
     BlackDialogBoxWatcher2 egg_hatching_detector;
     int ret0 = wait_until(
         env.console, context,
@@ -566,7 +566,7 @@ size_t EggAutonomous::hatch_routine(
         env.update_stats();
         wait_for_egg_hatched(env, context, stats, num_eggs_hatched);
 
-        // Now we see if we can hatch one more egg.
+        //  Now we see if we can hatch one more egg.
         ret = run_until<ProControllerContext>(
             env.console, context,
             [](ProControllerContext& context){
@@ -598,7 +598,7 @@ bool EggAutonomous::call_flying_taxi(
             context.wait_for_all_requests();
             env.console.overlay().add_log("Call Flying Taxi", COLOR_WHITE);
             if (fly_from_overworld){
-                // Open menu
+                //  Open menu
                 env.log_info("Fly from overworld to reset position");
                 menus_to_mainmenu(env.console, context);
             }else{
@@ -680,11 +680,11 @@ EggFetchResult EggAutonomous::talk_to_lady_to_fetch_egg(
             }
         );
         switch (ret){
-        case 0: // overworld
+        case 0: //  overworld
             env.log_debug("Detected Overworld...", COLOR_BLUE);
             seen_overworld++;
             if (seen_overworld > 10){
-                // No NPC found
+                //  No NPC found
                 env.log_info("Stuck in Overworld. Daycare lady not found.", COLOR_BLUE);
                 return EggFetchResult{
                     .found_egg = false,
@@ -694,18 +694,18 @@ EggFetchResult EggAutonomous::talk_to_lady_to_fetch_egg(
             }
             pbf_press_button(context, BUTTON_A, 160ms, 100ms);
             continue;            
-        case 1: // egg_arrow_detector
+        case 1: //  egg_arrow_detector
             env.log_info("Found egg");            
             found_egg = true;
-            // Press A to get the egg
+            //  Press A to get the egg
             ssf_press_button(context, BUTTON_A, 320ms, 160ms);
             continue;        
-        case 2: // black_dialog
+        case 2: //  black_dialog
             if (found_egg){
                 env.log_info("Received egg");
-                egg_status_known = true;  // break the loop. then mash B
+                egg_status_known = true;    //  break the loop. then mash B
 
-            }else{ // this black dialog might actually be a hatching egg.
+            }else{ //  this black dialog might actually be a hatching egg.
                 env.log_info("Hatching detected while trying to talk to lady to fetch egg.");
                 return EggFetchResult{
                     .found_egg = false,
@@ -714,15 +714,15 @@ EggFetchResult EggAutonomous::talk_to_lady_to_fetch_egg(
                 };
             }
             continue;
-        case 3: // white_dialog
+        case 3: //  white_dialog
             env.log_debug("Detected dialog box...", COLOR_BLUE);
             pbf_press_button(context, BUTTON_A, 160ms, 40ms);
             continue;            
-        case 4: // no_egg_arrow_detector
+        case 4: //  no_egg_arrow_detector
             env.log_info("No egg");
             env.console.overlay().add_log("No egg", COLOR_WHITE);
             found_egg = false;
-            egg_status_known = true;  // break the loop. then mash B
+            egg_status_known = true;    //  break the loop. then mash B
             continue;     
         default:
            OperationFailedExceptionWithScreenshot::fire(
@@ -741,8 +741,8 @@ EggFetchResult EggAutonomous::talk_to_lady_to_fetch_egg(
         );
     }
 
-    // we know if the egg was found or not
-    // mash b to return to overworld
+    //  we know if the egg was found or not
+    //  mash b to return to overworld
     int ret2 = run_until<ProControllerContext>(
         env.console, context,
         [](ProControllerContext& context){
@@ -750,7 +750,7 @@ EggFetchResult EggAutonomous::talk_to_lady_to_fetch_egg(
         },
         {{overworld}}
     );
-    if (ret2 < 0){ // If dialog over is not detected:
+    if (ret2 < 0){ //  If dialog over is not detected:
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
             "Cannot detect end of Nursery lady dialog. No Y-Comm mark found.",
@@ -766,12 +766,12 @@ EggFetchResult EggAutonomous::talk_to_lady_to_fetch_egg(
 }
 
 // After all five eggs hatched and another five eggs deposit into the first column of the box,
-// call this function to:
-// - Go to pokemon storage.
-// - Check the hatched pokemon, keep shiny pokemon and those that match the stats requirements. Release the rest.
-// - Retrieve the stored egg column to the party.
-// - Call flying taxi to reset player location if needed
-// Return true if the program should stop
+//  call this function to:
+//    - Go to pokemon storage.
+//    - Check the hatched pokemon, keep shiny pokemon and those that match the stats requirements. Release the rest.
+//    - Retrieve the stored egg column to the party.
+//    - Call flying taxi to reset player location if needed
+//  Return true if the program should stop
 bool EggAutonomous::process_hatched_pokemon(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -783,8 +783,8 @@ bool EggAutonomous::process_hatched_pokemon(
 
     menus_to_boxsystem(env.console, context);
 
-    // Before processing the box:
-    // Confirm that Box Column 0 has 5 eggs, and the party has no eggs
+    //  Before processing the box:
+    //  Confirm that Box Column 0 has 5 eggs, and the party has no eggs
     context.wait_for_all_requests();
     context.wait_for(500ms);
     auto screen0 = env.console.video().snapshot();
@@ -811,14 +811,14 @@ bool EggAutonomous::process_hatched_pokemon(
     const Milliseconds BOX_CHANGE_DELAY = GameSettings::instance().BOX_CHANGE_DELAY0;
     const Milliseconds BOX_PICKUP_DROP_DELAY = GameSettings::instance().BOX_PICKUP_DROP_DELAY0;
 
-    // select top Pokemon in party
+    //  select top Pokemon in party
     box_scroll(context, DPAD_LEFT);
-    // select the first egg
+    //  select the first egg
     box_scroll(context, DPAD_DOWN);
 
     context.wait_for_all_requests();
     {
-        // Define the scope of video overlay rendering for various checks:
+        //  Define the scope of video overlay rendering for various checks:
         VideoOverlaySet overlay_set(env.console.overlay());
         BoxShinySymbolDetector shiny_symbol;
         shiny_symbol.make_overlays(overlay_set);
@@ -828,7 +828,7 @@ bool EggAutonomous::process_hatched_pokemon(
         BoxNatureDetector nature_detector(env.console.overlay());
 
         for (size_t i_hatched = 0; i_hatched < 5; i_hatched++){
-            pbf_wait(context, 400ms); // wait for a while to make sure the pokemon stats are loaded.
+            pbf_wait(context, 400ms); //  wait for a while to make sure the pokemon stats are loaded.
             context.wait_for_all_requests();
             auto screen = env.console.video().snapshot();
 
@@ -849,8 +849,8 @@ bool EggAutonomous::process_hatched_pokemon(
                 env.log_info("Pokemon " + std::to_string(i_hatched) + " is not shiny.", COLOR_PURPLE);
                 env.console.overlay().add_log("Pokemon " + std::to_string(i_hatched+1) + "/5 not shiny", COLOR_WHITE);
             }
-            // Note: we assume the pokemon storage UI is in the state of judging pokemon stats.
-            //   In this way we can detect pokemon stats.
+            //  Note: we assume the pokemon storage UI is in the state of judging pokemon stats.
+            //  In this way we can detect pokemon stats.
             
             IvJudgeReader::Results IVs = iv_reader.read(env.console, screen);
             StatsHuntGenderFilter gender = gender_detector.detect(screen);
@@ -883,33 +883,33 @@ bool EggAutonomous::process_hatched_pokemon(
                 env.console.overlay().add_log("Keep pokemon " + std::to_string(m_num_pokemon_kept) + "/" + std::to_string(MAX_KEEPERS), COLOR_YELLOW);
                 send_keep_notification();
 
-                // Press A twice to pick the pokemon
+                //  Press A twice to pick the pokemon
                 ssf_press_button_ptv(context, BUTTON_A, 480ms, EGG_BUTTON_HOLD_DELAY);
                 ssf_press_button_ptv(context, BUTTON_A, BOX_PICKUP_DROP_DELAY, EGG_BUTTON_HOLD_DELAY);
 
-                // Move it rightward, so that it stays on top of the box area
+                //  Move it rightward, so that it stays on top of the box area
                 box_scroll(context, DPAD_RIGHT);
-                // Press Button L to change to the box on the left
+                //  Press Button L to change to the box on the left
                 ssf_press_button_ptv(context, BUTTON_L, BOX_CHANGE_DELAY, EGG_BUTTON_HOLD_DELAY);
 
-                // Because we don't know which place in the box to place the pokemon, we will
+                //  Because we don't know which place in the box to place the pokemon, we will
                 // throw the pokemon in the all-box view. So it automatically sit in the first empty slot
-                // in the box:
+                //  in the box:
                 
-                // Move it three times upward, so that it stays on top of the "Box List" button
+                //  Move it three times upward, so that it stays on top of the "Box List" button
                 box_scroll(context, DPAD_UP);
                 box_scroll(context, DPAD_UP);
                 box_scroll(context, DPAD_UP);
                 
-                // Press the button to go to box list view
+                //  Press the button to go to box list view
                 ssf_press_button_ptv(context, BUTTON_A, BOX_CHANGE_DELAY, EGG_BUTTON_HOLD_DELAY);
-                // Press button A to drop the pokemon into the box
+                //  Press button A to drop the pokemon into the box
                 ssf_press_button_ptv(context, BUTTON_A, BOX_PICKUP_DROP_DELAY, EGG_BUTTON_HOLD_DELAY);
-                // Press button B to go back to the last box
+                //  Press button B to go back to the last box
                 ssf_press_button_ptv(context, BUTTON_B, BOX_CHANGE_DELAY, EGG_BUTTON_HOLD_DELAY);
-                // Press button R to change to the box on the right, the box with the next batch of eggs
+                //  Press button R to change to the box on the right, the box with the next batch of eggs
                 ssf_press_button_ptv(context, BUTTON_R, BOX_CHANGE_DELAY, EGG_BUTTON_HOLD_DELAY);
-                // Move cursor left to point to the last slot in the party
+                //  Move cursor left to point to the last slot in the party
                 box_scroll(context, DPAD_LEFT);
                 // Move cursor downward three times so that it goes to the original place (second slot in the party)
                 box_scroll(context, DPAD_DOWN);
@@ -919,8 +919,8 @@ bool EggAutonomous::process_hatched_pokemon(
                 if (m_num_pokemon_kept >= MAX_KEEPERS){
                     env.log_info("Max keepers reached. Stopping program...");
                     env.console.overlay().add_log("Max Keepers reached.", COLOR_WHITE);
-                    // Stopping here skips the save at the end of the batch, so save now
-                    // or the last kept pokemon is lost if the game is reset.
+                    //  Stopping here skips the save at the end of the batch, so save now
+                    //  or the last kept pokemon is lost if the game is reset.
                     if (AUTO_SAVING != AutoSave::NoAutoSave){
                         menus_to_mainmenu(env.console, context);
                         save_game(env.console, context);
@@ -939,7 +939,7 @@ bool EggAutonomous::process_hatched_pokemon(
                 // ssf_press_dpad2(context, DPAD_UP, BOX_SCROLL_DELAY, EGG_BUTTON_HOLD_DELAY);
                 // pbf_mash_button(context, BUTTON_A, 180);
 
-                // Press A to open pokemon menu
+                //  Press A to open pokemon menu
                 pbf_press_button(context, BUTTON_A, 160ms, 400ms);
                 context.wait_for_all_requests();
                 StoragePokemonMenuArrowFinder pokemon_menu_detector(env.console.overlay());
@@ -960,15 +960,15 @@ bool EggAutonomous::process_hatched_pokemon(
                 VideoOverlaySet dialog_overlay_set(env.console);
                 dialog_detector.make_overlays(dialog_overlay_set);
 
-                // Move cursor upward two times to point to "Release" menu item
+                //  Move cursor upward two times to point to "Release" menu item
                 pbf_press_dpad(context, DPAD_UP, 160ms, 160ms);
                 pbf_press_dpad(context, DPAD_UP, 160ms, 160ms);
 
-                // Press A to release
+                //  Press A to release
                 pbf_press_button(context, BUTTON_A, 160ms, 840ms);
-                // Move cursor from "Not release" to "release".
+                //  Move cursor from "Not release" to "release".
                 pbf_press_dpad(context, DPAD_UP, 160ms, 240ms);
-                // Press A to confirm release, wait for a while to let the next dialog box pop up.
+                //  Press A to confirm release, wait for a while to let the next dialog box pop up.
                 pbf_press_button(context, BUTTON_A, 160ms, 1600ms);
 
                 context.wait_for_all_requests();
@@ -1006,34 +1006,34 @@ bool EggAutonomous::process_hatched_pokemon(
         }
     }
 
-    // Get eggs to party:
+    //  Get eggs to party:
 
-    // Move cursor to the first slot in the box
+    //  Move cursor to the first slot in the box
     box_scroll(context, DPAD_UP);
     box_scroll(context, DPAD_RIGHT);
 
-    // Press Y twice to change selection method to group selection
+    //  Press Y twice to change selection method to group selection
     pbf_press_button(context, BUTTON_Y, EGG_BUTTON_HOLD_DELAY, 400ms);
     pbf_press_button(context, BUTTON_Y, EGG_BUTTON_HOLD_DELAY, 400ms);
 
-    // Press A to start selection
+    //  Press A to start selection
     pbf_press_button(context, BUTTON_A, EGG_BUTTON_HOLD_DELAY, 400ms);
-    // Move down to selection the entire column
+    //  Move down to selection the entire column
     for (size_t c = 0; c < 4; c++){
         box_scroll(context, DPAD_DOWN);
     }
-    // Press A to finish the selection
+    //  Press A to finish the selection
     ssf_press_button_ptv(context, BUTTON_A, BOX_PICKUP_DROP_DELAY, EGG_BUTTON_HOLD_DELAY);
     
-    // Move cursor to the second slot in the party
+    //  Move cursor to the second slot in the party
     box_scroll(context, DPAD_LEFT);
     box_scroll(context, DPAD_DOWN);
 
-    // Press A to finish dropping the egg column 
+    //  Press A to finish dropping the egg column 
     ssf_press_button_ptv(context, BUTTON_A, BOX_PICKUP_DROP_DELAY, EGG_BUTTON_HOLD_DELAY);
 
-    // After processing the box:
-    // Confirm that Box Column 0 is empty, and the party is full of eggs
+    //  After processing the box:
+    //  Confirm that Box Column 0 is empty, and the party is full of eggs
     check_box(env.console, context);
     context.wait_for_all_requests();
     context.wait_for(500ms);
@@ -1062,10 +1062,10 @@ bool EggAutonomous::process_hatched_pokemon(
     menus_to_mainmenu(env.console, context);
 
     if (need_taxi){
-        bool fly_from_overworld = false; // fly from menu
+        bool fly_from_overworld = false; //  fly from menu
         call_flying_taxi(env, context, fly_from_overworld);
     }else{
-        // Leave menu, go back to overworld
+        //  Leave menu, go back to overworld
         const bool y_comm_visible = true;
         YCommIconWatcher y_comm_detector(COLOR_RED, y_comm_visible);
         const int ret = run_until<ProControllerContext>(

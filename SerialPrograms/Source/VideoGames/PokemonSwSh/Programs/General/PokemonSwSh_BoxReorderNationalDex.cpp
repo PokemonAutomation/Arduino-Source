@@ -33,8 +33,8 @@ namespace{
 constexpr Milliseconds k_wait_after_move = 664ms;
 constexpr std::chrono::milliseconds k_wait_after_read = std::chrono::milliseconds(200);
 
-// A location can be represented as a uint16_t, meaning the order of the location starting at the first box.
-// This function decodes this location into box ID and in-box 2D location.
+//  A location can be represented as a uint16_t, meaning the order of the location starting at the first box.
+//  This function decodes this location into box ID and in-box 2D location.
 std::tuple<uint16_t, uint16_t, uint16_t> get_location(size_t index){
     uint16_t box = (uint16_t)(index / 30);
     index = index % 30;
@@ -46,9 +46,9 @@ std::tuple<uint16_t, uint16_t, uint16_t> get_location(size_t index){
     return { box, row, column };
 }
 
-// Move cursor from one location to another
-// The location is represented as a uint16_t, meaning the order of the location starting at the first box.
-// Decode this location into box ID and in-box 2D location by `get_location()`
+//  Move cursor from one location to another
+//  The location is represented as a uint16_t, meaning the order of the location starting at the first box.
+//  Decode this location into box ID and in-box 2D location by `get_location()`
 uint16_t move_to_location(Logger& logger, ProControllerContext& context, uint16_t from, uint16_t to){
     auto [from_box, from_row, from_column] = get_location(from);
     auto [to_box, to_row, to_column] = get_location(to);
@@ -62,7 +62,7 @@ uint16_t move_to_location(Logger& logger, ProControllerContext& context, uint16_
     int difference_row = to_row - from_row;
     int difference_column = to_column - from_column;
 
-    // TODO: can make this more efficient by moving past grid boundary to appear at the other side
+    //  TODO: can make this more efficient by moving past grid boundary to appear at the other side
 
     for (int i = 0; i < difference_box; ++i){
         pbf_press_button(context, BUTTON_R, 80ms, k_wait_after_move);
@@ -87,11 +87,11 @@ uint16_t move_to_location(Logger& logger, ProControllerContext& context, uint16_
     return to;
 }
 
-// Read the current displayed pokemon name. Return the pokemon slug.
+//  Read the current displayed pokemon name. Return the pokemon slug.
 //
-// A slug is a unique name used in a program, different than the name that is displayed to user on UI.
-// In most cases, a pokemon slug is the lower-case version of the Pokemon name, but there are some cases
-// like the slug of the Pokemon Mr. Mime is "mr-mime".
+//  A slug is a unique name used in a program, different than the name that is displayed to user on UI.
+//  In most cases, a pokemon slug is the lower-case version of the Pokemon name, but there are some cases
+//  like the slug of the Pokemon Mr. Mime is "mr-mime".
 std::string read_selected_pokemon(
     VideoStream& stream, ProControllerContext& context,
     Language language
@@ -115,8 +115,8 @@ std::string read_selected_pokemon(
     return result.results.begin()->second.token;
 }
 
-// Move through some pokemon according to the box location order and read their names.
-// Return a list of pokemon slugs.
+//  Move through some pokemon according to the box location order and read their names.
+//  Return a list of pokemon slugs.
 std::vector<std::string> read_all_pokemon(
     Logger& logger,
     VideoStream& stream, ProControllerContext& context,
@@ -184,18 +184,18 @@ void BoxReorderNationalDex::program(SingleSwitchProgramEnvironment& env, ProCont
         require_player(env.console, context, BUTTON_LCLICK);
     }
 
-    // Read all the pokemon and return a list of their slugs in the current box order.
+    //  Read all the pokemon and return a list of their slugs in the current box order.
     std::vector<std::string> current_order = read_all_pokemon(env.console, env.console, context, POKEMON_COUNT, LANGUAGE);
 
-    // The list of pokemon slugs in national order.
+    //  The list of pokemon slugs in national order.
     const std::vector<std::string>& dex_slugs = NATIONAL_DEX_SLUGS();
-    // Build a map of slug -> national dex ID for fast lookup
+    //  Build a map of slug -> national dex ID for fast lookup
     std::map<std::string, size_t> dex_slug_order;
     for (size_t i = 0; i < dex_slugs.size(); ++i){
         dex_slug_order.emplace(dex_slugs[i], i);
     }
 
-    // Sort the read pokemon by the dex order.
+    //  Sort the read pokemon by the dex order.
     std::vector<std::string> sorted_order = current_order;
 
     std::sort(sorted_order.begin(), sorted_order.end(), [&](const std::string& str1, const std::string& str2){
@@ -204,7 +204,7 @@ void BoxReorderNationalDex::program(SingleSwitchProgramEnvironment& env, ProCont
         return id1 < id2;
     });
 
-    // Now the cursor is at the last pokemon:
+    //  Now the cursor is at the last pokemon:
     uint16_t current_location = POKEMON_COUNT - 1;
     for (uint16_t index = 0; index < current_order.size(); ++index){
         if (current_order[index] == sorted_order[index]){
@@ -212,27 +212,27 @@ void BoxReorderNationalDex::program(SingleSwitchProgramEnvironment& env, ProCont
         }
 
         const auto it = std::find(current_order.begin() + index, current_order.end(), sorted_order[index]);
-        // Where the pokemon should be moved from
+        //  Where the pokemon should be moved from
         const uint16_t unsorted_location = (uint16_t)(it - current_order.begin());
-        // Where the pokemon should be moved to
+        //  Where the pokemon should be moved to
         const uint16_t sorted_location = index;
 
         std::ostringstream ss;
         ss << "Swapping " << current_order[unsorted_location] << " at location index " << unsorted_location << " and " << current_order[sorted_location] << " at location index " << sorted_location;
         env.console.log_info(ss.str());
-        // Move the cursor to the unsorted_location
+        //  Move the cursor to the unsorted_location
         current_location = move_to_location(env.console, context, current_location, unsorted_location);
-        // Press A to grab the pokemon
+        //  Press A to grab the pokemon
         pbf_press_button(context, BUTTON_A, 80ms, k_wait_after_move);
-        // Move the cursor to the sorted_location
+        //  Move the cursor to the sorted_location
         current_location = move_to_location(env.console, context, current_location, sorted_location);
-        // Press A to finish swapping the pokemon
+        //  Press A to finish swapping the pokemon
         pbf_press_button(context, BUTTON_A, 80ms, k_wait_after_move);
-        // Now the order in the box is changed, update `current_order` to reflect this change.
+        //  Now the order in the box is changed, update `current_order` to reflect this change.
         std::swap(current_order[unsorted_location], current_order[sorted_location]);
     }
 
-    // Go to Switch home menu
+    //  Go to Switch home menu
     go_home(env.console, context);
 }
 

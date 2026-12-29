@@ -177,12 +177,12 @@ void TradeBot::program(SingleSwitchProgramEnvironment& env, ProControllerContext
 
         //  If the previous trade isn't done, either wait to finish or cancel it.
         //  Two iterations of this will merge all the following states:
-        //      1.  The last trade finished successfully. Both iterations are no-ops.
-        //      2.  The last trade was slightly too slow. The 1st iteration
-        //          will finish it. The 2nd iteration is a no-op.
-        //      3.  The last trade was very slow. The 1st iteration is suppressed
-        //          because the trade is in progress. The 2nd iteration finishes it.
-        //      4.  No partner was ever found. The 1st iteration will cancel the trade.
+        //   1. The last trade finished successfully. Both iterations are no-ops.
+        //   2. The last trade was slightly too slow. The 1st iteration
+        //      will finish it. The 2nd iteration is a no-op.
+        //   3. The last trade was very slow. The 1st iteration is suppressed
+        //      because the trade is in progress. The 2nd iteration finishes it.
+        //   4. No partner was ever found. The 1st iteration will cancel the trade.
         for (uint8_t c = 0; c < 2; c++){
             ssf_press_button(context, BUTTON_Y, 2000ms);
             ssf_press_button(context, BUTTON_A, 2240ms);

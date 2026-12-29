@@ -158,7 +158,7 @@ void CurryHunter::program(SingleSwitchProgramEnvironment& env, ProControllerCont
         //  Press A when it shows your curry, and its class.
         pbf_press_button(context, BUTTON_A, 40ms, 12000ms);
         pbf_press_button(context, BUTTON_A, 40ms, 4000ms);
-        // You are now back to the camping with your 6 Pokemon, and hopefully a curry Pokemon.
+        //  You are now back to the camping with your 6 Pokemon, and hopefully a curry Pokemon.
 
         {
             context.wait_for_all_requests();
@@ -205,17 +205,17 @@ void CurryHunter::program(SingleSwitchProgramEnvironment& env, ProControllerCont
                 pbf_move_left_joystick(context, {0, -1}, SMALL_POKEMON, 0ms);
 
                 for (uint16_t i = 0; i<2; i++){
-                    pbf_move_left_joystick(context, {-1, 0}, 240ms, 0ms); // Left
+                    pbf_move_left_joystick(context, {-1, 0}, 240ms, 0ms); //  Left
                     pbf_press_button(context, BUTTON_A, 40ms, 40ms);
-                    pbf_move_left_joystick(context, {-1, 0}, 240ms, 0ms); // Left
+                    pbf_move_left_joystick(context, {-1, 0}, 240ms, 0ms); //  Left
                     pbf_press_button(context, BUTTON_A, 40ms, 40ms);
-                    pbf_move_left_joystick(context, {-1, 0}, 240ms, 0ms); // Left
+                    pbf_move_left_joystick(context, {-1, 0}, 240ms, 0ms); //  Left
                     pbf_press_button(context, BUTTON_A, 40ms, 40ms);
-                    pbf_move_left_joystick(context, {+1, 0}, 240ms, 0ms); // Right
+                    pbf_move_left_joystick(context, {+1, 0}, 240ms, 0ms); //  Right
                     pbf_press_button(context, BUTTON_A, 40ms, 40ms);
-                    pbf_move_left_joystick(context, {+1, 0}, 240ms, 0ms); // Right
+                    pbf_move_left_joystick(context, {+1, 0}, 240ms, 0ms); //  Right
                     pbf_press_button(context, BUTTON_A, 40ms, 40ms);
-                    pbf_move_left_joystick(context, {+1, 0}, 240ms, 0ms); // Right
+                    pbf_move_left_joystick(context, {+1, 0}, 240ms, 0ms); //  Right
                     pbf_press_button(context, BUTTON_A, 40ms, 40ms);
                 }
             
@@ -297,7 +297,7 @@ void CurryHunter::program(SingleSwitchProgramEnvironment& env, ProControllerCont
         pbf_move_left_joystick(context, {+1, 0}, 1000ms, 40ms);
         pbf_move_left_joystick(context, {0, +1}, 1000ms, 40ms);
         pbf_move_left_joystick(context, {0, +1}, 40ms, 400ms);
-        pbf_press_button(context, BUTTON_A, 40ms, 2000ms);    //  Wait 2 seconds to be sure the following X press won't be dropped.
+        pbf_press_button(context, BUTTON_A, 40ms, 2000ms);  //  Wait 2 seconds to be sure the following X press won't be dropped.
 
         //  And now we cook another curry.
         pbf_press_button(context, BUTTON_X, 40ms, 1000ms);

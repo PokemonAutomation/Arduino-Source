@@ -12,8 +12,8 @@ namespace papkmnlib{
 
 
 uint16_t calc_hp(uint16_t baseHP, uint16_t hpIV, uint16_t hpEV, uint16_t level){
-    // note: the formula includes flooring, but uint16 math just floors it
-    // automatically, nothing to worry about here
+    //  note: the formula includes flooring, but uint16 math just floors it
+    //  automatically, nothing to worry about here
 
     uint16_t fraction_term = (((2 * baseHP + hpIV + (hpEV / 4)) * level) / 100);
 
@@ -36,7 +36,7 @@ uint16_t calc_stat(uint16_t baseStat, uint16_t IV, uint16_t EV, uint16_t level, 
         break;
     }
 
-    // note, there are quite a few floors, but that happens with int math anyway
+    //  note, there are quite a few floors, but that happens with int math anyway
     uint16_t fraction_term = (((2 * baseStat + IV + (EV / 4)) * level) / 100) + 5;
 
     // return and make sure we cast it to an int on output

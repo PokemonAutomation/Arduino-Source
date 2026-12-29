@@ -40,12 +40,12 @@ public:
     {}
 };
 
-// Detect the blue Y letter as the Y Comm symbol in the lower left corner of the screen on the
-// overworld, when Y Comm is active.
+//  Detect the blue Y letter as the Y Comm symbol in the lower left corner of the screen on the
+//  overworld, when Y Comm is active.
 class YCommIconDetector : public StaticScreenDetector{
 public:
-    // If `is_on` is true, `process_frame()` returns true if it finds the Y letter.
-    // Otherwise, `process_frame()` returns true if the Y letter is not found.
+    //  If `is_on` is true, `process_frame()` returns true if it finds the Y letter.
+    //  Otherwise, `process_frame()` returns true if the Y letter is not found.
     YCommIconDetector(Color color, bool is_on);
 
     virtual void make_overlays(VideoOverlaySet& items) const override;

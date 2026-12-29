@@ -114,7 +114,7 @@ void WattFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 has_watts = false;
             }
 
-            // Save after X skips
+            //  Save after X skips
             if (SAVE_ITERATIONS0 != 0){
                 save_count++;
                 if (save_count >= SAVE_ITERATIONS0){

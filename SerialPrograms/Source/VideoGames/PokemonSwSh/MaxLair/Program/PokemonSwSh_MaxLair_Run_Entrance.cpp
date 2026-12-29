@@ -41,7 +41,7 @@ void run_entrance(
 
     context.wait_for(1000ms);
 
-    // Get the boss slug
+    //  Get the boss slug
     std::string boss_slug;
     if (runtime.host_index < runtime.console_settings.active_consoles()){
         boss_slug = state_tracker.infer_actual_state(runtime.host_index).boss;
@@ -50,7 +50,7 @@ void run_entrance(
     bool save_path = false;
     
     if (!followed_path){
-        // Check if the user checked the box to save the path when running the BossFinder program
+        //  Check if the user checked the box to save the path when running the BossFinder program
         
         if (!boss_slug.empty()){
             save_path = runtime.actions.is_in_save_list(boss_slug);
@@ -98,7 +98,7 @@ void run_entrance(
                 continue;
             }
 
-            // List of bosses is full, stop the program
+            //  List of bosses is full, stop the program
             stream.log_error("Cannot save path – saved list is full. Stopping program.");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::NO_ERROR_REPORT,

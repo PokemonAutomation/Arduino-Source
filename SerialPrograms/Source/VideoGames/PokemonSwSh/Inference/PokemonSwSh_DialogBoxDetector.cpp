@@ -24,7 +24,7 @@ namespace PokemonSwSh{
 
 
 namespace{
-    // This box covers all possible locations of the black triangle arrow
+    //  This box covers all possible locations of the black triangle arrow
     std::array<ImageFloatBox, 4> BLACK_BOXES{{
         {0.254, 0.806, 0.012, 0.052},
         {0.730, 0.806, 0.016, 0.068},

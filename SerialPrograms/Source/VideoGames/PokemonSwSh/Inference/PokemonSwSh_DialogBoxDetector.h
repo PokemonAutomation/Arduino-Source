@@ -19,7 +19,7 @@ namespace NintendoSwitch{
 namespace PokemonSwSh{
 
 
-// Detect the black dialog box. It is used in places like releasing pokemon in box storage.
+//  Detect the black dialog box. It is used in places like releasing pokemon in box storage.
 class BlackDialogBoxDetector : public VisualInferenceCallback{
 public:
     BlackDialogBoxDetector(bool stop_on_detected);
@@ -37,7 +37,7 @@ private:
     std::atomic<bool> m_detected;
 };
 
-// Detect the bigger black dialog box. It is used in places such as egg hatching detection
+//  Detect the bigger black dialog box. It is used in places such as egg hatching detection
 class BlackDialogBoxDetector2 : public StaticScreenDetector{
 public:
     BlackDialogBoxDetector2(Color color = COLOR_RED);

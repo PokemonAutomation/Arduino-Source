@@ -18,7 +18,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonSwSh{
 
-// Determine if given slot is empty
+//  Determine if given slot is empty
 
 class BoxEmptySlotDetector : public StaticScreenDetector{
 public:

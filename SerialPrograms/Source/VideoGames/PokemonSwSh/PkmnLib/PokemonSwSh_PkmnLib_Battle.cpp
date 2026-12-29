@@ -18,29 +18,29 @@ void calc_damage_range(
     uint8_t level, uint16_t attack, uint16_t defense, double modifier,
     uint16_t& lower_bound, uint16_t& upper_bound
 ){
-    // this calculates the damage ranges for an attack
-    // every division is integer division except for the attack and defense ratio so no need for casting
+    //  this calculates the damage ranges for an attack
+    //  every division is integer division except for the attack and defense ratio so no need for casting
     double attack_defense = (double)attack / (double)defense;
 
     int base_damage = (int)((((2 * (int)level) / 5 + 2) * power * (attack_defense)) / 50 + 2);
 
-    // so, the modifier is usually just one, but we can calculate it before hand based on targets, weather, etc.
+    //  so, the modifier is usually just one, but we can calculate it before hand based on targets, weather, etc.
     int bottom_base = base_damage * 85 / 100;
 
-    // BUG: there is currently a bug when calculating damage
-    // due to all of the integer math that happens, the "modifier"
-    // is actually often calculated one step at a time
-    // so, the upper-end might be a little high in some cases
+    //  BUG: there is currently a bug when calculating damage
+    //  due to all of the integer math that happens, the "modifier"
+    //  is actually often calculated one step at a time
+    //  so, the upper-end might be a little high in some cases
 
-    // update the output "inputs"
+    //  update the output "inputs"
     lower_bound = (uint16_t)(bottom_base * modifier);
     upper_bound = (uint16_t)(base_damage * modifier);
-    // done
+    //  done
 }
 
 double ability_damage_multiplier(const Pokemon& attacker, const Pokemon& defender, const Move& move){
 
-    // final multiplier that we're going to modify
+    //  final multiplier that we're going to modify
     double multiplier = 1.0;
 
     const std::string& attacker_ability = attacker.ability();
@@ -258,8 +258,8 @@ double terrain_damage_multiplier(const Pokemon& attacker, const Pokemon& defende
 
     if (!is_flying || !is_levitate)
     {
-        // TODO: investigate the modifier based on terrain pulse
-        // bulbapedia says that the power *doubles* to 100 *and* gets powered up from the terrain
+        //  TODO: investigate the modifier based on terrain pulse
+        //  bulbapedia says that the power *doubles* to 100 *and* gets powered up from the terrain
         switch (field.terrain()){
         case Terrain::NONE:
             break;
@@ -304,7 +304,7 @@ double terrain_damage_multiplier(const Pokemon& attacker, const Pokemon& defende
         }
     }
 
-    // rising voltage applies if the defender is affected by the terrain
+    //  rising voltage applies if the defender is affected by the terrain
     is_flying = (defender.type1() == Type::flying) || (defender.type2() == Type::flying);
     is_levitate = defender.ability() == "levitate";
 
@@ -324,29 +324,29 @@ double damage_score(
     size_t moveIdx, const Field& field, bool multipleTargets
 ){
 
-    // get the right attacker move
+    //  get the right attacker move
     Move move = attacker.is_dynamax() ? attacker.max_move(moveIdx) : attacker.move(moveIdx);
 
-    // NOTE: starting the multiplier that we're using at 1.0 because the damage calculation function
-    // includes the "ranges" for high and low damage, so we can use that to calculate an average
+    //  NOTE: starting the multiplier that we're using at 1.0 because the damage calculation function
+    //  includes the "ranges" for high and low damage, so we can use that to calculate an average
     double avgMultiplier = move.correction_factor();
-    // NOTE: the original function used to call accuracy here, it's now included at the end
+    //  NOTE: the original function used to call accuracy here, it's now included at the end
     // avgMultiplier *= move.getAccuracy();
 
-    // then if we're dealing with multiple targets and it's a spread
+    //  then if we're dealing with multiple targets and it's a spread
     if (multipleTargets && move.is_spread()){
         avgMultiplier *= 0.75;
     }
 
-    // ignore crits for now
-    // TODO: any high-crit chance moves could be incorporated
+    //  ignore crits for now
+    //  TODO: any high-crit chance moves could be incorporated
 
-    // get the weather damage mod
+    //  get the weather damage mod
     avgMultiplier *= weather_damage_multiplier(move, field);
-    // get the terrain damage mod
+    //  get the terrain damage mod
     avgMultiplier *= terrain_damage_multiplier(attacker, defender, move, field);
 
-    // calculations for refrigerate, aerilate, galvanize, pixilate, and normalize done before stab
+    //  calculations for refrigerate, aerilate, galvanize, pixilate, and normalize done before stab
     if (move.type() == Type::normal){
         if (attacker.ability() == "refrigerate"){
             move.set_type(Type::ice);
@@ -368,25 +368,25 @@ double damage_score(
         }
     }
 
-    // now we determine stab
+    //  now we determine stab
     if (attacker.is_stab(move.type())){
         avgMultiplier *= 1.5;
     }
 
-    // and now we deal with type effectiveness
+    //  and now we deal with type effectiveness
     if (!(move == "thousand-arrows" && defender.has_type(Type::flying))){
         avgMultiplier *= damage_multiplier(move.type(), defender.type1(), defender.type2());
     }
 
-    // apply status effects
+    //  apply status effects
     if (move.category() == MoveCategory::PHYSICAL && attacker.non_volatile_status_effect() == NonVolatileStatusEffects::BURN){
         avgMultiplier *= 0.5;
     }
 
-    // apply modifiers from ability
+    //  apply modifiers from ability
     avgMultiplier *= ability_damage_multiplier(attacker, defender, move);
 
-    // apply boosts from aura
+    //  apply boosts from aura
     if (move.type() == Type::fairy && (attacker.ability() == "fairy-aura" || defender.ability() == "fairy-aura")){
         avgMultiplier *= 1.33;
     }
@@ -395,8 +395,8 @@ double damage_score(
         avgMultiplier *= 1.33;
     }
 
-    // attacker and defender stats time
-    // declare the attack and defense stats
+    //  attacker and defender stats time
+    //  declare the attack and defense stats
     uint16_t attackUse, defenseUse;
 
     if (move.category() == MoveCategory::PHYSICAL){
@@ -417,16 +417,16 @@ double damage_score(
         }
     }
 
-    // then calculate the damage
+    //  then calculate the damage
     uint16_t damageLow, damageHigh;
-    // NOTE: the calcDamageRanges function will give the max damage and the min damage
-    // no need to include the 0.925 modifier above!
+    //  NOTE: the calcDamageRanges function will give the max damage and the min damage
+    //  no need to include the 0.925 modifier above!
     calc_damage_range(
         move.base_power(), attacker.level(), attackUse, defenseUse, avgMultiplier,
         damageLow, damageHigh
     );
 
-    // so get the average between the two multiplied by accuracy
+    //  so get the average between the two multiplied by accuracy
     double damageScore = (damageLow + damageHigh) * move.accuracy() / 2;
 
 //    // return the move type back to its original value

@@ -17,7 +17,7 @@ namespace PokemonSwSh{
 
 
 
-// Release one pokemon in box
+//  Release one pokemon in box
 static void release(ProControllerContext& context){
     ssf_press_button(context, BUTTON_A, 600ms, 80ms);
     ssf_press_dpad_ptv(context, DPAD_UP, 160ms, 80ms);

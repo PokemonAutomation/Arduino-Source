@@ -78,9 +78,9 @@ static void fly_home_collect_egg(ProControllerContext& context, char from_overwo
 //#define EGG_BUTTON_HOLD_DELAY   10
 static const Milliseconds EGG_BUTTON_HOLD_DELAY = 80ms;
 
-// - From game menu to pokemon storage box
-// - Move cursor to the second pokemon in the party, aka first hatched pokemon in the party
-// - Press button Y two times to change pokemon selection to group selection
+//    - From game menu to pokemon storage box
+//    - Move cursor to the second pokemon in the party, aka first hatched pokemon in the party
+//    - Press button Y two times to change pokemon selection to group selection
 static void menu_to_box(VideoStream& stream, ProControllerContext& context, bool from_map){
     if (stream.video().snapshot_latest_blocking()){
         menus_to_boxsystem(stream, context);
@@ -99,10 +99,10 @@ static void menu_to_box(VideoStream& stream, ProControllerContext& context, bool
 }
 static void box_to_menu(ProControllerContext& context){
     //  There are two states here which need to be merged:
-    //      1.  The depositing column was empty. The party has been swapped and
-    //          it's sitting in the box with no held pokemon.
-    //      2.  The depositing column was not empty. The party swap failed and
-    //          it's sitting in the box holding on the party pokemon.
+    //   1. The depositing column was empty. The party has been swapped and
+    //      it's sitting in the box with no held pokemon.
+    //   2. The depositing column was not empty. The party swap failed and
+    //      it's sitting in the box holding on the party pokemon.
     //
     //  Double press B quickly here to back out of the box.
     //  In state (1):   The 1st B will begin back out of the box. The 2nd B will

@@ -95,7 +95,7 @@ SeedFinder::SeedFinder()
 
 void SeedFinder::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     Xoroshiro128PlusState state(0, 0);
-    // sanitize STATE_0 and STATE_1 and make ints
+    //  sanitize STATE_0 and STATE_1 and make ints
     if (UPDATE_STATE){
         try{
             state.s0 = std::stoull(STATE_0, nullptr, 16);
@@ -106,7 +106,7 @@ void SeedFinder::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             throw UserSetupError(env.console, "State is invalid. Are there any extra characters?");
         }
 
-        // clean up STATE_0 and STATE_1
+        //  clean up STATE_0 and STATE_1
         env.console.log_debug("Known state: " + tostr_hex(state.s0));
         env.console.log_debug("Known state: " + tostr_hex(state.s1));
         STATE_0.set(tostr_hex(state.s0));
@@ -134,7 +134,7 @@ void SeedFinder::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         state = find_rng_state(env.console, context, SAVE_SCREENSHOTS, LOG_VALUES);
     }
 
-    // show state to the user
+    //  show state to the user
     STATE_0.set(tostr_hex(state.s0));
     STATE_1.set(tostr_hex(state.s1));
 }

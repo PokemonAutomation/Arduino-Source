@@ -35,7 +35,7 @@ public:
         double correction_factor
     );
 
-    // define getters
+    //  define getters
     uint32_t     id                 () const{ return m_id; }
     std::string  name               () const{ return m_name; }
     Type         type               () const{ return m_type; }
@@ -48,7 +48,7 @@ public:
     bool         is_spread          () const{ return m_is_spread; }
     double       correction_factor  () const{ return m_correction_factor; }
 
-    // the only setter so far is updating the move type
+    //  the only setter so far is updating the move type
     void set_type(Type update_type){ m_current_type = update_type; }
     void reset_move_type(){ m_current_type = m_type; }
 
@@ -61,7 +61,7 @@ private:
     Type            m_current_type  = Type::none;
     MoveCategory    m_category      = MoveCategory::UNKNOWN;
     uint8_t         m_base_power    = 0;
-    double          m_accuracy      = 0.0; // value between 0 and 1 for the accuracy
+    double          m_accuracy      = 0.0; //  value between 0 and 1 for the accuracy
     uint8_t         m_pp            = 0;
     std::string     m_effect        = "";
     double          m_probability   = 0.0;

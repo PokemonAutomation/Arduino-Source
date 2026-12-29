@@ -206,9 +206,9 @@ CramomaticTarget CramomaticRNG::calculate_target(SingleSwitchProgramEnvironment&
             return sel1.priority > sel2.priority;
         }
     );
-    // priority_advances only starts counting up after the first good result is found
+    //  priority_advances only starts counting up after the first good result is found
     while (priority_advances <= MAX_PRIORITY_ADVANCES){
-        // calculate the result for the current temp_rng state
+        //  calculate the result for the current temp_rng state
         Xoroshiro128PlusState temp_state = predict_state_after_menu_close(rng.get_state(), NUM_NPCS);
         Xoroshiro128Plus temp_rng(temp_state);
 
@@ -240,7 +240,7 @@ CramomaticTarget CramomaticRNG::calculate_target(SingleSwitchProgramEnvironment&
         }
         
 
-        // check whether the result is a good result
+        //  check whether the result is a good result
         for (size_t i = 0; i < selected_balls.size(); i++){
             CramomaticSelection selection = selected_balls[i];
             if (!selection.is_bonus || is_bonus){
@@ -284,8 +284,8 @@ CramomaticTarget CramomaticRNG::calculate_target(SingleSwitchProgramEnvironment&
         advances++;
     }
 
-    // Choose the first result which doesn't overshadow a higher priority choice.
-    // Ignores rng advances done by NPCs when the menu closes
+    //  Choose the first result which doesn't overshadow a higher priority choice.
+    //  Ignores rng advances done by NPCs when the menu closes
     while (possible_targets.size() > 1){
         auto last_target = possible_targets.end() - 1;
         auto second_to_last_target = possible_targets.end() - 2;
@@ -309,7 +309,7 @@ void CramomaticRNG::leave_to_overworld_and_interact(SingleSwitchProgramEnvironme
 }
 
 void CramomaticRNG::choose_apricorn(SingleSwitchProgramEnvironment& env, ProControllerContext& context, bool sport){
-    // check whether the bag is open
+    //  check whether the bag is open
     context.wait_for_all_requests();
     VideoOverlaySet boxes(env.console);
     SelectionArrowFinder bag_arrow_detector(env.console, ImageFloatBox(0.465, 0.195, 0.054, 0.57));
@@ -341,7 +341,7 @@ void CramomaticRNG::choose_apricorn(SingleSwitchProgramEnvironment& env, ProCont
 }
 
 std::pair<bool, std::string> CramomaticRNG::receive_ball(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    // receive ball and refuse to use the cram-o-matic again
+    //  receive ball and refuse to use the cram-o-matic again
     VideoOverlaySet boxes(env.console);
 
     SelectionArrowFinder arrow_detector(env.console, ImageFloatBox(0.350, 0.450, 0.500, 0.400));
@@ -392,10 +392,10 @@ std::pair<bool, std::string> CramomaticRNG::receive_ball(SingleSwitchProgramEnvi
 }
 
 void CramomaticRNG::recover_from_wrong_state(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    // Mash the B button to exit potential menus or dialog boxes
+    //  Mash the B button to exit potential menus or dialog boxes
     pbf_mash_button(context, BUTTON_B, 30s);
 
-    // take a step in case Hyde repositioned the player
+    //  take a step in case Hyde repositioned the player
     pbf_move_left_joystick(context, {0, +1}, 1000ms, 80ms);
 
     context.wait_for_all_requests();

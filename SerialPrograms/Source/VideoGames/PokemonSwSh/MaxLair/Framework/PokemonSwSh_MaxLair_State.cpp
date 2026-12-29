@@ -22,7 +22,7 @@ bool is_boss_battle(const GlobalState& state){
     return state.wins == 3;
 }
 
-} // namespace
+} //  namespace
 
 bool GlobalState::opponent_fits_stage() const{
     const std::string opponent_slug = opponent.empty() ? "" : *opponent.begin();

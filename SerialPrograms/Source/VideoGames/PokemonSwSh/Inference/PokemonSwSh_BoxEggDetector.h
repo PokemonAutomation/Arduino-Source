@@ -18,7 +18,7 @@ namespace PokemonSwSh{
 
 
 enum class SlotLocation{
-    PARTY,      // player's party
+    PARTY,      //  player's party
     BOX, //  one of the 5 x 6 slots in the box
 };
 

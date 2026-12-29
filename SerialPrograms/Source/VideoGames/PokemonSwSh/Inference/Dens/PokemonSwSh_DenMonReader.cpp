@@ -86,17 +86,17 @@ DenMonReadResults DenMonReader::read(const ImageViewRGB32& screen) const{
 //    cropped.save("processed.png");
 //    cropped = ImageMatch::black_filter_to_alpha(cropped);
 
-    // Find the bounding box of the silhouette.
+    //  Find the bounding box of the silhouette.
     const ImagePixelBox box = ImageMatch::enclosing_rectangle_with_pixel_filter(
         cropped,
-        // The filter is a lambda function that returns true on silhouette pixels.
-        // We treat dark pixels as silhouette pixels.
+        //  The filter is a lambda function that returns true on silhouette pixels.
+        //  We treat dark pixels as silhouette pixels.
         [](Color pixel){
             return (uint32_t)pixel.red() + pixel.green() + pixel.blue() < 100;
         }
     );
     ImageRGB32 processed = extract_box_reference(cropped, box).copy();
-    // Set black pixels to have 255 alpha while other pixels 0 alpha.
+    //  Set black pixels to have 255 alpha while other pixels 0 alpha.
     ImageMatch::set_alpha_black(processed);
 
     results.slugs = m_matcher.match(processed, ALPHA_SPREAD);
