@@ -488,8 +488,14 @@ else() # macOS and Linux
         # not the shared include root that also exposes incompatible Qt headers.
         set(PA_SAVED_FIND_PACKAGE_RESOLVE_SYMLINKS "${CMAKE_FIND_PACKAGE_RESOLVE_SYMLINKS}")
         set(CMAKE_FIND_PACKAGE_RESOLVE_SYMLINKS TRUE)
-        find_package(SDL3 3.2 REQUIRED CONFIG)
+        find_package(SDL3 3.2 QUIET CONFIG)
         set(CMAKE_FIND_PACKAGE_RESOLVE_SYMLINKS "${PA_SAVED_FIND_PACKAGE_RESOLVE_SYMLINKS}")
+        if (NOT SDL3_FOUND)
+            message(FATAL_ERROR "SDL3 3.2 or newer was not found, but PA_SDL is enabled. "
+                "Install it (e.g. 'sudo apt install libsdl3-dev' on Ubuntu or 'brew install sdl3' on "
+                "macOS, see SerialPrograms/BuildInstructions/CompilingForMac.md), or configure with "
+                "-DPA_SDL=OFF to build without SDL support.")
+        endif()
         get_target_property(SDL3_INCLUDE_DIRS SDL3::Headers INTERFACE_INCLUDE_DIRECTORIES)
         # BEFORE to prefer the packaged SDL headers over the bundled Windows headers.
         target_include_directories(SerialProgramsLib SYSTEM BEFORE PRIVATE ${SDL3_INCLUDE_DIRS})
