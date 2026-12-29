@@ -171,6 +171,7 @@ if(WIN32 AND PREFERRED_QT_DIR AND PREFERRED_QT_VER)
         Qml
         Quick
         QuickWidgets
+        GuiPrivate
         Svg
     )
 else()
@@ -183,6 +184,7 @@ else()
         Qml
         Quick
         QuickWidgets
+        GuiPrivate
         Svg
     )
 endif()
@@ -316,6 +318,7 @@ function(apply_common_target_properties target_name)
         Qt${QT_MAJOR}::Qml
         Qt${QT_MAJOR}::Quick
         Qt${QT_MAJOR}::QuickWidgets
+        Qt${QT_MAJOR}::GuiPrivate
         Qt${QT_MAJOR}::Svg
     )    
 
