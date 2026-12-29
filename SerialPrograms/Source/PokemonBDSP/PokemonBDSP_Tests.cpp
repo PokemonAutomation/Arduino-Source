@@ -8,6 +8,7 @@
 #include "Inference/PokemonBDSP_BagDetector.h"
 #include "Inference/PokemonBDSP_DexListDetector.h"
 #include "Inference/PokemonBDSP_DialogDetector.h"
+#include "Inference/PokemonBDSP_FlyPromptDetector.h"
 #include "Inference/PokemonBDSP_ItemWheelDetector.h"
 #include "Inference/PokemonBDSP_MenuCursorDetector.h"
 #include "Inference/PokemonBDSP_MenuDetector.h"
@@ -25,6 +26,7 @@ void add_tests(UnitTestDatabase& database){
     add_tests_BagDetector(database);
     add_tests_DexListDetector(database);
     add_tests_DialogDetector(database);
+    add_tests_FlyPromptDetector(database);
     add_tests_ItemWheelDetector(database);
     add_tests_MenuCursorDetector(database);
     add_tests_MenuDetector(database);
