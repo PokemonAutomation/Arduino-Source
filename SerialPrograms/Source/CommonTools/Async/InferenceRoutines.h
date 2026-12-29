@@ -28,8 +28,8 @@ class ProgramEnvironment;
 //  Wait until one of the "stoppers" are cancelled or it times out.
 //
 //  Returns:
-//      -   The index of the trigger if that's what stopped it.
-//      -   -1 if nothing triggered before timeout.
+//    - The index of the trigger if that's what stopped it.
+//    - -1 if nothing triggered before timeout.
 //
 //  If a stopper is cancelled due to an exception, that exception
 //  will be rethrown out of this function.
@@ -52,8 +52,8 @@ inline int wait_until(
 //  "stoppers" is cancelled.
 //
 //  Returns:
-//      -   The index of the trigger if that's what stopped it.
-//      -   -1 if nothing triggered before timeout.
+//    - The index of the trigger if that's what stopped it.
+//    - -1 if nothing triggered before timeout.
 //
 //  Exceptions thrown in either the commands or the stoppers will stop
 //  everything and will be propagated out of this function.
@@ -86,8 +86,8 @@ int run_until(
 //  Wait until one of the "callbacks" are triggered or it times out.
 //
 //  Returns:
-//      -   The index of the trigger if that's what stopped it.
-//      -   -1 if nothing triggered before timeout.
+//    - The index of the trigger if that's what stopped it.
+//    - -1 if nothing triggered before timeout.
 //
 //  Exceptions thrown in either the commands or the callbacks will stop
 //  everything and will be propagated out of this function.
@@ -119,8 +119,8 @@ inline int wait_until(
 //  "callbacks" are triggered.
 //
 //  Returns:
-//      -   The index of the trigger if that's what stopped it.
-//      -   -1 if nothing triggered before command finished.
+//    - The index of the trigger if that's what stopped it.
+//    - -1 if nothing triggered before command finished.
 //
 //  Exceptions thrown in either the commands or the callbacks will stop
 //  everything and will be propagated out of this function.
@@ -160,9 +160,9 @@ int run_until(
 //  is reached.
 //
 //  Returns:
-//      -   The index of the trigger if that's what stopped it.
-//      -   -1 if nothing triggered before command finished.
-//      -   -2 if timed out. Nothing triggered, and command did not finish.
+//    - The index of the trigger if that's what stopped it.
+//    - -1 if nothing triggered before command finished.
+//    - -2 if timed out. Nothing triggered, and command did not finish.
 //
 int run_until_with_time_limit(
     ProgramEnvironment& env, VideoStream& stream, CancellableScope& scope,

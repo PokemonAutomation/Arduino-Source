@@ -29,17 +29,17 @@ public:
     //  the image being labeled.
     LabelImages_OverlayManager(LabelImages& program, VideoOverlay& overlay);
 
-    // clear all data to prepare for a new image to label
+    //  clear all data to prepare for a new image to label
     void clear();
 
-    // Initialize internal data related to source image size.
-    // This must be called after LabelImages::source_image_width and source_image_height has been
-    // set to the new size.
-    // This must be called after clear() and before update_rendered_annotations().
+    //  Initialize internal data related to source image size.
+    //  This must be called after LabelImages::source_image_width and source_image_height has been
+    //  set to the new size.
+    //  This must be called after clear() and before update_rendered_annotations().
     void set_image_size();
 
-    // called whenever a change in annotation data happens to update the corresponding
-    // rendering data
+    //  called whenever a change in annotation data happens to update the corresponding
+    //  rendering data
     void update_rendered_annotations();
 
 private:

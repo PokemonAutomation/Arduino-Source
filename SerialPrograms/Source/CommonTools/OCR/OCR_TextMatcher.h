@@ -126,7 +126,7 @@ double random_match_probability(size_t total, size_t matched, double random_matc
 //  Returns: StringMatchResult with candidates sorted by match probability
 //
 //  MATCHING ALGORITHM:
-//  1. Normalize the OCR text (remove spaces, convert to lowercase, standardize
+//   1. Normalize the OCR text (remove spaces, convert to lowercase, standardize
 //  characters)
 //  2. Try exact match first - if found, return immediately with high confidence
 //  3. For each dictionary entry:

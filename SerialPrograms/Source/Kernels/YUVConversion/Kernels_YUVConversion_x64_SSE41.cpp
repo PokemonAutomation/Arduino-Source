@@ -80,10 +80,10 @@ PA_FORCE_INLINE void store16_even_odd(uint32_t* dst, const Channels& even, const
     const __m128i bg_odd  = _mm_unpackhi_epi8(b8, g8);
     const __m128i ra_even = _mm_unpacklo_epi8(r8, alpha);
     const __m128i ra_odd  = _mm_unpackhi_epi8(r8, alpha);
-    const __m128i even_0_6  = _mm_unpacklo_epi16(bg_even, ra_even);    //  pixels 0, 2, 4, 6
-    const __m128i even_8_14 = _mm_unpackhi_epi16(bg_even, ra_even);    //  pixels 8, 10, 12, 14
-    const __m128i odd_1_7   = _mm_unpacklo_epi16(bg_odd, ra_odd);      //  pixels 1, 3, 5, 7
-    const __m128i odd_9_15  = _mm_unpackhi_epi16(bg_odd, ra_odd);      //  pixels 9, 11, 13, 15
+    const __m128i even_0_6  = _mm_unpacklo_epi16(bg_even, ra_even);     //  pixels 0, 2, 4, 6
+    const __m128i even_8_14 = _mm_unpackhi_epi16(bg_even, ra_even);     //  pixels 8, 10, 12, 14
+    const __m128i odd_1_7   = _mm_unpacklo_epi16(bg_odd, ra_odd);       //  pixels 1, 3, 5, 7
+    const __m128i odd_9_15  = _mm_unpackhi_epi16(bg_odd, ra_odd);       //  pixels 9, 11, 13, 15
     _mm_storeu_si128((__m128i*)(dst + 0),  _mm_unpacklo_epi32(even_0_6, odd_1_7));
     _mm_storeu_si128((__m128i*)(dst + 4),  _mm_unpackhi_epi32(even_0_6, odd_1_7));
     _mm_storeu_si128((__m128i*)(dst + 8),  _mm_unpacklo_epi32(even_8_14, odd_9_15));

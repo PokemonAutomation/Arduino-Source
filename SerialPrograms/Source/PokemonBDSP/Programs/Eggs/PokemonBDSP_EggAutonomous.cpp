@@ -219,7 +219,7 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
             }
             consecutive_failures = 0;
         }catch (OperationFailedExceptionWithScreenshot& e){
-            // If there is no auto save, then we shouldn't reset to game to lose previous progress.
+            //  If there is no auto save, then we shouldn't reset to game to lose previous progress.
             if (AUTO_SAVING == AutoSave::NoAutoSave){
                 throw;
             }

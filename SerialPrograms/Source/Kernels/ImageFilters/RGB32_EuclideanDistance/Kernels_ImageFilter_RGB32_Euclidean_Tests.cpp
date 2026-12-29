@@ -189,11 +189,11 @@ struct Offset{
 };
 
 //  One expected color and distance limit to test. `full_range` picks the test pixels:
-//  - false: colors near `EXPECTED_COLOR` (at most `MAX_OFFSET` per channel), the way the
-//    filters are used in practice.
-//  - true: any color, so the channel differences reach 255 and the squared distances
-//    reach their largest value, 3 * 255^2 = 195075. A kernel whose squares or sums do
-//    not fit their lanes fails these.
+//    - false: colors near `EXPECTED_COLOR` (at most `MAX_OFFSET` per channel), the way the
+//      filters are used in practice.
+//    - true: any color, so the channel differences reach 255 and the squared distances
+//      reach their largest value, 3 * 255^2 = 195075. A kernel whose squares or sums do
+//      not fit their lanes fails these.
 struct TestCase{
     uint32_t expected;
     double max_distance;

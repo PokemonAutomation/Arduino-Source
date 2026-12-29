@@ -54,39 +54,39 @@ int main(int argc, char* argv[]){
     logger.log("Starting Program...");
     logger.log("Pokemon Automation - Command Line Tool");
 
-    // Check if port name argument is provided
+    //  Check if port name argument is provided
     if (argc < 2){
         logger.log("Usage: " + std::string(argv[0]) + " <port_name>", COLOR_RED);
         logger.log("Example: " + std::string(argv[0]) + " cu.usbserial-0001");
         return 1;
     }
 
-    // Test PybindSwitchProController
+    //  Test PybindSwitchProController
     logger.log("================================================================================");
     logger.log("Testing PybindSwitchProController...");
 
     try{
-        // Create controller with port name from command-line argument
+        //  Create controller with port name from command-line argument
         const std::string port_name = argv[1];
         logger.log("Creating PybindSwitchProController with port: " + port_name);
 
         PybindSwitchProController controller(port_name);
         controller.wait_for_ready(5000);
 
-        // Check if controller is ready
+        //  Check if controller is ready
         if (controller.is_ready()){
             logger.log("Controller is ready!", COLOR_GREEN);
             logger.log("Status: " + controller.current_status());
 
-            // Mash A button for 3 seconds
+            //  Mash A button for 3 seconds
             logger.log("Mashing A button for 3 seconds...");
 
             for (int i = 0; i < 30; i++){
-                // Push A button: delay=0ms, hold=50ms, release=50ms, button=BUTTON_A
+                //  Push A button: delay=0ms, hold=50ms, release=50ms, button=BUTTON_A
                 controller.push_button(static_cast<uint32_t>(BUTTON_A), 0, 50, 50);
             }
 
-            // Wait for all button commands to complete
+            //  Wait for all button commands to complete
             logger.log("Waiting for all requests to complete...");
             controller.wait_for_all_requests();
 

@@ -21,50 +21,50 @@
 
 namespace PokemonAutomation{
 
-// Parse filename base into words.
-// Words are separated by '_'.
+//  Parse filename base into words.
+//  Words are separated by '_'.
 std::vector<std::string> parse_words(const std::string& filename_base);
 
-// Convert string to size_t. Return true if succeed.
+//  Convert string to size_t. Return true if succeed.
 bool parse_size_t(const std::string& word, size_t& number);
 
-// Convert string to int. Return true if succeed.
+//  Convert string to int. Return true if succeed.
 bool parse_int(const std::string& word, int& number);
 
-// Convert string to float. Return true if succeed.
+//  Convert string to float. Return true if succeed.
 bool parse_float(const std::string& word, float& number);
 
-// Convert string of "True" or "False" to bool. Return true if succeed.
+//  Convert string of "True" or "False" to bool. Return true if succeed.
 bool parse_bool(const std::string& word, bool& value);
 
-// Load sprite counts from a text file.
-// Each line is:
-// <slug> (optional number of slug count, default 1)
+//  Load sprite counts from a text file.
+//  Each line is:
+//  <slug> (optional number of slug count, default 1)
 bool load_sprite_count(const std::string& filepath, std::map<std::string, int>& sprites);
 
-// Load a list of slugs from a text file.
-// Each line is a slug.
+//  Load a list of slugs from a text file.
+//  Each line is a slug.
 bool load_slug_list(const std::string& filepath, std::vector<std::string>& sprites);
 
-// Slug with a 2D relative coordinate on image.
+//  Slug with a 2D relative coordinate on image.
 struct SlugWith2DCoordinate{
     std::string slug;
-    double x = 0.;  // range: [0.0, 1.0)
-    double y = 0.;  // range: [0.0, 1.0)
+    double x = 0.;  //  range: [0.0, 1.0)
+    double y = 0.;  //  range: [0.0, 1.0)
 };
 
-// Load a list of slugs, each with a 2D point, from a text file.
-// Each line is "<slug> <x> <y>", e.g. "psyduck 0.6276 0.4426". Empty lines are skipped.
+//  Load a list of slugs, each with a 2D point, from a text file.
+//  Each line is "<slug> <x> <y>", e.g. "psyduck 0.6276 0.4426". Empty lines are skipped.
 // x and y are relative to the image size, from 0.0 to 1.0: x from the left edge to the right edge,
-// y from the top edge to the bottom edge. So the file still works on a resized copy of the image.
-// Return false if the file can't be opened.
-// Throws ParseException if a line has no point, a word that isn't a number, a number outside 0.0 to 1.0
-// (e.g. a point in pixels), or extra words.
+//  y from the top edge to the bottom edge. So the file still works on a resized copy of the image.
+//  Return false if the file can't be opened.
+//  Throws ParseException if a line has no point, a word that isn't a number, a number outside 0.0 to 1.0
+//  (e.g. a point in pixels), or extra words.
 bool load_slug_list_with_2d_coordinates(const std::string& filepath, std::vector<SlugWith2DCoordinate>& slugs);
 
 
-// Implement the dummy interface of VideoFeed so that we can test
-// the video inference code that relies on a VideoFeed.
+//  Implement the dummy interface of VideoFeed so that we can test
+//  the video inference code that relies on a VideoFeed.
 class DummyVideoFeed: public VideoFeed{
 public:
     DummyVideoFeed(){}
@@ -82,8 +82,8 @@ public:
     virtual double fps_display() const override{ return 0; }
 };
 
-// Implement the dummy interface of VideoOverlay so that we can test
-// the video inference code that relies on a VideoOverlay.
+//  Implement the dummy interface of VideoOverlay so that we can test
+//  the video inference code that relies on a VideoOverlay.
 class DummyVideoOverlay: public VideoOverlay{
 public:
     DummyVideoOverlay(){}
@@ -107,8 +107,8 @@ public:
     virtual void remove_hid_listener(VideoDisplayHidListener& listener) override{}
 };
 
-// Implement the dummy interface of AudioFeed so that we can test
-// the audio inference code that relies on an AudioFeed.
+//  Implement the dummy interface of AudioFeed so that we can test
+//  the audio inference code that relies on an AudioFeed.
 class DummyAudioFeed: public AudioFeed{
 public:
     DummyAudioFeed(){}

@@ -65,20 +65,20 @@
 namespace PokemonAutomation{
 
 
-// Called by main() to run all the unit tests on command line, without launching any GUI.
-// This function is only called when GlobalSettings::COMMAND_LINE_TEST_MODE is true.
-// `augment_color_distortions` is set by the "--augment-color-distortions" argument: also run image tests
-// with color distortion augmentation, using the distortion data from the test repo.
-// `test_substring` is set by the "--test-substring <value>" argument: only run the tests whose name
-// contains that substring. An empty string runs all the tests.
-// Return 0 if all tests are passed, and 1 if any test failed or the distortion data can't be loaded.
+//  Called by main() to run all the unit tests on command line, without launching any GUI.
+//  This function is only called when GlobalSettings::COMMAND_LINE_TEST_MODE is true.
+//  `augment_color_distortions` is set by the "--augment-color-distortions" argument: also run image tests
+//  with color distortion augmentation, using the distortion data from the test repo.
+//  `test_substring` is set by the "--test-substring <value>" argument: only run the tests whose name
+//  contains that substring. An empty string runs all the tests.
+//  Return 0 if all tests are passed, and 1 if any test failed or the distortion data can't be loaded.
 int run_command_line_tests(bool augment_color_distortions, const std::string& test_substring);
 
-// Called by main() to run the benchmarks on command line, one at a time, without launching any GUI.
-// This function is only called when GlobalSettings::COMMAND_LINE_BENCHMARK_MODE is true.
-// `benchmark_substring` is set by the "--benchmark-substring <value>" argument: only run the
-// benchmarks whose name contains that substring. An empty string runs all the benchmarks.
-// Return 0 if no benchmark failed (also when none matches the substring), and 1 otherwise.
+//  Called by main() to run the benchmarks on command line, one at a time, without launching any GUI.
+//  This function is only called when GlobalSettings::COMMAND_LINE_BENCHMARK_MODE is true.
+//  `benchmark_substring` is set by the "--benchmark-substring <value>" argument: only run the
+//  benchmarks whose name contains that substring. An empty string runs all the benchmarks.
+//  Return 0 if no benchmark failed (also when none matches the substring), and 1 otherwise.
 int run_command_line_benchmarks(const std::string& benchmark_substring);
 
 

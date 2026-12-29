@@ -97,20 +97,20 @@ void AmitySquarePickUpFarmer::program(SingleSwitchProgramEnvironment& env, ProCo
         for (uint16_t i = 0; i < ROUNDS_PER_FETCH; i++){
             //  Move right
             pbf_move_left_joystick(context, {+1, 0}, ONE_WAY_MOVING_TIME0, 0ms);
-            // Move left
+            //  Move left
             pbf_move_left_joystick(context, {-1, 0}, ONE_WAY_MOVING_TIME0, 0ms);
         }
 
-        // Wait for your pokemon to catch up to you
+        //  Wait for your pokemon to catch up to you
         pbf_wait(context, WAIT_TIME_FOR_POKEMON0);
 
-        // Face toward your pokemon.
+        //  Face toward your pokemon.
         pbf_press_dpad(context, DPAD_RIGHT, 8ms, 0ms);  //  This works? It's not too short?
 
-        // Mash button to talk to pokemon
+        //  Mash button to talk to pokemon
         pbf_mash_button(context, BUTTON_ZL, 4000ms);
 
-        // Mash button to end talking to pokemon
+        //  Mash button to end talking to pokemon
         pbf_mash_button(context, BUTTON_B, 4000ms);
 
         stats.m_attempts++;

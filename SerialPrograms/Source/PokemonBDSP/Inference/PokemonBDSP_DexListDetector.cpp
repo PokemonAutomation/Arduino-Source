@@ -16,7 +16,7 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
-const ImageFloatBox DEX_CURSOR_ROW(0.60, 0.50, 0.35, 0.06); // orange
+const ImageFloatBox DEX_CURSOR_ROW(0.60, 0.50, 0.35, 0.06); //  orange
 //  The rows right above and below the cursor. One row past the cursor is enough: a bigger box
 //  still looks like the background when it holds only one row.
 const ImageFloatBox DEX_ROW_ABOVE(0.60, 0.40, 0.35, 0.06);

@@ -42,10 +42,10 @@ void overworld_to_box(ProControllerContext& context){
 }
 void box_to_overworld(ProControllerContext& context){
     //  There are two states here which need to be merged:
-    //      1.  The depositing column was empty. The party has been swapped and
-    //          it's sitting in the box with no held pokemon.
-    //      2.  The depositing column was not empty. The party swap failed and
-    //          it's sitting in the box holding on the party pokemon.
+    //   1. The depositing column was empty. The party has been swapped and
+    //      it's sitting in the box with no held pokemon.
+    //   2. The depositing column was not empty. The party swap failed and
+    //      it's sitting in the box holding on the party pokemon.
     //
     //  Double press B quickly here to back out of the box.
     //  In state (1):   The 1st B will begin back out of the box. The 2nd B will
@@ -121,10 +121,10 @@ void overworld_to_box(VideoStream& stream, ProControllerContext& context){
 }
 void box_to_overworld(VideoStream& stream, ProControllerContext& context){
     //  There are two states here which need to be merged:
-    //      1.  The depositing column was empty. The party has been swapped and
-    //          it's sitting in the box with no held pokemon.
-    //      2.  The depositing column was not empty. The party swap failed and
-    //          it's sitting in the box holding on the party pokemon.
+    //   1. The depositing column was empty. The party has been swapped and
+    //      it's sitting in the box with no held pokemon.
+    //   2. The depositing column was not empty. The party swap failed and
+    //      it's sitting in the box holding on the party pokemon.
     //
     //  Double press B quickly here to back out of the box.
     //  In state (1):   The 1st B will begin back out of the box. The 2nd B will

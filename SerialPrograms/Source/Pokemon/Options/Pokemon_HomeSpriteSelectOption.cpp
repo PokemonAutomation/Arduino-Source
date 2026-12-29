@@ -23,7 +23,7 @@ StringSelectDatabase make_all_home_sprites_database(){
             throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "A form slug is in ALL_POKEMON_FORMS but not available in get_pokemon_form() : " + slug);
         }
         if (sprite == nullptr){
-            // we don't have the sprite. Use a replacement sprite instead:
+            //  we don't have the sprite. Use a replacement sprite instead:
             const auto& no_show_sprite = ALL_POKEMON_HOME_SPRITES().get_throw("floette-eternal-flower");
             ret.add_entry(StringSelectEntry(slug, form_ptr->display_name(), no_show_sprite.icon));
         }else{

@@ -120,7 +120,7 @@ double levenshtein_distance(
     std::vector<double> v1(target_len + 1);
 
     for (size_t j = 0; j <= target_len; j++){
-        v0[j] = (double)j;    //  match_target[0..j) must be inserted.
+        v0[j] = (double)j;  //  match_target[0..j) must be inserted.
     }
 
     //  The match ends before the first character of input: all of input is
@@ -128,7 +128,7 @@ double levenshtein_distance(
     double best = v0[target_len] + (double)input_len * context_cost;
 
     for (size_t i = 0; i < input_len; i++){
-        v1[0] = v0[0] + context_cost;    //  input[0..i+1) is skipped as prefix.
+        v1[0] = v0[0] + context_cost;   //  input[0..i+1) is skipped as prefix.
 
         const char32_t ch0 = input[i];
         for (size_t j = 0; j < target_len; j++){

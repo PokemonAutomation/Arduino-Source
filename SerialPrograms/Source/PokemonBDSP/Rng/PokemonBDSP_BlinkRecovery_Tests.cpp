@@ -576,7 +576,7 @@ private:
 };
 
 
-}  //  namespace
+}   //  namespace
 
 
 

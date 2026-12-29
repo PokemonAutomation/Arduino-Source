@@ -4,9 +4,9 @@
  *
  */
 
-// NOTE: This file should only be included in OCR_Routines.h
-// This file should not be included in other files.
-// Use OCR_Routines.h instead
+//  NOTE: This file should only be included in OCR_Routines.h
+//  This file should not be included in other files.
+//  Use OCR_Routines.h instead
 
 #ifndef PokemonAutomation_CommonTools_OCR_RawTesseractOCR_H
 #define PokemonAutomation_CommonTools_OCR_RawTesseractOCR_H
@@ -19,30 +19,30 @@ namespace PokemonAutomation{
 namespace OCR{
 
 
-// Tesseract page segmentation modes.
-// These correspond to tesseract::PageSegMode enum values.
+//  Tesseract page segmentation modes.
+//  These correspond to tesseract::PageSegMode enum values.
 enum class PageSegMode : int {
-    // Fully automatic page segmentation but no OSD.
-    // OSD stands for Orientation and script detection.
-    // This mode is the default mode for Tesseract command line interface, but
-    // not the default for C++ API.
+    //  Fully automatic page segmentation but no OSD.
+    //  OSD stands for Orientation and script detection.
+    //  This mode is the default mode for Tesseract command line interface, but
+    //  not the default for C++ API.
     AUTO = 3,      
-    // Single column of text of variable sizes    
+    //  Single column of text of variable sizes    
     SINGLE_COLUMN = 4,
-    // Assume a single uniform block of text.
-    // This mode is the default mode for Tesseract C++ API and what our
-    // Tesseract wrapper uses as default.
+    //  Assume a single uniform block of text.
+    //  This mode is the default mode for Tesseract C++ API and what our
+    //  Tesseract wrapper uses as default.
     SINGLE_BLOCK = 6,
-    // Treat the image as a single text line 
+    //  Treat the image as a single text line 
     SINGLE_LINE = 7,
-    // Treat the image as a single word
+    //  Treat the image as a single word
     SINGLE_WORD = 8,
-    // Treat the image as a single character
+    //  Treat the image as a single character
     SINGLE_CHAR = 10,
 };
 
 
-// Check if Tesseract training data exists for the given language.
+//  Check if Tesseract training data exists for the given language.
 bool tesseract_language_available(Language language);
 
 

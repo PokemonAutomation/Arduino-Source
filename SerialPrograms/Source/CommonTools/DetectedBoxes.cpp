@@ -14,7 +14,7 @@ void merge_overlapping_boxes(
     std::vector<ImagePixelBox>& input_boxes,
     double tolerance
 ){
-    std::multimap<size_t, ImagePixelBox> boxes; // detection box area -> box
+    std::multimap<size_t, ImagePixelBox> boxes; //  detection box area -> box
     for (const ImagePixelBox& box : input_boxes){
         boxes.emplace(box.area(), box);
     }
@@ -25,19 +25,19 @@ void merge_overlapping_boxes(
     double ratio = 1.0 + tolerance;
 
     while (!boxes.empty()){
-        // Start from the smallest box:
+        //  Start from the smallest box:
         auto current = boxes.begin();
         const size_t current_area = current->first;
-        // get a max limit of area, e.g. current_box_area * 1.2
+        //  get a max limit of area, e.g. current_box_area * 1.2
         const size_t limit = (size_t)(current_area * ratio);
         auto candidate = current;
         ++candidate;
         while (candidate != boxes.end()){
-            // skip if candidate area > limit
+            //  skip if candidate area > limit
             if (candidate->first > limit){
                 break;
             }
-            // candidate area <= limit, further testing there overlapped area
+            //  candidate area <= limit, further testing there overlapped area
             size_t overlap_area = current->second.overlapping_area(candidate->second);
             if ((double)overlap_area * ratio > current_area){
                 current->second.merge_with(candidate->second);
@@ -56,7 +56,7 @@ void merge_overlapping_boxes(
     std::vector<DetectedBox>& input_boxes,
     double tolerance
 ){
-    std::multimap<double, DetectedBox> boxes; // detection box area -> box
+    std::multimap<double, DetectedBox> boxes; //  detection box area -> box
     for (const DetectedBox& box : input_boxes){
         boxes.emplace(box.box.area(), box);
     }
@@ -67,19 +67,19 @@ void merge_overlapping_boxes(
     double ratio = 1.0 + tolerance;
 
     while (!boxes.empty()){
-        // Start from the smallest box:
+        //  Start from the smallest box:
         auto current = boxes.begin();
         const double current_area = current->first;
-        // get a max limit of area, e.g. current_box_area * 1.2
+        //  get a max limit of area, e.g. current_box_area * 1.2
         const double limit = (current_area * ratio);
         auto candidate = current;
         ++candidate;
         while (candidate != boxes.end()){
-            // skip if candidate area > limit
+            //  skip if candidate area > limit
             if (candidate->first > limit){
                 break;
             }
-            // candidate area <= limit, further testing there overlapped area
+            //  candidate area <= limit, further testing there overlapped area
             double overlap_area = current->second.box.overlapping_area(candidate->second.box);
             if (overlap_area * ratio > current_area){
                 current->second.box.merge_with(candidate->second.box);

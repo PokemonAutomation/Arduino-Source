@@ -18,17 +18,17 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonBDSP{
 
-// Detect the end of receiving a pokemon or an egg.
+//  Detect the end of receiving a pokemon or an egg.
 class ReceivePokemonDetector : public VisualInferenceCallback{
 public:
     ReceivePokemonDetector(Color color = COLOR_RED);
 
-    // Whether a receive event happened or is happening.
+    //  Whether a receive event happened or is happening.
     bool received() const { return m_received; }
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
 
-    // Return true only when a receiving event happened and ended.
+    //  Return true only when a receiving event happened and ended.
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 
 private:

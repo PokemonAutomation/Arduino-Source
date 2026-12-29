@@ -48,7 +48,7 @@ const EnumStringMap<NatureCheckerValue>& NATURE_CHECKER_VALUE_STRINGS(){
 const std::map<std::pair<int, int>, NatureCheckerValue>& NatureCheckerValue_HELPHINDER_TO_ENUM(){
     static std::map<std::pair<int, int>, NatureCheckerValue> data{
         {{ 0, 2 },      NatureCheckerValue::Adamant},
-        {{ -1, -1 },    NatureCheckerValue::Neutral}, //Bashful, Docile, Hardy, Quirky, Serious
+        {{ -1, -1 },    NatureCheckerValue::Neutral}, //  Bashful, Docile, Hardy, Quirky, Serious
         {{ 1, 0 },      NatureCheckerValue::Bold},
         {{ 0, 4 },      NatureCheckerValue::Brave},
         {{ 3, 0 },      NatureCheckerValue::Calm},

@@ -51,7 +51,7 @@ PA_FORCE_INLINE __m512 convert_from_s32(__m512i x, float multiplier){
 }
 PA_FORCE_INLINE __m512i convert_to_s32(__m512 x, float multiplier){
     x = _mm512_mul_ps(x, _mm512_set1_ps(multiplier * 2147483648.f));
-    x = _mm512_min_ps(x, _mm512_set1_ps(2147483520.f)); // 2^31 - 128
+    x = _mm512_min_ps(x, _mm512_set1_ps(2147483520.f)); //  2^31 - 128
     x = _mm512_max_ps(x, _mm512_set1_ps(-2147483648.f));
     return _mm512_cvtps_epi32(x);
 }

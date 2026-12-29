@@ -141,9 +141,9 @@ void add_tests_number_waterfill_OCR(UnitTestDatabase& database){
 
 
 
-// Crop `box` out of a screenshot, run multi-line OCR on it, and check that it finds
-// exactly the expected lines in order. Each line is compared after
-// `normalize_utf32()`, which ignores punctuation and whitespace.
+//  Crop `box` out of a screenshot, run multi-line OCR on it, and check that it finds
+//  exactly the expected lines in order. Each line is compared after
+//  `normalize_utf32()`, which ignores punctuation and whitespace.
 class Test_MultilineOCR : public ImageUnitTest{
 public:
     Test_MultilineOCR(
@@ -369,8 +369,8 @@ public:
             {utf8_to_utf32("霹雳火"), utf8_to_utf32("霹雳水")},
         };
 
-        //  1. Unit substitution cost: free context must reproduce the
-        //     substring variant, and unit context the full-string variant.
+        //   1. Unit substitution cost: free context must reproduce the
+        //      substring variant, and unit context the full-string variant.
         for (size_t i = 0; i < pairs.size(); i++){
             const std::u32string& input = pairs[i].first;
             const std::u32string& match_target = pairs[i].second;
@@ -406,25 +406,25 @@ public:
             }
         }
 
-        //  2. A cheap "looks-alike" substitution: only k -> s differs.
+        //   2. A cheap "looks-alike" substitution: only k -> s differs.
         if (levenshtein_distance(1.0, kitten_substitution_cost, U"sitten", U"kitten") != 0.25){
             return UnitTestResult("Expected 0.25 for kitten -> sitten with k -> s costing 0.25.");
         }
 
-        //  3. Context costs: 4 context characters around "cat" in "xxcatxx".
+        //   3. Context costs: 4 context characters around "cat" in "xxcatxx".
         if (levenshtein_distance(0.0, unit_substitution_cost, U"cat", U"xxcatxx") != 0.0
             || levenshtein_distance(0.25, unit_substitution_cost, U"cat", U"xxcatxx") != 1.0
             || levenshtein_distance(1.0, unit_substitution_cost, U"cat", U"xxcatxx") != 4.0){
             return UnitTestResult("Context costs for xxcatxx / cat were not 0 / 1.0 / 4.0.");
         }
 
-        //  4. Context costs above 1.0 behave like 1.0 (skipping a character
-        //     is never more expensive than deleting it in the region).
+        //   4. Context costs above 1.0 behave like 1.0 (skipping a character
+        //      is never more expensive than deleting it in the region).
         if (levenshtein_distance(5.0, unit_substitution_cost, U"cat", U"xxcatxx") != 4.0){
             return UnitTestResult("Context cost 5.0 should behave like 1.0.");
         }
 
-        //  5. Empty strings.
+        //   5. Empty strings.
         if (levenshtein_distance(0.0, unit_substitution_cost, U"abc", U"") != 3.0
             || levenshtein_distance(0.5, unit_substitution_cost, U"abc", U"") != 3.0){
             return UnitTestResult("Empty input must cost len(match_target) insertions.");
@@ -435,8 +435,8 @@ public:
             return UnitTestResult("Empty match_target must cost len(input) context.");
         }
 
-        //  6. Identical characters cost 0 without calling the cost function
-        //     for them (distinct pairs may still be evaluated).
+        //   6. Identical characters cost 0 without calling the cost function
+        //      for them (distinct pairs may still be evaluated).
         g_counting_sub_calls = 0;
         g_counting_equal_calls = 0;
         if (levenshtein_distance(0.0, counting_substitution_cost, U"abc", U"abc") != 0.0
@@ -444,10 +444,10 @@ public:
             return UnitTestResult("The cost function must never be called with identical characters.");
         }
 
-        //  7. A substitution cost above insert + delete decomposes into
-        //     delete + insert. In the substring variant the trailing "c" of
-        //     "abc" -> "abd" is free context (1.0); in the full-string
-        //     variant it costs 2.0, not the 42.0 substitution.
+        //   7. A substitution cost above insert + delete decomposes into
+        //      delete + insert. In the substring variant the trailing "c" of
+        //      "abc" -> "abd" is free context (1.0); in the full-string
+        //      variant it costs 2.0, not the 42.0 substitution.
         g_counting_sub_calls = 0;
         g_counting_equal_calls = 0;
         if (levenshtein_distance(0.0, counting_substitution_cost, U"abd", U"abc") != 1.0

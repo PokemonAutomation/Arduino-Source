@@ -15,8 +15,8 @@
 namespace PokemonAutomation{
 namespace ImageMatch{
 
-// Similar to `ExactImageDictionaryMatcher` but will crop out the candidates based on
-// background pixel colors before matching.
+//  Similar to `ExactImageDictionaryMatcher` but will crop out the candidates based on
+//  background pixel colors before matching.
 class CroppedImageDictionaryMatcher{
 public:
     //  `max_aspect_ratio_factor`: `match()` skips the templates whose width / height ratio

@@ -16,7 +16,7 @@ namespace PokemonAutomation{
 namespace Kernels{
 
 
-// Change certain color in `image_in` and save output to `image_out`.
+//  Change certain color in `image_in` and save output to `image_out`.
 //  If `replace_color_within_range` is true, replace the color within range [mins, maxs] with the color `replacement`.
 //  If `replace_color_within_range` is false, replace the color outside of the range with the color `replacement`.
 //  Returns the # of pixels inside the range [mins, maxs].
@@ -32,7 +32,7 @@ size_t filter_rgb32_range(
 //  The purpose is to reduce passes over the entire image.
 //  All matrices must have the same dimensions.
 struct FilterRgb32RangeFilter{
-    uint32_t* data;       //  Pointer will be overwritten.
+    uint32_t* data;     //  Pointer will be overwritten.
     const size_t bytes_per_row;
     const uint32_t replacement;
     const bool invert;

@@ -18,11 +18,11 @@ class VideoOverlaySet;
 
 namespace Pokemon{
 
-// Detect gender symbol inside the pokemon storage box
+//  Detect gender symbol inside the pokemon storage box
 class BoxGenderDetector{
 public:
-    // box: the area where the gender symbol will appear
-    // area_ratio_threshold: if the number of red pixel count > box total area * area_ratio_threshold, female symbol is detected
+    //  box: the area where the gender symbol will appear
+    //  area_ratio_threshold: if the number of red pixel count > box total area * area_ratio_threshold, female symbol is detected
     //                       if the number of blue pixel count > box total area * area_ratio_threshold, male symbol is detected
     BoxGenderDetector(const ImageFloatBox& box, double area_ratio_threshold, Color color = COLOR_RED);
 

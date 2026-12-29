@@ -20,35 +20,35 @@ namespace ML{
 //  https://github.com/onnx/onnx/blob/v1.18.0/onnx/onnx.proto
 //
 //  The ONNX file is a hierarchy of ProtoFields:
-//  - ModelProto, aka the entire model, made by two fields:
+//    - ModelProto, aka the entire model, made by two fields:
 //    - MODEL_OPSET_IMPORT, OperatorSetIdProto, made by two fields:
-//      - OPSET_DOMAIN
-//      - OPSET_VERSION
+//    - OPSET_DOMAIN
+//    - OPSET_VERSION
 //    - MODEL_GRAPH, GraphProto, a model graph made by four fields:
-//      - GRAPH_NODE, NodeProto, a node in the model graph
-//        - NODE_INPUT
-//        - NODE_OUTPUT
-//        - NODE_NAME
-//        - NODE_OP_TYPE
-//        - NODE_ATTRIBUTE
-//        - NODE_DOMAIN
-//      - GRAPH_INITIALIZER, a stored tensor (aka weights)
-//        - TENSOR_DATA_TYPE
-//        - TENSOR_NAME
-//        - TENSOR_RAW_DATA
-//      - GRAPH_INPUT, a graph input tensor
-//        - VALUE_INFO_NAME, tensor name
-//        - VALUE_INFO_TYPE
-//          - TYPE_TENSOR
-//            - TENSOR_TYPE_SHAPE
-//              - SHAPE_DIM, a tensor dim
-//                - DIM_PARAM, dim name
-//                - DIM_VALUE, dim value
-//      - GRAPH_OUTPUT
-//        - VALUE_INFO_NAME
-//        - VALUE_INFO_TYPE
-//          - TYPE_TENSOR
-//            - TENSOR_...
+//    - GRAPH_NODE, NodeProto, a node in the model graph
+//    - NODE_INPUT
+//    - NODE_OUTPUT
+//    - NODE_NAME
+//    - NODE_OP_TYPE
+//    - NODE_ATTRIBUTE
+//    - NODE_DOMAIN
+//    - GRAPH_INITIALIZER, a stored tensor (aka weights)
+//    - TENSOR_DATA_TYPE
+//    - TENSOR_NAME
+//    - TENSOR_RAW_DATA
+//    - GRAPH_INPUT, a graph input tensor
+//    - VALUE_INFO_NAME, tensor name
+//    - VALUE_INFO_TYPE
+//    - TYPE_TENSOR
+//    - TENSOR_TYPE_SHAPE
+//    - SHAPE_DIM, a tensor dim
+//    - DIM_PARAM, dim name
+//    - DIM_VALUE, dim value
+//    - GRAPH_OUTPUT
+//    - VALUE_INFO_NAME
+//    - VALUE_INFO_TYPE
+//    - TYPE_TENSOR
+//    - TENSOR_...
 
 //  ModelProto
 constexpr uint32_t MODEL_GRAPH          = 7;

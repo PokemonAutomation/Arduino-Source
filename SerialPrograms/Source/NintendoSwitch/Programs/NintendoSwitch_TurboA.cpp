@@ -60,7 +60,7 @@ TurboA::TurboA()
 void TurboA::mash_A(ProControllerContext& context, Milliseconds duration) const{
     switch (MASH_SPEED){
     case MashSpeed::Fast:
-        ssf_mash1_button(context, BUTTON_A, duration); // 40ms hold + 24ms release
+        ssf_mash1_button(context, BUTTON_A, duration); //  40ms hold + 24ms release
         return;
     case MashSpeed::Reduced:
         //  Arguments after BUTTON_A: delay until next press, hold, release.
@@ -89,10 +89,10 @@ void TurboA::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
         while (true){
             mash_A(context, 10000ms);
         }
-        // will never return
+        //  will never return
     }
 
-    // Mash until time limit is reached
+    //  Mash until time limit is reached
     const uint64_t num_iters = total_ms / 1000;
     const uint64_t remaining_ms = total_ms % 1000;
     for (uint64_t i = 0; i < num_iters; i++){

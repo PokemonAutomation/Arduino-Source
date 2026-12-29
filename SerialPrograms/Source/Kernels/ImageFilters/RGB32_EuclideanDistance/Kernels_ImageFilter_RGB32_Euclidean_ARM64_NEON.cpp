@@ -74,50 +74,50 @@ public:
         return sum_u64[0] + sum_u64[1];
     }
 
-    // Given 4 pixels from in[4], apply color range comparison and count the pixels that are in range.
-    // The counts are stored in m_count_u32.
-    // If a per-pixel mask, cmp_mask_u32 is not nullptr, it only counts the pixels covered by the mask.
-    // It also changes pixels in or out of the range to have the new color m_replacement_color_u32.
-    // The resulting pixels are saved in out[4]
+    //  Given 4 pixels from in[4], apply color range comparison and count the pixels that are in range.
+    //  The counts are stored in m_count_u32.
+    //  If a per-pixel mask, cmp_mask_u32 is not nullptr, it only counts the pixels covered by the mask.
+    //  It also changes pixels in or out of the range to have the new color m_replacement_color_u32.
+    //  The resulting pixels are saved in out[4]
     PA_FORCE_INLINE void process_full(uint32_t out[4], const uint32_t in[4], const uint32x4_t* cmp_mask_u32 = nullptr){
         uint32x4_t in_u32 = vld1q_u32(in);
-        // subtract the expected values
+        //  subtract the expected values
         uint32x4_t in_dif_u32 = vreinterpretq_u32_u8(vabdq_u8(vreinterpretq_u8_u32(in_u32), m_expected_color_rgb_u8));
 
-        // Get green channel
+        //  Get green channel
         uint32x4_t in_g_u32 = vandq_u32(in_dif_u32, vdupq_n_u32(0x0000ff00));
-        // Move green channel to the lower end of the 16-bit regions
+        //  Move green channel to the lower end of the 16-bit regions
         uint16x8_t in_g_u16 = vshrq_n_u16(vreinterpretq_u16_u32(in_g_u32), 8);
-        // in_rb_u16 contains the red and blue channels. Each channel occupies a 16-bit region
+        //  in_rb_u16 contains the red and blue channels. Each channel occupies a 16-bit region
         uint16x8_t in_rb_u16 = vandq_u16(vreinterpretq_u16_u32(in_dif_u32), vdupq_n_u16(0x00ff));
 
-        // Square operation
+        //  Square operation
         uint16x8_t in_g2_u16 = vmulq_u16(in_g_u16, in_g_u16);
         uint16x8_t in_r2b2_u16 = vmulq_u16(in_rb_u16, in_rb_u16);
 
         uint32x4_t in_g2_u32 = vreinterpretq_u32_u16(in_g2_u16);
-        // Use pairwise addition and accumulate to add r2, g2, and b2 together
+        //  Use pairwise addition and accumulate to add r2, g2, and b2 together
         uint32x4_t sum_sqr_u32 = vpadalq_u16(in_g2_u32, in_r2b2_u16);
 
-        // cmp_u32: if each pixel is within the range, its uint32_t in `cmp_u32` is all 1 bits, otherwise, all 0 bits
+        //  cmp_u32: if each pixel is within the range, its uint32_t in `cmp_u32` is all 1 bits, otherwise, all 0 bits
         uint32x4_t cmp_u32 = vcleq_u32(sum_sqr_u32, m_distance_squared_u32);
         if (cmp_mask_u32){
             cmp_u32 = vandq_u32(cmp_u32, *cmp_mask_u32);
         }
-        // Increase count for each pixel in range. Each uint32 lane is counted separately.
-        // We achieve +=1 by subtracting 0xFFFFFFFF
+        //  Increase count for each pixel in range. Each uint32 lane is counted separately.
+        //  We achieve +=1 by subtracting 0xFFFFFFFF
         m_count_u32 = vsubq_u32(m_count_u32, cmp_u32);
-        // select replacement color or in_u8 based on cmp_u32:
+        //  select replacement color or in_u8 based on cmp_u32:
         uint32x4_t out_u32;
         if (m_replace_color_within_range){
-            // vbslq_u32(a, b, c) for 1 bits in a, choose b; for 0 bits in a, choose c
+            //  vbslq_u32(a, b, c) for 1 bits in a, choose b; for 0 bits in a, choose c
             out_u32 = vbslq_u32(cmp_u32, m_replacement_color_u32, in_u32);
         }else{
             out_u32 = vbslq_u32(cmp_u32, in_u32, m_replacement_color_u32);
         }
         vst1q_u32(out, out_u32);
     }
-    // Same as `process_full()` but only process `left` (< 4) pixels
+    //  Same as `process_full()` but only process `left` (< 4) pixels
     PA_FORCE_INLINE void process_partial(uint32_t* out, const uint32_t* in, size_t left){
         uint32x4_t cmp_mask_u32 = vreinterpretq_u32_u8(PartialWordAccess_arm64_NEON::create_front_mask(left * 4));
         uint32_t buffer_in[4], buffer_out[4];

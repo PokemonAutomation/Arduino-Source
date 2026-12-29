@@ -339,14 +339,14 @@ struct GoldenColorTable{
 };
 
 //  Each table has:
-//  - 100% color bars: white, the 3 primary and 3 secondary colors at full strength, and
-//    black. Their YCbCr is the standard's equations rounded to 8 bits. The limited
-//    range ones are the usual published color bar values.
-//  - Grays, with Cb = Cr = 128. They differ only in Y, so the pixels of a block that
-//    shares one Cb and Cr can still have different colors.
-//  - 2 colors outside the range real video uses. Their RGB is clamped to 0-255. With
-//    limited range, Y = 255 and Cb = 255 makes the 16-bit sum for B overflow, and the
-//    kernels must saturate it to 255 instead of wrapping it to a small number.
+//    - 100% color bars: white, the 3 primary and 3 secondary colors at full strength, and
+//      black. Their YCbCr is the standard's equations rounded to 8 bits. The limited
+//      range ones are the usual published color bar values.
+//    - Grays, with Cb = Cr = 128. They differ only in Y, so the pixels of a block that
+//      shares one Cb and Cr can still have different colors.
+//    - 2 colors outside the range real video uses. Their RGB is clamped to 0-255. With
+//      limited range, Y = 255 and Cb = 255 makes the 16-bit sum for B overflow, and the
+//      kernels must saturate it to 255 instead of wrapping it to a small number.
 //  The RGB of the grays and of the out of range colors is the standard's equations,
 //  rounded and clamped.
 const std::vector<GoldenColorTable> GOLDEN_COLOR_TABLES{

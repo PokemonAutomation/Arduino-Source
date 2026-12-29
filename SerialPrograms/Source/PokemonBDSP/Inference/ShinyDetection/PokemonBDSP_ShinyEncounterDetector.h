@@ -42,10 +42,10 @@ extern const DetectionType YOUR_POKEMON;
 
 
 
-// Used by detect_shiny_battle to detect dialog timing and 
-// shiny sparkle animation to determine whether there is shiny pokemon
-// when battle starts.
-// See detect_shiny_battle() for more details.
+//  Used by detect_shiny_battle to detect dialog timing and 
+//  shiny sparkle animation to determine whether there is shiny pokemon
+//  when battle starts.
+//  See detect_shiny_battle() for more details.
 class ShinyEncounterTracker : public VisualInferenceCallback{
     using EncounterDialogTracker = PokemonSwSh::EncounterDialogTracker;
 
@@ -96,27 +96,27 @@ private:
 };
 
 
-// Called when battle starts to detect whether any pokemon in the battle is shiny.
-// Store shiny results in `wild_result` and `your_result`.
-// wild_result.shiny_type and your_result.shiny_type can be ShinyType::NOT_SHINY or 
+//  Called when battle starts to detect whether any pokemon in the battle is shiny.
+//  Store shiny results in `wild_result` and `your_result`.
+//  wild_result.shiny_type and your_result.shiny_type can be ShinyType::NOT_SHINY or 
 // ShinyType::UNKNOWN_SHINY.
-// `overall_threshold` is the threshold for determining wild shiny and your shiny.
-// If there is wild shiny, `doubles_threshold` is the threshold to determine the shininess
-// of the left and right wild pokemon slot.
+//  `overall_threshold` is the threshold for determining wild shiny and your shiny.
+//  If there is wild shiny, `doubles_threshold` is the threshold to determine the shininess
+//  of the left and right wild pokemon slot.
 //
-// Internally, we use the symbol alpha to denote how much shininess detected.
-// The higher the alpha, the more likely the pokemon is shiny.
-// `overall_threshold` and `doubles_threshold` are thresholds on alpha.
-// Each detected shiny animation sparkles counts as 1.0 alpha.
-// The function uses `ShinyEncounterTracker` to track the frame with the most detected
-// sparkles, aka highest alpha.
-// If the dialog timing is implies a shiny animation played, add 3.5 to the highest alpha.
-// If the final value reaches `overall_threshold`, it is counted as a shiny detected.
-// If the highest alpha detected on the cropped view of the left pokemon slot reaches 
-// `doubles_threshold`, it is considered a shiny on left. Same to the right slot.
+//  Internally, we use the symbol alpha to denote how much shininess detected.
+//  The higher the alpha, the more likely the pokemon is shiny.
+//  `overall_threshold` and `doubles_threshold` are thresholds on alpha.
+//  Each detected shiny animation sparkles counts as 1.0 alpha.
+//  The function uses `ShinyEncounterTracker` to track the frame with the most detected
+//  sparkles, aka highest alpha.
+//  If the dialog timing is implies a shiny animation played, add 3.5 to the highest alpha.
+//  If the final value reaches `overall_threshold`, it is counted as a shiny detected.
+//  If the highest alpha detected on the cropped view of the left pokemon slot reaches 
+//  `doubles_threshold`, it is considered a shiny on left. Same to the right slot.
 //
-// The function also use a shiny sound detector to improve its detection on wild pokemon.
-// When a shiny sound is detected, it adds 5.0 to the highest overall alpha value.
+//  The function also use a shiny sound detector to improve its detection on wild pokemon.
+//  When a shiny sound is detected, it adds 5.0 to the highest overall alpha value.
 void detect_shiny_battle(
     ProgramEnvironment& env,
     VideoStream& stream, CancellableScope& scope,

@@ -32,13 +32,13 @@ namespace SpikeConvolution{
 //  rises and falls. SpectrogramMatcher's SPIKE_CONV mode uses this to match
 //  audio templates (shiny cries, item pickups, ...) against a recording.
 //
-//      - "out" must be aligned to PA_ALIGNMENT bytes.
-//      - lengthI >= lengthK.
-//      - "in" is valid for lengthI floats.
-//      - "out" is written for lengthI - lengthK + 1 values, but the SIMD
-//        paths write in 4-lane vectors, so the last store may also write up
-//        to 3 padding values past that. "out" must be valid for
-//        lengthI - lengthK + 1 rounded up to 16 floats.
+//    - "out" must be aligned to PA_ALIGNMENT bytes.
+//    - lengthI >= lengthK.
+//    - "in" is valid for lengthI floats.
+//    - "out" is written for lengthI - lengthK + 1 values, but the SIMD
+//      paths write in 4-lane vectors, so the last store may also write up
+//      to 3 padding values past that. "out" must be valid for
+//      lengthI - lengthK + 1 rounded up to 16 floats.
 //
 void compute_spike_kernel(
     float* out, const float* in, size_t lengthI,

@@ -119,7 +119,7 @@ std::string button_to_code_string(Button button){
     if (str.empty()){
         str = BUTTON_CODE_STRINGS.get_string(BUTTON_NONE);
     }
-    if (str.substr(str.size() - logical_or.size()) == logical_or){ // remove trailing " | "
+    if (str.substr(str.size() - logical_or.size()) == logical_or){ //  remove trailing " | "
         str = str.substr(0, str.size() - logical_or.size());
     }
     return str;

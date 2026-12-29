@@ -36,29 +36,29 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 private:
-    // Run the battle loop. Return true if the program should stop.
+    //  Run the battle loop. Return true if the program should stop.
     bool battle(SingleSwitchProgramEnvironment& env, ProControllerContext& context, uint8_t pp0[4], uint8_t pp1[4]);
-    // Check for items generated through the Pickup ability
+    //  Check for items generated through the Pickup ability
     void check_pickup_items(
         ProControllerContext& context,
         const bool pickup_slots_selected[6]
                        );
-    // From the bottom row of the Ace Trainer pair, heal Pokemon and return.
-    // Return true if VS Seeker needs charging.
+    //  From the bottom row of the Ace Trainer pair, heal Pokemon and return.
+    //  Return true if VS Seeker needs charging.
     bool heal_after_battle_and_return(
         SingleSwitchProgramEnvironment& env,
         VideoStream& stream, ProControllerContext& context,
         uint8_t pp0[4], uint8_t pp1[4]
     );
-    // Starting in front of the Celestic Town Pokecenter, heal and return
-    // to the Ace Trainer pair.
+    //  Starting in front of the Celestic Town Pokecenter, heal and return
+    //  to the Ace Trainer pair.
     void heal_at_center_and_return(Logger& logger, ProControllerContext& context, uint8_t pp0[4], uint8_t pp1[4]);
-    // Fly from the Ace Trainer pair to Hearthome Pokecenter, heal and return.
+    //  Fly from the Ace Trainer pair to Hearthome Pokecenter, heal and return.
     void fly_to_center_heal_and_return(
         Logger& logger, ProControllerContext& context,
         uint8_t pp0[4],uint8_t pp1[4]
     );
-    // Move around to charge VS Seeker.
+    //  Move around to charge VS Seeker.
     void charge_vs_seeker(VideoStream& stream);
 
     static bool has_pp(uint8_t pp0[4], uint8_t pp1[4]);

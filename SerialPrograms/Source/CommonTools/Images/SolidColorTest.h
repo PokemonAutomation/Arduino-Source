@@ -36,7 +36,7 @@ bool is_grey(
 
 // expected_color_ratio: ratio of color channels to match, 
 // for a color {r, g, b}: the color ratio is {r/(r+g+b), g/(r+g+b), b/(r+g+b)}
-// the sum of the ratios should add up to 1.0.
+//  the sum of the ratios should add up to 1.0.
 // e.g. if a color is (127, 127, 254), it's color ratio is (0.25, 0.25, 0.5)
 bool is_solid(
     const ImageStats& stats,
@@ -90,7 +90,7 @@ inline bool is_solid(
     return ret;
 }
 
-// A convenience struct to do solid checks on images.
+//  A convenience struct to do solid checks on images.
 struct ImageSolidCheck{
     ImageFloatBox box;
     FloatPixel expected_color_ratio;
@@ -107,10 +107,10 @@ struct ImageSolidCheck{
         , max_stddev_sum(max_stddev_sum)
     {}
     
-    // Check if the area on the image is a solid color.
+    //  Check if the area on the image is a solid color.
     bool check(const ImageViewRGB32& image) const;
 
-    // Return a debug string on the checks performed on the image.
+    //  Return a debug string on the checks performed on the image.
     std::string debug_string(const ImageViewRGB32& image) const;
 };
 

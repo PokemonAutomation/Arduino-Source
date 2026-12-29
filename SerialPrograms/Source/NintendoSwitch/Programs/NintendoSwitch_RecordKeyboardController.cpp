@@ -98,7 +98,7 @@ void RecordKeyboardController::program(SingleSwitchProgramEnvironment& env, Canc
     ControllerClass controller_class = env.console.controller().controller_class();
 
     if (MODE == Mode::RECORD){
-        // check if given file name already exists. If it does, throw an error so we don't overwrite it.
+        //  check if given file name already exists. If it does, throw an error so we don't overwrite it.
         std::string output_json_filename = std::string(FILE_NAME) + ".json";
         if (Filesystem::exists(Filesystem::Path(output_json_filename))){
             throw FileException(
@@ -215,7 +215,7 @@ void json_to_cpp_code(Logger& logger, const JsonValue& json, const std::string& 
             output_text = json_to_cpp<JoyconState>(history_json);
             break;
         default:
-            // generate empty text if ControllerClass is not one of the above
+            //  generate empty text if ControllerClass is not one of the above
             break;
         }
 
@@ -281,10 +281,10 @@ JsonValue RecordKeyboardController::controller_history_to_json(Logger& logger, C
     }
     
     JsonArray json_array;
-    ControllerStateSnapshot* prev_snapshot = &m_controller_history[0]; // the previous non-duplicate snapshot
+    ControllerStateSnapshot* prev_snapshot = &m_controller_history[0]; //  the previous non-duplicate snapshot
     WallClock initial_time_stamp = m_controller_history[0].time_stamp;
 
-    for (size_t i = 1; i < m_controller_history.size(); i++){ // start at index i = 1, since prev_snapshot starts at i=0 and we continue when current == previous.
+    for (size_t i = 1; i < m_controller_history.size(); i++){ //  start at index i = 1, since prev_snapshot starts at i=0 and we continue when current == previous.
         ControllerStateSnapshot& snapshot = m_controller_history[i];
         WallClock time_stamp = snapshot.time_stamp;
         JsonObject& controller_state = snapshot.controller_state.to_object_throw();
@@ -296,37 +296,37 @@ JsonValue RecordKeyboardController::controller_history_to_json(Logger& logger, C
             continue;
         }
         
-        // Normalize each time stamp relative to the initial time stamp, and round to milliseconds.
+        //  Normalize each time stamp relative to the initial time stamp, and round to milliseconds.
         // When only considering the distance between adjacent timestamps, you end up with drift due to rounding from nanoseconds to milliseconds, 
 
-        // example:
-        // Timestamps           Diff only comparing adjacent                Total time since start
-        // 12:00 1us            1.4us -> 1ms                                0ms
-        // 12:00 1401us         1.4us -> 1ms                                1ms
-        // 12:00 2801us         1.4us -> 1ms                                2ms
-        // 12:00 4201us         1.4us -> 1ms                                3ms
-        // 12:00 5601us         1.4us -> 1ms                                4ms
-        // 12:00 7001us         1.4us -> 1ms                                5ms
-        // 12:00 8401us         1.4us -> 1ms                                6ms
-        // 12:00 9801us         1.4us -> 1ms                                7ms
-        // 12:00 11201us                                                    8ms
-        // total time elapsed: 11.2ms vs 8ms
+        //  example:
+        //  Timestamps           Diff only comparing adjacent                Total time since start
+        //  12:00 1us            1.4us -> 1ms                                0ms
+        //  12:00 1401us         1.4us -> 1ms                                1ms
+        //  12:00 2801us         1.4us -> 1ms                                2ms
+        //  12:00 4201us         1.4us -> 1ms                                3ms
+        //  12:00 5601us         1.4us -> 1ms                                4ms
+        //  12:00 7001us         1.4us -> 1ms                                5ms
+        //  12:00 8401us         1.4us -> 1ms                                6ms
+        //  12:00 9801us         1.4us -> 1ms                                7ms
+        //  12:00 11201us                                                    8ms
+        //  total time elapsed: 11.2ms vs 8ms
 
-        // Normalized timestamps        Diff using normalized timestamps    Total time since start
-        // 0ms                          1ms                                 0ms
-        // 1.4ms -> 1ms                 2ms                                 1ms
-        // 2.8ms -> 3ms                 1ms                                 3ms
-        // 4.2ms -> 4ms                 2ms                                 4ms
-        // 5.6ms -> 6ms                 1ms                                 6ms
-        // 7.0ms -> 7ms                 1ms                                 7ms
-        // 8.4ms -> 8ms                 2ms                                 8ms
-        // 9.8ms -> 10ms                1ms                                 10ms
-        // 11.2ms -> 11ms                                                   11ms
-        // total time elapsed: 11.2ms vs 11ms
+        //  Normalized timestamps        Diff using normalized timestamps    Total time since start
+        //  0ms                          1ms                                 0ms
+        //  1.4ms -> 1ms                 2ms                                 1ms
+        //  2.8ms -> 3ms                 1ms                                 3ms
+        //  4.2ms -> 4ms                 2ms                                 4ms
+        //  5.6ms -> 6ms                 1ms                                 6ms
+        //  7.0ms -> 7ms                 1ms                                 7ms
+        //  8.4ms -> 8ms                 2ms                                 8ms
+        //  9.8ms -> 10ms                1ms                                 10ms
+        //  11.2ms -> 11ms                                                   11ms
+        //  total time elapsed: 11.2ms vs 11ms
 
 
         Milliseconds current_timestamp_time_since_start = 
-            std::chrono::round<Milliseconds>(std::chrono::duration_cast<std::chrono::nanoseconds>(time_stamp - initial_time_stamp)); // find the time difference as nanoseconds, then round to milliseconds
+            std::chrono::round<Milliseconds>(std::chrono::duration_cast<std::chrono::nanoseconds>(time_stamp - initial_time_stamp)); //  find the time difference as nanoseconds, then round to milliseconds
         Milliseconds prev_timestamp_time_since_start = 
             std::chrono::round<Milliseconds>(std::chrono::duration_cast<std::chrono::nanoseconds>(prev_time_stamp - initial_time_stamp)); 
         Milliseconds elapsed_time = current_timestamp_time_since_start - prev_timestamp_time_since_start;
@@ -337,7 +337,7 @@ JsonValue RecordKeyboardController::controller_history_to_json(Logger& logger, C
         JsonObject recording = prev_controller_state.clone();
         recording["ms"] = duration;
         json_array.push_back(std::move(recording));
-        prev_snapshot = &snapshot; // update the previous non-duplicate snapshot
+        prev_snapshot = &snapshot; //  update the previous non-duplicate snapshot
     }
     
     

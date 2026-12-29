@@ -101,10 +101,10 @@ PA_FORCE_INLINE void store16(uint32_t* dst, const Channels& even, const Channels
     const uint16x8_t ra_even = vreinterpretq_u16_u8(vzip1q_u8(r, alpha));
     const uint16x8_t ra_odd  = vreinterpretq_u16_u8(vzip2q_u8(r, alpha));
 
-    const uint32x4_t even_0_6  = vreinterpretq_u32_u16(vzip1q_u16(bg_even, ra_even));  //  pixels 0, 2, 4, 6
-    const uint32x4_t even_8_14 = vreinterpretq_u32_u16(vzip2q_u16(bg_even, ra_even));  //  pixels 8, 10, 12, 14
-    const uint32x4_t odd_1_7   = vreinterpretq_u32_u16(vzip1q_u16(bg_odd, ra_odd));    //  pixels 1, 3, 5, 7
-    const uint32x4_t odd_9_15  = vreinterpretq_u32_u16(vzip2q_u16(bg_odd, ra_odd));    //  pixels 9, 11, 13, 15
+    const uint32x4_t even_0_6  = vreinterpretq_u32_u16(vzip1q_u16(bg_even, ra_even));   //  pixels 0, 2, 4, 6
+    const uint32x4_t even_8_14 = vreinterpretq_u32_u16(vzip2q_u16(bg_even, ra_even));   //  pixels 8, 10, 12, 14
+    const uint32x4_t odd_1_7   = vreinterpretq_u32_u16(vzip1q_u16(bg_odd, ra_odd));     //  pixels 1, 3, 5, 7
+    const uint32x4_t odd_9_15  = vreinterpretq_u32_u16(vzip2q_u16(bg_odd, ra_odd));     //  pixels 9, 11, 13, 15
 
     vst1q_u32(dst + 0,  vzip1q_u32(even_0_6, odd_1_7));
     vst1q_u32(dst + 4,  vzip2q_u32(even_0_6, odd_1_7));

@@ -33,5 +33,5 @@ private:
  
  }
  }
- #endif // TESTPATHMAKER_H
+ #endif //  TESTPATHMAKER_H
  

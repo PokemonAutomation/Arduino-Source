@@ -218,9 +218,9 @@ std::string replace_hard_activations(
         );
     }
 
-    //  1. Make the new graph: copy the old graph's bytes unchanged up to each node to
-    //     replace, then write the new nodes in its place, so that the node order stays
-    //     topological. Then add the constants the new nodes use.
+    //   1. Make the new graph: copy the old graph's bytes unchanged up to each node to
+    //      replace, then write the new nodes in its place, so that the node order stays
+    //      topological. Then add the constants the new nodes use.
     UniqueNames unique_names;
     register_graph_names(model_graph, unique_names);
     FloatConstants constants(unique_names);
@@ -230,7 +230,7 @@ std::string replace_hard_activations(
     size_t uncopied_offset = graph_content_byte_range.offset;
     for (const OnnxGraphNode* node : nodes_to_replace){
         const OnnxByteRange& node_byte_range = node->byte_range;
-        // Add the bytes for the nodes not copied yet, up until the current node.
+        //  Add the bytes for the nodes not copied yet, up until the current node.
         new_graph += model_bytes.substr(
             uncopied_offset, node_byte_range.offset - uncopied_offset
         );
@@ -242,8 +242,8 @@ std::string replace_hard_activations(
     new_graph += model_bytes.substr(uncopied_offset, graph_content_end - uncopied_offset);
     constants.write_new_constants(new_graph);
 
-    //  2. Make the new model: the old model's bytes with the graph field swapped for
-    //     the new graph.
+    //   2. Make the new model: the old model's bytes with the graph field swapped for
+    //      the new graph.
     std::string new_model;
     new_model.reserve(
         model_bytes.size() - graph_content_byte_range.size + new_graph.size()

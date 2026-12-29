@@ -62,7 +62,7 @@ private:
     StatsBar* m_stats_bar;
     RunnablePanelActionBar* m_actions_bar;
 
-    // WARNING: Do not use directly. Always use ensure_downloads_table().
+    //  WARNING: Do not use directly. Always use ensure_downloads_table().
     ProgramResourceDownloadTableWidget* m_internal_lazy_downloads_table = nullptr;
     std::atomic<bool> m_popup_is_open{false};
 };

@@ -236,10 +236,10 @@ std::string check_blackwhite_result(
 
 //  Check one implementation of `filter_rgb32_range()` and `to_blackwhite_rgb32_range()`
 //  on a real image, for each of `RANGES`, against `in_range()`:
-//  - `filter_rgb32_range()` copies the image, but replaces the pixels in range (or the
-//    pixels out of range) with `REPLACEMENT_COLOR`.
-//  - `to_blackwhite_rgb32_range()` makes the pixels in range black and the others white
-//    (or the opposite).
+//    - `filter_rgb32_range()` copies the image, but replaces the pixels in range (or the
+//      pixels out of range) with `REPLACEMENT_COLOR`.
+//    - `to_blackwhite_rgb32_range()` makes the pixels in range black and the others white
+//      (or the opposite).
 //  Both must return the number of pixels in range. The input and output are guard-page
 //  images, so the test also crashes if the implementation reads or writes past the last
 //  pixel.

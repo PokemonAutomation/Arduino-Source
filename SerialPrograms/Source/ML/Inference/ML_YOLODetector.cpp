@@ -27,7 +27,7 @@ namespace ML{
 
 
 namespace{
-    // Add prefix RESOURCE_PATH() to path if needed so caller can simply
+    //  Add prefix RESOURCE_PATH() to path if needed so caller can simply
     // provide a path relative to RESOURCE_PATH()
     std::string to_resource_filepath(const std::string& path){
         std::string resource_path = RESOURCE_PATH() + path;
@@ -64,11 +64,11 @@ bool YOLODetector::detect(const ImageViewRGB32& screen){
 
     m_output_boxes.clear();
 
-    // fall back to CPU if fails with GPU.
+    //  fall back to CPU if fails with GPU.
     for (size_t i = 0; i < 2; i++){
         try{
             // if (m_use_gpu){ throw Ort::Exception("Testing.", ORT_FAIL); }  // to simulate GPU/CPU failure
-            // If fails with GPU, fall back to CPU.
+            //  If fails with GPU, fall back to CPU.
             m_yolo_session->run(frame_mat_rgb, m_output_boxes);
             break;
         }catch (Ort::Exception& e){
@@ -90,7 +90,7 @@ bool YOLODetector::detect(const ImageViewRGB32& screen){
         }
     }
 
-    // Only lock when swapping results
+    //  Only lock when swapping results
     return m_output_boxes.size() > 0;
 }
 

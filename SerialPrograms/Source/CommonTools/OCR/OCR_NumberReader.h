@@ -29,7 +29,7 @@ int read_number(Logger& logger, const ImageViewRGB32& image, Language language =
 //  via waterfill. Then it OCRs each number by itself and recombines them at the
 //  end. This requires specifying the color range for the text.
 //
-// line_index: specifies the current number's row. for logging purposes, when multithreaded.
+//  line_index: specifies the current number's row. for logging purposes, when multithreaded.
 int read_number_waterfill(
     Logger& logger, const ImageViewRGB32& image,
     uint32_t rgb32_min, uint32_t rgb32_max,
@@ -38,16 +38,16 @@ int read_number_waterfill(
  );
 
 
-// Try OCR with all the given color filters. still running OCR on each individual character
-// Return the best majority candidate. return -1 if failed to read.
-// width_max: if a character width is greater than this value (likely means two characters are touching, will cause bad read), skip this filter.
-// min_digit_area: if a character has area (aka pixel count) smaller than this value (likely noise or punctuations), skip this character
+//  Try OCR with all the given color filters. still running OCR on each individual character
+//  Return the best majority candidate. return -1 if failed to read.
+//  width_max: if a character width is greater than this value (likely means two characters are touching, will cause bad read), skip this filter.
+//  min_digit_area: if a character has area (aka pixel count) smaller than this value (likely noise or punctuations), skip this character
 // 
-// prioritize_numeric_only_results: 
-//  - if true: if OCR reads only numeric characters, the candidate gets 2 votes. If OCR reads non-numeric characters, the candidate gets only 1 vote.
-//  - if false: all reads only get 1 vote
+//  prioritize_numeric_only_results: 
+//    - if true: if OCR reads only numeric characters, the candidate gets 2 votes. If OCR reads non-numeric characters, the candidate gets only 1 vote.
+//    - if false: all reads only get 1 vote
 //
-// log_line_index: adds an index prefix to the logging lines for logging purposes when calling this function in parallel.
+//  log_line_index: adds an index prefix to the logging lines for logging purposes when calling this function in parallel.
 int read_number_waterfill_multifilter(
     Logger& logger,
     ThreadPool& thread_pool,

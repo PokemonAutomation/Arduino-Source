@@ -239,7 +239,7 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
         {Qt::Key_division, "Key_division"},
         {Qt::Key_ydiaeresis, "Key_ydiaeresis"},
 
-        // Misc keys
+        //  Misc keys
         {Qt::Key_Escape, "Key_Escape"},
         {Qt::Key_Tab, "Key_Tab"},
         {Qt::Key_Backtab, "Key_Backtab"},
@@ -253,7 +253,7 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
         {Qt::Key_SysReq, "Key_SysReq"},
         {Qt::Key_Clear, "Key_Clear"},
 
-        // Cursor movement
+        //  Cursor movement
         {Qt::Key_Home, "Key_Home"},
         {Qt::Key_End, "Key_End"},
         {Qt::Key_Left, "Key_Left"},
@@ -263,7 +263,7 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
         {Qt::Key_PageUp, "Key_PageUp"},
         {Qt::Key_PageDown, "Key_PageDown"},
 
-        // Modifiers
+        //  Modifiers
         {Qt::Key_Shift, "Key_Shift"},
         {Qt::Key_Control, "Key_Control"},
         {Qt::Key_Meta, "Key_Meta"},
@@ -272,7 +272,7 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
         {Qt::Key_NumLock, "Key_NumLock"},
         {Qt::Key_ScrollLock, "Key_ScrollLock"},
 
-        // Function keys
+        //  Function keys
         {Qt::Key_F1, "Key_F1"},
         {Qt::Key_F2, "Key_F2"},
         {Qt::Key_F3, "Key_F3"},
@@ -309,7 +309,7 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
         {Qt::Key_F34, "Key_F34"},
         {Qt::Key_F35, "Key_F35"},
 
-        // Extra keys
+        //  Extra keys
         {Qt::Key_Super_L, "Key_Super_L"},
         {Qt::Key_Super_R, "Key_Super_R"},
         {Qt::Key_Menu, "Key_Menu"},
@@ -319,7 +319,7 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
         {Qt::Key_Direction_L, "Key_Direction_L"},
         {Qt::Key_Direction_R, "Key_Direction_R"},
 
-        // International input method support
+        //  International input method support
         {Qt::Key_AltGr, "Key_AltGr"},
         {Qt::Key_Multi_key, "Key_Multi_key"},
         {Qt::Key_Codeinput, "Key_Codeinput"},
@@ -328,7 +328,7 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
         {Qt::Key_PreviousCandidate, "Key_PreviousCandidate"},
         {Qt::Key_Mode_switch, "Key_Mode_switch"},
 
-        // Japanese keyboard support
+        //  Japanese keyboard support
         {Qt::Key_Kanji, "Key_Kanji"},
         {Qt::Key_Muhenkan, "Key_Muhenkan"},
         {Qt::Key_Henkan, "Key_Henkan"},
@@ -346,7 +346,7 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
         {Qt::Key_Eisu_Shift, "Key_Eisu_Shift"},
         {Qt::Key_Eisu_toggle, "Key_Eisu_toggle"},
 
-        // Korean keyboard support
+        //  Korean keyboard support
         {Qt::Key_Hangul, "Key_Hangul"},
         {Qt::Key_Hangul_Start, "Key_Hangul_Start"},
         {Qt::Key_Hangul_End, "Key_Hangul_End"},
@@ -359,7 +359,7 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
         {Qt::Key_Hangul_PostHanja, "Key_Hangul_PostHanja"},
         {Qt::Key_Hangul_Special, "Key_Hangul_Special"},
 
-        // Dead keys
+        //  Dead keys
         {Qt::Key_Dead_Grave, "Key_Dead_Grave"},
         {Qt::Key_Dead_Acute, "Key_Dead_Acute"},
         {Qt::Key_Dead_Circumflex, "Key_Dead_Circumflex"},
@@ -410,7 +410,7 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
         {Qt::Key_Dead_Belowverticalline, "Key_Dead_Belowverticalline"},
         {Qt::Key_Dead_Longsolidusoverlay, "Key_Dead_Longsolidusoverlay"},
 
-        // Multimedia/Internet keys
+        //  Multimedia/Internet keys
         {Qt::Key_Back, "Key_Back"},
         {Qt::Key_Forward, "Key_Forward"},
         {Qt::Key_Stop, "Key_Stop"},
@@ -570,12 +570,12 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
         {Qt::Key_Redo, "Key_Redo"},
         {Qt::Key_MediaLast, "Key_MediaLast"},
 
-        // Keypad navigation keys
+        //  Keypad navigation keys
         {Qt::Key_Select, "Key_Select"},
         {Qt::Key_Yes, "Key_Yes"},
         {Qt::Key_No, "Key_No"},
 
-        // Newer misc keys
+        //  Newer misc keys
         {Qt::Key_Cancel, "Key_Cancel"},
         {Qt::Key_Printer, "Key_Printer"},
         {Qt::Key_Execute, "Key_Execute"},
@@ -584,7 +584,7 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
         {Qt::Key_Zoom, "Key_Zoom"},
         {Qt::Key_Exit, "Key_Exit"},
 
-        // Device keys
+        //  Device keys
         {Qt::Key_Context1, "Key_Context1"},
         {Qt::Key_Context2, "Key_Context2"},
         {Qt::Key_Context3, "Key_Context3"},
@@ -605,7 +605,7 @@ const std::map<Qt::Key, std::string>& QTKEY_TO_STRING(){
 
 const std::map<KeyboardKey, std::string>& KEYBOARDKEY_TO_STRING(){
     static const std::map<KeyboardKey, std::string> database{
-        // Letters
+        //  Letters
         {KEY_A, "KEY_A"},
         {KEY_B, "KEY_B"},
         {KEY_C, "KEY_C"},
@@ -633,7 +633,7 @@ const std::map<KeyboardKey, std::string>& KEYBOARDKEY_TO_STRING(){
         {KEY_Y, "KEY_Y"},
         {KEY_Z, "KEY_Z"},
 
-        // Numbers
+        //  Numbers
         {KEY_1, "KEY_1"},
         {KEY_2, "KEY_2"},
         {KEY_3, "KEY_3"},
@@ -645,7 +645,7 @@ const std::map<KeyboardKey, std::string>& KEYBOARDKEY_TO_STRING(){
         {KEY_9, "KEY_9"},
         {KEY_0, "KEY_0"},
 
-        // Special keys
+        //  Special keys
         {KEY_ENTER, "KEY_ENTER"},
         {KEY_ESC, "KEY_ESC"},
         {KEY_BACKSPACE, "KEY_BACKSPACE"},
@@ -665,7 +665,7 @@ const std::map<KeyboardKey, std::string>& KEYBOARDKEY_TO_STRING(){
         {KEY_SLASH, "KEY_SLASH"},
         {KEY_CAPS_LOCK, "KEY_CAPS_LOCK"},
 
-        // Function keys
+        //  Function keys
         {KEY_F1, "KEY_F1"},
         {KEY_F2, "KEY_F2"},
         {KEY_F3, "KEY_F3"},
@@ -691,7 +691,7 @@ const std::map<KeyboardKey, std::string>& KEYBOARDKEY_TO_STRING(){
         {KEY_F23, "KEY_F23"},
         {KEY_F24, "KEY_F24"},
 
-        // Navigation keys
+        //  Navigation keys
         {KEY_PRINT_SCREEN, "KEY_PRINT_SCREEN"},
         {KEY_SCROLL_LOCK, "KEY_SCROLL_LOCK"},
         {KEY_PAUSE, "KEY_PAUSE"},
@@ -706,7 +706,7 @@ const std::map<KeyboardKey, std::string>& KEYBOARDKEY_TO_STRING(){
         {KEY_DOWN, "KEY_DOWN"},
         {KEY_UP, "KEY_UP"},
 
-        // Keypad keys
+        //  Keypad keys
         {KEY_NUM_LOCK, "KEY_NUM_LOCK"},
         {KEY_KP_SLASH, "KEY_KP_SLASH"},
         {KEY_KP_ASTERISK, "KEY_KP_ASTERISK"},
@@ -727,7 +727,7 @@ const std::map<KeyboardKey, std::string>& KEYBOARDKEY_TO_STRING(){
         {KEY_KP_EQUAL, "KEY_KP_EQUAL"},
         {KEY_KP_COMMA, "KEY_KP_COMMA"},
 
-        // Additional keys
+        //  Additional keys
         {KEY_102ND, "KEY_102ND"},
         {KEY_COMPOSE, "KEY_COMPOSE"},
         {KEY_POWER, "KEY_POWER"},
@@ -743,12 +743,12 @@ const std::map<KeyboardKey, std::string>& KEYBOARDKEY_TO_STRING(){
         {KEY_PASTE, "KEY_PASTE"},
         {KEY_FIND, "KEY_FIND"},
 
-        // Volume keys
+        //  Volume keys
         {KEY_VOLUME_MUTE, "KEY_VOLUME_MUTE"},
         {KEY_VOLUME_UP, "KEY_VOLUME_UP"},
         {KEY_VOLUME_DOWN, "KEY_VOLUME_DOWN"},
 
-        // Modifier keys
+        //  Modifier keys
         {KEY_LEFT_CTRL, "KEY_LEFT_CTRL"},
         {KEY_LEFT_SHIFT, "KEY_LEFT_SHIFT"},
         {KEY_LEFT_ALT, "KEY_LEFT_ALT"},
@@ -758,7 +758,7 @@ const std::map<KeyboardKey, std::string>& KEYBOARDKEY_TO_STRING(){
         {KEY_RIGHT_ALT, "KEY_RIGHT_ALT"},
         {KEY_RIGHT_META, "KEY_RIGHT_META"},
 
-        // Media keys
+        //  Media keys
         {KEY_MEDIA_PLAYPAUSE, "KEY_MEDIA_PLAYPAUSE"},
         {KEY_MEDIA_STOPCD, "KEY_MEDIA_STOPCD"},
         {KEY_MEDIA_PREVIOUS_SONG, "KEY_MEDIA_PREVIOUS_SONG"},

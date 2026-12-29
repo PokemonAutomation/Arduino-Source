@@ -49,28 +49,28 @@ namespace ML{
 namespace{
 
 
-// Return whether `character` is a kana, a Chinese character or a Hangul syllable. These
-// are the characters that depend on the game language. Punctuation such as the katakana
-// middle dot (U+30FB) returns false, because every language can use it.
+//  Return whether `character` is a kana, a Chinese character or a Hangul syllable. These
+//  are the characters that depend on the game language. Punctuation such as the katakana
+//  middle dot (U+30FB) returns false, because every language can use it.
 bool is_asian_character(char32_t character){
-    return (character >= 0x3041 && character <= 0x3096)     // Hiragana
-        || (character >= 0x309d && character <= 0x309f)     // Hiragana iteration marks
-        || (character >= 0x30a1 && character <= 0x30fa)     // Katakana
-        || (character >= 0x30fc && character <= 0x30ff)     // Long vowel mark, katakana iteration marks
-        || (character >= 0x31f0 && character <= 0x31ff)     // Small katakana
-        || (character >= 0xff66 && character <= 0xff9f)     // Half-width katakana
-        || (character >= 0x3400 && character <= 0x4dbf)     // Chinese characters, extension A
-        || (character >= 0x4e00 && character <= 0x9fff)     // Chinese characters, main block
-        || (character >= 0xf900 && character <= 0xfaff)     // Chinese characters, compatibility forms
-        || (character >= 0x20000 && character <= 0x3ffff)   // Chinese characters, extension B and later
-        || (character >= 0xac00 && character <= 0xd7af);    // Hangul syllables
+    return (character >= 0x3041 && character <= 0x3096)     //  Hiragana
+        || (character >= 0x309d && character <= 0x309f)     //  Hiragana iteration marks
+        || (character >= 0x30a1 && character <= 0x30fa)     //  Katakana
+        || (character >= 0x30fc && character <= 0x30ff)     //  Long vowel mark, katakana iteration marks
+        || (character >= 0x31f0 && character <= 0x31ff)     //  Small katakana
+        || (character >= 0xff66 && character <= 0xff9f)     //  Half-width katakana
+        || (character >= 0x3400 && character <= 0x4dbf)     //  Chinese characters, extension A
+        || (character >= 0x4e00 && character <= 0x9fff)     //  Chinese characters, main block
+        || (character >= 0xf900 && character <= 0xfaff)     //  Chinese characters, compatibility forms
+        || (character >= 0x20000 && character <= 0x3ffff)   //  Chinese characters, extension B and later
+        || (character >= 0xac00 && character <= 0xd7af);    //  Hangul syllables
 }
 
-// Given the recognition model's dictionary and the Asian characters of one language, return
-// which of the model's output characters that language may use.
-// Entry 0 is the CTC blank, which means "no character here". Entry i is `dictionary[i - 1]`.
+//  Given the recognition model's dictionary and the Asian characters of one language, return
+//  which of the model's output characters that language may use.
+//  Entry 0 is the CTC blank, which means "no character here". Entry i is `dictionary[i - 1]`.
 // Only Asian characters can be disallowed. The blank, digits, Latin letters, punctuation,
-// symbols and emojis are always allowed.
+//  symbols and emojis are always allowed.
 std::vector<bool> get_allowed_characters(
     const std::vector<std::string>& dictionary,
     const std::unordered_set<char32_t>& language_characters
@@ -85,21 +85,21 @@ std::vector<bool> get_allowed_characters(
     return allowed_characters;
 }
 
-// Given the recognition model's raw output, return the text it read.
-// The model gives one row of character probabilities for each model step along the text
-// line, from left to right.
-// For each step, the model sees only a small slice of the input image and predicts
-// the probability of each character in its vocabulary appearing on that image slice.
-// This function finds the highest probability of each step and takes the
-// associated character as the output. It then applies the CTC rules: drop the blanks and
-// merge repeated characters.
-// data, shape: the output tensor, {1, number of steps, vocabulary size}.
-// dict: the model's dictionary. A vector that tells which character each entry in the model's
-//   output probability row corresponds to. Vector entry i maps to index i + 1 of the row
-//   because index 0 is the CTC blank, which means "no character here".
-// allowed_characters: a filter to limit which characters the output text may contain. It is
-//   a vector with the same indexes as the model's output probability row. An index past its end
-//   is considered allowed, so an empty `allowed_characters` allows all model output.
+//  Given the recognition model's raw output, return the text it read.
+//  The model gives one row of character probabilities for each model step along the text
+//  line, from left to right.
+//  For each step, the model sees only a small slice of the input image and predicts
+//  the probability of each character in its vocabulary appearing on that image slice.
+//  This function finds the highest probability of each step and takes the
+//  associated character as the output. It then applies the CTC rules: drop the blanks and
+//  merge repeated characters.
+//  data, shape: the output tensor, {1, number of steps, vocabulary size}.
+//  dict: the model's dictionary. A vector that tells which character each entry in the model's
+//  output probability row corresponds to. Vector entry i maps to index i + 1 of the row
+//  because index 0 is the CTC blank, which means "no character here".
+//  allowed_characters: a filter to limit which characters the output text may contain. It is
+//  a vector with the same indexes as the model's output probability row. An index past its end
+//  is considered allowed, so an empty `allowed_characters` allows all model output.
 std::string decode_CTC(
     Logger& logger,
     const float* data, const std::vector<int64_t>& shape,
@@ -117,7 +117,7 @@ std::string decode_CTC(
         return character_index >= allowed_characters.size() || allowed_characters[character_index];
     };
 
-    // Initial boundary logging configuration
+    //  Initial boundary logging configuration
     if (debugging){
         logger.log("[OCR-CTC-DEBUG] Starting decode_CTC. Sequence Length: " + std::to_string(seq_len) + 
                 ", Total Characters: " + std::to_string(num_characters) + 
@@ -130,10 +130,10 @@ std::string decode_CTC(
 
     for (size_t i = 0; i < seq_len; ++i){
         const float* row = data + i * num_characters;
-        // 1. Get the character index with highest probability (Argmax)
+        //   1. Get the character index with highest probability (Argmax)
         size_t argmax = std::distance(row, std::max_element(row, row + num_characters));
         if (!is_allowed(argmax)){
-            // Search again among the allowed characters. The blank is always allowed.
+            //  Search again among the allowed characters. The blank is always allowed.
             argmax = 0;
             for (size_t character_index = 1; character_index < static_cast<size_t>(num_characters); character_index++){
                 if (row[character_index] > row[argmax] && is_allowed(character_index)){
@@ -142,9 +142,9 @@ std::string decode_CTC(
             }
         }
 
-        // 2. CTC Decoding Rules:
-        // Rule A: Index 0 is the CTC Blank. Skip it.
-        // Rule B: Skip consecutive duplicate characters (e.g., "aa" -> "a").
+        //   2. CTC Decoding Rules:
+        //  Rule A: Index 0 is the CTC Blank. Skip it.
+        //  Rule B: Skip consecutive duplicate characters (e.g., "aa" -> "a").
         if (argmax > 0 && argmax != last_index){
             // Index 1 from the model maps to the 1st line of your .txt file (Vector index 0)
             size_t dict_idx = argmax - 1;
@@ -157,8 +157,8 @@ std::string decode_CTC(
                 }
                 text += dict[dict_idx];
             }else if (dict_idx == dict.size() && argmax + 1 == static_cast<size_t>(num_characters)){
-                // The last character of the model is the space. The Chinese and Korean
-                // dictionaries leave it out, so text is read without spaces.
+                //  The last character of the model is the space. The Chinese and Korean
+                //  dictionaries leave it out, so text is read without spaces.
             }else{
                 logger.log("[OCR-CTC-ERROR] Step " + std::to_string(i) + 
                             ": Predicted Argmax = " + std::to_string(argmax) + 
@@ -177,7 +177,7 @@ std::string decode_CTC(
 }
 
 
-}   // anonymous namespace
+}   //  anonymous namespace
 
 
 std::pair<std::string, std::string> PaddleOCRPipeline::get_paths(LanguageGroup language_group){
@@ -204,7 +204,7 @@ PaddleOCRPipeline::PaddleOCRPipeline(LanguageGroup language_group)
     : PaddleOCRPipeline(
         language_group,
         // Shared by all languages. This is the downloadable resource "PaddleOCRDetection",
-        // see Packages/Resources/ResourceDownloadList.json.
+        //  see Packages/Resources/ResourceDownloadList.json.
         DOWNLOADED_RESOURCE_PATH() + "PaddleOCRDetection/det.onnx",
         get_paths(language_group).first,
         get_paths(language_group).second
@@ -235,9 +235,9 @@ PaddleOCRPipeline::PaddleOCRPipeline(
 PaddleOCRDetector& PaddleOCRPipeline::detector(){
     std::lock_guard<Mutex> lg(m_detector_lock);
     if (!m_detector){
-        // The detection model is a downloadable resource, so it may be missing.
-        // Programs that use multi-line OCR should list "PaddleOCRDetection" in their
-        // descriptor's required resources so it's downloaded before they start.
+        //  The detection model is a downloadable resource, so it may be missing.
+        //  Programs that use multi-line OCR should list "PaddleOCRDetection" in their
+        //  descriptor's required resources so it's downloaded before they start.
         if (!Filesystem::exists(Filesystem::Path(m_det_path))){
             throw FileException(
                 &m_logger, PA_CURRENT_FUNCTION,
@@ -312,7 +312,7 @@ void PaddleOCRPipeline::load_language_filter_for_ChineseJapanese_group(){
     for (Language language : {
         Language::Japanese, Language::ChineseSimplified, Language::ChineseTraditional
     }){
-        // One character per line, in UTF-8.
+        //  One character per line, in UTF-8.
         const std::string path =
             RESOURCE_PATH() + "OCR/AsianCharacters-" + language_data(language).code + ".txt";
         std::string file_content;
@@ -324,7 +324,7 @@ void PaddleOCRPipeline::load_language_filter_for_ChineseJapanese_group(){
             );
         }
 
-        // This also holds the line breaks. They match no Asian character, so they do no harm.
+        //  This also holds the line breaks. They match no Asian character, so they do no harm.
         const std::u32string characters = utf8_to_utf32(file_content);
         m_language_to_allowed_characters[language] = get_allowed_characters(
             m_dictionary,
@@ -344,7 +344,7 @@ std::string PaddleOCRPipeline::recognize(Language language, const ImageViewRGB32
     cv::Mat image_bgr;
     cv::cvtColor(to_OpenCV_ref(image), image_bgr, cv::COLOR_BGRA2BGR);
 
-    // 1. Crop tightly around the text, with small safety margin
+    //   1. Crop tightly around the text, with small safety margin
     cv::Mat cropped_image = crop_to_text_region_with_padding(image_bgr, debug_image_index);
     if (cropped_image.empty()){
         if(STATIC_GLOBALS.PADDLE_OCR_DEBUG){
@@ -363,21 +363,21 @@ std::vector<PaddleOCRTextResult> PaddleOCRPipeline::detect_and_recognize(
 ){
     const int debug_image_index = m_debug_image_index.fetch_add(1, std::memory_order_relaxed) + 1;
 
-    // Same as `recognize()`: drop alpha from our BGRA pixels into a BGR image.
+    //  Same as `recognize()`: drop alpha from our BGRA pixels into a BGR image.
     if (image.width() == 0 || image.height() == 0){
         return {};
     }
     cv::Mat image_bgr;
     cv::cvtColor(to_OpenCV_ref(image), image_bgr, cv::COLOR_BGRA2BGR);
 
-    // 1. Find all text regions.
+    //   1. Find all text regions.
     std::vector<PaddleOCRTextBox> boxes = detector().detect(image_bgr);
 
-    // 2. Put them in reading order.
+    //   2. Put them in reading order.
     std::vector<std::vector<size_t>> lines = group_text_boxes_into_lines(boxes);
 
-    // 3. Recognize each region. Words of the same line that are close together are
-    //    merged and recognized as one piece. See `merge_text_boxes_in_line()`.
+    //   3. Recognize each region. Words of the same line that are close together are
+    //      merged and recognized as one piece. See `merge_text_boxes_in_line()`.
     std::vector<PaddleOCRTextResult> results;
     for (size_t line_index = 0; line_index < lines.size(); line_index++){
         std::vector<PaddleOCRTextBox> line_boxes;
@@ -389,8 +389,8 @@ std::vector<PaddleOCRTextResult> PaddleOCRPipeline::detect_and_recognize(
             if (crop.empty()){
                 continue;
             }
-            // Same as `recognize()`: pad narrow crops (e.g. a lone "1") so the
-            // recognition model does not stretch them.
+            //  Same as `recognize()`: pad narrow crops (e.g. a lone "1") so the
+            //  recognition model does not stretch them.
             add_horizontal_padding(crop, debug_image_index);
 
             PaddleOCRTextResult result;
@@ -414,7 +414,7 @@ std::vector<PaddleOCRTextResult> PaddleOCRPipeline::detect_and_recognize(
 
 
 std::string PaddleOCRPipeline::recognize_multiline(Language language, const ImageViewRGB32& image){
-    // Chinese and Japanese don't put spaces between words.
+    //  Chinese and Japanese don't put spaces between words.
     const char* word_separator = " ";
     switch (language){
     case Language::ChineseSimplified:
@@ -453,9 +453,9 @@ std::string PaddleOCRPipeline::recognize_line(Language language, const cv::Mat& 
 
     const bool debugging = STATIC_GLOBALS.PADDLE_OCR_DEBUG;
 
-    // 2. Calculate dynamic width (maintain aspect ratio)
-    // the model shape is {1, 3, 48, dynamic_width}. Note that the height is fixed at 48 pixels
-    // the input image must be scaled to match the height of 48, for the neural network
+    //   2. Calculate dynamic width (maintain aspect ratio)
+    //  the model shape is {1, 3, 48, dynamic_width}. Note that the height is fixed at 48 pixels
+    //  the input image must be scaled to match the height of 48, for the neural network
     int target_h = 48;
     float aspect_ratio = (float)cropped_image.cols / cropped_image.rows;
 
@@ -480,39 +480,39 @@ std::string PaddleOCRPipeline::recognize_line(Language language, const cv::Mat& 
     );
 
 
-    // 3. Prepare the input exactly the way PaddleOCR prepared images when it trained the
-    //    PP-OCRv5 recognition models (all four we ship: en/latin/korean mobile and the
-    //    server model used for Chinese/Japanese):
-    //    a. BGR channel order. PaddleOCR decodes images with OpenCV and never converts
-    //       them to RGB. Our BGR image is already in this order.
-    //    b. Scale [0, 255] to [-1, 1]: pixel / 255, then - 0.5, then / 0.5.
-    //       (No ImageNet mean/std here, unlike the detection model.)
-    //    c. Pad on the right to a width of at least 320 with zeros, i.e. mid-gray in the
-    //       [-1, 1] range. Training pads every line to a fixed-width canvas
-    //       (`image_shape: [3, 48, 320]`), and inference pads to at least 320 wide.
+    //   3. Prepare the input exactly the way PaddleOCR prepared images when it trained the
+    //      PP-OCRv5 recognition models (all four we ship: en/latin/korean mobile and the
+    //      server model used for Chinese/Japanese):
+    //      a. BGR channel order. PaddleOCR decodes images with OpenCV and never converts
+    //      them to RGB. Our BGR image is already in this order.
+    //      b. Scale [0, 255] to [-1, 1]: pixel / 255, then - 0.5, then / 0.5.
+    //      (No ImageNet mean/std here, unlike the detection model.)
+    //      c. Pad on the right to a width of at least 320 with zeros, i.e. mid-gray in the
+    //      [-1, 1] range. Training pads every line to a fixed-width canvas
+    //      (`image_shape: [3, 48, 320]`), and inference pads to at least 320 wide.
     //
-    //    Matching this preprocessing improves model confidence.
+    //  Matching this preprocessing improves model confidence.
     //
-    //    Sources (links pinned to the versions that were checked):
+    //  Sources (links pinned to the versions that were checked):
     //    - Training and eval config (`DecodeImage: img_mode: BGR`, `RecResizeImg` with
     //      `image_shape: [3, 48, 320]`). The latin, korean and server configs match:
     //      https://github.com/PaddlePaddle/PaddleOCR/blob/dab3fe35379033fdcb2d0e9572fac0b36c9a9ebf/configs/rec/PP-OCRv5/multi_language/en_PP-OCRv5_mobile_rec.yaml#L86-L129
-    //    - Training resize and normalization (`MultiScaleDataSet.resize_norm_img()`):
+    //      - Training resize and normalization (`MultiScaleDataSet.resize_norm_img()`):
     //      https://github.com/PaddlePaddle/PaddleOCR/blob/dab3fe35379033fdcb2d0e9572fac0b36c9a9ebf/ppocr/data/simple_dataset.py#L467-L495
-    //    - Eval resize and normalization (`resize_norm_img()`):
+    //      - Eval resize and normalization (`resize_norm_img()`):
     //      https://github.com/PaddlePaddle/PaddleOCR/blob/dab3fe35379033fdcb2d0e9572fac0b36c9a9ebf/ppocr/data/imaug/rec_img_aug.py#L631-L656
-    //    - PaddleOCR inference (`TextRecognizer.resize_norm_img()`, default shape 3,48,320):
+    //      - PaddleOCR inference (`TextRecognizer.resize_norm_img()`, default shape 3,48,320):
     //      https://github.com/PaddlePaddle/PaddleOCR/blob/dab3fe35379033fdcb2d0e9572fac0b36c9a9ebf/tools/infer/predict_rec.py#L208-L261
-    //    - Inference configs shipped with the official models:
+    //      - Inference configs shipped with the official models:
     //      https://huggingface.co/PaddlePaddle/en_PP-OCRv5_mobile_rec/blob/267c36e24c331595590fe7bd72bde2436fd286f2/inference.yml
     //      https://huggingface.co/PaddlePaddle/PP-OCRv5_server_rec/blob/b26c3587fda8da3c8ec0ce357214b4d661ff1558/inference.yml
-    //    - PaddleX, the runtime PaddleOCR 3.x uses: reads BGR per the inference.yml, then
+    //      - PaddleX, the runtime PaddleOCR 3.x uses: reads BGR per the inference.yml, then
     //      `OCRReisizeNormImg` does the same resize, normalization and padding:
     //      https://github.com/PaddlePaddle/PaddleX/blob/c50f5da858020db473a2285f089bb8c7bbd6afdc/paddlex/inference/models/text_recognition/predictor.py#L142-L209
     //      https://github.com/PaddlePaddle/PaddleX/blob/c50f5da858020db473a2285f089bb8c7bbd6afdc/paddlex/inference/models/text_recognition/processors.py#L47-L98
     //
-    //    With fixed-width recognizers (CoreML, see `PaddleOCRRecognizerVariants`), the
-    //    padding goes on to the recognizer's width.
+    //  With fixed-width recognizers (CoreML, see `PaddleOCRRecognizerVariants`), the
+    //  padding goes on to the recognizer's width.
     constexpr int MIN_TARGET_W = 320;
     int tensor_w = std::max(target_w, MIN_TARGET_W);
     const PaddleOCRRecognizer& recognizer = m_recognizers.get_recognizer(tensor_w);
@@ -521,7 +521,7 @@ std::string PaddleOCRPipeline::recognize_line(Language language, const cv::Mat& 
     }
     const std::array<int64_t, 4> input_shape = {1, 3, target_h, tensor_w};
 
-    // Zero-filled, and zero is the padding value.
+    //  Zero-filled, and zero is the padding value.
     std::vector<float> input_buffer(3 * (size_t)target_h * tensor_w, 0.0f);
     write_recognition_input_NCHW(resized_image, input_buffer.data(), tensor_w);
 
@@ -547,8 +547,8 @@ std::string PaddleOCRPipeline::recognize_line(Language language, const cv::Mat& 
                 + "," + std::to_string(input_shape[2]) + "," + std::to_string(input_shape[3]) + "]");
     }
 
-    // 4. Wrap the buffer as the input tensor, without copying. `input_buffer` stays alive
-    //    and unchanged until `Run()` returns.
+    //   4. Wrap the buffer as the input tensor, without copying. `input_buffer` stays alive
+    //      and unchanged until `Run()` returns.
     static const Ort::MemoryInfo memory_info = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
     Ort::Value input_tensor = Ort::Value::CreateTensor<float>(
         memory_info,
@@ -561,8 +561,8 @@ std::string PaddleOCRPipeline::recognize_line(Language language, const cv::Mat& 
             m_logger.log("[OCR-DEBUG] Calling recognizer.run() now...");
         }
 
-        // 5. Run the recognition session. The large recognition models produce denormal
-        //    floats, which are very slow on Intel CPUs (see FloatingPointMode.h).
+        //   5. Run the recognition session. The large recognition models produce denormal
+        //      floats, which are very slow on Intel CPUs (see FloatingPointMode.h).
         FlushDenormalsToZeroScope flush_denormals;
         Ort::Value output = recognizer.run(input_tensor);
         static const std::vector<bool> ALL_CHARACTERS_ALLOWED;
@@ -586,7 +586,7 @@ std::string PaddleOCRPipeline::recognize_line(Language language, const cv::Mat& 
 
 
 cv::Mat crop_to_text_region_with_padding(const cv::Mat& image, int debug_image_index){
-    // get a binary image, for cropping purposes
+    //  get a binary image, for cropping purposes
     cv::Mat binary = get_binary_image(image);
 
     // Find coordinates of all non-zero pixels (the text)
@@ -596,29 +596,29 @@ cv::Mat crop_to_text_region_with_padding(const cv::Mat& image, int debug_image_i
         return {};
     }
 
-    // create bounding box for crop
+    //  create bounding box for crop
     cv::Rect bbox = cv::boundingRect(nonZeroCoords);
 
-    // get the current gap between the text and the edge
+    //  get the current gap between the text and the edge
     int top_gap = bbox.y;
     int bottom_gap = image.rows - (bbox.y + bbox.height);
     int left_gap = bbox.x;
     int right_gap = image.cols - (bbox.x + bbox.width);
 
-    // calculate the desired padding
-    // Horizontal padding is also at least half the text height. With a too-tight crop, the
-    // recognition model tends to drop a thin character at the edge, e.g. "Lv. 1" read
-    // as "Lv." (PokemonHome/SummaryScreen/squirtle_Shiny.png).
-    int pad_x = std::max({4, bbox.width / 15, bbox.height / 2});  // ~5-10%
-    int pad_y = std::max(2, bbox.height / 15);  // ~5-10%
+    //  calculate the desired padding
+    //  Horizontal padding is also at least half the text height. With a too-tight crop, the
+    //  recognition model tends to drop a thin character at the edge, e.g. "Lv. 1" read
+    //  as "Lv." (PokemonHome/SummaryScreen/squirtle_Shiny.png).
+    int pad_x = std::max({4, bbox.width / 15, bbox.height / 2}); //  ~5-10%
+    int pad_y = std::max(2, bbox.height / 15); //  ~5-10%
 
 
     cv::Mat cropped_image;
     if (top_gap >= pad_y && bottom_gap >= pad_y && left_gap >= pad_x && right_gap >= pad_x){
-        // Original image has plenty of padding.
-        // We just expand the bounding box out by pad_x, pad_y and crop directly.
+        //  Original image has plenty of padding.
+        //  We just expand the bounding box out by pad_x, pad_y and crop directly.
 
-        // we guarantee that bbox.x - pad_x >= 0
+        //  we guarantee that bbox.x - pad_x >= 0
         // and image.cols >= bbox.width + (pad_x * 2)
         cv::Rect optimal_crop(
             bbox.x - pad_x,
@@ -626,12 +626,12 @@ cv::Mat crop_to_text_region_with_padding(const cv::Mat& image, int debug_image_i
             bbox.width + (pad_x * 2),
             bbox.height + (pad_y * 2)
         );
-        // crop the original image
-        // the crop should be within bounds.
+        //  crop the original image
+        //  the crop should be within bounds.
         cropped_image = image(optimal_crop).clone();
     }else{
 
-        // add more padding to original image
+        //  add more padding to original image
         cv::Scalar bg = estimate_background_color(image);
         cv::Mat padded_image;
         cv::copyMakeBorder(
@@ -648,14 +648,14 @@ cv::Mat crop_to_text_region_with_padding(const cv::Mat& image, int debug_image_i
         }
 
         cv::Rect final_crop(
-            bbox.x, // (bbox.x + pad_x) - pad_x cancels out perfectly to just bbox.x
-            bbox.y, // (bbox.y + pad_y) - pad_y cancels out perfectly to just bbox.y
+            bbox.x, //  (bbox.x + pad_x) - pad_x cancels out perfectly to just bbox.x
+            bbox.y, //  (bbox.y + pad_y) - pad_y cancels out perfectly to just bbox.y
             bbox.width + (pad_x * 2),
             bbox.height + (pad_y * 2)
         );
 
-        // crop the padded image
-        // the crop should be within bounds.
+        //  crop the padded image
+        //  the crop should be within bounds.
         
         cropped_image = padded_image(final_crop).clone();
     }
@@ -665,7 +665,7 @@ cv::Mat crop_to_text_region_with_padding(const cv::Mat& image, int debug_image_i
         cv::imwrite(std::to_string(debug_image_index) + "-cropped_image" +".png", cropped_image);
     }
 
-    // add horizontal padding to tall/narrow characters
+    //  add horizontal padding to tall/narrow characters
     add_horizontal_padding(cropped_image, debug_image_index);
 
     cv::Mat binary_tight_crop = binary(bbox).clone();
@@ -676,7 +676,7 @@ cv::Mat crop_to_text_region_with_padding(const cv::Mat& image, int debug_image_i
 }
 
 cv::Mat get_binary_image(const cv::Mat& image){
-    // first convert to grayscale
+    //  first convert to grayscale
     cv::Mat gray;
     cv::cvtColor(image, gray, cv::COLOR_BGR2GRAY);
     cv::Mat binary;
@@ -686,9 +686,9 @@ cv::Mat get_binary_image(const cv::Mat& image){
     double ratio = cv::countNonZero(binary) /
                 static_cast<double>(binary.total());
 
-    // we want text pixels to be white for the next step
-    // If most pixels are white, Otsu likely classified the background as foreground.
-    // Flip it so text becomes white again.
+    //  we want text pixels to be white for the next step
+    //  If most pixels are white, Otsu likely classified the background as foreground.
+    //  Flip it so text becomes white again.
     if (ratio > 0.5){
         cv::bitwise_not(binary, binary);
     }
@@ -717,7 +717,7 @@ void add_vertical_padding(cv::Mat& image, const cv::Mat& binary_tight_crop, int 
             image,
             padded_image,
             top, bottom,
-            0, 0,              // no horizontal padding
+            0, 0,               //  no horizontal padding
             cv::BORDER_CONSTANT,
             bg
         );
@@ -739,7 +739,7 @@ bool is_horizontal_line(const cv::Mat& binary, int debug_image_index){
         return false;
     }
 
-    // Find all contours
+    //  Find all contours
     std::vector<std::vector<cv::Point>> contours;
     std::vector<cv::Vec4i> hierarchy;
     cv::findContours(binary, contours, hierarchy, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
@@ -767,20 +767,20 @@ bool is_line_shape(const cv::Mat& binary, const std::vector<cv::Point>& contour)
     cv::Mat cropped_binary = binary(cv::boundingRect(contour)).clone();
     double area = cv::countNonZero(cropped_binary);
     
-    // Safety check to avoid division by zero on tiny noise artifacts
+    //  Safety check to avoid division by zero on tiny noise artifacts
     if (area <= 0){
         return false;
     }
 
-    // 2. Get the straight bounding box
+    //   2. Get the straight bounding box
     cv::Rect rect = cv::boundingRect(contour);
     double width = static_cast<double>(rect.width);
     double height = static_cast<double>(rect.height);
 
-    // 3. Calculate Aspect Ratio (Width / Height)
+    //   3. Calculate Aspect Ratio (Width / Height)
     double aspectRatio = width / height;
 
-    // 4. Calculate Bounding Box Density (Area / Bounding Box Area)
+    //   4. Calculate Bounding Box Density (Area / Bounding Box Area)
     double bboxArea = width * height;
     double density = area / bboxArea;
 
@@ -792,9 +792,9 @@ bool is_line_shape(const cv::Mat& binary, const std::vector<cv::Point>& contour)
     }
 
 
-    // 5. Evaluate both conditions
-    // - Density must be greater than 75%
-    // - Aspect ratio must be greater than 2 (at least twice as wide as it is tall)
+    //   5. Evaluate both conditions
+    //    - Density must be greater than 75%
+    //    - Aspect ratio must be greater than 2 (at least twice as wide as it is tall)
     return (density >= 0.75) && (aspectRatio > 2.0);
 }
 
@@ -807,7 +807,7 @@ void add_horizontal_padding(cv::Mat& image, int debug_image_index){
     int w = image.cols;
     constexpr float min_ratio = 0.8f;
 
-    // add horizontal padding to tall/narrow characters
+    //  add horizontal padding to tall/narrow characters
     if (h > 0 && (float)w / h < min_ratio){
         int target_w = static_cast<int>(std::ceil(min_ratio * h));
 
@@ -819,7 +819,7 @@ void add_horizontal_padding(cv::Mat& image, int debug_image_index){
         cv::copyMakeBorder(
             image,
             padded_image,
-            0, 0,              // no vertical padding
+            0, 0,               //  no vertical padding
             left, right,
             cv::BORDER_CONSTANT,
             bg
@@ -840,7 +840,7 @@ cv::Scalar estimate_background_color(const cv::Mat& image){
         return cv::Scalar(255, 255, 255);
     }
 
-    // use the corner pixels to estimate the background color
+    //  use the corner pixels to estimate the background color
     const cv::Vec3b* top = image.ptr<cv::Vec3b>(0);
     const cv::Vec3b* bottom = image.ptr<cv::Vec3b>(image.rows - 1);
 
@@ -858,15 +858,15 @@ void write_recognition_input_NCHW(const cv::Mat& image_bgr, float* dst, int dst_
     const int cols = image_bgr.cols;
     const size_t plane_size = (size_t)rows * dst_width;
 
-    // Split the interleaved B, G, R into separate 2D planes.
+    //  Split the interleaved B, G, R into separate 2D planes.
     cv::Mat channels[3];
     cv::split(image_bgr, channels);
 
-    // Scale each color channel from [0, 255] to [-1, 1] and write it into `dst`
+    //  Scale each color channel from [0, 255] to [-1, 1] and write it into `dst`
     for (int c = 0; c < 3; c++){
         float* plane_data = dst + c * plane_size;
-        // Create a view of `dst` with row step == `dst_width * sizeof(float)`.
-        // This is to accommodate the right padded columns.
+        //  Create a view of `dst` with row step == `dst_width * sizeof(float)`.
+        //  This is to accommodate the right padded columns.
         cv::Mat plane(rows, cols, CV_32FC1, plane_data, dst_width * sizeof(float));
         channels[c].convertTo(plane, CV_32F, 2.0 / 255.0, -1.0);
     }
@@ -896,7 +896,7 @@ cv::Rect ImageFloatBox_to_cv_Rect(size_t width, size_t height, const ImageFloatB
 namespace{
 
 
-// Decode hand-made scores with and without a limit on the characters.
+//  Decode hand-made scores with and without a limit on the characters.
 class Test_PaddleOCRPipeline_DecodeCTC : public UnitTest{
 public:
     Test_PaddleOCRPipeline_DecodeCTC()
@@ -960,7 +960,7 @@ public:
 };
 
 
-// Check which characters a language may use, given its Asian characters.
+//  Check which characters a language may use, given its Asian characters.
 class Test_PaddleOCRPipeline_AllowedCharacters : public UnitTest{
 public:
     Test_PaddleOCRPipeline_AllowedCharacters()
@@ -1011,7 +1011,7 @@ public:
 };
 
 
-}   // anonymous namespace
+}   //  anonymous namespace
 
 
 void add_tests_PaddleOCRPipeline(UnitTestDatabase& database){

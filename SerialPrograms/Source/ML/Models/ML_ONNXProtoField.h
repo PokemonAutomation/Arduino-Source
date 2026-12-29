@@ -26,12 +26,12 @@ namespace ML{
 //  A protobuf message is a list of (potentially nested) fields.
 //  Each field starts with a varint "tag": (field number << 3) | wire type.
 //  The wire type says how the value is stored:
-//  - VARINT: a variable-length integer, 7 bits per byte, low bits first. The top
-//    bit of each byte says whether another byte follows. The "tag" itself is a
-//    varint.
-//  - FIXED64 / FIXED32: 8 / 4 bytes, little-endian (e.g. a float is FIXED32).
-//  - LENGTH_DELIMITED: a varint byte count, then that many bytes. Strings, bytes,
-//    embedded messages and packed repeated numbers use this.
+//    - VARINT: a variable-length integer, 7 bits per byte, low bits first. The top
+//      bit of each byte says whether another byte follows. The "tag" itself is a
+//      varint.
+//    - FIXED64 / FIXED32: 8 / 4 bytes, little-endian (e.g. a float is FIXED32).
+//    - LENGTH_DELIMITED: a varint byte count, then that many bytes. Strings, bytes,
+//      embedded messages and packed repeated numbers use this.
 enum class WireType : uint8_t{
     VARINT = 0,
     FIXED64 = 1,
@@ -78,7 +78,7 @@ private:
     //  whether another byte follows.
     uint64_t read_varint();
 
-    // read the next `bytes` bytes as a `string_view`
+    //  read the next `bytes` bytes as a `string_view`
     std::string_view read_bytes(uint64_t bytes);
 
     //  The message bytes given to the constructor.

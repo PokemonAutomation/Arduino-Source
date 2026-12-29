@@ -37,7 +37,7 @@ class McpServerHost final : private AbstractHttpServer::Listener{
 public:
     //  An MCP server to listen to the given port.
     //  Call `start()` to start the server.
-    //  - close_app: callback func to implement the "shutdown_app" MCP tool call.
+    //    - close_app: callback func to implement the "shutdown_app" MCP tool call.
     McpServerHost(uint16_t port, std::function<void()> close_app);
     ~McpServerHost();
 

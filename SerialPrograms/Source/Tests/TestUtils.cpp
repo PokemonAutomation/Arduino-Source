@@ -67,7 +67,7 @@ bool load_sprite_count(const std::string& txt_path, std::map<std::string, int>& 
         std::string word;
         is >> word;
         if (is.fail()){
-            continue; // empty line, skip
+            continue; //  empty line, skip
         }
 
         int count = 0;
@@ -98,7 +98,7 @@ bool load_slug_list(const std::string& filepath, std::vector<std::string>& sprit
         std::string word;
         is >> word;
         if (is.fail()){
-            continue; // empty line, skip
+            continue; //  empty line, skip
         }
 
         sprites.emplace_back(std::move(word));
@@ -124,7 +124,7 @@ bool load_slug_list_with_2d_coordinates(const std::string& filepath, std::vector
             words.emplace_back(std::move(word));
         }
         if (words.empty()){
-            continue; // empty line, skip
+            continue; //  empty line, skip
         }
 
         const std::string where = filepath + ", line " + std::to_string(line_number) + ": \"" + line + "\"";

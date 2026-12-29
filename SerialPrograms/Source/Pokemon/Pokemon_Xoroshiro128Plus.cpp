@@ -93,7 +93,7 @@ std::pair<bool, uint64_t> Xoroshiro128Plus::advances_to_state(Xoroshiro128PlusSt
     return { false, advances };
 }
 
-// The generic solution to the system of equations to calculate the initial state from the last bits of 128 consecutive Xoroshiro128+ results.
+//  The generic solution to the system of equations to calculate the initial state from the last bits of 128 consecutive Xoroshiro128+ results.
 uint64_t Xoroshiro128Plus::last_bits_reverse_matrix[128][2] = {
     /*s0 bit 0*/ {0b0101001100100001111011111110111001010011111110101011100011001101, 0b0111010111110111000101010100001111101001111001011111001011010111} ,
     {0b0101010001010011100010011010100000100100111101101001100001100000, 0b1000110000001001010011000111001111111111111101110011110001000000},

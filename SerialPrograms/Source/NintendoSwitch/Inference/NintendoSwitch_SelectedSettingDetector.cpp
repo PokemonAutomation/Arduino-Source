@@ -61,11 +61,11 @@ bool SelectedSettingWatcher::process_frame(const ImageViewRGB32& screen, WallClo
 //    cout << "selected_average_sum: " << std::to_string(selected_average_sum) << endl;
 
     bool is_selected = false;
-    if (is_white_theme(screen)){  // light mode
-        // unselected should be brighter than selected
+    if (is_white_theme(screen)){    //  light mode
+        //  unselected should be brighter than selected
         is_selected = selected_average_sum < std::min(unselected1_average_sum, unselected2_average_sum) - average_sum_unselected_diff - 20 ;
-    }else{  // dark mode
-        // selected should be brighter than unselected
+    }else{  //  dark mode
+        //  selected should be brighter than unselected
         is_selected = selected_average_sum  > std::max(unselected1_average_sum, unselected2_average_sum) + average_sum_unselected_diff + 20;
     }
 

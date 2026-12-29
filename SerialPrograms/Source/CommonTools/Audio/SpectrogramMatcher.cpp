@@ -21,11 +21,11 @@ namespace PokemonAutomation{
 
 std::vector<float> build_spike_kernel(size_t num_frequencies, size_t half_sample_rate){
     std::vector<float> kernel;
-    // We find a good kernel when sample rate is 48K and num_frequencies is 2048:
-    // [-4.f, -3.f, -2.f, -1.f, 0.f, 1.f, 2.f, 3.f, 4.f, 4.f, 3.f, 2.f, 1.f, 0.f, -1.f, -2.f, -3.f, -4.f]
-    // This spans frequency range of 17 * half_sample_rate / num_frequencies = 199.21875Hz, where 17 is the number of intervals in the above series.
-    // For another sample rate and num_frequencies combination, the number of intervals is
-    // 199.21875 * num_frequencies / half_sample_rate
+    //  We find a good kernel when sample rate is 48K and num_frequencies is 2048:
+    //  [-4.f, -3.f, -2.f, -1.f, 0.f, 1.f, 2.f, 3.f, 4.f, 4.f, 3.f, 2.f, 1.f, 0.f, -1.f, -2.f, -3.f, -4.f]
+    //  This spans frequency range of 17 * half_sample_rate / num_frequencies = 199.21875Hz, where 17 is the number of intervals in the above series.
+    //  For another sample rate and num_frequencies combination, the number of intervals is
+    //  199.21875 * num_frequencies / half_sample_rate
     size_t num_kernel_intervals = int(199.21875 * num_frequencies / half_sample_rate + 0.5);
     size_t slope_len = num_kernel_intervals / 2;
     for (size_t i = 0; i <= slope_len; i++){
@@ -59,7 +59,7 @@ SpectrogramMatcher::SpectrogramMatcher(
     const size_t num_template_windows = m_template.num_windows();
 //    cout << "num_template_windows = " << num_template_windows << endl;
     m_num_original_frequencies = m_template.num_frequencies();
-    if (m_template.num_frequencies() == 0){  // Error case, failed to load template
+    if (m_template.num_frequencies() == 0){ //  Error case, failed to load template
         std::cout << "Error: load audio template failed" << std::endl;
         return;
 //        throw FileException(nullptr, PA_CURRENT_FUNCTION, "Unable to load audio template file.", templateFilename.toStdString());
@@ -67,25 +67,25 @@ SpectrogramMatcher::SpectrogramMatcher(
 
     const size_t half_sample_rate = sample_rate / 2;
 
-    // The frequency range from [0.0, half_sample_rate / num_frequencies, 2.0 half_sample_rate / num_frequencies, ... (num_frequencies-1) half_sample_rate / num_frequencies]
-    // Since human can only hear as high as 20KHz sound, matching on frequencies >= 20KHz is meaningless.
-    // So the index i of the max frequency we should be matching is the one with
-    // i * half_sample_rate/num_frequencies  <= 20KHz
-    // i <= num_frequencies * 20K / half_sample_rate
-    // We also have a cut-off threshold to remove lower frequencies. We set it to be at frequency index 5 when sample rate is 48K and num_frequencies is 2048.
+    //  The frequency range from [0.0, half_sample_rate / num_frequencies, 2.0 half_sample_rate / num_frequencies, ... (num_frequencies-1) half_sample_rate / num_frequencies]
+    //  Since human can only hear as high as 20KHz sound, matching on frequencies >= 20KHz is meaningless.
+    //  So the index i of the max frequency we should be matching is the one with
+    //  i * half_sample_rate/num_frequencies  <= 20KHz
+    //  i <= num_frequencies * 20K / half_sample_rate
+    //  We also have a cut-off threshold to remove lower frequencies. We set it to be at frequency index 5 when sample rate is 48K and num_frequencies is 2048.
     // So 5.0 24K / 2048 = 58.59375Hz. For other sample rate and num_frequencies combinations,
-    // j * half_sample_rate/num_frequencies >= 58.59375 -> j >= 58.59375 * num_frequencies / half_sample_rate
+    //  j * half_sample_rate/num_frequencies >= 58.59375 -> j >= 58.59375 * num_frequencies / half_sample_rate
 
     m_original_freq_start = int(low_frequency_filter * m_num_original_frequencies / half_sample_rate + 0.5);
     m_original_freq_end = 20000 * m_num_original_frequencies / half_sample_rate + 1;
 
-    // Initialize the spike convolution kernel:
+    //  Initialize the spike convolution kernel:
     m_conv_kernel = build_spike_kernel(m_num_original_frequencies, half_sample_rate);
 
     switch(m_mode){
     case Mode::SPIKE_CONV:
     {
-        // Do convolution on audio template
+        //  Do convolution on audio template
         const size_t num_conved_frequencies = (m_original_freq_end - m_original_freq_start) - m_conv_kernel.size() + 1;
 
         AudioTemplate conved_template(num_conved_frequencies, num_template_windows);
@@ -103,7 +103,7 @@ SpectrogramMatcher::SpectrogramMatcher(
     }
     case Mode::AVERAGE_5:
     {
-        // Average every 5 frequencies
+        //  Average every 5 frequencies
         const size_t num_new_freq = (m_original_freq_end - m_original_freq_start) / 5;
 
         AudioTemplate avged_template(num_new_freq, num_template_windows);
@@ -130,9 +130,9 @@ SpectrogramMatcher::SpectrogramMatcher(
         m_template_range.emplace_back(0, num_template_windows);
         m_num_spectrums_needed = num_template_windows;
     }else{
-        // Number of subdivision cannot exceed number of windows in the template.
+        //  Number of subdivision cannot exceed number of windows in the template.
         template_subdivision = std::min(template_subdivision, num_template_windows);
-        // num windows of each subdivided template
+        //  num windows of each subdivided template
         const size_t num_sub_windows = num_template_windows / template_subdivision;
         m_num_spectrums_needed = num_sub_windows;
         for (size_t i = 0; i < template_subdivision; i++){
@@ -204,7 +204,7 @@ bool SpectrogramMatcher::update_to_new_spectrum(AudioSpectrum new_spectrum){
     switch(m_mode){
     case Mode::SPIKE_CONV:
     {
-        // Do the conv on new spectrum too.
+        //  Do the conv on new spectrum too.
         AlignedVector<float> conved_spectrum(m_template.buffer_size());
         conv(new_spectrum.magnitudes->data() + m_original_freq_start,
             m_original_freq_end - m_original_freq_start, conved_spectrum.data());
@@ -227,9 +227,9 @@ bool SpectrogramMatcher::update_to_new_spectrum(AudioSpectrum new_spectrum){
         break;
     }
 
-    // Compute the norm square (= sum squares) of the spectrum, used for matching:
-    // TODO: if there will be multiple SpectrogramMatcher running on the same audio stream, can
-    // move this per-spectrum computation to a shared struct for those matchers to save computation.
+    //  Compute the norm square (= sum squares) of the spectrum, used for matching:
+    //  TODO: if there will be multiple SpectrogramMatcher running on the same audio stream, can
+    //  move this per-spectrum computation to a shared struct for those matchers to save computation.
     float spectrum_norm_sqr = 0.0f;
     for (size_t i = m_freq_start; i < m_freq_end; i++){
         float mag = (*new_spectrum.magnitudes)[i];
@@ -249,7 +249,7 @@ bool SpectrogramMatcher::update_to_new_spectrums(const std::vector<AudioSpectrum
         }
     }
 
-    // pop out too old spectrums
+    //  pop out too old spectrums
     while (m_spectrums.size() > m_num_spectrums_needed){
         m_spectrums.pop_back();
         m_spectrum_norm_sqrs.pop_back();
@@ -268,7 +268,7 @@ std::pair<float, float> SpectrogramMatcher::match_sub_template(size_t sub_index)
     const size_t template_start = m_template_range[sub_index].first;
     const size_t template_end = m_template_range[sub_index].second;
     for (size_t i = template_start; i < template_end; i++, iter++, iter2++){
-        // match in order from latest window to oldest
+        //  match in order from latest window to oldest
         const float* template_data = m_template.get_window(template_end-1-i);
         const float* stream_data = iter->magnitudes->data();
         stream_sum_sqr += *iter2;
@@ -282,7 +282,7 @@ std::pair<float, float> SpectrogramMatcher::match_sub_template(size_t sub_index)
     iter = m_spectrums.begin();
     float sum = 0.0f;
     for (size_t i = template_start; i < template_end; i++, iter++){
-        // match in order from latest window to oldest
+        //  match in order from latest window to oldest
         const float* template_data = m_template.get_window(template_end-1-i);
         const float* stream_data = iter->magnitudes->data();
         for (size_t j = m_freq_start; j < m_freq_end; j++){
@@ -341,7 +341,7 @@ float SpectrogramMatcher::match(const std::vector<AudioSpectrum>& new_spectrums)
         return FLT_MAX;
     }
 
-    // Check whether the stored spectrums' timestamps are continuous:
+    //  Check whether the stored spectrums' timestamps are continuous:
     size_t cur_stamp = m_spectrums.front().stamp;
     size_t last_stamp = cur_stamp + 1;
     for (const auto& s : m_spectrums){
@@ -361,13 +361,13 @@ float SpectrogramMatcher::match(const std::vector<AudioSpectrum>& new_spectrums)
     }
     m_last_stamp_tested = cur_stamp;
     
-    // Do the match:
-    float score = FLT_MAX; // the lower the score, the better the match
+    //  Do the match:
+    float score = FLT_MAX; //  the lower the score, the better the match
     if (m_template_range.size() == 1){
-        // Match the full template
+        //  Match the full template
         std::tie(score, m_last_scale) = match_sub_template(0);
     }else{
-        // Match each individual sub-template
+        //  Match each individual sub-template
         for (size_t sub_template = 0; sub_template < m_template_range.size(); sub_template++){
             float sub_template_score = FLT_MAX;
             float sub_template_scale = 1.0f;
@@ -383,11 +383,11 @@ float SpectrogramMatcher::match(const std::vector<AudioSpectrum>& new_spectrums)
 }
 
 bool SpectrogramMatcher::skip(const std::vector<AudioSpectrum>& new_spectrums){
-    // Note: ideally we don't want to have any computation while skipping.
-    // But update_to_new_spectrums() may still do some filtering and vector norm computation.
+    //  Note: ideally we don't want to have any computation while skipping.
+    //  But update_to_new_spectrums() may still do some filtering and vector norm computation.
     // Since the computation is relatively small and we won't be skipping lots of frames anyway,
-    // this should be fine for now.
-    // We can improve this later.
+    //  this should be fine for now.
+    //  We can improve this later.
     return update_to_new_spectrums(new_spectrums);
 }
 

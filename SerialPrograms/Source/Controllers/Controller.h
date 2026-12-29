@@ -289,8 +289,8 @@ public:
 
     //  Stop the commands in this context, but do it lazily.
     //
-    //  1.  Stop new commands from being issued to the device from this context.
-    //  2.  Tell the device that the next command that is issued should replace
+    //   1. Stop new commands from being issued to the device from this context.
+    //   2. Tell the device that the next command that is issued should replace
     //      the command queue.
     //
     //  This cancel is used when you need continuity from an ongoing

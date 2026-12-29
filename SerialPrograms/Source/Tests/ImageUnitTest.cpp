@@ -84,7 +84,7 @@ ImageUnitTest::ImageUnitTest(std::string name, std::vector<std::string> image_pa
 
 UnitTestResult ImageUnitTest::run(Logger& logger, CancellableScope& scope) const{
     std::vector<ImageRGB32> images;
-    std::vector<std::string> image_filenames; // used for debugging
+    std::vector<std::string> image_filenames; //  used for debugging
     for (const std::string& path : m_image_paths){
         images.emplace_back(UNIT_TEST_RESOURCE_PATH() + path);
         image_filenames.emplace_back(Filesystem::Path(path).filename().string());
@@ -137,7 +137,7 @@ UnitTestResult ImageUnitTest::run(Logger& logger, CancellableScope& scope) const
             logger.log(run_name + ": passed", COLOR_BLUE, LogLevel::Debug);
             continue;
         }
-        // The test failed with distortion augmentation:
+        //  The test failed with distortion augmentation:
         logger.log(run_name + ": failed, Message: " + distorted_result.message, COLOR_RED);
         failures += "\n- [" + distortion_label + "] " + distorted_result.message;
         failed_distortion_labels.push_back(distortion_label);

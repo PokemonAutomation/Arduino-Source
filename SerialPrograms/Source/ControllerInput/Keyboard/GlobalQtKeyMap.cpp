@@ -23,8 +23,8 @@ QtKeyMap::QtKey QtKeyMap::record(const QKeyEvent& event){
     QtKeyMap::QtKey ret{Qt::Key_unknown};
 
     if (native_key == 0 && (qt_key == 0 || qt_key == Qt::Key_unknown)){
-        // both native key and Qt key event is 0 or unknown, meaning we really don't know
-        // what key event it is. Skip
+        //  both native key and Qt key event is 0 or unknown, meaning we really don't know
+        //  what key event it is. Skip
         return ret;
     }
 

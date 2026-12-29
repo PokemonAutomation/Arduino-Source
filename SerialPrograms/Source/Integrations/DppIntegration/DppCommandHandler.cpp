@@ -439,7 +439,7 @@ void Handler::add_command_screenshot(dpp::commandhandler& handler, bool full_ver
             if (full_version){
                 id = Utility::sanitize_integer_input(params, c++);
             }
-            int64_t format = 1; // Default to jpg if no format is specified.
+            int64_t format = 1; //  Default to jpg if no format is specified.
             if (c < params.size() && !std::holds_alternative<std::monostate>(params[c].second)){
                 std::string format_str = std::get<std::string>(params[c].second);
                 format = Utility::get_value_from_input(handler, command, full_version ? 1 : 0, format_str, name);

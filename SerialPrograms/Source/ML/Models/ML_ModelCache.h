@@ -30,48 +30,48 @@ struct ModelCachePruneLimits{
     //  `min_unused_seconds_for_size_pruning`.
     uint64_t max_total_bytes = (uint64_t)1 << 30;       //  1 GiB
     //  Never delete a folder used within this time.
-    int64_t min_unused_seconds_for_size_pruning = 30 * 24 * 60 * 60;   //  30 days
+    int64_t min_unused_seconds_for_size_pruning = 30 * 24 * 60 * 60;    //  30 days
 };
 
 
-// Create the path to the model cache folder.
+//  Create the path to the model cache folder.
 //
-// It also uses a lock file to lock the cache folder path so other processes
-// cannot race on the same model cache. The lock file will be released when
-// this `ModelCacheFolder` is destroyed.
+//  It also uses a lock file to lock the cache folder path so other processes
+//  cannot race on the same model cache. The lock file will be released when
+//  this `ModelCacheFolder` is destroyed.
 //
-// After it creates the model cache folder, it will also prune other old
-// cache folders in the cache root to control total cache size.
-// While checking tag files and pruning, it also uses another lock file
-// to briefly lock the entire cache root folder.
+//  After it creates the model cache folder, it will also prune other old
+//  cache folders in the cache root to control total cache size.
+//  While checking tag files and pruning, it also uses another lock file
+//  to briefly lock the entire cache root folder.
 //
-// Some models may require multiple variants of the model after loaded (e.g. with
-// different input dimensions). In this case, give each variant its own model name
-// suffix (see the constructor). Each variant then has its own cache folder, as
-// independent from the other variants as from any other model.
+//  Some models may require multiple variants of the model after loaded (e.g. with
+//  different input dimensions). In this case, give each variant its own model name
+//  suffix (see the constructor). Each variant then has its own cache folder, as
+//  independent from the other variants as from any other model.
 //
-// Cache root folder structure:
-// ModelCache/
-// ├── cache_root.lock   <- locked while 
-// ├── A0-station-1-3f9c0a7d12e45b68/
-// │   ├── HASH.txt
-// │   ├── LAST_USED.txt
-// │   └── <CoreML files>
-// └── A0-station-1-3f9c0a7d12e45b68.lock
+//  Cache root folder structure:
+//  ModelCache/
+//  ├── cache_root.lock   <- locked while 
+//  ├── A0-station-1-3f9c0a7d12e45b68/
+//  │   ├── HASH.txt
+//  │   ├── LAST_USED.txt
+//  │   └── <CoreML files>
+//  └── A0-station-1-3f9c0a7d12e45b68.lock
 class ModelCacheFolder{
 public:
-    // - model_path: this is the path to the ML model. Must be a path
-    //   that can lead to the actual ML model file to read its data.
-    // - model_name_suffix: if not empty, name the cache folder as if the model file
-    //   were named <stem><model_name_suffix><extension>. Useful for saving different
-    //   variants of the same model.
+    //    - model_path: this is the path to the ML model. Must be a path
+    //      that can lead to the actual ML model file to read its data.
+    //    - model_name_suffix: if not empty, name the cache folder as if the model file
+    //      were named <stem><model_name_suffix><extension>. Useful for saving different
+    //      variants of the same model.
     ModelCacheFolder(
         const std::string& cache_root,
         const std::string& model_path,
         const std::string& model_name_suffix = "",
         const ModelCachePruneLimits& limits = ModelCachePruneLimits()
     );
-    // Release the lock file.
+    //  Release the lock file.
     ~ModelCacheFolder();
     ModelCacheFolder(const ModelCacheFolder&) = delete;
     void operator=(const ModelCacheFolder&) = delete;

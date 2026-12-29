@@ -72,7 +72,7 @@ public:
     {}
 };
 
-// Detect when a period of black screen is over
+//  Detect when a period of black screen is over
 class BlackScreenOverWatcher : public VisualInferenceCallback{
 public:
     BlackScreenOverWatcher(

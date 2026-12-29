@@ -24,9 +24,9 @@ void require_player(
 );
 
 
-// Press Home button to go from game to Switch Home screen
+//  Press Home button to go from game to Switch Home screen
 void go_home(ConsoleHandle& console, ProControllerContext& context);
-// Press Home button to go from game to Switch Home screen
+//  Press Home button to go from game to Switch Home screen
 void go_home(ConsoleHandle& console, JoyconContext& context);
 void ensure_at_home(ConsoleHandle& console, ProControllerContext& context, size_t retries = 10);
 void ensure_at_home(ConsoleHandle& console, JoyconContext& context, size_t retries = 10);
@@ -59,8 +59,8 @@ void start_game_from_home(
 );
 
 //  From the home menu:
-//      1.  Close the game.
-//      2.  Restart the game using the current user.
+//   1. Close the game.
+//   2. Restart the game using the current user.
 //  This does not enter all the way into the game. It only starts the reopens
 //  the game.
 void from_home_close_and_reopen_game(

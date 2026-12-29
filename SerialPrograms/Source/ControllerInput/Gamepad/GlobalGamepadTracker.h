@@ -21,7 +21,7 @@ class GamepadTracker final : public ControllerInputSource{
 public:
     ~GamepadTracker();
 
-    // Initialize and shut down SDL on the main thread, while QApplication lives.
+    //  Initialize and shut down SDL on the main thread, while QApplication lives.
     void start();
     virtual void stop() noexcept override;
     virtual void clear_state() override;

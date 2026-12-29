@@ -15,9 +15,9 @@
 namespace PokemonAutomation {
 namespace Pokemon {
 
-// The style of type symbols.
-// GEN8: SWSH, Needs testing: LGPE
-// GEN9: SV, LZA, HOME(Currently), Needs testing: Champions, LA, BDSP
+//  The style of type symbols.
+//  GEN8: SWSH, Needs testing: LGPE
+//  GEN9: SV, LZA, HOME(Currently), Needs testing: Champions, LA, BDSP
 enum class PokemonTypeGeneration{
     GEN8,
     GEN9,
@@ -31,7 +31,7 @@ std::multimap<double, std::pair<PokemonType, ImagePixelBox>> find_type_symbols(
     PokemonTypeGeneration generation
 );
 
-// Reads the types of a Pokemon. Second type will be PokemonType::NONE if the Pokemon is single-type
+//  Reads the types of a Pokemon. Second type will be PokemonType::NONE if the Pokemon is single-type
 std::pair<PokemonType, PokemonType> read_pokemon_types(
     const ImageViewRGB32& original_screen,
     const ImageFloatBox& box, 

@@ -18,7 +18,7 @@ namespace Pokemon{
 
 
 bool operator==(const CollectedPokemonInfo& lhs, const CollectedPokemonInfo& rhs){
-    // NOTE edit when adding new struct members
+    //  NOTE edit when adding new struct members
     return lhs.national_dex_number == rhs.national_dex_number &&
            lhs.regional_dex == rhs.regional_dex &&
            lhs.regional_dex_number == rhs.regional_dex_number &&
@@ -42,16 +42,16 @@ bool operator==(const CollectedPokemonInfo& lhs, const CollectedPokemonInfo& rhs
 
 
 bool operator<(const std::optional<CollectedPokemonInfo>& lhs, const std::optional<CollectedPokemonInfo>& rhs){
-    if (!lhs.has_value()){ // lhs is empty
+    if (!lhs.has_value()){ //  lhs is empty
         return false;
     }
-    if (!rhs.has_value()){ // lhs not empty but rhs is empty
+    if (!rhs.has_value()){ //  lhs not empty but rhs is empty
         return true;
     }
-    // both sides are not empty:
+    //  both sides are not empty:
     for (const SortingRule& preference : *lhs->preferences){
         switch(preference.sort_type){
-        // NOTE edit when adding new struct members
+        //  NOTE edit when adding new struct members
         case SortingRuleType::NationalDexNo:
             if (lhs->national_dex_number != rhs->national_dex_number){
                 return (lhs->national_dex_number < rhs->national_dex_number) != preference.reverse;
@@ -130,17 +130,17 @@ bool operator<(const std::optional<CollectedPokemonInfo>& lhs, const std::option
             break;
         default:
             throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "unknown SortingRuleType");
-        } // end switch
-    } // end for preference
+        } //  end switch
+    } //  end for preference
 
-    // Default to sort by dex number
+    //  Default to sort by dex number
     return lhs->national_dex_number < rhs->national_dex_number;
 }
 
 std::ostream& operator<<(std::ostream& os, const std::optional<CollectedPokemonInfo>& pokemon)
 {
     if (pokemon.has_value()){
-        // NOTE edit when adding new struct members
+        //  NOTE edit when adding new struct members
         os << "(";
         os << "dex: " << pokemon->national_dex_number << " " << pokemon->name_slug << " ";
         if (pokemon->regional_dex != RegionalDex::NONE){
@@ -170,7 +170,7 @@ std::ostream& operator<<(std::ostream& os, const std::optional<CollectedPokemonI
 
 std::string create_overlay_info(const CollectedPokemonInfo& pokemon){
     const std::string& display_name = get_pokemon_name(pokemon.name_slug).display_name();
-    char dex_str[7]; // leaving enough space to convert dex number uint16_t to string with "0" to fill up at least 4 characters, e.g. "0005"
+    char dex_str[7]; //  leaving enough space to convert dex number uint16_t to string with "0" to fill up at least 4 characters, e.g. "0005"
     snprintf(dex_str, sizeof(dex_str), "%04d", pokemon.national_dex_number);
     std::string overlay_log = std::string(dex_str) + " " + display_name;
     if(pokemon.gender == StatsHuntGenderFilter::Male){
@@ -205,7 +205,7 @@ void save_boxes_data_to_json(
         pokemon["column"] =  cursor.column;
         const auto& current_pokemon = boxes_data[slot_idx];
         if (current_pokemon != std::nullopt){
-            // NOTE edit when adding new struct members
+            //  NOTE edit when adding new struct members
             pokemon["name"] = current_pokemon->name_slug;
             pokemon["national_dex_number"] = current_pokemon->national_dex_number;
             if (current_pokemon->regional_dex != RegionalDex::NONE){

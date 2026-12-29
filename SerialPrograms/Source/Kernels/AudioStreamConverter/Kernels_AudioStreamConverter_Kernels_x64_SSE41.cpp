@@ -55,7 +55,7 @@ PA_FORCE_INLINE __m128 convert_from_s32(__m128i x, float multiplier){
 }
 PA_FORCE_INLINE __m128i convert_to_s32(__m128 x, float multiplier){
     x = _mm_mul_ps(x, _mm_set1_ps(multiplier * 2147483648.f));
-    x = _mm_min_ps(x, _mm_set1_ps(2147483520.f)); // 2^31 - 128
+    x = _mm_min_ps(x, _mm_set1_ps(2147483520.f)); //  2^31 - 128
     x = _mm_max_ps(x, _mm_set1_ps(-2147483648.f));
     return _mm_cvtps_epi32(x);
 }

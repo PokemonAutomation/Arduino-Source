@@ -86,10 +86,10 @@ const std::map<char, TextKeyMapping>& TEXT_TO_HID_KEY_AZERTY();
 //  given layout. Each chord is the set of keys pressed simultaneously: the
 //  modifier keys (in modifier-byte order) followed by the main key.
 //
-//  - Tab types Tab; a newline types Enter.
-//  - A carriage return is only valid as the first half of a CRLF pair
-//    (Windows line endings), in which case the \r is ignored and the \n types
-//    the Enter. A lone \r is an error.
+//    - Tab types Tab; a newline types Enter.
+//    - A carriage return is only valid as the first half of a CRLF pair
+//      (Windows line endings), in which case the \r is ignored and the \n types
+//      the Enter. A lone \r is an error.
 //
 //  Throws OperationFailedException (NO_ERROR_REPORT) if the text contains a
 //  character that cannot be typed on this layout.

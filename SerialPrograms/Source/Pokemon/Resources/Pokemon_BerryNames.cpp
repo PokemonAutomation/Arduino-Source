@@ -30,16 +30,16 @@ struct BerryNameDatabase{
 };
 const std::string BerryNameDatabase::NULL_SLUG;
 
-// Currently only include berries used in BDSP.
+//  Currently only include berries used in BDSP.
 BerryNameDatabase::BerryNameDatabase()
 {
-    // Load a list of berry slugs in the desired order:
-    // ["cheri-berry", "chesto-berry", ... ]
+    //  Load a list of berry slugs in the desired order:
+    //  ["cheri-berry", "chesto-berry", ... ]
     std::string path_slugs = RESOURCE_PATH() + "Pokemon/ItemListBerries.json";
     JsonValue json_slugs = load_json_file(path_slugs);
     JsonArray& slugs = json_slugs.to_array_throw(path_slugs);
 
-    // Load a map of berry slugs to berry names in all languages, e.g.:
+    //  Load a map of berry slugs to berry names in all languages, e.g.:
     // {
     //      "cheri-berry": {
     //          "eng": "Cheri Berry",

@@ -119,11 +119,11 @@ public:
     //  Add a panel to keep track of.
     //  The window UI calls this once the panel is fully built, and calls
     //  `remove_panel()` before it destroys the panel.
-    //  - panel_id: a unique ID for the panel, generated via `new_panel_id()`.
-    //  - name: panel or program name.
-    //  - panel: the pointer to the panel interface. Must not be null. If the
-    //    panel is a program panel, the program interface is derived from it
-    //    via `dynamic_cast`.
+    //    - panel_id: a unique ID for the panel, generated via `new_panel_id()`.
+    //    - name: panel or program name.
+    //    - panel: the pointer to the panel interface. Must not be null. If the
+    //      panel is a program panel, the program interface is derived from it
+    //      via `dynamic_cast`.
     void add_panel(
         uint64_t panel_id,
         std::string name,
@@ -138,9 +138,9 @@ public:
 
 private:
     static std::string make_header(const std::string& function_name, uint64_t id);
-    // Return the program interface of the panel, using the panel ID.
-    // The ID can be UINT64_MAX, which assumes there is only one program in the tracker
-    // and return that program.
+    //  Return the program interface of the panel, using the panel ID.
+    //  The ID can be UINT64_MAX, which assumes there is only one program in the tracker
+    //  and return that program.
     TrackableProgram* get_program(
         std::string& error,
         const std::string& error_header,

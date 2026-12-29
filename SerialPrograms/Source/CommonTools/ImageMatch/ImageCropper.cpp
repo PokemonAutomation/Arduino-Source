@@ -14,7 +14,7 @@ namespace PokemonAutomation{
 namespace ImageMatch{
 
 
-// Scan one row to find if all pixels in the row are from background
+//  Scan one row to find if all pixels in the row are from background
 bool is_background_row(const ImageViewRGB32& image, size_t row, const std::function<bool(Color)>& is_foreground){
     for (size_t c = 0; c < image.width(); c++){
         Color pixel(image.pixel(c, row));
@@ -26,7 +26,7 @@ bool is_background_row(const ImageViewRGB32& image, size_t row, const std::funct
     return true;
 }
 
-// Scan one col to find if all pixels in the col are from background
+//  Scan one col to find if all pixels in the col are from background
 bool is_background_col(const ImageViewRGB32& image, size_t col, const std::function<bool(Color)>& is_foreground){
     for (size_t r = 0; r < image.height(); r++){
         Color pixel(image.pixel(col, r));
@@ -55,7 +55,7 @@ ImagePixelBox enclosing_rectangle_with_pixel_filter(const ImageViewRGB32& image,
 
 //    cout << "Before: rs = " << rs << ", re = " << re << ", cs = " << cs << ", ce = " << ce << endl;
 
-    // If we cannot find a foreground (aka, alpha != 0) pixel on one row or column, we trim it, until hitting a foreground pixel.
+    //  If we cannot find a foreground (aka, alpha != 0) pixel on one row or column, we trim it, until hitting a foreground pixel.
     while (rs < re && is_background_row(image, rs    , is_foreground)) rs++;
     while (re > rs && is_background_row(image, re - 1, is_foreground)) re--;
     while (cs < ce && is_background_col(image, cs    , is_foreground)) cs++;

@@ -703,8 +703,8 @@ void TestProgramComputer::program(ProgramEnvironment& env, CancellableScope& sco
     std::string number_string = std::to_string(number);
     std::string expected_number_string = std::to_string(expected_number);
 
-    // checks that expected_number is a prefix of number
-    // this is to handle the Asian languages that have extra characters after the number
+    //  checks that expected_number is a prefix of number
+    //  this is to handle the Asian languages that have extra characters after the number
     if (number_string.compare(0, expected_number_string.size(), expected_number_string) == 0){
         cout << "matches" << endl;
     }else{
@@ -1818,7 +1818,7 @@ void TestProgramComputer::program(ProgramEnvironment& env, CancellableScope& sco
     cout << blue.dump() << endl;
 
 //    auto session = make_WaterfillSession(yellow);
-//    session.
+//  session.
 
     auto yellows = Waterfill::find_objects_inplace(yellow, 100);
     auto blues = Waterfill::find_objects_inplace(blue, 100);

@@ -35,8 +35,8 @@ WaterfillTemplateMatcher::WaterfillTemplateMatcher(
     );
     if (STATIC_GLOBALS.IMAGE_TEMPLATE_MATCHING){
         ImageRGB32 filtered_template = reference.copy();
-        // set background pixels to transparent and black so we can debug
-        // whether the image filter works as intended
+        //  set background pixels to transparent and black so we can debug
+        //  whether the image filter works as intended
         filter_by_mask(matrix, filtered_template, Color(0), true);
         dump_debug_image(global_logger_command_line(),  "CommonFramework/WaterfillTemplateMatcher", 
             "template_no_bg",  filtered_template);

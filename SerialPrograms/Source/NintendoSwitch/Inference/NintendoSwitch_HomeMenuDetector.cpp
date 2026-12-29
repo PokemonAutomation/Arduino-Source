@@ -68,8 +68,8 @@ void HomeMenuDetector::commit_state(){
 }
 
 bool HomeMenuDetector::detect_only(const ImageViewRGB32& screen){
-    ImageStats stats_close_game_top = image_stats(extract_box_reference(screen, m_close_game_top));  // the top portion of the Close game popup
-    // ensure m_close_game_top is NOT uniform in color. If it is, then we likely are looking at the Close Game popup.
+    ImageStats stats_close_game_top = image_stats(extract_box_reference(screen, m_close_game_top)); //  the top portion of the Close game popup
+    //  ensure m_close_game_top is NOT uniform in color. If it is, then we likely are looking at the Close Game popup.
     if (stats_close_game_top.stddev.sum() < 50){
         return false;
     }

@@ -102,15 +102,15 @@ bool AudioPerSpectrumDetectorBase::process_spectrums(
     }
 
     const size_t sample_rate = new_spectrums[0].sample_rate;
-    // Lazy initialization of the spectrogram matcher.
+    //  Lazy initialization of the spectrogram matcher.
     if (m_matcher == nullptr || m_matcher->sample_rate() != sample_rate){
         m_logger.log("Loading spectrogram...");
         m_matcher = build_spectrogram_matcher(sample_rate);
     }
 
-    // Feed spectrum one by one to the matcher:
-    // new_spectrums are ordered from newest (largest timestamp) to oldest (smallest timestamp).
-    // To feed the spectrum from old to new, we need to go through the vector in the reverse order:
+    //  Feed spectrum one by one to the matcher:
+    //  new_spectrums are ordered from newest (largest timestamp) to oldest (smallest timestamp).
+    //  To feed the spectrum from old to new, we need to go through the vector in the reverse order:
 
 
 //#define PA_DEBUG_FORCE_PLA_SOUND
@@ -138,11 +138,11 @@ bool AudioPerSpectrumDetectorBase::process_spectrums(
 
         if (matcher_score == FLT_MAX){
 //            cout << "Not enough history: " << m_lowest_error << endl;
-            continue; // error or not enough spectrum history
+            continue; //  error or not enough spectrum history
         }
 //        cout << "Matcher Score: " << matcher_score << endl;
 
-        // Record the lowest error found during the run
+        //  Record the lowest error found during the run
         m_lowest_error = std::min(m_lowest_error, matcher_score);
 
         found = matcher_score <= threshold;
@@ -156,13 +156,13 @@ bool AudioPerSpectrumDetectorBase::process_spectrums(
 #endif
 
         if (found){
-            // Record the time of this match
-            // To avoid detect the same audio multiple times, use m_last_error >= 1.0 to
-            // make sure m_last_timestamp is only updated at the first match of the same audio.
+            //  Record the time of this match
+            //  To avoid detect the same audio multiple times, use m_last_error >= 1.0 to
+            //  make sure m_last_timestamp is only updated at the first match of the same audio.
             if (m_last_error >= 1.0){
                 m_last_timestamp = now;
             }
-            // m_last_error tracks the lowest error found by the current match.
+            //  m_last_error tracks the lowest error found by the current match.
             m_last_error = std::min(m_last_error, matcher_score);
 
             std::ostringstream os;
@@ -170,16 +170,16 @@ bool AudioPerSpectrumDetectorBase::process_spectrums(
             m_logger.log(os.str(), COLOR_BLUE);
             audio_feed.add_overlay(curStamp+1-m_matcher->num_matched_windows(), curStamp+1, m_detection_color);
 
-            // Since the target audio is found, no need to check detection on the rest of the spectrums in `new_spectrums`.
+            //  Since the target audio is found, no need to check detection on the rest of the spectrums in `new_spectrums`.
 
-            // Tell m_matcher to skip the remaining spectrums so that if `process_spectrums()` gets
-            // called again on a newer batch of spectrums, m_matcher is happy.
+            //  Tell m_matcher to skip the remaining spectrums so that if `process_spectrums()` gets
+            //  called again on a newer batch of spectrums, m_matcher is happy.
             m_matcher->skip(std::vector<AudioSpectrum>(
                 new_spectrums.begin(),
                 new_spectrums.begin() + std::distance(it + 1, new_spectrums.rend())
             ));
 
-            // Skip the remaining spectrums.
+            //  Skip the remaining spectrums.
             break;
         }
     }

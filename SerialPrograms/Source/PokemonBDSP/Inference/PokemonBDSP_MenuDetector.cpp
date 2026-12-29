@@ -36,7 +36,7 @@ ImageFloatBox menu_stripe(size_t index, bool skip_new_banner){
     return ImageFloatBox(STRIPE_LEFT + 0.166 * (double)index, top, 0.015, STRIPE_BOTTOM - top);
 }
 
-} // namespace
+} //  namespace
 
 MenuDetector::MenuDetector(Color color, bool skip_new_banner)
     : m_color(color)
@@ -78,8 +78,8 @@ void MenuDetector::make_overlays(VideoOverlaySet& items) const{
     items.add(m_color, m_save_background);
     items.add(m_color, m_save_shortcut);
 }
-// A/R/B prompts and the Save shortcut have dark neutral button backgrounds
-// and light lettering. Check their contrast without OCR or image resources.
+//  A/R/B prompts and the Save shortcut have dark neutral button backgrounds
+//  and light lettering. Check their contrast without OCR or image resources.
 static bool has_menu_button(const ImageViewRGB32& patch){
     size_t dark = 0;
     size_t light = 0;
@@ -101,11 +101,11 @@ static bool has_menu_button(const ImageViewRGB32& patch){
     return pixels > 0 && dark / pixels >= 0.15 && light / pixels >= 0.08;
 }
 
-// Recognize the menu by its white panel edges, cyan footer, and contrasting
-// button prompts. Also require the Save heading and cyan background so similar
-// panels outside the X menu do not pass on the panel edges alone.
+//  Recognize the menu by its white panel edges, cyan footer, and contrasting
+//  button prompts. Also require the Save heading and cyan background so similar
+//  panels outside the X menu do not pass on the panel edges alone.
 bool MenuDetector::detect_menu_chrome(const ImageViewRGB32& screen) const{
-    // The surrounding panel remains the same with six or eight unlocked icons.
+    //  The surrounding panel remains the same with six or eight unlocked icons.
     for (const ImageFloatBox& box : {m_panel_top, m_panel_left, m_panel_right}){
         if (!is_white(image_stats(extract_box_reference(screen, box)))){
             return false;
@@ -116,9 +116,9 @@ bool MenuDetector::detect_menu_chrome(const ImageViewRGB32& screen) const{
         footer.average.g < footer.average.r + 20 || footer.stddev.sum() > 60){
         return false;
     }
-    // Unlocking the Swap prompt shifts A Confirm left. Require the same
-    // button contrast at either documented footer position, with all other
-    // panel, footer and Save checks unchanged.
+    //  Unlocking the Swap prompt shifts A Confirm left. Require the same
+    //  button contrast at either documented footer position, with all other
+    //  panel, footer and Save checks unchanged.
     if (!has_menu_button(extract_box_reference(screen, m_confirm_button)) &&
         !has_menu_button(extract_box_reference(screen, m_confirm_button_with_swap))){
         return false;
@@ -128,7 +128,7 @@ bool MenuDetector::detect_menu_chrome(const ImageViewRGB32& screen) const{
             return false;
         }
     }
-    // Require both the light Save heading and its cyan background as well.
+    //  Require both the light Save heading and its cyan background as well.
     const ImageStats heading = image_stats(extract_box_reference(screen, m_save_heading));
     const ImageStats background = image_stats(extract_box_reference(screen, m_save_background));
     return heading.average.r > 180 && heading.average.g > 180 && heading.average.b > 180 &&
@@ -138,8 +138,8 @@ bool MenuDetector::detect_menu_chrome(const ImageViewRGB32& screen) const{
 }
 
 // First recognize the menu's surrounding panel and controls. If that fails,
-// fall back to the original layout check: white gaps between icon columns and
-// enough image variation across the icon area to reject a blank white screen.
+//  fall back to the original layout check: white gaps between icon columns and
+//  enough image variation across the icon area to reject a blank white screen.
 bool MenuDetector::detect(const ImageViewRGB32& screen){
     if (detect_menu_chrome(screen)){
         return true;
@@ -280,7 +280,7 @@ private:
     bool m_expected = false;
 };
 
-} // namespace
+} //  namespace
 
 void add_tests_MenuDetector(UnitTestDatabase& database){
     for (const MenuCase& c : CASES){
@@ -293,6 +293,6 @@ void add_tests_MenuDetector(UnitTestDatabase& database){
     }
 }
 
-} // namespace PokemonBDSP
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonBDSP
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation

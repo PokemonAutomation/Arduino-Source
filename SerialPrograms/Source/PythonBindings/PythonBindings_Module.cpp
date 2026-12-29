@@ -62,8 +62,8 @@ public:
         m_stderr = enabled;
     }
 
-    // Append log lines to `path`. An empty path stops file logging.
-    // Throws FileException if the file can't be opened.
+    //  Append log lines to `path`. An empty path stops file logging.
+    //  Throws FileException if the file can't be opened.
     void set_file(const std::string& path){
         PokemonAutomation::LockGuard<PokemonAutomation::Mutex> lg(m_lock);
         m_file.close();
@@ -80,14 +80,14 @@ public:
         }
     }
 
-    // Up to `count` of the most recent log lines, oldest first.
+    //  Up to `count` of the most recent log lines, oldest first.
     std::vector<std::string> recent(size_t count) const{
         PokemonAutomation::LockGuard<PokemonAutomation::Mutex> lg(m_lock);
         count = std::min(count, m_recent.size());
         return std::vector<std::string>(m_recent.end() - count, m_recent.end());
     }
 
-    // Keep lines of every level, ignoring arg `level`.
+    //  Keep lines of every level, ignoring arg `level`.
     virtual void log(
         const std::string& msg,
         PokemonAutomation::Color color = PokemonAutomation::Color(),

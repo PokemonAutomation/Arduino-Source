@@ -30,9 +30,9 @@ class ControllerDescriptorSession;
 //  Represents an entire controller interface.
 //
 //  For example:
-//      -   Serial PABotBase
-//      -   Direct USB to X (hypothetical)
-//      -   Emulator IPC (hypothetical)
+//    - Serial PABotBase
+//    - Direct USB to X (hypothetical)
+//    - Emulator IPC (hypothetical)
 //
 //  One instance of this class exists for each interface.
 //
@@ -145,7 +145,7 @@ public:
     }
 
 protected:
-    const ControllerDescriptor& m_descriptor;  //  Non-owning reference.
+    const ControllerDescriptor& m_descriptor;   //  Non-owning reference.
 };
 
 

@@ -24,10 +24,10 @@ class ProControllerState;
 
 
 
-// given the json, with the controller history, output a text file which represents C++ code.
+//  given the json, with the controller history, output a text file which represents C++ code.
 void json_to_cpp_code(Logger& logger, const JsonValue& json, const std::string& output_file_name);
 
-// given the json, with the controller history, run the controller actions using the pbf functions.
+//  given the json, with the controller history, run the controller actions using the pbf functions.
 void json_to_pbf_actions(
     SingleSwitchProgramEnvironment& env,
     CancellableScope& scope,
@@ -57,17 +57,17 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, CancellableScope& scope) override;
 
 private:
-    // whenever a keyboard command is sent/stopped: 
-    // add to m_controller_history the time_stamp and the ControllerState serialized to JSON.
+    //  whenever a keyboard command is sent/stopped: 
+    //  add to m_controller_history the time_stamp and the ControllerState serialized to JSON.
     virtual void on_command_input(WallClock timestamp, const ControllerState& state) override;
 
-    // convert m_controller_history to json
-    // remove adjacent duplicate controller states.
+    //  convert m_controller_history to json
+    //  remove adjacent duplicate controller states.
     JsonValue controller_history_to_json(Logger& logger, ControllerClass controller_class);
 
 
-    // Examples for JsonObject controller_state:
-    // ProControllerState:
+    //  Examples for JsonObject controller_state:
+    //  ProControllerState:
         // {
         //     "is_neutral": false
         //     "buttons": "L R",
@@ -77,14 +77,14 @@ private:
         //     "right_x": 128,
         //     "right_y": 128,
         // }
-    // JoyconState
+    //  JoyconState
         // {
         //     "is_neutral": false
         //     "buttons": "L R",
         //     "joystick_x": 100,
         //     "joystick_x": 200,
         // }
-    // Neutral controller: we know the controller is neutral, so no need for all the other button info
+    //  Neutral controller: we know the controller is neutral, so no need for all the other button info
         // {
         //     "is_neutral": true
         // }

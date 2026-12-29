@@ -50,7 +50,7 @@ public:
 };
 
 
-// Helper base class to ensure database is initialized before table construction
+//  Helper base class to ensure database is initialized before table construction
 class BoxSortingTableDatabaseHelper{
 protected:
     BoxSortingTableDatabaseHelper(

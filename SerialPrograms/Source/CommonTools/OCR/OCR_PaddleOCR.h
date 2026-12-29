@@ -4,9 +4,9 @@
  *
  */
 
-// NOTE: This file should only be included in OCR_Routines.h
-// This file should not be included in other files.
-// Use OCR_Routines.h instead
+//  NOTE: This file should only be included in OCR_Routines.h
+//  This file should not be included in other files.
+//  Use OCR_Routines.h instead
 
 #ifndef PokemonAutomation_CommonTools_OCR_PaddleOCR_H
 #define PokemonAutomation_CommonTools_OCR_PaddleOCR_H
@@ -39,12 +39,12 @@ ML::PaddleOCRPipeline& ensure_paddle_ocr_instance(Language language);
 //
 //  psm: Page segmentation mode, same meaning as in `tesseract_ocr_read()`.
 //       Defaults to SINGLE_LINE.
-//     - AUTO, SINGLE_BLOCK, SINGLE_COLUMN: multi-line OCR. Runs the PaddleOCR text
-//       detection model to find every line of text in the image, then recognizes each
-//       line. Lines are returned top to bottom, separated by '\n'. Use this when the
-//       image is not pre-cropped to a single line, e.g. a whole dialog box.
-//     - Any other mode: single-line OCR. Assumes the image is already cropped to one
-//       line of text and skips the detection model.
+//    - AUTO, SINGLE_BLOCK, SINGLE_COLUMN: multi-line OCR. Runs the PaddleOCR text
+//      detection model to find every line of text in the image, then recognizes each
+//      line. Lines are returned top to bottom, separated by '\n'. Use this when the
+//      image is not pre-cropped to a single line, e.g. a whole dialog box.
+//    - Any other mode: single-line OCR. Assumes the image is already cropped to one
+//      line of text and skips the detection model.
 std::string paddle_ocr_read(
     Language language,
     const ImageViewRGB32& image,

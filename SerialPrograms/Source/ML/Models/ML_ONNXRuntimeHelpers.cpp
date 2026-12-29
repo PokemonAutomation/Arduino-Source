@@ -24,14 +24,14 @@ namespace ML{
 
 
 
-// Create an ONNX SessionOptions
-// - On macOS, will use CoreML as the backend.
-// - On Windows or Linux, will try CUDA first (NVIDIA GPUs), then DirectML (all GPU vendors),
-//   then fall back to CPU.
-// model_cache_path: (macOS only) the folder CoreML saves the compiled model into.
-//   Use `ModelCacheFolder` in ML_ModelCache.h to provide a different folder for each model.
-//   Pass an empty string to not cache the compiled model.
-// options: only `SessionOptions::coreml_ml_program` is used here, on macOS.
+//  Create an ONNX SessionOptions
+//  - On macOS, will use CoreML as the backend.
+//    - On Windows or Linux, will try CUDA first (NVIDIA GPUs), then DirectML (all GPU vendors),
+//      then fall back to CPU.
+//  model_cache_path: (macOS only) the folder CoreML saves the compiled model into.
+//  Use `ModelCacheFolder` in ML_ModelCache.h to provide a different folder for each model.
+//  Pass an empty string to not cache the compiled model.
+//  options: only `SessionOptions::coreml_ml_program` is used here, on macOS.
 Ort::SessionOptions create_gpu_session_options(
     const std::string& model_cache_path,
     [[maybe_unused]] const SessionOptions& options
@@ -44,11 +44,11 @@ Ort::SessionOptions create_gpu_session_options(
     }
 
 #if __APPLE__
-    // create session using Apple ML acceleration library CoreML
+    //  create session using Apple ML acceleration library CoreML
     std::unordered_map<std::string, std::string> provider_options;
-    // See for provider options: https://onnxruntime.ai/docs/execution-providers/CoreML-ExecutionProvider.html
+    //  See for provider options: https://onnxruntime.ai/docs/execution-providers/CoreML-ExecutionProvider.html
     // "NeuralNetwork" is the default model format because, unlike "MLProgram", ONNX Runtime
-    // 1.23 can build it for models with dynamic input sizes. See `SessionOptions`.
+    //  1.23 can build it for models with dynamic input sizes. See `SessionOptions`.
     provider_options["ModelFormat"] =
         std::string(options.coreml_ml_program ? "MLProgram" : "NeuralNetwork");
     if (!model_cache_path.empty()){
@@ -62,8 +62,8 @@ Ort::SessionOptions create_gpu_session_options(
     std::cout << "Using CoreML execution provider for GPU acceleration" << std::endl;
 #elif _WIN32
     // Try CUDA first for NVIDIA GPUs (best performance)
-    // CUDA requires NVIDIA GPU and CUDA runtime installation
-    // See: https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html
+    //  CUDA requires NVIDIA GPU and CUDA runtime installation
+    //  See: https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html
     bool cuda_available = false;
     try{
         OrtCUDAProviderOptions cuda_options{};
@@ -77,8 +77,8 @@ Ort::SessionOptions create_gpu_session_options(
 
     bool rocm_available = false;
     if (!cuda_available){
-        // Try ROCm next for AMD GPUs
-        // See: https://onnxruntime.ai/docs/execution-providers/ROCm-ExecutionProvider.html
+        //  Try ROCm next for AMD GPUs
+        //  See: https://onnxruntime.ai/docs/execution-providers/ROCm-ExecutionProvider.html
         try{
             OrtROCMProviderOptions rocm_options{};
             rocm_options.device_id = 0;
@@ -91,8 +91,8 @@ Ort::SessionOptions create_gpu_session_options(
     }
 
     // Fallback to DirectML for all GPU vendors (NVIDIA, AMD, Intel)
-    // DirectML is built into Windows 10 1903+ and requires no additional runtime installation
-    // See: https://onnxruntime.ai/docs/execution-providers/DirectML-ExecutionProvider.html
+    //  DirectML is built into Windows 10 1903+ and requires no additional runtime installation
+    //  See: https://onnxruntime.ai/docs/execution-providers/DirectML-ExecutionProvider.html
     if (!cuda_available and !rocm_available){
         try{
             so.AppendExecutionProvider("DML");
@@ -103,7 +103,7 @@ Ort::SessionOptions create_gpu_session_options(
     }
 #elif defined(__linux__)
     // Try CUDA first for NVIDIA GPUs (best performance)
-    // See: https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html
+    //  See: https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html
     try{
         OrtCUDAProviderOptions cuda_options{};
         cuda_options.device_id = 0;
@@ -112,8 +112,8 @@ Ort::SessionOptions create_gpu_session_options(
     }catch (const Ort::Exception& e){
         std::cout << "CUDA execution provider not available, trying ROCm: " << e.what() << std::endl;
 
-        // Try ROCm next for AMD GPUs
-        // See: https://onnxruntime.ai/docs/execution-providers/ROCm-ExecutionProvider.html
+        //  Try ROCm next for AMD GPUs
+        //  See: https://onnxruntime.ai/docs/execution-providers/ROCm-ExecutionProvider.html
         try{
             OrtROCMProviderOptions rocm_options{};
             rocm_options.device_id = 0;
@@ -130,8 +130,8 @@ Ort::SessionOptions create_gpu_session_options(
 
 namespace{
 
-// Load the model from `options.model_bytes` if that is not empty, otherwise from the
-// file `options.model_path`.
+//  Load the model from `options.model_bytes` if that is not empty, otherwise from the
+//  file `options.model_path`.
 Ort::Session load_session(
     const SessionOptions& options,
     const Ort::SessionOptions& ort_options
@@ -148,8 +148,8 @@ Ort::Session load_session(
     );
 }
 
-// Add the dimension sizes in `options.fixed_dimensions` to ONNX Runtime's `ort_options`.
-// Throws `Ort::Exception` if ONNX Runtime rejects one.
+//  Add the dimension sizes in `options.fixed_dimensions` to ONNX Runtime's `ort_options`.
+//  Throws `Ort::Exception` if ONNX Runtime rejects one.
 void add_fixed_dimensions(
     const SessionOptions& options,
     Ort::SessionOptions& ort_options
@@ -173,10 +173,10 @@ Ort::Session create_session(const SessionOptions& options){
         (options.model_bytes.empty() ? "" : " (loaded from its bytes in memory)")
     );
 
-    // Attempt 1. using GPU.
+    //  Attempt 1. using GPU.
     if (options.try_gpu){
-        // Only CoreML (macOS) saves compiled models into a cache folder. Other execution
-        // providers ignore it, so skip hashing the model and touching the cache there.
+        //  Only CoreML (macOS) saves compiled models into a cache folder. Other execution
+        //  providers ignore it, so skip hashing the model and touching the cache there.
 #if __APPLE__
         ModelCacheFolder cache(
             ML_MODEL_CACHE_PATH(), model_path, options.model_name_suffix
@@ -195,27 +195,27 @@ Ort::Session create_session(const SessionOptions& options){
 
             Ort::Session session = load_session(options, gpu_options);
             logger.log("Ort::Session created");
-            // When Ort::Session is created, CoreML has written its model cache.
+            //  When Ort::Session is created, CoreML has written its model cache.
 #if __APPLE__
             cache.mark_complete();
 #endif
-            // Session created. Exit the function:
+            //  Session created. Exit the function:
             return session;
         }catch (const Ort::Exception& e){
             logger.log("GPU Session creation failed: " + std::string(e.what()));
             logger.log("Falling back to CPU execution...");
-            // Do not throw yet. Fall through to the CPU execution block below
+            //  Do not throw yet. Fall through to the CPU execution block below
         } catch (...){
             logger.log("Unknown GPU initialization failure. Falling back to CPU...");
         }
 #if __APPLE__
-        // The model cache may be broken (e.g. the app errored while writing it).
-        // Delete it so the next load rebuilds it instead of failing on it forever.
+        //  The model cache may be broken (e.g. the app errored while writing it).
+        //  Delete it so the next load rebuilds it instead of failing on it forever.
         cache.discard();
 #endif
     }
 
-    // Attempt 2. CPU fallback
+    //  Attempt 2. CPU fallback
     try {
         logger.log("Creating dedicated CPU-only session...");
         

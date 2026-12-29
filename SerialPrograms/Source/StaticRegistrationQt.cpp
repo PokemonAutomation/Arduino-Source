@@ -39,7 +39,7 @@
 #include "CommonFramework/Panels/UI/OptionsPanelWidget.h"
 #include "CommonFramework/ResourceDownload/SettingsResourceDownloadWidget.h"
 
-// Resource Download
+//  Resource Download
 #include "CommonTools/Options/QtWidgets/StringSelectWidget.h"
 
 //  Common Tools
@@ -120,7 +120,7 @@ void register_all_statics(){
     RegisterUiStateQtWidget<PanelWidget>();
     RegisterUiStateQtWidget<OptionsPanelWidget>();
 
-    // Resource Download
+    //  Resource Download
     RegisterUiStateQtWidget<SettingsDownloadButtonWidget>();
     RegisterUiStateQtWidget<SettingsDeleteButtonWidget>();
     RegisterUiStateQtWidget<SettingsCancelButtonWidget>();

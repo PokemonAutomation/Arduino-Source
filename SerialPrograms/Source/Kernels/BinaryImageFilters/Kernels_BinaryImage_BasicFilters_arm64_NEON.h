@@ -18,9 +18,9 @@
 namespace PokemonAutomation{
 namespace Kernels{
 
-// Change color of an array of pixels based on values from a bitmap that corresponds to the pixel array.
-// If `replace_zero_bits` is true, change color of pixels that correspond to 0 bits.
-// Otherwise, change color of pixels that correspond to 1 bits.
+//  Change color of an array of pixels based on values from a bitmap that corresponds to the pixel array.
+//  If `replace_zero_bits` is true, change color of pixels that correspond to 0 bits.
+//  Otherwise, change color of pixels that correspond to 1 bits.
 class FilterByMask_arm64_NEON{
 public:
     FilterByMask_arm64_NEON(uint32_t replacement, bool replace_zero_bits)
@@ -29,10 +29,10 @@ public:
         , m_zeros(vreinterpretq_u32_u8(vdupq_n_u8(0)))
     {}
 
-    // Given 64 bits stored in `uint64_t`, use it to set colors to 64 pixels in `pixels`.
-    // If filter constructor parameter `replace_zero_bits` is true, the pixels corresponding to
-    // 0-bits are set to color `replacement` (another filter constructor parameter).
-    // Otherwise, pixels corresponding to 1-bits are set to the color.
+    //  Given 64 bits stored in `uint64_t`, use it to set colors to 64 pixels in `pixels`.
+    //  If filter constructor parameter `replace_zero_bits` is true, the pixels corresponding to
+    //  0-bits are set to color `replacement` (another filter constructor parameter).
+    //  Otherwise, pixels corresponding to 1-bits are set to the color.
     PA_FORCE_INLINE void filter64(uint64_t bits, uint32_t* pixels) const{
         for (int i = 0; i < 64; i+=16){
             filter16((bits >> i) & 0xFFFF, pixels + i);
@@ -40,7 +40,7 @@ public:
     }
 
     // partial version of filter64(bits, pixels): instead of setting colors to 64 pixels,
-    // only setting `count` (count <= 64) pixels.
+    //  only setting `count` (count <= 64) pixels.
     PA_FORCE_INLINE void filter64(uint64_t bits, uint32_t* pixels, size_t count) const{
         const size_t count_round_4 = (count / 4) * 4;
         for (size_t i = 0; i < count_round_4; i+=4){
@@ -57,26 +57,26 @@ public:
     }
 
 private:
-    // Change color in the 8 pixels according to the lowest 4 bits in `bits`
+    //  Change color in the 8 pixels according to the lowest 4 bits in `bits`
     PA_FORCE_INLINE void filter4(uint64_t bits64, uint32_t* pixels) const{
-        // Duplicate 4-bit pattern into four uint16_t places in `bits`
+        //  Duplicate 4-bit pattern into four uint16_t places in `bits`
         bits64 *= 0x0001000100010001;
-        // convert each uint16_t to be one bit from the lowest four bits in input `bits`
+        //  convert each uint16_t to be one bit from the lowest four bits in input `bits`
         bits64 &= 0x0008000400020001;
 
         uint32x4_t pixels_u32 = vld1q_u32(pixels);
 
-        // Load `bits` into simd 64-bit vector register
+        //  Load `bits` into simd 64-bit vector register
         uint16x4_t mask_u16 = vcreate_u16(bits64);
         // Expand mask to cover each pixel (uint32_t)
         uint32x4_t mask_u32 = vmovl_u16(mask_u16);
-        // Expand mask to be all-1 or all-0 mask for each pixel
+        //  Expand mask to be all-1 or all-0 mask for each pixel
         mask_u32 = vcgtq_u32(mask_u32, m_zeros);
 
         uint32x4_t out_u32;
         if (m_replace_if_zero){
-            // bit select intrinsic: 
-            // vbslq_u32(a, b, c), for 1 bits in a, choose b; for 0 bits in a, choose c
+            //  bit select intrinsic: 
+            //  vbslq_u32(a, b, c), for 1 bits in a, choose b; for 0 bits in a, choose c
             out_u32 = vbslq_u32(mask_u32, pixels_u32, m_replacement_u32);
         }else{
             out_u32 = vbslq_u32(mask_u32, m_replacement_u32, pixels_u32);
@@ -90,9 +90,9 @@ private:
         uint64_t bits_2 = (bits64 >> 8) & 0xF;
         uint64_t bits_3 = bits64 >> 12;
 
-        // Duplicate 4-bit pattern into four uint16_t places in `bits`
+        //  Duplicate 4-bit pattern into four uint16_t places in `bits`
         bits_0 *= 0x0001000100010001;
-        // convert each uint16_t to be one bit from the lowest four bits in input `bits`
+        //  convert each uint16_t to be one bit from the lowest four bits in input `bits`
         bits_0 &= 0x0008000400020001;
         
         bits_1 *= 0x0001000100010001;
@@ -109,7 +109,7 @@ private:
         uint32x4_t pixels_2_u32 = vld1q_u32(pixels + 8);
         uint32x4_t pixels_3_u32 = vld1q_u32(pixels + 12);
 
-        // Load `bits` into simd 64-bit vector register
+        //  Load `bits` into simd 64-bit vector register
         uint16x4_t mask_0_u16x4 = vcreate_u16(bits_0);
         uint16x4_t mask_1_u16x4 = vcreate_u16(bits_1);
         uint16x4_t mask_2_u16x4 = vcreate_u16(bits_2);
@@ -119,7 +119,7 @@ private:
         uint32x4_t mask_1_u32 = vmovl_u16(mask_1_u16x4);
         uint32x4_t mask_2_u32 = vmovl_u16(mask_2_u16x4);
         uint32x4_t mask_3_u32 = vmovl_u16(mask_3_u16x4);
-        // Expand mask to be all-1 or all-0 mask for each pixel
+        //  Expand mask to be all-1 or all-0 mask for each pixel
         mask_0_u32 = vcgtq_u32(mask_0_u32, m_zeros);
         mask_1_u32 = vcgtq_u32(mask_1_u32, m_zeros);
         mask_2_u32 = vcgtq_u32(mask_2_u32, m_zeros);
@@ -127,8 +127,8 @@ private:
 
         uint32x4_t out_0_u32, out_1_u32, out_2_u32, out_3_u32;
         if (m_replace_if_zero){
-            // bit select intrinsic: 
-            // vbslq_u32(a, b, c), for 1 bits in a, choose b; for 0 bits in a, choose c
+            //  bit select intrinsic: 
+            //  vbslq_u32(a, b, c), for 1 bits in a, choose b; for 0 bits in a, choose c
             out_0_u32 = vbslq_u32(mask_0_u32, pixels_0_u32, m_replacement_u32);
             out_1_u32 = vbslq_u32(mask_1_u32, pixels_1_u32, m_replacement_u32);
             out_2_u32 = vbslq_u32(mask_2_u32, pixels_2_u32, m_replacement_u32);
@@ -157,12 +157,12 @@ private:
 //  bit from each lane, like `_mm_movemask_ps()` on x64. Moving each lane to a general
 //  register and shifting its bit into place costs about 3 instructions per pixel. These
 //  helpers pack 16 or 64 pixels at once instead:
-//  1. `pack_masks_to_bytes16_arm64_NEON()` narrows the lanes of 16 pixels to 16 bytes and
-//     keeps in each byte only the bit its pixel has in the output.
-//  2. `pack_bytes_to_bits64_arm64_NEON()` adds those bytes together, 64 pixels at once.
+//   1. `pack_masks_to_bytes16_arm64_NEON()` narrows the lanes of 16 pixels to 16 bytes and
+//      keeps in each byte only the bit its pixel has in the output.
+//   2. `pack_bytes_to_bits64_arm64_NEON()` adds those bytes together, 64 pixels at once.
 //  Speedups on images 64 or more pixels wide, without UDOT:
-//  - M1 Max (clang): Range compressor 1.25x, Euclidean compressor 1.3x.
-//  - Cortex-X925 (GCC 13): Range compressor 3x to 3.5x, Euclidean compressor 2.1x.
+//    - M1 Max (clang): Range compressor 1.25x, Euclidean compressor 1.3x.
+//    - Cortex-X925 (GCC 13): Range compressor 3x to 3.5x, Euclidean compressor 2.1x.
 
 //  Narrow the test results of 16 pixels to 16 bytes, one byte per pixel, ready for
 //  `pack_bytes_to_bits64_arm64_NEON()` or `pack_bytes_to_bits16_arm64_NEON()`.
@@ -227,8 +227,8 @@ PA_FORCE_INLINE uint64_t pack_mask_to_bits4_arm64_NEON(uint32x4_t mask){
 
 
 
-// Compress given pixels buffer (of up to 64-pixel long) into bit map and store in one uint64_t.
-// Bit i is 1 if pixel i is within the RGB color range [mins, maxs], checked per channel.
+//  Compress given pixels buffer (of up to 64-pixel long) into bit map and store in one uint64_t.
+//  Bit i is 1 if pixel i is within the RGB color range [mins, maxs], checked per channel.
 class Compressor_RgbRange_arm64_NEON{
 public:
     Compressor_RgbRange_arm64_NEON(uint32_t mins, uint32_t maxs)
@@ -237,7 +237,7 @@ public:
         , m_zeros(vreinterpretq_u32_u8(vdupq_n_u8(0)))
     {}
 
-    // Convert a row of 64 pixels to bit map fit into uint64_t
+    //  Convert a row of 64 pixels to bit map fit into uint64_t
     PA_FORCE_INLINE uint64_t convert64(const uint32_t* pixels) const{
         return pack_bytes_to_bits64_arm64_NEON(
             in_range16(pixels),
@@ -246,8 +246,8 @@ public:
             in_range16(pixels + 48)
         );
     }
-    // Convert a row of `count` pixels to bit map fit into uint64_t
-    // count <= 64
+    //  Convert a row of `count` pixels to bit map fit into uint64_t
+    //  count <= 64
     PA_FORCE_INLINE uint64_t convert64(const uint32_t* pixels, size_t count) const{
         uint64_t bits = 0;
         size_t c = 0;
@@ -273,22 +273,22 @@ public:
     }
 
 private:
-    // Check if each of four pixels is within the RGB color range.
+    //  Check if each of four pixels is within the RGB color range.
     // Return one uint32_t lane per pixel: all 1 bits if the pixel is within the range,
-    // otherwise all 0 bits.
+    //  otherwise all 0 bits.
     PA_FORCE_INLINE uint32x4_t in_range4(const uint8x16_t& pixel) const{
-        // Check if mins > pixel per color channel
+        //  Check if mins > pixel per color channel
         uint8x16_t cmp0 = vcgtq_u8(m_mins_u8, pixel);
-        // Check if pixel > maxs per color channel
+        //  Check if pixel > maxs per color channel
         uint8x16_t cmp1 = vcgtq_u8(pixel, m_maxs_u8);
-        // cmp: if mins > pixel or pixel > maxs per color channel
+        //  cmp: if mins > pixel or pixel > maxs per color channel
         uint8x16_t cmp = vorrq_u8(cmp0, cmp1);
-        // A pixel is within range if none of its channels is out of range
+        //  A pixel is within range if none of its channels is out of range
         return vceqq_u32(vreinterpretq_u32_u8(cmp), m_zeros);
     }
 
-    // Check if each of 16 pixels is within the RGB color range.
-    // Return one byte per pixel from `pack_masks_to_bytes16_arm64_NEON()`.
+    //  Check if each of 16 pixels is within the RGB color range.
+    //  Return one byte per pixel from `pack_masks_to_bytes16_arm64_NEON()`.
     PA_FORCE_INLINE uint8x16_t in_range16(const uint32_t* pixels) const{
         uint8x16x4_t pixelx4 = vld1q_u8_x4((const uint8_t*)pixels);
         return pack_masks_to_bytes16_arm64_NEON(
@@ -306,13 +306,13 @@ private:
 };
 
 
-// Compress given pixels buffer (of up to 64-pixel long) into bit map and store in one uint64_t.
-// Bit i is 1 if the RGB of pixel i is within `max_euclidean_distance` of `expected_color`:
-// `rgb32_distance_squared_arm64_NEON()` <= the squared distance, rounded down to an integer.
-// Alpha is ignored.
-// With UDOT (`DOTPROD`), the squared distance takes 3 instructions instead of 7. This makes
-// `compress_rgb32_to_binary_euclidean()` 1.5x to 1.7x faster on an M1 Max, and 1.5x to 1.8x
-// faster on a Cortex-X925 with GCC.
+//  Compress given pixels buffer (of up to 64-pixel long) into bit map and store in one uint64_t.
+//  Bit i is 1 if the RGB of pixel i is within `max_euclidean_distance` of `expected_color`:
+//  `rgb32_distance_squared_arm64_NEON()` <= the squared distance, rounded down to an integer.
+//  Alpha is ignored.
+//  With UDOT (`DOTPROD`), the squared distance takes 3 instructions instead of 7. This makes
+//  `compress_rgb32_to_binary_euclidean()` 1.5x to 1.7x faster on an M1 Max, and 1.5x to 1.8x
+//  faster on a Cortex-X925 with GCC.
 template <bool DOTPROD>
 class Compressor_RgbEuclidean_arm64_NEON{
 public:
@@ -321,7 +321,7 @@ public:
         , m_distance_squared_u32(vdupq_n_u32((uint32_t)(max_euclidean_distance * max_euclidean_distance)))
     {}
 
-    // Convert a row of 64 pixels to bit map fit into uint64_t
+    //  Convert a row of 64 pixels to bit map fit into uint64_t
     PA_FORCE_INLINE uint64_t convert64(const uint32_t* pixels) const{
         return pack_bytes_to_bits64_arm64_NEON(
             in_range16(pixels),
@@ -330,8 +330,8 @@ public:
             in_range16(pixels + 48)
         );
     }
-    // Convert a row of `count` pixels to bit map fit into uint64_t
-    // count <= 64
+    //  Convert a row of `count` pixels to bit map fit into uint64_t
+    //  count <= 64
     PA_FORCE_INLINE uint64_t convert64(const uint32_t* pixels, size_t count) const{
         uint64_t bits = 0;
         size_t c = 0;
@@ -356,19 +356,19 @@ public:
     }
 
 private:
-    // Check if each of four pixels is within the Euclidean distance of the expected color.
+    //  Check if each of four pixels is within the Euclidean distance of the expected color.
     // Return one uint32_t lane per pixel: all 1 bits if the pixel is within the distance,
-    // otherwise all 0 bits.
+    //  otherwise all 0 bits.
     PA_FORCE_INLINE uint32x4_t in_range4(const uint32x4_t& in_u32) const{
         uint32x4_t sum_sqr_u32 = rgb32_distance_squared_arm64_NEON<DOTPROD>(in_u32, m_expected_color_rgb_u8);
 
         // If each pixel is within range (sum_sqr <= max_distance_squared), its uint32_t is all 1 bits,
-        // otherwise, all 0 bits
+        //  otherwise, all 0 bits
         return vcleq_u32(sum_sqr_u32, m_distance_squared_u32);
     }
 
-    // Check if each of 16 pixels is within the Euclidean distance of the expected color.
-    // Return one byte per pixel from `pack_masks_to_bytes16_arm64_NEON()`.
+    //  Check if each of 16 pixels is within the Euclidean distance of the expected color.
+    //  Return one byte per pixel from `pack_masks_to_bytes16_arm64_NEON()`.
     PA_FORCE_INLINE uint8x16_t in_range16(const uint32_t* pixels) const{
         return pack_masks_to_bytes16_arm64_NEON(
             in_range4(vld1q_u32(pixels)),
