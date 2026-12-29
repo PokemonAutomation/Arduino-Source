@@ -221,6 +221,9 @@ void add_tests_ShinyDetector(UnitTestDatabase& database){
     database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/zarude_Regular_none_1792424967363.png", false);
     database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", false);
     database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", false);
+    database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", true);
+    database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", true);
+    database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", true);
 }
 
 

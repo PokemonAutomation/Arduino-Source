@@ -21,7 +21,6 @@
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "Pokemon/Pokemon_BoxCursor.h"
 #include "Pokemon/Resources/Pokemon_PokemonSlugs.h"
-#include "Pokemon/Inference/Pokemon_TypeReader.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_AlphaDetector.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_BallReader.h"
 #include "VideoGames/PokemonHome/Inference/PokemonHome_BoxGenderDetector.h"
@@ -103,9 +102,7 @@ void read_summary_screen(
     VideoOverlaySet video_overlay_set(env.console);
 
     ImageFloatBox pokemon_box(0.69, 0.18, 0.28, 0.46); //  pokemon render pos
-    ImageFloatBox type_box(0.615, 0.240, 0.071, 0.057); //  Type symbols
     video_overlay_set.add(COLOR_DARK_BLUE, pokemon_box);
-    video_overlay_set.add(COLOR_RED, type_box);
 
     GigantamaxDetector gmax_detector(COLOR_RED, &env.console.overlay());
     ShinyDetector shiny_detector(COLOR_RED, &env.console.overlay());
@@ -156,8 +153,7 @@ void read_summary_screen(
     }
     cur_pokemon_info.ot_id = ot_id;
 
-    auto [primary_type, secondary_type] = read_pokemon_types(screen, type_box, PokemonTypeGeneration::GEN9);
-
+    auto [primary_type, secondary_type] = summary_reader.read_types(screen);
     cur_pokemon_info.primary_type = primary_type;
     cur_pokemon_info.secondary_type = secondary_type;
 

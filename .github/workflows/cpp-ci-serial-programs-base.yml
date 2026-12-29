@@ -255,7 +255,7 @@ jobs:
         if: inputs.run-tests
         shell: bash
         env:
-          VERSION: 'v2.*'
+          VERSION: 'v5.*'
         run: |
           tags=$(git ls-remote --tags --refs --sort=-version:refname \
             https://github.com/PokemonAutomation/CommandLineTests.git "refs/tags/$VERSION")

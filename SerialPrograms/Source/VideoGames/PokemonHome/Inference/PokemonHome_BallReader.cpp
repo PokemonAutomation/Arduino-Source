@@ -510,6 +510,9 @@ void add_tests_BallReader(UnitTestDatabase& database){
     database.add<Test_BallReader>("PokemonHome/SummaryScreen/zarude_Regular_none_1792424967363.png", "cherish-ball");
     database.add<Test_BallReader>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", "poke-ball");
     database.add<Test_BallReader>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", "poke-ball");
+    database.add<Test_BallReader>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", "poke-ball");
+    database.add<Test_BallReader>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", "poke-ball");
+    database.add<Test_BallReader>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", "master-ball");
 
 }
 

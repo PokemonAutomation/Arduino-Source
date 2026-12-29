@@ -147,6 +147,9 @@ void add_tests_BoxNumberReader(UnitTestDatabase& database){
     database.add<Test_BoxNumberReader>("PokemonHome/BoxView/SelectionHand_Relocate_Grid_Row2_Column4_01.png", 44);
     database.add<Test_BoxNumberReader>("PokemonHome/BoxView/SelectionHand_Relocate_Grid_Row2_Column4_02.png", 43);
     database.add<Test_BoxNumberReader>("PokemonHome/SummaryScreen/annihilape_Regular.png", std::nullopt);
+    database.add<Test_BoxNumberReader>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", std::nullopt);
+    database.add<Test_BoxNumberReader>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", std::nullopt);
+    database.add<Test_BoxNumberReader>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", std::nullopt);
 }
 
 }

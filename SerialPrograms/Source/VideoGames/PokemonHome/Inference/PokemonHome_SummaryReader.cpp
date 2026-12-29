@@ -24,11 +24,14 @@
 #include "Tests/ImageUnitTest.h"
 #include "Pokemon/Inference/Pokemon_AbilityReader.h"
 #include "Pokemon/Inference/Pokemon_NatureReader.h"
+#include "Pokemon/Inference/Pokemon_TypeReader.h"
 #include "PokemonHome_SummaryReader.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonHome{
+
+using Pokemon::PokemonType;
 
 namespace{
 
@@ -107,15 +110,10 @@ std::string read_text(
     return utf32_to_str(OCR::normalize_utf32(best_raw));
 }
 
-int read_number(
-    Logger& logger, const ImageViewRGB32& screen, const ImageFloatBox& box,
-    const std::vector<std::pair<uint32_t, uint32_t>>& filters
-){
+int read_number(Logger& logger, const ImageViewRGB32& image, size_t max_digit_width = SIZE_MAX){
     return OCR::read_number_waterfill_multifilter(
-        logger,
-        GlobalThreadPools::computation_normal(),
-        extract_box_reference(screen, box),
-        filters
+        logger, GlobalThreadPools::computation_normal(), image,
+        white_number_filters(), true, true, max_digit_width
     );
 }
 
@@ -124,6 +122,7 @@ int read_number(
 SummaryReader::SummaryReader(Color color)
     : m_color(color)
     , m_national_dex_number_box(0.448, 0.245, 0.049, 0.04)
+    , m_type_box(0.615, 0.240, 0.071, 0.057)
     , m_level_box(0.506141, 0.090805, 0.100194, 0.057471)
     , m_original_trainer_id_box(0.782, 0.719, 0.193, 0.046)
     , m_original_trainer_name_box(0.492, 0.719, 0.165, 0.049)
@@ -134,6 +133,7 @@ SummaryReader::SummaryReader(Color color)
 
 void SummaryReader::make_overlays(VideoOverlaySet& items) const{
     items.add(m_color, m_national_dex_number_box);
+    items.add(m_color, m_type_box);
     items.add(m_color, m_level_box);
     items.add(m_color, m_original_trainer_id_box);
     items.add(m_color, m_original_trainer_name_box);
@@ -143,11 +143,18 @@ void SummaryReader::make_overlays(VideoOverlaySet& items) const{
 }
 
 int SummaryReader::read_national_dex(Logger& logger, const ImageViewRGB32& screen) const{
-    return read_number(logger, screen, m_national_dex_number_box, white_number_filters());
+    //  HOME displays four digits, including leading zeros. Reject filters that
+    //  join neighboring digits before they can vote for a shorter Dex number.
+    const auto number = extract_box_reference(screen, m_national_dex_number_box);
+    return read_number(logger, number, number.width() / 4);
+}
+
+std::pair<PokemonType, PokemonType> SummaryReader::read_types(const ImageViewRGB32& screen) const{
+    return Pokemon::read_pokemon_types(screen, m_type_box, Pokemon::PokemonTypeGeneration::GEN9);
 }
 
 int SummaryReader::read_original_trainer_id(Logger& logger, const ImageViewRGB32& screen) const{
-    return read_number(logger, screen, m_original_trainer_id_box, white_number_filters());
+    return read_number(logger, extract_box_reference(screen, m_original_trainer_id_box));
 }
 
 std::string SummaryReader::read_original_trainer_name(Language language, const ImageViewRGB32& screen) const{
@@ -255,6 +262,31 @@ private:
     int m_expected_dex;
     int m_expected_ot_id;
     int m_expected_level;
+};
+
+class Test_SummaryReader_Types : public ImageUnitTest{
+public:
+    Test_SummaryReader_Types(const std::string& image, PokemonType primary, PokemonType secondary)
+        : ImageUnitTest("PokemonHome::SummaryReader_Types - " + image, {image})
+        , m_expected(primary, secondary)
+    {}
+
+    virtual UnitTestResult run_on_images(
+        Logger& logger, CancellableScope& scope,
+        const std::vector<ImageRGB32>& images
+    ) const override{
+        const auto types = SummaryReader().read_types(images[0]);
+        if (types == m_expected){
+            return true;
+        }
+
+        const auto& slugs = Pokemon::POKEMON_TYPE_SLUGS();
+        return "Expected: " + slugs.get_string(m_expected.first) + "/" + slugs.get_string(m_expected.second)
+            + ", received: " + slugs.get_string(types.first) + "/" + slugs.get_string(types.second);
+    }
+
+private:
+    std::pair<PokemonType, PokemonType> m_expected;
 };
 
 class Test_SummaryReader_Text : public ImageUnitTest{
@@ -518,7 +550,16 @@ void add_tests_SummaryReader(UnitTestDatabase& database){
     database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/zarude_Regular_none_1792424967363.png", 893, 210915, 70);
     database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", 263, 330279, 7);
     database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", 263, 999056, 20);
+    database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", 7, 30783, 7);
+    database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", 8, 33110, 35);
+    database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", 9, 722138, 49);
     
+    //  Types
+    database.add<Test_SummaryReader_Types>("PokemonHome/SummaryScreen/bulbasaur_Regular.png", PokemonType::GRASS, PokemonType::POISON);
+    database.add<Test_SummaryReader_Types>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", PokemonType::WATER, PokemonType::NONE);
+    database.add<Test_SummaryReader_Types>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", PokemonType::WATER, PokemonType::NONE);
+    database.add<Test_SummaryReader_Types>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", PokemonType::WATER, PokemonType::NONE);
+
     //  Text
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/annihilape_Regular.png", "Hardy", "Inner Focus", Language::English);
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/bidoof_Regular.png", "Lonely", "Simple", Language::English);
@@ -684,6 +725,9 @@ void add_tests_SummaryReader(UnitTestDatabase& database){
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/zarude_Regular_none_1792424967363.png", "Adamant", "Leaf Guard", Language::English);
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", "Adamant", "Pickup", Language::English);
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", "Lonely", "Gluttony", Language::English);
+    database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", "Docile", "Torrent", Language::English);
+    database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", "Docile", "Torrent", Language::English);
+    database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", "Gentle", "Rain Dish", Language::English);
 
     //  OT Name
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/annihilape_Regular.png", "da1t0n", Language::English);
@@ -850,6 +894,9 @@ void add_tests_SummaryReader(UnitTestDatabase& database){
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/zarude_Regular_none_1792424967363.png", "jung1e", Language::English);
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", "kev1n", Language::English);
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", "kev1n", Language::English);
+    database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", "dark0", Language::English);
+    database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", "dark0", Language::English);
+    database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", "dark0", Language::English);
     
     //  Language of Origin
     database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/annihilape_Regular.png", "ENG");
@@ -1016,6 +1063,9 @@ void add_tests_SummaryReader(UnitTestDatabase& database){
     database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/zarude_Regular_none_1792424967363.png", "ENG");
     database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", "ENG");
     database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", "ENG");
+    database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", "ENG");
+    database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", "ENG");
+    database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", "ENG");
 
 }
     
