@@ -110,15 +110,10 @@ std::string read_text(
     return utf32_to_str(OCR::normalize_utf32(best_raw));
 }
 
-int read_number(
-    Logger& logger, const ImageViewRGB32& screen, const ImageFloatBox& box,
-    const std::vector<std::pair<uint32_t, uint32_t>>& filters
-){
+int read_number(Logger& logger, const ImageViewRGB32& image, size_t max_digit_width = SIZE_MAX){
     return OCR::read_number_waterfill_multifilter(
-        logger,
-        GlobalThreadPools::computation_normal(),
-        extract_box_reference(screen, box),
-        filters
+        logger, GlobalThreadPools::computation_normal(), image,
+        white_number_filters(), true, true, max_digit_width
     );
 }
 
@@ -148,7 +143,10 @@ void SummaryReader::make_overlays(VideoOverlaySet& items) const{
 }
 
 int SummaryReader::read_national_dex(Logger& logger, const ImageViewRGB32& screen) const{
-    return read_number(logger, screen, m_national_dex_number_box, white_number_filters());
+    //  HOME displays four digits, including leading zeros. Reject filters that
+    //  join neighboring digits before they can vote for a shorter Dex number.
+    const auto number = extract_box_reference(screen, m_national_dex_number_box);
+    return read_number(logger, number, number.width() / 4);
 }
 
 std::pair<PokemonType, PokemonType> SummaryReader::read_types(const ImageViewRGB32& screen) const{
@@ -156,7 +154,7 @@ std::pair<PokemonType, PokemonType> SummaryReader::read_types(const ImageViewRGB
 }
 
 int SummaryReader::read_original_trainer_id(Logger& logger, const ImageViewRGB32& screen) const{
-    return read_number(logger, screen, m_original_trainer_id_box, white_number_filters());
+    return read_number(logger, extract_box_reference(screen, m_original_trainer_id_box));
 }
 
 std::string SummaryReader::read_original_trainer_name(Language language, const ImageViewRGB32& screen) const{
