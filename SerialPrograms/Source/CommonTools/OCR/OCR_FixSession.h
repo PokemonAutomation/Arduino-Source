@@ -1,11 +1,11 @@
-/*  Training Tools
+/*  OCR Fix Session
  *
  *  From: https://github.com/PokemonAutomation/
  *
  */
 
-#ifndef PokemonAutomation_CommonTools_OCR_TrainingTools_H
-#define PokemonAutomation_CommonTools_OCR_TrainingTools_H
+#ifndef PokemonAutomation_CommonTools_OCR_FixSession_H
+#define PokemonAutomation_CommonTools_OCR_FixSession_H
 
 #include <string>
 #include <vector>
@@ -19,20 +19,20 @@ namespace PokemonAutomation{
 namespace OCR{
 
 
-struct TrainingSample{
+struct LabeledScreenshot{
     std::string token;
     std::string filepath;
 };
 
 
-class TrainingSession{
+class OCRFixSession{
     static constexpr double MAX_LOG10P = -1.90;
     static constexpr double LOG10P_SPREAD = 0.10;
 
 public:
-    TrainingSession(
+    OCRFixSession(
         Logger& logger, CancellableScope& scope,
-        const std::string& training_data_directory
+        const std::string& screenshot_directory
     );
 
     void generate_small_dictionary(
@@ -58,7 +58,7 @@ private:
     CancellableScope& m_scope;
     std::string m_directory;
     size_t m_total_samples;
-    std::map<Language, std::vector<TrainingSample>> m_samples;
+    std::map<Language, std::vector<LabeledScreenshot>> m_samples;
 };
 
 

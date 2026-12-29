@@ -32,8 +32,8 @@
 #include "DevPrograms/TestProgramSwitch.h"
 #include "DevPrograms/JoyconProgram.h"
 #include "DevPrograms/TestDudunsparceFormDetector.h"
-#include "Pokemon/Inference/Pokemon_TrainIVCheckerOCR.h"
-#include "Pokemon/Inference/Pokemon_TrainPokemonOCR.h"
+#include "Pokemon/Inference/Pokemon_FixIVCheckerOCR.h"
+#include "Pokemon/Inference/Pokemon_FixPokemonNameOCR.h"
 
 #include "ComputerPrograms/ComputerPrograms_BenchmarkRunner.h"
 #include "ComputerPrograms/ComputerPrograms_UnitTestRunner.h"
@@ -89,8 +89,8 @@ std::vector<PanelEntry> PanelListFactory::make_panels() const{
         ret.emplace_back(make_MultiSwitchProgram<TestProgram>());
         ret.emplace_back(make_SingleSwitchProgram<JoyconProgram>());
         ret.emplace_back(GameConsole::make_ConsoleProgram<GameConsole::WaterfillTemplateMaker>());
-        ret.emplace_back(make_ComputerProgram<Pokemon::TrainIVCheckerOCR>());
-        ret.emplace_back(make_ComputerProgram<Pokemon::TrainPokemonOCR>());
+        ret.emplace_back(make_ComputerProgram<Pokemon::FixIVCheckerOCR>());
+        ret.emplace_back(make_ComputerProgram<Pokemon::FixPokemonNameOCR>());
         ret.emplace_back(make_SingleSwitchProgram<TestDudunsparceFormDetector>());
         ret.emplace_back(make_ComputerProgram<ComputerPrograms::UnitTestRunner>());
         ret.emplace_back(make_ComputerProgram<ComputerPrograms::BenchmarkRunner>());

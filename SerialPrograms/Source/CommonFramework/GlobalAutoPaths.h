@@ -43,7 +43,9 @@ const std::string& DOWNLOADED_RESOURCE_PATH();
 //  Folder path that holds the unit test resources.
 const std::string& UNIT_TEST_RESOURCE_PATH();
 
-//  Hold ML training data.
+//  Folder path (end with "/") that holds visual detection training data.
+//  It is currently used to store labeled screenshots for the programs that fix OCR
+//  dictionaries, e.g. `FixPokemonNameOCR`.
 const std::string& TRAINING_PATH();
 
 //  Folder path (end with "/") to hold data annotation for ML labeling programs

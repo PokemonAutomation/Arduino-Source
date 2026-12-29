@@ -1,4 +1,4 @@
-/*  Training Tools
+/*  OCR Fix Session
  *
  *  From: https://github.com/PokemonAutomation/
  *
@@ -13,7 +13,7 @@
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "OCR_SmallDictionaryMatcher.h"
 #include "OCR_LargeDictionaryMatcher.h"
-#include "OCR_TrainingTools.h"
+#include "OCR_FixSession.h"
 
 namespace PokemonAutomation{
 namespace OCR{
@@ -48,20 +48,20 @@ std::string extract_name(const std::string& filename){
 
 
 
-TrainingSession::TrainingSession(
+OCRFixSession::OCRFixSession(
     Logger& logger, CancellableScope& scope,
-    const std::string& training_data_directory
+    const std::string& screenshot_directory
 )
     : m_logger(logger)
     , m_scope(scope)
-    , m_directory(TRAINING_PATH() + training_data_directory)
+    , m_directory(TRAINING_PATH() + screenshot_directory)
     , m_total_samples(0)
 {
     if (!m_directory.empty() && m_directory.back() != '/' && m_directory.back() != '\\'){
         m_directory += "/";
     }
 
-    logger.log("Parsing training data in: " + m_directory);
+    logger.log("Reading labeled screenshots in: " + m_directory);
 
     const std::vector<Filesystem::Path> sample_dirs =
         Filesystem::list_directory(Filesystem::Path(m_directory));
@@ -85,7 +85,7 @@ TrainingSession::TrainingSession(
                 }
 //                QString file = iter.next();
                 m_samples[language].emplace_back(
-                    TrainingSample{
+                    LabeledScreenshot{
                         OCR::extract_name(png_file.filename().string()),
                         folder + png_file.filename().string()
                     }
@@ -105,7 +105,7 @@ TrainingSession::TrainingSession(
 }
 
 
-void TrainingSession::generate_small_dictionary(
+void OCRFixSession::generate_small_dictionary(
     const std::string& ocr_json_file,
     const std::string& output_json_file,
     bool incremental,
@@ -117,7 +117,7 @@ void TrainingSession::generate_small_dictionary(
     m_logger.log("Generating OCR Data...");
 
     OCR::SmallDictionaryMatcher baseline(ocr_json_file, !incremental);
-    OCR::SmallDictionaryMatcher trained(ocr_json_file, !incremental);
+    OCR::SmallDictionaryMatcher fixed_dictionary(ocr_json_file, !incremental);
 
     ThreadPool_Default task_runner(
         [&](){ PerformanceOptions::instance().COMPUTE_PRIORITY.set_on_this_thread(m_logger); },
@@ -135,7 +135,7 @@ void TrainingSession::generate_small_dictionary(
             [&](size_t index){
                 m_scope.throw_if_cancelled();
 
-                const TrainingSample& sample = language.second[index];
+                const LabeledScreenshot& sample = language.second[index];
 
                 ImageRGB32 image(m_directory + sample.filepath);
                 if (!image){
@@ -157,7 +157,7 @@ void TrainingSession::generate_small_dictionary(
                     failed++;
                     result0.log(m_logger, max_log10p, sample.filepath);
                     if (!result0.results.empty()){
-                        trained.add_candidate(
+                        fixed_dictionary.add_candidate(
                             language.first, sample.token,
                             result0.results.begin()->second.normalized_text
                         );
@@ -173,7 +173,7 @@ void TrainingSession::generate_small_dictionary(
                 }
 
                 result.log(m_logger, -99999, sample.filepath);
-                trained.add_candidate(
+                fixed_dictionary.add_candidate(
                     language.first, sample.token,
                     result0.results.begin()->second.normalized_text
                 );
@@ -189,10 +189,10 @@ void TrainingSession::generate_small_dictionary(
     m_logger.log("Matched: " + tostr_u_commas(matched));
     m_logger.log("Missed: " + tostr_u_commas(failed));
 
-    trained.save(output_json_file);
+    fixed_dictionary.save(output_json_file);
 }
 
-void TrainingSession::generate_large_dictionary(
+void OCRFixSession::generate_large_dictionary(
     const std::string& ocr_json_directory,
     const std::string& output_prefix,
     size_t threads,
@@ -203,7 +203,7 @@ void TrainingSession::generate_large_dictionary(
     m_logger.log("Generating OCR Data...");
 
     OCR::LargeDictionaryMatcher baseline(ocr_json_directory + output_prefix, nullptr, false);
-    OCR::LargeDictionaryMatcher trained(ocr_json_directory + output_prefix, nullptr, false);
+    OCR::LargeDictionaryMatcher fixed_dictionary(ocr_json_directory + output_prefix, nullptr, false);
 
     ThreadPool_Default task_runner(
         [&](){ PerformanceOptions::instance().COMPUTE_PRIORITY.set_on_this_thread(m_logger); },
@@ -221,7 +221,7 @@ void TrainingSession::generate_large_dictionary(
             [&](size_t index){
                 m_scope.throw_if_cancelled();
 
-                const TrainingSample& sample = language.second[index];
+                const LabeledScreenshot& sample = language.second[index];
 
                 ImageRGB32 image(m_directory + sample.filepath);
                 if (!image){
@@ -243,7 +243,7 @@ void TrainingSession::generate_large_dictionary(
                     failed++;
                     result0.log(m_logger, max_log10p, sample.filepath);
                     if (!result0.results.empty()){
-                        trained.add_candidate(
+                        fixed_dictionary.add_candidate(
                             language.first, sample.token,
                             result0.results.begin()->second.normalized_text
                         );
@@ -259,7 +259,7 @@ void TrainingSession::generate_large_dictionary(
                 }
 
                 result.log(m_logger, -99999, sample.filepath);
-                trained.add_candidate(
+                fixed_dictionary.add_candidate(
                     language.first, sample.token,
                     result0.results.begin()->second.normalized_text
                 );
@@ -268,7 +268,7 @@ void TrainingSession::generate_large_dictionary(
         );
 
         std::string json = output_prefix + language_info.code + ".json";
-        trained.save(language.first, json);
+        fixed_dictionary.save(language.first, json);
         m_scope.throw_if_cancelled();
     }
 

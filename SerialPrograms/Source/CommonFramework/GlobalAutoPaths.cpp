@@ -58,7 +58,6 @@ std::string get_unittest_resource_path(){
 }
 
 std::string get_training_path(){
-    //  Find the training data directory.
     Filesystem::Path base = Filesystem::application_install_path();
     Filesystem::Path path = base;
     for (size_t c = 0; c < 5; c++){

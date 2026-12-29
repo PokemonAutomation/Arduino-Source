@@ -1,4 +1,4 @@
-/*  Train Pokemon Name OCR
+/*  Fix Pokemon Name OCR
  *
  *  From: https://github.com/PokemonAutomation/
  *
@@ -8,33 +8,34 @@
 #include "Common/Cpp/Json/JsonArray.h"
 #include "Common/Cpp/Json/JsonObject.h"
 #include "CommonFramework/Tools/ProgramEnvironment.h"
-#include "CommonTools/OCR/OCR_TrainingTools.h"
+#include "CommonTools/OCR/OCR_FixSession.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "Pokemon/Resources/Pokemon_PokemonNames.h"
 #include "Pokemon/Resources/Pokemon_PokemonSlugs.h"
 #include "Pokemon_NameReader.h"
-#include "Pokemon_TrainPokemonOCR.h"
+#include "Pokemon_FixPokemonNameOCR.h"
 
 namespace PokemonAutomation{
 namespace Pokemon{
 
 
-TrainPokemonOCR_Descriptor::TrainPokemonOCR_Descriptor()
+FixPokemonNameOCR_Descriptor::FixPokemonNameOCR_Descriptor()
     : ComputerProgramDescriptor(
-        "PokemonSwSh:TrainPokemonNameOCR",
-        STRING_POKEMON, "Train " + STRING_POKEMON + " Name OCR",
+        "PokemonSwSh:FixPokemonNameOCR",
+        STRING_POKEMON, "Fix " + STRING_POKEMON + " Name OCR",
         "",
-        "Train " + STRING_POKEMON + " Name OCR",
+        "Run OCR on labeled screenshots of " + STRING_POKEMON + " names and save a dictionary "
+        "with the misread names added as extra spellings.",
         PanelQualityStanding::DEVELOPER
     )
 {}
 
 
 
-TrainPokemonOCR::TrainPokemonOCR()
+FixPokemonNameOCR::FixPokemonNameOCR()
     : DIRECTORY(
         false,
-        "<b>Training Data Directory:</b> (Relative to \"TrainingData/\")",
+        "<b>Labeled Screenshot Directory:</b> (Relative to \"TrainingData/\")",
         LockMode::LOCK_WHILE_RUNNING,
         "PokemonNameOCR/",
         "PokemonNameOCR/"
@@ -51,8 +52,8 @@ TrainPokemonOCR::TrainPokemonOCR()
 }
 
 
-void TrainPokemonOCR::program(ProgramEnvironment& env, CancellableScope& scope){
-    if (MODE == TrainOCRMode::GENERATE_BASELINE){
+void FixPokemonNameOCR::program(ProgramEnvironment& env, CancellableScope& scope){
+    if (MODE == FixOCRMode::GENERATE_BASELINE){
         for (int c = (int)Language::English; c < (int)Language::EndOfList; c++){
             Language language = (Language)c;
 
@@ -73,11 +74,11 @@ void TrainPokemonOCR::program(ProgramEnvironment& env, CancellableScope& scope){
     //  Keeping only the first candidate from Pokemon/PokemonNameOCR/ would mean to
     // break Pokémon having several names due to renaming
     //  https://bulbapedia.bulbagarden.net/wiki/List_of_Chinese_Pok%C3%A9mon_names#Changes
-    const std::string ocr_json_directory = MODE == TrainOCRMode::INCREMENTAL
+    const std::string ocr_json_directory = MODE == FixOCRMode::INCREMENTAL
         ? "Pokemon/PokemonNameOCR/"
         : "Pokemon/PokemonNameOCR-baseline/";
 
-    OCR::TrainingSession session(env.logger(), scope, DIRECTORY);
+    OCR::OCRFixSession session(env.logger(), scope, DIRECTORY);
     session.generate_large_dictionary(
         ocr_json_directory,
         "PokemonOCR-",
