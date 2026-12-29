@@ -7,6 +7,7 @@
 #ifndef PokemonAutomation_VideoPipeline_VideoOverlayWidget_H
 #define PokemonAutomation_VideoPipeline_VideoOverlayWidget_H
 
+#include <atomic>
 #include <QWidget>
 #include "Common/Cpp/Concurrency/SpinLock.h"
 #include "Common/Cpp/Concurrency/Watchdog.h"
@@ -64,7 +65,7 @@ private:
 
     virtual void resizeEvent(QResizeEvent* event) override;
     //  render video overlay, override QWidget::paintEvent()
-    virtual void paintEvent(QPaintEvent*) override;
+    virtual void paintEvent(QPaintEvent* event) override;
 
 
 private:
@@ -91,6 +92,14 @@ private:
     std::shared_ptr<const std::vector<OverlayText>> m_texts;
     std::shared_ptr<const std::vector<OverlayImage>> m_images;
     std::shared_ptr<const std::vector<OverlayLogLine>> m_log;
+    //  The stats as last drawn in full, and the most rows a paint of only part
+    //  of the stats box has drawn since. That part may show other stats.
+    std::vector<OverlayStatSnapshot> m_painted_stats;
+    size_t m_partial_stats_rows = 0;
+
+    //  Whether the boxes, text, images or log changed since the watchdog last
+    //  asked for a paint.
+    std::atomic<bool> m_content_changed;
 
     PeriodicStatsReporterI32 m_stats_paint;
 };

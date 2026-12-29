@@ -23,25 +23,31 @@ namespace PokemonAutomation{
 
 
 //  Render overlay stats.
+constexpr double STATS_ROW_HEIGHT = 0.025;
+
+QRect overlay_stats_rect(size_t stats, int width, int height){
+    int start_x = (int)(width * 0.78);
+    return QRect(
+        start_x,
+        0,
+        width - start_x,
+        (int)(height * (stats * STATS_ROW_HEIGHT + 0.02))
+    );
+}
+
 void render_overlay_stats(
     QPainter& painter, const std::vector<OverlayStatSnapshot>& lines,
     const QFont& font, int width, int height
 ){
     const double TEXT_SIZE = 0.018;
-    const double ROW_HEIGHT = 0.025;
 
     QColor box_color(10, 10, 10, 200);
     painter.setPen(box_color);
 
-    int start_x = (int)(width * 0.78);
+    const QRect box = overlay_stats_rect(lines.size(), width, height);
+    int start_x = box.x();
 
-    painter.fillRect(
-        start_x,
-        0,
-        width - start_x,
-        (int)(height * (lines.size() * ROW_HEIGHT + 0.02)),
-        box_color
-    );
+    painter.fillRect(box, box_color);
 
     size_t c = 0;
     for (const auto& stat : lines){
@@ -52,7 +58,7 @@ void render_overlay_stats(
         painter.setFont(text_font);
 
         int x = start_x + width * 0.01;
-        int y = height * ((c + 1) * ROW_HEIGHT + 0.005);
+        int y = height * ((c + 1) * STATS_ROW_HEIGHT + 0.005);
 
         painter.drawText(QPoint(x, y), QString::fromStdString(stat.text));
 
