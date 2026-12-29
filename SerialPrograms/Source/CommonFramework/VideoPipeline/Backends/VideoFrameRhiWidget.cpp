@@ -326,15 +326,18 @@ bool VideoFrameRhiWidget::upload_frame(QRhiResourceUpdateBatch* updates){
 //  deep-copy the whole plane into a fresh QByteArray every frame instead.
 //  upload_frame() alternates "m_stage_alternation" and resets "m_stage_plane"
 //  for each new frame.
-//      The description built from a QByteArray only takes a reference, and a
-//      batch keeps that reference until the pool hands the batch out again, at
-//      the next render()'s "nextResourceUpdateBatch()". Measured with Qt 6.10's
-//      Null backend over 300 frames: writing at that point never detached the
+//      The description built from a QByteArray only takes a reference, which Qt
+//      releases when the batch executes; on OpenGL the command buffer holds it
+//      until the frame's commands execute (per the review of #2051). What was
+//      measured with Qt 6.10's Null backend over 300 frames is the property
+//      this relies on: writing where the upload happens never detached the
 //      buffer, i.e. one set would suffice. The second set is kept so that no
 //      write can ever find the buffer referenced, whatever a future Qt does
-//      with the pool: a COW detach would silently reallocate every frame.
+//      with batches: a COW detach would silently reallocate every frame.
 //      Copying also de-pads the rows, so the upload stride is the texture's
 //      own tight row even when the source's "bytes_per_row" has padding.
+//      The buffers live as long as the widget: about 8 MiB at 1080p YUYV, and
+//      they only grow with the resolution, never shrink.
 void VideoFrameRhiWidget::upload_plane(
     QRhiResourceUpdateBatch* updates, QRhiTexture* texture,
     const void* data, size_t source_bytes_per_row, int rows
