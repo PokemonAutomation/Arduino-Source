@@ -90,8 +90,8 @@ public:
         return procon;
     }
 
-    // Return the current controller, or throw InvalidConnectionStateException if
-    // there is none.
+    //  Return the current controller, or throw InvalidConnectionStateException if
+    //  there is none.
     ProController& controller(){
         ProController* procon = controller_if_ready();
         if (procon == nullptr){

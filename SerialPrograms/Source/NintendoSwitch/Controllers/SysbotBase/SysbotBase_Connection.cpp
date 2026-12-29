@@ -40,7 +40,7 @@ using namespace std::chrono_literals;
 //  two '\n's, '\r' excluded). A peer that streams bytes without a '\n' can
 //  otherwise grow the receive buffer without bound; a line longer than this
 //  is discarded and the connection is aborted.
-constexpr size_t SBB_MAX_RECEIVE_LINE_BYTES = 65536; // 64 KiB
+constexpr size_t SBB_MAX_RECEIVE_LINE_BYTES = 65536; //  64 KiB
 
 
 
@@ -580,11 +580,11 @@ struct StallingServerListener : AbstractServerSocket::Listener{
 
 //  Verifies that the shutdown path's sends are bounded when the peer
 //  stops reading (audit: "non-reading server stalls shutdown"):
-//  - a write_data() with a 1-second deadline returns within a bounded
-//    time, and
+//    - a write_data() with a 1-second deadline returns within a bounded
+//      time, and
 //  - the destructor, which sends detachController with the same
-//    deadline, completes within a bounded time even while the peer is
-//    still stalling.
+//  deadline, completes within a bounded time even while the peer is
+//  still stalling.
 //  Before the fix both used unlimited sends and could hang shutdown
 //  for the whole TCP retransmission timeout (or forever, if the peer
 //  never errors the connection).
@@ -694,7 +694,7 @@ public:
                     //  bounded, even though the peer is still stalling.
                     if (error.empty()){
                         const auto d0 = std::chrono::steady_clock::now();
-                        conn.reset();  // The destructor runs here.
+                        conn.reset();   //  The destructor runs here.
                         const auto dtor_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
                             std::chrono::steady_clock::now() - d0
                         ).count();

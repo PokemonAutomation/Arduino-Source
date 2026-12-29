@@ -16,8 +16,8 @@ namespace Pokemon{
 
 namespace{
 
-// An entry of a story section, its index in the whole story list, and the
-// index of the first main story entry.
+//  An entry of a story section, its index in the whole story list, and the
+//  index of the first main story entry.
 struct AutoStoryIndexScenario{
     std::string name;
     bool main_story;
@@ -47,16 +47,16 @@ private:
     const AutoStoryIndexScenario m_scenario;
 };
 
-// A stand-in for a story segment or checkpoint: only its name is read.
+//  A stand-in for a story segment or checkpoint: only its name is read.
 struct NamedEntry{
     std::string label;
     std::string name() const{ return label; }
 };
 
 // A dropdown built from [begin, end) of a story list of two tutorial entries,
-// then two of the main story (which starts at index 2), as SV's lists are
-// laid out, and its (slug, label) entries: slugs are indices in the whole
-// list, not in the dropdown.
+//  then two of the main story (which starts at index 2), as SV's lists are
+//  laid out, and its (slug, label) entries: slugs are indices in the whole
+//  list, not in the dropdown.
 struct AutoStorySelectScenario{
     std::string name;
     size_t begin;
@@ -113,7 +113,7 @@ void add_index_tests(UnitTestDatabase& database){
             .expected = 3,
         },
         {
-            // SV: segment 10 is the first of the main story.
+            //  SV: segment 10 is the first of the main story.
             .name = "the first main story entry follows the tutorial",
             .main_story = true,
             .index_in_section = 0,
@@ -121,7 +121,7 @@ void add_index_tests(UnitTestDatabase& database){
             .expected = 10,
         },
         {
-            // SV: checkpoint 21 is the first of the main story.
+            //  SV: checkpoint 21 is the first of the main story.
             .name = "a later main story checkpoint",
             .main_story = true,
             .index_in_section = 5,

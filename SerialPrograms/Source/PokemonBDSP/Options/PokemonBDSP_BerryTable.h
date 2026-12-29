@@ -32,9 +32,9 @@ public:
     BerryTable(std::string label);
 
 
-    // Whether berry_slug is among the selected berries.
+    //  Whether berry_slug is among the selected berries.
     bool find_berry(const std::string& berry_slug) const;
-    // Return the berry slugs that the user has selected via the berry table UI.
+    //  Return the berry slugs that the user has selected via the berry table UI.
     std::vector<std::string> selected_berries() const;
 
     virtual std::vector<std::string> make_header() const;

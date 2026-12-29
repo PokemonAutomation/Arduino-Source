@@ -26,7 +26,7 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
     using namespace Pokemon;
 
-// The list of berries the Pastoria city berry npc offers.
+//  The list of berries the Pastoria city berry npc offers.
 const std::set<std::string> Pastoria_berry_list = {
     "occa-berry",
     "passho-berry",
@@ -120,14 +120,14 @@ void GiftBerryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
 
     while (true){
         env.console.log("Talking to berry npc.");
-        // Press ZL three times to advance dialog with npc
+        //  Press ZL three times to advance dialog with npc
         for (int i = 0; i < 3; i++){
             pbf_mash_button(context, BUTTON_ZL, 240ms);
             pbf_wait(context, 1200ms);
         }
         context.wait_for_all_requests();
 
-        // Read dialog box to check which berry it is
+        //  Read dialog box to check which berry it is
         ShortDialogDetector dialog_detector;
         // VideoOverlaySet set(env.console);
         // dialog_detector.make_overlays(set);
@@ -171,7 +171,7 @@ void GiftBerryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
             break;
         }
 
-        // Reset game:
+        //  Reset game:
         pbf_press_button(context, BUTTON_HOME, 80ms, GameSettings::instance().GAME_TO_HOME_DELAY0);
         if (!reset_game_from_home(env, env.console, context, ConsoleSettings::instance().TOLERATE_SYSTEM_UPDATE_MENU_FAST)){
             OperationFailedExceptionWithScreenshot::fire(

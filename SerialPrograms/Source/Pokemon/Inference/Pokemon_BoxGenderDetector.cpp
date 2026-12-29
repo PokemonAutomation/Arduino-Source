@@ -36,7 +36,7 @@ void BoxGenderDetector::make_overlays(VideoOverlaySet& items) const{
 StatsHuntGenderFilter BoxGenderDetector::detect(const ImageViewRGB32& screen) const{
     const auto region = extract_box_reference(screen, m_box);
 
-    // Retain only red pixels from region
+    //  Retain only red pixels from region
     const bool replace_color_within_range = false;
     const ImageRGB32 red_region = filter_rgb32_range(
         region,
@@ -44,7 +44,7 @@ StatsHuntGenderFilter BoxGenderDetector::detect(const ImageViewRGB32& screen) co
     );
     const size_t num_red_pixels = image_stats(red_region).count;
 
-    // Retain only blue pixels from region
+    //  Retain only blue pixels from region
     const ImageRGB32 blue_region = filter_rgb32_range(
         region,
         combine_rgb(0, 0, 180), combine_rgb(130, 130, 255), Color(0), replace_color_within_range

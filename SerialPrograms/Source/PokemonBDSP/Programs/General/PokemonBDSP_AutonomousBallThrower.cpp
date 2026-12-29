@@ -121,7 +121,7 @@ void AutonomousBallThrower::program(SingleSwitchProgramEnvironment& env, ProCont
                 env.console, context,
                 [](ProControllerContext& context){
                     while (true){
-                        //TODO edit here for what to do
+                        //  TODO edit here for what to do
                         //pbf_wait(context, 1000ms);
                         pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
                         pbf_press_dpad(context, DPAD_UP, 80ms, 1000ms);

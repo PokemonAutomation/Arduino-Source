@@ -142,7 +142,7 @@ bool OverworldTrigger::find_encounter(VideoStream& stream, ProControllerContext&
             for (size_t i = 0; i < move_down_times; ++i){
                 pbf_press_dpad(context, DPAD_DOWN, 160ms, change_pokemon_delay);
             }
-        }else if (location >= 1){ // for location 4 and 5
+        }else if (location >= 1){ //  for location 4 and 5
             const size_t move_down_times = 6 - location;
             for (size_t i = 0; i < move_down_times; ++i){
                 pbf_press_dpad(context, DPAD_UP, 160ms, change_pokemon_delay);

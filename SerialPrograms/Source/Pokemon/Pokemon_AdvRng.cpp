@@ -76,7 +76,7 @@ uint8_t gender_value_from_pid(uint32_t pid){
 }
 
 AdvGender gender_from_gender_value(uint8_t gender_value, int16_t threshold){
-    if (threshold < -1){ // genderless Pokemon
+    if (threshold < -1){ //  genderless Pokemon
         return AdvGender::Any;
     }
     return (gender_value <= threshold) ? AdvGender::Female : AdvGender::Male;
@@ -112,10 +112,10 @@ AdvAbility ability_slot_from_ability(
 uint8_t unown_form_from_pid(uint32_t pid){
     return (((pid & 0x3000000) >> 18) | ((pid & 0x30000) >> 12) | ((pid & 0x300) >> 6) | (pid & 0x3)) % 0x1c;
     // return (
-    //     (((pid >> 24) & 0x03) << 6) | 
-    //     (((pid >> 16) & 0x03) << 4) | 
-    //     (((pid >> 8) & 0x03) << 2) | 
-    //     (pid & 0x03)
+    //  (((pid >> 24) & 0x03) << 6) | 
+    //  (((pid >> 16) & 0x03) << 4) | 
+    //  (((pid >> 8) & 0x03) << 2) | 
+    //  (pid & 0x03)
     // ) % 28;
 }
 
@@ -211,7 +211,7 @@ AdvPokemonResult reroll_unown(uint8_t unownform, uint16_t seed, uint64_t advance
 
 uint8_t slot_number_from_roll(uint8_t roll, size_t size, bool super_rod){
     switch(size){
-        case 12:    // grass
+        case 12:    //  grass
         if (roll < 20){
            return 0;
         }else if(roll < 40){
@@ -238,7 +238,7 @@ uint8_t slot_number_from_roll(uint8_t roll, size_t size, bool super_rod){
            return 11;
         }
     case 5:     
-        if (super_rod){ // super rod
+        if (super_rod){ //  super rod
             if (roll < 40){
                return 0;
             }else if(roll < 80){
@@ -251,7 +251,7 @@ uint8_t slot_number_from_roll(uint8_t roll, size_t size, bool super_rod){
                return 4;
             }
         }else{
-            if (roll < 60){ // surfing and rock smash
+            if (roll < 60){ //  surfing and rock smash
                return 0;
             }else if(roll < 90){
                return 1;
@@ -263,7 +263,7 @@ uint8_t slot_number_from_roll(uint8_t roll, size_t size, bool super_rod){
                return 4;
             }
         }
-    case 3: // good rod
+    case 3: //  good rod
         if (roll < 60){
            return 0;
         }else if(roll < 80){
@@ -271,7 +271,7 @@ uint8_t slot_number_from_roll(uint8_t roll, size_t size, bool super_rod){
         }else{
            return 2;
         }
-    case 2: // old rod
+    case 2: //  old rod
         if (roll < 70){
            return 0;
         }else{
@@ -433,7 +433,7 @@ AdvIVs get_inherited_ivs(AdvRngState state){
 
     std::vector<uint8_t> stats_left = { 0, 1, 2, 3, 4, 5 };
 
-    AdvIVs inherited_ivs; // 0 -> not inherited, 1 -> from parent A, 2 -> from parent B
+    AdvIVs inherited_ivs; //  0 -> not inherited, 1 -> from parent A, 2 -> from parent B
 
     uint8_t stat_index = stats_left[inherited_index_0];
     inherited_ivs[stat_index] = parent_0 + 1;

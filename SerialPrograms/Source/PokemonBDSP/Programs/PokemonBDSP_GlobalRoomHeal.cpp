@@ -18,15 +18,15 @@ namespace PokemonBDSP{
 
 bool heal_by_global_room(VideoStream& stream, ProControllerContext& context){
     stream.overlay().add_log("Heal by Global Room", COLOR_WHITE);
-    // Go to union room menu.
+    //  Go to union room menu.
     const Milliseconds overworld_to_room_delay = 1000ms;
     pbf_press_button(context, BUTTON_Y, 80ms, overworld_to_room_delay);
 
-    // Go to global room.
+    //  Go to global room.
     pbf_press_dpad(context, DPAD_RIGHT, 80ms, 800ms);
 
-    // Press ZL until we are at:
-    // - "Would you like to enter the Global Room?" To select: "Yes" and other options.
+    //  Press ZL until we are at:
+    //    - "Would you like to enter the Global Room?" To select: "Yes" and other options.
     SelectionArrowFinder arrow(stream.overlay(), {0.50, 0.45, 0.20, 0.20}, COLOR_GREEN);
     int ret = run_until<ProControllerContext>(
         stream, context,
@@ -45,10 +45,10 @@ bool heal_by_global_room(VideoStream& stream, ProControllerContext& context){
         );
     }
 
-    // Select "Yes"
+    //  Select "Yes"
     pbf_press_button(context, BUTTON_ZL, 80ms, 1000ms);
     
-    // Then mash B to leave Union Room
+    //  Then mash B to leave Union Room
     pbf_mash_button(context, BUTTON_B, 3200ms);
 
     context.wait_for_all_requests();

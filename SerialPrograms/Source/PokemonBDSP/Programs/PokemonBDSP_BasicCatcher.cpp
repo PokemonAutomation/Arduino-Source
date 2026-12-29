@@ -96,7 +96,7 @@ CatchResults throw_balls(
 ){
     uint16_t balls_used = 0;
     while (true){
-        // Test code for checking catch outcome handling: if the wild pokemon fainted:
+        //  Test code for checking catch outcome handling: if the wild pokemon fainted:
 // #define TEST_WILD_POKEMON_FAINTED
 #ifdef TEST_WILD_POKEMON_FAINTED
         pbf_mash_button(context, BUTTON_ZL, 1000ms);
@@ -155,8 +155,8 @@ CatchResults throw_balls(
             continue;
         case 1:
             stream.log("BasicCatcher: End of battle detected.", COLOR_PURPLE);
-            // It's actually fainted or caught. The logic to find out which one
-            // is in basic_catcher().
+            //  It's actually fainted or caught. The logic to find out which one
+            //  is in basic_catcher().
             return {CatchResult::POKEMON_FAINTED, balls_used};
         case 2:
             return {CatchResult::OWN_FAINTED, balls_used};

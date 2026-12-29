@@ -60,11 +60,11 @@ PoffinCooker::PoffinCooker()
     PA_ADD_OPTION(MAX_COOK_ATTEMPTS);
 }
 
-bool turn = true; // True to turn clockwise, false to turn counter-clockwise
+bool turn = true; //  True to turn clockwise, false to turn counter-clockwise
 
-ImageFloatBox box(0.56, 0.724, 0.012, 0.024); // Create a box that contains both green and blue arrows that need to be detected
+ImageFloatBox box(0.56, 0.724, 0.012, 0.024); //  Create a box that contains both green and blue arrows that need to be detected
 
-void TurnClockwiseSlow(ProControllerContext& context){ // One turn of stirring poffin at slow speed (clockwise)
+void TurnClockwiseSlow(ProControllerContext& context){ //  One turn of stirring poffin at slow speed (clockwise)
     pbf_move_right_joystick(context, {0, -1}, 40ms, 0ms);
     pbf_move_right_joystick(context, {-0.586, -0.811}, 40ms, 0ms);
     pbf_move_right_joystick(context, {-0.953, -0.307}, 40ms, 0ms);
@@ -77,7 +77,7 @@ void TurnClockwiseSlow(ProControllerContext& context){ // One turn of stirring p
     pbf_move_right_joystick(context, {+0.583, -0.811}, 40ms, 0ms);
 }
 
-void TurnClockwiseFast(ProControllerContext& context){ // Same as above, but faster for the end of the cooking session
+void TurnClockwiseFast(ProControllerContext& context){ //  Same as above, but faster for the end of the cooking session
     pbf_move_right_joystick(context, {0, -1}, 40ms, 0ms);
     pbf_move_right_joystick(context, {-0.703, -0.709}, 40ms, 0ms);
     pbf_move_right_joystick(context, {-1, 0}, 40ms, 0ms);
@@ -89,7 +89,7 @@ void TurnClockwiseFast(ProControllerContext& context){ // Same as above, but fas
 }
 
 
-void TurnCounterClockwiseSlow(ProControllerContext& context){ // One turn of stirring poffin (counter-clockwise)
+void TurnCounterClockwiseSlow(ProControllerContext& context){ //  One turn of stirring poffin (counter-clockwise)
     pbf_move_right_joystick(context, {0, -1}, 40ms, 0ms);
     pbf_move_right_joystick(context, {+0.583, -0.811}, 40ms, 0ms);
     pbf_move_right_joystick(context, {+0.953, -0.307}, 40ms, 0ms);
@@ -102,7 +102,7 @@ void TurnCounterClockwiseSlow(ProControllerContext& context){ // One turn of sti
     pbf_move_right_joystick(context, {-0.586, -0.811}, 40ms, 0ms);
 }
 
-void TurnCounterClockwiseFast(ProControllerContext& context){ // Same as above, but faster for the end of the cooking session
+void TurnCounterClockwiseFast(ProControllerContext& context){ //  Same as above, but faster for the end of the cooking session
     pbf_move_right_joystick(context, {0, -1}, 40ms, 0ms);
     pbf_move_right_joystick(context, {+0.709, -0.709}, 40ms, 0ms);
     pbf_move_right_joystick(context, {+1, 0}, 40ms, 0ms);
@@ -132,7 +132,7 @@ void PoffinCooker::program(SingleSwitchProgramEnvironment& env, ProControllerCon
     for (uint16_t c = 0; c < MAX_COOK_ATTEMPTS; c++){
 
         env.log("Select the 4 berries to use");
-        // Select the first four berries to cook and confirm the selection.
+        //  Select the first four berries to cook and confirm the selection.
         pbf_press_button(context, BUTTON_A, 40ms, 400ms);
         pbf_press_dpad(context, DPAD_DOWN, 40ms, 400ms);
         pbf_press_button(context, BUTTON_A, 40ms, 400ms);
@@ -141,23 +141,23 @@ void PoffinCooker::program(SingleSwitchProgramEnvironment& env, ProControllerCon
         pbf_press_dpad(context, DPAD_DOWN, 40ms, 400ms);
         pbf_press_button(context, BUTTON_A, 40ms, 400ms);
         pbf_press_button(context, BUTTON_A, 40ms, 400ms);
-        pbf_mash_button(context, BUTTON_A, 1200ms); // Mash here to make sure the final button press isn't dropped
+        pbf_mash_button(context, BUTTON_A, 1200ms); //  Mash here to make sure the final button press isn't dropped
 
-        // Wait a bit less than 10 seconds for the cinematic to happen then cook.
+        //  Wait a bit less than 10 seconds for the cinematic to happen then cook.
         pbf_wait(context, 8400ms);
         context.wait_for_all_requests();
 
         env.log("Stir slowly for the first part");
         for (uint16_t d = 0; d < 79; d++){
-            // Capture the image on the screen
+            //  Capture the image on the screen
             VideoSnapshot screen = env.console.video().snapshot();
 
-            // Get the stats of the screen's image
+            //  Get the stats of the screen's image
             ImageStats IMGstats = image_stats(extract_box_reference(screen, box));
-            if (IMGstats.average.g > 170 && IMGstats.average.r < 125){ // Looking for the green arrow
+            if (IMGstats.average.g > 170 && IMGstats.average.r < 125){ //  Looking for the green arrow
                 turn = true;
             }
-            if (IMGstats.average.b > 170 && IMGstats.average.r < 125){ // Looking for the blue arrow
+            if (IMGstats.average.b > 170 && IMGstats.average.r < 125){ //  Looking for the blue arrow
                 turn = false;
             }
             if (turn){
@@ -169,15 +169,15 @@ void PoffinCooker::program(SingleSwitchProgramEnvironment& env, ProControllerCon
 
         env.log("Stir at full speed now");
         for (uint16_t d = 0; d < 70; d++){
-            // Capture the image on the screen
+            //  Capture the image on the screen
             VideoSnapshot screen = env.console.video().snapshot();
 
-            // Get the stats of the screen's image
+            //  Get the stats of the screen's image
             ImageStats IMGstats = image_stats(extract_box_reference(screen, box));
-            if (IMGstats.average.g > 170 && IMGstats.average.r < 125){ // Looking for the green arrow
+            if (IMGstats.average.g > 170 && IMGstats.average.r < 125){ //  Looking for the green arrow
                 turn = true;
             }
-            if (IMGstats.average.b > 170 && IMGstats.average.r < 125){ // Looking for the blue arrow
+            if (IMGstats.average.b > 170 && IMGstats.average.r < 125){ //  Looking for the blue arrow
                 turn = false;
             }
             if (turn){
@@ -187,7 +187,7 @@ void PoffinCooker::program(SingleSwitchProgramEnvironment& env, ProControllerCon
             }
         }
 
-        // Final animation when the cooking session is over
+        //  Final animation when the cooking session is over
         pbf_wait(context, 6000ms);
 
         if (c < MAX_COOK_ATTEMPTS - 1){

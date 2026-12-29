@@ -97,7 +97,7 @@ void increment_day_with_feedback(VideoStream& stream, ProControllerContext& cont
 
     context.wait_for_all_requests();
     // context.wait_for(Milliseconds(10000));
-    // we expect Date and Time to be highlighted
+    //  we expect Date and Time to be highlighted
     ImageFloatBox date_time_box(0.50, 0.58, 0.1, 0.02);
     // ImageFloatBox date_time_box(0.166, 0.495, 0.01, 0.08);
     ImageFloatBox other_box1(0.01, 0.7, 0.1, 0.02);
@@ -108,7 +108,7 @@ void increment_day_with_feedback(VideoStream& stream, ProControllerContext& cont
         Milliseconds(1000),
         {date_time_selected}
     );
-    if (ret < 0){  // failed to detect "Date and Time" being highlighted. 
+    if (ret < 0){   //  failed to detect "Date and Time" being highlighted. 
         auto_recovery(context);
         continue;
     }

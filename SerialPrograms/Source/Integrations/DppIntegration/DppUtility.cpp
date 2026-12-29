@@ -48,7 +48,7 @@ void Utility::log(const std::string& message, const std::string& identity, const
 }
 
 void Utility::get_user_counts(cluster& bot, const guild_create_t& event){
-    // Retrieve ID and exit early if we have already pulled members for this guild.
+    //  Retrieve ID and exit early if we have already pulled members for this guild.
     auto id = std::to_string(event.created.id);
     if (!user_counts.empty() && user_counts.count(id)){
         log("Users for " + event.created.name + " already initialized.", "get_user_counts()", ll_info);

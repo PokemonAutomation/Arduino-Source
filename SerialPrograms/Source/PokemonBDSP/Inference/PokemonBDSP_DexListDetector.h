@@ -23,8 +23,8 @@ enum class DexListCheck{
 };
 
 
-// The Pokedex list keeps the cursor row in the same place. 
-// Past either end of the list, there is just the blue background.
+//  The Pokedex list keeps the cursor row in the same place. 
+//  Past either end of the list, there is just the blue background.
 class DexListDetector : public StaticScreenDetector{
 public:
     DexListDetector(DexListCheck check, Color color = COLOR_CYAN);

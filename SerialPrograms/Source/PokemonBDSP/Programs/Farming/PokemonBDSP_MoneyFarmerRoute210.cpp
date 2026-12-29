@@ -272,13 +272,13 @@ void MoneyFarmerRoute210::check_pickup_items(
     ProControllerContext& context, const bool pickup_slots[6]
 ){
 
-    // Open menu
+    //  Open menu
     pbf_press_button(context, BUTTON_X, 80ms, 1000ms);
     
-    // Open Pokemon menu
+    //  Open Pokemon menu
     pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
     
-    // Loop over each pokemon that has Pickup according to the settings
+    //  Loop over each pokemon that has Pickup according to the settings
     int current_slot = 0;
     
     for (int slot = 0; slot < 6; slot++){
@@ -289,7 +289,7 @@ void MoneyFarmerRoute210::check_pickup_items(
                 pbf_press_dpad(context, DPAD_DOWN, 80ms, 50ms);
             }
             
-            // Select mon, go to held items, go to put into bag (or back if the mon has no item), then exit with B
+            //  Select mon, go to held items, go to put into bag (or back if the mon has no item), then exit with B
             pbf_press_button(context, BUTTON_A, 160ms, 200ms);
             
             pbf_press_dpad(context, DPAD_UP, 160ms, 50ms);
@@ -309,7 +309,7 @@ void MoneyFarmerRoute210::check_pickup_items(
         }
     };
     
-    // Exit the screen
+    //  Exit the screen
     pbf_mash_button(context, BUTTON_B, 2000ms);
 }
 
@@ -373,11 +373,11 @@ bool MoneyFarmerRoute210::heal_after_battle_and_return(
     uint8_t pp0[4], uint8_t pp1[4])
 {
     if (HEALING_METHOD == HealMethod::CelesticTown){
-        // Go to Celestic Town Pokecenter to heal the party.
+        //  Go to Celestic Town Pokecenter to heal the party.
         fly_to_center_heal_and_return(stream.logger(), context, pp0, pp1);
         return false;
     }else{
-        // Use Global Room to heal the party.
+        //  Use Global Room to heal the party.
         heal_by_global_room(stream, context);
 
         pp0[0] = MON0_MOVE1_PP;
@@ -423,7 +423,7 @@ void MoneyFarmerRoute210::program(SingleSwitchProgramEnvironment& env, ProContro
         MON1_MOVE4_PP,
     };
     
-    // Transform the slots selected as having mons with the Pickup ability into an array
+    //  Transform the slots selected as having mons with the Pickup ability into an array
     bool pickup_slots_selected[6] = {
         PICKUP_SLOT1,
         PICKUP_SLOT2,

@@ -61,12 +61,12 @@ DudunsparceFormDetector::DudunsparceFormDetector(VideoOverlay& overlay)
     , m_detected(0)
     , session(nullptr)
 {
-    // The input data for the ML model is created by cropping an 1080P frame from Switch
-    // The crop is at image[500:750, 1500:1750]. 
+    //  The input data for the ML model is created by cropping an 1080P frame from Switch
+    //  The crop is at image[500:750, 1500:1750]. 
     m_pixel_box_1080p = ImagePixelBox(1500, 500, 1750, 750);
     m_float_box = pixelbox_to_floatbox(1920, 1080, m_pixel_box_1080p);
 
-    // learned from ONN Runtime example: https://github.com/cassiebreviu/cpp-onnxruntime-resnet-console-app/blob/main/OnnxRuntimeResNet/OnnxRuntimeResNet.cpp
+    //  learned from ONN Runtime example: https://github.com/cassiebreviu/cpp-onnxruntime-resnet-console-app/blob/main/OnnxRuntimeResNet/OnnxRuntimeResNet.cpp
     session = Ort::Session(env, str_to_onnx_str(model_path).c_str(), Ort::SessionOptions{nullptr});
 }
 
@@ -78,7 +78,7 @@ bool DudunsparceFormDetector::process_frame(const ImageViewRGB32& frame, WallClo
     ImageViewRGB32 cropped_frame = (frame.height() == 1080) ? extract_box_reference(frame, m_pixel_box_1080p)
         : extract_box_reference(frame, m_float_box);
     cv::Mat cropped_mat = to_OpenCV_ref(cropped_frame);
-    cv::Mat resized_mat;  // resize to the shape for the ML model input
+    cv::Mat resized_mat;    //  resize to the shape for the ML model input
     cv::resize(cropped_mat, resized_mat, cv::Size(25, 25));
     cv::Mat resized_mat_gray;
     cv::cvtColor(resized_mat, resized_mat_gray, cv::COLOR_BGRA2GRAY);
@@ -88,7 +88,7 @@ bool DudunsparceFormDetector::process_frame(const ImageViewRGB32& frame, WallClo
     cv::Mat float_mat;
     resized_mat_gray.convertTo(float_mat, CV_32F, 1./255);
 
-    // ML stuff: prepare ML model input and output
+    //  ML stuff: prepare ML model input and output
     const std::array<int64_t, 3> inputShape = {1, 25, 25};
     const std::array<int64_t, 2> outputShape = {1, 3};
 

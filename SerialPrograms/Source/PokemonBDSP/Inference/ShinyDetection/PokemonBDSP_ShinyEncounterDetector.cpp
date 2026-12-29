@@ -84,15 +84,15 @@ bool ShinyEncounterTracker::process_frame(const VideoSnapshot& frame){
         throw UserSetupError(m_logger, "Video aspect ratio must be 16:9.");
     }
 
-    // End shiny detection when we reach the battle menu
+    //  End shiny detection when we reach the battle menu
     bool battle_menu = m_battle_menu.process_frame(frame);
     if (battle_menu){
         m_dialog_tracker.push_end(frame.timestamp);
         return true;
     }
 
-    // Use m_dialog_tracker to track dialog timings. Dialogs partitions the opening of a battle into:
-    // before anything -> wild pokemon animation -> player pokemon animation -> battle menu detected
+    //  Use m_dialog_tracker to track dialog timings. Dialogs partitions the opening of a battle into:
+    //  before anything -> wild pokemon animation -> player pokemon animation -> battle menu detected
     m_dialog_tracker.process_frame(frame);
 
     switch (m_dialog_tracker.encounter_state()){
@@ -275,7 +275,7 @@ void detect_shiny_battle(
     ShinyEncounterTracker tracker(stream.logger(), stream.overlay(), battle_type);
 
     std::unique_ptr<ShinySoundDetector> shiny_sound_detector;
-    std::vector<WallClock> shiny_sound_timestamps; // the times where shiny sound is detected
+    std::vector<WallClock> shiny_sound_timestamps; //  the times where shiny sound is detected
     
     if (use_shiny_sound){
         shiny_sound_detector = std::make_unique<ShinySoundDetector>(

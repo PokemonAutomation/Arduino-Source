@@ -129,7 +129,7 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
     bool have_candidate = false;
     Xorshift128State candidate;
     size_t candidate_blinks = 0;
-    double threshold = -1;    //  set once, as soon as enough blinks have been seen
+    double threshold = -1;  //  set once, as soon as enough blinks have been seen
 
     PokemonBlinkSolveResult confirmed;
     size_t confirmed_blinks = 0;

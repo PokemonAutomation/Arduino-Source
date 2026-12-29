@@ -66,10 +66,10 @@ void MenuCursorDetector::make_overlays(VideoOverlaySet& items) const{
     }
 }
 
-// After confirming the X menu, count the visible icons in the default layout.
-// The selected icon has a white border: require both its right and bottom edges
-// to have a higher average RGB sum than the nearby inner fill. Map one unique
-// selection to the unlocked layout; return UNKNOWN for missing or ambiguous selections.
+//  After confirming the X menu, count the visible icons in the default layout.
+//  The selected icon has a white border: require both its right and bottom edges
+//  to have a higher average RGB sum than the nearby inner fill. Map one unique
+//  selection to the unlocked layout; return UNKNOWN for missing or ambiguous selections.
 MenuCursorPosition MenuCursorDetector::detect(const ImageViewRGB32& screen, int* icon_count) const{
     if (icon_count != nullptr){
         *icon_count = 0;
@@ -92,15 +92,15 @@ MenuCursorPosition MenuCursorDetector::detect(const ImageViewRGB32& screen, int*
             empty_seen = true;
             continue;
         }
-        // Default layouts have no gaps. Do not infer a layout from an obscured menu.
+        //  Default layouts have no gaps. Do not infer a layout from an obscured menu.
         if (empty_seen){
             return MenuCursorPosition::UNKNOWN;
         }
         count++;
 
-        // Compare each border with nearby icon fill. Averaging RGB gives equal-weight
-        // grayscale brightness without requiring an absolute white or black value.
-        // Use right and bottom edges to avoid the NEW tags and most icon artwork.
+        //  Compare each border with nearby icon fill. Averaging RGB gives equal-weight
+        //  grayscale brightness without requiring an absolute white or black value.
+        //  Use right and bottom edges to avoid the NEW tags and most icon artwork.
         const double right = image_stats(extract_box_reference(screen,
             boxes.right)).average.sum();
         const double right_inside = image_stats(extract_box_reference(screen,
@@ -109,7 +109,7 @@ MenuCursorPosition MenuCursorDetector::detect(const ImageViewRGB32& screen, int*
             boxes.bottom)).average.sum();
         const double bottom_inside = image_stats(extract_box_reference(screen,
             boxes.bottom_inside)).average.sum();
-        // 36 summed RGB units equals 12 units of average grayscale brightness.
+        //  36 summed RGB units equals 12 units of average grayscale brightness.
         constexpr double SELECTION_BORDER_DELTA = 3 * 12;
         if (right - right_inside > SELECTION_BORDER_DELTA && bottom - bottom_inside > SELECTION_BORDER_DELTA){
             if (selected >= 0){
@@ -122,9 +122,9 @@ MenuCursorPosition MenuCursorDetector::detect(const ImageViewRGB32& screen, int*
         return MenuCursorPosition::UNKNOWN;
     }
 
-    // Options moves as story features unlock. Mystery Gift follows Options.
-    // Row count - 2 has count valid entries; zero-filled trailing entries are unused.
-    // The gap check and selection checks above ensure 0 <= selected < count (2-8).
+    //  Options moves as story features unlock. Mystery Gift follows Options.
+    //  Row count - 2 has count valid entries; zero-filled trailing entries are unused.
+    //  The gap check and selection checks above ensure 0 <= selected < count (2-8).
     static constexpr MenuCursorPosition LAYOUTS[7][8] = {
         {MenuCursorPosition::BAG, MenuCursorPosition::OPTIONS},
         {MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::OPTIONS},

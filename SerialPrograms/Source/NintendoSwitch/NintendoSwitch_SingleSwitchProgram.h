@@ -113,7 +113,7 @@ template <typename Instance>
 using SingleSwitchProgramWrapper = GameConsole::ConsoleProgramWrapper<Instance>;
 
 
-// Create a program PanelDescriptor
+//  Create a program PanelDescriptor
 template <typename Instance>
 std::unique_ptr<PanelDescriptor> make_SingleSwitchProgram(){
     return std::make_unique<SingleSwitchProgramWrapper<Instance>>();

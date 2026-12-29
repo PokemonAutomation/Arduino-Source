@@ -411,36 +411,36 @@ std::string get_joystick_direction(const JoystickPosition& position){
     std::string direction = "";
     if (position.x > 0){
         if (position.y < 0){
-            // right-down
+            //  right-down
             direction = "\u2198";
         }else if (position.y == 0){
-            // right
+            //  right
             direction = "\u2192";
-        }else{ // y < STICK_CENTER
-            // right-up
+        }else{ //  y < STICK_CENTER
+            //  right-up
             direction = "\u2197";
         }
     }else if (position.x == 0){
         if (position.y < 0){
-            // down
+            //  down
             direction = "\u2193";
         }else if (position.y == 0){
-            // neutral
+            //  neutral
             direction = "neutral";
-        }else{ // y < STICK_CENTER
-            // up
+        }else{ //  y < STICK_CENTER
+            //  up
             direction = "\u2191";
         }
 
-    }else{ // x < STICK_CENTER
+    }else{ //  x < STICK_CENTER
         if (position.y < 0){
-            // left-down
+            //  left-down
             direction = "\u2199";
         }else if (position.y == 0){
-            // left
+            //  left
             direction = "\u2190";
-        }else{ // y < STICK_CENTER
-            // left-up
+        }else{ //  y < STICK_CENTER
+            //  left-up
             direction = "\u2196";
         }
     }

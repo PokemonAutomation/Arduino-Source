@@ -100,10 +100,10 @@ enum class AdvShinyType{
 };
 
 enum class AdvRngMethod{
-    Method1, // egg normal
-    Method2, // egg split
-    Method3, // egg alternate
-    Method4, // egg mixed
+    Method1, //  egg normal
+    Method2, //  egg split
+    Method3, //  egg alternate
+    Method4, //  egg mixed
     Any
 };
 
@@ -188,37 +188,37 @@ struct AdvRngFilters{
     AdvRngMethod method;
 };
 
-// updates the AdvObservedPokemon with info from leveling up
-// assumes levels are earned sequentially
-// input EVs are the ones earned since the last level up, not the total
+//  updates the AdvObservedPokemon with info from leveling up
+//  assumes levels are earned sequentially
+//  input EVs are the ones earned since the last level up, not the total
 void level_up_observed_pokemon(AdvObservedPokemon& pokemon, const StatReads& newstats, const EVs& evyield);
 
-// returns the appropriate NatureAdjustments for an AdvNature
+//  returns the appropriate NatureAdjustments for an AdvNature
 Pokemon::NatureAdjustments nature_to_adjustment(AdvNature nature);
 
 Pokemon::AdvNature string_to_nature(const std::string& nature_string);
 std::string nature_to_string(const AdvNature& nature);
 
-// Forms of the same species (e.g. Unown letters) share a base slug.
-// Encounter slots carry the form-specific slug (e.g. "unown-b").
+//  Forms of the same species (e.g. Unown letters) share a base slug.
+//  Encounter slots carry the form-specific slug (e.g. "unown-b").
 std::string base_species_slug(const std::string& species);
 
-// Return true if an observed species is consistent with a candidate species.
-// Species with forms match by base slug, unless both sides name a specific form
+//  Return true if an observed species is consistent with a candidate species.
+//  Species with forms match by base slug, unless both sides name a specific form
 bool species_matches(const std::string& observed, const std::string& candidate);
 
 std::string gender_to_string(const AdvGender& gender);
 
 AdvGender gender_from_gender_value(uint8_t gender_value, int16_t threshold);
 
-// Returns the ability slot of an observed ability, based on the species
-// Returns AdvAbility::Any if the slot can't be determined
+//  Returns the ability slot of an observed ability, based on the species
+//  Returns AdvAbility::Any if the slot can't be determined
 AdvAbility ability_slot_from_ability(
     const std::string& observed_ability,
     const std::vector<std::string>& species_abilities
 );
 
-// returns search filters that correspond with observed stats
+//  returns search filters that correspond with observed stats
 AdvRngFilters observation_to_filters(const AdvObservedPokemon& observation, const BaseStats& basestats, AdvRngMethod method = AdvRngMethod::Method1);
 
 AdvPokemonResult egg_to_pokemon(

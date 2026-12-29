@@ -45,4 +45,4 @@ private:
 
 }
 }
-#endif // PokemonAutomation_NintendoSwitch_TurboMacro_H
+#endif //  PokemonAutomation_NintendoSwitch_TurboMacro_H

@@ -63,16 +63,16 @@ public:
     {}
 };
 
-// starting from Home screen, change the date to the desired date
-// then go back to the home screen
+//  starting from Home screen, change the date to the desired date
+//  then go back to the home screen
 void change_date(
     SingleSwitchProgramEnvironment& env, 
     ProControllerContext& context,
     const DateTime& date
 );
 
-// starting from home screen, ensure that the time is unsyced
-// i.e. confirm we can enter the Date change window
+//  starting from home screen, ensure that the time is unsyced
+//  i.e. confirm we can enter the Date change window
 void ensure_time_unsynced(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
 

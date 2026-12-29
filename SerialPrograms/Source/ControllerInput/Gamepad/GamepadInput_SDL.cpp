@@ -20,17 +20,17 @@ std::tuple<double, double> gamepad_stick(int x, int y){
     constexpr double joystick_max_positive = SDL_JOYSTICK_AXIS_MAX;
     constexpr double deadzone = 0.15;
 
-    // First normalize to [-1, 1]
+    //  First normalize to [-1, 1]
     double normalized_x = x / (x < 0 ? joystick_max_negative : joystick_max_positive);
     double normalized_y = y / (y < 0 ? joystick_max_negative : joystick_max_positive);
 
-    // Then apply a radial deadzone
+    //  Then apply a radial deadzone
     double magnitude = std::hypot(normalized_x, normalized_y);
     if (magnitude <= deadzone){
         return {0, 0};
     }
 
-    // Rescale to the full range outside the deadzone
+    //  Rescale to the full range outside the deadzone
     double output_magnitude = (std::min(magnitude, 1.0) - deadzone) / (1.0 - deadzone);
     double scale = output_magnitude / magnitude;
     return {normalized_x * scale, -normalized_y * scale};

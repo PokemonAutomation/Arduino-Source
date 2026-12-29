@@ -261,7 +261,7 @@ void home_to_date_time_Switch1_wired_feedback(
         }
 
         context.wait_for_all_requests();
-        // Should now be in System Settings, with System highlighted
+        //  Should now be in System Settings, with System highlighted
         ImageFloatBox system_setting_box(0.056, 0.74, 0.01, 0.1);
         ImageFloatBox other_setting1(0.04, 0.74, 0.01, 0.1);
         ImageFloatBox other_setting2(0.02, 0.74, 0.01, 0.1);
@@ -275,7 +275,7 @@ void home_to_date_time_Switch1_wired_feedback(
             },
             {system_setting_selected}
         );
-        if (ret < 0){  // failed to detect "System" being highlighted. press home and re-try
+        if (ret < 0){   //  failed to detect "System" being highlighted. press home and re-try
             stream.log(
                 "home_to_date_time_Switch1_wired_feedback: Failed to detect 'System' being highlighted. Re-try",
                 COLOR_YELLOW
@@ -306,15 +306,15 @@ void home_to_date_time_Switch1_wired_feedback(
             ssf_issue_scroll(context, SSF_SCROLL_DOWN, 24ms);
             // }
 
-            // only one ButtonA press since the program can self-recover if the button is dropped.
-            // furthermore, the program can't self-recover if a second button press is registered.
+            //  only one ButtonA press since the program can self-recover if the button is dropped.
+            //  furthermore, the program can't self-recover if a second button press is registered.
             ssf_press_button(context, BUTTON_A, 24ms, 48ms, 24ms);
         }
 
 
         context.wait_for_all_requests();
         context.wait_for(Milliseconds(300));
-        // we expect to be within "Date and Time", with "Synchronize Clock via Internet" being highlighted
+        //  we expect to be within "Date and Time", with "Synchronize Clock via Internet" being highlighted
         ImageFloatBox sync_clock_box(0.168, 0.185, 0.01, 0.1);
         ImageFloatBox other_setting3(0.1, 0.185, 0.01, 0.1);
         ImageFloatBox other_setting4(0.05, 0.185, 0.01, 0.1);
@@ -324,7 +324,7 @@ void home_to_date_time_Switch1_wired_feedback(
             Milliseconds(2000),
             {sync_clock_selected}
         );
-        if (ret < 0){  // failed to detect "Synchronize clock" being highlighted. press home and re-try
+        if (ret < 0){   //  failed to detect "Synchronize clock" being highlighted. press home and re-try
             stream.log(
                 "home_to_date_time_Switch1_wired_feedback: Failed to detect 'Synchronize clock' being highlighted. Re-try",
                 COLOR_YELLOW
@@ -406,7 +406,7 @@ void home_to_date_time_Switch1_wireless_feedback(
         }
 
         context.wait_for_all_requests();
-        // Should now be in System Settings, with System highlighted
+        //  Should now be in System Settings, with System highlighted
         ImageFloatBox system_setting_box(0.056, 0.74, 0.01, 0.1);
         ImageFloatBox other_setting1(0.04, 0.74, 0.01, 0.1);
         ImageFloatBox other_setting2(0.02, 0.74, 0.01, 0.1);
@@ -420,7 +420,7 @@ void home_to_date_time_Switch1_wireless_feedback(
             },
             {system_setting_selected}
         );
-        if (ret < 0){  // failed to detect "System" being highlighted. press home and re-try
+        if (ret < 0){   //  failed to detect "System" being highlighted. press home and re-try
             stream.log(
                 "home_to_date_time_Switch1_wireless_feedback: Failed to detect 'System' being highlighted. Re-try",
                 COLOR_YELLOW
@@ -445,13 +445,13 @@ void home_to_date_time_Switch1_wireless_feedback(
         ssf_issue_scroll(context, SSF_SCROLL_DOWN, unit);
         // }
 
-        // only one ButtonA press since the program can self-recover if the button is dropped.
-        // furthermore, the program can't self-recover if a second button press is registered.
+        //  only one ButtonA press since the program can self-recover if the button is dropped.
+        //  furthermore, the program can't self-recover if a second button press is registered.
         ssf_press_button(context, BUTTON_A, 360ms, 2*unit, unit);
 
         context.wait_for_all_requests();
         context.wait_for(Milliseconds(300));
-        // we expect to be within "Date and Time", with "Synchronize Clock via Internet" being highlighted
+        //  we expect to be within "Date and Time", with "Synchronize Clock via Internet" being highlighted
         ImageFloatBox sync_clock_box(0.168, 0.185, 0.01, 0.1);
         ImageFloatBox other_setting3(0.1, 0.185, 0.01, 0.1);
         ImageFloatBox other_setting4(0.05, 0.185, 0.01, 0.1);
@@ -461,7 +461,7 @@ void home_to_date_time_Switch1_wireless_feedback(
             Milliseconds(2000),
             {sync_clock_selected}
         );
-        if (ret < 0){  // failed to detect "Synchronize clock" being highlighted. press home and re-try
+        if (ret < 0){   //  failed to detect "Synchronize clock" being highlighted. press home and re-try
             stream.log(
                 "home_to_date_time_Switch1_wireless_feedback: Failed to detect 'Synchronize clock' being highlighted. Re-try",
                 COLOR_YELLOW
@@ -511,8 +511,8 @@ void home_to_date_time_Switch1_joycon_blind(JoyconContext& context, bool to_date
     Milliseconds tv = context->timing_variation();
     Milliseconds unit = 100ms + tv;
 
-    //From ControllerPerformanceClass::SerialPABotBase_Wireless
-    //as Joycon will only have that controller type
+    //  From ControllerPerformanceClass::SerialPABotBase_Wireless
+    //  as Joycon will only have that controller type
 
     pbf_move_joystick(context, {+1, 0}, unit, unit);
     pbf_move_joystick(context, {+1, 0}, unit, unit);
@@ -533,7 +533,7 @@ void home_to_date_time_Switch1_joycon_blind(JoyconContext& context, bool to_date
     pbf_move_joystick(context, {0, -1}, 2500ms, unit);
     pbf_move_joystick(context, {+1, 0}, 500ms, unit);
 
-    // To date/time
+    //  To date/time
     pbf_move_joystick(context, {0, -1}, unit, unit);
     pbf_move_joystick(context, {0, -1}, unit, unit);
     context.wait_for_all_requests();

@@ -83,7 +83,7 @@ void MultiConsoleProgramWidget::error(const std::string& message){
 
 
 void MultiConsoleProgramWidget::download_error(const std::string& message){
-    if (m_popup_is_open.exchange(true)){ // only show popups if one isn't already open
+    if (m_popup_is_open.exchange(true)){ //  only show popups if one isn't already open
         return;
     }
 

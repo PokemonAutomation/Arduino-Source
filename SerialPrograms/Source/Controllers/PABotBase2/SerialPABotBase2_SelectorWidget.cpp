@@ -36,7 +36,7 @@ bool filter_serial_port(const QSerialPortInfo& port){
     }
 
 #if defined(__APPLE__)
-    // exclude tty
+    //  exclude tty
     if (port.portName().startsWith("tty.")){
         return false;
     }
@@ -45,7 +45,7 @@ bool filter_serial_port(const QSerialPortInfo& port){
 #if defined(__linux__)
     const std::string path = port.systemLocation().toStdString();
 
-    // Exclude devices that don't have Read/Write access
+    //  Exclude devices that don't have Read/Write access
     if (!Filesystem::is_readable(Filesystem::Path(path)) ||
         !Filesystem::is_writable(Filesystem::Path(path))){
         return false;

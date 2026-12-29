@@ -176,7 +176,7 @@ bool ProController::run_string_command(Milliseconds duration, const std::string&
     if (dpad_directions != 0){
         auto position_iter = DPAD_POSITIONS.find(dpad_directions);
         if (position_iter == DPAD_POSITIONS.end()){
-            return false;  // invalid DPAD button combination
+            return false;   //  invalid DPAD button combination
         }
         state.dpad = position_iter->second;
     }

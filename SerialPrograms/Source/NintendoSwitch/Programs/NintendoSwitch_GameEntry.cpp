@@ -190,16 +190,16 @@ void close_game_from_home_blind(ConsoleHandle& console, ProControllerContext& co
     //  will fail and can kill a den for the autohosts.
 
     // this sequence will close the game from the home screen,
-    // regardless of whether the game is initially open or closed.
+    //  regardless of whether the game is initially open or closed.
 
                                                     // if game initially open.  |  if game initially closed
-    pbf_mash_button(context, BUTTON_X, 800ms);      // - Close game.            |  - does nothing
-    ssf_press_dpad_ptv(context, DPAD_DOWN);         // - Does nothing.          |  - moves selector away from the closed game to avoid opening it.
-    ssf_press_dpad_ptv(context, DPAD_DOWN);         // - Does nothing.          |  - Press Down a second time in case we drop one.
-    pbf_mash_button(context, BUTTON_A, 400ms);      // - Confirm close game.    |  - opens an app on the home screen (e.g. Online)
-    go_home(console, context);                      // - Does nothing.          |  - goes back to home screen.
+    pbf_mash_button(context, BUTTON_X, 800ms);      //  - Close game.            |  - does nothing
+    ssf_press_dpad_ptv(context, DPAD_DOWN);         //  - Does nothing.          |  - moves selector away from the closed game to avoid opening it.
+    ssf_press_dpad_ptv(context, DPAD_DOWN);         //  - Does nothing.          |  - Press Down a second time in case we drop one.
+    pbf_mash_button(context, BUTTON_A, 400ms);      //  - Confirm close game.    |  - opens an app on the home screen (e.g. Online)
+    go_home(console, context);                      //  - Does nothing.          |  - goes back to home screen.
 
-    // fail-safe against button drops and unexpected error messages.
+    //  fail-safe against button drops and unexpected error messages.
     pbf_mash_button(context, BUTTON_X, 400ms);
     pbf_mash_button(context, BUTTON_B, 2800ms);
 }
@@ -211,23 +211,23 @@ void close_game_from_home_blind(ConsoleHandle& console, JoyconContext& context){
     //  will fail and can kill a den for the autohosts.
 
     // this sequence will close the game from the home screen,
-    // regardless of whether the game is initially open or closed.
+    //  regardless of whether the game is initially open or closed.
 
                                                         // if game initially open.  |  if game initially closed
-    pbf_mash_button(context, BUTTON_X, 800ms);          // - Close game.            |  - does nothing
-    pbf_move_joystick(context, {0, -1}, 100ms, 10ms);   // - Does nothing.          |  - moves selector away from the closed game to avoid opening it.
-    pbf_move_joystick(context, {0, -1}, 100ms, 10ms);   // - Does nothing.          |  - Press Down a second time in case we drop one.
-    pbf_mash_button(context, BUTTON_A, 400ms);          // - Confirm close game.    |  - opens an app on the home screen (e.g. Online)
-    go_home(console, context);                          // - Does nothing.          |  - goes back to home screen.
+    pbf_mash_button(context, BUTTON_X, 800ms);          //  - Close game.            |  - does nothing
+    pbf_move_joystick(context, {0, -1}, 100ms, 10ms);   //  - Does nothing.          |  - moves selector away from the closed game to avoid opening it.
+    pbf_move_joystick(context, {0, -1}, 100ms, 10ms);   //  - Does nothing.          |  - Press Down a second time in case we drop one.
+    pbf_mash_button(context, BUTTON_A, 400ms);          //  - Confirm close game.    |  - opens an app on the home screen (e.g. Online)
+    go_home(console, context);                          //  - Does nothing.          |  - goes back to home screen.
 
-    // fail-safe against button drops and unexpected error messages.
+    //  fail-safe against button drops and unexpected error messages.
     pbf_mash_button(context, BUTTON_X, 400ms);
     pbf_mash_button(context, BUTTON_B, 2000ms);
 }
 
 template <typename ControllerContext>
 void close_game_from_home(ConsoleHandle& console, ControllerContext& context){
-    if (!console.video().snapshot()){  // no visual feedback available
+    if (!console.video().snapshot()){   //  no visual feedback available
         close_game_from_home_blind(console, context);
         return;
     }
@@ -236,7 +236,7 @@ void close_game_from_home(ConsoleHandle& console, ControllerContext& context){
     ensure_at_home(console, context);
 
     // this sequence will close the game from the home screen,
-    // regardless of whether the game is initially open or closed.
+    //  regardless of whether the game is initially open or closed.
     bool seen_close_game = false;
     size_t times_seen_home_before = 0;
     while (true){
@@ -256,34 +256,34 @@ void close_game_from_home(ConsoleHandle& console, ControllerContext& context){
         );
 
         switch(ret){
-        case 0: // close_game
+        case 0: //  close_game
             console.log("Detected close game menu.");
             //  Don't mash here since it might mash you back into the game.
 //            pbf_mash_button(context, BUTTON_A, ConsoleSettings::instance().CLOSE_GAME_DELAY);
             pbf_press_button(context, BUTTON_A, 160ms, ConsoleSettings::instance().CLOSE_GAME_DELAY);
             seen_close_game = true;
             continue;
-        case 1: // home
-            if (seen_close_game){ // successfully closed the game
+        case 1: //  home
+            if (seen_close_game){ //  successfully closed the game
                 return;
             }
 
-            if (times_seen_home_before == 0){  // Try closing the game
+            if (times_seen_home_before == 0){   //  Try closing the game
                 pbf_mash_button(context, BUTTON_X, 800ms);
                 times_seen_home_before++;
                 continue;
             }
 
-            if (times_seen_home_before == 1){  // The game not being selected can happen in Switch 2, when you touch the touchscreen on empty space on the Home screen.
+            if (times_seen_home_before == 1){ //  The game not being selected can happen in Switch 2, when you touch the touchscreen on empty space on the Home screen.
                 console.log("Failed to close game once. Either game is already closed, or the game is not selected.");
-                ssf_issue_scroll(context, DPAD_DOWN, 24ms);     // moving the DPAD/joystick will allow the selection to come back.
+                ssf_issue_scroll(context, DPAD_DOWN, 24ms); //  moving the DPAD/joystick will allow the selection to come back.
                 ssf_issue_scroll(context, DPAD_DOWN, 24ms);
                 ssf_issue_scroll(context, DPAD_DOWN, 24ms);
                 console.log("Click the Home button to ensure that current game is selected.");
-                pbf_press_button(context, BUTTON_HOME, 160ms, 500ms);  // clicking home ensures that the cursor is selected on the current game.
+                pbf_press_button(context, BUTTON_HOME, 160ms, 500ms); //  clicking home ensures that the cursor is selected on the current game.
                 go_home(console, context);
                 console.log("Try again to close the game.");
-                pbf_mash_button(context, BUTTON_X, 800ms);   // try again to close the game.
+                pbf_mash_button(context, BUTTON_X, 800ms); //  try again to close the game.
                 times_seen_home_before++;
                 continue;
             }
@@ -479,7 +479,7 @@ void start_game_from_home_blind(
         //  Mash your way into the game.
         pbf_mash_button(context, BUTTON_A, start_game_mash);
     }else{
-        pbf_press_button(context, BUTTON_A, 80ms, 1400ms);   //  Enter select user menu.
+        pbf_press_button(context, BUTTON_A, 80ms, 1400ms);  //  Enter select user menu.
         move_to_user(context, user_slot);
         ssf_press_button_ptv(context, BUTTON_A, 160ms); //  Enter game
 

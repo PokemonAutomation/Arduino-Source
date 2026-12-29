@@ -36,7 +36,7 @@ public:
     //  The pokemon must be able to run successfully with no trapping or run away failure.
     //
     //  exit_battle_time: number of ticks to wait for battle ends after pressing "Run" button.
-    //    If end of battle not detected in time, log the error but don't throw exception.
+    //  If end of battle not detected in time, log the error but don't throw exception.
     void run_away_due_to_error(Milliseconds exit_battle_time);
 
     //  Use shiny detection result and inference of pokemon species to determine whether
@@ -52,8 +52,8 @@ public:
 
 private:
     std::vector<EncounterResult> results(StandardEncounterDetection& encounter);
-    // Record the types of pokemon encountered into encounter stats.
-    // The stats are then logged.
+    //  Record the types of pokemon encountered into encounter stats.
+    //  The stats are then logged.
     void update_frequencies(StandardEncounterDetection& encounter);
 
 private:

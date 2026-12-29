@@ -47,10 +47,10 @@ bool PokemonForm::is_shiny() const {
 }
 
 PokemonFormDatabase::PokemonFormDatabase(){
-    // Load form map JSON
+    //  Load form map JSON
     const std::string form_display_map_path = RESOURCE_PATH() + "Pokemon/AllFormDisplayMap.json";
     JsonValue json = load_json_file(form_display_map_path);
-    // a map from form slug to list of tuples, where each tuple contains a form slug and a display name
+    //  a map from form slug to list of tuples, where each tuple contains a form slug and a display name
     JsonObject& form_displays = json.to_object_throw(form_display_map_path);
 
     const std::string no_shiny_pokemon_path = RESOURCE_PATH() + "Pokemon/SpecialPokemonWithNoShinyForm.txt";
@@ -69,7 +69,7 @@ PokemonFormDatabase::PokemonFormDatabase(){
         const std::string& species_display_name = get_pokemon_name(species_slug).display_name();
         const JsonArray* form_array = form_displays.get_array(species_slug);
         if (form_array == nullptr){
-            // there is a single form for this species
+            //  there is a single form for this species
             m_slug_to_form.emplace(species_slug, PokemonForm(species_slug, species_display_name, species_slug));
             std::string shiny_slug = species_slug + "-shiny";
             m_slug_to_form.emplace(shiny_slug, PokemonForm(shiny_slug, "Shiny " + species_display_name, species_slug));
@@ -81,7 +81,7 @@ PokemonFormDatabase::PokemonFormDatabase(){
         bool has_shiny_form = false;
         std::vector<std::map<std::string, PokemonForm>::const_iterator> forms;
         for (const auto& form : *form_array){
-            // form is a list of two elements, first the form slug name, second the display name
+            //  form is a list of two elements, first the form slug name, second the display name
             const JsonArray* form_ptr = form.to_array();
             if (form_ptr == nullptr){
                 throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "No [form_slug, display_name] format in form display map: " + species_slug);
@@ -102,11 +102,11 @@ PokemonFormDatabase::PokemonFormDatabase(){
             m_slugs.push_back(form_slug);
             forms.push_back(it);
         }
-        if (!has_shiny_form){ // if no explicit shiny form loaded, we build it our own
+        if (!has_shiny_form){ //  if no explicit shiny form loaded, we build it our own
             for (const auto& it: forms){
                 const auto& form = it->second;   
                 if (no_shiny_forms.find(form.m_slug) != no_shiny_forms.end()){
-                    continue; // this form has no shiny
+                    continue; //  this form has no shiny
                 }
                 std::string shiny_slug = form.m_slug + "-shiny";
                 m_slug_to_form.emplace(shiny_slug, PokemonForm(

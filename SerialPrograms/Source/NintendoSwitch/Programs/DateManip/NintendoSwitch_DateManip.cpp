@@ -211,7 +211,7 @@ void change_date(
         case 1:{
             env.log("Detected date change.");
 
-            // Set the date
+            //  Set the date
             VideoOverlaySet overlays(env.console.overlay());
             date_reader.make_overlays(overlays);
             date_reader.set_date(env.program_info(), env.console, context, date);

@@ -58,14 +58,14 @@ BoxSortingTable::BoxSortingTable(
     SortingRuleType default_dex_rule
 )
     : BoxSortingTableDatabaseHelper([&allowed_rules, default_dex_rule](){
-        // Build custom database from allowed rules
+        //  Build custom database from allowed rules
         const EnumDropdownDatabase<SortingRuleType>& full_db = SortingRuleType_Database();
         auto custom_db = std::make_shared<EnumDropdownDatabase<SortingRuleType>>();
 
         for (SortingRuleType rule : allowed_rules){
             const EnumEntry* entry = full_db.find(rule);
             if (entry != nullptr){
-                // Keep the client's existing "dex" setting on its default dex rule.
+                //  Keep the client's existing "dex" setting on its default dex rule.
                 custom_db->add(rule, rule == default_dex_rule ? "dex" : entry->slug, entry->display, entry->enabled);
             }
         }

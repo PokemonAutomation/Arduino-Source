@@ -175,7 +175,7 @@ private:
     DialogExpectation m_expectation;
 };
 
-} // namespace
+} //  namespace
 
 void add_tests_DialogDetector(UnitTestDatabase& database){
     static constexpr std::array<DialogCase, 6> CASES{{
@@ -191,6 +191,6 @@ void add_tests_DialogDetector(UnitTestDatabase& database){
     }
 }
 
-} // namespace PokemonBDSP
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonBDSP
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation

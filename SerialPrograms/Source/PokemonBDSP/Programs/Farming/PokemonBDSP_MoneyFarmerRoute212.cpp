@@ -264,11 +264,11 @@ bool MoneyFarmerRoute212::heal_after_battle_and_return(
     uint8_t pp[4])
 {
     if (HEALING_METHOD == HealMethod::Hearthome){
-        // Go to Hearthome City Pokecenter to heal the party.
+        //  Go to Hearthome City Pokecenter to heal the party.
         fly_to_center_heal_and_return(stream, context, pp);
         return false;
     }else{
-        // Use Global Room to heal the party.
+        //  Use Global Room to heal the party.
         heal_by_global_room(stream, context);
 
         pp[0] = MOVE1_PP;
@@ -316,11 +316,11 @@ void MoneyFarmerRoute212::program(SingleSwitchProgramEnvironment& env, ProContro
     if (START_LOCATION == StartLocation::Hearthome){
         heal_at_center_and_return(env.console, context, pp);
         need_to_charge = false;
-    }else{ // start location is the row above the rich couple
+    }else{ //  start location is the row above the rich couple
         if (HEALING_METHOD == HealMethod::GlobalRoom){
             heal_by_global_room(env.console, context);
         }
-        // Reset position to right most on the row above the rich couple
+        //  Reset position to right most on the row above the rich couple
         pbf_move_left_joystick(context, {+1, 0}, 1440ms, 0ms);
     }
 

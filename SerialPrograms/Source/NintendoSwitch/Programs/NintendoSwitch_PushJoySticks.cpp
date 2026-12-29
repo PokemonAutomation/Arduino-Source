@@ -85,7 +85,7 @@ PushJoySticks::PushJoySticks()
 }
 
 void PushJoySticks::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    // Determine which button to click based on the option
+    //  Determine which button to click based on the option
     Button button;
     switch (JOYCON_CLICK.current_value()){
         case 0:

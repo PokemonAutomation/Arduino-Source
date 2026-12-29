@@ -65,7 +65,7 @@ CommandRowWidget::CommandRowWidget(
         m_overlay_boxes->setChecked(session.overlay().enabled_boxes());
     }
     if (STATIC_GLOBALS.DEVELOPER_MODE){
-        m_overlay_text = overlays->addItem("Text");  //  Nothing uses text overlay yet.
+        m_overlay_text = overlays->addItem("Text"); //  Nothing uses text overlay yet.
         m_overlay_text->setChecked(session.overlay().enabled_text());
     }
     if (STATIC_GLOBALS.DEVELOPER_MODE){
