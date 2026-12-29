@@ -74,7 +74,7 @@ private:
 };
 
 void add_tests_PrizeSelectDetector(UnitTestDatabase& database){
-    //todo: gather test images for this detector
+    //  todo: gather test images for this detector
 }
 
 

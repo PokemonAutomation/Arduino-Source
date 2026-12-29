@@ -111,7 +111,7 @@ void ShinyHuntOverworld::program(SingleSwitchProgramEnvironment& env, ProControl
             break;
         }
 
-        //handle_encounter will wait for "POKEMON appeared!"
+        //  handle_encounter will wait for "POKEMON appeared!"
         bool encounter_shiny = handle_encounter(env.console, context, true);
         if (encounter_shiny){
             stats.shinies++;

@@ -18,11 +18,11 @@ namespace NintendoSwitch{
 namespace PokemonFRLG{
 
 TrainerCardDetector::TrainerCardDetector(Color color)
-    : m_box_tid_top(0.68125, 0.108413, 0.232692, 0.007212) // light blue (227, 255, 255)
+    : m_box_tid_top(0.68125, 0.108413, 0.232692, 0.007212) //  light blue (227, 255, 255)
     , m_box_tid_right(0.914904, 0.117067, 0.005769, 0.064904) 
-    , m_box_stripe_top(0.038942, 0.090384, 0.918269, 0.002885) // blue  (94, 177, 255)
+    , m_box_stripe_top(0.038942, 0.090384, 0.918269, 0.002885) //  blue  (94, 177, 255)
     , m_box_stripe_right(0.954808, 0.095432, 0.002885, 0.109615)
-    , m_box_border_top(0.051442, 0.040625, 0.895192, 0.003606) // gray (100, 100, 120)
+    , m_box_border_top(0.051442, 0.040625, 0.895192, 0.003606) //  gray (100, 100, 120)
     , m_box_border_right(0.968750, 0.075961, 0.002885, 0.848077)
 {}
 void TrainerCardDetector::make_overlays(VideoOverlaySet& items) const{

@@ -15,8 +15,8 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
-// Shinies have a bright yellow star symbol in their summary
-// additionally, the border in the screen is blue instead of purple
+//  Shinies have a bright yellow star symbol in their summary
+//  additionally, the border in the screen is blue instead of purple
 class ShinySymbolDetector{
 public:
     ShinySymbolDetector(Color color);

@@ -36,7 +36,7 @@ private:
     ImageFloatBox m_background_box;
 };
 
-// Watches for the player's Pokemon to disappear
+//  Watches for the player's Pokemon to disappear
 class BattleFaintWatcher : public DetectorToFinder<BattlePokemonDetector>{
 public:
     BattleFaintWatcher(Color color)
@@ -60,7 +60,7 @@ private:
     ImageFloatBox m_background_box;
 };
 
-// Watches for the opponent to disappear
+//  Watches for the opponent to disappear
 class BattleOpponentFaintWatcher : public DetectorToFinder<BattleOpponentDetector>{
 public:
     BattleOpponentFaintWatcher(Color color)

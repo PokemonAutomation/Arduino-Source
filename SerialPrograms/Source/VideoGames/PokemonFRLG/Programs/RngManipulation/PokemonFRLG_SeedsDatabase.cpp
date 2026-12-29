@@ -40,7 +40,7 @@ uint16_t parse_hex_seed(const std::string& text, const std::string& path){
     }
 }
 
-// Column names have the form "<Sound> / <Button Mode> / <Seed Button>"
+//  Column names have the form "<Sound> / <Button Mode> / <Seed Button>"
 void parse_column_name(
     const std::string& name, const std::string& path,
     SoundSetting& sound, std::string& button_mode, SeedButton& seed_button
@@ -131,8 +131,8 @@ SeedMatch SeedsDatabase::find_seed(uint16_t target_seed, SoundSetting sound, int
         if (column.sound != sound){
             continue;
         }
-        // Only the "Help" button mode is supported: seed lists for other button modes
-        // are almost entirely empty, and it is not exposed as a user setting.
+        //  Only the "Help" button mode is supported: seed lists for other button modes
+        //  are almost entirely empty, and it is not exposed as a user setting.
         if (column.button_mode != "Help"){
             continue;
         }

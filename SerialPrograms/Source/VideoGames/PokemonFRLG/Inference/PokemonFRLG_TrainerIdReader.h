@@ -30,7 +30,7 @@ public:
 
     void make_overlays(VideoOverlaySet &items) const;
 
-    // Reads the Trainer ID on the Trainer Card
+    //  Reads the Trainer ID on the Trainer Card
     uint16_t read_tid(
         Logger& logger, Language language, const ImageViewRGB32& frame
     );
@@ -46,8 +46,8 @@ private:
 
 void add_tests_TrainerIdReader(UnitTestDatabase& database);
 
-} // namespace PokemonFRLG
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonFRLG
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation
 #endif
 

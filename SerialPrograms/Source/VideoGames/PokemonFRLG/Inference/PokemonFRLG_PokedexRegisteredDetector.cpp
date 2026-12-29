@@ -53,12 +53,12 @@ PokedexRegisteredDetector::PokedexRegisteredDetector(
 
 void PokedexRegisteredDetector::make_overlays(VideoOverlaySet& items) const{
     const BoxOption& GAME_BOX = GameSettings::instance().GAME_BOX;
-    items.add(m_color, GAME_BOX.inner_to_outer(m_box));           // White "A" button prompt
-    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_top_box));     // Green RGB(189, 205,   0)
-    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_header_box));  // White
-    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_divider_box)); // Brown RGB(136, 100,  38)
-    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_body_box));    // Beige RGB(255, 245, 204)
-    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_bottom_box));  // Green
+    items.add(m_color, GAME_BOX.inner_to_outer(m_box));             //  White "A" button prompt
+    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_top_box));       //  Green RGB(189, 205,   0)
+    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_header_box));    //  White
+    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_divider_box)); //  Brown RGB(136, 100,  38)
+    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_body_box));      //  Beige RGB(255, 245, 204)
+    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_bottom_box));    //  Green
 }
 
 bool PokedexRegisteredDetector::detect(const ImageViewRGB32& screen){

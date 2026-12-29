@@ -84,32 +84,32 @@ PickupFarmer::PickupFarmer()
     , MAX_ENCOUNTERS(
         "<b>Max Encounters to Defeat:</b><br>Set to 0 to continue indefinitely.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        0, 0 // default, min
+        0, 0 //  default, min
     )
     , BATTLES_PER_ITEM_CHECK(
         "<b>Number of battles between item checks:</b><br>",
         LockMode::LOCK_WHILE_RUNNING,
-        10, 1 // default, min
+        10, 1 //  default, min
     )
     , PREVENT_EVOLUTION(
         "<b>Prevent " + Pokemon::STRING_POKEMON + " from evolving</b>",
         LockMode::LOCK_WHILE_RUNNING, 
-        false // default
+        false //  default
     )
     , STOP_ON_MOVE_LEARN(
         "<b>Quit when a new move is learned</b><br>Stop this program when a new move is learned. If unchecked, new moves will not be learned.",
         LockMode::LOCK_WHILE_RUNNING, 
-        false // default
+        false //  default
     )
     , IGNORE_SHINIES(
         "<b>Ignore shinies</b><br>Do not stop the program when a wild shiny is encountered.",
         LockMode::LOCK_WHILE_RUNNING, 
-        false // default
+        false //  default
     )
     , TAKE_VIDEO(
         "<b>Take Video:</b><br>Record a video when the shiny is found.", 
         LockMode::UNLOCK_WHILE_RUNNING, 
-        true // default
+        true //  default
     )
     , GO_HOME_WHEN_DONE(true)
     , NOTIFICATION_SHINY(
@@ -139,11 +139,11 @@ namespace{
 
 void walk_to_route1(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     env.log("Walking to Route 1.");
-    // left a couple of steps
+    //  left a couple of steps
     pbf_move_left_joystick(context, {-1, 0}, 800ms, 100ms);
-    // down to the tall grass
+    //  down to the tall grass
     pbf_move_left_joystick(context, {0, -1}, 5200ms, 100ms);
-    // left and up to the corner
+    //  left and up to the corner
     pbf_move_left_joystick(context, {-1, 0}, 900ms, 100ms);
     pbf_move_left_joystick(context, {0, +1}, 900ms, 900ms);
     context.wait_for_all_requests();
@@ -151,17 +151,17 @@ void walk_to_route1(SingleSwitchProgramEnvironment& env, ProControllerContext& c
 
 void walk_to_route22(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     env.log("Walking to Route 22.");
-    // left a few steps
+    //  left a few steps
     pbf_move_left_joystick(context, {-1, 0}, 900ms, 200ms);
-    // up to the bush
+    //  up to the bush
     pbf_move_left_joystick(context, {0, +1}, 2300ms, 200ms);
-    // left to the trees
+    //  left to the trees
     pbf_move_left_joystick(context, {-1, 0}, 7800ms, 200ms);
-    // down and over the ledge
+    //  down and over the ledge
     pbf_move_left_joystick(context, {0, -1}, 3000ms, 200ms);
-    // left a couple of steps
+    //  left a couple of steps
     pbf_move_left_joystick(context, {-1, 0}, 600ms, 200ms);
-    // up to into the grass
+    //  up to into the grass
     pbf_move_left_joystick(context, {0, +1}, 1500ms, 500ms);
     context.wait_for_all_requests();
 }
@@ -169,11 +169,11 @@ void walk_to_route22(SingleSwitchProgramEnvironment& env, ProControllerContext& 
 void take_pickup_items(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     env.log("Collecting items from party.");
     open_party_menu_from_overworld(env.console, context);
-    pbf_move_left_joystick(context, {+1, 0}, 200ms, 300ms); // move to slot 2
+    pbf_move_left_joystick(context, {+1, 0}, 200ms, 300ms); //  move to slot 2
 
     PartySelectionWatcher selection_open(COLOR_RED);
     int ret;
-    // take items from positions 2-5. This works even if they haven't picked up an item
+    //  take items from positions 2-5. This works even if they haven't picked up an item
     for(int i = 2; i <= 5; i++){
         context.wait_for_all_requests();
         ret = run_until<ProControllerContext>(
@@ -198,13 +198,13 @@ void take_pickup_items(SingleSwitchProgramEnvironment& env, ProControllerContext
         pbf_press_button(context, BUTTON_A, 200ms, 300ms);
         pbf_move_left_joystick(context, {0, -1}, 200ms, 300ms);
     }
-    // close the start menu
+    //  close the start menu
     pbf_press_button(context, BUTTON_B, 200ms, 300ms);
     pbf_press_button(context, BUTTON_B, 200ms, 800ms);
     close_start_menu(env.console, context);
 }
 
-} // namespace
+} //  namespace
 
 
 void PickupFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
@@ -279,7 +279,7 @@ void PickupFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCon
                         env.console
                     );
                 }
-                // exit a menu in case there is one open
+                //  exit a menu in case there is one open
                 pbf_mash_button(context, BUTTON_B, 1000ms);
                 continue;
             }else{
@@ -310,11 +310,11 @@ void PickupFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCon
             BattleResult ret2 = spam_first_move(env.console, context);
             if (ret2 == BattleResult::playerfainted){
                 stats.times_fainted++;
-                out_of_pp = true; // triggers a healing trip
+                out_of_pp = true; //  triggers a healing trip
                 //TODO: handle exiting the battle in case the player can't escape (due to low speed stat)
                 pbf_mash_button(context, BUTTON_B, 5000ms);
                 context.wait_for_all_requests();
-            }else if (ret2 == BattleResult::unknown){ // battle fled (no EV gain)
+            }else if (ret2 == BattleResult::unknown){ //  battle fled (no EV gain)
                 // continue;
             }else if (ret2 == BattleResult::outofpp){
                 out_of_pp = true;

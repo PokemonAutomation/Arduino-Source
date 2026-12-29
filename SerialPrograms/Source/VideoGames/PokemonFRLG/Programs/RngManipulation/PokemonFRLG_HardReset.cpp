@@ -56,7 +56,7 @@ void rng_reset_and_return_home(
     Milliseconds& launch_delay,
     uint8_t user_slot
 ){
-    // close the game
+    //  close the game
     go_home(console, context);
     close_game_from_home(console, context);
 
@@ -77,7 +77,7 @@ void rng_reset_and_return_home(
         CheckOnlineWatcher check_online(COLOR_CYAN);
         BlackScreenWatcher black_screen(COLOR_BLUE, {0.1, 0.15, 0.8, 0.7});
 
-        // first, get to the user select screen
+        //  first, get to the user select screen
         context.wait_for_all_requests();
         int ret2 = wait_until(
             console, context,
@@ -127,22 +127,22 @@ void rng_reset_and_return_home(
 
         context.wait_for_all_requests();
 
-        // By this point, the user selection menu is open with the desired profile selected, and the game hasn't yet been started.
-        // OR the Switch only has one user, so the game will open directly from the Home screen
-        // Everything up to this point has not been time-sensitive.
+        //  By this point, the user selection menu is open with the desired profile selected, and the game hasn't yet been started.
+        //  OR the Switch only has one user, so the game will open directly from the Home screen
+        //  Everything up to this point has not been time-sensitive.
         // Waiting for all requests and using inference should be avoided for any button presses that happen *while the game is open*, 
-        // but we can make sure we've gotten back to the home screen and pause there
+        //  but we can make sure we've gotten back to the home screen and pause there
 
         if (update_popup){
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             pbf_press_dpad(context, DPAD_UP, 40ms, 0ms);
         }
-        // Preserve startup seen before HOME: the later watcher may only see HOME.
+        //  Preserve startup seen before HOME: the later watcher may only see HOME.
         bool black_screen_detected = start_game_and_wait(console, context, launch_delay);
         pbf_press_button(context, BUTTON_HOME, 200ms, 1800ms);
 
         while(current_time() < deadline){
-            // make sure a black screen appeared as a result of the button presses
+            //  make sure a black screen appeared as a result of the button presses
             // if a popup appears, flag that it happened even if it gets closed by the home button press
             int ret3 = wait_until(
                 console, context,
@@ -162,7 +162,7 @@ void rng_reset_and_return_home(
 
             context.wait_for_all_requests();
 
-            // make sure we're back at the home screen. Otherwise, handle any undesired states
+            //  make sure we're back at the home screen. Otherwise, handle any undesired states
             int ret4 = wait_until(
                 console, context,
                 std::chrono::seconds(10),
@@ -180,8 +180,8 @@ void rng_reset_and_return_home(
                     return;
                 }else{
                     console.log("Detected Home screen, but no black screen. Trying again from the beginning...", COLOR_BLUE);
-                    launch_delay += 50ms; // bump this up in case it was too short
-                    break; // back to the outer loop
+                    launch_delay += 50ms; //  bump this up in case it was too short
+                    break; //  back to the outer loop
                 }
                 return;
             case 1:
@@ -199,7 +199,7 @@ void rng_reset_and_return_home(
             default:
                 console.log("rng_start_game_and_return_home(): No recognizable state after 10 seconds.", COLOR_RED);
                 pbf_press_button(context, BUTTON_HOME, 160ms, 840ms);
-                break; // back to outer loop
+                break; //  back to outer loop
             }
 
             break;
@@ -223,8 +223,8 @@ void reset_and_perform_blind_sequence(
     rng_reset_and_return_home(console, context, launch_delay, profile); 
     ConsoleType console_type = console.state().console_type();
 
-    // attempt to resume the game and perform the blind sequence
-    // by this point, the license check should be over, so we don't need to worry about it when resuming the game
+    //  attempt to resume the game and perform the blind sequence
+    //  by this point, the license check should be over, so we don't need to worry about it when resuming the game
     uint8_t attempts = 0;
     while(true){
         if (attempts >= 5){
@@ -237,7 +237,7 @@ void reset_and_perform_blind_sequence(
         console.log("Starting blind button presses...");
         UpdateMenuWatcher update_detector(console);
         StartGameUserSelectWatcher user_selection_detector(console);
-        // any other fail conditions should be added here
+        //  any other fail conditions should be added here
         context.wait_for_all_requests();
         int ret = run_until<ProControllerContext>(
             console, context,
@@ -273,7 +273,7 @@ void reset_and_detect_copyright_text(ConsoleHandle& console, ProControllerContex
     go_home(console, context);
     close_game_from_home(console, context);
     rng_start_game_and_return_home(console, context, uint8_t(0), profile);
-    pbf_wait(context, 200ms); // add an extra delay to try to ensure the game doesn't fail to launch
+    pbf_wait(context, 200ms); //  add an extra delay to try to ensure the game doesn't fail to launch
     go_home(console, context);
 
     uint8_t attempts = 0;
@@ -319,7 +319,7 @@ void reset_and_detect_copyright_text(ConsoleHandle& console, ProControllerContex
             ret2 = wait_until(
                 console, context, 10000ms,
                 {copyright_detector },
-                1ms // catch black screen as quickly as possible
+                1ms //  catch black screen as quickly as possible
             );
             if (ret2 < 0){
                 OperationFailedExceptionWithScreenshot::fire(

@@ -34,8 +34,8 @@ public:
     OCR::LanguageOCROption LANGUAGE;
 };
 
-} // namespace PokemonFRLG
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonFRLG
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation
 #endif
 

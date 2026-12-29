@@ -29,7 +29,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
-static const int64_t FIXED_SEED_OFFSET = -845;              // ms, approximate
+static const int64_t FIXED_SEED_OFFSET = -845;              //  ms, approximate
 static const uint64_t CONTINUE_SCREEN_FRAMES = 200;
 
 ParentIVsRow::ParentIVsRow(int index, std::string&& label)
@@ -187,7 +187,7 @@ EggRng::EggRng()
     , HELD_ADVANCES(
         "<b>Held Advances:</b><br>The total number of RNG advances for your held target.",
         LockMode::LOCK_WHILE_RUNNING,
-        10000, 500, 1000000000 // default, min
+        10000, 500, 1000000000 //  default, min
         )
     , m_pickup_settings("Pickup Frame Settings")
     , PICKUP_SEED(
@@ -199,14 +199,14 @@ EggRng::EggRng()
     , PICKUP_ADVANCES(
         "<b>Pickup Advances:</b><br>The total number of RNG advances for your pickup target.",
         LockMode::LOCK_WHILE_RUNNING,
-        10000, 700, 1000000000 // default, min
+        10000, 700, 1000000000 //  default, min
         )
     , m_program_settings("Program Settings")
     , SEED_RADIUS(
         "<b>Nearby Seed Radius:</b><br>"
         "The number of nearby seeds on each side of the target to search when identifying which seed was hit.",
         LockMode::LOCK_WHILE_RUNNING,
-        5, 1 // default, min
+        5, 1 //  default, min
         )
     , STARTING_POINT(
         "<b>Starting Point:</b>",
@@ -222,38 +222,38 @@ EggRng::EggRng()
         "<b>Use Rock Smash:</b><br>"
         "When checked, the boulder on the beach will be smashed to prevent RNG noise.",
         LockMode::LOCK_WHILE_RUNNING,
-        true // default
+        true //  default
         )
     , MAX_RESETS(
         "<b>Max Resets:</b>",
         LockMode::UNLOCK_WHILE_RUNNING,
-        400, 0 // default, min
+        400, 0 //  default, min
         )
     , MAX_RARE_CANDIES(
         "<b>Max Rare Candies:</b><br>"
         "The number of rare candies in your bag. Make sure these are at the top position of the bag.<br>"
         "Rare candies used during calibration will be restored after resetting.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        0, 0, 999 // default, min, max
+        0, 0, 999 //  default, min, max
         )
     , MAX_BALL_THROWS(
         "<b>Max Balls Thrown:</b><br>"
         "The number of " + STRING_POKEBALL + "s in your bag to attempt to throw. Make sure these are at the top position of the bag.<br>"
                                 "Balls thrown during calibration will be restored after resetting.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        20, 2, 999 // default, min, max
+        20, 2, 999 //  default, min, max
         )
     , PROFILE(
         "<b>User Profile Position:</b><br>"
         "The position, from left to right, of the Switch profile with the FRLG save you'd like to use.<br>"
         "If this is set to 0, Switch 1 defaults to the last-used profile, while Switch 2 defaults to the first profile (position 1)",
         LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 8 // default, min, max
+        0, 0, 8 //  default, min, max
         )
     , TAKE_VIDEO(
         "<b>Take Video:</b><br>Record a video when the shiny is found.",
         LockMode::LOCK_WHILE_RUNNING,
-        true // default
+        true //  default
         )
     , GO_HOME_WHEN_DONE(true)
     , NOTIFICATION_SHINY(
@@ -394,7 +394,7 @@ bool EggRng::reset_and_check_seed(
         FIXED_SEED_OFFSET
     );
 
-    // Step 1: reset and perform blind sequence
+    //  Step 1: reset and perform blind sequence
     env.log("Resetting Game...");
     reset_and_perform_blind_sequence(
         env.console, context, LANGUAGE, target,
@@ -410,11 +410,11 @@ bool EggRng::reset_and_check_seed(
         HELD_CALIBRATION.set_calibrations(calibrations);
     }
 
-    // grab a timestamp after the blind button presses are over
-    // this is used for estimating what advances wild encounters and test pickups occur on
+    //  grab a timestamp after the blind button presses are over
+    //  this is used for estimating what advances wild encounters and test pickups occur on
     timestamp = current_time(); //
 
-    // Step 2: walk to the pond
+    //  Step 2: walk to the pond
     if (pickup_frame){
         walk_from_daycare_man_to_pond(env.console, context);
     }else{
@@ -439,7 +439,7 @@ bool EggRng::reset_and_check_seed(
         walk_from_daycare_to_pond(env.console, context);
     }
 
-    // Step 3: Catch a wild encounter and use it to determine the current seed
+    //  Step 3: Catch a wild encounter and use it to determine the current seed
     AdvObservedPokemon pokemon;
     const RngStats* species_stats = nullptr;
     AdvRngFilters filters;
@@ -459,8 +459,8 @@ bool EggRng::reset_and_check_seed(
         return false;
     }
 
-    // For the wild step we only need to confirm the correct seed was hit; advance timing is
-    // irrelevant and wild_history is largely unused, so result_determined just checks same_seeds.
+    //  For the wild step we only need to confirm the correct seed was hit; advance timing is
+    //  irrelevant and wild_history is largely unused, so result_determined just checks same_seeds.
     std::vector<AdvRngState> search_hits = refine_calibration_with_rare_candy(
         env, context, LANGUAGE, pokemon, filters, species_stats->base_stats,
         wild_uncertain_history, wild_history, calibrations,
@@ -529,10 +529,10 @@ bool EggRng::held_frame_check(
         previously_hit_held_frame ? 4 
         : get_advances_radius(env.console, held_calibration_history, INITIAL_ADVANCES_RADIUS);
 
-    pbf_mash_button(context, BUTTON_B, 5000ms); // return to overworld
+    pbf_mash_button(context, BUTTON_B, 5000ms); //  return to overworld
     walk_from_pond_to_daycare_man(env.console, context);
 
-    // decide if it's a good idea to save and commit to this held frame
+    //  decide if it's a good idea to save and commit to this held frame
     bool locked_in = false;
     if (previously_hit_held_frame && (current_seed == TARGET_HELD_SEED)){
         if (ROCK_SMASH){
@@ -544,23 +544,23 @@ bool EggRng::held_frame_check(
         locked_in = true;
     }
 
-    // collect and hatch egg
+    //  collect and hatch egg
     egg_pickup(env.console, context);
     WallDuration elapsed = current_time() - timestamp;
-    pbf_press_button(context, BUTTON_MINUS, 200ms, 800ms); // hop on bike
+    pbf_press_button(context, BUTTON_MINUS, 200ms, 800ms); //  hop on bike
     hatch_daycare_egg(env.console, context);
     shiny_found = shiny_check_summary(env.console, context);
     if (shiny_found){
         return true;
     }
 
-    // read stats
+    //  read stats
     AdvObservedPokemon observed_egg = read_summary(env.console, context, LANGUAGE);
     observed_egg.level[0] = 5;
     AdvRngFilters filters = observation_to_filters(observed_egg, EGG_STATS.base_stats, AdvRngMethod::Any);
     RNG_FILTERS.set(filters);
 
-    // narrow down possible hits 
+    //  narrow down possible hits 
     auto elapsed_ms = std::chrono::duration_cast<Milliseconds>(elapsed);
     uint64_t advances_estimate = uint64_t(HELD_ADVANCES + 2 * elapsed_ms.count() / FRLG_FRAME_DURATION);
     env.log("Test pickup advances estimate: " + std::to_string(advances_estimate));    
@@ -659,24 +659,24 @@ bool EggRng::pickup_frame_check(
 
     uint64_t advances_radius = get_advances_radius(env.console, pickup_calibration_history, INITIAL_ADVANCES_RADIUS);
 
-    pbf_mash_button(context, BUTTON_B, 5000ms); // return to overworld
+    pbf_mash_button(context, BUTTON_B, 5000ms); //  return to overworld
     walk_from_pond_to_daycare_man(env.console, context);
 
-    // egg already collected. Hatch...
-    pbf_press_button(context, BUTTON_MINUS, 200ms, 800ms); // hop on bike
+    //  egg already collected. Hatch...
+    pbf_press_button(context, BUTTON_MINUS, 200ms, 800ms); //  hop on bike
     hatch_daycare_egg(env.console, context);
     shiny_found = shiny_check_summary(env.console, context, 1);
     if (shiny_found){
         return true;
     }
 
-    // ... read ...
+    //  ... read ...
     AdvObservedPokemon observed_egg = read_summary(env.console, context, LANGUAGE);
     observed_egg.level[0] = 5;
     AdvRngFilters filters = observation_to_filters(observed_egg, EGG_STATS.base_stats, AdvRngMethod::Any);
     RNG_FILTERS.set(filters);
 
-    // ...and narrow down possible hits
+    //  ...and narrow down possible hits
     std::vector<AdvRngState> pickup_hits = refine_egg_calibration(
         env, context, LANGUAGE, observed_egg, filters, EGG_STATS.base_stats,
         egg_uncertain_history, pickup_calibration_history, calibrations,
@@ -736,7 +736,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
     }
     const RngStats& EGG_STATS = *egg_stats;
 
-    // get the relevant encounter slots
+    //  get the relevant encounter slots
     EncountersDatabase encounters_data(GAME_VERSION == GameVersion::firered ? "PokemonFRLG/EncounterSlotsFR.json" : "PokemonFRLG/EncounterSlotsLG.json");
     std::map<std::string, std::vector<AdvEncounterSlot>> location_map = encounters_data.get_throw("surfing");
     std::vector<AdvEncounterSlot> ENCOUNTER_SLOTS = location_map.find("four_island")->second;
@@ -753,7 +753,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
 
     const SeedsDatabase seeds_db(seeds_json_path(GAME_VERSION == GameVersion::firered, LANGUAGE));
 
-    // held timings
+    //  held timings
     const uint16_t TARGET_HELD_SEED = parse_seed(env.console, HELD_SEED);
     const SeedMatch held_match = seeds_db.find_seed(TARGET_HELD_SEED, SOUND, SEED_RADIUS);
     if (!held_match.found){
@@ -766,7 +766,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
     env.log("Target Held Seed Value: " + to_hex_string(TARGET_HELD_SEED)
         + " (delay " + std::to_string(held_match.seed_delay) + "ms, button mode " + held_match.button_mode + ")");
 
-    // pickup timings
+    //  pickup timings
     const uint16_t TARGET_PICKUP_SEED = parse_seed(env.console, PICKUP_SEED);
     const SeedMatch pickup_match = seeds_db.find_seed(TARGET_PICKUP_SEED, SOUND, SEED_RADIUS);
     if (!pickup_match.found){
@@ -784,7 +784,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
         { pickup_match.seed_delay, pickup_match.seed_values, pickup_match.seed_position, pickup_match.seed_button, pickup_match.extra_button }
     };
 
-    // searchers
+    //  searchers
     AdvRngWildSearcher wild_searcher(TARGET_HELD_SEED, HELD_ADVANCES, ENCOUNTER_SLOTS, AdvRngMethod::Any);
     AdvRngEggSearcher egg_searcher(TARGET_HELD_SEED, HELD_ADVANCES, TARGET_PICKUP_SEED, PICKUP_ADVANCES, AdvRngMethod::Any);
 
@@ -818,7 +818,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
 
     log_calibrations(env.console, hist.calibrations, true);
 
-    // check timings for the pickup phase before starting
+    //  check timings for the pickup phase before starting
     if (STARTING_POINT != EggProgramState::pickup_calibration){
         env.log("Checking held frame timings...");
         prepare_timings(
@@ -853,7 +853,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
     EggProgramState program_state = STARTING_POINT;
 
     
-    // main loop
+    //  main loop
     while (true){
         if (shiny_found){
             env.log("Shiny found!");
@@ -965,7 +965,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
             continue;
 
         case EggProgramState::pickup_calibration:
-            current_seed = 0; // unused here
+            current_seed = 0; //  unused here
             temp_balls_left = balls_left;
             temp_candies_left = candies_left;
             hit_seed = reset_and_check_seed(

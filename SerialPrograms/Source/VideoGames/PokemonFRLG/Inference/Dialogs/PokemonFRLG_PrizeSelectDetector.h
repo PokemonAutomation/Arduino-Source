@@ -22,11 +22,11 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
-// Same as WhiteDialogDetector, but also looks for the white on the final line of the prize select box
-// All 3 prize booths have 5 items, however the width of the box varies so we have to go by height
-// (also I'm not sure if width varies by language)
-// can't use the coin count in the top left, as that appears as soon as you talk to the booth
-// a future improvement might be to look for the selection arrow, but keep in mind width varies
+//  Same as WhiteDialogDetector, but also looks for the white on the final line of the prize select box
+//  All 3 prize booths have 5 items, however the width of the box varies so we have to go by height
+//  (also I'm not sure if width varies by language)
+//  can't use the coin count in the top left, as that appears as soon as you talk to the booth
+//  a future improvement might be to look for the selection arrow, but keep in mind width varies
 class PrizeSelectDetector : public StaticScreenDetector{
 public:
     PrizeSelectDetector(Color color);

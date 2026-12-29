@@ -18,10 +18,10 @@ namespace NintendoSwitch{
 namespace PokemonFRLG{
 
 KantoMapDetector::KantoMapDetector(Color color)
-    : m_top_box(0.010, 0.010, 0.500, 0.080) // blue (0, 122, 255)
-    , m_left_box(0.069, 0.110, 0.025, 0.880) // white
-    , m_right_box(0.902, 0.110, 0.025, 0.880) // white
-    , m_land_box(0.105, 0.600, 0.087, 0.028) // green (31, 173, 0)
+    : m_top_box(0.010, 0.010, 0.500, 0.080) //  blue (0, 122, 255)
+    , m_left_box(0.069, 0.110, 0.025, 0.880) //  white
+    , m_right_box(0.902, 0.110, 0.025, 0.880) //  white
+    , m_land_box(0.105, 0.600, 0.087, 0.028) //  green (31, 173, 0)
     // , m_route_25_box(0.603, 0.252, 0.090, 0.040) // orange (255, 176, 0)
 {}
 void KantoMapDetector::make_overlays(VideoOverlaySet& items) const{

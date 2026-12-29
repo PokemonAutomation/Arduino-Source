@@ -42,8 +42,8 @@ private:
     EnumDropdownOption<SummaryPage> PAGE;
 };
 
-} // namespace PokemonFRLG
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonFRLG
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation
 #endif
 

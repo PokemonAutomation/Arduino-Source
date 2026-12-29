@@ -27,7 +27,7 @@ namespace PokemonFRLG{
 struct PokemonFRLG_WildEncounter{
     std::string name;
     std::optional<unsigned> level;
-    // gender
+    //  gender
 };
 
 class WildEncounterReader {
@@ -38,8 +38,8 @@ public:
 
     void make_overlays(VideoOverlaySet& items) const;
 
-    // Reads species from the top left of the battle screen
-    // by matching to the provided subset of species 
+    //  Reads species from the top left of the battle screen
+    //  by matching to the provided subset of species 
     PokemonFRLG_WildEncounter read_encounter(
         Logger& logger, Language language,
         const ImageViewRGB32& frame, 
@@ -57,8 +57,8 @@ private:
 
 void add_tests_WildEncounterReader(UnitTestDatabase& database);
 
-} // namespace PokemonFRLG
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonFRLG
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation
 #endif
 

@@ -15,7 +15,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
-// Reads the current selection's information panel, not every cell in the grid.
+//  Reads the current selection's information panel, not every cell in the grid.
 class BoxCellOccupiedDetector : public StaticScreenDetector{
 public:
     BoxCellOccupiedDetector(Color color = COLOR_RED);

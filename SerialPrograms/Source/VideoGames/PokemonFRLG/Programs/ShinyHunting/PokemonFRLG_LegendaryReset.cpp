@@ -99,19 +99,19 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
         switch (TARGET){
         case Target::press_a:
             env.log("Target: Press A.");
-            //Talk to target
+            //  Talk to target
             pbf_press_button(context, BUTTON_A, 320ms, 320ms);
             break;
         case Target::walk_up:
             env.log("Target: Walk Up.");
-            //Step forward to start the encounter.
+            //  Step forward to start the encounter.
             pbf_press_dpad(context, DPAD_UP, 320ms, 400ms);
             break;
         case Target::snorlax:
             env.log("Target: Snorlax.");
-            //Use Pokeflute
+            //  Use Pokeflute
             pbf_mash_button(context, BUTTON_A, 3000ms);
-            //Wait a bit for the sound effect before B mash starts
+            //  Wait a bit for the sound effect before B mash starts
             pbf_wait(context, 3000ms);
             context.wait_for_all_requests();
             break;
@@ -122,7 +122,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
         int ret = run_until<ProControllerContext>(
             env.console, context,
             [](ProControllerContext& context){
-                //Long mash + wait for cases like Deoxys
+                //  Long mash + wait for cases like Deoxys
                 pbf_mash_button(context, BUTTON_B, 120s);
                 context.wait_for_all_requests();
             },
@@ -146,7 +146,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
             env.log("Battle started.");
         }
 
-        //handle_encounter will wait for "POKEMON appeared!"
+        //  handle_encounter will wait for "POKEMON appeared!"
         bool legendary_shiny = handle_encounter(env.console, context, false);
         if (legendary_shiny){
             stats.shinies++;
@@ -166,7 +166,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
             break;
         }
 
-        //No shiny found
+        //  No shiny found
         env.log("Soft resetting.");
         send_program_status_notification(
             env, NOTIFICATION_STATUS_UPDATE,

@@ -137,28 +137,28 @@ RngHelper::RngHelper()
         "<i>If using Ten Lines for seed info, select <b>Nintendo Switch 1</b> as your console even if using a Switch 2.</i><br>"
         "<b><i>Warning: values close to 30500ms can sometimes cause problems, and you may need to increase your seed calibration or pick a new target.</i></b>",
         LockMode::LOCK_WHILE_RUNNING,
-        31338, 30400 // default, min
+        31338, 30400 //  default, min
     )
     , SEED_CALIBRATION(
          "<b>Seed Calibration (ms):</b>"
          "<br>Modifies the seed delay time. This should be changed in the opposite of the direction that you missed your seed.<br>"
          "<i>Example: if you missed your target seed by +16ms (meaning the button press was too late), <b>decrease</b> your seed calibration by -16 (shortening the delay).</i>",
         LockMode::UNLOCK_WHILE_RUNNING,
-        0  // default
+        0   //  default
     )
     , CONTINUE_SCREEN_FRAMES(
         "<b>Continue Screen Frames:</b>"
         "<br>The number of RNG advances before loading the game.<br>"
         "These pass at the \"normal\" rate compared to other consoles.",
         LockMode::LOCK_WHILE_RUNNING,
-        200, 192 // default, min
+        200, 192 //  default, min
     )
     , CONTINUE_SCREEN_CALIBRATION(
         "<b>Continue Screen Frames Calibration:</b>"
         "<br>A \"fine adjustment\" that modifies the RNG advances passed on the Continue Screen.<br>"
         "<i>Example: if your target advance was 10000 and you hit 10025, you can <b>decrease</b> your calibration value by 25.</i>",
         LockMode::UNLOCK_WHILE_RUNNING,
-        0 // default
+        0 //  default
     )
     , INGAME_ADVANCES(
         "<b>In-Game Advances:</b>"
@@ -166,14 +166,14 @@ RngHelper::RngHelper()
         "These pass at double the rate compared to other consoles, where every frame results in 2 advances.<br>"
         "<i>Warning: this needs to be long enough to accommodate all in-game button presses prior to the gift/encounter</i>",
         LockMode::LOCK_WHILE_RUNNING,
-        9800, 320 // default, min
+        9800, 320 //  default, min
     )
     , INGAME_CALIBRATION(
         "<b>In-Game Advances Calibration:</b>"
         "<br>A \"coarse adjustment\" that modifies the RNG advances passed after loading the game.<br>"
         "<i>Example: if your target advance was 10000 and you hit 8500, you can <b>increase</b> your calibration value by 1500.</i>",
         LockMode::UNLOCK_WHILE_RUNNING,
-        0 // default
+        0 //  default
     )
     , m_program_settings(
         "<font size=4><b>Program Settings</b></font>"
@@ -183,25 +183,25 @@ RngHelper::RngHelper()
         "<br>Opens the Teachy TV to quickly advance the RNG at 313x speed.<br>"
         "<i>Warning: can result in larger misses.</i>",
         LockMode::LOCK_WHILE_RUNNING,
-        false // default
+        false //  default
     )
     , NUM_RESETS(
         "<b>Max Resets:</b><br>"
         "This program requires manual calibration, so this should usually be set to 1 while calibrating.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        1, 0 // default, min
+        1, 0 //  default, min
     )
     , PROFILE(
         "<b>User Profile Position:</b><br>"
         "The position, from left to right, of the Switch profile with the FRLG save you'd like to use.<br>"
         "If this is set to 0, Switch 1 defaults to the last-used profile, while Switch 2 defaults to the first profile (position 1)",
         LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 8 // default, min, max
+        0, 0, 8 //  default, min, max
     )
     , TAKE_VIDEO(
         "<b>Take Video:</b><br>Record a video when the shiny is found.", 
         LockMode::LOCK_WHILE_RUNNING, 
-        true // default
+        true //  default
     )
     , GO_HOME_WHEN_DONE(true)
     , NOTIFICATION_SHINY(
@@ -248,7 +248,7 @@ void RngHelper::program(SingleSwitchProgramEnvironment& env, ProControllerContex
 
     bool shiny_found = false;
 
-    static const int64_t FIXED_SEED_OFFSET = -845; // milliseconds, approximate
+    static const int64_t FIXED_SEED_OFFSET = -845; //  milliseconds, approximate
 
     const bool SAFARI_ZONE = (TARGET == PokemonFRLG_RngTarget::safarizonecenter
         || TARGET == PokemonFRLG_RngTarget::safarizoneeast
@@ -282,7 +282,7 @@ void RngHelper::program(SingleSwitchProgramEnvironment& env, ProControllerContex
             FIXED_SEED_OFFSET, LANGUAGE
         );
         
-        // handle the blind part
+        //  handle the blind part
         reset_and_perform_blind_sequence(
             env.console, context, 
             LANGUAGE, TARGET, 
@@ -293,7 +293,7 @@ void RngHelper::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         env.log("Blind button presses complete.");
         stats.resets++;
 
-        // detect shinies
+        //  detect shinies
         shiny_found = check_for_shiny(env.console, context, TARGET, LANGUAGE);
         if (shiny_found){
             env.log("Shiny found!");

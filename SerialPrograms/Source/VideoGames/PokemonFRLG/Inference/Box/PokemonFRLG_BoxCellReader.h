@@ -21,17 +21,17 @@ class VideoOverlaySet;
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
-// Reads the species and level displayed for the currently selected box cell.
+//  Reads the species and level displayed for the currently selected box cell.
 class BoxCellReader{
 public:
     BoxCellReader(Color color = COLOR_RED);
 
     void make_overlays(VideoOverlaySet& items) const;
 
-    // Returns a species slug from National Dex 1-386, or "" if empty/unreadable.
+    //  Returns a species slug from National Dex 1-386, or "" if empty/unreadable.
     std::string read_name(Logger& logger, Language language, const ImageViewRGB32& screen) const;
 
-    // Reads the number alongside Lv. Returns 1-100, or -1 if empty/unreadable.
+    //  Reads the number alongside Lv. Returns 1-100, or -1 if empty/unreadable.
     int read_level(Logger& logger, const ImageViewRGB32& screen) const;
 
 private:

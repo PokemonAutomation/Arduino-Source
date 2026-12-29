@@ -160,8 +160,8 @@ public:
             auto sorted = original;
             std::stable_sort(sorted.begin(), sorted.end());
             const BoxSortingPlan plan = make_box_sorting_plan(original, sorted);
-            // Simulate A presses with unique identities so duplicates cannot hide
-            // a Pokemon being placed twice or left on the hand.
+            //  Simulate A presses with unique identities so duplicates cannot hide
+            //  a Pokemon being placed twice or left on the hand.
             std::vector<std::optional<size_t>> slots(original.size());
             std::vector<bool> placed(original.size(), false);
             for (size_t i = 0; i < original.size(); i++){
@@ -203,7 +203,7 @@ public:
         };
 
         // Exhaust all layouts of up to six slots, with gaps and duplicates,
-        // under both ascending and descending rules.
+        //  under both ascending and descending rules.
         for (bool reverse : {false, true}){
             for (SortingRule& rule : rules){
                 rule.reverse = reverse;
@@ -372,8 +372,8 @@ public:
         if (condensed.size() != 214 || condensed.front().nat_id != 1 || condensed.back().nat_id != 386){
             return "FRLG condensed template was not loaded in file order.";
         }
-        // Include every template species in reverse order, plus a duplicate and an
-        // unrelated species; simulate the shared chain executor across eight boxes.
+        //  Include every template species in reverse order, plus a duplicate and an
+        //  unrelated species; simulate the shared chain executor across eight boxes.
         std::vector<std::optional<CollectedPokemonInfo>> boxes(240);
         for (size_t i = 0; i < condensed.size(); i++){
             boxes[i] = pokemon(condensed[condensed.size() - i - 1].nat_id, 5, StatsHuntGenderFilter::Female);

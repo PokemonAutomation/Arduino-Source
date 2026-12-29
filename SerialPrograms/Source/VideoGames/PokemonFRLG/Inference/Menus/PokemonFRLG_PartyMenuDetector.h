@@ -23,8 +23,8 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
-// The Party menu has a white box on the bottom
-// The background around the edges is dark teal/navy
+//  The Party menu has a white box on the bottom
+//  The background around the edges is dark teal/navy
 class PartyMenuDetector : public StaticScreenDetector{
 public:
     PartyMenuDetector(Color color);

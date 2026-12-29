@@ -30,8 +30,8 @@ class SafariOptimalAction
 public:
     SafariOptimalAction(Language game_language);
 
-    // Returns the optimal action sequence for the given Pokemon and number of Safari Balls remaining.
-    // Returns std::nullopt if no actions are available.
+    //  Returns the optimal action sequence for the given Pokemon and number of Safari Balls remaining.
+    //  Returns std::nullopt if no actions are available.
     std::optional<std::reference_wrapper<const std::vector<SafariBattleMenuOption>>> get_optimal_actions(ConsoleHandle& console, const std::string& pokemon_name, int balls_remaining) const;
 
 private:

@@ -67,7 +67,7 @@ void ReadBoxInfo::program(SingleSwitchProgramEnvironment& env, CancellableScope&
     const int level = cell_reader.read_level(env.logger(), screen);
     const auto gender = gender_reader.read(screen);
 
-    // Print the report after OCR diagnostics so the results stay together.
+    //  Print the report after OCR diagnostics so the results stay together.
     std::ostringstream report;
     report << "========== FRLG Box Inference ==========\n"
            << "Selection hand\n"

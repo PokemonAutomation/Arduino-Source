@@ -76,7 +76,7 @@ std::optional<BoxSelection> selection_at(const ImageFloatBox& hand, const HandSt
 
     const double center_x = hand.x + hand.width / 2;
     const double center_y = hand.y + hand.height / 2;
-    // Closed hands keep their shape when carrying a Pokemon onto a top button.
+    //  Closed hands keep their shape when carrying a Pokemon onto a top button.
     if (style.inverted || (style.closed && center_y < BOX_TILE_GRID_HAND_CENTER_Y_SPLIT)){
         if (center_y > MAX_TOP_BUTTON_HAND_CENTER_Y){
             return std::nullopt;

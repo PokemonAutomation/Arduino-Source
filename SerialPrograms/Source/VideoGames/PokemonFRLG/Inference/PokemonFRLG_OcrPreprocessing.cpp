@@ -27,8 +27,8 @@ ImageRGB32 preprocess_for_ocr(
         return ImageRGB32();
     }
 
-    // Rescale the image to match the expected height at 1080p
-    // so that the Gaussian blur size works across resolutions
+    //  Rescale the image to match the expected height at 1080p
+    //  so that the Gaussian blur size works across resolutions
     constexpr int expected_height = 69;
 
     double scale_factor = static_cast<double>(expected_height) / static_cast<double>(image.height());
@@ -43,8 +43,8 @@ ImageRGB32 preprocess_for_ocr(
 
     ImageRGB32 blurred = image.scale_to(new_w, new_h);
 
-    // The 5x5 kernel reaches 2 pixels away (vs 1px for 3x3), bridging
-    // wider gaps in the seven-segment font. Two passes for heavy smoothing.
+    //  The 5x5 kernel reaches 2 pixels away (vs 1px for 3x3), bridging
+    //  wider gaps in the seven-segment font. Two passes for heavy smoothing.
     cv::Mat mat = to_OpenCV_ref(blurred);
     if (blur_kernel_size > 0 && blur_passes > 0){
         for (int i = 0; i < blur_passes; i++){
@@ -87,7 +87,7 @@ const std::vector<OCR::TextColorRange>& BRIGHT_TEXT_FILTERS(){
 std::string read_nidoran_symbol(
     const ImageViewRGB32& name, const std::vector<OCR::TextColorRange>& text_color_ranges
 ){
-    // OCR drops the monochrome gender suffix, so match its shape separately.
+    //  OCR drops the monochrome gender suffix, so match its shape separately.
     for (const auto& filter : text_color_ranges){
         const ImageRGB32 filtered = filter_rgb32_range(name, filter.mins, filter.maxs, Color(0), false);
         const ImageViewRGB32 text = ImageMatch::trim_image_alpha(filtered);
@@ -95,7 +95,7 @@ std::string read_nidoran_symbol(
             continue;
         }
 
-        // Isolate the last glyph by the empty column separating it from the name.
+        //  Isolate the last glyph by the empty column separating it from the name.
         size_t left = text.width();
         while (left > 0){
             bool foreground = false;
@@ -114,16 +114,16 @@ std::string read_nidoran_symbol(
             text.sub_image(left, 0, text.width() - left, text.height())
         );
         const double aspect_ratio = (double)symbol.width() / symbol.height();
-        // Japanese summary glyphs are wider than the Latin-font glyphs.
+        //  Japanese summary glyphs are wider than the Latin-font glyphs.
         if (aspect_ratio < 0.4 || aspect_ratio > 0.8){
             continue;
         }
 
-        // The Latin font uses 5 x 10 glyphs; the Japanese font uses 7 x 10
-        // glyphs with a wider female cross and a taller male arrow.
+        //  The Latin font uses 5 x 10 glyphs; the Japanese font uses 7 x 10
+        //  glyphs with a wider female cross and a taller male arrow.
         struct SymbolFont{
             size_t width;
-            const char* symbols[2];  // Female, male.
+            const char* symbols[2]; //  Female, male.
         };
         static constexpr SymbolFont fonts[] = {
             {5, {
@@ -147,7 +147,7 @@ std::string read_nidoran_symbol(
                     }
                 }
             }
-            // Compare the best match for each gender across both fonts.
+            //  Compare the best match for each gender across both fonts.
             for (size_t gender = 0; gender < 2; gender++){
                 errors[gender] = std::min(errors[gender], font_errors[gender] / (font.width * 10));
             }
@@ -163,6 +163,6 @@ std::string read_nidoran_symbol(
 }
 
 
-} // namespace PokemonFRLG
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonFRLG
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation

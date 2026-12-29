@@ -112,7 +112,7 @@ void ItemDuplication::program(SingleSwitchProgramEnvironment& env, ProController
             break;
         }
 
-        // Detect retro mail in bag
+        //  Detect retro mail in bag
         int ret = wait_until(
             env.console, context,
             std::chrono::seconds(4),
@@ -133,7 +133,7 @@ void ItemDuplication::program(SingleSwitchProgramEnvironment& env, ProController
         pbf_press_dpad(context, DPAD_DOWN, 200ms, 100ms);
         pbf_press_button(context, BUTTON_A, 200ms, 100ms);
 
-        // Detect held item to be duplicated
+        //  Detect held item to be duplicated
         int ret2 = wait_until(
             env.console, context,
             std::chrono::seconds(4),
@@ -152,7 +152,7 @@ void ItemDuplication::program(SingleSwitchProgramEnvironment& env, ProController
 
         pbf_press_button(context, BUTTON_A, 200ms, 300ms);
 
-        // Item description text box
+        //  Item description text box
         int ret3 = wait_until(
             env.console, context,
             std::chrono::seconds(4),
@@ -171,7 +171,7 @@ void ItemDuplication::program(SingleSwitchProgramEnvironment& env, ProController
 
         pbf_press_button(context, BUTTON_A, 200ms, 100ms);
 
-        // Confirmation prompt to swap item to farfetchd
+        //  Confirmation prompt to swap item to farfetchd
         int ret4 = wait_until(
             env.console, context,
             std::chrono::seconds(4),
@@ -188,14 +188,14 @@ void ItemDuplication::program(SingleSwitchProgramEnvironment& env, ProController
             );
         }
         pbf_press_button(context, BUTTON_A, 200ms, 100ms);
-        pbf_wait(context, 500ms); // Quick load screen
+        pbf_wait(context, 500ms); //  Quick load screen
         context.wait_for_all_requests();
 
-        // Detect "???" screen?
+        //  Detect "???" screen?
 
         pbf_press_button(context, BUTTON_PLUS, 200ms, 100ms);
 
-        // Confirmation prompt in "???" screen
+        //  Confirmation prompt in "???" screen
         int ret5 = wait_until(
             env.console, context,
             std::chrono::seconds(4),
@@ -212,7 +212,7 @@ void ItemDuplication::program(SingleSwitchProgramEnvironment& env, ProController
             );
         }
         pbf_press_button(context, BUTTON_A, 200ms, 100ms);
-        pbf_wait(context, 300ms); // Quick load screen
+        pbf_wait(context, 300ms); //  Quick load screen
         context.wait_for_all_requests();
 
         stats.duplications++;

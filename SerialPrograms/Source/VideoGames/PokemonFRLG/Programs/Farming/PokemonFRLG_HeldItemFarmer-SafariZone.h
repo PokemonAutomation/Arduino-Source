@@ -45,28 +45,28 @@ private:
 
     static EnumDropdownDatabase<ItemToFarm> item_to_farm_options();
 
-    // After exiting the safari zone building navigate to grass with Chansey.
-    // Currently only supports running. Should add Surf option...
+    //  After exiting the safari zone building navigate to grass with Chansey.
+    //  Currently only supports running. Should add Surf option...
     bool navigate_to_chansey(ConsoleHandle& console, ProControllerContext& context);
-    // After exiting the safari zone building navigate to water with Dragonair.
-    // Currently only supports running.
+    //  After exiting the safari zone building navigate to water with Dragonair.
+    //  Currently only supports running.
     void navigate_to_dragonair(ConsoleHandle& console, ProControllerContext& context);
-    // Swap first and second pokemon. 
-    // First pokemon used to avoid encounters on the route to Chansey. Second pokemon used to improve encounter rates.
+    //  Swap first and second pokemon. 
+    //  First pokemon used to avoid encounters on the route to Chansey. Second pokemon used to improve encounter rates.
     void swap_lead_pokemon(ConsoleHandle& console, ProControllerContext& context);
-    // Reads wild encounter name and returns true if Chansey, uses a set list of possible names in the expected area.
+    //  Reads wild encounter name and returns true if Chansey, uses a set list of possible names in the expected area.
     bool is_chansey(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
-    // Reads wild encounter name and returns true if Dragonair, uses a set list of possible names in the expected area.
+    //  Reads wild encounter name and returns true if Dragonair, uses a set list of possible names in the expected area.
     bool is_dragonair(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
-    // Handles the grass encounter logic. Attempts to spin in place. Resets position to the top right corner of grass.
-    // returns -1 if no encounter is triggered, 0 if a non-shiny is encountered, and 1 if a shiny is encountered
+    //  Handles the grass encounter logic. Attempts to spin in place. Resets position to the top right corner of grass.
+    //  returns -1 if no encounter is triggered, 0 if a non-shiny is encountered, and 1 if a shiny is encountered
     int find_encounter_grass(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
     // Opens the party menu from a given overworld location (safari zone, or the main safari zone building)
-    // Checks the last four party slots for held items. Returns true if item detected.
+    //  Checks the last four party slots for held items. Returns true if item detected.
     bool check_for_held_item(ConsoleHandle& console, ProControllerContext& context, bool returned_to_building, int party_count);
-    // Handles the main loop once we are in the grass ready to search for a Chansey. 
-    // Returns true if a stop condition is met (lucky egg or shiny found).
-    // Returns false if we need to soft reset (out of safari balls, out of steps, caught a full party of Chansey).
+    //  Handles the main loop once we are in the grass ready to search for a Chansey. 
+    //  Returns true if a stop condition is met (lucky egg or shiny found).
+    //  Returns false if we need to soft reset (out of safari balls, out of steps, caught a full party of Chansey).
     bool run_safari_zone(SingleSwitchProgramEnvironment& env, ProControllerContext& context, int party_count);
 
     EnumDropdownOption<ItemToFarm> ITEM_TO_FARM;

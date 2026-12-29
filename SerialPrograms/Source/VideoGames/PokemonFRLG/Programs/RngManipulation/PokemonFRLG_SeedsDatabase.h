@@ -25,7 +25,7 @@ enum class SoundSetting{
 
 static const uint16_t BLACKOUT_SEED_OFFSET = 0x0024;
 
-// Only English and Japanese lists exist; other languages fall back to English.
+//  Only English and Japanese lists exist; other languages fall back to English.
 std::string seeds_json_path(bool firered, Language language);
 
 

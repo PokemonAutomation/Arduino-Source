@@ -38,7 +38,7 @@ ImageFloatBox SelectionArrowDetector::arrow_box_for_position(SelectionArrowPosit
 
 ImageFloatBox SelectionArrowDetector::arrow_box_for_position(SelectionArrowPositionSafariMenu position){
     // Safari Zone menu has the same 7 slots as the overworld menu; RETIRE occupies slot 0,
-    // shifting POKEDEX..EXIT each down one relative to the overworld enum.
+    //  shifting POKEDEX..EXIT each down one relative to the overworld enum.
     switch (position){
     case SelectionArrowPositionSafariMenu::RETIRE:
         return ImageFloatBox(0.727692, 0.0523077, 0.0369231, 0.0778846);
@@ -62,7 +62,7 @@ ImageFloatBox SelectionArrowDetector::arrow_box_for_position(SelectionArrowPosit
 
 ImageFloatBox SelectionArrowDetector::arrow_box_for_position(SelectionArrowPositionNoDexMenu position){
     // Safari Zone menu has the same 7 slots as the overworld menu; RETIRE occupies slot 0,
-    // shifting POKEDEX..EXIT each down one relative to the overworld enum.
+    //  shifting POKEDEX..EXIT each down one relative to the overworld enum.
     switch (position){
     case SelectionArrowPositionNoDexMenu::POKEMON:
         return ImageFloatBox(0.727692, 0.0523077, 0.0369231, 0.0778846);

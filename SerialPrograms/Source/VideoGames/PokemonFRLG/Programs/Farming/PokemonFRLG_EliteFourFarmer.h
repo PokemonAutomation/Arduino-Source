@@ -42,14 +42,14 @@ public:
     ) override{}
 
     // The Pokemon doing all the battling. Each needs a specific moveset;
-    // see the move tables in the .cpp.
+    //  see the move tables in the .cpp.
     enum class Attacker{
         STARMIE,
         MEWTWO,
         LAPRAS,
     };
 
-    // The starter the PLAYER chose. This decides the rival's team.
+    //  The starter the PLAYER chose. This decides the rival's team.
     enum class Starter{
         BULBASAUR,
         CHARMANDER,

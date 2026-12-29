@@ -20,7 +20,7 @@ namespace NintendoSwitch{
 namespace PokemonFRLG{
 
 namespace{
-    // pull one side out of each (held, pickup) pair, sorted and de-duplicated
+    //  pull one side out of each (held, pickup) pair, sorted and de-duplicated
     std::vector<AdvRngState> states_from_pairs(
         const std::vector<std::pair<AdvRngState, AdvRngState>>& pairs,
         bool take_first
@@ -34,7 +34,7 @@ namespace{
         states.erase(std::unique(states.begin(), states.end()), states.end());
         return states;
     }
-} // namespace
+} //  namespace
 
 
 void select_calibrations_for_frame(
@@ -67,10 +67,10 @@ void select_calibrations_for_frame(
 
     // if the egg isn't ready over several resets,
     // or if there is repeated uncertainty about advances from previous resets,
-    // bump the advances
+    //  bump the advances
     if (!pickup_frame && !previously_hit_held_frame){
         if (egg_history.results.empty()){
-            // avoid cumulative bumps when there is no history
+            //  avoid cumulative bumps when there is no history
             if (egg_uncertain_history.calibrations.size() > 0){
                 calibrations = egg_uncertain_history.calibrations.back();
             }else{
@@ -79,7 +79,7 @@ void select_calibrations_for_frame(
             }
         }
         double bumpval = std::floor(times_not_held / 4) + std::floor(egg_uncertain_history.results.size() / 2);
-        double advances_bump = std::pow(-1, bumpval) * std::floor((bumpval+1) / 2); // 0, -1, +1, -2, +2...
+        double advances_bump = std::pow(-1, bumpval) * std::floor((bumpval+1) / 2); //  0, -1, +1, -2, +2...
         double orig_csf_offset = calibrations.csf_offset;
         calibrations.csf_offset = fmod(orig_csf_offset + advances_bump, 2);
         calibrations.ingame_offset += advances_bump - (calibrations.csf_offset - orig_csf_offset);
@@ -104,7 +104,7 @@ WildCatchOutcome catch_wild_for_seed_id(
     uint64_t& wild_advances_estimate,
     const std::function<void(const AdvRngFilters&)>& publish_filters
 ){
-    uint32_t rng_wait = 50 * random_u32(0, 20); // avoid hitting the same wild targets
+    uint32_t rng_wait = 50 * random_u32(0, 20); //  avoid hitting the same wild targets
     pbf_wait(context, std::chrono::milliseconds(rng_wait));
 
     use_sweet_scent_from_overworld(env.console, context, sweet_scent_from_last);
@@ -165,12 +165,12 @@ bool confirm_held_frame_hit(
     if (locked_in){
         return have_hit_target(target_seed, target_advances, calibration_history.results.back());
     }
-    // an uncertain history means we can't yet trust the committed results
+    //  an uncertain history means we can't yet trust the committed results
     if (egg_uncertain_history.results.size() != 0){
         return false;
     }
 
-    // keep only the calibrations that resulted in hitting the target
+    //  keep only the calibrations that resulted in hitting the target
     bool confirmed = false;
     std::vector<AdvRngState> kept_results;
     std::vector<RngCalibrations> kept_calibrations;

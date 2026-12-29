@@ -72,24 +72,24 @@ GameSettings::GameSettings()
         "the game goes back to the Home menu for a few seconds before it starts. "
         "The RNG programs' hard reset then waits for the game to start instead of using a fixed delay.",
         LockMode::LOCK_WHILE_RUNNING,
-        false // default
+        false //  default
     )
     , RUN_RNG_START_CHECKS(
         "<b>Run Start Checks:</b><br>"
         "Run pre-program validation checks, e.g. that your party has enough free slots.",
         LockMode::LOCK_WHILE_RUNNING,
-        true // default
+        true //  default
     )
     , m_shiny_audio_settings("<font size=4><b>Shiny Audio Settings:</b></font>")
     , SHINY_SOUND_THRESHOLD(
         "<b>Shiny Sound Threshold:</b><br>Maximum error coefficient to trigger a shiny detection.",
         LockMode::LOCK_WHILE_RUNNING,
-        0.80, 0, 1.0 //0.87
+        0.80, 0, 1.0 //  0.87
     )
     , SHINY_SOUND_LOW_FREQUENCY(
         "<b>Shiny Sound Low Frequency (Hz):</b><br>High pass filter frequency for shiny sound.",
         LockMode::LOCK_WHILE_RUNNING,
-        1000, 0, 48000 //2000
+        1000, 0, 48000 //  2000
     )
     , m_catch_audio_settings("<font size=4><b>Catch Audio Settings:</b></font>")
     , CATCH_FANFARE_THRESHOLD(

@@ -121,13 +121,13 @@ void PrizeCornerReset::on_config_value_changed(void* object){
 }
 
 std::string PrizeCornerReset::check_amount_redeemed(uint16_t slot_num, uint32_t redeem_num) const{
-    if (slot_num == 4 && redeem_num != 1){ //Only 1 Porygon in both FR and LG
+    if (slot_num == 4 && redeem_num != 1){ //  Only 1 Porygon in both FR and LG
         return "Error: Cannot redeem more than 1 Porygon per reset due to coin case limit.";
-    }else if (slot_num == 3 && redeem_num > 2){ //2 Dratini LG or 1 Scyther FR
+    }else if (slot_num == 3 && redeem_num > 2){ //  2 Dratini LG or 1 Scyther FR
         return "Error: Maximum redemption of 2 Dratini in LG or 1 Scyther in FR per reset due to coin case limit.";
-    }else if (slot_num == 2 && redeem_num > 3){ //Max of 3 for both games
+    }else if (slot_num == 2 && redeem_num > 3){ //  Max of 3 for both games
         return "Error: Maximum redemption of 3 Dratini/Pinsir due to coin case limit.";
-    } //Abra/Clefairy will run out of party space first before coins.
+    } //  Abra/Clefairy will run out of party space first before coins.
     return "";
 }
 
@@ -137,7 +137,7 @@ void PrizeCornerReset::obtain_prize(SingleSwitchProgramEnvironment& env, ProCont
     for (int attempts = 0;; attempts++){
         PrizeSelectWatcher prize_dialog(COLOR_RED);
 
-        //Only 1 line to press through in english, not sure about other languages?
+        //  Only 1 line to press through in english, not sure about other languages?
         int ret = run_until<ProControllerContext>(
             env.console, context,
             [&](ProControllerContext& context){
@@ -169,18 +169,18 @@ void PrizeCornerReset::obtain_prize(SingleSwitchProgramEnvironment& env, ProCont
         pbf_mash_button(context, BUTTON_B, 5000ms);
     }
 
-    //Select prize slot
+    //  Select prize slot
     env.log("Selecting prize.");
     for (uint16_t c = 0; c < (uint16_t)SLOT.current_value(); c++){
         pbf_press_dpad(context, DPAD_DOWN, 320ms, 320ms);
     }
     context.wait_for_all_requests();
 
-    //Select prize
+    //  Select prize
     pbf_press_button(context, BUTTON_A, 320ms, 640ms);
-    pbf_press_button(context, BUTTON_A, 320ms, 640ms); //Yes to redeem
+    pbf_press_button(context, BUTTON_A, 320ms, 640ms); //  Yes to redeem
 
-    //Exit dialog
+    //  Exit dialog
     pbf_mash_button(context, BUTTON_B, 2000ms);
     context.wait_for_all_requests();
 
@@ -244,7 +244,7 @@ void PrizeCornerReset::program(SingleSwitchProgramEnvironment& env, ProControlle
             }
 
             if(i < NUM_REDEEM - 1){
-                //Check the next pokemon
+                //  Check the next pokemon
                 pbf_press_dpad(context, DPAD_UP, 320ms, 320ms);
                 pbf_wait(context, 1000ms);
                 context.wait_for_all_requests();

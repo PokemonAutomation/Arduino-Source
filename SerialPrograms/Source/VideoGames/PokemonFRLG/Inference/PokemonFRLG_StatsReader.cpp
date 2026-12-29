@@ -36,7 +36,7 @@ StatsReader::StatsReader(Color color)
     m_box_nature(0.028976, 0.729610, 0.502487, 0.066639),
     m_box_level(0.058333, 0.120140, 0.092308, 0.069416),
     // m_box_name(0.163158, 0.122917, 0.262811, 0.066639),  // white text, top left
-    m_box_name(0.688942, 0.223798, 0.292308, 0.075721),     // black text, right side 
+    m_box_name(0.688942, 0.223798, 0.292308, 0.075721),     //  black text, right side 
     m_box_gender(0.430769, 0.114423, 0.034615, 0.081731),
     m_box_hp(0.805274, 0.131247, 0.183790, 0.066639),
     m_box_attack(0.891000, 0.245089, 0.097607, 0.066639),
@@ -135,7 +135,7 @@ void StatsReader::read_gender(
 ){
     const bool jpn = language == Language::Japanese;
 
-    // Detect gender by comparing red vs blue pixels
+    //  Detect gender by comparing red vs blue pixels
     ImageViewRGB32 gender_box = extract_box_reference(game_screen, jpn ? m_box_gender_jpn : m_box_gender);
 
     const bool replace_color_within_range = false;
@@ -179,13 +179,13 @@ bool StatsReader::read_level(
                                          m_box_level
     );
     
-    // The level uses white text with dark shadow on a lilac background.
-    // The digit reader's binarizer captures pixels darker than the background
-    // but NOT the white text. This leaves the shadow outline fragmented into
-    // many small disconnected blobs.
-    // To solve this, we run a preprocess: convert bright-white text pixels to
-    // black so the binarizer merges text + shadow into one solid connected blob
-    // per digit.
+    //  The level uses white text with dark shadow on a lilac background.
+    //  The digit reader's binarizer captures pixels darker than the background
+    //  but NOT the white text. This leaves the shadow outline fragmented into
+    //  many small disconnected blobs.
+    //  To solve this, we run a preprocess: convert bright-white text pixels to
+    //  black so the binarizer merges text + shadow into one solid connected blob
+    //  per digit.
     const uint8_t MIN_TEXT_CHANNEL = 175;
     ImageRGB32 preprocessed = level_box.scale_to(level_box.width(), level_box.height());
     for (size_t r = 0; r < level_box.height(); r++){
@@ -193,23 +193,23 @@ bool StatsReader::read_level(
             Color pixel(level_box.pixel(c, r));
             // Try to detect lilac background first based on low green channel, 
             // replacing it with a darker lilac color (for matching the template)
-            // For other pixels, if it's bright it becomes black text. 
+            //  For other pixels, if it's bright it becomes black text. 
             if ((pixel.blue() > pixel.green() + 25) && (pixel.red() > pixel.green() + 15)){
-                preprocessed.pixel(c, r) = (uint32_t)0xffd1b0f0; // from template
+                preprocessed.pixel(c, r) = (uint32_t)0xffd1b0f0; //  from template
             }else if (
                 pixel.red() > MIN_TEXT_CHANNEL && pixel.green() > MIN_TEXT_CHANNEL && pixel.blue() > MIN_TEXT_CHANNEL
             ){
-                // Bright white texts. Turn them into black.
-                preprocessed.pixel(c, r) = (uint32_t)0xff000000; // Black
+                //  Bright white texts. Turn them into black.
+                preprocessed.pixel(c, r) = (uint32_t)0xff000000; //  Black
             }
         }
     }
-    // Use threshold 230 (not 175): lilac-background blob crops inherently
-    // give higher RMSD than yellow stat-box crops due to background colour.
+    //  Use threshold 230 (not 175): lilac-background blob crops inherently
+    //  give higher RMSD than yellow stat-box crops due to background colour.
     stats.level = read_digits_waterfill_template(
             logger, preprocessed, DigitTemplateType::LevelBox, 230,
             "levelDigit");
-    // log if it's an obviously bad read
+    //  log if it's an obviously bad read
     if (!stats.level.has_value() || stats.level.value_or(-1) < 2 || stats.level.value_or(-1) > 100){
         logger.log("Level OCR result out of range", COLOR_RED);
         if (save_debug_images){
@@ -263,7 +263,7 @@ bool StatsReader::read_nature(
 ){
     const bool jpn = language == Language::Japanese;
 
-    // Read Nature (black text on white/beige).
+    //  Read Nature (black text on white/beige).
     const static Pokemon::NatureReader reader("PokemonFRLG/NatureCheckerOCR.json");
     ImageViewRGB32 nature_raw = extract_box_reference(game_screen, jpn ? m_box_nature_jpn : m_box_nature);
 
@@ -337,10 +337,10 @@ void StatsReader::read_page2(
     auto read_stat = [&](const ImageFloatBox& box, const std::string& name, bool& failed){
         ImageViewRGB32 stat_region = extract_box_reference(game_screen, box);
 
-        // waterfill segmentation + template matching against the PokemonFRLG/Digits/0-9.png templates.
+        //  waterfill segmentation + template matching against the PokemonFRLG/Digits/0-9.png templates.
         int stat = read_digits_waterfill_template(logger, stat_region, DigitTemplateType::StatBox);
-        // log impossible values or failed reads
-        if (name != "hp" && (stat < 1 || stat > 614)){ // 614 comes from a max Def Shuckle
+        //  log impossible values or failed reads
+        if (name != "hp" && (stat < 1 || stat > 614)){ //  614 comes from a max Def Shuckle
             logger.log("OCR result for " + name + " out of range: " + std::to_string(stat), COLOR_RED);
             if (GlobalSettings::instance().SAVE_DEBUG_IMAGES){
                 stat_region.save("DebugDumps/ocr_" + name + "_failed_raw.png");
@@ -377,30 +377,30 @@ void StatsReader::read_page2(
     };
 
     auto read_hp = [&](const ImageFloatBox& box, bool& failed){
-        // this captures the current HP, "/", and total HP
+        //  this captures the current HP, "/", and total HP
         int res = read_stat(box, "hp", failed);
 
-        // check for wrong numbers of digits to remove the "/"
-        // since hp will always be a 2 or 3 digit number.
-        // Be warned: "/" is usually ignored entirely, but is sometimes detected as 2.
-        // Current HP can be anything between 0 and the total
+        //  check for wrong numbers of digits to remove the "/"
+        //  since hp will always be a 2 or 3 digit number.
+        //  Be warned: "/" is usually ignored entirely, but is sometimes detected as 2.
+        //  Current HP can be anything between 0 and the total
         std::string res_str = std::to_string(res);
 
-        // >5 digits unambiguously indicates the total HP should be 3 read digits
-        // For non-fainted Pokemon (a leading 0 would throw things off), 3 read digits unambiguously indicates the total HP should be 2 digits
-        // 4-5 read digits is ambiguous:
+        //  >5 digits unambiguously indicates the total HP should be 3 read digits
+        //  For non-fainted Pokemon (a leading 0 would throw things off), 3 read digits unambiguously indicates the total HP should be 2 digits
+        //  4-5 read digits is ambiguous:
         //      case 1: a 3-digit total where the "/" is included and current HP is one digit       (5 digits read)
         //      case 2: a 2-digit total where the "/" is included and the current HP is two digits  (5 digits read)
         //      case 3: a 3-digit total where the "/" is dropped and the current HP is one digit    (4 digits read)
         //      case 4: a 2-digit total where the "/" is dropped and the current HP is two digits   (4 digits read)
-        // This will assume a 2-digit HP total in case of ambiguity, consistent with a Pokemon at full HP
+        //  This will assume a 2-digit HP total in case of ambiguity, consistent with a Pokemon at full HP
         if (res_str.size() > 5){ 
             res = std::stoi(res_str.substr(res_str.size() - 3));
         }else if (res_str.size() > 2){ 
             res = std::stoi(res_str.substr(res_str.size() - 2));
         }
-        // log impossible values or failed reads
-        if (res < 1 || res > 714){ // 714 comes from a max HP Blissey
+        //  log impossible values or failed reads
+        if (res < 1 || res > 714){ //  714 comes from a max HP Blissey
             logger.log("OCR result for HP out of range: " + std::to_string(res), COLOR_RED);
             if (GlobalSettings::instance().SAVE_DEBUG_IMAGES){
                 ImageViewRGB32 stat_region = extract_box_reference(game_screen, box);
@@ -532,7 +532,7 @@ public:
         PokemonFRLG_Stats stats;
         reader.read_page2(logger, language, image, stats);
 
-        // Golden files store one whitespace-free value per line.
+        //  Golden files store one whitespace-free value per line.
         std::string ability = text_slug(stats.ability);
         std::replace(ability.begin(), ability.end(), ' ', '-');
 
@@ -621,7 +621,7 @@ void add_tests_StatsReader(UnitTestDatabase& database){
 }
 
 
-} // namespace PokemonFRLG
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonFRLG
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation
 

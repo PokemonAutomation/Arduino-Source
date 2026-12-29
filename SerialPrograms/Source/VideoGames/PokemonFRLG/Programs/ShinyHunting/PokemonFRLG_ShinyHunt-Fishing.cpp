@@ -131,6 +131,6 @@ void ShinyHuntFishing::program(
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);
     GO_HOME_WHEN_DONE.run_end_of_program(context);
 }
-}  // namespace PokemonFRLG
-}  // namespace NintendoSwitch
-}  // namespace PokemonAutomation
+}   //  namespace PokemonFRLG
+}   //  namespace NintendoSwitch
+}   //  namespace PokemonAutomation

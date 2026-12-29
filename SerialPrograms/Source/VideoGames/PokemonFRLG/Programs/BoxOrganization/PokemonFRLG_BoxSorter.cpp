@@ -102,7 +102,7 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     BoxOrganizationScan scan = scan_box_data(env, context, LANGUAGE, preferences, (uint16_t)NUM_BOXES);
     const auto& boxes_data = scan.boxes_data;
 
-    // Stable ordering avoids unnecessary moves for Pokemon with identical sort keys.
+    //  Stable ordering avoids unnecessary moves for Pokemon with identical sort keys.
     auto boxes_sorted = boxes_data;
     std::stable_sort(boxes_sorted.begin(), boxes_sorted.end());
     const BoxSortingPlan plan = make_box_sorting_plan(boxes_data, boxes_sorted);

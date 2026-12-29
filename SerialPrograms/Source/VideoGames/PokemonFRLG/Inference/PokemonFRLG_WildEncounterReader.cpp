@@ -96,7 +96,7 @@ public:
         Logger& logger, CancellableScope& scope,
         const std::vector<ImageRGB32>& images
     ) const override{
-        // Filename: <language>_<species>[_<anything>...]
+        //  Filename: <language>_<species>[_<anything>...]
         const std::vector<std::string> words =
                 parse_words(Filesystem::Path(image_paths()[0]).stem().string());
         if (words.size() < 2){
@@ -144,7 +144,7 @@ void add_tests_WildEncounterReader(UnitTestDatabase& database){
 }
 
 
-} // namespace PokemonFRLG
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonFRLG
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation
 

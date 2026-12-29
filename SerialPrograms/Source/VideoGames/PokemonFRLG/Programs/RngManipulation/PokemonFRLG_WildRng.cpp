@@ -153,7 +153,7 @@ WildRng::WildRng()
     , ADVANCES(
         "<b>Advances:</b><br>The total number of RNG advances for your target.",
         LockMode::LOCK_WHILE_RUNNING,
-        10000, 700, 1000000000 // default, min
+        10000, 700, 1000000000 //  default, min
     )
     , m_program_settings(
         "<font size=4><b>Program Settings</b></font>"
@@ -170,44 +170,44 @@ WildRng::WildRng()
         "<br>Opens the Teachy TV to quickly advance the RNG at 313x speed.<br>"
         "<i>Warning: can result in larger misses.</i>",
         LockMode::LOCK_WHILE_RUNNING,
-        false // default
+        false //  default
     )
     , SEED_RADIUS(
         "<b>Nearby Seed Radius:</b><br>"
         "The number of nearby seeds on each side of the target to search when identifying which seed was hit.",
         LockMode::LOCK_WHILE_RUNNING,
-        5, 1 // default, min
+        5, 1 //  default, min
     )
     , MAX_RESETS(
         "<b>Max Resets:</b>",
         LockMode::UNLOCK_WHILE_RUNNING,
-        50, 0 // default, min
+        50, 0 //  default, min
     )
     , MAX_RARE_CANDIES(
         "<b>Max Rare Candies:</b><br>"
         "The number of rare candies in your bag. Make sure these are at the top position of the bag.<br>"
         "Rare candies used during calibration will be restored after resetting.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        0, 0, 98 // default, min, max
+        0, 0, 98 //  default, min, max
     )
     , MAX_BALL_THROWS(
         "<b>Max Balls Thrown:</b><br>"
         "The number of " + STRING_POKEBALL + "s in your bag to attempt to throw. Make sure these are at the top position of the bag.<br>"
         "Balls thrown during calibration will be restored after resetting.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        30, 1, 999 // default, min, max
+        30, 1, 999 //  default, min, max
     )
     , PROFILE(
         "<b>User Profile Position:</b><br>"
         "The position, from left to right, of the Switch profile with the FRLG save you'd like to use.<br>"
         "If this is set to 0, Switch 1 defaults to the last-used profile, while Switch 2 defaults to the first profile (position 1)",
         LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 8 // default, min, max
+        0, 0, 8 //  default, min, max
     )
     , TAKE_VIDEO(
         "<b>Take Video:</b><br>Record a video when the shiny is found.", 
         LockMode::LOCK_WHILE_RUNNING, 
-        true // default
+        true //  default
     )
     , GO_HOME_WHEN_DONE(true)
     , NOTIFICATION_SHINY(
@@ -285,7 +285,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
     RNG_FILTERS.reset();
     RNG_CALIBRATION.reset_hits();
 
-    // get the relevant encounter slots
+    //  get the relevant encounter slots
     EncountersDatabase encounters_data(GAME_VERSION == GameVersion::firered ? "PokemonFRLG/EncounterSlotsFR.json" : "PokemonFRLG/EncounterSlotsLG.json");
 
     EncounterType enc = ENCOUNTER_TYPE;
@@ -322,7 +322,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
     const bool UNOWN_BUMPS = (loc_slug == "tanoby_ruins_monean_chamber" ||
                               loc_slug == "tanoby_ruins_viapois_chamber");
 
-    // prepare timings
+    //  prepare timings
 
     const uint16_t TARGET_SEED = parse_seed(env.console, SEED);
     SeedsDatabase seeds_db(seeds_json_path(GAME_VERSION == GameVersion::firered, LANGUAGE));
@@ -374,7 +374,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
             ); 
     }
 
-    static const int64_t FIXED_SEED_OFFSET = -845; // milliseconds, approximate
+    static const int64_t FIXED_SEED_OFFSET = -845; //  milliseconds, approximate
 
     static const uint64_t CONTINUE_SCREEN_FRAMES = 200;
 
@@ -449,7 +449,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
         }
 
         // there can be long runs of identical unowns (especially for A and Z), 
-        // so a moderate offset may be needed to gain additional info about advances position
+        //  so a moderate offset may be needed to gain additional info about advances position
         if (UNOWN_BUMPS){
             if (uncertain_history.results.empty()){
                 advances_bump = 0;
@@ -586,7 +586,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
                 return get_wild_search_results(env.console, searcher, f, SEED_VALUES, ADVANCES, advances_radius, gender_threshold, SUPER_ROD);
             },
             [&](const std::vector<AdvRngState>& h){ RNG_CALIBRATION.set_hits(h); },
-            [](const AdvRngFilters&){}, // WildRng intentionally does not refresh the filter display mid-loop
+            [](const AdvRngFilters&){}, //  WildRng intentionally does not refresh the filter display mid-loop
             [&](const std::vector<AdvRngState>& h){
                 return all_equal(h) || all_indistinguishable(h, searcher, gender_threshold, SUPER_ROD);
             }
@@ -601,7 +601,7 @@ void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext&
             && search_hits[0].seed == TARGET_SEED
         ){
             // keep increasing advances until hitting something that provides new information (A/Z form with different nature/IVs or a !/? form)
-            // only bump advances for the target seed to ensure nothing is missed
+            //  only bump advances for the target seed to ensure nothing is missed
             advances_bump++;
         }
     }

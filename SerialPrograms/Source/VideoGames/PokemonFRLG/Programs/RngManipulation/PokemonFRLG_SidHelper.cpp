@@ -74,13 +74,13 @@ SidHelper::SidHelper()
         "The target advances for finalizing the SID. This is arbitrary unless you're attempting to hit a specific TID/SID combination.<br>"
         "This value should always be odd.",
         LockMode::LOCK_WHILE_RUNNING, 
-        3001, 2275 // default, min
+        3001, 2275 //  default, min
     )
     , NUM_CANDIDATES(
         "<b># Candidate SIDs:</b><br>"
         "The number of SIDs to list near the target.",
         LockMode::LOCK_WHILE_RUNNING, 
-        5, 1, 11 // default, min, max
+        5, 1, 11 //  default, min, max
     )
     , GO_HOME_WHEN_DONE(false)
     , NOTIFICATION_SIDS("SID Candidates", true, true)
@@ -106,12 +106,12 @@ void set_sid_from_name_screen(
     const uint64_t& SID_DELAY,
     bool extra_press_at_end
 ){
-    // this is performed blind to try to maximize consistency of timing
-    // ensure the OK button is selected
+    //  this is performed blind to try to maximize consistency of timing
+    //  ensure the OK button is selected
     pbf_press_button(context, BUTTON_PLUS, 200ms, 300ms);
     // confirm name (SID delay starts now)
     pbf_press_button(context, BUTTON_A, 200ms, 1800ms);
-    // advance to "...about to unfold!", picking the default rival name
+    //  advance to "...about to unfold!", picking the default rival name
     pbf_press_button(context, BUTTON_A, 200ms, 2300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1050ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1550ms);
@@ -120,7 +120,7 @@ void set_sid_from_name_screen(
     pbf_press_button(context, BUTTON_A, 200ms, 1550ms);
     pbf_press_button(context, BUTTON_A, 200ms, 2300ms);
 
-    // 2000 + 2500 + 1250 + 1750 + 500 + 1250 + 1750 + 2500 + 200 ms
+    //  2000 + 2500 + 1250 + 1750 + 500 + 1250 + 1750 + 2500 + 200 ms
     Milliseconds delay(SID_DELAY > 13700
         ? SID_DELAY - 13700
         : 0
@@ -133,7 +133,7 @@ void set_sid_from_name_screen(
 
     pbf_press_button(context, BUTTON_A, 200ms, delay);
 
-    // finish dialogue and lock in SID
+    //  finish dialogue and lock in SID
     pbf_press_button(context, BUTTON_A, 200ms, 0ms);
     context.wait_for_all_requests();
 }
@@ -179,7 +179,7 @@ void navigate_to_trainer_card(SingleSwitchProgramEnvironment& env, ProController
 
         open_start_menu(env.console, context);
 
-        // the positions are different before receiving a Pokemon and Pokedex
+        //  the positions are different before receiving a Pokemon and Pokedex
         bool cursor = move_cursor_to_position(
             env.console, context, SelectionArrowPositionStartMenu(1)
         );
@@ -252,13 +252,13 @@ std::vector<std::pair<std::string, std::string>> get_sid_messages(
         env.log(m.first + ": " + m.second);
 
         searcher.advance_state();
-        searcher.advance_state(); // 2 by 2
+        searcher.advance_state(); //  2 by 2
     }
 
     return messages;
 }
 
-} // namespace
+} //  namespace
 
 void SidHelper::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     if (TARGET_ADVANCES % 2 == 0){
@@ -296,7 +296,7 @@ void SidHelper::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         FINAL_TEXT_FRAMES = 249;
     }
 
-    static const int64_t FIXED_ADVANCES_OFFSET = 7; // determined empirically. Probably not console/setup dependent
+    static const int64_t FIXED_ADVANCES_OFFSET = 7; //  determined empirically. Probably not console/setup dependent
 
     bool extra_press_at_end = (
         LANGUAGE == Language::German ||
@@ -305,7 +305,7 @@ void SidHelper::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         LANGUAGE == Language::French
     );
 
-    const uint64_t SID_DELAY = uint64_t((TARGET_ADVANCES - 2*FINAL_TEXT_FRAMES + FIXED_ADVANCES_OFFSET) * FRLG_FRAME_DURATION / 2); // advances pass 2 by 2
+    const uint64_t SID_DELAY = uint64_t((TARGET_ADVANCES - 2*FINAL_TEXT_FRAMES + FIXED_ADVANCES_OFFSET) * FRLG_FRAME_DURATION / 2); //  advances pass 2 by 2
     env.log("Delay: " + std::to_string(SID_DELAY) + "ms");
 
     set_sid_from_name_screen(env, context, SID_DELAY, extra_press_at_end);

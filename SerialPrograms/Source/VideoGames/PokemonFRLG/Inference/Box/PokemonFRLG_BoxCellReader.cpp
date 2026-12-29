@@ -38,7 +38,7 @@ const Pokemon::PokemonNameReader& gen3_name_reader(){
 }
 
 int parse_level(const std::string& text){
-    // Strip the Lv label before finding digits; OCR can mistake its L for 1.
+    //  Strip the Lv label before finding digits; OCR can mistake its L for 1.
     const size_t label_end = text.find_last_of("vV");
     const size_t start = text.find_first_of("0123456789", label_end == std::string::npos ? 0 : label_end + 1);
     if (start == std::string::npos){
@@ -81,8 +81,8 @@ std::string BoxCellReader::read_name(Logger& logger, Language language, const Im
     }
     const ImageViewRGB32 game_screen = extract_box_reference(screen, GameSettings::instance().GAME_BOX);
     const ImageViewRGB32 name_region = extract_box_reference(game_screen, m_name_box);
-    // Preserve letter details first: blur can turn D into O and yield a confident
-    // wrong species (e.g. DODUO -> Sudowoodo). Smooth only if the sharp read fails.
+    //  Preserve letter details first: blur can turn D into O and yield a confident
+    //  wrong species (e.g. DODUO -> Sudowoodo). Smooth only if the sharp read fails.
     for (int blur_kernel_size : {0, 3}){
         const ImageRGB32 name_ready = preprocess_for_ocr(name_region, blur_kernel_size, 1);
         const OCR::StringMatchResult result = gen3_name_reader().read_substring(
@@ -180,7 +180,7 @@ private:
 };
 
 void add_tests_BoxCellReader(UnitTestDatabase& database){
-    // Name tests
+    //  Name tests
     database.add<Test_BoxCellReader_Name>("PokemonFRLG/Box/Arcanine_M_100_White.png", "arcanine");
     database.add<Test_BoxCellReader_Name>("PokemonFRLG/Box/BoxHand_Closed_Gold.png", "dodrio");
     database.add<Test_BoxCellReader_Name>("PokemonFRLG/Box/BoxHand_Closed_White.png", "exeggcute");
@@ -211,7 +211,7 @@ void add_tests_BoxCellReader(UnitTestDatabase& database){
     database.add<Test_BoxCellReader_Name>("PokemonFRLG/Box/Rhydon-NV12.png", "rhydon");
     database.add<Test_BoxCellReader_Name>("PokemonFRLG/Box/Rhydon-YUYV.png", "rhydon");
 
-    // Level tests
+    //  Level tests
     database.add<Test_BoxCellReader_Level>("PokemonFRLG/Box/Arcanine_M_100_White.png", 100);
     database.add<Test_BoxCellReader_Level>("PokemonFRLG/Box/BoxHand_Closed_Gold.png", 31);
     database.add<Test_BoxCellReader_Level>("PokemonFRLG/Box/BoxHand_Closed_White.png", 25);

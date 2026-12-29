@@ -19,7 +19,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
-// Detect Start menu by looking for the selection arrow
+//  Detect Start menu by looking for the selection arrow
 class StartMenuDetector : public StaticScreenDetector{
 public:
     StartMenuDetector(Color color = COLOR_RED);

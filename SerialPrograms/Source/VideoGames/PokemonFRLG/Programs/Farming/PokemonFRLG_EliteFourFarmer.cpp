@@ -692,7 +692,7 @@ void use_move_in_slot(ConsoleHandle& console, ProControllerContext& context, int
     if (!move_cursor_to_option(console, context, BattleMenuOption::FIGHT)){
         console.log("Could not confirm the cursor is on FIGHT. Pressing A anyway.", COLOR_RED);
     }
-    pbf_press_button(context, BUTTON_A, 200ms, 300ms);       //  open the move list
+    pbf_press_button(context, BUTTON_A, 200ms, 300ms);      //  open the move list
     context.wait_for_all_requests();
 
     if (!move_cursor_to_option(console, context, static_cast<BattleMoveOption>(slot))){
@@ -721,7 +721,7 @@ void use_move_in_slot(ConsoleHandle& console, ProControllerContext& context, int
         );
     }
 
-    pbf_press_button(context, BUTTON_A, 200ms, 300ms);       //  use the move
+    pbf_press_button(context, BUTTON_A, 200ms, 300ms);      //  use the move
     context.wait_for_all_requests();
 }
 

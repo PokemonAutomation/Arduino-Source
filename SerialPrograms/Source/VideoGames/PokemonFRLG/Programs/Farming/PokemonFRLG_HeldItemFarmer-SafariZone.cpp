@@ -309,7 +309,7 @@ int HeldItemFarmerSafariZone::find_encounter_grass(SingleSwitchProgramEnvironmen
     BlackScreenWatcher battle_entered(COLOR_RED);
     AdvanceBattleDialogWatcher battle_dialog(COLOR_RED);
 
-    // This could be removed if spin in place stops drifting.
+    //  This could be removed if spin in place stops drifting.
     AdvanceWhiteDialogWatcher out_of_steps(COLOR_RED);
 
     while (true){
@@ -440,7 +440,7 @@ bool HeldItemFarmerSafariZone::run_safari_zone(SingleSwitchProgramEnvironment& e
             return true;
         case -1:
         default:
-            // Failed to find an encounter in the allotted time or ran out of steps in the grass. Soft Reset and try again.
+            //  Failed to find an encounter in the allotted time or ran out of steps in the grass. Soft Reset and try again.
             return false;
         }
 
@@ -632,7 +632,7 @@ void HeldItemFarmerSafariZone::program(SingleSwitchProgramEnvironment& env, ProC
             continue;
         }
 
-        // There is a small delay from seeing the overworld to being able to actually move.
+        //  There is a small delay from seeing the overworld to being able to actually move.
         pbf_wait(context, 2000ms);
         context.wait_for_all_requests();
 
@@ -645,13 +645,13 @@ void HeldItemFarmerSafariZone::program(SingleSwitchProgramEnvironment& env, ProC
 
             swap_lead_pokemon(env.console, context);
 
-        }else{ // Dragon Fang
+        }else{ //  Dragon Fang
             navigate_to_dragonair(env.console, context);
         }
 
         if (run_safari_zone(env, context, party_count)){
             GO_HOME_WHEN_DONE.run_end_of_program(context);
-            return; // Already sent notification in run_safari_zone if shiny or held item found.
+            return; //  Already sent notification in run_safari_zone if shiny or held item found.
         }
 
         soft_reset(env.console, context);

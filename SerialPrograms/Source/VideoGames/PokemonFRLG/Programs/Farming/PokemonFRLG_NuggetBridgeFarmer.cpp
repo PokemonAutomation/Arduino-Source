@@ -57,7 +57,7 @@ NuggetBridgeFarmer::NuggetBridgeFarmer()
         "<b>Number of Nuggets:</b><br>"
         "Zero will run until 'Stop after Current Nugget' is pressed or the program is manually stopped.",
         LockMode::UNLOCK_WHILE_RUNNING, 
-        100, // About 2 hours of farming. 
+        100, //  About 2 hours of farming. 
         0
     )
     , GO_HOME_WHEN_DONE(false)
@@ -136,7 +136,7 @@ void NuggetBridgeFarmer::program(SingleSwitchProgramEnvironment& env, ProControl
             }
         }
 
-        // There is a small delay from seeing the overworld to being able to a actually move.
+        //  There is a small delay from seeing the overworld to being able to a actually move.
         pbf_wait(context, 1000ms);
         context.wait_for_all_requests();
 
@@ -202,7 +202,7 @@ void NuggetBridgeFarmer::program(SingleSwitchProgramEnvironment& env, ProControl
             }
         }
 
-        // Spam B till nurse joy stops talking
+        //  Spam B till nurse joy stops talking
         while (true){
             WhiteDialogWatcher nurse_joy_dialog(COLOR_RED);
             int ret = run_until<ProControllerContext>(

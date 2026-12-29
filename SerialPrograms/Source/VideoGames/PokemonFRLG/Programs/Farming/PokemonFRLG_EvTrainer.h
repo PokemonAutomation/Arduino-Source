@@ -83,7 +83,7 @@ private:
     , SimpleIntegerOption<uint64_t>& SPDEF_EVS
     , SimpleIntegerOption<uint64_t>& SPEED_EVS);
 
-    // returns the appropriate spin_leftright value
+    //  returns the appropriate spin_leftright value
     bool travel_to_location(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EvTrainingLocation location);
 
     std::string get_encounter_species(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EvTrainingLocation location);

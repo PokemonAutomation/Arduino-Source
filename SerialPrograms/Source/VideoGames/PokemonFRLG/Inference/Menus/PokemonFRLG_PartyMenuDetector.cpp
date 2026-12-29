@@ -35,14 +35,14 @@ void PartyMenuDetector::make_overlays(VideoOverlaySet& items) const{
 bool PartyMenuDetector::detect(const ImageViewRGB32& screen){
     ImageViewRGB32 game_screen = extract_box_reference(screen, GameSettings::instance().GAME_BOX);
 
-    //Dialog is white
+    //  Dialog is white
     ImageViewRGB32 dialog_top_image = extract_box_reference(game_screen, m_dialog_top_box);
 
-    //Menu background is teal
+    //  Menu background is teal
     ImageViewRGB32 menu_background_image = extract_box_reference(game_screen, m_page_background_box);
 
     if (is_white(dialog_top_image)
-        && is_solid(menu_background_image, { 0.020, 0.424, 0.412 }, 0.25, 20) //5, 108, 105 teal
+        && is_solid(menu_background_image, { 0.020, 0.424, 0.412 }, 0.25, 20) //  5, 108, 105 teal
     ){
         return true;
     }
@@ -92,7 +92,7 @@ bool PartySlotDetector::detect(const ImageViewRGB32& screen){
 
     ImageViewRGB32 target_box_party = extract_box_reference(game_screen, m_party_box);
 
-    //orange FF701C border. light/dark blues in the selected box are close to each other.
+    //  orange FF701C border. light/dark blues in the selected box are close to each other.
     if (is_solid(target_box_party, { 0.6455696, 0.2835, 0.070886 }, 0.25, 30)
     ){
         return true;
@@ -136,7 +136,7 @@ void add_tests_PartyMenuDetector(UnitTestDatabase& database){
     database.add<Test_PartyMenuDetector>("PokemonFRLG/Party/JPN_HeldItem.png", true);
     database.add<Test_PartyMenuDetector>("PokemonFRLG/Party/Party_6_With_Held_Items.png", true);
 
-    // A dialog covers the normal detection region in these images.
+    //  A dialog covers the normal detection region in these images.
     database.add<Test_PartyMenuDetector>("PokemonFRLG/Party/JPN_Party.png", false);
     database.add<Test_PartyMenuDetector>("PokemonFRLG/Party/SPA_HeldItem.png", false);
 }

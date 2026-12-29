@@ -16,9 +16,9 @@ namespace NintendoSwitch{
 namespace PokemonFRLG{
 
 
-// Detects the white "A" button prompt that appears in the bottom right of the
-// screen when a Pokémon is registered in the Pokédex.
-// If that fails, detect the various colors of the Pokédex registration screen.
+//  Detects the white "A" button prompt that appears in the bottom right of the
+//  screen when a Pokémon is registered in the Pokédex.
+//  If that fails, detect the various colors of the Pokédex registration screen.
 class PokedexRegisteredDetector : public StaticScreenDetector{
 public:
     PokedexRegisteredDetector(
