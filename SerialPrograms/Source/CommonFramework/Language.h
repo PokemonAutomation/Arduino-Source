@@ -50,11 +50,11 @@ public:
         : m_set(list)
     {}
 
-    bool operator[](Language language) const; //  Check if language is in set
-    void operator+=(Language language); //  Add language to set
-    void operator-=(Language language); //  Remove language from set
-    void operator+=(const LanguageSet& set); //  Union with another set
-    void operator-=(const LanguageSet& set); //  Difference with another set
+    bool operator[](Language language) const;   //  Check if language is in set
+    void operator+=(Language language);         //  Add language to set
+    void operator-=(Language language);         //  Remove language from set
+    void operator+=(const LanguageSet& set);    //  Union with another set
+    void operator-=(const LanguageSet& set);    //  Difference with another set
 
     std::set<Language>::const_iterator begin() const{
         return m_set.begin();

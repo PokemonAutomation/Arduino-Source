@@ -25,18 +25,18 @@ class StreamHistorySession;
 
 
 //  Filename constants for error report components
-extern const std::string& ERROR_LOGS_NAME; //  "Logs.log" - The log file in each error report
-extern const std::string& ERROR_DUMP_NAME; //  "Minidump.dmp" - The minidump file if available
-extern const std::string& ERROR_PATH_UNSENT; //  "ErrorReportsLocal" - Directory path for unsent error reports
-extern const std::string& ERROR_PATH_SENT; //  "ErrorReportsSent" - Directory path for sent error reports
+extern const std::string& ERROR_LOGS_NAME;      //  "Logs.log" - The log file in each error report
+extern const std::string& ERROR_DUMP_NAME;      //  "Minidump.dmp" - The minidump file if available
+extern const std::string& ERROR_PATH_UNSENT;    //  "ErrorReportsLocal" - Directory path for unsent error reports
+extern const std::string& ERROR_PATH_SENT;      //  "ErrorReportsSent" - Directory path for sent error reports
 
 
 
 //  Determines when error reports should be sent to the developers
 enum class ErrorReportSendMode{
-    SEND_AUTOMATICALLY, //  Send error reports immediately without user interaction
-    PROMPT_WHEN_CONVENIENT, //  Ask user for confirmation before sending
-    NEVER_SEND_ANYTHING, //  Never send error reports
+    SEND_AUTOMATICALLY,         //  Send error reports immediately without user interaction
+    PROMPT_WHEN_CONVENIENT,     //  Ask user for confirmation before sending
+    NEVER_SEND_ANYTHING,        //  Never send error reports
 };
 
 //  UI options for configuring error report behavior and content
@@ -48,11 +48,11 @@ public:
 
     EnumDropdownOption<ErrorReportSendMode> SEND_MODE; //  When to send error reports
 
-    BooleanCheckBoxOption SCREENSHOT; //  Include screenshot in error report
-    BooleanCheckBoxOption VIDEO; //  Include video history leading up to error (if available)
-    BooleanCheckBoxOption LOGS; //  Include recent log entries
-    BooleanCheckBoxOption DUMPS; //  Include stack trace and minidump
-    BooleanCheckBoxOption FILES; //  Include additional files
+    BooleanCheckBoxOption SCREENSHOT;   //  Include screenshot in error report
+    BooleanCheckBoxOption VIDEO;        //  Include video history leading up to error (if available)
+    BooleanCheckBoxOption LOGS;         //  Include recent log entries
+    BooleanCheckBoxOption DUMPS;        //  Include stack trace and minidump
+    BooleanCheckBoxOption FILES;        //  Include additional files
 };
 
 

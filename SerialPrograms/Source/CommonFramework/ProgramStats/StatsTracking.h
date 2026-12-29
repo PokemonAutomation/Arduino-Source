@@ -25,10 +25,10 @@ public:
 
     //  How to print stats to string when calling to_str()
     enum PrintMode{
-        DUMP, //  For logging: show all stats regardless of their DisplayMode. 
-        DISPLAY_ON_SCREEN, //  For UI display: obey each stat's DisplayMode.
+        DUMP,               //  For logging: show all stats regardless of their DisplayMode. 
+        DISPLAY_ON_SCREEN,  //  For UI display: obey each stat's DisplayMode.
         SAVE_TO_STATS_FILE, //  For persisting stats to disk: skip ALWAYS_HIDDEN stats when
-                             //  the stat value is 0 to improve stat file readability.
+                            //  the stat value is 0 to improve stat file readability.
     };
 
     //  Create a string showing the stats to display on UI
@@ -45,7 +45,7 @@ protected:
     enum DisplayMode{
         ALWAYS_VISIBLE, //  this stat is always visible
         HIDDEN_IF_ZERO, //  if this stat value is 0, hide it from showing on UI
-        ALWAYS_HIDDEN, //  always hide this stat from UI
+        ALWAYS_HIDDEN,  //  always hide this stat from UI
     };
 
     struct Stat{

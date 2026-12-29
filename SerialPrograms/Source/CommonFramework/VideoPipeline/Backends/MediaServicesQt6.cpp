@@ -26,8 +26,8 @@ GlobalMediaServices::GlobalMediaServices()
             //  LOCK ACQUISITION: protect m_refresh_cameras and notify worker thread
             //  waiting on the conditional variable m_cv.
             std::lock_guard<Mutex> lg(m_sleep_lock);
-            m_refresh_cameras = true; //  Set work flag
-            m_cv.notify_all(); //  Wake worker thread from cv.wait()
+            m_refresh_cameras = true;   //  Set work flag
+            m_cv.notify_all();          //  Wake worker thread from cv.wait()
         }
     );
 
@@ -49,8 +49,8 @@ void GlobalMediaServices::stop() noexcept{
         //  LOCK ACQUISITION: acquire m_sleep_lock to set m_stopping and notify
         //  worker thread waiting on the conditional variable m_cv.
         std::lock_guard<Mutex> lg(m_sleep_lock);
-        m_stopping = true; //  Tell worker to exit loop
-        m_cv.notify_all(); //  Wake worker from cv.wait() if sleeping
+        m_stopping = true;      //  Tell worker to exit loop
+        m_cv.notify_all();      //  Wake worker from cv.wait() if sleeping
     }
 
     //  Wait for the worker thread to finish its current work and join

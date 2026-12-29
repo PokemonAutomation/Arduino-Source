@@ -31,11 +31,11 @@ public:
     JsonValue to_json() const;
 
 public:
-    std::atomic<bool> boxes; //  whether user enabled box overlay
-    std::atomic<bool> text; //  whether user enabled text overlay
-    std::atomic<bool> images; //  whether user enabled image overlay
-    std::atomic<bool> log; //  whether user enabled log overlay
-    std::atomic<bool> stats; //  whether user enabled stats overlay
+    std::atomic<bool> boxes;    //  whether user enabled box overlay
+    std::atomic<bool> text;     //  whether user enabled text overlay
+    std::atomic<bool> images;   //  whether user enabled image overlay
+    std::atomic<bool> log;      //  whether user enabled log overlay
+    std::atomic<bool> stats;    //  whether user enabled stats overlay
 };
 
 
