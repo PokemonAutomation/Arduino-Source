@@ -32,8 +32,8 @@ enum class ButtonType{
     RightStickUpDown,
     ButtonDpadUp,
     ButtonDpadDown,
-    ButtonDpadUpInterior,   // Used to create button detector that detects the black triangle inside the DPAD_UP button
-    ButtonDpadDownInterior, // Used to create button detector that detects the black triangle inside the DPAD_DOWN button
+    ButtonDpadUpInterior,   //  Used to create button detector that detects the black triangle inside the DPAD_UP button
+    ButtonDpadDownInterior, //  Used to create button detector that detects the black triangle inside the DPAD_DOWN button
 };
 
 class ButtonMatcher;

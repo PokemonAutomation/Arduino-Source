@@ -105,9 +105,9 @@ StallBuyer::StallBuyer()
 }
 
 int detect_stall_amount_item(SingleSwitchProgramEnvironment& env, StallBuyer_Descriptor::Stats& stats){
-    // When buying from a stall, the first item is always selected.
+    //  When buying from a stall, the first item is always selected.
     // Detect which one is currently selected (with white background)
-    // 0.700 as y is the bottom option, then each one is shifted by 0.072
+    //  0.700 as y is the bottom option, then each one is shifted by 0.072
     ImageFloatBox seven_item_stall_box  (0.858, 0.700 - 7 * 0.072, 0.024, 0.019);
     ImageFloatBox six_item_stall_box    (0.858, 0.700 - 6 * 0.072, 0.024, 0.019);
     ImageFloatBox five_item_stall_box   (0.858, 0.700 - 5 * 0.072, 0.024, 0.019);
@@ -127,7 +127,7 @@ int detect_stall_amount_item(SingleSwitchProgramEnvironment& env, StallBuyer_Des
     std::array<bool, 4> array = {is_seven_item_stall, is_six_item_stall, is_five_item_stall, is_two_item_stall};
     auto count = std::count(array.begin(), array.end(), true);
     if (count == 1){
-        // Exactly one kind of stall detected
+        //  Exactly one kind of stall detected
         if (is_seven_item_stall){
             return 7;
         }else if (is_six_item_stall){
@@ -277,7 +277,7 @@ void StallBuyer::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             make_purchase(env, context, stall_buyer_row, purchases);
         }
     }
-    // intentionally don't leave the purchase menu to not get attacked
+    //  intentionally don't leave the purchase menu to not get attacked
     GO_HOME_WHEN_DONE.run_end_of_program(context);
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);
 }

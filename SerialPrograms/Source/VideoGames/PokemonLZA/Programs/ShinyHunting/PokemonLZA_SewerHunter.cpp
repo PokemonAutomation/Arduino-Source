@@ -89,10 +89,10 @@ ShinyHunt_SewerHunter::ShinyHunt_SewerHunter()
 namespace{
 
 void fly_back_to_sewers_entrance(ConsoleHandle& console, ProControllerContext& context){
-    pbf_press_button(context, BUTTON_PLUS, 240ms, 80ms); // open map
+    pbf_press_button(context, BUTTON_PLUS, 240ms, 80ms); //  open map
     context.wait_for_all_requests();
     pbf_wait(context, 500ms);
-    pbf_press_button(context, BUTTON_Y, 100ms, 100ms); // select fly point
+    pbf_press_button(context, BUTTON_Y, 100ms, 100ms); //  select fly point
     {
         BlackScreenOverWatcher black_screen(COLOR_BLUE);
         int ret = run_until<ProControllerContext>(
@@ -162,7 +162,7 @@ void route_ariados(SingleSwitchProgramEnvironment& env, ProControllerContext& co
     run_forward_backward_to_wall(env, context, 6s);
 }
 
-} // namespace
+} //  namespace
 
 
 void ShinyHunt_SewerHunter::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
@@ -236,4 +236,4 @@ void ShinyHunt_SewerHunter::program(SingleSwitchProgramEnvironment& env, ProCont
 }
 
 
-}  // namespace PokemonAutomation::NintendoSwitch::PokemonLZA
+}   //  namespace PokemonAutomation::NintendoSwitch::PokemonLZA

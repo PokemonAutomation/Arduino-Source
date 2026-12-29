@@ -56,10 +56,10 @@ void MoveBoxArrow::program(SingleSwitchProgramEnvironment& env, ProControllerCon
     env.log_info("Starting Move Box Arrow test program...");
     env.log_info("Target position: Row " + std::to_string(TARGET_ROW) + ", Col " + std::to_string(TARGET_COL));
 
-    // Create box detector
+    //  Create box detector
     BoxDetector detector(COLOR_RED, &env.console.overlay());
 
-    // Detect current position
+    //  Detect current position
     VideoSnapshot screen = env.console.video().snapshot();
     detector.detect(screen);
     BoxCursorCoordinates current = detector.detected_location();
@@ -71,7 +71,7 @@ void MoveBoxArrow::program(SingleSwitchProgramEnvironment& env, ProControllerCon
 
     env.log_info("Current position: Row " + std::to_string(current.row) + ", Col " + std::to_string(current.col), COLOR_BLUE);
 
-    // Move cursor to target position
+    //  Move cursor to target position
     env.log_info("Moving cursor to target position...", COLOR_PURPLE);
     detector.move_cursor(env.program_info(), env.console, context, TARGET_ROW, TARGET_COL);
 

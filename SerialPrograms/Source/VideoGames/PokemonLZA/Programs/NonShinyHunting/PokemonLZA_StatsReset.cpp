@@ -301,7 +301,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         context.wait_for_all_requests();
 
         if (POKEMON == GiftPokemon::FLOETTE || POKEMON == GiftPokemon::MAGEARNA){
-            // fly to Quasartico Inc.
+            //  fly to Quasartico Inc.
             FastTravelState travel_status = open_map_and_fly_to(env.console, context, LANGUAGE, Location::QUASARTICO_INC);
             if (travel_status != FastTravelState::SUCCESS){
                 stats.errors++;
@@ -315,7 +315,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             context.wait_for(100ms);
             env.log_info("Detected overworld. Fast traveled to Quasartico Inc.");
 
-            // move to the door
+            //  move to the door
             for (int i = 0; i < 4; ++i){
                 pbf_press_button(context, BUTTON_Y, 100ms, 1s);
             }
@@ -334,7 +334,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         }
 
         if (POKEMON == GiftPokemon::MELTAN || POKEMON == GiftPokemon::MELMETAL){
-            // fly to Lysandre Café, replace with OCR in the future
+            //  fly to Lysandre Café, replace with OCR in the future
             FastTravelState travel_status = open_map_and_fly_to(
                 env.console,
                 context,
@@ -353,7 +353,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             context.wait_for(100ms);
             env.log_info("Detected overworld. Fast traveled to Lysandre Café");
 
-            // move to the staircase
+            //  move to the staircase
             pbf_move_left_joystick(context, {-1, -0.05}, 200ms, 500ms);
             pbf_press_button(context, BUTTON_L, 50ms, 500ms);
             ssf_press_button(context, BUTTON_B, 0ms, 1000ms, 0ms);
@@ -363,10 +363,10 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             ssf_press_button(context, BUTTON_B, 0ms, 1000ms, 0ms);
             pbf_move_left_joystick(context, {0, +1}, 8s, 500ms);
             if (POKEMON == GiftPokemon::MELTAN){
-                // start battle, knock out in one move
+                //  start battle, knock out in one move
                 run_battle(env, context, true);
 
-                // expected knock out, throw ball
+                //  expected knock out, throw ball
                 run_catch(env, context);
 
                 pbf_mash_button(context, BUTTON_A, 10s);
@@ -391,7 +391,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         }
 
         if (POKEMON == GiftPokemon::GENESECT){
-            // fly to wild zone 13
+            //  fly to wild zone 13
             FastTravelState travel_status = open_map_and_fly_to(
                 env.console,
                 context,
@@ -410,7 +410,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             context.wait_for(100ms);
             env.log_info("Detected overworld. Fast traveled to Wild Zone 13");
 
-            // move to the portal
+            //  move to the portal
             run_towards_gate_with_A_button(env.console, context, 0, +1, Seconds(5));
             pbf_mash_button(context, BUTTON_A, 4s);
 
@@ -420,7 +420,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             enter_portal(env, context);
             pbf_wait(context, 5s);
 
-            // initiate battle
+            //  initiate battle
             pbf_press_button(context, BUTTON_L, 50ms, 500ms);
             ssf_press_button(context, BUTTON_B, 0ms, 1000ms, 0ms);
             pbf_move_left_joystick(context, {0, +1}, 15s, 1s);
@@ -436,7 +436,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         }
 
         if (POKEMON == GiftPokemon::VOLCANION){
-            // fly to research lab
+            //  fly to research lab
             FastTravelState travel_status = open_map_and_fly_to(env.console, context, LANGUAGE, Location::POKEMON_RESEARCH_LAB);
             if (travel_status != FastTravelState::SUCCESS){
                 stats.errors++;
@@ -453,7 +453,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             run_towards_gate_with_A_button(env.console, context, 0, +1, Seconds(5));
             pbf_mash_button(context, BUTTON_A, 10s);
 
-            // elevator sequence
+            //  elevator sequence
             run_towards_gate_with_A_button(env.console, context, 0, +1, Seconds(5));
             pbf_press_button(context, BUTTON_A, 50ms, 1s);
             pbf_press_button(context, BUTTON_A, 50ms, 1s);
@@ -466,7 +466,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             pbf_mash_button(context, BUTTON_A, 30s);
 
             run_battle(env, context, true, true);
-            // additional delay because Fissure takes longer to launch
+            //  additional delay because Fissure takes longer to launch
             pbf_wait(context, 4s);
 
             run_catch(env, context);
@@ -474,8 +474,8 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         }
 
         if (POKEMON == GiftPokemon::MARSHADOW){
-            // assume user is already at the nearest Pokémon Center, run towards the shadow
-            // no additional flying since this is time sensitive
+            //  assume user is already at the nearest Pokémon Center, run towards the shadow
+            //  no additional flying since this is time sensitive
             pbf_move_left_joystick(context, {-0.3, -1}, 4500ms, 500ms);
             pbf_press_button(context, BUTTON_L, 50ms, 500ms);
             pbf_move_left_joystick(context, {-0.5, 1}, 100ms, 500ms);
@@ -485,7 +485,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
 
             pbf_mash_button(context, BUTTON_A, 20s);
             run_battle(env, context, true, true, true);
-            // additional delay because Dragon Ascent takes longer to launch
+            //  additional delay because Dragon Ascent takes longer to launch
             pbf_wait(context, 1s);
 
             run_catch(env, context);
@@ -493,7 +493,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         }
 
         if (POKEMON == GiftPokemon::HOOPA){
-            // run to holovator from bleu pokemon center
+            //  run to holovator from bleu pokemon center
             pbf_move_left_joystick(context, {1, -0.5}, 200ms, 500ms);
             pbf_press_button(context, BUTTON_Y, 100ms, 1s);
             pbf_move_left_joystick(context, {-0.14, -1}, 200ms, 500ms);
@@ -505,7 +505,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             context.wait_for_all_requests();
             wait_until_overworld(env.console, context, 10s);
 
-            // run to the right of roof
+            //  run to the right of roof
             pbf_press_button(context, BUTTON_Y, 100ms, 1s);
             pbf_move_left_joystick(context, {1, 0.12}, 200ms, 500ms);
             for (int i = 0; i < 6; ++i){
@@ -515,7 +515,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             ssf_press_button(context, BUTTON_B, 0ms, 1s, 0ms);
             pbf_move_left_joystick(context, {1, 0.12}, 1s, 500ms);
 
-            // run forward to the ladder
+            //  run forward to the ladder
             pbf_move_left_joystick(context, {0, 1}, 200ms, 500ms);
             for (int i = 0; i < 5; ++i){
                 pbf_press_button(context, BUTTON_Y, 100ms, 1s);
@@ -532,7 +532,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             ssf_press_button(context, BUTTON_B, 0ms, 1s, 0ms);
             pbf_move_left_joystick(context, {-0.8, 1}, 1500ms, 0ms);
 
-            // climb ladder
+            //  climb ladder
             pbf_mash_button(context, BUTTON_A, 500ms);
             pbf_move_left_joystick(context, {0, 1}, 8s, 1500ms);
 
@@ -542,7 +542,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             enter_portal(env, context);
             context.wait_for(100ms);
 
-            // run toward hoopa to start battle
+            //  run toward hoopa to start battle
             ssf_press_button(context, BUTTON_B, 0ms, 1s, 0ms);
             pbf_move_left_joystick(context, {0, 1}, 8s, 0ms);
 
@@ -582,13 +582,13 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             if (has_error){
                 stats.errors++;
                 env.log_warning("Error during battle.");
-                // fail safely and start over
+                //  fail safely and start over
                 go_home(env.console, context);
                 reset_game_from_home(env, env.console, context, true);
                 continue;
             }
             context.wait_for(100ms);
-            // run toward hoopa to catch
+            //  run toward hoopa to catch
             run_towards_gate_with_A_button(env.console, context, 0.063, 1, 2s);
             pbf_mash_button(context, BUTTON_A, 1s);
         }
@@ -636,7 +636,7 @@ void StatsReset::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             default:
                 stats.errors++;
                 env.log_warning(STRING_POKEMON + " dialog timed out.");
-                // fail safely and start over
+                //  fail safely and start over
                 go_home(env.console, context);
                 reset_game_from_home(env, env.console, context, true);
                 continue;

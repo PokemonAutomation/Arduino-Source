@@ -9,8 +9,8 @@ namespace PokemonLZA{
 
 DayNightStateDetector::DayNightStateDetector(VideoOverlay* overlay)
     :
-    // sample terrain area after zooming map fully in and hiding icons
-    // screen-relative coordinates (0–1)
+    //  sample terrain area after zooming map fully in and hiding icons
+    //  screen-relative coordinates (0–1)
     m_box(0.30, 0.55, 0.15, 0.18),
     m_state(DayNightState::DAY)
 {}
@@ -27,7 +27,7 @@ bool DayNightStateDetector::detect(const ImageViewRGB32& screen){
         image_stats(extract_box_reference(screen, m_box));
 
 
-    // robust against brightness differences between capture cards
+    //  robust against brightness differences between capture cards
     const double blue_ratio =
         stats.average.b /
         (stats.average.r + stats.average.g + stats.average.b);

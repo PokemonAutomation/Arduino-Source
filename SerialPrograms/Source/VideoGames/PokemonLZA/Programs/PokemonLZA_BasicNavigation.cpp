@@ -137,15 +137,15 @@ bool open_map(
 
             if (zoom_to_max){
                 map_detector.reset_state();
-                // move right joystick to zoom out the map
+                //  move right joystick to zoom out the map
                 for (int i = 0; i < 3; i++){
                     pbf_move_right_joystick(context, {0, -1}, 100ms, 300ms);
                 }
                 context.wait_for_all_requests();
                 console.log_info("Set to fully zoomed out");
                 console.overlay().add_log("Zoom to Max");
-                // Re-run the map icon detectors to find flyable icons on the now fully
-                // zoomed out map.
+                //  Re-run the map icon detectors to find flyable icons on the now fully
+                //  zoomed out map.
                 wait_until(
                     console, context,
                     5000ms,
@@ -217,7 +217,7 @@ FastTravelState fly_from_map(
     OverworldPartySelectionWatcher overworld(COLOR_WHITE, &console.overlay());
     BlueDialogWatcher blue_dialog(COLOR_BLUE, &console.overlay());
     int ret = wait_until(
-        console, context, 30s,  // set 30sec to be long enough for Switch 1 to load the overworld
+        console, context, 30s,  //  set 30sec to be long enough for Switch 1 to load the overworld
         {overworld, blue_dialog}
     );
     switch (ret){
@@ -332,10 +332,10 @@ void move_map_cursor_from_entrance_to_zone(ConsoleHandle& console, ProController
         pbf_move_left_joystick(context, {-1, +0.297}, 140ms, 0ms);
         break;
     case Location::WILD_ZONE_20_WITH_DISTORTION:
-        // During the distortion happening on top of Lumiose Tower as part
-        // of the Mega Dimension DLC story, the wild zone 20 fast travel
-        // symbol on the map is moved to the entrance gate. So we only
-        // need a tiny left joystick push.
+        //  During the distortion happening on top of Lumiose Tower as part
+        //  of the Mega Dimension DLC story, the wild zone 20 fast travel
+        //  symbol on the map is moved to the entrance gate. So we only
+        //  need a tiny left joystick push.
         pbf_move_left_joystick(context, {-0.219, +0.219}, 100ms, 0ms);
         break;
     default:
@@ -354,11 +354,11 @@ void map_to_overworld(ConsoleHandle& console, ProControllerContext& context){
         console, context,
         [](ProControllerContext& context){
             pbf_mash_button(context, BUTTON_B, 2s);
-            pbf_wait(context, 40s); // wait a long time in case day/night change immediately happens
+            pbf_wait(context, 40s); //  wait a long time in case day/night change immediately happens
         },
         {{overworld_watcher}}
     );
-    pbf_wait(context, 100ms); // wait 100ms for the game to give back control to player
+    pbf_wait(context, 100ms); //  wait 100ms for the game to give back control to player
     context.wait_for_all_requests();
 }
 
@@ -372,7 +372,7 @@ void sit_on_bench(ConsoleHandle& console, ProControllerContext& context){
         int ret = run_until<ProControllerContext>(
             console, context,
             [](ProControllerContext& context){
-                // mash A to start day/night change and into the transition animation
+                //  mash A to start day/night change and into the transition animation
                 pbf_mash_button(context, BUTTON_A, 26s);
             },
             {black_screen}
@@ -428,7 +428,7 @@ void wait_until_overworld(
         );
     }
     console.log_debug("Detected overworld within " + std::to_string(max_wait_time.count()) + " milliseconds");
-    context.wait_for(100ms); // extra 0.1 sec to let game give player control
+    context.wait_for(100ms); //  extra 0.1 sec to let game give player control
 }
 
 
@@ -439,7 +439,7 @@ double get_facing_direction(
     DirectionArrowWatcher arrow_watcher(COLOR_YELLOW, std::chrono::milliseconds(50));
     int ret = wait_until(
         console, context,
-        std::chrono::seconds(40), // 40 sec to account for possible day/night change
+        std::chrono::seconds(40), //  40 sec to account for possible day/night change
         {arrow_watcher}
     );
     if (ret != 0){
@@ -474,28 +474,28 @@ bool leave_zone_gate(ConsoleHandle& console, ProControllerContext& context){
     context.wait_for_all_requests();
     wait_until(
         console, context,
-        std::chrono::seconds(40), // wait this long in case day/night change happens
+        std::chrono::seconds(40), //  wait this long in case day/night change happens
         {overworld_watcher}
     );
-    pbf_wait(context, 100ms); // after leaving the gate, the game needs this long time to give back control
+    pbf_wait(context, 100ms); //  after leaving the gate, the game needs this long time to give back control
     context.wait_for_all_requests();
     WallClock end_time = current_time();
 
     const auto duration = end_time - start_time;
     const auto second_count = std::chrono::duration_cast<std::chrono::seconds>(duration).count();
-    // Due to day/night change may eating the mashing button A sequence, we may still be inside the zone!
-    // We need to check if we can fast travel
+    //  Due to day/night change may eating the mashing button A sequence, we may still be inside the zone!
+    //  We need to check if we can fast travel
     //
-    // We tell the two cases apart by how long it takes to get the overworld back:
-    // - A normal leave (gate animation only) takes 1-2 sec.
-    // - A day/night change during the leave takes about 13-14 sec.
-    // The 6 sec threshold sits between the two with margin on both sides.
+    //  We tell the two cases apart by how long it takes to get the overworld back:
+    //    - A normal leave (gate animation only) takes 1-2 sec.
+    //    - A day/night change during the leave takes about 13-14 sec.
+    //  The 6 sec threshold sits between the two with margin on both sides.
     if (duration < 6s){
         console.log_info("Leaving zone function took " + std::to_string(second_count) + " sec. No day/night change");
         console.overlay().add_log("Left Gate");
 
-        // In this case, there is no day/night change. We are sure we are outside the wild zone
-        // (unless some angry Garchomp or Drilbur used Dig and escaped wild zone containment... We don't
+        //  In this case, there is no day/night change. We are sure we are outside the wild zone
+        //  (unless some angry Garchomp or Drilbur used Dig and escaped wild zone containment... We don't
         // consider this case for now)
         return true;
     }
@@ -516,7 +516,7 @@ int run_towards_gate_with_A_button(
     const int ret = run_until<ProControllerContext>(
         console, context,
         [&](ProControllerContext& context){
-            // running back
+            //  running back
             ssf_press_button(context, BUTTON_B, 0ms, run_time, 0ms);
             pbf_move_left_joystick(context, {run_direction_x, run_direction_y}, run_time, 0ms);
         },

@@ -43,7 +43,7 @@ public:
 
     void make_overlays(VideoOverlaySet& items) const;
 
-    // Read a single location display name via OCR given by the index
+    //  Read a single location display name via OCR given by the index
     OCR::StringMatchResult read_location_name(
         const ImageViewRGB32& screen, 
         Logger& logger, 
@@ -53,9 +53,9 @@ public:
 
 private:
     Color m_color;
-    // Store the boxes that contain each location name in the fast travel menu
+    //  Store the boxes that contain each location name in the fast travel menu
     std::array<ImageFloatBox, PAGE_SIZE> m_box_location_name;
-    // Get the location of all location boxes based on the initial box location
+    //  Get the location of all location boxes based on the initial box location
     std::array<ImageFloatBox, PAGE_SIZE> get_all_box_locations(ImageFloatBox initial_box);
 };
 

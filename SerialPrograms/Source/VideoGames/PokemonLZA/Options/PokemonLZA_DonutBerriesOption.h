@@ -17,7 +17,7 @@ namespace NintendoSwitch{
 namespace PokemonLZA{
 
 enum class Flavor_Powers {
-    // Subjective ordering by group
+    //  Subjective ordering by group
     any,
 
     sparkling_any,
@@ -148,7 +148,7 @@ struct FlavorPowerTableEntry{
 };
 
 
-//Berry + Hyperspace Berry selection
+//  Berry + Hyperspace Berry selection
 class DonutBerriesTableCell : public StringSelectCell{
 public:
     DonutBerriesTableCell(const std::string& default_slug);
@@ -175,7 +175,7 @@ public:
 
 
 
-//Donut Flavor Power selection
+//  Donut Flavor Power selection
 class FlavorPowerTableRow : public EditableTableRow, public ConfigOption::Listener{
 public:
     FlavorPowerTableRow(EditableTableOption& parent_table);

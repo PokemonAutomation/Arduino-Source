@@ -197,7 +197,7 @@ void WeatherFinder::program(SingleSwitchProgramEnvironment& env, ProControllerCo
     
     bool isDay = !START_POSITION.current_value();
 
-    //Reset to day time
+    //  Reset to day time
     if (!isDay){
         env.log_info("Resetting to Day");
         bench_it(env, context);

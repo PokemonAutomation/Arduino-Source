@@ -22,14 +22,14 @@ namespace NintendoSwitch{
 namespace PokemonLZA{
 
 
-// Detect the vertical pink bar on the left of the selected berry's row in the donut maker.
+//  Detect the vertical pink bar on the left of the selected berry's row in the donut maker.
 class DonutBerriesSelectionDetector : public StaticScreenDetector{
 public:
-    // Index of the last row of the berry page when making a donut
+    //  Index of the last row of the berry page when making a donut
     static constexpr size_t LAST_BERRY_PAGE_ROW = 7;
     
-    // menu_index: which row of the selection arrow should be on. Range: [0, LAST_BERRY_PAGE_ROW]:
-    // there are at most 8 rows on screen.
+    //  menu_index: which row of the selection arrow should be on. Range: [0, LAST_BERRY_PAGE_ROW]:
+    //  there are at most 8 rows on screen.
     DonutBerriesSelectionDetector(size_t menu_index);
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
@@ -46,8 +46,8 @@ public:
 };
 
 
-// Call `ImageMatchResult match(image, alpha_spread)` to find which berry is the input image.
-// The berry sprites and their slugs are defined in `DONUT_BERRIES_DATABASE()`
+//  Call `ImageMatchResult match(image, alpha_spread)` to find which berry is the input image.
+//  The berry sprites and their slugs are defined in `DONUT_BERRIES_DATABASE()`
 class DonutBerriesMatcher : public ImageMatch::CroppedImageDictionaryMatcher{
 public:
     DonutBerriesMatcher(const std::vector<double>& min_euclidean_distance = {100, 150, 200});
@@ -100,7 +100,7 @@ public:
         size_t index
     ) const;
 
-    // The OCR works on any ingredient, selected or not
+    //  The OCR works on any ingredient, selected or not
     OCR::StringMatchResult read_with_ocr(
         const ImageViewRGB32& screen, 
         Logger& logger, 

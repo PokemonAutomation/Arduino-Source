@@ -108,7 +108,7 @@ BoxSorter::BoxSorter()
           &NOTIFICATION_PROGRAM_FINISH
       })
 {
-    PA_ADD_OPTION(NUM_BOXES); //number of boxes to check and sort
+    PA_ADD_OPTION(NUM_BOXES); //  number of boxes to check and sort
     PA_ADD_OPTION(SORT_TABLE);
     PA_ADD_OPTION(OUTPUT_FILE);
     PA_ADD_OPTION(DRY_RUN);
@@ -119,7 +119,7 @@ BoxSorter::BoxSorter()
 }
 
 
-//Move the cursor to the given coordinates, knowing current pos via the cursor struct
+//  Move the cursor to the given coordinates, knowing current pos via the cursor struct
 [[nodiscard]] BoxCursor move_cursor_to(SingleSwitchProgramEnvironment& env, ProControllerContext& context, const BoxCursor& cur_cursor, const BoxCursor& dest_cursor, bool holding_pokemon = false){
 
     std::ostringstream ss;
@@ -127,7 +127,7 @@ BoxSorter::BoxSorter()
     env.console.log_info(ss.str());
 
     Milliseconds GAME_DELAY = 240ms;
-    // TODO: shortest path movement though pages, boxes
+    //  TODO: shortest path movement though pages, boxes
     for (size_t i = cur_cursor.box; i < dest_cursor.box; ++i){
         pbf_press_button(context, BUTTON_R, 80ms, GAME_DELAY + 240ms);
     }
@@ -190,11 +190,11 @@ void sort(
     env.log_to_ui("Start Sorting...");
 
     std::ostringstream ss;
-    // this need to be separated into functions when I will redo the whole thing but I just wanted it to work
+    //  this need to be separated into functions when I will redo the whole thing but I just wanted it to work
 
-    // going thru the sorted list one by one and for each one go through the current pokemon layout to find the closest possible match to fill the slot
+    //  going thru the sorted list one by one and for each one go through the current pokemon layout to find the closest possible match to fill the slot
     for (size_t poke_nb_s = 0; poke_nb_s < boxes_sorted.size(); poke_nb_s++){
-        if (boxes_sorted[poke_nb_s] == std::nullopt){ // we've hit the end of the sorted list.
+        if (boxes_sorted[poke_nb_s] == std::nullopt){ //  we've hit the end of the sorted list.
             break;
         }
         for (size_t poke_nb = poke_nb_s; poke_nb < boxes_data.size(); poke_nb++){
@@ -205,10 +205,10 @@ void sort(
             // env.console.log(ss.str());
             // ss.str("");
 
-            //check for a match and also check if the pokemon is not already in the slot
+            //  check for a match and also check if the pokemon is not already in the slot
             stats.compare++;
             env.update_stats();
-            if(boxes_sorted[poke_nb_s] == boxes_data[poke_nb] && poke_nb_s == poke_nb){ // Same spot no need to move.
+            if(boxes_sorted[poke_nb_s] == boxes_data[poke_nb] && poke_nb_s == poke_nb){ //  Same spot no need to move.
                 break;
             }
             if(boxes_sorted[poke_nb_s] == boxes_data[poke_nb]){
@@ -216,13 +216,13 @@ void sort(
                 env.console.log_info(ss.str());
                 ss.str("");
 
-                //moving cursor to the pokemon to pick it up
+                //  moving cursor to the pokemon to pick it up
                 bool holding_pokemon = false;
                 cur_cursor = move_cursor_to(env, context, cur_cursor, cursor, holding_pokemon);
                 pbf_press_button(context, BUTTON_Y, 80ms, 480ms);
                 context.wait_for_all_requests();
 
-                //moving to destination to place it or swap it
+                //  moving to destination to place it or swap it
                 holding_pokemon = true;
                 cur_cursor = move_cursor_to(env, context, cur_cursor, cursor_s, holding_pokemon);
                 pbf_press_button(context, BUTTON_Y, 80ms, 480ms);
@@ -238,7 +238,7 @@ void sort(
     }
 }
 
-// regional_number has already been validated against its dex by BoxDexNumberDetector.
+//  regional_number has already been validated against its dex by BoxDexNumberDetector.
 static bool set_box_dex_info(CollectedPokemonInfo& pokemon, DexType dex, uint16_t regional_number){
     const bool hyperspace = dex == DexType::HYPERSPACE;
     const auto& regional_slugs = hyperspace ? HYPERSPACE_DEX_SLUGS() : LUMIOSE_DEX_SLUGS();
@@ -298,7 +298,7 @@ static std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
         env.log_info(log_msg);
         env.console.overlay().add_log(log_msg);
 
-        // Box grid to find empty slots (red boxes) and fill boxes_data with value to check or not for pokemon dex number
+        //  Box grid to find empty slots (red boxes) and fill boxes_data with value to check or not for pokemon dex number
 
         ss << "\n";
 
@@ -313,7 +313,7 @@ static std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
                     (uint8_t)column
                 );
                 
-                pbf_wait(context, 100ms); // wait some time for the pokemon info to be updated
+                pbf_wait(context, 100ms); //  wait some time for the pokemon info to be updated
                 context.wait_for_all_requests();
                 VideoSnapshot screen = env.console.video().snapshot();
 
@@ -358,7 +358,7 @@ static std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
                         );
                     }
                     boxes_data.emplace_back(std::move(pokemon));
-                    ss << "\u2705 " ;    //  checkbox
+                    ss << "\u2705 " ;   //  checkbox
                     env.log_to_ui(create_overlay_info(*boxes_data.back(), dex_number_detector));
                 }else{
                     if (stats){
@@ -367,8 +367,8 @@ static std::vector<std::optional<CollectedPokemonInfo>> scan_box_range(
                     }
                     num_empty_slots++;
                     env.log_to_ui("Empty Slot");
-                    boxes_data.push_back(std::nullopt); //empty optional to make sorting easier later
-                    ss << "\u274c " ;    //  "X"
+                    boxes_data.push_back(std::nullopt); //  empty optional to make sorting easier later
+                    ss << "\u274c " ;   //  "X"
                 }
             }
             ss << "\n";
@@ -441,10 +441,10 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     const size_t box_count = NUM_BOXES;
     const auto boxes_data = scan_box_range(env, context, box_count, sort_preferences, &stats);
 
-    // copy boxes data to sort
+    //  copy boxes data to sort
     std::vector<std::optional<CollectedPokemonInfo>> boxes_sorted = boxes_data;
 
-    // sorting copy of boxes_data
+    //  sorting copy of boxes_data
     std::sort(boxes_sorted.begin(), boxes_sorted.end());
 
     env.console.log_info("Current boxes data :");

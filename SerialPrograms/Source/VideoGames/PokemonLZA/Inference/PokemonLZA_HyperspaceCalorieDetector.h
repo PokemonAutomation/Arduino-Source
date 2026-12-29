@@ -23,7 +23,7 @@ namespace NintendoSwitch{
 namespace PokemonLZA{
 
 
-// Detects Calorie number in Hyperspace using number OCR.
+//  Detects Calorie number in Hyperspace using number OCR.
 class HyperspaceCalorieDetector : public StaticScreenDetector{
 public:
     HyperspaceCalorieDetector(Logger& logger);
@@ -35,9 +35,9 @@ public:
 
     uint16_t calorie_number() const { return m_calorie_number; }
 
-    // How many filters this detector uses to read Calorie numbers in parallel.
-    // Call OCR::ensure_ocr_instances() in SerialPrograms/Source/CommonTools/OCR/OCR_Routines.h
-    // to warm OCR object cache so it won't be slow the first time running the detector.
+    //  How many filters this detector uses to read Calorie numbers in parallel.
+    //  Call OCR::ensure_ocr_instances() in SerialPrograms/Source/CommonTools/OCR/OCR_Routines.h
+    //  to warm OCR object cache so it won't be slow the first time running the detector.
     static void warm_ocr();
 
 private:
@@ -47,7 +47,7 @@ private:
     uint16_t m_calorie_number = 0;
 };
 
-// A watcher to run until it reads a valid OCR number.
+//  A watcher to run until it reads a valid OCR number.
 class HyperspaceCalorieWatcher : public HyperspaceCalorieDetector, public VisualInferenceCallback{
 public:
     HyperspaceCalorieWatcher(Logger& logger);
@@ -60,17 +60,17 @@ private:
 };
 
 
-// A watcher to stop the inference session when a target Calorie limit is OCRed.
-// It has some robustness logic to ensure occasional wrong number OCR won't
-// lead to an early stop of the inference session and also saves potential
-// screenshots of wrong OCR to debug folder.
+//  A watcher to stop the inference session when a target Calorie limit is OCRed.
+//  It has some robustness logic to ensure occasional wrong number OCR won't
+//  lead to an early stop of the inference session and also saves potential
+//  screenshots of wrong OCR to debug folder.
 class HyperspaceCalorieLimitWatcher : public HyperspaceCalorieDetector, public VisualInferenceCallback{
 public:
     HyperspaceCalorieLimitWatcher(Logger& logger, uint16_t calorie_limit);
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
 
-    // Return true in `process_frame()` when the calorie limit is reached.
+    //  Return true in `process_frame()` when the calorie limit is reached.
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 
 private:

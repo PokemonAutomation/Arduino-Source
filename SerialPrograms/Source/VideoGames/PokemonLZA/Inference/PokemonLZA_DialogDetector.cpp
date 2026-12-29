@@ -27,8 +27,8 @@ namespace PokemonLZA{
 
 class DialogTitleGreenLineMatcher : public ImageMatch::WaterfillTemplateMatcher{
 public:
-    // The white background for the template file is of color range [r=240, g=255, b=230] to [255, 255, 255]
-    // the green line is of color range [r=180,g=200,b=75] to [190, 214, 110]
+    //  The white background for the template file is of color range [r=240, g=255, b=230] to [255, 255, 255]
+    //  the green line is of color range [r=180,g=200,b=75] to [190, 214, 110]
     DialogTitleGreenLineMatcher()
         : WaterfillTemplateMatcher(
             "PokemonLZA/DialogBox/DialogBoxTitleGreenLine-Template.png",
@@ -133,7 +133,7 @@ namespace{
 const static ImageFloatBox DIALOG_ARROW_BOX{0.727, 0.868, 0.037, 0.086};
 
 
-// detect the white arrow in blue dialog box and transparent battle dialog box
+//  detect the white arrow in blue dialog box and transparent battle dialog box
 bool detect_white_arrow(const ImageViewRGB32& screen, PokemonAutomation::ImageFloatBox& found_box){
     const double screen_rel_size = (screen.height() / 1080.0);
     const double screen_rel_size_2 = screen_rel_size * screen_rel_size;
@@ -192,7 +192,7 @@ bool detect_blue_arrow(const ImageViewRGB32& screen, PokemonAutomation::ImageFlo
     return found;
 }
 
-} // end anonymous namespace
+} //  end anonymous namespace
 
 
 

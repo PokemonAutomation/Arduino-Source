@@ -20,8 +20,8 @@ namespace PokemonLZA{
 
 class SelectionArrowMatcher : public ImageMatch::WaterfillTemplateMatcher{
 public:
-    // The white background for the template file is of color range [r=240, g=255, b=230] to [255, 255, 255]
-    // the black arrow color is about [r=36,g=38,b=51]
+    //  The white background for the template file is of color range [r=240, g=255, b=230] to [255, 255, 255]
+    //  the black arrow color is about [r=36,g=38,b=51]
     SelectionArrowMatcher(const char* path)
         : WaterfillTemplateMatcher(
             path,

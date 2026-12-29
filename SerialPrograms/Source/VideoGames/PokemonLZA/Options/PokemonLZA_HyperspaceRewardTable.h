@@ -32,7 +32,7 @@ public:
     HyperspaceRewardTable(std::string label);
 
 
-    // Whether item_slug is among the selected items.
+    //  Whether item_slug is among the selected items.
     bool find_item(const std::string& item_slug) const;
     std::vector<std::string> selected_items() const;
 

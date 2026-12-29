@@ -59,7 +59,7 @@ private:
     // ControllerCommandTables PER_SPAWN_TABLE;
     // ControllerCommandTables PER_CHECK_TABLE;
 
-    // Shuttle Run only options
+    //  Shuttle Run only options
     MillisecondsOption FORWARD_RUN_TIME;
     MillisecondsOption BACKWARD_RUN_TIME;
     MillisecondsOption FORWARD_RUN_ROLL_TIME;
@@ -71,7 +71,7 @@ private:
 };
 
 
-}  // namespace PokemonLZA
-}  // namespace NintendoSwitch
-}  // namespace PokemonAutomation
+}   //  namespace PokemonLZA
+}   //  namespace NintendoSwitch
+}   //  namespace PokemonAutomation
 #endif

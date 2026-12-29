@@ -32,8 +32,8 @@ private:
     void create_reverse_lookup(const std::string& path);
 };
 
-// Form the location name database with all languages, mapping slugs to display names by parsing the JSON
-// The JSON resembles the following:
+//  Form the location name database with all languages, mapping slugs to display names by parsing the JSON
+//  The JSON resembles the following:
 // "eng": {
 //   "location-1-slug": [ "Location 1 Display Name" ],
 //   ...
@@ -45,18 +45,18 @@ LocationNameDatabase::LocationNameDatabase(){
     create_reverse_lookup(path);
 }
 
-// Create the database that maps slugs to display names in various languages
+//  Create the database that maps slugs to display names in various languages
 void LocationNameDatabase::create_database(const std::string& path){
-    // Load the JSON file containing location names in all languages from Resources area
+    //  Load the JSON file containing location names in all languages from Resources area
     JsonValue json = load_json_file(path);
-    JsonObject& object = json.to_object_throw(path); // Whole JSON object
-    // Iterate through each language in the whole JSON
+    JsonObject& object = json.to_object_throw(path); //  Whole JSON object
+    //  Iterate through each language in the whole JSON
     for (const auto& language_block : object){
         Language language = language_code_to_enum(language_block.first);
         const JsonObject& language_object = language_block.second.to_object_throw(path);
-        // For each language, iterate through each slug in the respective language block
+        //  For each language, iterate through each slug in the respective language block
         for (const auto& slug : language_object){
-            // Each display name is wrapped in an array, so the display name is extracted from the array
+            //  Each display name is wrapped in an array, so the display name is extracted from the array
             const JsonArray& names = slug.second.to_array_throw(path);
             if (names.empty()){
                 throw JsonParseException(path, "Expected at least one name for: " + language_block.first + " : " + slug.first);
@@ -66,11 +66,11 @@ void LocationNameDatabase::create_database(const std::string& path){
     }
 }
 
-// Create the reverse lookup table that allows for getting slugs from display names
-// Also register each slug into a vector
+//  Create the reverse lookup table that allows for getting slugs from display names
+//  Also register each slug into a vector
 void LocationNameDatabase::create_reverse_lookup(const std::string& path){
-    // Set the English display name as the default display name for each location
-    // Build a reverse lookup table using the English display name
+    //  Set the English display name as the default display name for each location
+    //  Build a reverse lookup table using the English display name
     for (auto& item : database){
         auto iter = item.second.m_display_names.find(Language::English);
         if (iter == item.second.m_display_names.end()){
@@ -82,7 +82,7 @@ void LocationNameDatabase::create_reverse_lookup(const std::string& path){
     }
 }
 
-// Get the Locations object given its slug using the database
+//  Get the Locations object given its slug using the database
 const Locations& get_location_name(const std::string& slug){
     const std::map<std::string, Locations>& database = LocationNameDatabase::instance().database;
     auto iter = database.find(slug);
@@ -95,7 +95,7 @@ const Locations& get_location_name(const std::string& slug){
     return iter->second;
 }
 
-// Using the reverse lookup table, get the slug given the English display name
+//  Using the reverse lookup table, get the slug given the English display name
 const std::string& parse_location_name(const std::string& display_name){
     const std::map<std::string, std::string>& database = LocationNameDatabase::instance().reverse_lookup;
     auto iter = database.find(display_name);
@@ -108,10 +108,10 @@ const std::string& parse_location_name(const std::string& display_name){
     return iter->second;
 }
 
-// Mapping between location enum, slug, and index in menu
+//  Mapping between location enum, slug, and index in menu
 const std::vector<LocationItem>& LOCATION_ENUM_MAPPINGS(){
     static const std::vector<LocationItem> database{
-        {Location::HYPERSPACE_ENTRY_POINT,        "hyperspace-entry-point",         0}, // Not a valid slug currently
+        {Location::HYPERSPACE_ENTRY_POINT,        "hyperspace-entry-point",         0}, //  Not a valid slug currently
         {Location::CENTRICO_PLAZA,                "centrico-plaza",                  0},
         {Location::GARE_DE_LUMIOSE,               "gare-de-lumiose",                 1},
         {Location::POKEMON_RESEARCH_LAB,          "pokemon-research-lab",            2},
@@ -184,7 +184,7 @@ const std::vector<LocationItem>& LOCATION_ENUM_MAPPINGS(){
     return database;
 }
 
-// Create a hash map for fast lookup from Location enum to LocationItem
+//  Create a hash map for fast lookup from Location enum to LocationItem
 std::unordered_map<Location, LocationItem> make_LOCATION_ITEM_HASH_MAP_BY_ENUM(){
     std::unordered_map<Location, LocationItem> hash_map;
     const std::vector<LocationItem>& database = LOCATION_ENUM_MAPPINGS();
@@ -198,12 +198,12 @@ const std::unordered_map<Location, LocationItem>& LOCATION_ITEM_HASH_MAP_BY_ENUM
     return ret;
 }
 
-// Create a hash map for fast lookup from slug to LocationItem
+//  Create a hash map for fast lookup from slug to LocationItem
 std::unordered_map<std::string, LocationItem> make_LOCATION_ITEM_HASH_MAP_BY_SLUG(){
     std::unordered_map<std::string, LocationItem> hash_map;
     const std::vector<LocationItem>& database = LOCATION_ENUM_MAPPINGS();
     for (const LocationItem& item : database){
-        // insert() will not overwrite the existing first entry
+        //  insert() will not overwrite the existing first entry
         hash_map.insert({item.slug, item});
     }
     return hash_map;
@@ -213,7 +213,7 @@ const std::unordered_map<std::string, LocationItem>& LOCATION_ITEM_HASH_MAP_BY_S
     return ret;
 }
 
-// Get the whole LocationItem given a Location enum
+//  Get the whole LocationItem given a Location enum
 const LocationItem& get_location_item_from_enum(const Location location){
     auto iter = LOCATION_ITEM_HASH_MAP_BY_ENUM().find(location);
     if (iter == LOCATION_ITEM_HASH_MAP_BY_ENUM().end()){
@@ -225,8 +225,8 @@ const LocationItem& get_location_item_from_enum(const Location location){
     return iter->second;
 }
 
-// Get the whole LocationItem given a slug
-// WARNING: slugs can be shared for multiple entries, grab the first occurrence
+//  Get the whole LocationItem given a slug
+//  WARNING: slugs can be shared for multiple entries, grab the first occurrence
 const LocationItem& get_location_item_from_slug(const std::string& slug){
     auto iter = LOCATION_ITEM_HASH_MAP_BY_SLUG().find(slug);
     if (iter == LOCATION_ITEM_HASH_MAP_BY_SLUG().end()){

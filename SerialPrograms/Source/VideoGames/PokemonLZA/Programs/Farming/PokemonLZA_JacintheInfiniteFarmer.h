@@ -37,16 +37,16 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 private:
-    // Advance dialog windows and select dialog menuitems when talking to the Jacinthe in overworld.
-    // This function can be called in two cases:
-    // - When starting the program, player is in overworld with Button A floating in front of Jacinthe.
-    // - When a battle finishes, player is in dialog with Jacinthe, where the program can choose to continue
-    //   battling or exit.
-    // Return true when the user clicks the button STOP_AFTER_CURRENT to stop or the required amount of rounds is
-    // reached. Return false when it finishes the dialog menuitem selection to confirm entering the battle.
+    //  Advance dialog windows and select dialog menuitems when talking to the Jacinthe in overworld.
+    //  This function can be called in two cases:
+    //    - When starting the program, player is in overworld with Button A floating in front of Jacinthe.
+    //    - When a battle finishes, player is in dialog with Jacinthe, where the program can choose to continue
+    //      battling or exit.
+    //  Return true when the user clicks the button STOP_AFTER_CURRENT to stop or the required amount of rounds is
+    //  reached. Return false when it finishes the dialog menuitem selection to confirm entering the battle.
     bool talk_to_jacinthe(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
-    // Handle all round logic. Return when it detects the blue dialog box meaning the player character is at
-    // the receptionist receiving reward items.
+    //  Handle all round logic. Return when it detects the blue dialog box meaning the player character is at
+    //  the receptionist receiving reward items.
     void run_round(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
 private:

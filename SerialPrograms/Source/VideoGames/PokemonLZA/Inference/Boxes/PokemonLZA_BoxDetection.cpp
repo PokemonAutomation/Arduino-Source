@@ -44,13 +44,13 @@ bool debug_switch = false;
 }
 
 
-// match the downward arrow (green border, white interior) in the box system view
+//  match the downward arrow (green border, white interior) in the box system view
 class BoxCellSelectionArrowMatcher : public ImageMatch::SubObjectTemplateMatcher{
 public:
     BoxCellSelectionArrowMatcher()
         : SubObjectTemplateMatcher("PokemonLZA/SelectionArrowDown.png", 125)
     {
-        // relaxed area ratio upper bound
+        //  relaxed area ratio upper bound
         m_area_ratio_upper = 1.5;
         PackedBinaryMatrix matrix = compress_rgb32_to_binary_range(
             m_matcher.image_template(),
@@ -69,30 +69,30 @@ public:
 
         set_subobject(objects[0]);
 
-        // Analyze template HSV values to determine green hue range
+        //  Analyze template HSV values to determine green hue range
         // analyze_template_hsv();
 
 //        extract_box_reference(m_matcher.image_template(), objects[0]).save("template.png");
     }
 
-    // Optional custom image validation hook called before rmsd checks.
-    // Check if the input image contains green pixels with hue close to 51
+    //  Optional custom image validation hook called before rmsd checks.
+    //  Check if the input image contains green pixels with hue close to 51
     virtual bool check_image(const ImageViewRGB32& input_image) const override{
-        // Convert RGB to HSV
+        //  Convert RGB to HSV
         ImageHSV32 input_hsv(input_image);
         ImageViewHSV32 hsv_view(input_hsv);
 
-        // Target hue for green arrow border
+        //  Target hue for green arrow border
         const uint32_t target_hue = 50;
         const uint32_t hue_tolerance = 10;
         const uint32_t min_hue = target_hue - hue_tolerance;
         const uint32_t max_hue = target_hue + hue_tolerance;
 
-        // Minimum saturation and value to avoid detecting grayish/dark pixels as green
-        const uint32_t min_saturation = 30;  // At least 30/255 saturation
-        const uint32_t min_value = 30;        // At least 30/255 brightness
+        //  Minimum saturation and value to avoid detecting grayish/dark pixels as green
+        const uint32_t min_saturation = 30; //  At least 30/255 saturation
+        const uint32_t min_value = 30; //  At least 30/255 brightness
 
-        // Count pixels with green hue
+        //  Count pixels with green hue
         size_t green_pixel_count = 0;
         const size_t total_pixels = input_image.width() * input_image.height();
 
@@ -103,7 +103,7 @@ public:
                 uint32_t sat = (hsv_pixel >> 8) & 0xFF;
                 uint32_t val = hsv_pixel & 0xFF;
 
-                // Check if pixel is green with target hue
+                //  Check if pixel is green with target hue
                 if (hue >= min_hue && hue <= max_hue &&
                     sat >= min_saturation &&
                     val >= min_value){
@@ -112,7 +112,7 @@ public:
             }
         }
 
-        // Require at least 33% of pixels to be green
+        //  Require at least 33% of pixels to be green
         const size_t min_required_green_pixels = total_pixels / 3;
         const bool has_green = green_pixel_count >= min_required_green_pixels;
 
@@ -184,19 +184,19 @@ void BoxDetector::make_overlays(VideoOverlaySet& items) const{
 }
 
 
-// detect arrow's white interior first
-// then use subobject template matcher BoxCellSelectionArrowMatcher to detect the whole arrow
+//  detect arrow's white interior first
+//  then use subobject template matcher BoxCellSelectionArrowMatcher to detect the whole arrow
 bool BoxDetector::detect_at_cell(uint8_t cell_idx, const ImageViewRGB32& screen){
 #if 0
     const auto& box = (m_holding_pokemon ? m_lifted_arrow_boxes[cell_idx] : m_arrow_boxes[cell_idx]);
     ImageViewRGB32 image_crop = extract_box_reference(screen, box);
 
     if (m_holding_pokemon){
-        // If the box cursor is holding a pokemon, it will be a green downward arrow with white interior.
-        // This green arrow may appear on top of the bottom part of a pokemon on the upper row of the box.
-        // If the pokemon above has white bottom part, like a regular-color Spewpa, the arrow white interior
-        // blends in with the Spewpa white color and make it impossible to find the arrow interior using
-        // waterfill. So we do a waterfill for the green part of the arrow against non-green background here.
+        //  If the box cursor is holding a pokemon, it will be a green downward arrow with white interior.
+        //  This green arrow may appear on top of the bottom part of a pokemon on the upper row of the box.
+        //  If the pokemon above has white bottom part, like a regular-color Spewpa, the arrow white interior
+        //  blends in with the Spewpa white color and make it impossible to find the arrow interior using
+        //  waterfill. So we do a waterfill for the green part of the arrow against non-green background here.
         const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
             {combine_rgb(170, 230, 50), combine_rgb(200, 255, 100)},
             {combine_rgb(140, 180, 0), combine_rgb(200, 255, 100)},
@@ -221,16 +221,16 @@ bool BoxDetector::detect_at_cell(uint8_t cell_idx, const ImageViewRGB32& screen)
     }
 #else
     if (m_holding_pokemon){
-        // If the box cursor is holding a pokemon, it will be a green downward arrow with white interior.
-        // This green arrow may appear on top of the bottom part of a pokemon on the upper row of the box.
-        // If the pokemon above has white bottom part, like a regular-color Spewpa, the arrow white interior
-        // blends in with the Spewpa white color and make it impossible to find the arrow interior using
-        // waterfill. If the held pokemon is green (e.g. shiny Scizor) it will blend with the green part of
-        // the arrow, making waterfill impossible. So we have to use this alternative detection:
-        // Use the stddev of a cross section of the green-white arrow.
+        //  If the box cursor is holding a pokemon, it will be a green downward arrow with white interior.
+        //  This green arrow may appear on top of the bottom part of a pokemon on the upper row of the box.
+        //  If the pokemon above has white bottom part, like a regular-color Spewpa, the arrow white interior
+        //  blends in with the Spewpa white color and make it impossible to find the arrow interior using
+        //  waterfill. If the held pokemon is green (e.g. shiny Scizor) it will blend with the green part of
+        //  the arrow, making waterfill impossible. So we have to use this alternative detection:
+        //  Use the stddev of a cross section of the green-white arrow.
         // If there is an arrow, the bright green and white color makes the stddev quite high (>= 100)
         // while without the arrow, it is the background, which are the blurred overworld view which
-        // typically has stddev lower than 50.
+        //  typically has stddev lower than 50.
         ImageViewRGB32 image_crop = extract_box_reference(screen, m_gaps_for_lifted[cell_idx]);
         const auto stats = image_stats(image_crop);
         return stats.stddev.sum() > 80;
@@ -239,13 +239,13 @@ bool BoxDetector::detect_at_cell(uint8_t cell_idx, const ImageViewRGB32& screen)
     ImageViewRGB32 image_crop = extract_box_reference(screen, m_arrow_boxes[cell_idx]);
 #endif
 
-    // The box cursor either is not holding a pokemon, or it is holding a pokemon but the background of the cursor
-    // happens to be green (bottom part of a green pokemon) failing the arrow green part waterfill detection.
-    // In both cases, we try to use waterfill to find the white interior of the arrow and then match the full arrow
+    //  The box cursor either is not holding a pokemon, or it is holding a pokemon but the background of the cursor
+    //  happens to be green (bottom part of a green pokemon) failing the arrow green part waterfill detection.
+    //  In both cases, we try to use waterfill to find the white interior of the arrow and then match the full arrow
     // template image around the found white interior: 
 
-    // The arrow's white interior has color between rgb [220, 220, 220] to [255, 255, 255]
-    // The arrow's green border has color between rgb [170, 230, 50] to [190, 255, 80]
+    //  The arrow's white interior has color between rgb [220, 220, 220] to [255, 255, 255]
+    //  The arrow's green border has color between rgb [170, 230, 50] to [190, 255, 80]
     std::vector<std::pair<uint32_t, uint32_t>> filters = {
         {0xff808080, 0xffffffff},
         {0xff909090, 0xffffffff},
@@ -420,7 +420,7 @@ void BoxDetector::move_cursor(
         this->detect(screen);
         BoxCursorCoordinates current = this->detected_location();
         if (current.row == BoxCursorCoordinates::INVALID || current.col == BoxCursorCoordinates::INVALID){
-            // no cursor found. wait a bit
+            //  no cursor found. wait a bit
             pbf_wait(context, 100ms);
             continue;
         }
@@ -449,7 +449,7 @@ void BoxDetector::move_cursor(
                 pbf_press_dpad(context, DPAD_RIGHT, 160ms, 240ms);
                 // cout << "move right" << endl;
             }
-        }else{ // move along y axis
+        }else{ //  move along y axis
             uint8_t up_dist, down_dist;
             if (current.row > row){
                 up_dist = current.row - row;
@@ -517,12 +517,12 @@ public:
         Logger& logger, CancellableScope& scope,
         const std::vector<ImageRGB32>& images
     ) const override{
-        // Expected values: row, col, status, dex info, and gender ("None" for empty slots).
+        //  Expected values: row, col, status, dex info, and gender ("None" for empty slots).
         if (m_words.size() != 5){
             return "Expected row, col, status, dex info, and gender.";
         }
 
-        // Parse row
+        //  Parse row
         int expected_row;
         if (parse_int(m_words[0], expected_row) == false){
             std::stringstream ss;
@@ -535,7 +535,7 @@ public:
             return ss.str();
         }
 
-        // Parse col
+        //  Parse col
         int expected_col;
         if (parse_int(m_words[1], expected_col) == false){
             std::stringstream ss;
@@ -548,7 +548,7 @@ public:
             return ss.str();
         }
 
-        // Parse status
+        //  Parse status
         std::string status_word = m_words[2];
         bool holding_pokemon = false;
         if (status_word.ends_with("Held")){
@@ -585,7 +585,7 @@ public:
             return ss.str();
         }
 
-        // Parse dex info
+        //  Parse dex info
         std::string dex_info_word = m_words[3];
         bool expect_dex_detection = false;
         DexType expected_dex_type = DexType::LUMIOSE;
@@ -611,18 +611,18 @@ public:
             return ss.str();
         }
 
-        // Run detectors
+        //  Run detectors
         auto overlay = DummyVideoOverlay();
         const ImageRGB32& image = images[0];
 
-        // Test BoxDetector for row and col
+        //  Test BoxDetector for row and col
         BoxDetector box_detector(COLOR_RED, &overlay);
         box_detector.set_debug_mode(true);
         box_detector.holding_pokemon(holding_pokemon);
 
         // #define PROFILE_BOX_DETECTION
 #ifdef PROFILE_BOX_DETECTION
-    // Profile the template matching performance
+    //  Profile the template matching performance
         const int num_iterations = 100;
         auto time_start = current_time();
         bool in_box_system = false;
@@ -659,7 +659,7 @@ public:
         TEST_RESULT_COMPONENT_EQUAL_STR((int)coords.row, expected_row, "row");
         TEST_RESULT_COMPONENT_EQUAL_STR((int)coords.col, expected_col, "col");
 
-        // Test SomethingInBoxCellDetector
+        //  Test SomethingInBoxCellDetector
         SomethingInBoxCellDetector something_detector(COLOR_RED, &overlay);
         bool detected_something = something_detector.detect(image);
         TEST_RESULT_COMPONENT_EQUAL_STR(detected_something, expected_something_in_cell, "something_in_cell");
@@ -669,17 +669,17 @@ public:
             : "None";
         TEST_RESULT_COMPONENT_EQUAL_STR(detected_gender, m_words[4], "gender");
 
-        // Test BoxShinyDetector
+        //  Test BoxShinyDetector
         BoxShinyDetector shiny_detector(COLOR_RED, &overlay);
         bool detected_shiny = shiny_detector.detect(image);
         TEST_RESULT_COMPONENT_EQUAL_STR(detected_shiny, expected_shiny, "shiny");
 
-        // Test BoxAlphaDetector
+        //  Test BoxAlphaDetector
         BoxAlphaDetector alpha_detector(COLOR_RED, &overlay);
         bool detected_alpha = alpha_detector.detect(image);
         TEST_RESULT_COMPONENT_EQUAL_STR(detected_alpha, expected_alpha, "alpha");
 
-        // Test BoxDexNumberDetector
+        //  Test BoxDexNumberDetector
         if (expect_dex_detection){
             BoxDexNumberDetector dex_detector(logger);
             bool detected_dex = dex_detector.detect(image);

@@ -18,7 +18,7 @@ namespace NintendoSwitch{
 namespace PokemonLZA{
 
 
-// Detect the red warning symbol when you are under attack by wild pokemon
+//  Detect the red warning symbol when you are under attack by wild pokemon
 class AlertEyeDetector : public StaticScreenDetector{
 public:
     AlertEyeDetector(Color color, VideoOverlay* overlay);

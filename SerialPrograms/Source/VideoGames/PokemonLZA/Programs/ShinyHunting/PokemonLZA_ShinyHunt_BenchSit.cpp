@@ -223,15 +223,15 @@ void ShinyHunt_BenchSit::check_daynight(
     open_map(env.console, context, false, true);
     context.wait_for_all_requests();
     pbf_wait(context, 180ms);
-    // zoom fully in
+    //  zoom fully in
     pbf_move_right_joystick(context, {0, 1}, 900ms, 120ms);
     context.wait_for_all_requests();
     pbf_wait(context, 120ms);
-    // hide icons
+    //  hide icons
     pbf_press_button(context, BUTTON_MINUS, 80ms, 120ms);
     context.wait_for_all_requests();
     pbf_wait(context, 160ms);
-    // double snapshot
+    //  double snapshot
     VideoSnapshot frame1 = env.console.video().snapshot();
     pbf_wait(context, 120ms);
     VideoSnapshot frame2 = env.console.video().snapshot();
@@ -248,7 +248,7 @@ void ShinyHunt_BenchSit::check_daynight(
         env.log_info(time_string);
     }
 
-    // close map
+    //  close map
     pbf_wait(context, 120ms);
     pbf_press_button(context, BUTTON_PLUS, 500ms, 120ms);
     context.wait_for_all_requests();
@@ -287,7 +287,7 @@ void ShinyHunt_BenchSit::run_rounds(
 
         Milliseconds duration = WALK_FORWARD_DURATION;
 
-        // Only open map when movement enabled AND day/night filter requires verification
+        //  Only open map when movement enabled AND day/night filter requires verification
         bool need_time_check = true;
 
         uint32_t periodic_time_check = PERIODIC_TIME_CHECK;
@@ -302,7 +302,7 @@ void ShinyHunt_BenchSit::run_rounds(
         ){
             check_daynight(env, context);
         }
-        // filtering
+        //  filtering
         if (DAY_NIGHT_FILTER.enabled()){
             size_t filter_mode = DAY_FILTER_MODE.current_value();
             bool predicted_ok = filter_mode == 0
@@ -320,16 +320,16 @@ void ShinyHunt_BenchSit::run_rounds(
             }
         }
 
-        // movement
+        //  movement
         if (duration > Milliseconds::zero()){
-            if (WALK_DIRECTION.current_value() == 0){ // forward
+            if (WALK_DIRECTION.current_value() == 0){ //  forward
                 env.console.overlay().add_log("Move Forward");
                 ssf_press_button(context, BUTTON_B, 0ms, 2*duration, 0ms);
                 pbf_move_left_joystick(context, {0, +1}, duration, 0ms);
-                // run back
+                //  run back
                 pbf_move_left_joystick(context, {0, -1}, duration + 750ms, 0ms);
                 run_back_until_found_bench(env, context);
-            }else if (WALK_DIRECTION.current_value() == 1){ // left
+            }else if (WALK_DIRECTION.current_value() == 1){ //  left
                 env.console.overlay().add_log("Move Left");
                 ssf_press_button(context, BUTTON_B, 0ms, duration, 0ms);
                 pbf_move_left_joystick(context, {-1, 0},  duration, 0ms);
@@ -337,7 +337,7 @@ void ShinyHunt_BenchSit::run_rounds(
                 ssf_press_button(context, BUTTON_B, 0ms, duration, 0ms);
                 pbf_move_left_joystick(context, {0, -1}, duration, 0ms);
                 pbf_move_left_joystick(context, {-1, 0},  100ms, 0ms);
-            }else if (WALK_DIRECTION.current_value() == 2){ // right
+            }else if (WALK_DIRECTION.current_value() == 2){ //  right
                 env.console.overlay().add_log("Move Right");
                 ssf_press_button(context, BUTTON_B, 0ms, duration, 0ms);
                 pbf_move_left_joystick(context, {+1, 0}, duration, 0ms);

@@ -81,7 +81,7 @@ ShinyHunt_FlySpotReset::ShinyHunt_FlySpotReset()
         "<br>Cal. per sec: 1 Star: 1 Cal./s, 2 Star: 1.6 Cal./s, 3 Star: 3.5 Cal./s, 4 Star: 7.5 Cal./s, 5 Star: 10 Cal./s. "
         "Each reset takes between 0.6-1.0 sec of the timer.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        100, 0 // default, min
+        100, 0 //  default, min
     )
     , MIN_CALORIE_REMAINING(
         "<b>Minimum Cal. allowed While Resetting in Hyperspace:</b><br>The program will stop if the Calorie number is at or below this value."
@@ -90,7 +90,7 @@ ShinyHunt_FlySpotReset::ShinyHunt_FlySpotReset()
         "Each reset takes between 0.6-1.0 sec of the timer."
         "<br>Use a donut with AT LEAST ONE flavor power for the program to read Calorie number correctly.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        120, 0, 9999 // default, min, max
+        120, 0, 9999 //  default, min, max
     )
     , NOTIFICATION_STATUS("Status Update", true, false, std::chrono::seconds(3600))
     , NOTIFICATIONS({
@@ -130,7 +130,7 @@ void ShinyHunt_FlySpotReset::on_config_value_changed(void* object){
 
 namespace{
 
-// Return if the loop should stop
+//  Return if the loop should stop
 using route_func = std::function<
     void(
         SingleSwitchProgramEnvironment&,
@@ -146,7 +146,7 @@ void route_default(
     ShinyHunt_FlySpotReset_Descriptor::Stats& stats,
     bool to_zoom_to_max
 ){
-    // Open map
+    //  Open map
     bool can_fast_travel = open_map(env.console, context, to_zoom_to_max, false);
     if (!can_fast_travel){
         stats.errors++;
@@ -158,10 +158,10 @@ void route_default(
         );
     }
 
-    // Move map cursor upwards a little bit
+    //  Move map cursor upwards a little bit
     pbf_move_left_joystick(context, {0, +0.5}, 100ms, 200ms);
 
-    // Fly from map to reset spawns
+    //  Fly from map to reset spawns
     FastTravelState travel_status = fly_from_map(env.console, context);
     if (travel_status != FastTravelState::SUCCESS){
         stats.errors++;
@@ -209,7 +209,7 @@ void route_alpha_pidgey(
                 pbf_move_left_joystick(context, {+1, 0}, 4000ms, 0ms);
                 pbf_move_left_joystick(context, {0, -1}, 7400ms, 0ms);
                 pbf_move_left_joystick(context, {-1, 0},  3000ms, 0ms);
-                pbf_press_button(context, BUTTON_A, 500ms, 2500ms); // elevator up
+                pbf_press_button(context, BUTTON_A, 500ms, 2500ms); //  elevator up
                 pbf_move_left_joystick(context, {+1, 0}, 100ms, 0ms);
                 pbf_press_button(context, BUTTON_L, 100ms, 1000ms);
             },
@@ -242,7 +242,7 @@ bool route_hyperspace_wild_zone(
         open_map(env.console, context, zoom_map_to_max, require_map_icons);
     }
     
-    // Fly from map to reset spawns
+    //  Fly from map to reset spawns
     std::shared_ptr<const ImageRGB32> overworld_screen;
     FastTravelState travel_status = fly_from_map(env.console, context, &overworld_screen);
     if (travel_status != FastTravelState::SUCCESS){
@@ -273,17 +273,17 @@ bool route_hyperspace_wild_zone(
     const std::string log_msg = std::format("Calorie: {}/{}", calorie_number, min_calorie);
     env.log_to_ui(log_msg);
     env.log_info(log_msg);
-    // `ready_to_stop_counter` serves as a "buffer zone" to ensure one wrong calorie detection won't stop
-    // the program early.
-    // Here we require the code to build up this `ready_to_stop_counter` counter when calorie is approaching
-    // the limit.
+    //  `ready_to_stop_counter` serves as a "buffer zone" to ensure one wrong calorie detection won't stop
+    //  the program early.
+    //  Here we require the code to build up this `ready_to_stop_counter` counter when calorie is approaching
+    //  the limit.
     if (ready_to_stop_counter < 2 && calorie_number <= min_calorie + 12){
-        // We use "+12" because the 5-star Hyperspace burns about 6 Cal per sec and per reset. So we want
-        // to have enough time to build up `ready_to_stop_counter` to have value 2 when we reach min_calorie.
+        //  We use "+12" because the 5-star Hyperspace burns about 6 Cal per sec and per reset. So we want
+        //  to have enough time to build up `ready_to_stop_counter` to have value 2 when we reach min_calorie.
         ready_to_stop_counter++;
     }else if (ready_to_stop_counter >= 2 && calorie_number <= min_calorie){
-        // We've built up the ready_to_stop_counter so we can stop immediately when detected calorie is lower
-        // than the threshold.
+        //  We've built up the ready_to_stop_counter so we can stop immediately when detected calorie is lower
+        //  than the threshold.
         return true;
     }else if (ready_to_stop_counter > 0 && calorie_number > min_calorie + 12){
         ready_to_stop_counter--;
@@ -292,7 +292,7 @@ bool route_hyperspace_wild_zone(
 }
 
 
-} // namespace
+} //  namespace
 
 void ShinyHunt_FlySpotReset::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     assert_16_9_720p_min(env.logger(), env.console);
@@ -323,7 +323,7 @@ void ShinyHunt_FlySpotReset::program(SingleSwitchProgramEnvironment& env, ProCon
         route = route_default;
         break;
     case Route::HYPERSPACE_WILD_ZONE:
-        // Need special handling
+        //  Need special handling
         break;
     case Route::WILD_ZONE_19:
         route = route_wild_zone_19;
@@ -376,7 +376,7 @@ void ShinyHunt_FlySpotReset::program(SingleSwitchProgramEnvironment& env, ProCon
                     break;
                 }
 
-            } // end while
+            } //  end while
         },
         {{shiny_detector}}
     );
@@ -393,7 +393,7 @@ void ShinyHunt_FlySpotReset::program(SingleSwitchProgramEnvironment& env, ProCon
 }
 
 
-}  // namespace PokemonLZA
-}  // namespace NintendoSwitch
-}  // namespace PokemonAutomation
+}   //  namespace PokemonLZA
+}   //  namespace NintendoSwitch
+}   //  namespace PokemonAutomation
 

@@ -108,19 +108,19 @@ public:
 private:
     friend struct LocationNameDatabase;
 
-    // The english in-game name of a location
+    //  The english in-game name of a location
     std::string m_display_name;
-    // A map between a language and the location in-game name in that language
+    //  A map between a language and the location in-game name in that language
     std::map<Language, std::string> m_display_names;
 };
 
-// Search the LocationNameDatabase for a Locations object using its slug
+//  Search the LocationNameDatabase for a Locations object using its slug
 const Locations& get_location_name(const std::string& slug);
 
-// Search for the slug of a location given its English display name
+//  Search for the slug of a location given its English display name
 const std::string& parse_location_name(const std::string& display_name);
 
-// Map between Location enums and the slug for ease-of-use elsewhere
+//  Map between Location enums and the slug for ease-of-use elsewhere
 const std::vector<LocationItem>& LOCATION_ENUM_MAPPINGS();
 const LocationItem& get_location_item_from_enum(const Location location);
 const LocationItem& get_location_item_from_slug(const std::string& slug);

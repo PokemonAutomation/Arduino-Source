@@ -22,7 +22,7 @@ namespace PokemonLZA{
 
 namespace{
 
-// Matches the cyan "Travel Spots" feather icon shown next to the Y button on the map screen.
+//  Matches the cyan "Travel Spots" feather icon shown next to the Y button on the map screen.
 class TravelSpotMatcher : public ImageMatch::WaterfillTemplateMatcher{
 public:
     TravelSpotMatcher()
@@ -48,7 +48,7 @@ public:
 
 
 
-} // anonymous namespace
+} //  anonymous namespace
 
 
 
@@ -91,12 +91,12 @@ bool MapDetector::detect(const ImageViewRGB32& screen){
 
 
 bool MapDetector::detect_travel_spot(const ImageViewRGB32& screen){
-    // Progressive cyan filters to handle capture-card color variance.
+    //  Progressive cyan filters to handle capture-card color variance.
     static const std::vector<std::pair<uint32_t, uint32_t>> CYAN_FILTERS{
-        // Brighter cyan/teal.
+        //  Brighter cyan/teal.
         {0xff004898, 0xff70ffff},
         {0xff003878, 0xff80ffff},
-        // Darker/desaturated cyan seen in some captures (e.g. 1080p hyperspace_True).
+        //  Darker/desaturated cyan seen in some captures (e.g. 1080p hyperspace_True).
         {0xff002860, 0xff90ffff},
         {0xff001c50, 0xffa0ffff},
     };

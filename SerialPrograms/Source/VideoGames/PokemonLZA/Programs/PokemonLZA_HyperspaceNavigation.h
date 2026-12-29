@@ -20,9 +20,9 @@ using ProControllerContext = ControllerContext<ProController>;
 
 namespace PokemonLZA{
 
-// Check if the current Calorie number on screen is <= min_calorie + additional_calorie_buffer
-// Returns true if the condition is met, false otherwise
-// Throws OperationFailedException if calorie cannot be detected
+//  Check if the current Calorie number on screen is <= min_calorie + additional_calorie_buffer
+//  Returns true if the condition is met, false otherwise
+//  Throws OperationFailedException if calorie cannot be detected
 bool check_calorie(
     ConsoleHandle& console,
     ProControllerContext& context,
@@ -30,15 +30,15 @@ bool check_calorie(
     uint16_t additional_calorie_buffer = 0
 );
 
-// Wait until the warp pad is detected on screen
-// Throws OperationFailedException if warp pad is not detected within 5 seconds
+//  Wait until the warp pad is detected on screen
+//  Throws OperationFailedException if warp pad is not detected within 5 seconds
 void detect_interactable(
     ConsoleHandle& console,
     ProControllerContext& context
 );
 
 
-}  // namespace PokemonLZA
-}  // namespace NintendoSwitch
-}  // namespace PokemonAutomation
+}   //  namespace PokemonLZA
+}   //  namespace NintendoSwitch
+}   //  namespace PokemonAutomation
 #endif

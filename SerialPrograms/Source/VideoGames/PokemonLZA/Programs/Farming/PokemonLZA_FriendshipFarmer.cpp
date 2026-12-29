@@ -445,14 +445,14 @@ void FriendshipFarmer::hang_out_bench(SingleSwitchProgramEnvironment& env, ProCo
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
         case 1:
-            env.log_debug("Detected B button. Waiting 10 Seconds."); //Wait 10 seconds to gain friendship points.
+            env.log_debug("Detected B button. Waiting 10 Seconds."); //  Wait 10 seconds to gain friendship points.
             context.wait_for(10000ms);
             pbf_press_button(context, BUTTON_B, 80ms, 40ms);
             return;
         case 2:
             env.log_debug("Detected selection arrow.");
             seen_selection_arrow = true;
-            //Select second option to hang out on bench.
+            //  Select second option to hang out on bench.
             pbf_press_dpad(context, DPAD_DOWN, 40ms, 40ms);
             pbf_press_button(context, BUTTON_A, 80ms, 40ms);
             continue;
@@ -515,9 +515,9 @@ void FriendshipFarmer::program(SingleSwitchProgramEnvironment& env, ProControlle
         for (int i = 0; i < NUM_PARTY_MEMBERS; ++i){
             int drinks_needed;
 
-            //Each drink at cafe gives 30 friendship points.
-            //Evolve = 160 points = 5.33 drinks
-            //Max = 255 points = 8.5 drinks
+            //  Each drink at cafe gives 30 friendship points.
+            //  Evolve = 160 points = 5.33 drinks
+            //  Max = 255 points = 8.5 drinks
             if (FRIENDSHIP_AMOUNT.get() == FriendshipAmount::Evolve){
                 drinks_needed = 6;
             }else{
@@ -542,9 +542,9 @@ void FriendshipFarmer::program(SingleSwitchProgramEnvironment& env, ProControlle
         env.log_info("Bench Method Started");
         int hang_outs_needed;
 
-        //Each hangout on bench gives 10 friendship points.
-        // Evolve = 160 points = 16 hangouts
-        // Max = 255 points = 26 hangouts
+        //  Each hangout on bench gives 10 friendship points.
+        //  Evolve = 160 points = 16 hangouts
+        //  Max = 255 points = 26 hangouts
         if (FRIENDSHIP_AMOUNT.get() == FriendshipAmount::Evolve){
             hang_outs_needed = 16;
         }else{

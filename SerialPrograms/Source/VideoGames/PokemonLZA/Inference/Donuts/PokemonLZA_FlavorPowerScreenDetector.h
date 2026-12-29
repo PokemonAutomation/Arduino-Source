@@ -19,7 +19,7 @@ namespace NintendoSwitch{
 namespace PokemonLZA{
 
 
-// Detector for the flavor power screen showing donut effects
+//  Detector for the flavor power screen showing donut effects
 class FlavorPowerScreenDetector : public StaticScreenDetector{
 public:
     FlavorPowerScreenDetector();

@@ -94,9 +94,9 @@ void HyperspaceRewardReset::talk_to_trainer(SingleSwitchProgramEnvironment& env,
             &env.console.overlay()
         );
         //First dialog box varies by trainer (hologram, regular, etc.)
-        BlueDialogWatcher blue_dialog_watcher(COLOR_BLUE, &env.console.overlay()); //Item received (not the big box)
-        FlatWhiteDialogWatcher white_dialog_watcher(COLOR_WHITE, &env.console.overlay()); //Non-hologram
-        LightBlueDialogWatcher light_blue_dialog_watcher(COLOR_WHITE, &env.console.overlay()); //hologram
+        BlueDialogWatcher blue_dialog_watcher(COLOR_BLUE, &env.console.overlay()); //  Item received (not the big box)
+        FlatWhiteDialogWatcher white_dialog_watcher(COLOR_WHITE, &env.console.overlay()); //  Non-hologram
+        LightBlueDialogWatcher light_blue_dialog_watcher(COLOR_WHITE, &env.console.overlay()); //  hologram
         
         int ret = wait_until(
             env.console, context,
@@ -139,7 +139,7 @@ void HyperspaceRewardReset::talk_to_trainer(SingleSwitchProgramEnvironment& env,
     }
 }
 
-//Check reward and notify if it matches filters
+//  Check reward and notify if it matches filters
 bool HyperspaceRewardReset::check_reward(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     HyperspaceRewardReset_Descriptor::Stats& stats = env.current_stats<HyperspaceRewardReset_Descriptor::Stats>();
 

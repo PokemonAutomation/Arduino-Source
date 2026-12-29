@@ -52,7 +52,7 @@ bool check_calorie(
     return false;
 }
 
-// Wait until the warp pad is detected
+//  Wait until the warp pad is detected
 void detect_interactable(
     ConsoleHandle& console,
     ProControllerContext& context
@@ -81,6 +81,6 @@ void detect_interactable(
 }
 
 
-}  // namespace PokemonLZA
-}  // namespace NintendoSwitch
-}  // namespace PokemonAutomation
+}   //  namespace PokemonLZA
+}   //  namespace NintendoSwitch
+}   //  namespace PokemonAutomation
