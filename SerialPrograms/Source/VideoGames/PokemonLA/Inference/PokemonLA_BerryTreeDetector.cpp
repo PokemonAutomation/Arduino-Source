@@ -105,8 +105,8 @@ bool detect_sphere(const Kernels::Waterfill::WaterfillObject& object, ImageRGB32
     auto finder = session->make_iterator(1);
     Kernels::Waterfill::WaterfillObject obj;
     size_t num_regions = 0;
-    const bool keep_object = (image != nullptr);
-    while (finder->find_next(obj, keep_object)){
+    const bool keep_mask = (image != nullptr);
+    while (finder->find_next(obj, keep_mask)){
         num_regions++;
 
         if (image){
@@ -117,7 +117,7 @@ bool detect_sphere(const Kernels::Waterfill::WaterfillObject& object, ImageRGB32
             // cout << "cut area " << obj.area << endl;
             for (size_t x = 0; x < obj.width(); x++){
                 for (size_t y = 0; y < obj.height(); y++){
-                    if (obj.object->get(obj.min_x + x, obj.min_y + y)){
+                    if (obj.mask_on_image->get(obj.min_x + x, obj.min_y + y)){
                         image->pixel(
                             (pxint_t)(object.min_x + offset_x + obj.min_x + x),
                             (pxint_t)(offset_y + object.min_y + obj.min_y + y)
@@ -297,8 +297,8 @@ bool BerryTreeDetector::process_frame(const ImageViewRGB32& frame, WallClock tim
         finder = session->make_iterator(berry_min_area);
 
         //  Find the object at the center of the berry candidate region
-        const bool keep_object = true;
-        if (session->find_object_on_bit(object, keep_object, candidate_box.width()/2, candidate_box.height()/2) == false){
+        const bool keep_mask = true;
+        if (session->find_object_on_bit(object, keep_mask, candidate_box.width()/2, candidate_box.height()/2) == false){
             continue;
         }
         if (object.area > core_color_max_area){

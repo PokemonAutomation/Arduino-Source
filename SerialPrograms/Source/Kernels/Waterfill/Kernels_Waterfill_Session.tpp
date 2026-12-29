@@ -82,9 +82,9 @@ public:
     //  Get the object at the specific bit position.
     //  The object will be removed from the input matrix.
     //  Return true if there is an object at the bit (x, y); false otherwise.
-    //  If keep_object is true, object.object is constructed.
+    //  If keep_mask is true, object.mask_on_image is constructed.
     virtual bool find_object_on_bit(
-        WaterfillObject& object, bool keep_object,
+        WaterfillObject& object, bool keep_mask,
         size_t x, size_t y
     ) override;
     //  Find the next connected 1-bits that have a bit in the tile (tile_x, tile_y) and an area
@@ -93,9 +93,9 @@ public:
     //  If there are such bits, store the result in `object` and return true. Otherwise, return
     //  false and don't write to `object`.
     //  The bits are always removed from the input matrix, even if their area is out of range.
-    //  If keep_object is true, object.object is constructed.
+    //  If keep_mask is true, object.mask_on_image is constructed.
     bool find_object_in_tile(
-        WaterfillObject& object, bool keep_object,
+        WaterfillObject& object, bool keep_mask,
         size_t min_area, size_t max_area,
         size_t tile_x, size_t tile_y
     );
@@ -110,7 +110,7 @@ private:
     // return true.
     // Otherwise, return false and don't write to `object`.
     bool find_object(
-        WaterfillObject& object, bool keep_object,
+        WaterfillObject& object, bool keep_mask,
         size_t min_area, size_t max_area,
         size_t tile_x, size_t tile_y,
         size_t bit_x, size_t bit_y
@@ -153,7 +153,7 @@ public:
         , m_min_area(min_area)
         , m_max_area(max_area)
     {}
-    virtual bool find_next(WaterfillObject& object, bool keep_object) override;
+    virtual bool find_next(WaterfillObject& object, bool keep_mask) override;
 
 private:
     WaterfillSession_t<Tile, TileRoutines>& m_session;
@@ -177,7 +177,7 @@ std::unique_ptr<WaterfillIterator> WaterfillSession_t<Tile, TileRoutines>::make_
 
 template <typename Tile, typename TileRoutines>
 bool WaterfillSession_t<Tile, TileRoutines>::find_object_on_bit(
-    WaterfillObject& object, bool keep_object,
+    WaterfillObject& object, bool keep_mask,
     size_t x, size_t y
 ){
     // If (x,y) is 0, no object
@@ -191,12 +191,12 @@ bool WaterfillSession_t<Tile, TileRoutines>::find_object_on_bit(
     size_t bit_y = y % PackedBinaryMatrixCore<Tile>::Tile::HEIGHT;
 
     //  Accept an object of any area.
-    return find_object(object, keep_object, 0, SIZE_MAX, tile_x, tile_y, bit_x, bit_y);
+    return find_object(object, keep_mask, 0, SIZE_MAX, tile_x, tile_y, bit_x, bit_y);
 }
 
 template <typename Tile, typename TileRoutines>
 bool WaterfillSession_t<Tile, TileRoutines>::find_object_in_tile(
-    WaterfillObject& object, bool keep_object,
+    WaterfillObject& object, bool keep_mask,
     size_t min_area, size_t max_area,
     size_t tile_x, size_t tile_y
 ){
@@ -205,7 +205,7 @@ bool WaterfillSession_t<Tile, TileRoutines>::find_object_in_tile(
     size_t bit_x, bit_y;
     //  `find_object()` removes the object from the tile, so the loop ends when the tile is empty.
     while (TileRoutines::find_bit(bit_x, bit_y, start)){
-        if (find_object(object, keep_object, min_area, max_area, tile_x, tile_y, bit_x, bit_y)){
+        if (find_object(object, keep_mask, min_area, max_area, tile_x, tile_y, bit_x, bit_y)){
             return true;
         }
     }
@@ -215,7 +215,7 @@ bool WaterfillSession_t<Tile, TileRoutines>::find_object_in_tile(
 
 template <typename Tile, typename TileRoutines>
 bool WaterfillSession_t<Tile, TileRoutines>::find_object(
-    WaterfillObject& object, bool keep_object,
+    WaterfillObject& object, bool keep_mask,
     size_t min_area, size_t max_area,
     size_t tile_x, size_t tile_y,
     size_t bit_x, size_t bit_y
@@ -356,14 +356,14 @@ bool WaterfillSession_t<Tile, TileRoutines>::find_object(
 
     using IndexedTile = typename SparseBinaryMatrixCore<Tile>::IndexedTile;
     std::vector<IndexedTile> kept_tiles;
-    if (keep_object){
+    if (keep_mask){
         kept_tiles.reserve(m_object_tiles.count());
     }
 
     while (m_object_tiles.pop(x, y)){
         Tile& recorded_tile = m_object.tile(x, y);
 
-        if (keep_object){
+        if (keep_mask){
             kept_tiles.push_back(IndexedTile{TileIndex(x, y), recorded_tile});
         }
 
@@ -394,10 +394,10 @@ bool WaterfillSession_t<Tile, TileRoutines>::find_object(
 
     object = std::move(stats);
 
-    if (keep_object){
+    if (keep_mask){
         auto ptr = std::make_unique<SparseBinaryMatrix_t<Tile>>(m_source->width(), m_source->height());
         ptr->get().set_data(std::move(kept_tiles));
-        object.object = std::move(ptr);
+        object.mask_on_image = std::move(ptr);
     }
 
     return true;
@@ -407,11 +407,11 @@ bool WaterfillSession_t<Tile, TileRoutines>::find_object(
 
 
 template <typename Tile, typename TileRoutines>
-bool WaterfillIterator_t<Tile, TileRoutines>::find_next(WaterfillObject& object, bool keep_object){
+bool WaterfillIterator_t<Tile, TileRoutines>::find_next(WaterfillObject& object, bool keep_mask){
     while (m_tile_row < m_session.tile_height()){
         while (m_tile_col < m_session.tile_width()){
             if (m_session.find_object_in_tile(
-                object, keep_object, m_min_area, m_max_area, m_tile_col, m_tile_row
+                object, keep_mask, m_min_area, m_max_area, m_tile_col, m_tile_row
             )){
                 return true;
             }

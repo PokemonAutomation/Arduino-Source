@@ -280,8 +280,8 @@ bool BoxDetector::detect_at_cell(uint8_t cell_idx, const ImageViewRGB32& screen)
 
         session->set_source(matrix);
         auto finder = session->make_iterator(min_area);
-        const bool keep_object_matrix = false;
-        while (finder->find_next(object, keep_object_matrix)){
+        const bool keep_mask = false;
+        while (finder->find_next(object, keep_mask)){
             //  Exclude everything that touches the boundaries.
             if (object.min_x == 0 ||
                 object.min_y == 0 ||

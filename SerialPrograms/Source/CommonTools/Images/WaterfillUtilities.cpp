@@ -111,12 +111,12 @@ void dump_object(
         cout << "Object area: " << object.area << " vs threshold " << area_thresholds.second << endl;
     }
 
-    cout << "object binary matrix WxH: " << object.object->width() << " x " << object.object->height() << endl;
+    cout << "object binary matrix WxH: " << object.mask_on_image->width() << " x " << object.mask_on_image->height() << endl;
 
     ImageRGB32 filtered_image = image.copy();
     //  set background pixels to transparent and black so we can debug
     //  whether the binary mask of the object works as intended
-    filter_by_mask(object.object->submatrix(0, 0, image.width(), image.height()), filtered_image, Color(0), true);
+    filter_by_mask(object.mask_on_image->submatrix(0, 0, image.width(), image.height()), filtered_image, Color(0), true);
     dump_debug_image(global_logger_command_line(), "CommonFramework/match_template_by_waterfill",
         "waterfillobject", filtered_image);
 }
@@ -166,8 +166,8 @@ bool match_template_by_waterfill_impl(
         session->set_source(matrix);
         auto finder = session->make_iterator(min_area, max_area);
         //  The masked RMSD check reads each object's own pixels.
-        const bool keep_object_matrix = debug_mode || masked_matcher != nullptr;
-        while (finder->find_next(object, keep_object_matrix)){
+        const bool keep_mask = debug_mode || masked_matcher != nullptr;
+        while (finder->find_next(object, keep_mask)){
             num_waterfill_objects_found++;
             if (debug_mode){
                 cout << "------------ Matching One WaterfillObject ------------" << endl;
@@ -277,7 +277,7 @@ void draw_object_on_image(
 ){
     for (size_t x = 0; x < obj.width(); x++){
         for (size_t y = 0; y < obj.height(); y++){
-            if (obj.object->get(obj.min_x + x, obj.min_y + y)){
+            if (obj.mask_on_image->get(obj.min_x + x, obj.min_y + y)){
                 image.pixel(offset_x + obj.min_x + x, offset_y + obj.min_y + y) = color;
                 // cout << "Set color at " << offset_x + object.min_x + obj.min_x + x << ", " << offset_y + object.min_y + obj.min_y + y << endl;
             }
