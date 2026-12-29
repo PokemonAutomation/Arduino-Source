@@ -244,8 +244,8 @@ public:
 //  Check `PartialWordAccess_arm64_NEON`, which loads and stores only the first 0 to 16
 //  bytes of a 16-byte NEON vector. NEON kernels use it for the leftover pixels at the end
 //  of a row. The test data sits in the middle of a buffer filled with `UNTOUCHED`:
-//  - Both loads must return the data bytes in the low lanes and 0 in the other lanes.
-//  - The store must write the data bytes and keep every other byte of the buffer.
+//    - Both loads must return the data bytes in the low lanes and 0 in the other lanes.
+//    - The store must write the data bytes and keep every other byte of the buffer.
 class Test_PartialWordAccess_arm64_NEON : public UnitTest{
 public:
     Test_PartialWordAccess_arm64_NEON()
@@ -374,11 +374,11 @@ struct SubmatrixBox{
 
 
 //  Check one binary matrix type on a real image:
-//  1. `compress_rgb32_to_binary_range()` with one range at a time, and with all of `RANGES`
-//     in one pass. Bit (x, y) must be 1 if pixel (x, y) is in range.
-//  2. `invert()`, `^=`, `|=`, `&=`, `set_ones()` and `set_zero()` on those matrices.
-//  3. `submatrix()` on boxes that start inside or outside a tile, that end at a tile
-//     edge or inside a tile, and that go past the edge of the matrix.
+//   1. `compress_rgb32_to_binary_range()` with one range at a time, and with all of `RANGES`
+//      in one pass. Bit (x, y) must be 1 if pixel (x, y) is in range.
+//   2. `invert()`, `^=`, `|=`, `&=`, `set_ones()` and `set_zero()` on those matrices.
+//   3. `submatrix()` on boxes that start inside or outside a tile, that end at a tile
+//      edge or inside a tile, and that go past the edge of the matrix.
 //  The image is a guard-page image, so the test also crashes if a compress function reads
 //  past the last pixel.
 class Test_BinaryMatrix : public ImageUnitTest{
@@ -405,7 +405,7 @@ public:
             };
         };
 
-        //  1. Compress, one range at a time.
+        //   1. Compress, one range at a time.
         std::vector<std::unique_ptr<PackedBinaryMatrix_IB>> matrices;
         for (size_t c = 0; c < std::size(RANGES); c++){
             matrices.emplace_back(make_PackedBinaryMatrix(m_type, width, height));
@@ -419,7 +419,7 @@ public:
             }
         }
 
-        //  1. Compress, all ranges in one pass.
+        //   1. Compress, all ranges in one pass.
         std::vector<std::unique_ptr<PackedBinaryMatrix_IB>> multi_matrices;
         std::vector<CompressRgb32ToBinaryRangeFilter> filters;
         for (const ColorRange& range : RANGES){
@@ -435,7 +435,7 @@ public:
         }
         scope.throw_if_cancelled();
 
-        //  2. Operations on the matrices of the first two ranges.
+        //   2. Operations on the matrices of the first two ranges.
         const PackedBinaryMatrix_IB& a = *matrices[0];
         const PackedBinaryMatrix_IB& b = *matrices[1];
         auto bit_a = bit_in_range(0);
@@ -477,7 +477,7 @@ public:
         }
         scope.throw_if_cancelled();
 
-        //  3. Submatrices of the first range's matrix. The parts past the edge of the matrix
+        //   3. Submatrices of the first range's matrix. The parts past the edge of the matrix
         //  must be 0. The 64 x 64 box ends at a tile edge for every matrix type.
         const SubmatrixBox boxes[] = {
             {0, 0, width, height},

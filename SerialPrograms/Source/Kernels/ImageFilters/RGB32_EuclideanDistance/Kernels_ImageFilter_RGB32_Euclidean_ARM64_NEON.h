@@ -47,7 +47,7 @@ public:
     PA_FORCE_INLINE uint32x4_t test_word(uint32x4_t& pixel) const{
         uint32x4_t sum_sqr_u32 = rgb32_distance_squared_arm64_NEON<DOTPROD>(pixel, m_expected_color_rgb_u8);
 
-        // cmp_u32: if each pixel is within the range, its uint32_t in `cmp_u32` is all 1 bits, otherwise, all 0 bits
+        //  cmp_u32: if each pixel is within the range, its uint32_t in `cmp_u32` is all 1 bits, otherwise, all 0 bits
         return vcleq_u32(sum_sqr_u32, m_distance_squared_u32);
     }
 

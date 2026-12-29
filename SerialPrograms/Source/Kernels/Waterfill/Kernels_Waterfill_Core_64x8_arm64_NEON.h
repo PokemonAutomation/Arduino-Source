@@ -19,36 +19,36 @@ namespace Waterfill{
 PA_FORCE_INLINE uint64x2_t bit_reverse(uint64x2_t x){
     uint8x16_t r0, r1;
 
-    // Use byte table lookup to swap the endianness of the two uint64_t
+    //  Use byte table lookup to swap the endianness of the two uint64_t
     uint8x16_t x_shuffled = vqtbl1q_u8(vreinterpretq_u8_u64(x), uint8x16_t{7, 6, 5, 4, 3, 2, 1, 0, 15, 14, 13, 12, 11, 10, 9, 8});
 
-    // If originally one byte in `x` has the order (high to low) h, g, f, e, d, c, b, a:
-    // right shift each byte by 4, r0 has (high to low) 0, 0, 0, 0, h, g, f, e
+    //  If originally one byte in `x` has the order (high to low) h, g, f, e, d, c, b, a:
+    //  right shift each byte by 4, r0 has (high to low) 0, 0, 0, 0, h, g, f, e
     r0 = vshrq_n_u8(x_shuffled, 4);
-    // left shift each byte by 4, r1 has (high to low) d, c, b, a, 0, 0, 0, 0
+    //  left shift each byte by 4, r1 has (high to low) d, c, b, a, 0, 0, 0, 0
     r1 = vshlq_n_u8(x_shuffled, 4);
-    // after this logical OR in `r1` it is now (high to low) d, c, b, a, h, g, f, e
+    //  after this logical OR in `r1` it is now (high to low) d, c, b, a, h, g, f, e
     r1 = vorrq_u8(r0, r1);
 
-    // after right shift, r0 now has 0, 0, d, c, b, a, h, g
+    //  after right shift, r0 now has 0, 0, d, c, b, a, h, g
     r0 = vshrq_n_u8(r1, 2);
-    // after left shift, r1 now has b, a, h, g, f, e, 0, 0
+    //  after left shift, r1 now has b, a, h, g, f, e, 0, 0
     r1 = vshlq_n_u8(r1, 2);
 
-    // After logical AND with 0x00110011, r0 has 0, 0, d, c, 0, 0, h, g
+    //  After logical AND with 0x00110011, r0 has 0, 0, d, c, 0, 0, h, g
     r0 = vandq_u8(r0, vdupq_n_u8(0x33));
-    // After logical AND with 0x11001100, r0 has b, a, 0, 0, f, e, 0, 0
+    //  After logical AND with 0x11001100, r0 has b, a, 0, 0, f, e, 0, 0
     r1 = vandq_u8(r1, vdupq_n_u8(0xcc));
-    // after logical OR r1 has b, a, d, c, f, e, h, g
+    //  after logical OR r1 has b, a, d, c, f, e, h, g
     r1 = vorrq_u8(r0, r1);
 
-    r0 = vshrq_n_u8(r1, 1); // 0, b, a, d, c, f, e, h
-    r1 = vshlq_n_u8(r1, 1); // a, d, c, f, e, h, g, 0
-    // logical AND with 0x01010101, r0 has 0, b, 0, d, 0, f, 0, h
+    r0 = vshrq_n_u8(r1, 1); //  0, b, a, d, c, f, e, h
+    r1 = vshlq_n_u8(r1, 1); //  a, d, c, f, e, h, g, 0
+    //  logical AND with 0x01010101, r0 has 0, b, 0, d, 0, f, 0, h
     r0 = vandq_u8(r0, vdupq_n_u8(0x55));
-    // logical AND with 0x10101010, r1 has a, 0, c, 0, e, 0, g, 0
+    //  logical AND with 0x10101010, r1 has a, 0, c, 0, e, 0, g, 0
     r1 = vandq_u8(r1, vdupq_n_u8(0xaa));
-    r1 = vorrq_u8(r0, r1); // a, b, c, d, e, f, g, h
+    r1 = vorrq_u8(r0, r1); //  a, b, c, d, e, f, g, h
 
     return vreinterpretq_u64_u8(r1);
 }
@@ -138,7 +138,7 @@ PA_FORCE_INLINE bool keep_going(
     r0 = vandq_u64(r0, x3);
     changed = vorrq_u64(changed, r0);
 
-    // Test if there is 1 bit in `changed`
+    //  Test if there is 1 bit in `changed`
     return vgetq_lane_u64(changed, 0) | vgetq_lane_u64(changed, 1);
 }
 
@@ -213,13 +213,13 @@ struct Waterfill_64x8_arm64_NEON{
 
 
 
-// Do vector-wise logical OR among each SIMD vector
+//  Do vector-wise logical OR among each SIMD vector
 static PA_FORCE_INLINE uint64x2_t vec_or(const BinaryTile_64x8_arm64_NEON& tile){
     uint64x2_t v0 = vorrq_u64(tile.vec.val[0], tile.vec.val[1]);
     uint64x2_t v1 = vorrq_u64(tile.vec.val[2], tile.vec.val[3]);
     return vorrq_u64(v0, v1);
 }
-// Do a in-tile row-wise logical OR among each row
+//  Do a in-tile row-wise logical OR among each row
 static PA_FORCE_INLINE uint64_t row_or(const BinaryTile_64x8_arm64_NEON& tile){
     uint64x2_t v = vec_or(tile);
     return vgetq_lane_u64(v, 0) | vgetq_lane_u64(v, 1);
@@ -230,12 +230,12 @@ static PA_FORCE_INLINE uint64_t row_or(const BinaryTile_64x8_arm64_NEON& tile){
 //  If found, (x, y) are set to its coordinates and returns true.
 //  If entire tile is zero, returns false.
 static PA_FORCE_INLINE bool find_bit(size_t& x, size_t& y, const BinaryTile_64x8_arm64_NEON& tile){
-    // Check whether there are any 1-bits in the tile:
+    //  Check whether there are any 1-bits in the tile:
     uint64x2_t anything = vec_or(tile);
     if ((vgetq_lane_u64(anything, 0) | vgetq_lane_u64(anything, 1)) == 0){
         return false;
     }
-    // Check each tile row:
+    //  Check each tile row:
     for (size_t r = 0; r < 8; r++){
         size_t pos;
         if (trailing_zeros(pos, tile.row(r))){
@@ -285,9 +285,9 @@ static PA_FORCE_INLINE void boundaries(
 //  0b1010, has 2 bits, an x sum of 1 + 3 = 4 and a y sum of 2 + 2 = 4.
 //
 //  How it works, for each byte of the tile:
-//  - `vcntq_u8()` counts its 1 bits: `count`.
-//  - Two table lookups, one per nibble, add up the positions of its 1 bits within the
-//    byte (0 to 7): `positions`.
+//    - `vcntq_u8()` counts its 1 bits: `count`.
+//    - Two table lookups, one per nibble, add up the positions of its 1 bits within the
+//      byte (0 to 7): `positions`.
 //  A bit's x is 8 * (index of its byte in the row) + its position in the byte, and its y is
 //  its row. So, adding over the bytes, with b = the index of the byte in its row:
 //    count of 1 bits = sum of count
@@ -414,7 +414,7 @@ static PA_FORCE_INLINE bool waterfill_touch_left(
         changed = vorrq_u64(changed, new_bits);
         tile.vec.val[c] = vorrq_u64(tile.vec.val[c], new_bits);
     }
-    // Test if there is 1 bit in `changed`
+    //  Test if there is 1 bit in `changed`
     return vgetq_lane_u64(changed, 0) | vgetq_lane_u64(changed, 1);
 }
 static PA_FORCE_INLINE bool waterfill_touch_right(
@@ -429,7 +429,7 @@ static PA_FORCE_INLINE bool waterfill_touch_right(
         changed = vorrq_u64(changed, new_bits);
         tile.vec.val[c] = vorrq_u64(tile.vec.val[c], new_bits);
     }
-    // Test if there is 1 bit in `changed`
+    //  Test if there is 1 bit in `changed`
     return vgetq_lane_u64(changed, 0) | vgetq_lane_u64(changed, 1);
 }
 

@@ -43,15 +43,15 @@ public:
     PA_FORCE_INLINE uint32x4_t test_word(uint32x4_t& pixel) const{
         uint8x16_t in_u8 = vreinterpretq_u8_u32(pixel);
 
-        // Check if mins > pixel per color channel
+        //  Check if mins > pixel per color channel
         uint8x16_t cmp0 = vcgtq_u8(m_mins_u8, in_u8);
-        // Check if pixel > maxs per color channel
+        //  Check if pixel > maxs per color channel
         uint8x16_t cmp1 = vcgtq_u8(in_u8, m_maxs_u8);
-        // cmp: if mins > pixel or pixel > maxs per color channel
+        //  cmp: if mins > pixel or pixel > maxs per color channel
         uint8x16_t cmp_u8 = vorrq_u8(cmp0, cmp1);
-        // vceqq_u32: compare bitwise equal
-        // cmp_u32: if each pixel is within the range
-        // If a pixel is within [mins, maxs], its uint32_t in `cmp_u32` is all 1 bits, otherwise, all 0 bits
+        //  vceqq_u32: compare bitwise equal
+        //  cmp_u32: if each pixel is within the range
+        //  If a pixel is within [mins, maxs], its uint32_t in `cmp_u32` is all 1 bits, otherwise, all 0 bits
         return vceqq_u32(vreinterpretq_u32_u8(cmp_u8), vreinterpretq_u32_u8(m_zeros_u8));
     }
 

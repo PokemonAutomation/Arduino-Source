@@ -15,7 +15,7 @@ class ImageViewRGB32;
 class VideoOverlaySet;
 
 
-// An abstract base class for per-frame (aka per-image) detector
+//  An abstract base class for per-frame (aka per-image) detector
 class StaticScreenDetector{
 public:
     virtual ~StaticScreenDetector() = default;
@@ -91,11 +91,11 @@ public:
         Detector::make_overlays(items);
     }
 
-    // Pull the two overloaded functions of process_frame() from base class VisualInferenceCallback
-    // So that the user of `DetectorToFinder()` can use process_frame(const VideoSnapshot& frame) along
-    // side process_frame(const ImageViewRGB32& frame, WallClock timestamp) overridden below.
-    // If we don't have this declaration, user of DetectorToFinder can only see the single overridden
-    // `process_frame()` defined below.
+    //  Pull the two overloaded functions of process_frame() from base class VisualInferenceCallback
+    //  So that the user of `DetectorToFinder()` can use process_frame(const VideoSnapshot& frame) along
+    //  side process_frame(const ImageViewRGB32& frame, WallClock timestamp) overridden below.
+    //  If we don't have this declaration, user of DetectorToFinder can only see the single overridden
+    //  `process_frame()` defined below.
     using VisualInferenceCallback::process_frame;
 
     //  If m_finder_type is PRESENT, return true only when it is consecutively detected for the duration.
@@ -103,7 +103,7 @@ public:
     //  If m_finder_type is CONSISTENT, return true when it is consecutively detected, or consecutively not detected
     //    for the duration.
     //  Before returning True, this->commit_state() is called to lock-in the detection result if lock-in mechanism
-    //    is implemented.
+    //  is implemented.
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override{
         switch (m_finder_type){
         case FinderType::PRESENT:
@@ -165,10 +165,10 @@ public:
     }
 
 private:
-    std::chrono::milliseconds m_duration;  // duration of frames to decide detection outcome
+    std::chrono::milliseconds m_duration; //  duration of frames to decide detection outcome
     FinderType m_finder_type;
     WallClock m_start_of_detection = WallClock::min();
-    int8_t m_last_detected = 0; // 0: no prior detection, 1: last detected positive, -1: last detected negative
+    int8_t m_last_detected = 0; //  0: no prior detection, 1: last detected positive, -1: last detected negative
     bool m_consistent_result = false;
 };
 

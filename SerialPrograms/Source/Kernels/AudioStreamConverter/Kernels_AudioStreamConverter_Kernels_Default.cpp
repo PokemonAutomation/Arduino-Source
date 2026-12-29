@@ -66,7 +66,7 @@ void convert_from_Default<int32_t>(r_ptr<float> native, c_ptr<int32_t> ext, size
 template <>
 void convert_to_Default<int32_t>(c_ptr<float> native, r_ptr<int32_t> ext, size_t samples, float multiplier){
     constexpr float SCALE = 2147483648.0f;
-    constexpr float MAX_SAFE = 2147483520.0f; // 2^31 - 128
+    constexpr float MAX_SAFE = 2147483520.0f; //  2^31 - 128
     multiplier *= SCALE;
     for (size_t c = 0; c < samples; c++){
         float x = native[c] * multiplier;

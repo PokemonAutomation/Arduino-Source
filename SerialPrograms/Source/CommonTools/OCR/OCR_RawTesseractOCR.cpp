@@ -41,9 +41,9 @@ std::string tesseract_resource_relative_path(){
     ).string_slash_normalized();
 }
 
-// Thread-safe object pool for TesseractAPI instances for a specific language.
-// Allows concurrent OCR operations by maintaining multiple Tesseract instances that can be
-// checked out, used, and returned. Instances are created lazily on demand.
+//  Thread-safe object pool for TesseractAPI instances for a specific language.
+//  Allows concurrent OCR operations by maintaining multiple Tesseract instances that can be
+//  checked out, used, and returned. Instances are created lazily on demand.
 class TesseractPool{
 public:
     TesseractPool(Language language)
@@ -51,12 +51,12 @@ public:
         , m_training_data_path(tesseract_resource_relative_path())
     {}
 
-    // Perform OCR on the given image. Thread-safe - can be called concurrently.
+    //  Perform OCR on the given image. Thread-safe - can be called concurrently.
     // Checkout pattern: (1) acquire idle instance from pool (or create new one if none available),
-    // (2) configure PSM, (3) run OCR without holding lock, (4) return instance to idle pool.
+    //  (2) configure PSM, (3) run OCR without holding lock, (4) return instance to idle pool.
     std::string run(const ImageViewRGB32& image, int psm){
         TesseractAPI* instance;
-        // Checkout: Try to get an idle instance, create new one if the idle pool is empty.
+        //  Checkout: Try to get an idle instance, create new one if the idle pool is empty.
         while (true){
             {
                 WriteSpinLock lg(m_lock, "TesseractPool::run()");
@@ -66,15 +66,15 @@ public:
                     break;
                 }
             }
-            // No idle instance available - create a new one.
+            //  No idle instance available - create a new one.
             add_instance();
         }
 
-        // Configure PSM before OCR (safe to call between images on same instance).
-        // PSM is page segmentation mode for Tesseract.
+        //  Configure PSM before OCR (safe to call between images on same instance).
+        //  PSM is page segmentation mode for Tesseract.
         instance->set_page_seg_mode(psm);
 
-        // Perform OCR without holding the lock (allows concurrent OCR operations).
+        //  Perform OCR without holding the lock (allows concurrent OCR operations).
 //        auto start = current_time();
         TesseractString str = instance->read32(
             (const unsigned char*)image.data(),
@@ -84,7 +84,7 @@ public:
         );
 //        auto end = current_time();
 //        cout << std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count() << endl;
-        // Checkin: Return instance to the idle pool.
+        //  Checkin: Return instance to the idle pool.
         {
             WriteSpinLock lg(m_lock, "TesseractPool::run()");
             m_idle.emplace_back(instance);
@@ -95,8 +95,8 @@ public:
             : str.c_str();
     }
 
-    // Create a new TesseractAPI instance and add it to the pool.
-    // Thread-safe - can be called concurrently (using `m_lock` when modifying the pool).
+    //  Create a new TesseractAPI instance and add it to the pool.
+    //  Thread-safe - can be called concurrently (using `m_lock` when modifying the pool).
     void add_instance(){
         //  Check for non-ascii characters in path.
         for (char ch : m_training_data_path){
@@ -111,7 +111,7 @@ public:
         global_logger_tagged().log(
             "Initializing TesseractAPI (" + m_language_code + "): " + m_training_data_path
         );
-        // Create instance outside lock (initialization is expensive).
+        //  Create instance outside lock (initialization is expensive).
         std::unique_ptr<TesseractAPI> api(
             new TesseractAPI(m_training_data_path.c_str(), m_language_code.c_str())
         );
@@ -119,7 +119,7 @@ public:
             throw InternalSystemError(nullptr, PA_CURRENT_FUNCTION, "Could not initialize TesseractAPI. Ensure that Tesseract has been downloaded.");
         }
 
-        // Add to pool under lock.
+        //  Add to pool under lock.
         WriteSpinLock lg(m_lock, "TesseractPool::run()");
 
         m_instances.emplace_back(std::move(api));
@@ -131,8 +131,8 @@ public:
         }
     }
 
-    // Pre-allocate a minimum number of instances to avoid lazy initialization during runtime.
-    // Useful for warming up the pool before heavy OCR workloads.
+    //  Pre-allocate a minimum number of instances to avoid lazy initialization during runtime.
+    //  Useful for warming up the pool before heavy OCR workloads.
     void ensure_instances(size_t instances){
         size_t current_instances;
         while (true){
@@ -161,21 +161,21 @@ private:
     const std::string& m_language_code;
     const std::string m_training_data_path;
 
-    // Concurrency: m_lock protects both m_instances and m_idle vectors.
+    //  Concurrency: m_lock protects both m_instances and m_idle vectors.
     SpinLock m_lock;
-    // Owns all created Tesseract instances.
+    //  Owns all created Tesseract instances.
     std::vector<std::unique_ptr<TesseractAPI>> m_instances;
-    // Current idle Tesseract instances in `m_instances`.
+    //  Current idle Tesseract instances in `m_instances`.
     std::vector<TesseractAPI*> m_idle;
 };
 
-// Global singleton managing TesseractPools for all languages.
-// Two-level concurrency model:
+//  Global singleton managing TesseractPools for all languages.
+//  Two-level concurrency model:
 //   Level 1: ocr_pool_lock protects the map (language -> pool creation/lookup)
 //   Level 2: Each TesseractPool has its own m_lock (instance checkout/checkin)
 struct OcrGlobals{
-    SpinLock ocr_pool_lock;                       // Protects ocr_pool map.
-    std::map<Language, TesseractPool> ocr_pool;   // One pool per language.
+    SpinLock ocr_pool_lock;                     //  Protects ocr_pool map.
+    std::map<Language, TesseractPool> ocr_pool; //  One pool per language.
 
     static OcrGlobals& instance(){
         static OcrGlobals globals;
@@ -195,7 +195,7 @@ std::string tesseract_ocr_read(Language language, const ImageViewRGB32& image, P
     OcrGlobals& globals = OcrGlobals::instance();
     std::map<Language, TesseractPool>& ocr_pool = globals.ocr_pool;
 
-    // Get or create the pool for this language (lock only during map access).
+    //  Get or create the pool for this language (lock only during map access).
     std::map<Language, TesseractPool>::iterator iter;
     {
         WriteSpinLock lg(globals.ocr_pool_lock, "tesseract_ocr_read()");
@@ -204,7 +204,7 @@ std::string tesseract_ocr_read(Language language, const ImageViewRGB32& image, P
             iter = ocr_pool.emplace(language, language).first;
         }
     }
-    // Delegate to pool (which has its own locking for instance management).
+    //  Delegate to pool (which has its own locking for instance management).
     std::string ret = iter->second.run(image, static_cast<int>(psm));
 
 //    global_logger_tagged().log(ret);
@@ -221,7 +221,7 @@ void ensure_tesseract_instances(Language language, size_t instances){
     OcrGlobals& globals = OcrGlobals::instance();
     std::map<Language, TesseractPool>& ocr_pool = globals.ocr_pool;
 
-    // Get or create the pool for this language.
+    //  Get or create the pool for this language.
     std::map<Language, TesseractPool>::iterator iter;
     {
         WriteSpinLock lg(globals.ocr_pool_lock, "tesseract_ocr_read()");
@@ -230,7 +230,7 @@ void ensure_tesseract_instances(Language language, size_t instances){
             iter = ocr_pool.emplace(language, language).first;
         }
     }
-    // Delegate to pool's ensure_instances (which handles its own locking).
+    //  Delegate to pool's ensure_instances (which handles its own locking).
     iter->second.ensure_instances(instances);
 }
 
@@ -238,7 +238,7 @@ void clear_tesseract_cache(){
     OcrGlobals& globals = OcrGlobals::instance();
     std::map<Language, TesseractPool>& ocr_pool = globals.ocr_pool;
     WriteSpinLock lg(globals.ocr_pool_lock, "ocr_clear_cache()");
-    ocr_pool.clear();  // Destroys all pools and their instances.
+    ocr_pool.clear(); //  Destroys all pools and their instances.
 }
 
 

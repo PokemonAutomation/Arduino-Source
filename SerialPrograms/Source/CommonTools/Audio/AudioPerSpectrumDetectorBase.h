@@ -40,23 +40,23 @@ namespace PokemonAutomation{
 class Logger;
 class SpectrogramMatcher;
 
-// A virtual base class for audio detectors to match an audio template starting at each incoming
-// spectrum in the audio stream.
-// The derived classes need to implement two functions:
-// - float get_score_threshold() const
-// - std::unique_ptr<SpectrogramMatcher> build_spectrogram_matcher(size_t sample_rate)
+//  A virtual base class for audio detectors to match an audio template starting at each incoming
+//  spectrum in the audio stream.
+//  The derived classes need to implement two functions:
+//    - float get_score_threshold() const
+//    - std::unique_ptr<SpectrogramMatcher> build_spectrogram_matcher(size_t sample_rate)
 class AudioPerSpectrumDetectorBase : public AudioInferenceCallback{
 public:
     virtual ~AudioPerSpectrumDetectorBase();
 
     using DetectedCallback = std::function<bool(float error_coefficient)>;
-    // label: a name for this detector. Used for logging and profiling.
-    // audio_name: the name of the audio to be detected (shiny sound etc). Capitalize first letter.
-    // detection_color: the color to visualize the detection on audio spectrogram UI.
-    // on_shiny_callback(float error_coefficient) -> bool: 
-    // when the detector finds a match, it calls this callback function to decide whether to stop
-    // the inference session. The error coefficient of the found audio is passed to the callback
-    // function. If it returns true, the inference session will stop (by returning true from 
+    //  label: a name for this detector. Used for logging and profiling.
+    //  audio_name: the name of the audio to be detected (shiny sound etc). Capitalize first letter.
+    //  detection_color: the color to visualize the detection on audio spectrogram UI.
+    //  on_shiny_callback(float error_coefficient) -> bool: 
+    //  when the detector finds a match, it calls this callback function to decide whether to stop
+    //  the inference session. The error coefficient of the found audio is passed to the callback
+    //  function. If it returns true, the inference session will stop (by returning true from 
     // AudioPerSpectrumDetectorBase::process_spectrums()).
     AudioPerSpectrumDetectorBase(
         Logger& logger,
@@ -74,8 +74,8 @@ public:
 
     void throw_if_no_sound(std::chrono::milliseconds min_duration = std::chrono::milliseconds(5000)) const;
 
-    // To be implemented by derived classes:
-    // The match threshold for the target audio.
+    //  To be implemented by derived classes:
+    //  The match threshold for the target audio.
     virtual float get_score_threshold() const = 0;
 
     // Implement AudioInferenceCallback::process_spectrums()
@@ -84,43 +84,43 @@ public:
         AudioFeed& audio_feed
     ) override;
 
-    // Clear internal data to be used on another audio stream.
+    //  Clear internal data to be used on another audio stream.
     void clear();
 
-    // Log whether the target audio is detected or not during the runtime of this detector.
-    // This function will always be called when the detector is destructed.
+    //  Log whether the target audio is detected or not during the runtime of this detector.
+    //  This function will always be called when the detector is destructed.
     void log_results();
 
     float lowest_error() const{ return m_lowest_error; }
 
 protected:
-    // To be implemented by derived classes:
-    // build the actual spectrogram matcher for the target audio.
+    //  To be implemented by derived classes:
+    //  build the actual spectrogram matcher for the target audio.
     virtual std::unique_ptr<SpectrogramMatcher> build_spectrogram_matcher(size_t sample_rate) = 0;
 
-    // Name of the target audio to be detected. Used for logging.
+    //  Name of the target audio to be detected. Used for logging.
     std::string m_audio_name;
-    // Color of the box to visualize the detection in the audio spectrogram UI.
+    //  Color of the box to visualize the detection in the audio spectrogram UI.
     Color m_detection_color;
     
     Logger& m_logger;
-    // Callback function to determine whether to stop the inference session when the target audio
-    // is detected.
+    //  Callback function to determine whether to stop the inference session when the target audio
+    //  is detected.
     DetectedCallback m_detected_callback;
 
     WallClock m_start_timestamp;
     uint64_t m_spectrums_processed;
 
-    // Record lowest error coefficient (i.e best match) during the runtime of this detector.
+    //  Record lowest error coefficient (i.e best match) during the runtime of this detector.
     float m_lowest_error = 1.0f;
-    // Record the last timestamp when the target audio is detected.
-    // If no detection throughout the runtime, this will remain WallClock::min().
+    //  Record the last timestamp when the target audio is detected.
+    //  If no detection throughout the runtime, this will remain WallClock::min().
     WallClock m_last_timestamp = WallClock::min();
-    // Record the last match error coefficient when the target audio is detected.
-    // It will be reset to 1.0f when one second has passed since the last detection.
+    //  Record the last match error coefficient when the target audio is detected.
+    //  It will be reset to 1.0f when one second has passed since the last detection.
     float m_last_error = 1.0f;
-    // This is set to true when a match is found. It will remain true for one second
-    // so that the detector will not count the same detected audio multiple times.
+    //  This is set to true when a match is found. It will remain true for one second
+    //  so that the detector will not count the same detected audio multiple times.
     bool m_last_reported = false;
     
     std::unique_ptr<SpectrogramMatcher> m_matcher;

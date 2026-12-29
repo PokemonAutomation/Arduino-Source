@@ -43,39 +43,39 @@ PA_FORCE_INLINE void scale_brightness_arm64_NEON_four_pixels_per_channel_scale(
 
     const size_t width_aligned = width - width % 4;
     for (size_t c = 0; c < width_aligned; c+=4){
-        // Load four pixels
+        //  Load four pixels
         uint32x4_t vec_u32x4 = vld1q_u32(&image[c]);
-        // Extract each color channel of the four pixels
+        //  Extract each color channel of the four pixels
         uint32x4_t b_u32x4 = vandq_u32(vec_u32x4, mask_u32x4);
         uint32x4_t g_u32x4 = vandq_u32(vshrq_n_u32(vec_u32x4, 8), mask_u32x4);
         uint32x4_t r_u32x4 = vandq_u32(vshrq_n_u32(vec_u32x4, 16), mask_u32x4);
         uint32x4_t a_u32x4 = vandq_u32(vec_u32x4, alpha_mask_u32x4);
 
-        // Convert them to float32
+        //  Convert them to float32
         float32x4_t b_f32x4 = vcvtq_f32_u32(b_u32x4);
         float32x4_t g_f32x4 = vcvtq_f32_u32(g_u32x4);
         float32x4_t r_f32x4 = vcvtq_f32_u32(r_u32x4);
 
-        // Scale color channels
+        //  Scale color channels
         b_f32x4 = vmulq_n_f32(b_f32x4, b_scale);
         g_f32x4 = vmulq_n_f32(g_f32x4, g_scale);
         r_f32x4 = vmulq_n_f32(r_f32x4, r_scale);
 
-        // Convert each float32 back to uint32, rounding to the nearest integer with ties
-        // to even, like _mm_cvtps_epi32() on x86
+        //  Convert each float32 back to uint32, rounding to the nearest integer with ties
+        //  to even, like _mm_cvtps_epi32() on x86
         b_u32x4 = vcvtnq_u32_f32(b_f32x4);
         g_u32x4 = vcvtnq_u32_f32(g_f32x4);
         r_u32x4 = vcvtnq_u32_f32(r_f32x4);
 
-        // Clamp against 255
+        //  Clamp against 255
         b_u32x4 = vminq_u32(b_u32x4, max_brightness_u32x4);
         g_u32x4 = vminq_u32(g_u32x4, max_brightness_u32x4);
         r_u32x4 = vminq_u32(r_u32x4, max_brightness_u32x4);
 
-        // Add channels back to form four pixels
-        // shift g channels left by 8, then combine it with b channels
+        //  Add channels back to form four pixels
+        //  shift g channels left by 8, then combine it with b channels
         uint32x4_t gb_u32x4 = vsliq_n_u32(b_u32x4, g_u32x4, 8);
-        // shift r channels left by 16, then combine with gb channels
+        //  shift r channels left by 16, then combine with gb channels
         uint32x4_t rgb_u32x4 = vsliq_n_u32(gb_u32x4, r_u32x4, 16);
         vec_u32x4 = vorrq_u32(a_u32x4, rgb_u32x4);
         vst1q_u32(&image[c], vec_u32x4);

@@ -15,7 +15,7 @@
 namespace PokemonAutomation{
 namespace Kernels{
 
-// Cout the four floats in float32x4_t, separated by " "
+//  Cout the four floats in float32x4_t, separated by " "
 inline static void print(const float32x4_t& x){
     union{
         float32x4_t v;
@@ -28,7 +28,7 @@ inline static void print(const float32x4_t& x){
     std::cout << std::endl;
 }
 
-// Cout the 16 uint8 in uint8x16_t, separated by " "
+//  Cout the 16 uint8 in uint8x16_t, separated by " "
 inline static void print_u8(uint8x16_t x){
     for (int i = 0; i < 16; i++){
         std::cout << (int)x[i] << " ";
@@ -36,7 +36,7 @@ inline static void print_u8(uint8x16_t x){
     std::cout << std::endl;
 }
 
-// Cout the 8 uint16 in uint16x8_t, separated by " "
+//  Cout the 8 uint16 in uint16x8_t, separated by " "
 inline static void print_u16(const uint16x8_t& x){
     union{
         uint16x8_t v;
@@ -49,7 +49,7 @@ inline static void print_u16(const uint16x8_t& x){
     std::cout << std::endl;
 }
 
-// Cout the 4 uint32 in uint32x4_t, separated by " "
+//  Cout the 4 uint32 in uint32x4_t, separated by " "
 inline static void print_u32(const uint32x4_t& x){
     union{
         uint32x4_t v;
@@ -62,7 +62,7 @@ inline static void print_u32(const uint32x4_t& x){
     std::cout << std::endl;
 }
 
-// Cout the 2 uint64 in uint64x2_t, separated by " "
+//  Cout the 2 uint64 in uint64x2_t, separated by " "
 inline static void print_u64(const uint64x2_t& x){
     union{
         uint64x2_t v;
@@ -76,7 +76,7 @@ inline static void print_u64(const uint64x2_t& x){
 }
 
 
-// Add all four uint32 together
+//  Add all four uint32 together
 PA_FORCE_INLINE uint64_t reduce32_arm64_NEON(uint32x4_t x){
     uint64_t ret = vgetq_lane_u32(x, 0);
     ret += vgetq_lane_u32(x, 1);
@@ -86,8 +86,8 @@ PA_FORCE_INLINE uint64_t reduce32_arm64_NEON(uint32x4_t x){
 }
 
 // Create a new uint64x2_t vector from the lower half of r0 and r1 (r1 portion on higher resulting bits),
-// and one new uint64x2_t vector from the upper half of them.
-// Assign r0 to the former, r1 to the letter.
+//  and one new uint64x2_t vector from the upper half of them.
+//  Assign r0 to the former, r1 to the letter.
 PA_FORCE_INLINE void transpose_u64_2x2_NEON(uint64x2_t& r0, uint64x2_t& r1){
     uint64x1_t r0_l = vget_low_u64(r0);
     uint64x1_t r1_l = vget_low_u64(r1);
@@ -110,9 +110,9 @@ constexpr bool DOTPROD_arm64_NEON = false;
 
 //  Multiply the bytes of `a` and `b` and add the products into the uint32 lanes of `acc`.
 //  Each lane gets 4 products, but which ones depends on the path:
-//  - With UDOT, lane i gets the products of bytes 4i to 4i+3, e.g. the 4 bytes of pixel i.
-//  - The fallback multiplies into 16 bits (u8 * u8 -> u16, so 255^2 fits), then adds pairs
-//    of neighboring products into the lanes: lane i gets bytes 2i, 2i+1, 2i+8 and 2i+9.
+//    - With UDOT, lane i gets the products of bytes 4i to 4i+3, e.g. the 4 bytes of pixel i.
+//    - The fallback multiplies into 16 bits (u8 * u8 -> u16, so 255^2 fits), then adds pairs
+//      of neighboring products into the lanes: lane i gets bytes 2i, 2i+1, 2i+8 and 2i+9.
 //  The total over all lanes is the same either way, so use these helpers where only the
 //  total counts.
 template <bool DOTPROD>

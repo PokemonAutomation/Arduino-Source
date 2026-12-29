@@ -105,18 +105,18 @@ int read_number(Logger& logger, const ImageViewRGB32& image, Language language){
 }
 
 
-// Run OCR on each individual character in the string of numbers.
-// Return empty string if OCR fails.
+//  Run OCR on each individual character in the string of numbers.
+//  Return empty string if OCR fails.
 //
-// - text_inside_range: binary filter is applied to the image so that any pixels within
-//   the color range will be turned black, and everything else will be white
-// - width_max: return empty string if any character's width is greater than width_max
-//   (likely means that two characters are touching, and so are treated as one large
+//    - text_inside_range: binary filter is applied to the image so that any pixels within
+//      the color range will be turned black, and everything else will be white
+//  - width_max: return empty string if any character's width is greater than width_max
+//  (likely means that two characters are touching, and so are treated as one large
 //   character)
-// - min_digit_area: if a character has area (aka pixel count) smaller than this value
-//   (likely noise or punctuations), skip this character
-// - check_empty_string: if set to true, return empty string (and stop evaluation) if
-//   any character returns an empty string from OCR
+//  - min_digit_area: if a character has area (aka pixel count) smaller than this value
+//  (likely noise or punctuations), skip this character
+//  - check_empty_string: if set to true, return empty string (and stop evaluation) if
+//  any character returns an empty string from OCR
 std::string read_number_waterfill_no_normalization(
     Logger& logger, const ImageViewRGB32& image,
     uint32_t rgb32_min, uint32_t rgb32_max,    

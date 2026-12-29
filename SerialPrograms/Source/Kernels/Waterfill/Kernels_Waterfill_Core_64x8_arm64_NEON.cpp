@@ -66,10 +66,10 @@ std::unique_ptr<WaterfillSession> make_WaterfillSession_64x8_arm64_NEON(PackedBi
 //  Check `popcount_sumcoord()` of `Routines`, a version of `Waterfill_64x8_arm64_NEON`,
 //  against a bit-by-bit count. The waterfill tests on images only reach the tiles that
 //  real objects make. These tiles cover every case:
-//  - the empty and the full tile, which has the largest count and sums,
-//  - every single bit,
-//  - every byte value at every byte position, which uses every entry of the nibble
-//    position tables with every x and y weight,
+//    - the empty and the full tile, which has the largest count and sums,
+//    - every single bit,
+//    - every byte value at every byte position, which uses every entry of the nibble
+//      position tables with every x and y weight,
 //  - random tiles with 1/8, 1/2 and 7/8 of their bits set.
 template <typename Routines>
 class Test_Waterfill_TileSums_64x8_arm64_NEON : public UnitTest{

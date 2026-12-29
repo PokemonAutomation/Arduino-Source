@@ -35,7 +35,7 @@ Ort::ThreadingOptions make_ort_threading_options(){
 }
 
 Ort::Env& global_ort_env(){
-#if ORT_API_VERSION < 24 // Removed in ONNX Runtime 1.24.0
+#if ORT_API_VERSION < 24 //  Removed in ONNX Runtime 1.24.0
     if (Ort::Global<void>::api_ == nullptr){
         throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Onnx API returned a null pointer.");
     }

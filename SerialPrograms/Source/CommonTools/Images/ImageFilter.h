@@ -22,7 +22,7 @@ class ImageRGB32;
 
 //  If `replace_color_within_range` is true, replace the color range [mins, maxs] with the color `replacement_color`.
 //  If `replace_color_within_range` is false, replace the color outside of the range [mins, maxs] with the color
-//    `replacement_color`.
+//  `replacement_color`.
 ImageRGB32 filter_rgb32_range(
     const ImageViewRGB32& image,
     uint32_t mins, uint32_t maxs,
@@ -30,7 +30,7 @@ ImageRGB32 filter_rgb32_range(
 );
 //  If `replace_color_within_range` is true, replace the color range [mins, maxs] with the color `replacement_color`.
 //  If `replace_color_within_range` is false, replace the color outside of the range [mins, maxs] with the color
-//    `replacement_color`.
+//  `replacement_color`.
 //  Returns the # of pixels inside the range [mins, maxs] as `pixels_in_range`
 ImageRGB32 filter_rgb32_range(
     size_t& pixels_in_range,
@@ -43,7 +43,7 @@ ImageRGB32 filter_rgb32_range(
 //  For each filter:
 //  If `replace_color_within_range` is true, replace the color range [mins, maxs] with the color `replacement_color`.
 //  If `replace_color_within_range` is false, replace the color outside of the range [mins, maxs] with the color
-//    `replacement_color`.
+//  `replacement_color`.
 //  For each filter, return the filtered image and the # of pixels inside the [mins, maxs] range of the filter.
 struct FilterRgb32Range{
     Color replacement_color;
@@ -106,7 +106,7 @@ std::vector<std::pair<ImageRGB32, size_t>> to_blackwhite_rgb32_range(
 
 
 //  If `replace_color_within_range` is true, replace the colors within (<=) `max_euclidean_distance` of the
-//    `expected_color` with `replacement_color`.
+//  `expected_color` with `replacement_color`.
 //  If `replace_color_within_range` is false, replace the color outside of the distance with the color `replacement_color`.
 ImageRGB32 filter_rgb32_euclidean(
     const ImageViewRGB32& image,
@@ -114,7 +114,7 @@ ImageRGB32 filter_rgb32_euclidean(
     Color replacement_color, bool replace_color_within_range
 );
 //  If `replace_color_within_range` is true, replace the colors within (<=) `max_euclidean_distance` of the
-//    `expected_color` with `replacement_color`.
+//  `expected_color` with `replacement_color`.
 //  If `replace_color_within_range` is false, replace the color outside of the distance with the color `replacement_color`.
 //  Returns the # of pixels inside the distance as `pixels_in_range`.
 //  Note: the alpha channel of `image` and `expected_color` are ignored during computation.
@@ -156,8 +156,8 @@ ImageRGB32 to_blackwhite_rgb32_brightness(
 
 
 
-// keep all pixels where green is the dominant RGB value. otherwise, replace the pixel with `replace_with`
-// `rgb_gap` is the amount that green has to exceed the red or blue value, in order to keep the pixel.
+//  keep all pixels where green is the dominant RGB value. otherwise, replace the pixel with `replace_with`
+//  `rgb_gap` is the amount that green has to exceed the red or blue value, in order to keep the pixel.
 ImageRGB32 filter_green(
     const ImageViewRGB32& image,
     Color replace_with,

@@ -79,12 +79,12 @@ struct WaterfillImplementation{
 
 //  Check one SIMD or NEON waterfill implementation against the Default (no SIMD) one on
 //  a real image:
-//  1. Turn the image into a binary matrix twice: in the Default 64x4 layout for the
-//     reference, and in the layout of the implementation under test. The foreground is
-//     the dark pixels, with each of R, G and B in [0, 63].
-//  2. Find the objects in each matrix, and sort each list by position. The objects come
-//     out in tile order, and the two layouts have different tile sizes.
-//  3. Compare the two lists, object by object.
+//   1. Turn the image into a binary matrix twice: in the Default 64x4 layout for the
+//      reference, and in the layout of the implementation under test. The foreground is
+//      the dark pixels, with each of R, G and B in [0, 63].
+//   2. Find the objects in each matrix, and sort each list by position. The objects come
+//      out in tile order, and the two layouts have different tile sizes.
+//   3. Compare the two lists, object by object.
 //  The test fails if the reference finds no objects, because then the image tests nothing.
 class Test_Waterfill : public ImageUnitTest{
 public:
@@ -171,10 +171,10 @@ namespace{
 
 //  The made-up binary matrices for the tests below. They reach cases that the test images
 //  do not:
-//  - all 1s: one object that fills every tile, so every tile has the largest bit count
-//    and coordinate sums;
-//  - a checkerboard: every 1 bit is an object of its own;
-//  - random bits, 1/4, 1/2 or 3/4 of them set: objects of many shapes and sizes.
+//    - all 1s: one object that fills every tile, so every tile has the largest bit count
+//      and coordinate sums;
+//    - a checkerboard: every 1 bit is an object of its own;
+//    - random bits, 1/4, 1/2 or 3/4 of them set: objects of many shapes and sizes.
 const char* SYNTHETIC_PATTERNS[] = {"all ones", "checkerboard", "random 1/4", "random 1/2", "random 3/4"};
 
 //  The {width, height} of the made-up matrices. They are around multiples of the tile
@@ -301,9 +301,9 @@ private:
 
 //  Check `WaterfillIterator::find_next()` of one waterfill implementation on the made-up binary
 //  matrices:
-//  - It returns exactly the objects whose area is in the range given to `make_iterator()`.
-//  - The pixels it keeps for each object are right. The test reads them after the search ended
-//    and the session is gone, because some callers keep the objects that long.
+//    - It returns exactly the objects whose area is in the range given to `make_iterator()`.
+//    - The pixels it keeps for each object are right. The test reads them after the search ended
+//      and the session is gone, because some callers keep the objects that long.
 //  A simple flood fill in this class gives the expected objects.
 class Test_Waterfill_FindNext : public UnitTest{
 public:

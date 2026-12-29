@@ -21,12 +21,12 @@ namespace ImageMatch{
 
 
 
-// Generate candidate images to be matched against by translating the input image area
-// (`box` on `screen`) around.
-// The returned candidate images are scaled to match template shape `dimension`.
-// `tolerance`: how much translation variances to produce.
-//   e.g. tolerance of 1 means translating the candidate images around so that it can match
-//   the template with at most 1 pixel off on the template image. 
+//  Generate candidate images to be matched against by translating the input image area
+//  (`box` on `screen`) around.
+//  The returned candidate images are scaled to match template shape `dimension`.
+//  `tolerance`: how much translation variances to produce.
+//  e.g. tolerance of 1 means translating the candidate images around so that it can match
+//  the template with at most 1 pixel off on the template image. 
 std::vector<ImageRGB32> make_image_set(
     const ImageViewRGB32& screen,
     const ImageFloatBox& box,
@@ -36,8 +36,8 @@ std::vector<ImageRGB32> make_image_set(
     double num_template_pixels = (double)width * height;
     double num_image_pixels = screen.width() * box.width * screen.height() * box.height;
 //    cout << std::sqrt(image / num_template_pixels) << endl;
-    // scale: roughly the relative size between the input image and the template.
-    // e.g. if the input image is 10 x 6 and template is 5 x 3, then `scale` is 2.
+    //  scale: roughly the relative size between the input image and the template.
+    //  e.g. if the input image is 10 x 6 and template is 5 x 3, then `scale` is 2.
     ptrdiff_t scale = (ptrdiff_t)(std::sqrt(num_image_pixels / num_template_pixels) + 0.5);
     scale = std::max<ptrdiff_t>(scale, 1);
 
@@ -136,7 +136,7 @@ ImageMatchResult ExactImageDictionaryMatcher::match(
         return results;
     }
 
-    // Translate the input image area a bit to create matching candidates.
+    //  Translate the input image area a bit to create matching candidates.
     std::vector<ImageRGB32> image_set = make_image_set(image, box, m_width, m_height, tolerance);
     for (const auto& item : m_database){
 //        if (item.first != "linoone-galar"){
@@ -161,7 +161,7 @@ ImageMatchResult ExactImageDictionaryMatcher::subset_match(
         return results;
     }
 
-    // Translate the input image area a bit to create matching candidates.
+    //  Translate the input image area a bit to create matching candidates.
     std::vector<ImageRGB32> image_set = make_image_set(image, box,  m_width, m_height, tolerance);
     for (const auto& slug : subset){
         const auto& matcher = image_matcher(slug);

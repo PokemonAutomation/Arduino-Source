@@ -93,9 +93,9 @@ void move_camera_yolo(
                 not_detected_count++;
                 if (not_detected_count > max_not_detected){
                     exceed_max_not_detected = true;
-                    return;      // when too many failed attempts, just assume we're too close to the target to detect it.
+                    return; //  when too many failed attempts, just assume we're too close to the target to detect it.
                 }
-                context.wait_for(1000ms); // if we can't see the object, it might just be temporarily obscured. wait one second and reattempt.
+                context.wait_for(1000ms); //  if we can't see the object, it might just be temporarily obscured. wait one second and reattempt.
                 return;
             }else{
                 not_detected_count = 0;
@@ -122,7 +122,7 @@ void move_camera_yolo(
             env.console.log("diff: " + std::to_string(diff));
             if (std::abs(diff) < 0.01){
                 reached_target_line = true;
-                return;    // close enough to target_line. stop.
+                return; //  close enough to target_line. stop.
             }
 
             
@@ -194,5 +194,5 @@ void move_camera_yolo(
 }
 
 
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation

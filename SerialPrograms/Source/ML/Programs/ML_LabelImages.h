@@ -91,7 +91,7 @@ public:
 //    - Ctrl(Cmd)+click:       add a segmentation inclusion point.
 //    - Shift+click:           add a segmentation exclusion point.
 //    - Ctrl(Cmd)+D / Shift+D: remove the inclusion/exclusion point closest to
-//                             the cursor.
+//      the cursor.
 //    - Delete/Backspace:      delete the selected annotation.
 //    - z/x, Shift+z/Shift+x:  move 1/10 images backwards/forwards in the folder.
 class LabelImages
@@ -123,39 +123,39 @@ public:
     //  to the images, so this is the folder of the currently loaded image.
     void open_annotation_folder();
 
-    // called after loading a new image, clean up all internal data
+    //  called after loading a new image, clean up all internal data
     void clear_for_new_image();
 
-    // Load image related data:
-    // - Image SAM embedding data file, which has the same file path but with a name suffix ".embedding"
-    // - Existing annotation file, which is stored in the same folder as the image and with the same filename as
-    //   the image but with name extension replaced to be ".json".
+    //  Load image related data:
+    //    - Image SAM embedding data file, which has the same file path but with a name suffix ".embedding"
+    //    - Existing annotation file, which is stored in the same folder as the image and with the same filename as
+    //      the image but with name extension replaced to be ".json".
     void load_image_related_data(const std::string& image_path, const size_t source_image_width, const size_t source_image_height);
 
-    // Update rendering data reflect the current annotation
+    //  Update rendering data reflect the current annotation
     void update_rendered_objects();
 
-    // Use user currently drawn box to compute per-pixel masks on the image using SAM model
+    //  Use user currently drawn box to compute per-pixel masks on the image using SAM model
     void add_new_annotation_from_user_box();
-    // update mask after user add or remove an inclusion or exclusion point on the currently selected annotation
-    // rendered objects are not updated
+    //  update mask after user add or remove an inclusion or exclusion point on the currently selected annotation
+    //  rendered objects are not updated
     void update_mask_for_selected_annotation();
-    // User adds an inclusion point to the current selected annotation. It will then re-compute
-    // the per-pixel mask using the added inclusion point.
+    //  User adds an inclusion point to the current selected annotation. It will then re-compute
+    //  the per-pixel mask using the added inclusion point.
     void add_segmentation_inclusion_point(double x, double y);
-    // Remove the closest user added segmentation inclusion point on the current selected annotation
+    //  Remove the closest user added segmentation inclusion point on the current selected annotation
     void remove_segmentation_inclusion_point(double x, double y);
-    // User adds an exclusion point to the current selected annotation. It will then re-compute
-    // the per-pixel mask using the added exclusion point.
+    //  User adds an exclusion point to the current selected annotation. It will then re-compute
+    //  the per-pixel mask using the added exclusion point.
     void add_segmentation_exclusion_point(double x, double y);
-    // Remove the closest user added segmentation exclusion point on the current selected annotation
+    //  Remove the closest user added segmentation exclusion point on the current selected annotation
     void remove_segmentation_exclusion_point(double x, double y);
 
-    // Compute embeddings for all images in a folder.
-    // This can be very slow!
+    //  Compute embeddings for all images in a folder.
+    //  This can be very slow!
     void compute_embeddings_for_folder(const std::string& image_folder);
 
-    // Delete the currently selected object annotation.
+    //  Delete the currently selected object annotation.
     void delete_selected_annotation();
 
     void change_annotation_selection_by_mouse(double x, double y);
@@ -221,16 +221,16 @@ private:
     void set_embedding_status(std::string message, bool is_error);
 
     std::pair<size_t, size_t> float_to_pixel(double x, double y) const;
-    // note! will have division by source_image_width/height!
+    //  note! will have division by source_image_width/height!
     std::pair<double, double> pixel_to_float(size_t x, size_t y) const;
 
     void remove_closest_point(std::vector<std::pair<size_t, size_t>>& points, double x, double y);
 
-    // call SAM model to compute mask from the given user box and inclusion and exclusion points.
+    //  call SAM model to compute mask from the given user box and inclusion and exclusion points.
     // if SAM session failed or no SAM model loaded, return false
     // if user box is empty or no mask is created, return false
     // return true when the mask is created successfully and saved to `mask_box` and `mask`.
-    // no change to `mask_box` and `mask` if the function returns false.
+    //  no change to `mask_box` and `mask` if the function returns false.
     bool run_sam_to_create_annotation(
         const ImagePixelBox& user_box,
         const std::vector<std::pair<size_t, size_t>>& inclusion_points,
@@ -251,7 +251,7 @@ private:
     //  changing an option value re-enters us through `on_config_value_changed()`.
     mutable RecursiveMutex m_lock;
 
-    // manages overlay rendering that shows annotations overlaid on the image
+    //  manages overlay rendering that shows annotations overlaid on the image
     std::unique_ptr<LabelImages_OverlayManager> m_overlay_manager;
 
     bool m_use_gpu_for_sam_anno;
@@ -274,19 +274,19 @@ private:
     ButtonCell NEXT_IMAGE;
 
     GroupOption LABEL_GROUP;
-    // the database to initialize LABEL_TYPE
+    //  the database to initialize LABEL_TYPE
     IntegerEnumDropdownDatabase LABEL_TYPE_DATABASE;
-    // a dropdown menu to choose which source below to set label from
+    //  a dropdown menu to choose which source below to set label from
     IntegerEnumDropdownOption LABEL_TYPE;
-    // source 1: a dropdown menu for all pokemon forms
+    //  source 1: a dropdown menu for all pokemon forms
     Pokemon::HomeSpriteSelectCell FORM_LABEL;
-    // the database to initialize CUSTOM_SET_LABEL
+    //  the database to initialize CUSTOM_SET_LABEL
     std::shared_ptr<const StringSelectDatabase> CUSTOM_LABEL_DATABASE;
-    // source 2: a dropdown menu for custom labels
+    //  source 2: a dropdown menu for custom labels
     StringSelectCell CUSTOM_SET_LABEL;
-    // source 3: editable text input
+    //  source 3: editable text input
     StringCell MANUAL_LABEL;
-    // the file path to load custom label set
+    //  the file path to load custom label set
     PathOption CUSTOM_LABEL_SET;
 
     GroupOption ANNOTATION_GROUP;
@@ -314,8 +314,8 @@ private:
     //  render a label column of their own.
     BatchOption DATASET_ROW;
     StaticTextOption YOLO_CONFIG_LABEL;
-    // the path to get the YOLOv5 YAML config file to export images and finished annotations to
-    // YOLO dataset.
+    //  the path to get the YOLOv5 YAML config file to export images and finished annotations to
+    //  YOLO dataset.
     PathCell YOLO_CONFIG;
     ButtonCell EXPORT_TO_YOLO;
     ButtonCell COMPUTE_EMBEDDINGS;
@@ -328,16 +328,16 @@ private:
     std::unique_ptr<SAMSession> m_sam_session;
     std::vector<ObjectAnnotation> m_annotations;
 
-    // currently selected annotated object's index
+    //  currently selected annotated object's index
     // if this value == m_annotations.size(), it means the user is not selecting anything
     size_t m_selected_obj_idx = 0;
     std::string m_annotation_file_path;
     // if we find an annotation file that is supposed to be created by user in a previous session, but
-    // we fail to load it, then we shouldn't overwrite this file to possibly erase the previous work.
-    // so this flag is used to denote if we fail to load an annotation file
+    //  we fail to load it, then we shouldn't overwrite this file to possibly erase the previous work.
+    //  so this flag is used to denote if we fail to load an annotation file
     bool m_fail_to_load_annotation_file = false;
 
-    // track whether annotations are currently hidden
+    //  track whether annotations are currently hidden
     bool m_annotations_hidden = false;
 
     //  The custom label set that is currently loaded into CUSTOM_LABEL_DATABASE.

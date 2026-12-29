@@ -72,8 +72,8 @@ cv::Point2f to_cv_point(const PaddleOCRPoint& p){
 namespace{
 
 // Order the four corners of a rotated rectangle as top-left, top-right, bottom-right,
-// bottom-left. This is PaddleOCR's `get_mini_boxes()` ordering: sort by x, then the two
-// leftmost points are split into top/bottom by y, and likewise for the two rightmost.
+//  bottom-left. This is PaddleOCR's `get_mini_boxes()` ordering: sort by x, then the two
+//  leftmost points are split into top/bottom by y, and likewise for the two rightmost.
 std::array<PaddleOCRPoint, 4> ordered_corners(const cv::RotatedRect& rect){
     cv::Point2f pts[4];
     rect.points(pts);
@@ -96,9 +96,9 @@ std::array<PaddleOCRPoint, 4> ordered_corners(const cv::RotatedRect& rect){
     };
 }
 
-// Mean of the probability map inside the polygon `corners`. This is PaddleOCR's
-// `box_score_fast()`: rasterize the polygon as a mask over its bounding rectangle and
-// average the probabilities under the mask.
+//  Mean of the probability map inside the polygon `corners`. This is PaddleOCR's
+//  `box_score_fast()`: rasterize the polygon as a mask over its bounding rectangle and
+//  average the probabilities under the mask.
 float box_score(const cv::Mat& prob, const std::array<PaddleOCRPoint, 4>& corners){
     float min_x = corners[0].x, max_x = corners[0].x;
     float min_y = corners[0].y, max_y = corners[0].y;
@@ -124,11 +124,11 @@ float box_score(const cv::Mat& prob, const std::array<PaddleOCRPoint, 4>& corner
     return (float)cv::mean(roi, mask)[0];
 }
 
-// Expand a rotated rectangle outward by `distance = area * unclip_ratio / perimeter`.
-// PaddleOCR does this with a polygon offset (pyclipper) followed by `minAreaRect()`.
-// For a rectangle input, offsetting every edge outward by `distance` and taking the
-// minimum bounding rectangle of the rounded result is exactly a rectangle with both
-// sides grown by `2 * distance`, so we can compute it directly.
+//  Expand a rotated rectangle outward by `distance = area * unclip_ratio / perimeter`.
+//  PaddleOCR does this with a polygon offset (pyclipper) followed by `minAreaRect()`.
+//  For a rectangle input, offsetting every edge outward by `distance` and taking the
+//  minimum bounding rectangle of the rounded result is exactly a rectangle with both
+//  sides grown by `2 * distance`, so we can compute it directly.
 cv::RotatedRect unclip(const cv::RotatedRect& rect, float unclip_ratio){
     float w = rect.size.width;
     float h = rect.size.height;
@@ -141,22 +141,22 @@ cv::RotatedRect unclip(const cv::RotatedRect& rect, float unclip_ratio){
     return cv::RotatedRect(rect.center, cv::Size2f(w + 2 * distance, h + 2 * distance), rect.angle);
 }
 
-// Angle of the top edge of the box in degrees. 0 for axis-aligned text.
+//  Angle of the top edge of the box in degrees. 0 for axis-aligned text.
 double box_angle_degrees(const PaddleOCRTextBox& box){
     const PaddleOCRPoint& tl = box.corners[0];
     const PaddleOCRPoint& tr = box.corners[1];
     return std::atan2(tr.y - tl.y, tr.x - tl.x) * 180.0 / CV_PI;
 }
 
-// Boxes rotated by less than this are treated as axis-aligned.
+//  Boxes rotated by less than this are treated as axis-aligned.
 constexpr double AXIS_ALIGNED_MAX_ANGLE = 5.0;
 
-// Round `x` to the nearest multiple of 32 (DBNet downsamples by 32), at least 32.
+//  Round `x` to the nearest multiple of 32 (DBNet downsamples by 32), at least 32.
 int round_to_32(double x){
     return std::max(32, (int)std::round(x / 32.0) * 32);
 }
 
-} // anonymous namespace
+} //  anonymous namespace
 
 
 
@@ -181,8 +181,8 @@ std::vector<PaddleOCRTextBox> PaddleOCRDetector::detect(const cv::Mat& image_bgr
     const int image_w = image_bgr.cols;
     const int image_h = image_bgr.rows;
 
-    // 1. Pad the border with the background color so text touching the edge of a
-    //    pre-cropped box is still detected.
+    //   1. Pad the border with the background color so text touching the edge of a
+    //      pre-cropped box is still detected.
     cv::Mat padded;
     const int pad = std::max(0, m_params.border_padding);
     if (pad > 0){
@@ -194,8 +194,8 @@ std::vector<PaddleOCRTextBox> PaddleOCRDetector::detect(const cv::Mat& image_bgr
         padded = image_bgr;
     }
 
-    // 2. Resize so that the shorter side >= min_side_len and the longer side <=
-    //    max_side_len, with both sides rounded to multiples of 32.
+    //   2. Resize so that the shorter side >= min_side_len and the longer side <=
+    //      max_side_len, with both sides rounded to multiples of 32.
     double ratio = 1.0;
     const int short_side = std::min(padded.cols, padded.rows);
     const int long_side = std::max(padded.cols, padded.rows);
@@ -211,48 +211,48 @@ std::vector<PaddleOCRTextBox> PaddleOCRDetector::detect(const cv::Mat& image_bgr
     cv::Mat resized;
     cv::resize(padded, resized, cv::Size(input_w, input_h), 0, 0, cv::INTER_LINEAR);
 
-    // 3. Normalize exactly the way PaddleOCR prepared images when it trained this model:
-    //    BGR channel order, scaled to [0, 1], then the ImageNet mean/std per channel.
+    //   3. Normalize exactly the way PaddleOCR prepared images when it trained this model:
+    //      BGR channel order, scaled to [0, 1], then the ImageNet mean/std per channel.
     //
-    //    NOTE: The channel order mismatch below is INTENTIONAL. The mean/std are the
+    //  NOTE: The channel order mismatch below is INTENTIONAL. The mean/std are the
     //    standard ImageNet values, which are defined in RGB order (R: 0.485/0.229,
     //    G: 0.456/0.224, B: 0.406/0.225). But PaddleOCR decodes images with OpenCV,
-    //    which gives BGR, never converts them to RGB, and then applies these values to
-    //    the channels in the order listed. So during training the blue channel was
-    //    normalized with the red mean/std and vice versa. The model's weights were
-    //    learned from inputs prepared that way, so we must do the same: our input image
-    //    is already BGR, and we keep the mean/std in the listed order. "Fixing" it to
-    //    proper RGB normalization would feed the model inputs it never saw during training.
-    //    (The effect is small because the three means/stds are close to each other.)
+    //  which gives BGR, never converts them to RGB, and then applies these values to
+    //  the channels in the order listed. So during training the blue channel was
+    //  normalized with the red mean/std and vice versa. The model's weights were
+    //  learned from inputs prepared that way, so we must do the same: our input image
+    //  is already BGR, and we keep the mean/std in the listed order. "Fixing" it to
+    //  proper RGB normalization would feed the model inputs it never saw during training.
+    //  (The effect is small because the three means/stds are close to each other.)
     //
-    //    Evidence (links pinned to the versions that were checked):
+    //  Evidence (links pinned to the versions that were checked):
     //    - PP-OCRv5 det training and eval config: `DecodeImage` with `img_mode: BGR`,
     //      then `NormalizeImage` with mean [0.485, 0.456, 0.406], std
     //      [0.229, 0.224, 0.225] and `order: hwc`:
     //      https://github.com/PaddlePaddle/PaddleOCR/blob/dab3fe35379033fdcb2d0e9572fac0b36c9a9ebf/configs/det/PP-OCRv5/PP-OCRv5_server_det.yml#L78-L123
-    //    - `DecodeImage` decodes with `cv2.imdecode()` (BGR) and only reverses the
+    //      - `DecodeImage` decodes with `cv2.imdecode()` (BGR) and only reverses the
     //      channels when `img_mode` is RGB. `NormalizeImage` computes
     //      `(img * scale - mean) / std` with the mean/std laid out per channel (HWC):
     //      https://github.com/PaddlePaddle/PaddleOCR/blob/dab3fe35379033fdcb2d0e9572fac0b36c9a9ebf/ppocr/data/imaug/operators.py#L31-L94
-    //    - The inference config shipped with the official model has the same
+    //      - The inference config shipped with the official model has the same
     //      `img_mode: BGR` and mean/std:
     //      https://huggingface.co/PaddlePaddle/PP-OCRv5_server_det/blob/ca867c897ecbca8873081573a802ad70d499cb94/inference.yml
-    //    - PaddleX, the runtime PaddleOCR 3.x uses, replaces its default RGB reader with
+    //      - PaddleX, the runtime PaddleOCR 3.x uses, replaces its default RGB reader with
     //      `ReadImage(format="BGR")` from that inference.yml, then normalizes channel c
     //      with mean[c] and std[c]:
     //      https://github.com/PaddlePaddle/PaddleX/blob/c50f5da858020db473a2285f089bb8c7bbd6afdc/paddlex/inference/models/text_detection/predictor.py#L107-L164
     //      https://github.com/PaddlePaddle/PaddleX/blob/c50f5da858020db473a2285f089bb8c7bbd6afdc/paddlex/inference/models/text_detection/processors.py#L236-L274
     //
-    //    The config.json next to the ONNX model we use (monkt/paddleocr-onnx) describes
-    //    the preprocessing as "RGB image, normalized to [0, 1]". That's inaccurate: the
-    //    ONNX conversion doesn't change what input the model expects, so PaddleOCR's own
-    //    configs above are the authority.
+    //  The config.json next to the ONNX model we use (monkt/paddleocr-onnx) describes
+    //  the preprocessing as "RGB image, normalized to [0, 1]". That's inaccurate: the
+    //  ONNX conversion doesn't change what input the model expects, so PaddleOCR's own
+    //  configs above are the authority.
     //
-    //    Normalization and the HWC -> NCHW conversion are done together, straight into
-    //    the input buffer: split the image into its B, G, R planes, then `convertTo()`
-    //    each plane into its slice of `input_values` as ((pixel / 255) - mean) / std.
-    //    `convertTo()` writes into a destination that already has the right size and
-    //    type instead of allocating a new one.
+    //  Normalization and the HWC -> NCHW conversion are done together, straight into
+    //  the input buffer: split the image into its B, G, R planes, then `convertTo()`
+    //  each plane into its slice of `input_values` as ((pixel / 255) - mean) / std.
+    //  `convertTo()` writes into a destination that already has the right size and
+    //  type instead of allocating a new one.
     static constexpr double MEAN[3] = {0.485, 0.456, 0.406};
     static constexpr double STD[3]  = {0.229, 0.224, 0.225};
     const size_t plane_size = (size_t)input_h * input_w;
@@ -272,7 +272,7 @@ std::vector<PaddleOCRTextBox> PaddleOCRDetector::detect(const cv::Mat& image_bgr
         }
     }
 
-    // 4. Run the model.
+    //   4. Run the model.
     std::vector<int64_t> input_shape = {1, 3, input_h, input_w};
 
     Ort::MemoryInfo memory_info = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
@@ -297,7 +297,7 @@ std::vector<PaddleOCRTextBox> PaddleOCRDetector::detect(const cv::Mat& image_bgr
         );
     }
 
-    // 5. The output is a text probability map of shape {1, 1, H, W}.
+    //   5. The output is a text probability map of shape {1, 1, H, W}.
     std::vector<int64_t> output_shape = outputs[0].GetTensorTypeAndShapeInfo().GetShape();
     if (output_shape.size() != 4 || output_shape[2] != input_h || output_shape[3] != input_w){
         throw InternalProgramError(
@@ -308,7 +308,7 @@ std::vector<PaddleOCRTextBox> PaddleOCRDetector::detect(const cv::Mat& image_bgr
     }
     cv::Mat prob(input_h, input_w, CV_32FC1, outputs[0].GetTensorMutableData<float>());
 
-    // Map model input pixels -> padded image pixels -> original image pixels.
+    //  Map model input pixels -> padded image pixels -> original image pixels.
     const float scale_x = (float)padded.cols / input_w;
     const float scale_y = (float)padded.rows / input_h;
     std::vector<PaddleOCRTextBox> boxes = postprocess(
@@ -334,12 +334,12 @@ std::vector<PaddleOCRTextBox> PaddleOCRDetector::postprocess(
     float offset,
     int image_width, int image_height
 ) const{
-    // 1. Binarize the probability map.
+    //   1. Binarize the probability map.
     cv::Mat bitmap;
     cv::threshold(prob, bitmap, m_params.binary_threshold, 255, cv::THRESH_BINARY);
     bitmap.convertTo(bitmap, CV_8UC1);
 
-    // 2. Each connected text blob becomes a candidate.
+    //   2. Each connected text blob becomes a candidate.
     std::vector<std::vector<cv::Point>> contours;
     cv::findContours(bitmap, contours, cv::RETR_LIST, cv::CHAIN_APPROX_SIMPLE);
 
@@ -351,7 +351,7 @@ std::vector<PaddleOCRTextBox> PaddleOCRDetector::postprocess(
             continue;
         }
 
-        // 3. Fit a rotated rectangle and score it against the probability map.
+        //   3. Fit a rotated rectangle and score it against the probability map.
         cv::RotatedRect rect = cv::minAreaRect(contour);
         if (std::min(rect.size.width, rect.size.height) < m_params.min_box_size){
             continue;
@@ -361,13 +361,13 @@ std::vector<PaddleOCRTextBox> PaddleOCRDetector::postprocess(
             continue;
         }
 
-        // 4. Expand the shrunk text kernel to cover the full text.
+        //   4. Expand the shrunk text kernel to cover the full text.
         cv::RotatedRect expanded = unclip(rect, m_params.unclip_ratio);
         if (std::min(expanded.size.width, expanded.size.height) < m_params.min_box_size + 2){
             continue;
         }
 
-        // 5. Map back to the original image and clip.
+        //   5. Map back to the original image and clip.
         PaddleOCRTextBox box;
         box.score = score;
         std::array<PaddleOCRPoint, 4> corners = ordered_corners(expanded);
@@ -412,7 +412,7 @@ std::vector<std::vector<size_t>> group_text_boxes_into_lines(const std::vector<P
         const float box_max = extent.max_y;
         const float box_h = box_max - box_min;
 
-        // Find the line with the most vertical overlap.
+        //  Find the line with the most vertical overlap.
         Line* best = nullptr;
         float best_overlap = 0;
         for (Line& line : lines){
@@ -463,7 +463,7 @@ std::vector<PaddleOCRTextBox> merge_text_boxes_in_line(
     const float line_max_y = line_extent.max_y;
     const float max_gap = max_gap_ratio * (line_max_y - line_min_y);
 
-    // A segment being built: its horizontal extent and the sum of the box scores.
+    //  A segment being built: its horizontal extent and the sum of the box scores.
     struct Segment{
         float min_x;
         float max_x;
@@ -515,10 +515,10 @@ cv::Mat crop_text_box(const cv::Mat& image_bgr, const PaddleOCRTextBox& box){
     const cv::Point2f br = to_cv_point(box.corners[2]);
     const cv::Point2f bl = to_cv_point(box.corners[3]);
 
-    // Game UI text is axis-aligned, but `minAreaRect()` on pixel text blobs often returns
-    // a box rotated by a degree or so. Warping by that tiny angle resamples the image
-    // and blurs sharp pixel fonts (e.g. FRLG), which noticeably hurts recognition.
-    // So if the box is nearly axis-aligned, crop its bounding rectangle directly.
+    //  Game UI text is axis-aligned, but `minAreaRect()` on pixel text blobs often returns
+    //  a box rotated by a degree or so. Warping by that tiny angle resamples the image
+    //  and blurs sharp pixel fonts (e.g. FRLG), which noticeably hurts recognition.
+    //  So if the box is nearly axis-aligned, crop its bounding rectangle directly.
     if (std::abs(box_angle_degrees(box)) < AXIS_ALIGNED_MAX_ANGLE){
         ImagePixelBox rect = box.pixel_box(image_bgr.cols, image_bgr.rows);
         if (rect.width() < 1 || rect.height() < 1){

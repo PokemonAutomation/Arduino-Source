@@ -51,7 +51,7 @@ PA_FORCE_INLINE __m256 convert_from_s32(__m256i x, float multiplier){
 }
 PA_FORCE_INLINE __m256i convert_to_s32(__m256 x, float multiplier){
     x = _mm256_mul_ps(x, _mm256_set1_ps(multiplier * 2147483648.f));
-    x = _mm256_min_ps(x, _mm256_set1_ps(2147483520.f)); // 2^31 - 128
+    x = _mm256_min_ps(x, _mm256_set1_ps(2147483520.f)); //  2^31 - 128
     x = _mm256_max_ps(x, _mm256_set1_ps(-2147483648.f));
     return _mm256_cvtps_epi32(x);
 }

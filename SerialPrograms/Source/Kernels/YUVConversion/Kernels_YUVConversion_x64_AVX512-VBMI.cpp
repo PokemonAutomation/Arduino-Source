@@ -76,14 +76,14 @@ PA_FORCE_INLINE Channels compute_channels(__m512i luma, const ChromaTerms& t){
 //  rows of a pair share them.
 //
 //  `store64_even_odd()` writes the pixels in 3 steps:
-//  1. packus each channel of the even and odd pixels into one vector. Each 128-bit lane
-//     gets 8 even pixels and then the 8 odd pixels between them, e.g. lane 0 holds
-//     pixels 0, 2, ..., 14, then 1, 3, ..., 15.
-//  2. With the indices `blue_green[h]`, vpermt2b picks the B and G bytes of pixels
-//     [32h, 32h + 31] in pixel order: B0 G0 B1 G1 ...
-//  3. With the indices `pixels[s]`, vpermt2b picks the B and G of pixels [16s, 16s + 15]
-//     from step 2, and their R from step 1, in the order B G R A. Each index for A is
-//     0xff, which the masked vpermt2b copies as the alpha.
+//   1. packus each channel of the even and odd pixels into one vector. Each 128-bit lane
+//      gets 8 even pixels and then the 8 odd pixels between them, e.g. lane 0 holds
+//      pixels 0, 2, ..., 14, then 1, 3, ..., 15.
+//   2. With the indices `blue_green[h]`, vpermt2b picks the B and G bytes of pixels
+//      [32h, 32h + 31] in pixel order: B0 G0 B1 G1 ...
+//   3. With the indices `pixels[s]`, vpermt2b picks the B and G of pixels [16s, 16s + 15]
+//      from step 2, and their R from step 1, in the order B G R A. Each index for A is
+//      0xff, which the masked vpermt2b copies as the alpha.
 struct StoreIndices{
     __m512i blue_green[2];
     __m512i pixels[4];

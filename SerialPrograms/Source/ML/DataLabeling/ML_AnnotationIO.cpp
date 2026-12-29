@@ -30,11 +30,11 @@ using std::cout, std::endl;
 namespace PokemonAutomation{
 namespace ML{
 
-// save the image embedding as a file with path <image_filepath>.embedding
+//  save the image embedding as a file with path <image_filepath>.embedding
 void save_image_embedding_to_disk(const std::string& image_filepath, const std::vector<float>& embedding){
     const std::string embedding_path = image_filepath + ".embedding";
     std::ofstream fout(embedding_path, std::ios::binary);
-    // write embedding shape
+    //  write embedding shape
     fout.write(reinterpret_cast<const char*>(&SAM_EMBEDDER_OUTPUT_N_CHANNELS), sizeof(SAM_EMBEDDER_OUTPUT_N_CHANNELS));
     fout.write(reinterpret_cast<const char*>(&SAM_EMBEDDER_OUTPUT_IMAGE_SIZE), sizeof(SAM_EMBEDDER_OUTPUT_IMAGE_SIZE));
     fout.write(reinterpret_cast<const char*>(&SAM_EMBEDDER_OUTPUT_IMAGE_SIZE), sizeof(SAM_EMBEDDER_OUTPUT_IMAGE_SIZE));
@@ -111,7 +111,7 @@ void export_image_annotations_to_yolo_dataset(
         return;
     }
 
-    // TODO for simplicity we will parse this YAML file. In future we should use a proper YAML library
+    //  TODO for simplicity we will parse this YAML file. In future we should use a proper YAML library
     std::ifstream fin(yolo_dataset_path.c_str());
     if (!fin){
         QMessageBox box;
@@ -127,7 +127,7 @@ void export_image_annotations_to_yolo_dataset(
     int line_id = 0;
     while(std::getline(fin, line)){
         line_id++;
-        // remove "#" comments
+        //  remove "#" comments
         size_t pound_idx = line.find_first_of("#");
         if (pound_idx != std::string::npos){
             line = line.substr(0, pound_idx);
@@ -170,8 +170,8 @@ void export_image_annotations_to_yolo_dataset(
         line.clear();
     }
 
-    std::map<std::string, size_t> label_counts; // label name -> how many such label in the dataset
-    std::map<std::string, size_t> label_indices; // label name -> label ID
+    std::map<std::string, size_t> label_counts; //  label name -> how many such label in the dataset
+    std::map<std::string, size_t> label_indices; //  label name -> label ID
     cout << "Load dataset labels: " << endl;
     for (size_t i = 0; i < label_names.size(); i++){
         cout << "- " << label_names[i] << endl;
@@ -180,7 +180,7 @@ void export_image_annotations_to_yolo_dataset(
     }
     
 
-    // convert images and annotations into new subfolders in the folder of the dataset config
+    //  convert images and annotations into new subfolders in the folder of the dataset config
     auto converted_folder_name = "exported-" + now_to_filestring();
 
     const auto yolo_dataset_config_file = Filesystem::Path(yolo_dataset_path);
@@ -265,21 +265,21 @@ void export_image_annotations_to_yolo_dataset(
                 }
                 if (it == label_indices.end()){
                     missing_labels.insert(label);
-                    continue; // label not part of the YOLO dataset. Ignored.
+                    continue; //  label not part of the YOLO dataset. Ignored.
                 }
                 label_counts[label]++;
 
                 const size_t label_id = it->second;
 
-                 // TODO: once we implement the user checkbox on mask reliability, we should change this line
+                 //  TODO: once we implement the user checkbox on mask reliability, we should change this line
                 const auto& box = anno_obj.mask_box;
                 const double center_x = (box.min_x + box.max_x) / (2.0 * image_width);
                 const double center_y = (box.min_y + box.max_y) / (2.0 * image_height);
                 const double width = box.width() / (double)image_width;
                 const double height = box.height() / (double)image_height;
                 
-                // each row in the YOLO dataclass label file is: class_index x_center y_center width height
-                // https://docs.ultralytics.com/yolov5/tutorials/train_custom_data/#12-leverage-models-for-automated-labeling
+                //  each row in the YOLO dataclass label file is: class_index x_center y_center width height
+                //  https://docs.ultralytics.com/yolov5/tutorials/train_custom_data/#12-leverage-models-for-automated-labeling
                 std::ostringstream os;
                 os << label_id << " " << center_x << " " << center_y << " " << width << " " << height;
                 label_file_lines.push_back(os.str());

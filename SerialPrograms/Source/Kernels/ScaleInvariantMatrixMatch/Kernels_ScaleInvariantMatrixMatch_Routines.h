@@ -25,11 +25,11 @@ struct SumATA2{
     vtype sum_AT;
     vtype sum_A2;
 
-    // An explicit default constructor is required: with only non-static data
-    // member initializers, the implicit default constructor does not zero the
-    // accumulators at -O0 on x86, leaving stale stack contents in the lanes
-    // (observed with gcc and Apple clang; the user-defined constructor of
-    // SumError initializes correctly under the same conditions).
+    //  An explicit default constructor is required: with only non-static data
+    //  member initializers, the implicit default constructor does not zero the
+    //  accumulators at -O0 on x86, leaving stale stack contents in the lanes
+    //  (observed with gcc and Apple clang; the user-defined constructor of
+    //  SumError initializes correctly under the same conditions).
     PA_FORCE_INLINE SumATA2()
         : sum_AT(Context::vzero())
         , sum_A2(Context::vzero())
@@ -42,8 +42,8 @@ struct SumATA2{
     PA_FORCE_INLINE void accumulate(size_t length, const float* A, const float* T){
         vtype sum_as0 = Context::vzero();
         vtype sum_at0 = Context::vzero();
-        // sum_as1..3 / sum_at1..3 are declared inside the Context::UNROLL block below
-        // (they are only used there).
+        //  sum_as1..3 / sum_at1..3 are declared inside the Context::UNROLL block below
+        //  (they are only used there).
 
         if constexpr (VECTOR_LENGTH > 1){
             size_t align = (size_t)T % (VECTOR_LENGTH * sizeof(float));
@@ -124,8 +124,8 @@ struct SumATA2{
     PA_FORCE_INLINE void accumulate(size_t length, const float* A, const float* TW, const float* W){
         vtype sum_as0 = Context::vzero();
         vtype sum_at0 = Context::vzero();
-        // sum_as1..3 / sum_at1..3 are declared inside the Context::UNROLL block below
-        // (they are only used there).
+        //  sum_as1..3 / sum_at1..3 are declared inside the Context::UNROLL block below
+        //  (they are only used there).
 
         if constexpr (VECTOR_LENGTH > 1){
             size_t align = (size_t)TW % (VECTOR_LENGTH * sizeof(float));
@@ -236,7 +236,7 @@ struct SumError{
 
     PA_FORCE_INLINE void accumulate(size_t length, const float* A, const float* T){
         vtype sum0 = Context::vzero();
-        // sum1..3 are declared inside the Context::UNROLL block below (only used there).
+        //  sum1..3 are declared inside the Context::UNROLL block below (only used there).
 
         if constexpr (VECTOR_LENGTH > 1){
             size_t align = (size_t)T % (VECTOR_LENGTH * sizeof(float));
@@ -302,7 +302,7 @@ struct SumError{
     }
     PA_FORCE_INLINE void accumulate(size_t length, const float* A, const float* TW, const float* W){
         vtype sum0 = Context::vzero();
-        // sum1..3 are declared inside the Context::UNROLL block below (only used there).
+        //  sum1..3 are declared inside the Context::UNROLL block below (only used there).
 
         if constexpr (VECTOR_LENGTH > 1){
             size_t align = (size_t)TW % (VECTOR_LENGTH * sizeof(float));

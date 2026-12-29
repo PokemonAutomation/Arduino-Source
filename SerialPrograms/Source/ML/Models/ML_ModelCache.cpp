@@ -44,34 +44,34 @@ const char ROOT_LOCK_FILE_NAME[] = "cache_root.lock";
 
 //  How long to wait for another loader of the same model to finish compiling it.
 //  CoreML compiles even large models (e.g. SAM) well within this.
-constexpr int FOLDER_LOCK_TIMEOUT_MS = 5 * 60 * 1000;  // 5 min
+constexpr int FOLDER_LOCK_TIMEOUT_MS = 5 * 60 * 1000; //  5 min
 //  How long to wait for the cache-wide lock. The lock is only held for file checks
 //  and pruning, so it should be relatively quick.
-constexpr int ROOT_LOCK_TIMEOUT_MS = 60 * 1000; // 1 min
+constexpr int ROOT_LOCK_TIMEOUT_MS = 60 * 1000; //  1 min
 
 
-// QLockFile works both as a short-term sync (e.g. check a config file) and as a long-term
-// critical section guard (e.g. claim a file is being edited).
+//  QLockFile works both as a short-term sync (e.g. check a config file) and as a long-term
+//  critical section guard (e.g. claim a file is being edited).
 //
-// Short-term protection:
-// Call `lock()` to wait until the resource is available.
-// Long-term protection:
-// Call `setStaleLockTime(0ms)` and then `tryLock()` with a short timeout. When timeout, can
-// warn user the resource is unavailable.
+//  Short-term protection:
+//  Call `lock()` to wait until the resource is available.
+//  Long-term protection:
+//  Call `setStaleLockTime(0ms)` and then `tryLock()` with a short timeout. When timeout, can
+//  warn user the resource is unavailable.
 //
-// If the process holding the lock crashes, the lock file stays on disk and can prevent any
-// other process from accessing it. So, QLockFile tries to detect such a "stale" lock file
-// based on the processID written into the file. To cover the situation that processID got
-// reused meanwhile, compare the process names. If the names differ, the lock file is
-// considered stale. Additionally, the last modification time of the lock file is taken into
-// account. If the lock file is found to be stale, it will be deleted.
+//  If the process holding the lock crashes, the lock file stays on disk and can prevent any
+//  other process from accessing it. So, QLockFile tries to detect such a "stale" lock file
+//  based on the processID written into the file. To cover the situation that processID got
+//  reused meanwhile, compare the process names. If the names differ, the lock file is
+//  considered stale. Additionally, the last modification time of the lock file is taken into
+//  account. If the lock file is found to be stale, it will be deleted.
 
 
 //  Make a lock file that works across threads and app instances.
 std::unique_ptr<QLockFile> make_lock_file(const std::string& lock_path){
     auto lock = std::make_unique<QLockFile>(QString::fromStdString(lock_path));
-    // stale lock time 0 means QLockFile will never treat a lock file as stale based
-    // on time.
+    //  stale lock time 0 means QLockFile will never treat a lock file as stale based
+    //  on time.
     lock->setStaleLockTime(0);
     return lock;
 }
@@ -121,10 +121,10 @@ std::string read_first_word(const std::string& file_path){
 //  The reason the last file step failed, from `errno`.
 //
 //  We need this helper function instead of calling `std::strerror(errno)` directly because:
-//  - `std::ofstream` is not required to set `errno` when it fails, so we need to handle
-//    `errno == 0`. 
-//  - A subsequent file function can overwrite the buffer storing `strerror()`, so we need
-//    to save the error message as std::string first.
+//    - `std::ofstream` is not required to set `errno` when it fails, so we need to handle
+//      `errno == 0`.
+//    - A subsequent file function can overwrite the buffer storing `strerror()`, so we need
+//      to save the error message as std::string first.
 std::string errno_message(){
     return errno == 0 ? std::string("unknown error") : std::string(std::strerror(errno));
 }
@@ -242,8 +242,8 @@ void prune_model_cache_locked(
         candidates.emplace_back(std::move(folder));
     }
 
-    //  1. Delete every folder without a readable LAST_USED.txt, e.g. one made by an
-    //     older version of this program, or one broken by a crash.
+    //   1. Delete every folder without a readable LAST_USED.txt, e.g. one made by an
+    //      older version of this program, or one broken by a crash.
     std::vector<Folder> remaining;
     for (Folder& folder : candidates){
         if (folder.last_used == 0 &&
@@ -255,8 +255,8 @@ void prune_model_cache_locked(
         }
     }
 
-    //  2. Delete the least recently used folders while the cache is too large,
-    //     but stop at folders that were used recently.
+    //   2. Delete the least recently used folders while the cache is too large,
+    //      but stop at folders that were used recently.
     std::sort(
         remaining.begin(), remaining.end(),
         [](const Folder& x, const Folder& y){ return x.last_used < y.last_used; }
@@ -353,8 +353,8 @@ ModelCacheFolder::ModelCacheFolder(
     try{
         Filesystem::create_directories(root);
 
-        //  1. Lock this model's folder until this object is destroyed. If another
-        //     thread or instance is creating a session from it, wait for it to finish.
+        //   1. Lock this model's folder until this object is destroyed. If another
+        //      thread or instance is creating a session from it, wait for it to finish.
         m_folder_lock = make_lock_file(cache_path + ".lock");
         if (!m_folder_lock->tryLock(FOLDER_LOCK_TIMEOUT_MS)){
             logger.log(
@@ -362,17 +362,17 @@ ModelCacheFolder::ModelCacheFolder(
                 std::to_string((int)m_folder_lock->error()) + "). Loading the model without a cache."
             );
             m_folder_lock.reset();
-            return; // return without assigning `m_path`.
+            return; //  return without assigning `m_path`.
         }
 
-        //  2. Lock the whole cache while checking the folder and pruning.
+        //   2. Lock the whole cache while checking the folder and pruning.
         std::unique_ptr<QLockFile> root_lock = lock_cache_root(logger, root);
         if (!root_lock){
             logger.log("Loading the ML model without a cache.");
-            return; // return without assigning `m_path`.
+            return; //  return without assigning `m_path`.
         }
 
-        // Check if the model file hash matches the stored hash.
+        //  Check if the model file hash matches the stored hash.
         const std::string stored_hash = read_first_word(cache_path + "/" + HASH_FILE_NAME);
         m_hash_matched = !m_model_hash.empty() && stored_hash == m_model_hash;
         if (!m_hash_matched && !m_model_hash.empty() && Filesystem::exists(cache_path)){
@@ -384,7 +384,7 @@ ModelCacheFolder::ModelCacheFolder(
         write_last_used(cache_path, current_unix_seconds());
         m_path = cache_path;
 
-        // Clean up old model cache folders
+        //  Clean up old model cache folders
         try{
             prune_model_cache_locked(logger, root, m_folder_name, current_unix_seconds(), limits);
         }catch (const std::exception& e){

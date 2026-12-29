@@ -28,9 +28,9 @@ enum class CameraAxis{
 };
 
 
-// Get the box of the target object with the highest confidence score.
-// If multiple objects have the same label, choose the one with the highest score.
-// Returns ImageFloatBox{-1, -1, -1, -1} if target object not found.
+//  Get the box of the target object with the highest confidence score.
+//  If multiple objects have the same label, choose the one with the highest score.
+//  Returns ImageFloatBox{-1, -1, -1, -1} if target object not found.
 ImageFloatBox get_highest_confident_yolo_box(
     NintendoSwitch::SingleSwitchProgramEnvironment& env,
     NintendoSwitch::ProControllerContext& context,
@@ -40,7 +40,7 @@ ImageFloatBox get_highest_confident_yolo_box(
 );
 
 
-// move the camera along `axis` until the target object is aligned with target_line
+//  move the camera along `axis` until the target object is aligned with target_line
 // if caught in battle, run recovery_action
 // throw exception if never detected yolo object
 void move_camera_yolo(

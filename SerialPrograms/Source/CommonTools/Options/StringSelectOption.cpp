@@ -112,7 +112,7 @@ size_t StringSelectDatabase::size() const{
 StringSelectDatabase create_string_select_database(const std::vector<std::string>& slugs){
     StringSelectDatabase database;
     for (const std::string& slug : slugs){
-        // slug name is also the display name
+        //  slug name is also the display name
         database.add_entry(StringSelectEntry(slug, slug));
     }
     return database;

@@ -58,7 +58,7 @@ LabelImages_OverlayManager::LabelImages_OverlayManager(LabelImages& program, Vid
                 // color_magnitude = std::max(std::min(color_magnitude, 255), 0);
                 // uint32_t color = combine_argb(uint8_t(color_magnitude), 0, 0, uint8_t(color_magnitude));
                 // cout << x << " " << y << " " << offset << " " << color_magnitude << endl;
-                m_exclusion_point_icon_template.pixel(x, y) = combine_argb(255, 0, 0, 200); // dark blue
+                m_exclusion_point_icon_template.pixel(x, y) = combine_argb(255, 0, 0, 200); //  dark blue
             }
         }
     }
@@ -93,7 +93,7 @@ void LabelImages_OverlayManager::update_rendered_annotations(){
         m_overlay_set.add(enum_to_color(m_program.CURRENT_DRAWN_BOX), {m_program.X, m_program.Y, m_program.WIDTH, m_program.HEIGHT});
     }
 
-    // If annotations are hidden, don't render them
+    //  If annotations are hidden, don't render them
     if (m_program.m_annotations_hidden){
         return;
     }
@@ -145,7 +145,7 @@ void LabelImages_OverlayManager::update_rendered_annotations(){
                 ImagePixelBox box(x_min, y_min, x_max, y_max);
                 return pixelbox_to_floatbox(image_width, image_height, box);
             };
-            // the inclusion and exclusion points are only rendered for the current selected object:
+            //  the inclusion and exclusion points are only rendered for the current selected object:
             for (const auto& p : obj.inclusion_points){
                 m_overlay_set.add(m_inclusion_point_icon.copy(), create_box(p));
             }
@@ -156,8 +156,8 @@ void LabelImages_OverlayManager::update_rendered_annotations(){
     };
     for (size_t i_obj = 0; i_obj < annotations.size(); i_obj++){
         if (i_obj == m_selected){
-            // skip current selected annotation because we want to render it last so that
-            // it will not be occluded by other annotations
+            //  skip current selected annotation because we want to render it last so that
+            //  it will not be occluded by other annotations
             continue;
         }
         create_overlay_for_index(i_obj);

@@ -67,20 +67,20 @@ LanguageGroup language_to_languagegroup(Language language){
 namespace{
 
 #if __APPLE__
-// Return whether `language_group` uses a PP-OCRv5 mobile recognition model ("english",
+//  Return whether `language_group` uses a PP-OCRv5 mobile recognition model ("english",
 // "latin" or "korean" in `PaddleOCRPipeline::get_paths()`). Chinese and Japanese use
-// the server model "chinese" instead. Keep this in sync with
-// `PaddleOCRPipeline::get_paths()`.
-// Only the mobile models need the CoreML fixes, see the top of this file.
+//  the server model "chinese" instead. Keep this in sync with
+//  `PaddleOCRPipeline::get_paths()`.
+//  Only the mobile models need the CoreML fixes, see the top of this file.
 bool uses_mobile_recognition_model(LanguageGroup language_group){
     return language_group != LanguageGroup::ChineseJapanese;
 }
 
-// Given the model info of a recognition model, find the names of the batch and width
-// dimensions of its input. The input should have the shape
+//  Given the model info of a recognition model, find the names of the batch and width
+//  dimensions of its input. The input should have the shape
 // {batch, 3 colors, 48 pixels high, width}, with the batch and width dynamic and named,
-// e.g. "DynamicDimension.0" and "DynamicDimension.1".
-// Returns false if the model's first input does not look like that.
+//  e.g. "DynamicDimension.0" and "DynamicDimension.1".
+//  Returns false if the model's first input does not look like that.
 bool find_input_dimension_names(
     const OnnxModelInfo& model_info,
     std::string& batch_dimension_name,
@@ -112,14 +112,14 @@ bool find_input_dimension_names(
 }
 #endif
 
-// Round a recognition input width up to one of a few fixed widths, for fixed-width
-// recognizers (see the top of this file). The widths start at 320, the width
-// every input is padded to anyway, and each next one is 1.5x the last, rounded up to a
-// multiple of 32: 320, 480, 736, 1120, 1696, ...
-// Each width needs its own session, which takes about a second to build the first
-// time, so few widths keep loading fast. Padding an input to the next width costs at
-// most 1.5x the model run time. The extra padding is the same zero padding on the right
-// that PaddleOCR itself adds when it recognizes lines of different widths in one batch.
+//  Round a recognition input width up to one of a few fixed widths, for fixed-width
+//  recognizers (see the top of this file). The widths start at 320, the width
+//  every input is padded to anyway, and each next one is 1.5x the last, rounded up to a
+//  multiple of 32: 320, 480, 736, 1120, 1696, ...
+//  Each width needs its own session, which takes about a second to build the first
+//  time, so few widths keep loading fast. Padding an input to the next width costs at
+//  most 1.5x the model run time. The extra padding is the same zero padding on the right
+//  that PaddleOCR itself adds when it recognizes lines of different widths in one batch.
 int fixed_recognition_width(int width){
     //  `PaddleOCRPipeline` pads every input to at least this width anyway.
     const int SMALLEST_FIXED_WIDTH = 320;

@@ -16,18 +16,18 @@ namespace PokemonAutomation{
 namespace Kernels{
 
 
-// Templated packed binary matrix for efficient memory usage.
-// See base class `PackedBinaryMatrix_IB` for the goal of such matrices.
-// Different types of the packed binary matrices is by using different
+//  Templated packed binary matrix for efficient memory usage.
+//  See base class `PackedBinaryMatrix_IB` for the goal of such matrices.
+//  Different types of the packed binary matrices is by using different
 // template parameter `Tile`.
-// The shape of the tile is associated with what CPU feature to use.
-// For example, for AVX2 feature, the optimized shape is 64x16.
-// See Kernels_BinaryMatrix.h:BinaryMatrixType as enums of different matrix types.
+//  The shape of the tile is associated with what CPU feature to use.
+//  For example, for AVX2 feature, the optimized shape is 64x16.
+//  See Kernels_BinaryMatrix.h:BinaryMatrixType as enums of different matrix types.
 //
-// `PackedBinaryMatrix_t` serves as the template class for each different implementations
+//  `PackedBinaryMatrix_t` serves as the template class for each different implementations
 // for each CPU feature set. It uses template class PackedBinaryMatrixCore<Tile> to
-// implement all the actual matrix functions.
-// Suffix "_t" stands for "template".
+//  implement all the actual matrix functions.
+//  Suffix "_t" stands for "template".
 template <typename Tile>
 class PackedBinaryMatrix_t final : public PackedBinaryMatrix_IB{
 public:
@@ -71,12 +71,12 @@ public:
         m_matrix &= static_cast<const PackedBinaryMatrix_t<Tile>&>(x).m_matrix;
     }
 
-    // Print entire binary matrix as 0s and 1s. Rows are ended with "\n".
+    //  Print entire binary matrix as 0s and 1s. Rows are ended with "\n".
     virtual std::string dump() const override{ return m_matrix.dump(); }
-    // Print part of max as 0s and 1s. Rows are ended with "\n".
+    //  Print part of max as 0s and 1s. Rows are ended with "\n".
     virtual std::string dump(size_t min_x, size_t min_y, size_t max_x, size_t max_y) const override{ return m_matrix.dump(min_x, min_y, max_x, max_y); }
-    // Print all the underlying tiles that form this binary matrix. The result is a matrix that may be larger
-    // than the original matrix.
+    //  Print all the underlying tiles that form this binary matrix. The result is a matrix that may be larger
+    //  than the original matrix.
     virtual std::string dump_tiles() const override{ return m_matrix.dump_tiles(); }
 
 public:

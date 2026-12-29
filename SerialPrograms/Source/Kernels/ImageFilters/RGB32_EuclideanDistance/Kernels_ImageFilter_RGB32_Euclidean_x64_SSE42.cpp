@@ -36,25 +36,25 @@ public:
     //  Return a mask indicating which lanes are in range.
     PA_FORCE_INLINE __m128i test_word(__m128i pixel) const{
         // _mm_srli_epi16: Shift 16-bit integers in pixels right by 8 while shifting in zeros,
-        // ng: green channels of each pixel, but shifted right by 8 bits
+        //  ng: green channels of each pixel, but shifted right by 8 bits
         __m128i ng = _mm_and_si128(_mm_srli_epi16(pixel, 8), _mm_set1_epi32(0x000000ff));
-        // rb: the red and blue channels of each pixel
+        //  rb: the red and blue channels of each pixel
         __m128i rb = _mm_and_si128(pixel, _mm_set1_epi32(0x00ff00ff));
-        // g: the difference between input pixel channels and the expected values
+        //  g: the difference between input pixel channels and the expected values
         ng = _mm_sub_epi16(ng, m_expected_g);
         rb = _mm_sub_epi16(rb, m_expected_rb);
-        // compute square operation:
-        // now each 16-bit region is a squared channel difference
+        //  compute square operation:
+        //  now each 16-bit region is a squared channel difference
         // here we assume alpha channel from input image is the same as the expected,
-        // so the alpha channel difference is always 0, therefore:
-        // g: each 32-bit integer contains the green channel squared difference
+        //  so the alpha channel difference is always 0, therefore:
+        //  g: each 32-bit integer contains the green channel squared difference
         __m128i g = _mm_mullo_epi16(ng, ng);
         rb = _mm_mullo_epi16(rb, rb);
-        // r: each 32-bit integer contains the red channel squared difference
+        //  r: each 32-bit integer contains the red channel squared difference
         __m128i r = _mm_srli_epi32(rb, 16);
-        // b: each 32-bit integer contains the blue channel squared difference
+        //  b: each 32-bit integer contains the blue channel squared difference
         __m128i b = _mm_and_si128(rb, _mm_set1_epi32(0x0000ffff));
-        // compute r^2 + g^2 + b^2
+        //  compute r^2 + g^2 + b^2
         __m128i sum_sqr = _mm_add_epi32(r, g);
         sum_sqr = _mm_add_epi32(sum_sqr, b);
 

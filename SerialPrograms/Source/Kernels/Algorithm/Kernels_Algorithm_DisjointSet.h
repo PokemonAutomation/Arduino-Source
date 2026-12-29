@@ -13,21 +13,21 @@
 namespace PokemonAutomation{
 namespace Kernels{
 
-// https://en.wikipedia.org/wiki/Disjoint-set_data_structure
+//  https://en.wikipedia.org/wiki/Disjoint-set_data_structure
 class DisjointSet{
 public:
-    // size: num elements
+    //  size: num elements
     DisjointSet(size_t size);
 
-    // Find the representative element of the set x belongs to
+    //  Find the representative element of the set x belongs to
     // x range: [0, size)
     size_t find(size_t x);
 
-    // Merge the two sets x and y belong to
+    //  Merge the two sets x and y belong to
     // x, y range: [0, size)
     void merge(size_t x, size_t y);
 
-    // Size of the set where element x belongs to.
+    //  Size of the set where element x belongs to.
     // x range: [0, size)
     size_t set_size(size_t x);
 

@@ -114,8 +114,8 @@ void dump_object(
     cout << "object binary matrix WxH: " << object.object->width() << " x " << object.object->height() << endl;
 
     ImageRGB32 filtered_image = image.copy();
-    // set background pixels to transparent and black so we can debug
-    // whether the binary mask of the object works as intended
+    //  set background pixels to transparent and black so we can debug
+    //  whether the binary mask of the object works as intended
     filter_by_mask(object.object->submatrix(0, 0, image.width(), image.height()), filtered_image, Color(0), true);
     dump_debug_image(global_logger_command_line(), "CommonFramework/match_template_by_waterfill",
         "waterfillobject", filtered_image);
@@ -152,8 +152,8 @@ bool match_template_by_waterfill_impl(
         PackedBinaryMatrix& matrix = matrices[i_matrix];
         if (debug_mode){
             ImageRGB32 filtered_image = image.copy();
-            // set background pixels to transparent and black so we can debug
-            // whether the image filter works as intended
+            //  set background pixels to transparent and black so we can debug
+            //  whether the image filter works as intended
             filter_by_mask(matrix, filtered_image, Color(0), true);
             dump_debug_image(global_logger_command_line(), "CommonFramework/match_template_by_waterfill",
                 "input_image_filtered_" + std::to_string(i_matrix), filtered_image);

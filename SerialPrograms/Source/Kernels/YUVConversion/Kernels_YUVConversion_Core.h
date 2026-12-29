@@ -70,11 +70,11 @@ inline YUVBiases yuv_biases(const YUVCoefficients& c){
 
 //  Return whether the math of `yuv_biases()` gives exactly what `yuv_to_rgb32()` gives
 //  for these coefficients. It needs:
-//  1. y_mult, cr_r, cb_g and cr_g in [0, 127]: x64 multiplies them as signed bytes
-//     with pmaddubsw. cb_b and y_offset in [0, 255].
-//  2. No sum to leave int16, so that 16-bit lanes hold every value exactly, except B,
-//     whose add saturates like the scalar code. With exact values, the saturating
-//     steps of `yuv_to_rgb32()` change nothing.
+//   1. y_mult, cr_r, cb_g and cr_g in [0, 127]: x64 multiplies them as signed bytes
+//      with pmaddubsw. cb_b and y_offset in [0, 255].
+//   2. No sum to leave int16, so that 16-bit lanes hold every value exactly, except B,
+//      whose add saturates like the scalar code. With exact values, the saturating
+//      steps of `yuv_to_rgb32()` change nothing.
 //  The coefficients from `yuv_coefficients()` pass. For others, the kernels call the
 //  Default implementation.
 inline bool yuv_kernels_are_exact(const YUVCoefficients& c){

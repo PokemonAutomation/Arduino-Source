@@ -16,7 +16,7 @@ namespace PokemonAutomation{
 namespace Kernels{
 
 
-// Change certain color in `image_in` and save output to `image_out`.
+//  Change certain color in `image_in` and save output to `image_out`.
 //  If `replace_color_within_range` is true, replace the color within range [mins, maxs] with the color `replacement`.
 //  If `replace_color_within_range` is false, replace the color outside of the range with the color `replacement`.
 //  Returns the # of pixels inside the range [mins, maxs].

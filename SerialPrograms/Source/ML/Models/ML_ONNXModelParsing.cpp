@@ -106,7 +106,7 @@ OnnxModelIOTensor read_io_tensor_info(std::string_view value_info_bytes){
         if (field.number != VALUE_INFO_TYPE){
             continue;
         }
-        // Parsing `VALUE_INFO_TYPE`:
+        //  Parsing `VALUE_INFO_TYPE`:
         //  ValueInfoProto.type -> TypeProto.tensor_type -> TypeProto.Tensor.shape -> dims
         expect_wire_type(field, WireType::LENGTH_DELIMITED, "ValueInfoProto.type");
         ProtoReader type_reader(field.payload);
@@ -115,7 +115,7 @@ OnnxModelIOTensor read_io_tensor_info(std::string_view value_info_bytes){
             if (type_field.number != TYPE_TENSOR){
                 continue;
             }
-            // Parse `TYPE_TENSOR`:
+            //  Parse `TYPE_TENSOR`:
             expect_wire_type(type_field, WireType::LENGTH_DELIMITED, "TypeProto.tensor_type");
             ProtoReader tensor_reader(type_field.payload);
             ProtoField tensor_field;
@@ -123,7 +123,7 @@ OnnxModelIOTensor read_io_tensor_info(std::string_view value_info_bytes){
                 if (tensor_field.number != TENSOR_TYPE_SHAPE){
                     continue;
                 }
-                // Parse `TENSOR_TYPE_SHAPE`:
+                //  Parse `TENSOR_TYPE_SHAPE`:
                 expect_wire_type(tensor_field, WireType::LENGTH_DELIMITED, "TypeProto.Tensor.shape");
                 ret.shape.clear();
                 ProtoReader shape_reader(tensor_field.payload);
@@ -231,10 +231,10 @@ OnnxModelGraph read_model_graph(
         }
     }
     for (OnnxModelIOTensor& input_tensor : graph_input_tensors){
-        // If a graph input tensor is not a weight tensor, then it is a
-        // model input tensor.
-        // Old ONNX model may treat a weight tensor as part of the model
-        // graph input as well.
+        //  If a graph input tensor is not a weight tensor, then it is a
+        //  model input tensor.
+        //  Old ONNX model may treat a weight tensor as part of the model
+        //  graph input as well.
         if (!model_graph.weight_tensor_names.contains(input_tensor.name)){
             model_graph.input_tensors.emplace_back(std::move(input_tensor));
         }

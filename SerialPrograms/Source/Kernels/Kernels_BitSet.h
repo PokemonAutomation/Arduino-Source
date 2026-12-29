@@ -20,7 +20,7 @@ namespace PokemonAutomation{
 namespace Kernels{
 
 
-// Used in Waterfill/Kernels_Waterfill_Session.tpp to record the tile traversal during waterfill
+//  Used in Waterfill/Kernels_Waterfill_Session.tpp to record the tile traversal during waterfill
 class BitSet2D{
     static constexpr size_t WORD_BITS = 32;
     using vtype = uint32_t;

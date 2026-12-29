@@ -97,7 +97,7 @@ LabelImages::LabelImages(GameConsole::ConsoleSystemSession& system)
     , LABEL_TYPE_DATABASE(create_label_type_database())
     , LABEL_TYPE("<b>Select Label:</b>", LABEL_TYPE_DATABASE, LockMode::UNLOCK_WHILE_RUNNING, 0)
     , FORM_LABEL("bulbasaur")
-    , CUSTOM_LABEL_DATABASE(std::make_shared<StringSelectDatabase>(create_string_select_database({"mc"}))) // mc for "main character"
+    , CUSTOM_LABEL_DATABASE(std::make_shared<StringSelectDatabase>(create_string_select_database({"mc"}))) //  mc for "main character"
     , CUSTOM_SET_LABEL(CUSTOM_LABEL_DATABASE, LockMode::UNLOCK_WHILE_RUNNING, 0)
     , MANUAL_LABEL(false, LockMode::UNLOCK_WHILE_RUNNING, "", "Custom Label", true)
     , CUSTOM_LABEL_SET(
@@ -310,7 +310,7 @@ void LabelImages::clear_for_new_image(){
 }
 
 
-// assuming clear_for_new_image() is already called
+//  assuming clear_for_new_image() is already called
 void LabelImages::load_image_related_data(const std::string& image_path, size_t source_image_width, size_t source_image_height){
     std::lock_guard<RecursiveMutex> lg(m_lock);
 
@@ -327,10 +327,10 @@ void LabelImages::load_image_related_data(const std::string& image_path, size_t 
     // if no such embedding file, m_image_embedding will be empty
     const bool embedding_loaded = load_image_embedding(image_path, m_image_embedding);
     if (!embedding_loaded){
-        return; // no embedding, then no way for us to annotate
+        return; //  no embedding, then no way for us to annotate
     }
 
-    // see if we can load the previously created labels
+    //  see if we can load the previously created labels
     const std::string anno_filename = Filesystem::Path(image_path).filename().replace_extension(".json").string();
     const std::string image_folder_path = Filesystem::Path(image_path).parent_path().string() + "/";
 
@@ -354,7 +354,7 @@ void LabelImages::load_image_related_data(const std::string& image_path, size_t 
     const JsonObject* json_obj = loaded_json.to_object();
     const JsonArray* json_array = nullptr;
     if (json_obj == nullptr){
-        // legacy format, load as an array
+        //  legacy format, load as an array
         json_array = loaded_json.to_array();
     }else{
         json_array = json_obj->get_array("ANNOTATION");
@@ -433,20 +433,20 @@ bool LabelImages::run_sam_to_create_annotation(
     const size_t source_width = source_image_width;
     const size_t source_height = source_image_height;
     if (!m_sam_session || m_image_embedding.size() == 0){
-        // no embedding file loaded
+        //  no embedding file loaded
         return false;
     }
     if (user_box.width() == 0 || user_box.height() == 0){
         return false;
     }
 
-    // input_points: input point coordinates (x, y) in pixel units. [p0_x, p0_y, p1_x, p1_y, p2_x, ...].
-    //     Vector size: 2*num_points
-    // input_point_labels: if a point is part of the object to segment, its corresponding label value is 1.
+    //  input_points: input point coordinates (x, y) in pixel units. [p0_x, p0_y, p1_x, p1_y, p2_x, ...].
+    //  Vector size: 2*num_points
+    //  input_point_labels: if a point is part of the object to segment, its corresponding label value is 1.
     //     if a point is outside of the object, value is 0. Vector size: num_points.
 
-    // input_box: if not empty, the two corner points (in pixel units) of a bounding box for the object to segment.
-    //     [p0_x, p0_y, p1_x, p1_y], where p0 is the top-left corner and p1 is the lower right corner.
+    //  input_box: if not empty, the two corner points (in pixel units) of a bounding box for the object to segment.
+    //  [p0_x, p0_y, p1_x, p1_y], where p0 is the top-left corner and p1 is the lower right corner.
     const size_t num_points = inclusion_points.size() + exclusion_points.size();
     std::vector<int> input_points(2*num_points), input_point_labels(num_points);
     for (size_t i = 0; i < inclusion_points.size(); i++){
@@ -460,7 +460,7 @@ bool LabelImages::run_sam_to_create_annotation(
         input_point_labels[inclusion_points.size() + i] = 0;
     }
 
-    // fall back to CPU if fails with GPU.
+    //  fall back to CPU if fails with GPU.
     for (size_t i = 0; i < 2; i++){
         try{
             // if (m_use_gpu_for_sam_anno){ throw Ort::Exception("Testing.", ORT_FAIL); }  // to simulate GPU/CPU failure
@@ -626,13 +626,13 @@ void LabelImages::delete_selected_annotation(){
 
     m_annotations.erase(m_annotations.begin() + m_selected_obj_idx);
 
-    if (m_annotations.size() == 0){ // no more annotations
+    if (m_annotations.size() == 0){ //  no more annotations
         m_selected_obj_idx = 0;
         update_rendered_objects();
         return;
     }
 
-    m_selected_obj_idx = m_annotations.size();  // don't select anything after deleting an object, but keep the old selected label
+    m_selected_obj_idx = m_annotations.size(); //  don't select anything after deleting an object, but keep the old selected label
     std::string old_label = selected_label();
     set_selected_label(old_label);
     update_rendered_objects();
@@ -641,7 +641,7 @@ void LabelImages::delete_selected_annotation(){
 void LabelImages::change_annotation_selection_by_mouse(double x, double y){
     std::lock_guard<RecursiveMutex> lg(m_lock);
 
-    // no image or no annotation
+    //  no image or no annotation
     if (source_image_width == 0 || source_image_height == 0 || m_annotations.size() == 0){
         return;
     }
@@ -651,7 +651,7 @@ void LabelImages::change_annotation_selection_by_mouse(double x, double y){
 
     const size_t old_selected_idx = m_selected_obj_idx;
 
-    m_selected_obj_idx = m_annotations.size();  // de-select annotations by default, when clicking the screen
+    m_selected_obj_idx = m_annotations.size(); //  de-select annotations by default, when clicking the screen
 
     size_t closest_distance = SIZE_MAX;
     std::vector<size_t> zero_distance_annotations;
@@ -665,14 +665,14 @@ void LabelImages::change_annotation_selection_by_mouse(double x, double y){
         if (d2 < closest_distance){
             closest_distance = d2;
             if (d2 < (500 * screen_normalize_factor * screen_normalize_factor)){
-                m_selected_obj_idx = i; // only select the object if the mouse click is very close to the object box, or within it.
+                m_selected_obj_idx = i; //  only select the object if the mouse click is very close to the object box, or within it.
             }
 
         }
     }
 
     if (zero_distance_annotations.size() > 1){
-        // this point is inside multiple boxes, we then use the closest to the box center to determine
+        //  this point is inside multiple boxes, we then use the closest to the box center to determine
         closest_distance = SIZE_MAX;
         for (size_t i : zero_distance_annotations){
             const size_t dx = m_annotations[i].mask_box.center_distance_to_point_x(p.first);
@@ -685,11 +685,11 @@ void LabelImages::change_annotation_selection_by_mouse(double x, double y){
         }
     }
 
-    if (m_selected_obj_idx == m_annotations.size()){ // no annotation selected
+    if (m_selected_obj_idx == m_annotations.size()){ //  no annotation selected
         std::string old_label = selected_label();
         set_selected_label(old_label);
         update_rendered_objects();
-    }else if (old_selected_idx != m_selected_obj_idx){ // different object selected
+    }else if (old_selected_idx != m_selected_obj_idx){ //  different object selected
         std::string new_label = m_annotations[m_selected_obj_idx].label;
         set_selected_label(new_label);
         update_rendered_objects();
@@ -699,7 +699,7 @@ void LabelImages::change_annotation_selection_by_mouse(double x, double y){
 void LabelImages::select_prev_annotation(){
     std::lock_guard<RecursiveMutex> lg(m_lock);
 
-    // no image or no annotation
+    //  no image or no annotation
     if (source_image_width == 0 || source_image_height == 0 || m_annotations.size() == 0){
         return;
     }
@@ -719,7 +719,7 @@ void LabelImages::select_prev_annotation(){
 void LabelImages::select_next_annotation(){
     std::lock_guard<RecursiveMutex> lg(m_lock);
 
-    // no image or no annotation
+    //  no image or no annotation
     if (source_image_width == 0 || source_image_height == 0 || m_annotations.size() == 0){
         return;
     }
@@ -750,7 +750,7 @@ void LabelImages::on_config_value_changed(void* object){
 
     if (object == &LABEL_TYPE){
         const size_t value = LABEL_TYPE.current_value();
-        // label type changed
+        //  label type changed
         if (value == 0){
             FORM_LABEL.set_visibility(ConfigOptionState::ENABLED);
             CUSTOM_SET_LABEL.set_visibility(ConfigOptionState::HIDDEN);
@@ -759,7 +759,7 @@ void LabelImages::on_config_value_changed(void* object){
             FORM_LABEL.set_visibility(ConfigOptionState::HIDDEN);
             CUSTOM_SET_LABEL.set_visibility(ConfigOptionState::ENABLED);
             MANUAL_LABEL.set_visibility(ConfigOptionState::HIDDEN);
-        }else{ // value == 2
+        }else{ //  value == 2
             FORM_LABEL.set_visibility(ConfigOptionState::HIDDEN);
             CUSTOM_SET_LABEL.set_visibility(ConfigOptionState::HIDDEN);
             MANUAL_LABEL.set_visibility(ConfigOptionState::ENABLED);
@@ -767,7 +767,7 @@ void LabelImages::on_config_value_changed(void* object){
     }
 
     if (object == &LABEL_TYPE || object == &FORM_LABEL || object == &CUSTOM_SET_LABEL || object == &MANUAL_LABEL){
-        // label changed by user: modify internal annotation data
+        //  label changed by user: modify internal annotation data
         if (m_annotations.size() > 0 && m_selected_obj_idx < m_annotations.size()){
             std::string& cur_label = m_annotations[m_selected_obj_idx].label;
             const std::string ui_slug = this->selected_label();
@@ -919,16 +919,16 @@ void LabelImages::load_custom_label_set(const std::string& json_path){
         "Loaded " + std::to_string(new_database.size()) + " custom labels from " + json_path
     );
 
-    // Swap the cell's list of choices through the cell itself, so that the swap
-    // happens under the cell's lock and the current selection is remapped onto
-    // the new list (falling back to the default if the old choice is gone).
+    //  Swap the cell's list of choices through the cell itself, so that the swap
+    //  happens under the cell's lock and the current selection is remapped onto
+    //  the new list (falling back to the default if the old choice is gone).
     CUSTOM_LABEL_DATABASE = std::make_shared<StringSelectDatabase>(std::move(new_database));
     m_loaded_custom_label_set_path = json_path;
     CUSTOM_SET_LABEL.set_database(CUSTOM_LABEL_DATABASE, "");
 
     // if the current label is set by MANUAL_LABEL but its value appears in the newly loaded custom set,
-    // the label UI should switch the label to be shown as part of the custom set.
-    // so call the following line to achieve that
+    //  the label UI should switch the label to be shown as part of the custom set.
+    //  so call the following line to achieve that
     set_selected_label(selected_label());
 }
 
@@ -966,7 +966,7 @@ void LabelImages::post_startup(VideoSource* source){
 void LabelImages::load_current_image_source(){
     std::lock_guard<RecursiveMutex> lg(m_lock);
 
-    save_annotation_to_file();  // save the annotation of the previously loaded image
+    save_annotation_to_file(); //  save the annotation of the previously loaded image
     clear_for_new_image();
 
     std::string image_path;
@@ -1128,23 +1128,23 @@ void LabelImages::on_mouse_release(double x, double y){
     m_mouse_start.reset();
     m_mouse_end.reset();
 
-    // user may have very small movement while doing quick clicking. To register this as a simple click, use relative
-    // screen distance threshold 0.0015 and click duration threshold 0.15 second:
+    //  user may have very small movement while doing quick clicking. To register this as a simple click, use relative
+    //  screen distance threshold 0.0015 and click duration threshold 0.15 second:
     if ((rel_x == 0 && rel_y == 0) || (rel_x < 0.0015 && rel_y < 0.0015 && duration < std::chrono::milliseconds(150))){
         if (m_control_pressed.load(std::memory_order_relaxed)){
             add_segmentation_inclusion_point(x, y);
         }else if (m_shift_pressed.load(std::memory_order_relaxed)){
             add_segmentation_exclusion_point(x, y);
         }else{
-            // normal mouse clicking
-            // change currently selected annotation
-            // also change the option values in the UI
+            //  normal mouse clicking
+            //  change currently selected annotation
+            //  also change the option values in the UI
             change_annotation_selection_by_mouse(x, y);
         }
         return;
     }
 
-    // not mouse clicking. So user draw a box:
+    //  not mouse clicking. So user draw a box:
     add_new_annotation_from_user_box();
 }
 

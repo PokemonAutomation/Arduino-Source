@@ -91,8 +91,8 @@ PA_FORCE_INLINE void store32_even_odd(uint32_t* dst, const Channels& even, const
     const __m256i bg_odd  = _mm256_unpackhi_epi8(b8, g8);
     const __m256i ra_even = _mm256_unpacklo_epi8(r8, alpha);
     const __m256i ra_odd  = _mm256_unpackhi_epi8(r8, alpha);
-    const __m256i even_0_15  = _mm256_unpacklo_epi16(bg_even, ra_even);    //  pairs 0, 1, 4, 5 | 2, 3, 6, 7
-    const __m256i even_16_31 = _mm256_unpackhi_epi16(bg_even, ra_even);    //  pairs 8, 9, 12, 13 | 10, 11, 14, 15
+    const __m256i even_0_15  = _mm256_unpacklo_epi16(bg_even, ra_even);     //  pairs 0, 1, 4, 5 | 2, 3, 6, 7
+    const __m256i even_16_31 = _mm256_unpackhi_epi16(bg_even, ra_even);     //  pairs 8, 9, 12, 13 | 10, 11, 14, 15
     const __m256i odd_0_15   = _mm256_unpacklo_epi16(bg_odd, ra_odd);
     const __m256i odd_16_31  = _mm256_unpackhi_epi16(bg_odd, ra_odd);
     _mm256_storeu_si256((__m256i*)(dst + 0),  _mm256_unpacklo_epi32(even_0_15, odd_0_15));

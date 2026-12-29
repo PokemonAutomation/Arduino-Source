@@ -22,34 +22,34 @@ namespace PokemonAutomation{
 namespace ML{
 
 
-// Parse YOLO metadata "names" field to extract label names
-// Expected format: "names: {0: 'label0', 1: 'label1', 2: 'label2', ...}"
+//  Parse YOLO metadata "names" field to extract label names
+//  Expected format: "names: {0: 'label0', 1: 'label1', 2: 'label2', ...}"
 std::vector<std::string> parse_yolo_metadata_names(const std::string& metadata_value){
     std::vector<std::string> label_names;
     std::map<int, std::string> label_map;
 
-    // Find the opening brace
+    //  Find the opening brace
     size_t brace_start = metadata_value.find('{');
     size_t brace_end = metadata_value.rfind('}');
 
     if (brace_start == std::string::npos || brace_end == std::string::npos){
-        return label_names;  // Return empty vector if format is invalid
+        return label_names; //  Return empty vector if format is invalid
     }
 
     std::string content = metadata_value.substr(brace_start + 1, brace_end - brace_start - 1);
 
-    // Parse entries like "0: 'label0', 1: 'label1', ..."
+    //  Parse entries like "0: 'label0', 1: 'label1', ..."
     size_t pos = 0;
     while (pos < content.size()){
-        // Find the index
+        //  Find the index
         size_t colon_pos = content.find(':', pos);
         if (colon_pos == std::string::npos){
             break;
         }
 
-        // Extract index
+        //  Extract index
         std::string index_str = content.substr(pos, colon_pos - pos);
-        // Trim whitespace
+        //  Trim whitespace
         index_str.erase(0, index_str.find_first_not_of(" \t\n\r"));
         index_str.erase(index_str.find_last_not_of(" \t\n\r") + 1);
 
@@ -58,13 +58,13 @@ std::vector<std::string> parse_yolo_metadata_names(const std::string& metadata_v
         // Find the label name (between quotes)
         size_t quote1 = content.find('\'', colon_pos);
         if (quote1 == std::string::npos){
-            quote1 = content.find('"', colon_pos);  // Try double quotes
+            quote1 = content.find('"', colon_pos); //  Try double quotes
         }
         if (quote1 == std::string::npos){
             break;
         }
 
-        size_t quote2 = content.find(content[quote1], quote1 + 1);  // Find matching quote
+        size_t quote2 = content.find(content[quote1], quote1 + 1); //  Find matching quote
         if (quote2 == std::string::npos){
             break;
         }
@@ -72,12 +72,12 @@ std::vector<std::string> parse_yolo_metadata_names(const std::string& metadata_v
         std::string label = content.substr(quote1 + 1, quote2 - quote1 - 1);
         label_map[index] = label;
 
-        // Move to next entry
+        //  Move to next entry
         pos = content.find(',', quote2);
         if (pos == std::string::npos){
             break;
         }
-        pos++;  // Skip the comma
+        pos++; //  Skip the comma
     }
 
     // Convert map to vector (in order)
@@ -116,7 +116,7 @@ std::tuple<int, int, double, double> resize_image_with_border(
     }
 
     cv::Mat resized_image;
-    cv::resize(input_image, resized_image, cv::Size(new_width, new_height), 0, 0, cv::INTER_LINEAR); // INTER_AREA for shrinking
+    cv::resize(input_image, resized_image, cv::Size(new_width, new_height), 0, 0, cv::INTER_LINEAR); //  INTER_AREA for shrinking
 
     int border_top = (target_height - new_height) / 2;
     int border_bottom = target_height - new_height - border_top;
@@ -138,12 +138,12 @@ YOLOSession::YOLOSession(const std::string& model_path, bool use_gpu)
     , m_input_names{m_session.GetInputNames()}
     , m_output_names{m_session.GetOutputNames()}
 {
-    // Extract YOLO labels from model metadata
+    //  Extract YOLO labels from model metadata
     try{
         Ort::ModelMetadata metadata = m_session.GetModelMetadata();
         Ort::AllocatorWithDefaultOptions allocator;
 
-        // Look for "names" key in custom metadata
+        //  Look for "names" key in custom metadata
         Ort::AllocatedStringPtr names_value = metadata.LookupCustomMetadataMapAllocated("names", allocator);
 
         if (names_value){
@@ -163,7 +163,7 @@ YOLOSession::YOLOSession(const std::string& model_path, bool use_gpu)
         throw std::runtime_error("YOLO: Failed to extract labels from metadata: " + std::string(e.what()));
     }
 
-    // Which output layout the model has. Models exported before this key existed are all YOLOv5.
+    //  Which output layout the model has. Models exported before this key existed are all YOLOv5.
     {
         Ort::ModelMetadata metadata = m_session.GetModelMetadata();
         Ort::AllocatorWithDefaultOptions allocator;
@@ -205,7 +205,7 @@ YOLOSession::YOLOSession(const std::string& model_path, bool use_gpu)
     }
     m_output_shape[2] = output_dims[2];
 
-    // Models must be exported with a fixed input size, e.g. [1, 3, 640, 640] or [1, 3, 1280, 1280].
+    //  Models must be exported with a fixed input size, e.g. [1, 3, 640, 640] or [1, 3, 1280, 1280].
     std::vector<int64_t> input_dims = m_session.GetInputTypeInfo(0).GetTensorTypeAndShapeInfo().GetShape();
     if (input_dims.size() != 4 || input_dims[1] != 3 || input_dims[2] <= 0 || input_dims[3] <= 0){
         throw std::runtime_error("YOLO model does not have a fixed [1, 3, H, W] input shape, found shape " + to_string(input_dims));
@@ -219,7 +219,7 @@ YOLOSession::YOLOSession(const std::string& model_path, bool use_gpu)
     m_model_output.resize(m_output_shape[1] * m_output_shape[2]);
 }
 
-// input: rgb color order
+//  input: rgb color order
 void YOLOSession::run(const cv::Mat& input_image, std::vector<YOLOSession::DetectionBox>& output_boxes){
     CV_Assert(input_image.depth() == CV_8U);
     CV_Assert(input_image.channels() == 3);
@@ -231,13 +231,13 @@ void YOLOSession::run(const cv::Mat& input_image, std::vector<YOLOSession::Detec
     std::tie(x_shift, y_shift, x_scale, y_scale) = resize_image_with_border(input_image, image_resized,
         (int)m_input_shape[3], (int)m_input_shape[2], cv::Scalar(114, 114, 114));
 
-    // Declare a destination Mat for float32
+    //  Declare a destination Mat for float32
     cv::Mat image_float;
 
-    // Convert the uint8_image to image_float
-    // The third argument (alpha) is a scaling factor.
-    // For normalization to [0.0, 1.0], use 1.0 / 255.0.
-    // For retaining original values (0-255), use 1.0.
+    //  Convert the uint8_image to image_float
+    //  The third argument (alpha) is a scaling factor.
+    //  For normalization to [0.0, 1.0], use 1.0 / 255.0.
+    //  For retaining original values (0-255), use 1.0.
     image_resized.convertTo(image_float, CV_32F, 1.0 / 255.0); 
 
     for (int c = 0, i = 0; c < 3; c++){
@@ -279,7 +279,7 @@ void YOLOSession::run(const cv::Mat& input_image, std::vector<YOLOSession::Detec
             float sc = cand[4];
 
             float max_score = 0.0;
-            size_t pred_label = 0;  // predicted label
+            size_t pred_label = 0; //  predicted label
             for (size_t j_label = 0; j_label < m_label_names.size(); j_label++){
                 float score = cand[5 + j_label];
                 if (score > max_score){
@@ -287,14 +287,14 @@ void YOLOSession::run(const cv::Mat& input_image, std::vector<YOLOSession::Detec
                     pred_label = j_label;
                 }
             }
-            scores.push_back(max_score * sc); // sc is like a global confidence scale?
+            scores.push_back(max_score * sc); //  sc is like a global confidence scale?
             pixel_boxes.emplace_back((int)(cx - w / 2 + 0.5), (int)(cy - h / 2 + 0.5), int(w + 0.5), int(h + 0.5));
             labels.push_back(pred_label);
             break;
         }
         case YOLOVersion::YOLO26_NMS_FREE:{
-            // x1, y1, x2, y2, score, label index. The model keeps its top max_det rows, already
-            // one per object; the NMS below still drops overlapping boxes with different labels.
+            //  x1, y1, x2, y2, score, label index. The model keeps its top max_det rows, already
+            //  one per object; the NMS below still drops overlapping boxes with different labels.
             float label = cand[5];
             if (!(label >= 0 && label < (float)m_label_names.size())){
                 continue;
@@ -310,9 +310,9 @@ void YOLOSession::run(const cv::Mat& input_image, std::vector<YOLOSession::Detec
         }
     }
 
-    const float SCORE_THRESHOLD = 0.2f; // boxes with score smaller than this are removed
+    const float SCORE_THRESHOLD = 0.2f; //  boxes with score smaller than this are removed
     switch (m_version){
-        // no need to run NMS as this version of the model embeds NMS inside:
+        //  no need to run NMS as this version of the model embeds NMS inside:
         case YOLOVersion::YOLO26_NMS_FREE:
             for(size_t i = 0; i < pixel_boxes.size(); i++){
                 if (scores[i] >= SCORE_THRESHOLD){
@@ -326,8 +326,8 @@ void YOLOSession::run(const cv::Mat& input_image, std::vector<YOLOSession::Detec
 
     for (int index : indices)
     {
-        // Note the model predicts on images of its input size (e.g. 640x640), we need to convert the detected pixel_boxes back to
-        // the full frame dimension.
+        //  Note the model predicts on images of its input size (e.g. 640x640), we need to convert the detected pixel_boxes back to
+        //  the full frame dimension.
         double x = (pixel_boxes[index].x - x_shift) * x_scale;
         double y = (pixel_boxes[index].y - y_shift) * y_scale;
         double w = pixel_boxes[index].width * x_scale;

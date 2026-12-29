@@ -20,10 +20,10 @@ namespace Waterfill{
 
 class WaterfillIterator;
 
-// Abstract base class for doing waterfill operations
-// Waterfill is finding connected components on in a binary matrix.
-// The implementation is in template derived class `WaterfillSession_t`.
-// It is templated to allow different implementations of SIMD code.
+//  Abstract base class for doing waterfill operations
+//  Waterfill is finding connected components on in a binary matrix.
+//  The implementation is in template derived class `WaterfillSession_t`.
+//  It is templated to allow different implementations of SIMD code.
 class WaterfillSession{
 public:
     virtual ~WaterfillSession() = default;
@@ -58,10 +58,10 @@ public:
     virtual ~WaterfillIterator() = default;
 
     //  Find next waterfill object from a waterfill session. Objects outside of the area range
-    //    given to `make_iterator()` are skipped.
+    //  given to `make_iterator()` are skipped.
     //  Keep_object: returned WaterfillObject has member var `object` assigned that stores
-    //    the binary matrix belonging to the pixels of this object. The binary matrix has
-    //    the same size as the input image the waterfill session runs on.
+    //  the binary matrix belonging to the pixels of this object. The binary matrix has
+    //  the same size as the input image the waterfill session runs on.
     //  Returns false when it reaches the end of iteration. `object` is unchanged in this case.
     virtual bool find_next(WaterfillObject& object, bool keep_object) = 0;
 };

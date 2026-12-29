@@ -106,10 +106,10 @@ float read_float(const ProtoField& field){
     expect_wire_type(field, WireType::FIXED32, "a float");
     uint32_t bits = 0;
     for (int c = 0; c < 4; c++){
-        // Need to convert char into uint8_t first because char can be
-        // signed. If it's a negative char, when turned into uint32_t
-        // its top bits would all be 1s and become a very large uint32_t
-        // value.
+        //  Need to convert char into uint8_t first because char can be
+        //  signed. If it's a negative char, when turned into uint32_t
+        //  its top bits would all be 1s and become a very large uint32_t
+        //  value.
         bits |= (uint32_t)(uint8_t)field.payload[c] << (8 * c);
     }
     return std::bit_cast<float>(bits);

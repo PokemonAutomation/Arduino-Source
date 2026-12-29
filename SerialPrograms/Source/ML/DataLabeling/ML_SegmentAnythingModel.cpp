@@ -46,8 +46,8 @@ void SAMEmbedderSession::run(const cv::Mat& input_image, std::vector<float>& mod
     assert(input_image.rows == SAM_EMBEDDER_INPUT_IMAGE_HEIGHT);
     assert(input_image.cols == SAM_EMBEDDER_INPUT_IMAGE_WIDTH);
 
-    // The input buffer is local (not a member) so that multiple threads can call `run()` on the same
-    // session concurrently. `Ort::Session::Run()` itself is thread-safe.
+    //  The input buffer is local (not a member) so that multiple threads can call `run()` on the same
+    //  session concurrently. `Ort::Session::Run()` itself is thread-safe.
     std::vector<uint8_t> model_input(SAM_EMBEDDER_INPUT_SIZE);
     model_output.resize(SAM_EMBEDDER_OUTPUT_SIZE);
     auto input_tensor = create_tensor<uint8_t>(memory_info, model_input, input_shape);
@@ -99,31 +99,31 @@ void SAMSession::run(
     assert(image_embedding.size() == SAM_EMBEDDER_OUTPUT_SIZE);
     assert(input_points.size() % 2 == 0);
     assert(input_point_labels.size() == input_points.size()/2);
-    assert(input_box.size() == 0 || input_box.size() == 4);  // 4 is x_min, y_min, x_max, y_max
+    assert(input_box.size() == 0 || input_box.size() == 4); //  4 is x_min, y_min, x_max, y_max
     assert(input_points.size() > 0 || input_box.size() > 0);
 
     size_t num_points = input_points.size() / 2;
     if(input_box.size() > 0){
-        num_points += 2; // add the bounding box two corners
+        num_points += 2; //  add the bounding box two corners
     }else{
-        num_points += 1; // add a padding point where there is no bounding box
+        num_points += 1; //  add a padding point where there is no bounding box
     }
 
     input_point_coords_shape[1] = num_points;
     input_point_coords_buffer.clear();
-    // padding point coords are 0.0
+    //  padding point coords are 0.0
     input_point_coords_buffer.resize(num_points * 2, 0.0);
 
     input_point_labels_shape[1] = num_points;
     input_point_labels_buffer.clear();
-    // `point_labels`: Labels for the sparse input prompts. 0 is a negative input point, 1 is a positive input point,
-    // 2 is a top-left box corner, 3 is a bottom-right box corner, and -1 is a padding point. 
-    // If there is no box input, a single padding point with label -1 and coordinates (0.0, 0.0) should be concatenated.
+    //  `point_labels`: Labels for the sparse input prompts. 0 is a negative input point, 1 is a positive input point,
+    //  2 is a top-left box corner, 3 is a bottom-right box corner, and -1 is a padding point. 
+    //  If there is no box input, a single padding point with label -1 and coordinates (0.0, 0.0) should be concatenated.
     input_point_labels_buffer.resize(num_points, -1.0);
     input_orig_im_size_buffer[0] = float(original_image_height);
     input_orig_im_size_buffer[1] = float(original_image_width);
 
-    // assign input coordinates and boxes:
+    //  assign input coordinates and boxes:
     const float scale_x = SAM_EMBEDDER_INPUT_IMAGE_WIDTH / float(original_image_width);
     const float scale_y = SAM_EMBEDDER_INPUT_IMAGE_HEIGHT / float(original_image_height);
     for (size_t i = 0; i < input_point_labels.size(); i++){
@@ -133,7 +133,7 @@ void SAMSession::run(
         input_point_labels_buffer[i] = float(input_point_labels[i]);
     }
     if (input_box.size() > 0){
-        // assign input box label
+        //  assign input box label
         input_point_coords_buffer[2*input_point_labels.size()] = input_box[0] * scale_x;
         input_point_coords_buffer[2*input_point_labels.size()+1] = input_box[1] * scale_y;
         input_point_coords_buffer[2*input_point_labels.size()+2] = input_box[2] * scale_x;
@@ -186,20 +186,20 @@ void SAMSession::run(
 
 namespace{
 
-// Result of trying to compute the embedding of one image in `embed_one_image()`.
+//  Result of trying to compute the embedding of one image in `embed_one_image()`.
 enum class EmbedImageResult{
     SUCCESS,
-    FAILED_TO_LOAD,         // `cv::imread()` returned an empty image, e.g. the file is not an actual image.
-    UNSUPPORTED_CHANNELS,   // image is not 3-channel (BGR) or 4-channel (BGRA).
+    FAILED_TO_LOAD,         //  `cv::imread()` returned an empty image, e.g. the file is not an actual image.
+    UNSUPPORTED_CHANNELS,   //  image is not 3-channel (BGR) or 4-channel (BGRA).
 };
 
-// Load the image at `image_path`, convert it to the RGB, SAM_EMBEDDER_INPUT_IMAGE_WIDTH x
-// SAM_EMBEDDER_INPUT_IMAGE_HEIGHT format that `SAMEmbedderSession::run()` expects, run the embedder
-// and save the result to "<image_path>.embedding" via `save_image_embedding_to_disk()`.
-// This is the per-image work item of `compute_embeddings_for_folder()` and runs on worker threads
-// of `GlobalThreadPools::computation_normal()`, so it must not touch any Qt UI (e.g. QMessageBox).
-// Image problems are reported through the return value. Inference failures propagate as exceptions
-// (usually `Ort::Exception`) so the caller can decide whether to fall back from GPU to CPU.
+//  Load the image at `image_path`, convert it to the RGB, SAM_EMBEDDER_INPUT_IMAGE_WIDTH x
+//  SAM_EMBEDDER_INPUT_IMAGE_HEIGHT format that `SAMEmbedderSession::run()` expects, run the embedder
+//  and save the result to "<image_path>.embedding" via `save_image_embedding_to_disk()`.
+//  This is the per-image work item of `compute_embeddings_for_folder()` and runs on worker threads
+//  of `GlobalThreadPools::computation_normal()`, so it must not touch any Qt UI (e.g. QMessageBox).
+//  Image problems are reported through the return value. Inference failures propagate as exceptions
+//  (usually `Ort::Exception`) so the caller can decide whether to fall back from GPU to CPU.
 EmbedImageResult embed_one_image(SAMEmbedderSession& embedding_session, const std::string& image_path){
     cv::Mat image_bgr = cv::imread(image_path);
     if (image_bgr.empty()){
@@ -214,7 +214,7 @@ EmbedImageResult embed_one_image(SAMEmbedderSession& embedding_session, const st
         return EmbedImageResult::UNSUPPORTED_CHANNELS;
     }
 
-    cv::Mat resized_mat;  // resize to the shape for the ML model input
+    cv::Mat resized_mat; //  resize to the shape for the ML model input
     cv::resize(image, resized_mat, cv::Size(SAM_EMBEDDER_INPUT_IMAGE_WIDTH, SAM_EMBEDDER_INPUT_IMAGE_HEIGHT));
 
     std::vector<float> output_image_embedding;
@@ -249,7 +249,7 @@ void compute_embeddings_for_folder(
         return;
     }
 
-    // Only compute embeddings that do not exist on disk yet.
+    //  Only compute embeddings that do not exist on disk yet.
     std::vector<std::string> image_paths;
     for (const std::string& image_path : all_image_paths){
         if (!Filesystem::exists(image_path + ".embedding")){
@@ -272,7 +272,7 @@ void compute_embeddings_for_folder(
             QString::fromStdString("Embedding model path" + embedding_model_path + " does not exist."));
         return;
     }
-    // since the embedding model has too many weights, onnx created a .data file to contain weights.
+    //  since the embedding model has too many weights, onnx created a .data file to contain weights.
     const std::string embedding_model_data_path = embedding_model_path + ".data";
     if (!Filesystem::exists(embedding_model_data_path)){
         logger.log("Error: no such embedding model data path " + embedding_model_data_path + ".", COLOR_RED);
@@ -293,9 +293,9 @@ void compute_embeddings_for_folder(
         return;
     }
 
-    // Per-image errors are collected here and reported after all images are processed, instead of
-    // popping up a QMessageBox per image (which is not allowed from worker threads and would stall
-    // the whole batch on one bad file).
+    //  Per-image errors are collected here and reported after all images are processed, instead of
+    //  popping up a QMessageBox per image (which is not allowed from worker threads and would stall
+    //  the whole batch on one bad file).
     Mutex error_lock;
     std::vector<std::string> images_failed_to_load;
     std::vector<std::string> images_with_unsupported_channels;
@@ -322,10 +322,10 @@ void compute_embeddings_for_folder(
         }
     };
 
-    // Phase 1: run serially until the first successful inference.
-    // This verifies the session actually works on this machine before fanning out. If inference
-    // fails on the GPU, we rebuild the session on the CPU here and retry the same image, so that
-    // all the parallel workers in phase 2 share one known-good session.
+    //  Phase 1: run serially until the first successful inference.
+    //  This verifies the session actually works on this machine before fanning out. If inference
+    //  fails on the GPU, we rebuild the session on the CPU here and retry the same image, so that
+    //  all the parallel workers in phase 2 share one known-good session.
     size_t next_idx = 0;
     bool session_verified = false;
     while (next_idx < image_paths.size() && !session_verified){
@@ -352,16 +352,16 @@ void compute_embeddings_for_folder(
                     QString::fromStdString(e.message()));
                 return;
             }
-            continue;  // retry the same image with the CPU session
+            continue; //  retry the same image with the CPU session
         }
         record_result(image_path, result);
         session_verified = result == EmbedImageResult::SUCCESS;
         next_idx++;
     }
 
-    // Phase 2: compute the remaining embeddings in parallel.
-    // `SAMEmbedderSession::run()` is thread-safe, so all workers share the same session.
-    // An inference failure here only skips that image; it is reported at the end.
+    //  Phase 2: compute the remaining embeddings in parallel.
+    //  `SAMEmbedderSession::run()` is thread-safe, so all workers share the same session.
+    //  An inference failure here only skips that image; it is reported at the end.
     GlobalThreadPools::computation_normal().run_in_parallel(
         [&](size_t image_idx){
             const std::string& image_path = image_paths[image_idx];

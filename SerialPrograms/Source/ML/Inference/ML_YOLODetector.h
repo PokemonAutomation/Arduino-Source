@@ -25,12 +25,12 @@ namespace ML{
 class YOLODetector : public StaticScreenDetector{
 public:
     using DetectionBox = YOLOSession::DetectionBox;
-    // - model_path: path to the onnx model file. Can be a relative path to `RESOURCE_PATH()`.
-    // If model loading fails, InternalProgramError exception is thrown
+    //    - model_path: path to the onnx model file. Can be a relative path to `RESOURCE_PATH()`.
+    //  If model loading fails, InternalProgramError exception is thrown
     YOLODetector(const std::string& model_path);
     virtual ~YOLODetector();
 
-    // If it loads the model successfully
+    //  If it loads the model successfully
     bool model_loaded() const { return m_yolo_session != nullptr; }
 
     virtual void make_overlays(VideoOverlaySet& items) const override {}
@@ -57,15 +57,15 @@ protected:
 class YOLOWatcher : public VisualInferenceCallback{
 public:
     using DetectionBox = YOLOSession::DetectionBox;
-    // - model_path: path to the onnx model file. Can be a relative path to `RESOURCE_PATH()`.
-    // If model loading fails, InternalProgramError exception is thrown
+    //    - model_path: path to the onnx model file. Can be a relative path to `RESOURCE_PATH()`.
+    //  If model loading fails, InternalProgramError exception is thrown
     YOLOWatcher(VideoOverlay& overlay, const std::string& model_path);
     virtual ~YOLOWatcher(){}
 
     virtual void make_overlays(VideoOverlaySet& items) const override {}
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 
-    // Thread-safe: Any thread can read this detection result
+    //  Thread-safe: Any thread can read this detection result
     std::vector<DetectionBox> detected_boxes();
 
     const std::string& label_name(size_t label_idx) const {return m_detector.label_name(label_idx);}
@@ -76,7 +76,7 @@ protected:
     YOLODetector m_detector;
 
     std::vector<DetectionBox> m_output_boxes;
-    SpinLock m_output_lock;  // Protects m_output_boxes
+    SpinLock m_output_lock; //  Protects m_output_boxes
 };
 
 
