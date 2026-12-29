@@ -33,7 +33,7 @@ public:
     virtual void on_unzip_progress(uint64_t bytes_done, uint64_t total_bytes) override;
     virtual void on_hash_progress(uint64_t bytes_done, uint64_t total_bytes) override;
 
-    //virtual void on_download_failed(const std::string& resource_slug) override;
+    // virtual void on_download_failed(const std::string& resource_slug) override;
 
 
     void update_progress_bar(uint64_t bytes_done, uint64_t total_bytes, const std::string& text);

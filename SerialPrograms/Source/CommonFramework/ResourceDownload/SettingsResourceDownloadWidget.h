@@ -102,7 +102,7 @@ private:
     
 private:
     SettingsResourceProgressBar& m_value;
-    //SettingsResourceDownloadRow& m_row;
+    // SettingsResourceDownloadRow& m_row;
     QLabel* m_status_label;
     QProgressBar* m_progress_bar;
 };
@@ -124,7 +124,7 @@ private:
     );
 
 private:
-    //SettingsDownloadPopup& m_value;
+    // SettingsDownloadPopup& m_value;
     SettingsResourceDownloadRow& m_row;
     
 };
@@ -137,7 +137,7 @@ public:
     SettingsDownloadErrorWidget(QWidget& parent, SettingsDownloadError& value);
 
 public: //  GlobalResourceDownloadManager::Listener
-    //virtual void on_all_downloads_finished(){}
+    // virtual void on_all_downloads_finished(){}
     virtual void on_download_failed(const std::string& resource_slug) override;
     virtual void on_exception_caught(const std::string& error_msg) override;
 

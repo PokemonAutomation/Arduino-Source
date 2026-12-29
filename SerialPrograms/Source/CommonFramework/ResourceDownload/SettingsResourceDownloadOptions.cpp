@@ -8,9 +8,9 @@
 #include "SettingsResourceDownloadOptions.h"
 
 
-//#include <iostream>
-//using std::cout;
-//using std::endl;
+// #include <iostream>
+// using std::cout;
+// using std::endl;
 
 namespace PokemonAutomation{
 
@@ -31,7 +31,7 @@ void SettingsResourceButton::change_text(const std::string& text){
 //////////////////////////////////////
 //  SettingsResourceDownloadButton
 //////////////////////////////////////
-//SettingsResourceDownloadButton::~SettingsResourceDownloadButton(){}
+// SettingsResourceDownloadButton::~SettingsResourceDownloadButton(){}
 SettingsResourceDownloadButton::SettingsResourceDownloadButton(SettingsResourceDownloadRow& p_row)
     : UiState<SettingsResourceDownloadButton, ConfigOption>(LockMode::UNLOCK_WHILE_RUNNING)
     , row(p_row)

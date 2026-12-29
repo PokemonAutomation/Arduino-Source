@@ -82,7 +82,7 @@ ImageRGB32_Qt::ImageRGB32_Qt(QImage image)
         m_image = m_image.convertToFormat(QImage::Format_ARGB32);
     }else if (format != QImage::Format_ARGB32 && format != QImage::Format_RGB32){
         std::cout << "Non standard QImage format: " + std::to_string((int)format) << std::endl;
-        //image = image.convertToFormat(QImage::Format_ARGB32);
+        // image = image.convertToFormat(QImage::Format_ARGB32);
         throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Invalid QImage format: " + std::to_string((int)format));
     }
 }

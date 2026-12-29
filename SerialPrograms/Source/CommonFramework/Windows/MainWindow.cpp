@@ -65,9 +65,9 @@ MainWindow::MainWindow(QWidget* parent)
         GlobalSettings::instance().WINDOW_SIZE->HEIGHT
     );
     //  move main window to desired position on startup
-    //auto const screen_geometry = QGuiApplication::primaryScreen()->availableGeometry();
-    //uint32_t const screen_width = (uint32_t)screen_geometry.width();
-    //uint32_t const screen_height = (uint32_t)screen_geometry.height();
+    // auto const screen_geometry = QGuiApplication::primaryScreen()->availableGeometry();
+    // uint32_t const screen_width = (uint32_t)screen_geometry.width();
+    // uint32_t const screen_height = (uint32_t)screen_geometry.height();
     int32_t x_pos_main = GlobalSettings::instance().WINDOW_SIZE->X_POS;
     int32_t y_pos_main = GlobalSettings::instance().WINDOW_SIZE->Y_POS;
     int32_t move_x_main = move_x_within_screen_bounds(x_pos_main);

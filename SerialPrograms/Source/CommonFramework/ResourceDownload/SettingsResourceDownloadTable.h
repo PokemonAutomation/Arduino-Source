@@ -8,7 +8,7 @@
 #define PokemonAutomation_ResourceDownloadTable_H
 
 #include "Common/Cpp/Options/StaticTableOption.h"
-//#include "SettingsResourceDownloadRow.h"
+// #include "SettingsResourceDownloadRow.h"
 
 namespace PokemonAutomation{
 

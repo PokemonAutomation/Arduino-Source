@@ -124,7 +124,7 @@ void SettingsResourceDownloadRow::update_table_label(bool success){
 
 
 SettingsResourceDownloadRow::~SettingsResourceDownloadRow(){
-    //cout << "~SettingsResourceDownloadRow" << endl;
+    // cout << "~SettingsResourceDownloadRow" << endl;
     if (m_data->m_download_ptr){
         m_data->m_download_ptr->remove_listener(*this); 
     }
@@ -212,7 +212,7 @@ void SettingsResourceDownloadRow::ensure_remote_metadata_loaded(){
                 }
             });
             
-            //std::this_thread::sleep_for(std::chrono::seconds(1));
+            // std::this_thread::sleep_for(std::chrono::seconds(1));
             std::string predownload_warning;
             try {
                 const DownloadedResourceMetadata& remote_metadata = fetch_remote_metadata();
@@ -220,20 +220,20 @@ void SettingsResourceDownloadRow::ensure_remote_metadata_loaded(){
             }catch(OperationFailedException& e){
                 predownload_warning = e.message();
             }
-            //cout << "Fetched remote metadata" << endl;
-            //throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "testing");
-            //Logger& logger = global_logger_tagged();
-            //throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, "test");
+            // cout << "Fetched remote metadata" << endl;
+            // throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "testing");
+            // Logger& logger = global_logger_tagged();
+            // throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, "test");
 
             report_metadata_fetch_finished(predownload_warning);
             success = true;
 
         }catch(OperationFailedException&){
-            //cout << "failed" << endl;
+            // cout << "failed" << endl;
             GlobalResourceDownloadManager::instance().report_download_failed(m_data->m_resource_slug);
             return;
         }catch(...){
-            //cout << "Exception thrown in thread" << endl;
+            // cout << "Exception thrown in thread" << endl;
             GlobalResourceDownloadManager::instance().report_unexpected_exception_caught("Error: SettingsResourceDownloadButton::ensure_remote_metadata_loaded: Unknown exception. Report this as an error.");
             return;
         }
@@ -301,9 +301,9 @@ void SettingsResourceDownloadRow::start_delete(){
                 update_action_state(ActionState::READY);
             });
 
-            //throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "test.");
-            //Logger& logger = global_logger_tagged();
-            //throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, "test");
+            // throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "test.");
+            // Logger& logger = global_logger_tagged();
+            // throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, "test");
 
             if (!is_given_action_state(ActionState::PRE_DELETE)){
                 return;

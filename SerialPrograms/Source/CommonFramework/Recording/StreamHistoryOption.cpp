@@ -20,13 +20,13 @@ StreamHistoryOption::StreamHistoryOption()
     , DESCRIPTION(
         "Keep a record of the recent video streams. This will allow video capture "
         "for unexpected events.<br><br>"
-        //"<font color=\"red\">Warning: This feature has a known memory leak. It will leak ~3GB per day per "
-        //"video stream. You have been warned!</font>"
-        //"<br><br>"
+        // "<font color=\"red\">Warning: This feature has a known memory leak. It will leak ~3GB per day per "
+        // "video stream. You have been warned!</font>"
+        // "<br><br>"
         "<font color=\"orange\">Warning: This feature is computationally expensive and "
         "will require a more powerful computer to run (especially for multi-Switch programs).<br>"
-        //"Furthermore, the current implementation is inefficient as it will write a lot "
-        //"of data to disk. This feature is still a work-in-progress."
+        // "Furthermore, the current implementation is inefficient as it will write a lot "
+        // "of data to disk. This feature is still a work-in-progress."
         "</font>"
     )
     , HISTORY_SECONDS(
@@ -86,7 +86,7 @@ StreamHistoryOption::StreamHistoryOption()
         "Lower = choppier video, smaller file size.<br>"
         "Higher = smoother video, larger file size.",
         {
-            //{VideoFPS::MATCH_INPUT,    "match",     "Match Input FPS"},
+            // {VideoFPS::MATCH_INPUT,    "match",     "Match Input FPS"},
             {VideoFPS::FPS_30,         "fps-30",          "30 FPS"},
             {VideoFPS::FPS_15,      "fps-15",       "15 FPS"},
             {VideoFPS::FPS_10,        "fps-10",         "10 FPS"},
@@ -111,9 +111,9 @@ StreamHistoryOption::StreamHistoryOption()
     PA_ADD_OPTION(RESOLUTION);
     PA_ADD_OPTION(VIDEO_FPS);
     PA_ADD_OPTION(JPEG_QUALITY);
-    //PA_ADD_OPTION(ENCODING_MODE);
-    //PA_ADD_OPTION(VIDEO_QUALITY);
-    //PA_ADD_OPTION(VIDEO_BITRATE);
+    // PA_ADD_OPTION(ENCODING_MODE);
+    // PA_ADD_OPTION(VIDEO_QUALITY);
+    // PA_ADD_OPTION(VIDEO_BITRATE);
 
     StreamHistoryOption::on_config_value_changed(this);
 

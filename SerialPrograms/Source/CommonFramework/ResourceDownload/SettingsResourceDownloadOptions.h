@@ -37,7 +37,7 @@ class SettingsResourceDownloadButton
     , public SettingsResourceButton
 {
 public:
-    //~SettingsResourceDownloadButton();
+    // ~SettingsResourceDownloadButton();
     SettingsResourceDownloadButton(SettingsResourceDownloadRow& p_row);
 
 public:

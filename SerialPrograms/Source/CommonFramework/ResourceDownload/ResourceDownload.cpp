@@ -27,7 +27,7 @@ ResourceDownload::ResourceDownload(GlobalResourceDownloadManager& download_manag
     , m_cv(cv)
     , m_download_thread(initialize_download_thread())
 {
-    //start_download();
+    // start_download();
 }
 
 DownloadThread ResourceDownload::initialize_download_thread(){
@@ -69,7 +69,7 @@ void ResourceDownload::start_download(){
 
 void ResourceDownload::cancel_download(){
     m_download_thread.cancel();
-    //m_parent_session.remove_from_download_list(m_index);
+    // m_parent_session.remove_from_download_list(m_index);
 }
 
 
@@ -84,9 +84,9 @@ void ResourceDownload::remove_listener(Listener& listener){
     m_listeners.remove(listener);
 } 
 
-//void ResourceDownload::report_download_started(){
-//  m_listeners.run_method(&Listener::on_download_started);
-//}
+// void ResourceDownload::report_download_started(){
+//     m_listeners.run_method(&Listener::on_download_started);
+// }
 
 void ResourceDownload::report_download_progress(uint64_t bytes_done, uint64_t total_bytes){
     m_listeners.run_method(&Listener::on_download_progress, bytes_done, total_bytes);

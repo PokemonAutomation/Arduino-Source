@@ -16,9 +16,9 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-//#include <iostream>
-//using std::cout;
-//using std::endl;
+// #include <iostream>
+// using std::cout;
+// using std::endl;
 
 namespace PokemonAutomation{
 
@@ -66,8 +66,8 @@ uint32_t hsv_to_rgb(uint32_t p){
 
     int delta = M - m;
 
-    //cout << "r=" << r << " g=" << g << " b=" << b << endl;
-    //cout << "M=" << M << " m=" << m << " delta=" << delta << endl;
+    // cout << "r=" << r << " g=" << g << " b=" << b << endl;
+    // cout << "M=" << M << " m=" << m << " delta=" << delta << endl;
 
     int S = 0;
     if (M > 0){
@@ -86,11 +86,11 @@ uint32_t hsv_to_rgb(uint32_t p){
             Hf = (r - g)/(double)delta + 4.0;
         }
     }
-    //cout << "H standard = " << Hf * 60.0 << endl;
+    // cout << "H standard = " << Hf * 60.0 << endl;
     //  This Hf * 60.0 is the standard H value, which ranges in [0, 360).
     //  To hold it in a uint8, need to convert its range to [0, 255]
     int H = std::max(int(Hf * 256.0 / 6.0 + 0.5) % 256, 0);
-    //cout << "H=" << H << ", S=" << S << ", M=" << M << endl;
+    // cout << "H=" << H << ", S=" << S << ", M=" << M << endl;
 
     return (p & 0xff000000) |
            ((uint32_t)(uint8_t)H << 16) |
@@ -105,17 +105,17 @@ ImageHSV32::ImageHSV32(const ImageViewRGB32& image)
 {
     m_ptr = m_data->self.data();
 
-    //{
-    //  // XXX
-    //  // auto p = combine_rgb(173,238,112);
-    //  auto p = combine_rgb(200,255,133);
-    //  auto p2 = hsv_to_rgb(p);
-    //  auto h = (p2 & 0x00ff0000) >> 16;
-    //  auto s = (p2 & 0x0000ff00) >> 8;
-    //  auto v = (p2 & 0x000000ff);
-    //  cout << "h " << h << " s " << s << " v " << v << endl;
-    //  exit(0);
-    //}
+    // {
+    //     // XXX
+    //     // auto p = combine_rgb(173,238,112);
+    //     auto p = combine_rgb(200,255,133);
+    //     auto p2 = hsv_to_rgb(p);
+    //     auto h = (p2 & 0x00ff0000) >> 16;
+    //     auto s = (p2 & 0x0000ff00) >> 8;
+    //     auto v = (p2 & 0x000000ff);
+    //     cout << "h " << h << " s " << s << " v " << v << endl;
+    //     exit(0);
+    // }
 
     size_t width = image.width();
     size_t height = image.height();

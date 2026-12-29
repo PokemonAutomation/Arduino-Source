@@ -75,7 +75,7 @@ public:
     std::string predownload_warning_summary(const DownloadedResourceMetadata& remote_metadata);
     //  get the DownloadedResourceMetadata from the remote JSON, that corresponds to this button/row
     const DownloadedResourceMetadata& fetch_remote_metadata();
-    //DownloadedResourceMetadata initialize_local_metadata();
+    // DownloadedResourceMetadata initialize_local_metadata();
 
     void start_download();
     

@@ -21,7 +21,7 @@ namespace PokemonAutomation{
 
 
 DownloadThread::~DownloadThread(){
-    //cout << "~DownloadThread" << endl;
+    // cout << "~DownloadThread" << endl;
     this->cancel();
     m_worker.wait_and_ignore_exceptions();
 }
@@ -50,13 +50,13 @@ void DownloadThread::start_download_thread(){
 
         try{
 
-            //Logger& logger = global_logger_tagged();
-            //throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, 
+            // Logger& logger = global_logger_tagged();
+            // throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, 
             //        "Test");
-            //throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Test."); 
+            // throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Test."); 
 
 
-            //std::this_thread::sleep_for(std::chrono::seconds(7));
+            // std::this_thread::sleep_for(std::chrono::seconds(7));
 
             run_download(m_remote_metadata);
 
@@ -86,7 +86,7 @@ void DownloadThread::start_download_thread(){
 
 void DownloadThread::run_download(DownloadedResourceMetadata resource_metadata){
     Logger& logger = global_logger_tagged();
-    //std::this_thread::sleep_for(std::chrono::seconds(5));
+    // std::this_thread::sleep_for(std::chrono::seconds(5));
 
     std::string url = resource_metadata.url;
     std::string resource_name = resource_metadata.resource_name;
@@ -130,8 +130,8 @@ void DownloadThread::run_download(DownloadedResourceMetadata resource_metadata){
             );
         }
 
-        //Filesystem::Path p{zip_path};
-        //cout << "File size: " << std::filesystem::file_size(p) << endl;
+        // Filesystem::Path p{zip_path};
+        // cout << "File size: " << std::filesystem::file_size(p) << endl;
 
         //  unzip
         unzip_file(

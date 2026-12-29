@@ -21,7 +21,7 @@
 
 
 
-//#define DEBUG_AUDIO_DECODER_WORKER
+// #define DEBUG_AUDIO_DECODER_WORKER
 
 
 namespace PokemonAutomation{
@@ -221,7 +221,7 @@ void AudioFileLoader::send_decoded_buffer_on_timer(){
     const size_t buffer_end = std::min(m_buffer_next + bytes_to_send, buffer.size());
 
 //    const float* float_data = reinterpret_cast<const float*>(buffer.data() + m_buffer_next);
-    //std::cout << "Timer: " << float_data[0] << " " << float_data[1] << "... " << buffer.size() << " " << m_buffer_next << std::endl;
+    // std::cout << "Timer: " << float_data[0] << " " << float_data[1] << "... " << buffer.size() << " " << m_buffer_next << std::endl;
 
     const size_t sent_len = buffer_end - m_buffer_next;
     emit buffer_ready(buffer.data() + m_buffer_next, sent_len);

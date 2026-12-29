@@ -28,7 +28,7 @@ public:
     PanelWidget(QWidget& parent, PanelSession& session);
     virtual ~PanelWidget() = default;
 
-//  PanelSession& session(){ return m_session; }
+//    PanelSession& session(){ return m_session; }
 
     virtual QWidget& widget() override{
         return *this;

@@ -52,7 +52,7 @@ std::vector<DownloadedResourceMetadata> deserialize_resource_list_json(const Jso
 
     }catch (ParseException&){
         std::cerr << "JSON parsing error. Given JSON file doesn't match the expected format." << std::endl;
-        //throw ParseException("JSON parsing error. Given JSON file doesn't match the expected format.");
+        // throw ParseException("JSON parsing error. Given JSON file doesn't match the expected format.");
         return std::vector<DownloadedResourceMetadata>();
     }
 
@@ -61,7 +61,7 @@ std::vector<DownloadedResourceMetadata> deserialize_resource_list_json(const Jso
 
 
 const std::vector<DownloadedResourceMetadata>& expected_resource_download_list(){
-    //cout << "expected_resource_download_list" << endl;
+    // cout << "expected_resource_download_list" << endl;
     static std::vector<DownloadedResourceMetadata> expected_resources = deserialize_resource_list_json(
         load_json_file(RESOURCE_PATH() + "ResourceDownloadList.json")
     );
@@ -189,7 +189,7 @@ const JsonValue& remote_resource_download_list_json(){
 }
 
 const std::vector<DownloadedResourceMetadata>& remote_resource_download_list(){
-    //cout << "remote_resource_download_list" << endl;
+    // cout << "remote_resource_download_list" << endl;
     static std::vector<DownloadedResourceMetadata> remote_resources = deserialize_resource_list_json(remote_resource_download_list_json());
 
     return remote_resources;

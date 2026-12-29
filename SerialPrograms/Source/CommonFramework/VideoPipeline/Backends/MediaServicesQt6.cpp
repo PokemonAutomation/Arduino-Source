@@ -17,7 +17,7 @@ GlobalMediaServices::GlobalMediaServices()
     : m_refresh_cameras(true) //  Request initial camera refresh on startup
 {
     //  Comment out: Don't refresh on main thread (would freeze UI on startup)
-    //refresh_cameras();
+    // refresh_cameras();
 
     //  Connect Qt signal to lambda that wakes worker thread when cameras change
     m_media_devices.connect(

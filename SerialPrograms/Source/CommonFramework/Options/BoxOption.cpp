@@ -87,11 +87,11 @@ void BoxOption::on_config_value_changed(void* object){
             }
         }
 
-        //cout << box_coord_string << endl;
-        //cout << std::to_string(x_coord) << endl;
-        //cout << std::to_string(y_coord) << endl;
-        //cout << std::to_string(width_coord) << endl;
-        //cout << std::to_string(height_coord) << endl;
+        // cout << box_coord_string << endl;
+        // cout << std::to_string(x_coord) << endl;
+        // cout << std::to_string(y_coord) << endl;
+        // cout << std::to_string(width_coord) << endl;
+        // cout << std::to_string(height_coord) << endl;
 
         X.set(x_coord);
         Y.set(y_coord);

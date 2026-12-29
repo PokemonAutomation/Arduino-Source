@@ -30,7 +30,7 @@
 //#include "CommonFramework/Logging/Logger.h"
 #include "CommonFramework/Panels/ProgramDescriptor.h"
 #include "CommonFramework/Tools/ProgramEnvironment.h"
-//#include "CommonFramework/ResourceDownload/ProgramMissingResourceTracker.h"
+// #include "CommonFramework/ResourceDownload/ProgramMissingResourceTracker.h"
 #include "Integrations/ProgramTrackerInterfaces.h"
 
 namespace PokemonAutomation{
@@ -170,7 +170,7 @@ private:
     std::atomic<WallClock> m_last_state_change;
     std::atomic<ProgramState> m_state;
 
-    //ProgramMissingResourceTracker m_missing_resource_tracker;
+    // ProgramMissingResourceTracker m_missing_resource_tracker;
 
     AsyncTask m_program_thread;
 

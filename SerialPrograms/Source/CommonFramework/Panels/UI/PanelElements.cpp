@@ -222,7 +222,7 @@ RunnablePanelActionBar::RunnablePanelActionBar(
 {
     QVBoxLayout* layout = new QVBoxLayout(this);
 
-//  layout->addWidget(new QPushButton("Start Raid Now!", this));
+//    layout->addWidget(new QPushButton("Start Raid Now!", this));
 
     QHBoxLayout* action_layout = new QHBoxLayout();
     layout->addLayout(action_layout);

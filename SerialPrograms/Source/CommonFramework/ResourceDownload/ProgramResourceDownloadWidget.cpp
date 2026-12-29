@@ -82,22 +82,22 @@ void ProgramResourceDownloadRowWidget::on_hash_progress(uint64_t bytes_done, uin
     }, Qt::QueuedConnection);
 }
 
-//void ProgramResourceDownloadRowWidget::on_download_failed(const std::string& resource_slug){
-//  std::cerr << "ProgramResourceDownloadRowWidget::on_download_failed: Error" << std::endl;
-//  QMetaObject::invokeMethod(this, [resource_slug]{
-//  QMessageBox box;
-//  box.critical(nullptr, "Error", 
-//  QString::fromStdString("Error: Download failed for " + resource_slug + ". Check your internet connection and check you have enough disk space."));
-//  });
-//}
+// void ProgramResourceDownloadRowWidget::on_download_failed(const std::string& resource_slug){
+//     std::cerr << "ProgramResourceDownloadRowWidget::on_download_failed: Error" << std::endl;
+//     QMetaObject::invokeMethod(this, [resource_slug]{
+//         QMessageBox box;
+//         box.critical(nullptr, "Error", 
+//             QString::fromStdString("Error: Download failed for " + resource_slug + ". Check your internet connection and check you have enough disk space."));
+//     });
+// }
 
 ////////////////////////////////////////////
 //  ProgramResourceDownloadTableWidget
 ////////////////////////////////////////////
 
 ProgramResourceDownloadTableWidget::~ProgramResourceDownloadTableWidget(){
-    //m_missing_resource_tracker.remove_tracker_listener(*this);
-    //GlobalResourceDownloadManager::instance().remove_download_listener(*this);
+    // m_missing_resource_tracker.remove_tracker_listener(*this);
+    // GlobalResourceDownloadManager::instance().remove_download_listener(*this);
 }
 ProgramResourceDownloadTableWidget::ProgramResourceDownloadTableWidget(QWidget& parent)
     : QWidget (&parent)

@@ -81,7 +81,7 @@ void GlobalResourceDownloadManager::remove_from_download_list(const std::string&
 
 bool GlobalResourceDownloadManager::is_download_ready_to_start(const std::string& resource_slug){
     //  ASSUMES: the calling thread holds the m_lock. therefore, this function doesn't lock the mutex when accessing download_queue.
-    //std::lock_guard<Mutex> lg(m_lock); 
+    // std::lock_guard<Mutex> lg(m_lock); 
 
     uint16_t MAX_CONCURRENT_DOWNLOADS = 10;
 
@@ -95,7 +95,7 @@ bool GlobalResourceDownloadManager::is_download_ready_to_start(const std::string
 
     uint16_t download_position = (uint16_t)std::distance(m_download_queue.begin(), iter);
 
-    //cout << "download_position: " << std::to_string(download_position) << endl;
+    // cout << "download_position: " << std::to_string(download_position) << endl;
 
     return download_position < MAX_CONCURRENT_DOWNLOADS;
 }
@@ -151,7 +151,7 @@ void GlobalResourceDownloadManager::report_unexpected_exception_caught(const std
 
 void GlobalResourceDownloadManager::on_download_finished(bool success, const std::string& resource_slug){
     remove_from_download_list(resource_slug);
-    //check_if_all_downloads_done();
+    // check_if_all_downloads_done();
 }
 void GlobalResourceDownloadManager::on_download_failed(const std::string& resource_slug){
     report_download_failed(resource_slug);

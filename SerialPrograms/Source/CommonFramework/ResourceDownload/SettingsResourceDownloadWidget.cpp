@@ -23,8 +23,8 @@ namespace PokemonAutomation{
 
 template class RegisterUiStateQtWidget<SettingsDownloadButtonWidget>;
 SettingsDownloadButtonWidget::~SettingsDownloadButtonWidget(){
-    //cout << "Destructor for SettingsDownloadButtonWidget" << endl;
-    //m_value.disconnect(this);
+    // cout << "Destructor for SettingsDownloadButtonWidget" << endl;
+    // m_value.disconnect(this);
     m_value.remove_button_listener(*this);
 }
 SettingsDownloadButtonWidget::SettingsDownloadButtonWidget(QWidget& parent, SettingsResourceDownloadButton& value)
@@ -38,11 +38,11 @@ SettingsDownloadButtonWidget::SettingsDownloadButtonWidget(QWidget& parent, Sett
     layout->setContentsMargins(0, 0, 0, 0);
 
     m_button = new QPushButton("Download", this);
-    //m_widget = this;
+    // m_widget = this;
 
     layout->addWidget(m_button);
 
-    //cout << "Constructor for SettingsDownloadButtonWidget" << endl;
+    // cout << "Constructor for SettingsDownloadButtonWidget" << endl;
 
     QFont font;
     font.setBold(true);
@@ -103,7 +103,7 @@ SettingsDeleteButtonWidget::SettingsDeleteButtonWidget(QWidget& parent, Settings
     layout->setContentsMargins(0, 0, 0, 0);
 
     m_button = new QPushButton("Delete", this);
-    //m_widget = m_button;
+    // m_widget = m_button;
 
     layout->addWidget(m_button);
 
@@ -128,7 +128,7 @@ SettingsDeleteButtonWidget::SettingsDeleteButtonWidget(QWidget& parent, Settings
             }
             m_row.update_action_state(ActionState::PRE_DELETE);
             show_delete_confirm_box();
-            //cout << "Clicked Delete Button" << endl;
+            // cout << "Clicked Delete Button" << endl;
         }
     );
 
@@ -194,7 +194,7 @@ SettingsCancelButtonWidget::SettingsCancelButtonWidget(QWidget& parent, Settings
     layout->setContentsMargins(0, 0, 0, 0);
 
     m_button = new QPushButton("Cancel", this);
-    //m_widget = m_button;
+    // m_widget = m_button;
 
     layout->addWidget(m_button);
 
@@ -285,21 +285,21 @@ void SettingsCancelButtonWidget::show_cancel_confirm_box(){
 
 template class RegisterUiStateQtWidget<SettingsProgressBarWidget>;
 SettingsProgressBarWidget::~SettingsProgressBarWidget(){
-    //cout << "Destructor for SettingsProgressBarWidget" << endl;
+    // cout << "Destructor for SettingsProgressBarWidget" << endl;
     m_value.remove_progress_listener(*this);
 }
 SettingsProgressBarWidget::SettingsProgressBarWidget(QWidget& parent, SettingsResourceProgressBar& value)
     : QWidget(&parent)
     , ConfigWidget(value, *this)
     , m_value(value)
-    //, m_row(value.row)
+    // , m_row(value.row)
 {
 
     //  1. Instantiate the widgets
     m_status_label = new QLabel("", this);
     m_progress_bar = new QProgressBar(this);
 
-    //cout << "Constructor for SettingsProgressBarWidget" << endl;
+    // cout << "Constructor for SettingsProgressBarWidget" << endl;
 
     //  2. Configure the progress bar
     m_progress_bar->setRange(0, 100);
@@ -392,8 +392,8 @@ void SettingsDownloadPopupWidget::show_download_confirm_box(
 
     box.setTextFormat(Qt::RichText);
     std::string text = message_body;
-    //text += make_text_url(link_url, link_text);
-    //text += get_changes(node);
+    // text += make_text_url(link_url, link_text);
+    // text += get_changes(node);
 
 
     box.setWindowTitle(QString::fromStdString(title));

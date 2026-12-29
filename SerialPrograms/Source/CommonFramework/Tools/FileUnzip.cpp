@@ -46,9 +46,9 @@ size_t write_callback(void* pOpaque, [[maybe_unused]] mz_uint64 file_ofs, const 
 
     //  Check if we actually need to seek
     //  tellp() returns the current 'put' position.  get the current position of the write pointer in an output stream.
-    //if (static_cast<mz_uint64>(data->out_file->tellp()) != file_ofs){
+    // if (static_cast<mz_uint64>(data->out_file->tellp()) != file_ofs){
     //    data->out_file->seekp(file_ofs);
-    //}
+    // }
         
     //  Write chunk to disk
     data->out_file->write(static_cast<const char*>(pBuf), n);
@@ -76,8 +76,8 @@ bool is_safe(const std::string& target_dir, const std::string& entry_name){
         //  resolves .. and . components and returns an absolute path without requiring the final path to exist.
         fs::path target = fs::absolute(Filesystem::Path(base / Filesystem::Path(entry_name))).lexically_normal();
 
-        //cout << base << endl;
-        //cout << target << endl;
+        // cout << base << endl;
+        // cout << target << endl;
 
         //  2. Use lexically_relative to find the path from base to target
         fs::path rel = target.lexically_relative(base);
@@ -145,7 +145,7 @@ void unzip_file(
         //  fills file_stat with the data for the current index
         if (!mz_zip_reader_file_stat(&zip_archive, i, &file_stat)) continue;
 
-        //cout << std::to_string(file_stat.m_uncomp_size) << endl;
+        // cout << std::to_string(file_stat.m_uncomp_size) << endl;
         total_uncompressed_size += file_stat.m_uncomp_size;
     }
 
@@ -198,38 +198,38 @@ void unzip_file(
             }
         }
 
-        //std::cout << "\nFinished: " << file_stat.m_filename << std::endl;
+        // std::cout << "\nFinished: " << file_stat.m_filename << std::endl;
         total_processed_bytes += file_stat.m_uncomp_size;
     }
 
 }
 
-//void unzip_file(const std::string& zip_path, const std::string& output_dir){
-//  cout << "try to unzip the file." << endl;
-//  miniz_cpp::zip_file archive(zip_path);
+// void unzip_file(const std::string& zip_path, const std::string& output_dir){
+//     cout << "try to unzip the file." << endl;
+//     miniz_cpp::zip_file archive(zip_path);
 
-//  // create folder structure before extracting.
-//  // since miniz-cpp does not automatically create subdirectories if they exist within the zip archive
-//  std::vector<miniz_cpp::zip_info> const info_list = archive.infolist();
-//  auto const current_directory = std::filesystem::current_path();
-//  std::error_code ec{};
-//  for(miniz_cpp::zip_info const & info: info_list ){
-//  std::filesystem::path const p{(std::filesystem::path(output_dir) / info.filename).parent_path()};
-//  // Create the entire directory tree for this file
-//  std::filesystem::create_directories(p, ec);
+//     // create folder structure before extracting.
+//     // since miniz-cpp does not automatically create subdirectories if they exist within the zip archive
+//     std::vector<miniz_cpp::zip_info> const info_list = archive.infolist();
+//     auto const current_directory = std::filesystem::current_path();
+//     std::error_code ec{};
+//     for(miniz_cpp::zip_info const & info: info_list ){
+//         std::filesystem::path const p{(std::filesystem::path(output_dir) / info.filename).parent_path()};
+//         // Create the entire directory tree for this file
+//         std::filesystem::create_directories(p, ec);
         
-//  if (ec){
-//  std::cerr << "Error creating " << p << ": " << ec.message() << std::endl;
-//  ec.clear(); 
-//  }
-//  }
+//         if (ec){
+//             std::cerr << "Error creating " << p << ": " << ec.message() << std::endl;
+//             ec.clear(); 
+//         }
+//     }
 
-//  // Extract all files to the specified path
-//  archive.extractall(output_dir);
+//     // Extract all files to the specified path
+//     archive.extractall(output_dir);
 
-//  cout << "done unzipping the file." << endl;
+//     cout << "done unzipping the file." << endl;
 
-//}
+// }
 
 
 }

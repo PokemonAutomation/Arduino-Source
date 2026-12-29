@@ -5,7 +5,7 @@
  */
 
 
-//#include "Common/Cpp/Exceptions.h"
+// #include "Common/Cpp/Exceptions.h"
 #include <iostream>
 #include "CommonFramework/ProgramSession.h"
 
@@ -38,7 +38,7 @@ void ProgramMissingResourceTracker::add_resource(const std::shared_ptr<ResourceD
     
     try {
         m_missing_resources.insert(resource);
-        //throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "test."); 
+        // throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "test."); 
         resource->add_listener(*this);
     }catch(...){
         m_missing_resources.erase(resource);
@@ -117,30 +117,30 @@ void ProgramMissingResourceTracker::fulfill_promise(bool value){
 //  TrackerListener
 //////////////////////////
 
-//void ProgramMissingResourceTracker::add_tracker_listener(TrackerListener& listener){
-//  m_tracker_listeners.add(listener);
-//}
-//void ProgramMissingResourceTracker::remove_tracker_listener(TrackerListener& listener){
-//  m_tracker_listeners.remove(listener);
-//}
+// void ProgramMissingResourceTracker::add_tracker_listener(TrackerListener& listener){
+//     m_tracker_listeners.add(listener);
+// }
+// void ProgramMissingResourceTracker::remove_tracker_listener(TrackerListener& listener){
+//     m_tracker_listeners.remove(listener);
+// }
 
-//void ProgramMissingResourceTracker::report_all_downloads_finished(){
-//  m_tracker_listeners.run_method(&TrackerListener::on_all_missing_downloads_finished);
-//}
+// void ProgramMissingResourceTracker::report_all_downloads_finished(){
+//     m_tracker_listeners.run_method(&TrackerListener::on_all_missing_downloads_finished);
+// }
 
-//void ProgramMissingResourceTracker::report_download_failed(const std::string& resource_slug){
-//  m_tracker_listeners.run_method(&TrackerListener::on_download_failed, resource_slug);
-//}
+// void ProgramMissingResourceTracker::report_download_failed(const std::string& resource_slug){
+//     m_tracker_listeners.run_method(&TrackerListener::on_download_failed, resource_slug);
+// }
 
-//void ProgramMissingResourceTracker::report_unexpected_exception_caught(const std::string& error_msg){
-//  m_tracker_listeners.run_method(&TrackerListener::on_unexpected_exception_caught, error_msg);
-//}
+// void ProgramMissingResourceTracker::report_unexpected_exception_caught(const std::string& error_msg){
+//     m_tracker_listeners.run_method(&TrackerListener::on_unexpected_exception_caught, error_msg);
+// }
 
 /////////////////////
 //  for ResourceDownload::Listener
 /////////////////////
 void ProgramMissingResourceTracker::on_download_finished(bool success, const std::string& resource_slug){
-    //cout << "ProgramMissingResourceTracker::on_download_finished " << resource_slug << endl;
+    // cout << "ProgramMissingResourceTracker::on_download_finished " << resource_slug << endl;
     remove_resource(resource_slug);
     if (success){
         check_if_all_downloads_done();

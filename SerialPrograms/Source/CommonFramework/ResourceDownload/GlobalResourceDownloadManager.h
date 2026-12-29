@@ -15,7 +15,7 @@
 
 namespace PokemonAutomation{
 
-//class ResourceDownload;
+// class ResourceDownload;
 
 
 

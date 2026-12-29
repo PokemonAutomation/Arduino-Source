@@ -7,15 +7,15 @@
  *
  */
 
-//#include <QCoreApplication>
-//#include <QFileInfo>
-//#include <QUrl>
-//#include <QAudioBufferInput>
-//#include <QVideoFrameInput>
-//#include <QMediaFormat>
-//#include <QMediaRecorder>
-//#include <QMediaCaptureSession>
-//#include <QScopeGuard>
+// #include <QCoreApplication>
+// #include <QFileInfo>
+// #include <QUrl>
+// #include <QAudioBufferInput>
+// #include <QVideoFrameInput>
+// #include <QMediaFormat>
+// #include <QMediaRecorder>
+// #include <QMediaCaptureSession>
+// #include <QScopeGuard>
 #include <opencv2/opencv.hpp>
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Logging/AbstractLogger.h"
@@ -159,11 +159,11 @@ StreamHistoryTracker::StreamHistoryTracker(
 )
     : m_logger(logger)
     , m_window(window)
-    //, m_audio_samples_per_frame(audio_samples_per_frame)
-    //, m_audio_frames_per_second(audio_frames_per_second)
-    //, m_audio_samples_per_second(audio_samples_per_frame * audio_frames_per_second)
-    //, m_microseconds_per_sample(1. / (m_audio_samples_per_second * 1000000.))
-    //, m_has_video(has_video)
+    // , m_audio_samples_per_frame(audio_samples_per_frame)
+    // , m_audio_frames_per_second(audio_frames_per_second)
+    // , m_audio_samples_per_second(audio_samples_per_frame * audio_frames_per_second)
+    // , m_microseconds_per_sample(1. / (m_audio_samples_per_second * 1000000.))
+    // , m_has_video(has_video)
     , m_target_fps(get_target_fps())
     , m_frame_interval(1000000 / m_target_fps)
     , m_next_frame_time(WallClock::min())
@@ -226,10 +226,10 @@ void StreamHistoryTracker::on_frame(std::shared_ptr<const VideoFrame> frame){
     } //  Release SpinLock before hitting the queue mutex
 
 
-    //auto compressed_frame = compress_video_frame(frame->frame);
-    //m_compressed_frames.emplace_back(CompressedVideoFrame{frame->timestamp, std::move(compressed_frame)});
-    //  // m_frames.emplace_back(std::move(frame));
-    //clear_old();
+    // auto compressed_frame = compress_video_frame(frame->frame);
+    // m_compressed_frames.emplace_back(CompressedVideoFrame{frame->timestamp, std::move(compressed_frame)});
+    // // m_frames.emplace_back(std::move(frame));
+    // clear_old();
 
     {
         std::lock_guard<Mutex> lock(m_queue_lock);
@@ -398,4 +398,4 @@ void StreamHistoryTracker::worker_loop(){
 
 }
 
-//#include "StreamHistoryTracker_SaveFrames.moc" 
+// #include "StreamHistoryTracker_SaveFrames.moc" 

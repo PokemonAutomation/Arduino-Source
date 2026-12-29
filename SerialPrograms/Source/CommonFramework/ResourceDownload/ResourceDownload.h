@@ -8,7 +8,7 @@
 #define PokemonAutomation_ResourceDownload_H
 
 #include <string>
-//#include "ComputerPrograms/Framework/ComputerProgramSession.h"
+// #include "ComputerPrograms/Framework/ComputerProgramSession.h"
 #include "Common/Cpp/Concurrency/Mutex.h"
 #include "Common/Cpp/Concurrency/ConditionVariable.h"
 #include "Common/Cpp/ListenerSet.h"
@@ -31,7 +31,7 @@ public:
 
 public: 
     struct Listener{
-        //virtual void on_download_started(){}
+        // virtual void on_download_started(){}
         virtual void on_download_progress(uint64_t bytes_done, uint64_t total_bytes){}
         virtual void on_unzip_progress(uint64_t bytes_done, uint64_t total_bytes){}
         virtual void on_hash_progress(uint64_t bytes_done, uint64_t total_bytes){}
@@ -45,7 +45,7 @@ public:
     void add_listener(Listener& listener);
     void remove_listener(Listener& listener);    
 
-    //void report_download_started();
+    // void report_download_started();
     void report_download_progress(uint64_t bytes_done, uint64_t total_bytes);
     void report_unzip_progress(uint64_t bytes_done, uint64_t total_bytes);
     void report_hash_progress(uint64_t bytes_done, uint64_t total_bytes);
@@ -60,8 +60,8 @@ public:
     void start_download();
     void cancel_download();
 
-    //bool is_download_ready_to_start();
-    //void remove_self_from_download_queue();
+    // bool is_download_ready_to_start();
+    // void remove_self_from_download_queue();
 
 private:
     DownloadThread initialize_download_thread();

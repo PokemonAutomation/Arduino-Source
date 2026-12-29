@@ -330,7 +330,7 @@ void draw_box(ImageRGB32& image, const ImagePixelBox& pixel_box, uint32_t color,
         end_y = clamp_y(end_y);
         for (ptrdiff_t y = start_y; y <= end_y; ++y){
             for (ptrdiff_t x = start_x; x <= end_x; ++x){
-                //setPixelColor(x, y, qColor);
+                // setPixelColor(x, y, qColor);
                 image.pixel(x, y) = color;
             }
         }

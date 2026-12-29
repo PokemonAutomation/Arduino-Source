@@ -90,7 +90,7 @@ AudioSpectrumHolder::AudioSpectrumHolder()
 //    }
 //    cout << endl;
 
-    //save_audio_frequencies_to_disk(true);
+    // save_audio_frequencies_to_disk(true);
 
     m_spectrograph.reset(new Spectrograph(blocks, m_num_freq_windows));
     m_last_spectrum.timestamp = current_time();
@@ -177,7 +177,7 @@ void AudioSpectrumHolder::push_spectrum(
                 m_spectrums.pop_back();
             }
 
-            //std::cout << "Load FFT output , stamp " << spectrum->stamp << std::endl;
+            // std::cout << "Load FFT output , stamp " << spectrum->stamp << std::endl;
             m_freq_vis_stamps[m_next_fft_window_index] = stamp;
         }
 
@@ -324,7 +324,7 @@ AudioSpectrumHolder::SpectrographSnapshot AudioSpectrumHolder::get_spectrograph(
         return ret;
     }
     size_t newest_stamp = m_freq_vis_stamps[(m_next_fft_window_index + m_num_freq_windows - 1) % m_num_freq_windows];
-    //size_t newest_window_id = m_num_freq_windows - 1;
+    // size_t newest_window_id = m_num_freq_windows - 1;
 
     for (const auto& box : m_overlay){
         const size_t starting_stamp = std::get<0>(box);
@@ -334,7 +334,7 @@ AudioSpectrumHolder::SpectrographSnapshot AudioSpectrumHolder::get_spectrograph(
             continue;
         }
 
-        //std::cout << "Render overlay at (" << starting_stamp << ", " << end_stamp
+        // std::cout << "Render overlay at (" << starting_stamp << ", " << end_stamp
         //    << ") oldest_stamp " << oldest_stamp << " w_id " << oldest_window_id << " newest stamp " << newest_stamp << std::endl;
 
         if (end_stamp <= oldest_stamp || starting_stamp > newest_stamp){

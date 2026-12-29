@@ -41,7 +41,7 @@ std::vector<std::unique_ptr<SettingsResourceDownloadRow>> SettingsResourceDownlo
 
 
 SettingsResourceDownloadTable::~SettingsResourceDownloadTable(){
-    //m_worker.wait_and_ignore_exceptions();
+    // m_worker.wait_and_ignore_exceptions();
 }
 
 SettingsResourceDownloadTable::SettingsResourceDownloadTable()
@@ -77,7 +77,7 @@ void SettingsResourceDownloadTable::connect_row_with_download(const std::string&
 
     for (const auto& row_ptr : m_resource_rows){
         if (row_ptr->get_resource_slug() == resource_slug){
-            //download_ptr->add_listener(*row_ptr);
+            // download_ptr->add_listener(*row_ptr);
             row_ptr->connect_with_download(download_ptr);
             return; 
         }

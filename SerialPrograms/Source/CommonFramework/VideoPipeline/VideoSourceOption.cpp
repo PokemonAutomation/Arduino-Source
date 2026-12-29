@@ -126,7 +126,7 @@ void VideoSourceOption::load_json(const JsonValue& json){
         }
         params = obj->get_value(VIDEO_TYPE_STRINGS.get_string(VideoSourceType::VideoPlayback));
         if (params != nullptr){
-//  m_descriptor_cache[VideoSourceType::VideoPlayback] =
+//            m_descriptor_cache[VideoSourceType::VideoPlayback] =
         }
         params = obj->get_value(VIDEO_TYPE_STRINGS.get_string(VideoSourceType::Camera));
         if (params != nullptr){

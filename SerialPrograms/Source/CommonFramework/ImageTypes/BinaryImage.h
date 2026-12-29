@@ -27,7 +27,7 @@ public:
     PackedBinaryMatrix(PackedBinaryMatrix&& x) noexcept : m_matrix(std::move(x.m_matrix)) {}
     void operator=(PackedBinaryMatrix&& x) noexcept{ m_matrix = std::move(x.m_matrix); }
 //    PackedBinaryMatrix(const PackedBinaryMatrix& x) : m_matrix(x.m_matrix->clone()) {}
-//  void operator=(const PackedBinaryMatrix& x){ m_matrix = x.m_matrix->clone(); }
+//    void operator=(const PackedBinaryMatrix& x){ m_matrix = x.m_matrix->clone(); }
 
     //  Don't allow implicit copying.
     PackedBinaryMatrix copy() const{ return m_matrix->clone(); };

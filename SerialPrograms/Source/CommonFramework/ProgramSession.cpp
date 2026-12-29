@@ -147,7 +147,7 @@ void ProgramSession::report_download_error(const std::string& message){
     push_download_error(message);
 }
 void ProgramSession::report_download_added(std::shared_ptr<ResourceDownload> download_ptr){
-    //std::lock_guard<Mutex> lg(m_lock);
+    // std::lock_guard<Mutex> lg(m_lock);
     m_listeners.run_method(&Listener::download_added, std::move(download_ptr));
 }
 void ProgramSession::report_all_downloads_done(){
@@ -535,10 +535,10 @@ bool ProgramSession::download_prereqs(CancellableScope& scope){
                 "This likely means that your version of Computer Control is out of date. "
                 "We recommend that you upgrade the Computer Control program.";
             report_error(warning_string);
-            //cout << warning_string << endl;
+            // cout << warning_string << endl;
         }
         if (missing_resources.empty()){
-            //cout << "required_download_list is empty. Start the program." << endl;
+            // cout << "required_download_list is empty. Start the program." << endl;
 
             return true;
         }
@@ -553,7 +553,7 @@ bool ProgramSession::download_prereqs(CancellableScope& scope){
 
         GlobalResourceDownloadManager& global_download_manager = GlobalResourceDownloadManager::instance();
         for (const std::string& resource_slug : missing_resources){
-            //cout << download_ptr->get_name() << endl;
+            // cout << download_ptr->get_name() << endl;
 
             auto download_ptr = global_download_manager.add_to_download_list(resource_slug);
             if (!download_ptr){
