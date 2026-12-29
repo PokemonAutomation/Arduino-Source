@@ -112,12 +112,12 @@ LegendaryRunAway::LegendaryRunAway()
 
 void LegendaryRunAway::reset_hooh(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     BlackScreenOverWatcher exit_area(COLOR_RED);
-    //Turn around, 10 steps down
+    //  Turn around, 10 steps down
     ssf_press_button(context, BUTTON_B, 0ms, HOOH_UP_DOWN);
     pbf_press_dpad(context, DPAD_DOWN, HOOH_UP_DOWN, 0ms);
     context.wait_for_all_requests();
 
-    //Turn right, take 1 step. Wait for black screen over.
+    //  Turn right, take 1 step. Wait for black screen over.
     int ret = run_until<ProControllerContext>(
         env.console, context,
         [&](ProControllerContext& context){
@@ -144,7 +144,7 @@ void LegendaryRunAway::reset_hooh(SingleSwitchProgramEnvironment& env, ProContro
     }
 
     BlackScreenOverWatcher enter_area(COLOR_RED);
-    //turn left, take one step. now turn back right and take a step. wait for black screen over.
+    //  turn left, take one step. now turn back right and take a step. wait for black screen over.
     int ret2 = run_until<ProControllerContext>(
         env.console, context,
         [&](ProControllerContext& context){
@@ -176,12 +176,12 @@ void LegendaryRunAway::reset_hooh(SingleSwitchProgramEnvironment& env, ProContro
             "reset_hooh(): Entered area."
         );
     }
-    //Wait after loading in to zone
+    //  Wait after loading in to zone
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
 
-    //reverse above steps, but only take 9 steps up
-    //doesn't really matter since we want to trigger the encounter anyway
+    //  reverse above steps, but only take 9 steps up
+    //  doesn't really matter since we want to trigger the encounter anyway
     pbf_press_dpad(context, DPAD_LEFT, HOOH_LEFT_RIGHT, 160ms);
 
     ssf_press_button(context, BUTTON_B, 0ms, HOOH_UP_DOWN);
@@ -192,12 +192,12 @@ void LegendaryRunAway::reset_hooh(SingleSwitchProgramEnvironment& env, ProContro
 
 void LegendaryRunAway::reset_lugia(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     BlackScreenOverWatcher exit_area(COLOR_RED);
-    //Turn around, 5 steps down
+    //  Turn around, 5 steps down
     ssf_press_button(context, BUTTON_B, 0ms, LUGIA_UP_DOWN0);
     pbf_press_dpad(context, DPAD_DOWN, LUGIA_UP_DOWN0, 0ms);
     context.wait_for_all_requests();
 
-    //Turn right, 3 steps right. Wait for black screen over.
+    //  Turn right, 3 steps right. Wait for black screen over.
     int ret = run_until<ProControllerContext>(
         env.console, context,
         [](ProControllerContext& context){
@@ -224,7 +224,7 @@ void LegendaryRunAway::reset_lugia(SingleSwitchProgramEnvironment& env, ProContr
     }
 
     BlackScreenOverWatcher enter_area(COLOR_RED);
-    //turn up, take one step. then turn back down and take a step. wait for black screen over.
+    //  turn up, take one step. then turn back down and take a step. wait for black screen over.
     int ret2 = run_until<ProControllerContext>(
         env.console, context,
         [](ProControllerContext& context){
@@ -255,11 +255,11 @@ void LegendaryRunAway::reset_lugia(SingleSwitchProgramEnvironment& env, ProContr
             "reset_lugia(): Entered area."
         );
     }
-    //Wait after loading in to zone
+    //  Wait after loading in to zone
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
 
-    //reverse above steps
+    //  reverse above steps
     ssf_press_button(context, BUTTON_B, 0ms, LUGIA_LEFT_RIGHT0);
     pbf_press_dpad(context, DPAD_LEFT, LUGIA_LEFT_RIGHT0, 0ms);
     context.wait_for_all_requests();
@@ -284,10 +284,10 @@ void LegendaryRunAway::program(SingleSwitchProgramEnvironment& env, ProControlle
 
     while (true){
         if (TARGET == Target::hooh){
-            //Step forward to start the encounter.
+            //  Step forward to start the encounter.
             pbf_press_dpad(context, DPAD_UP, 160ms, 400ms);
         }else{
-            //Press A to start the encounter.
+            //  Press A to start the encounter.
             pbf_press_button(context, BUTTON_A, 320ms, 320ms);
         }
         send_program_status_notification(
@@ -319,11 +319,11 @@ void LegendaryRunAway::program(SingleSwitchProgramEnvironment& env, ProControlle
         );
         flee_battle(env.console, context);
         
-        //Close out dialog box
+        //  Close out dialog box
         pbf_mash_button(context, BUTTON_B, 2000ms);
         context.wait_for_all_requests();
         
-        //Exit and re-enter the room
+        //  Exit and re-enter the room
         switch (TARGET){
         case Target::hooh:
             reset_hooh(env, context);

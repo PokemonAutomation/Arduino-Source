@@ -68,7 +68,7 @@ bool AdvanceWhiteDialogDetector::detect(const ImageViewRGB32& screen){
 
     const bool replace_color_within_range = false;
 
-    //Filter out background
+    //  Filter out background
     ImageRGB32 filtered_region = filter_rgb32_range(
         extract_box_reference(game_screen, m_dialog_box),
         combine_rgb(164, 0, 0), combine_rgb(255, 114, 87), Color(0), replace_color_within_range

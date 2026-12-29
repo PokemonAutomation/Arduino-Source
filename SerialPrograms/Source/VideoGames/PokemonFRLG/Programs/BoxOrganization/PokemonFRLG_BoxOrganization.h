@@ -32,8 +32,8 @@ struct BoxOrganizationStats : public StatsTracker{
 };
 
 struct BoxSortingPlan{
-    // Pick up at the first slot, then place/swap at each remaining slot.
-    // Every placement is final and each chain ends with an empty hand.
+    //  Pick up at the first slot, then place/swap at each remaining slot.
+    //  Every placement is final and each chain ends with an empty hand.
     std::vector<std::vector<size_t>> chains;
     uint64_t compares = 0;
 };
@@ -61,7 +61,7 @@ std::vector<std::optional<Pokemon::CollectedPokemonInfo>> make_living_dex_order(
     bool obey_gender_differences, bool shiny_dex = false
 );
 
-// List empty template slots in National Dex order, with one number and English name per line.
+//  List empty template slots in National Dex order, with one number and English name per line.
 std::string make_missing_living_dex_report(
     const std::vector<std::optional<Pokemon::CollectedPokemonInfo>>& boxes_sorted,
     const std::vector<LivingDexEntry>& living_dex_order
@@ -75,7 +75,7 @@ struct BoxOrganizationScan{
     BoxSelectionMode mode;
 };
 
-// Scan summaries for rules that need summary data or when the caller requests a summary scan.
+//  Scan summaries for rules that need summary data or when the caller requests a summary scan.
 BoxOrganizationScan scan_box_data(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     Language language, const std::vector<Pokemon::SortingRule>& preferences, size_t num_boxes,

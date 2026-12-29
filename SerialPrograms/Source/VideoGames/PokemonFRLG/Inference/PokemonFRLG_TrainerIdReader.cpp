@@ -50,8 +50,8 @@ uint16_t TrainerIdReader::read_tid(
                                                                    language == Language::French   ? m_box_tid_fra :
                                                                    m_box_tid);
 
-    // waterfill segmentation + template matching
-    // against the PokemonFRLG/Digits/0-9.png templates.
+    //  waterfill segmentation + template matching
+    //  against the PokemonFRLG/Digits/0-9.png templates.
     return uint16_t(read_digits_waterfill_template(logger, tid_region, DigitTemplateType::DialogBox));
 }
 
@@ -100,7 +100,7 @@ void add_tests_TrainerIdReader(UnitTestDatabase& database){
 }
 
 
-} // namespace PokemonFRLG
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonFRLG
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation
 

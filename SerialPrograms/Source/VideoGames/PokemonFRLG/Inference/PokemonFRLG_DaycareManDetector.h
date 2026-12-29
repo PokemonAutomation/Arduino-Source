@@ -15,9 +15,9 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
-// Detects the grass in front of where the Day Care Man usually stands.
-// If an egg is ready, he will occupy the space. Otherwise, it will be solid green (empty grass).
-// Also detects other parts of the scene to avoid triggering on a black screen, etc
+//  Detects the grass in front of where the Day Care Man usually stands.
+//  If an egg is ready, he will occupy the space. Otherwise, it will be solid green (empty grass).
+//  Also detects other parts of the scene to avoid triggering on a black screen, etc
 class DaycareManDetector : public StaticScreenDetector{
 public:
     DaycareManDetector(Color color);

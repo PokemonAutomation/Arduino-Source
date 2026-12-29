@@ -110,7 +110,7 @@ void ReadStats::program(
     scope.wait_for(10s);
 }
 
-} // namespace PokemonFRLG
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonFRLG
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation
 

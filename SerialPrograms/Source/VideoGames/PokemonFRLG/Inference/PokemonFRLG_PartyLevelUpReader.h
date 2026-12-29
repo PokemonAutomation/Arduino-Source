@@ -50,8 +50,8 @@ private:
 
 void add_tests_PartyLevelUpReader(UnitTestDatabase& database);
 
-} // namespace PokemonFRLG
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonFRLG
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation
 #endif
 

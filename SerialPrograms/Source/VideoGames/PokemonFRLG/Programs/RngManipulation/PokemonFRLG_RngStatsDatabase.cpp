@@ -31,7 +31,7 @@ std::string ability_name(const RngStats* stats, AdvAbility ability){
     if (stats == nullptr || stats->abilities.empty()){
         return "-";
     }
-    // Species with only one ability use it regardless of the PID's ability bit.
+    //  Species with only one ability use it regardless of the PID's ability bit.
     return stats->abilities[slot < stats->abilities.size() ? slot : 0];
 }
 

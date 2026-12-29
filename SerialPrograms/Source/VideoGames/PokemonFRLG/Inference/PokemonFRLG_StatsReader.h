@@ -42,7 +42,7 @@ struct PokemonFRLG_Stats{
     std::optional<unsigned> sp_attack;
     std::optional<unsigned> sp_defense;
     std::optional<unsigned> speed;
-    std::string ability;  // Ability name, or empty if unreadable.
+    std::string ability;    //  Ability name, or empty if unreadable.
 };
 
 class StatsReader {
@@ -103,7 +103,7 @@ private:
         bool save_debug_images
     );
 
-    void read_gender( // there are no checks that indicate failure
+    void read_gender( //  there are no checks that indicate failure
         Logger& logger, Language language,
         const ImageViewRGB32& game_screen,
         PokemonFRLG_Stats& stats,
@@ -137,8 +137,8 @@ private:
 
 void add_tests_StatsReader(UnitTestDatabase& database);
 
-} // namespace PokemonFRLG
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonFRLG
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation
 #endif
 

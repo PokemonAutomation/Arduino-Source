@@ -69,7 +69,7 @@ void move_cursor_to(
         }
     }
 
-    // Blindly move the cursor to the destination cell. Verify destination, and retry if necessary.
+    //  Blindly move the cursor to the destination cell. Verify destination, and retry if necessary.
     for (size_t attempts = 0; attempts < 5; attempts++){
         const bool down = cursor.row < destination.row;
         const size_t row_steps = down ? destination.row - cursor.row : cursor.row - destination.row;
@@ -117,7 +117,7 @@ BoxSelection wait_for_normal_selection(
     return *selection.last_detected();
 }
 
-// Wait for the summary animation to finish and verify summary page detected.
+//  Wait for the summary animation to finish and verify summary page detected.
 void wait_for_summary_animation(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     FrozenImageDetector still(COLOR_CYAN, GameSettings::instance().GAME_BOX, 500ms, 2.0);
     if (wait_until(env.console, context, 10s, {still}) < 0){
@@ -307,7 +307,7 @@ void scan_box_summaries(
     }
 }
 
-} // namespace
+} //  namespace
 
 BoxOrganizationStats::BoxOrganizationStats()
     : pokemon(m_stats["Pokemon"])
@@ -330,7 +330,7 @@ BoxSortingPlan make_box_sorting_plan(
         throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Box catalogue sizes do not match.");
     }
     BoxSortingPlan plan;
-    // Give each Pokemon a unique source index, including identical duplicates.
+    //  Give each Pokemon a unique source index, including identical duplicates.
     std::vector<size_t> destinations(count, count);
     std::vector<bool> claimed(count, false);
     std::vector<std::optional<size_t>> slots(count);
@@ -341,7 +341,7 @@ BoxSortingPlan make_box_sorting_plan(
         slots[source] = source;
         plan.compares++;
         if (boxes_data[source] == boxes_sorted[source]){
-            // Leave Pokemon already in a valid final slot untouched.
+            //  Leave Pokemon already in a valid final slot untouched.
             destinations[source] = source;
             claimed[source] = true;
         }
@@ -371,8 +371,8 @@ BoxSortingPlan make_box_sorting_plan(
         }
     }
 
-    // Start open chains at slots that must end empty, then handle closed cycles.
-    // This avoids splitting a chain into several separate pickups.
+    //  Start open chains at slots that must end empty, then handle closed cycles.
+    //  This avoids splitting a chain into several separate pickups.
     for (size_t pass = 0; pass < 2; pass++){
         for (size_t source = 0; source < count; source++){
             if ((pass == 0 && boxes_sorted[source]) || !slots[source] || destinations[*slots[source]] == source){
@@ -384,8 +384,8 @@ BoxSortingPlan make_box_sorting_plan(
             while (held){
                 const size_t destination = destinations[*held];
                 chain.push_back(destination);
-                // Place the held Pokemon in its final slot and follow the displaced
-                // Pokemon to its own destination until reaching an empty cell.
+                //  Place the held Pokemon in its final slot and follow the displaced
+                //  Pokemon to its own destination until reaching an empty cell.
                 std::swap(held, slots[destination]);
             }
             plan.chains.emplace_back(std::move(chain));
@@ -423,7 +423,7 @@ std::vector<std::optional<CollectedPokemonInfo>> make_living_dex_order(
     }
     std::vector<std::optional<CollectedPokemonInfo>> ordered(boxes_data.size());
     std::vector<bool> used(boxes_data.size(), false);
-    // Reserve all viable Pokemon already in place before considering duplicates.
+    //  Reserve all viable Pokemon already in place before considering duplicates.
     for (size_t i = 0; i < living_dex_order.size(); i++){
         if (boxes_data[i] && is_viable_for_dex(living_dex_order[i], *boxes_data[i], obey_gender_differences, shiny_dex)){
             ordered[i] = boxes_data[i];
@@ -534,7 +534,7 @@ BoxOrganizationScan scan_box_data(
 
     context.wait_for_all_requests();
 
-    // Get selection hand into starting position
+    //  Get selection hand into starting position
     auto selection = selection_detector.detect(env.console.video().snapshot());
     if (!selection){
         throw UserSetupError(env.console, "Unable to detect the selection hand. Start in Move Pokemon with an empty hand.");
@@ -543,7 +543,7 @@ BoxOrganizationScan scan_box_data(
         throw UserSetupError(env.console, "Cannot start while holding a Pokemon. Put it down before starting the program.");
     }
     if (selection->location != BoxSelectionLocation::Grid){
-        // X moves the hand to the box title from anywhere.
+        //  X moves the hand to the box title from anywhere.
         pbf_press_button(context, BUTTON_X, 80ms, 400ms);
         context.wait_for_all_requests();
         selection = selection_detector.detect(env.console.video().snapshot());

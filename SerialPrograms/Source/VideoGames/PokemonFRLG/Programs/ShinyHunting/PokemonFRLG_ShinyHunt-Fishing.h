@@ -33,7 +33,7 @@ public:
         ProControllerContext& context
         ) override;
 
-    // Disable strict border detection
+    //  Disable strict border detection
     void start_program_border_check(
         VideoStream&,
         FeedbackType
@@ -47,8 +47,8 @@ private:
     EventNotificationsOption NOTIFICATIONS;
 };
 
-}  // namespace PokemonFRLG
-}  // namespace NintendoSwitch
-}  // namespace PokemonAutomation
+}   //  namespace PokemonFRLG
+}   //  namespace NintendoSwitch
+}   //  namespace PokemonAutomation
 
 #endif

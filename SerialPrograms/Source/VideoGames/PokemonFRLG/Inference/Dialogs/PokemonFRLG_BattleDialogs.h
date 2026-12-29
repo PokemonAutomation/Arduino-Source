@@ -25,7 +25,7 @@ namespace PokemonFRLG{
 
 
 
-// Battle dialog boxes are teal, similar to r/s/e
+//  Battle dialog boxes are teal, similar to r/s/e
 class BattleDialogDetector : public StaticScreenDetector{
 public:
     BattleDialogDetector(Color color);
@@ -48,8 +48,8 @@ public:
 };
 
 
-// Battle menu is a white box on the right with FIGHT/POKEMON/BAG/RUN
-// The dialog box with "what will POKEMON do?" is dark teal/navy
+//  Battle menu is a white box on the right with FIGHT/POKEMON/BAG/RUN
+//  The dialog box with "what will POKEMON do?" is dark teal/navy
 class BattleMenuDetector : public StaticScreenDetector{
 public:
     BattleMenuDetector(Color color);
@@ -76,9 +76,9 @@ public:
 };
 
 
-// Detect the red advancement arrow by filtering for red.
-// No red colored text in battle?
-// reuse the battledialog checks for the top and right
+//  Detect the red advancement arrow by filtering for red.
+//  No red colored text in battle?
+//  reuse the battledialog checks for the top and right
 class AdvanceBattleDialogDetector : public StaticScreenDetector{
 public:
     AdvanceBattleDialogDetector(Color color);
@@ -103,7 +103,7 @@ public:
 };
 
 
-// Similar to BattleMenuDetector, but looks for the white of the Yes/No box when learning a new move
+//  Similar to BattleMenuDetector, but looks for the white of the Yes/No box when learning a new move
 class BattleLearnDialogDetector : public StaticScreenDetector{
 public:
     BattleLearnDialogDetector(Color color);

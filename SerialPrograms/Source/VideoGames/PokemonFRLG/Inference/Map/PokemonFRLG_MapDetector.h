@@ -20,7 +20,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
-// Detect the map screen for Kanto
+//  Detect the map screen for Kanto
 class KantoMapDetector : public StaticScreenDetector{
 public:
     KantoMapDetector(Color color);

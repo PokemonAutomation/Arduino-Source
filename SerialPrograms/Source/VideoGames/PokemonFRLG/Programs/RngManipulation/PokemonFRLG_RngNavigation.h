@@ -76,8 +76,8 @@ bool check_for_shiny(
 void hatch_daycare_egg(ConsoleHandle& console, ProControllerContext& context);
 
 
-// Daycare (Four Island) navigation for egg RNG.
-// bool methods return true when they fail to start surfing or smash the rock
+//  Daycare (Four Island) navigation for egg RNG.
+//  bool methods return true when they fail to start surfing or smash the rock
 void use_max_repel(ConsoleHandle& console, ProControllerContext& context);
 void daycare_steps(ConsoleHandle& console, ProControllerContext& context);
 bool walk_from_daycare_to_pond(ConsoleHandle& console, ProControllerContext& context);
@@ -86,9 +86,9 @@ bool smash_daycare_rock(ConsoleHandle& console, ProControllerContext& context);
 void egg_pickup(ConsoleHandle& console, ProControllerContext& context);
 bool walk_from_daycare_man_to_pond(ConsoleHandle& console, ProControllerContext& context);
 
-// Check that the party has at least `free_slots_needed` free slots, when
-// `RUN_RNG_START_CHECKS` is enabled in FRLG Game Settings.
-// Throws UserSetupError if the party does not have enough free slots.
+//  Check that the party has at least `free_slots_needed` free slots, when
+//  `RUN_RNG_START_CHECKS` is enabled in FRLG Game Settings.
+//  Throws UserSetupError if the party does not have enough free slots.
 void check_free_party_slots(
     ConsoleHandle& console,
     ProControllerContext& context,

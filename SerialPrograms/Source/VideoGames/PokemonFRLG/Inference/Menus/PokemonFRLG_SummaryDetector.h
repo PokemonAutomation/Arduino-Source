@@ -21,9 +21,9 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
-// Detect the default (first) Pokemon Summary page
-// This has nature and OT, but no stats
-// This will work with all languages, as the page indicators are in the same positions
+//  Detect the default (first) Pokemon Summary page
+//  This has nature and OT, but no stats
+//  This will work with all languages, as the page indicators are in the same positions
 class SummaryDetector : public StaticScreenDetector{
 public:
     SummaryDetector(Color color);
@@ -43,9 +43,9 @@ public:
     {}
 };
 
-// Detect that we are on page 2 of a pokemon summary
-// This is the stats screen
-// Note that when switching pages, wait a bit before pressing left/right
+//  Detect that we are on page 2 of a pokemon summary
+//  This is the stats screen
+//  Note that when switching pages, wait a bit before pressing left/right
 class SummaryPage2Detector : public StaticScreenDetector{
 public:
     SummaryPage2Detector(Color color);
@@ -65,8 +65,8 @@ public:
     {}
 };
 
-// Detect that we are on page 3 of a pokemon summary
-// This contains the pokemon's moves
+//  Detect that we are on page 3 of a pokemon summary
+//  This contains the pokemon's moves
 class SummaryPage3Detector : public StaticScreenDetector{
 public:
     SummaryPage3Detector(Color color);

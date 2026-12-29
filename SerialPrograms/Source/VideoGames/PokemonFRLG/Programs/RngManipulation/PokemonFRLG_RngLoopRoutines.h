@@ -51,8 +51,8 @@ struct EggCalibrationHistories{
     }
 };
 
-// Per-frame seed configuration: the nearby-seed list, the target's position in it, the seed
-// delay, and the button combination (derived from the seed database) that reaches the seed.
+//  Per-frame seed configuration: the nearby-seed list, the target's position in it, the seed
+//  delay, and the button combination (derived from the seed database) that reaches the seed.
 struct EggFrameTarget{
     uint64_t seed_delay;
     std::vector<uint16_t> seed_values;
@@ -67,7 +67,7 @@ struct EggFrameTargets{
     const EggFrameTarget& frame(bool pickup_frame) const{ return pickup_frame ? pickup : held; }
 };
 
-// result of catching a wild encounter to identify the current seed
+//  result of catching a wild encounter to identify the current seed
 enum class WildCatchOutcome{
     shiny,
     failed,
@@ -75,7 +75,7 @@ enum class WildCatchOutcome{
 };
 
 
-// Adjust the calibrations for the upcoming reset for Egg RNG
+//  Adjust the calibrations for the upcoming reset for Egg RNG
 void select_calibrations_for_frame(
     SingleSwitchProgramEnvironment& env,
     EggCalibrationHistories& hist,
@@ -87,7 +87,7 @@ void select_calibrations_for_frame(
     uint16_t times_not_held
 );
 
-// Catch a wild encounter at the daycare pond and read it, to identify which seed was hit.
+//  Catch a wild encounter at the daycare pond and read it, to identify which seed was hit.
 WildCatchOutcome catch_wild_for_seed_id(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -106,9 +106,9 @@ WildCatchOutcome catch_wild_for_seed_id(
     const std::function<void(const AdvRngFilters&)>& publish_filters
 );
 
-// Returns whether a calibration result confirms the target frame was hit. 
-// When confirmed before locking in by saving, this prunes calibration_history 
-// down to only the entries that hit the target.
+//  Returns whether a calibration result confirms the target frame was hit. 
+//  When confirmed before locking in by saving, this prunes calibration_history 
+//  down to only the entries that hit the target.
 bool confirm_held_frame_hit(
     RngCalibrationHistory& calibration_history,
     const RngUncertainHistory& egg_uncertain_history,
@@ -117,7 +117,7 @@ bool confirm_held_frame_hit(
     uint64_t target_advances
 );
 
-// Shared Rare Candy refinement loop used by RNG programs
+//  Shared Rare Candy refinement loop used by RNG programs
 std::vector<AdvRngState> refine_calibration_with_rare_candy(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -140,7 +140,7 @@ std::vector<AdvRngState> refine_calibration_with_rare_candy(
     const std::function<bool(const std::vector<AdvRngState>&)>& result_determined
 );
 
-// Options describing the small differences between EggRng's held-frame and pickup-frame loops.
+//  Options describing the small differences between EggRng's held-frame and pickup-frame loops.
 struct EggRefineOptions{
     bool take_first;
     uint32_t advance_radius;
@@ -148,8 +148,8 @@ struct EggRefineOptions{
 };
 
 // Searches with the egg searcher (pairs), extracts one side of each pair, 
-// and levels with Rare Candy until the result is determined (or can't be further narrowed down). 
-// Returns a vector of possible hits after the search completes.
+//  and levels with Rare Candy until the result is determined (or can't be further narrowed down). 
+//  Returns a vector of possible hits after the search completes.
 std::vector<AdvRngState> refine_egg_calibration(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

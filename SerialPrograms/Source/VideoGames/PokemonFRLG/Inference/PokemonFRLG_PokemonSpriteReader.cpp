@@ -35,8 +35,8 @@ ImageFloatBox sprite_box(int x, int y){
     );
 }
 
-// When the summary is opened, the sprite bounces up by as much as 9 pixels.
-// the following allow 1 extra pixel of slack in each direction.
+//  When the summary is opened, the sprite bounces up by as much as 9 pixels.
+//  the following allow 1 extra pixel of slack in each direction.
 constexpr int SUMMARY_X_MIN = 27;
 constexpr int SUMMARY_X_MAX = 31;
 constexpr int SUMMARY_Y_MIN = 23;
@@ -53,8 +53,8 @@ constexpr int BATTLE_Y_MAX = 36;
 
 PositionedSpriteMatcher::PositionedSpriteMatcher(
     const std::set<std::string>* subset,
-    bool flipped,                               // most sprites are flipped on the summary screen
-    const std::vector<bool>& shiny_variants,    // {false, true} to match against both normal and shiny sprites
+    bool flipped,                               //  most sprites are flipped on the summary screen
+    const std::vector<bool>& shiny_variants,    //  {false, true} to match against both normal and shiny sprites
     int x_min, int x_max, int y_min, int y_max
 )
     : m_x_min(x_min), m_x_max(x_max)
@@ -185,7 +185,7 @@ private:
         Logger& logger, CancellableScope&,
         const std::vector<ImageRGB32>& images
     ) const override{
-        // Match against every species
+        //  Match against every species
         static const std::set<std::string> ALL_SLUGS = []{
             std::set<std::string> slugs;
             for (const auto& item : ALL_POKEMON_SPRITES()){

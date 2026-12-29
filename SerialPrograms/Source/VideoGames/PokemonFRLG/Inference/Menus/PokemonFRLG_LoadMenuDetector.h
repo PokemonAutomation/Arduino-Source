@@ -21,8 +21,8 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonFRLG{
 
-// Detect save load menu by looking for the blue on the sides and the white of the save file
-// Untested on new game, assumes there's a save.
+//  Detect save load menu by looking for the blue on the sides and the white of the save file
+//  Untested on new game, assumes there's a save.
 class LoadMenuDetector : public StaticScreenDetector{
 public:
     LoadMenuDetector(Color color);

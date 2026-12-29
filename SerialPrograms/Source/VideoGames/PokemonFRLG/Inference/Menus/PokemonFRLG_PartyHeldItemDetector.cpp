@@ -98,15 +98,15 @@ bool PartyHeldItemDetector::detect(const ImageViewRGB32& screen){
     double rmsd_threshold = 220;
     size_t min_area = size_t(screen_rel_size_2 * min_area_1080p);
 
-    // The icon's yellow body and its darker left and right edges. Farfetch'd's wing has the same yellow
-    // and touches the icon, so without the edges the yellow area can be too narrow for its height.
+    //  The icon's yellow body and its darker left and right edges. Farfetch'd's wing has the same yellow
+    //  and touches the icon, so without the edges the yellow area can be too narrow for its height.
     const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
         {combine_rgb(185, 185, 85), combine_rgb(255, 255, 190)}
     };
 
     ImageViewRGB32 item_box = extract_box_reference(game_screen, m_box);
     // The icon has a red band as well as a yellow body. Pokemon sprites can match the yellow alone,
-    // or with a few red pixels: at 1080p, Clefairy has up to about 90 and the icon at least 350.
+    //  or with a few red pixels: at 1080p, Clefairy has up to about 90 and the icon at least 350.
     size_t red_pixels;
     filter_rgb32_range(
         red_pixels, item_box, combine_rgb(180, 60, 0), combine_rgb(255, 130, 110), COLOR_BLACK, true
@@ -178,7 +178,7 @@ void add_tests_PartyHeldItemDetector(UnitTestDatabase& database){
         database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/Party_5.png", slot, false);
         database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/Party_6.png", slot, false);
         database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/JPN_Party.png", slot, false, Language::Japanese);
-        // Slot 1 holds an item. Slots 2-6 hold Mail, which the detector should not detect.
+        //  Slot 1 holds an item. Slots 2-6 hold Mail, which the detector should not detect.
         database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/JPN_HeldItem.png", slot, c == 0, Language::Japanese);
         database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/Party_6_With_Held_Items.png", slot, c == 0 || c == 3);
         database.add<Test_PartyHeldItemDetector>("PokemonFRLG/Party/SPA_HeldItem.png", slot, c == 0, Language::Spanish);

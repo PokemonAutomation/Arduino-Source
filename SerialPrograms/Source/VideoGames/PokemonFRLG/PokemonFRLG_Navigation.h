@@ -48,33 +48,33 @@ enum class KantoFlyLocation{
 };
 
 
-// Press A+B+Select+Start at the same time to soft reset, then re-enters the game.
-// There are two random waits, one before pressing start and another after loading in the game.
-// This is to prevent repeatedly getting the same pokemon, due to FRLG's RNG.
+//  Press A+B+Select+Start at the same time to soft reset, then re-enters the game.
+//  There are two random waits, one before pressing start and another after loading in the game.
+//  This is to prevent repeatedly getting the same pokemon, due to FRLG's RNG.
 uint64_t soft_reset(ConsoleHandle& console, ProControllerContext &context);
 
 // From the overworld, open the summary of the Pokemon in slot 6. This assumes the menu cursor is in the top slot (POKEDEX)
 uint64_t open_slot_six(ConsoleHandle& console, ProControllerContext& context);
 
-// After press A/walking up to enter a battle, run this handle the battle start and to check if opponent is shiny.
-// Set send_out_lead to true and then use flee_battle() after if for run away resets
-// For soft resets, send_out_lead as false and then soft_reset() to save time.
+//  After press A/walking up to enter a battle, run this handle the battle start and to check if opponent is shiny.
+//  Set send_out_lead to true and then use flee_battle() after if for run away resets
+//  For soft resets, send_out_lead as false and then soft_reset() to save time.
 bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, bool send_out_lead);
 
 // Mash A to keep using the first move until a Pokemon faints (either the player's or the opponent)
-// Flees the battle if out of PP.
-// Returns a BattleResult indicating how the battle ended
+//  Flees the battle if out of PP.
+//  Returns a BattleResult indicating how the battle ended
 BattleResult spam_first_move(ConsoleHandle& console, ProControllerContext& context);
 
 // Run from battle. Cursor must start on the FIGHT button. Assumes fleeing will always work. (Smoke Ball)
 void flee_battle(ConsoleHandle& console, ProControllerContext& context);
 
-// Exit a wild battle after winning. Checks if a Pokemon is learning a new move.
-// If stop_on_move_learn is true, this exits early when a move is being learned without declining it. Otherwise, this returns to the overworld. 
-// Returns true if a move was learned (even if it was rejected) and false otherwise.
+//  Exit a wild battle after winning. Checks if a Pokemon is learning a new move.
+//  If stop_on_move_learn is true, this exits early when a move is being learned without declining it. Otherwise, this returns to the overworld. 
+//  Returns true if a move was learned (even if it was rejected) and false otherwise.
 bool exit_wild_battle(ConsoleHandle& console, ProControllerContext& context, bool stop_on_move_learn, bool prevent_evolution);
 
-// Starting from the start menu, a sub-screen of the start menu, or the overworld, navigate to the party screen
+//  Starting from the start menu, a sub-screen of the start menu, or the overworld, navigate to the party screen
 enum class StartMenuContext {
     STANDARD,
     SAFARI_ZONE,
@@ -82,62 +82,62 @@ enum class StartMenuContext {
 };
 void open_party_menu_from_overworld(ConsoleHandle& console, ProControllerContext& context, StartMenuContext menu_context = StartMenuContext::STANDARD);
 
-// Starting from the party menu, detect the last occupied party slot
+//  Starting from the party menu, detect the last occupied party slot
 PartySlot detect_last_occupied_party_slot(ConsoleHandle& console);
 
-// Starting from the start menu, a sub-screen of the start menu, or the overworld, navigate to the bag
+//  Starting from the start menu, a sub-screen of the start menu, or the overworld, navigate to the bag
 void open_bag_from_overworld(ConsoleHandle& console, ProControllerContext& context, StartMenuContext menu_context = StartMenuContext::STANDARD);
 
-// Uses Sweet Scent, assuming that the specified party member has it learned
-// The last argument is the distance of the Sweet Scent user from the last party slot
+//  Uses Sweet Scent, assuming that the specified party member has it learned
+//  The last argument is the distance of the Sweet Scent user from the last party slot
 void use_sweet_scent_from_overworld(ConsoleHandle& console, ProControllerContext& context, int from_last = 0);
 
-// Uses Teleport to return to a PokeCenter. 
-// Assumes that Teleport is usable and the last party member has it learned
+//  Uses Teleport to return to a PokeCenter. 
+//  Assumes that Teleport is usable and the last party member has it learned
 void use_teleport_from_overworld(ConsoleHandle& console, ProControllerContext& context);
 
-// Navigates to the fly map. Assumes that Fly is usable and the last member of your party has it learned
+//  Navigates to the fly map. Assumes that Fly is usable and the last member of your party has it learned
 void open_fly_map_from_overworld(ConsoleHandle& console, ProControllerContext& context);
 
-// Starting from the Kanto Fly map, fly to a specified location.
+//  Starting from the Kanto Fly map, fly to a specified location.
 void fly_from_kanto_map(ConsoleHandle& console, ProControllerContext& context, KantoFlyLocation destination);
 
-// Enter a PokeCenter. Assumes the player is standing in front of its door
+//  Enter a PokeCenter. Assumes the player is standing in front of its door
 void enter_pokecenter(ConsoleHandle& console, ProControllerContext& context);
 
-// Leave a PokeCenter. Assumes the player is standing directly north of the exit
+//  Leave a PokeCenter. Assumes the player is standing directly north of the exit
 void leave_pokecenter(ConsoleHandle& console, ProControllerContext& context);
 
-// Approach the counter and heal at a PokeCenter. Assumed the player is directly south of the nurse
-// Combine with enter_pokecenter, leave_pokecenter, and use_teleport_from_overworld for automating healing your party
+//  Approach the counter and heal at a PokeCenter. Assumed the player is directly south of the nurse
+//  Combine with enter_pokecenter, leave_pokecenter, and use_teleport_from_overworld for automating healing your party
 void heal_at_pokecenter(ConsoleHandle& console, ProControllerContext& context);
 
-// Trigger encounters in grass without moving by tapping the left thumbstick back and forth
-// Can be used to alternate left/right and up/down. It is important that the player is not facing
-// the same direction as the first thumbstick press.
-// returns -1 if no encounter is triggered, 0 if a non-shiny is encounter, and 1 if a shiny is encountered
-// A spin that stops without starting a battle also returns -1, as long as the player is still in the overworld.
+//  Trigger encounters in grass without moving by tapping the left thumbstick back and forth
+//  Can be used to alternate left/right and up/down. It is important that the player is not facing
+//  the same direction as the first thumbstick press.
+//  returns -1 if no encounter is triggered, 0 if a non-shiny is encounter, and 1 if a shiny is encountered
+//  A spin that stops without starting a battle also returns -1, as long as the player is still in the overworld.
 int grass_spin(ConsoleHandle& console, ProControllerContext& context, bool leftright, Seconds timeout = 60s);
 
-// Trigger encounters by fishing with a registered rod. The player must be facing water.
-// returns -1 if no encounter is triggered, 0 if a non-shiny is encounter, and 1 if a shiny is encountered
+//  Trigger encounters by fishing with a registered rod. The player must be facing water.
+//  returns -1 if no encounter is triggered, 0 if a non-shiny is encounter, and 1 if a shiny is encountered
 int fish_encounter(ConsoleHandle& console, ProControllerContext& context, Seconds timeout = 300s);
 
-// tries to pull up the start menu to check if currently in the overworld
+//  tries to pull up the start menu to check if currently in the overworld
 bool in_overworld(ConsoleHandle& console, ProControllerContext& context);
 
-// Automatically catch a Pokemon.
-// Returns -1 if there are detection issues, 0 if the Pokemon was not caught, and the number of balls thrown if it was caught.
+//  Automatically catch a Pokemon.
+//  Returns -1 if there are detection issues, 0 if the Pokemon was not caught, and the number of balls thrown if it was caught.
 int auto_catch(
     ConsoleHandle& console,
     ProControllerContext& context,
     const uint64_t& max_ball_throws
 );
 
-// Automatically catch a Pokemon encountered in the Safari Zone. 
-// uses optimal Safari Zone catching strategy.
-// safari_balls_remaining is updated to reflect the number of balls remaining after the encounter.
-// Returns -1 if there are detection issues, 0 if the Pokemon was not caught, and 1 if it was caught.
+//  Automatically catch a Pokemon encountered in the Safari Zone. 
+//  uses optimal Safari Zone catching strategy.
+//  safari_balls_remaining is updated to reflect the number of balls remaining after the encounter.
+//  Returns -1 if there are detection issues, 0 if the Pokemon was not caught, and 1 if it was caught.
 int auto_catch_safari(
     ConsoleHandle& console,
     ProControllerContext& context,
@@ -146,7 +146,7 @@ int auto_catch_safari(
     std::string encounter_name
 );
 
-// Go to home to check that scaling is 100%. Then resume game.
+//  Go to home to check that scaling is 100%. Then resume game.
 void home_black_border_check(ConsoleHandle& console, ProControllerContext& context);
 
 }

@@ -36,9 +36,9 @@ bool LoadMenuDetector::detect(const ImageViewRGB32& screen){
     ImageViewRGB32 left_image = extract_box_reference(game_screen, m_left_box);
     ImageViewRGB32 save_image = extract_box_reference(game_screen, m_save_box);
 
-    if (is_solid(right_image, { 0.244, 0.282, 0.474 }) //blue
-        && is_solid(left_image, { 0.244, 0.282, 0.474 }) //blue
-        && is_solid(save_image, { 0.25, 0.38, 0.369 }) //white
+    if (is_solid(right_image, { 0.244, 0.282, 0.474 }) //  blue
+        && is_solid(left_image, { 0.244, 0.282, 0.474 }) //  blue
+        && is_solid(save_image, { 0.25, 0.38, 0.369 }) //  white
     ){
         return true;
     }

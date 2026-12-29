@@ -89,7 +89,7 @@ GiftReset::GiftReset()
     PA_ADD_OPTION(NOTIFICATIONS);
 }
 
-//Pick up starter, say no to nickname
+//  Pick up starter, say no to nickname
 void GiftReset::obtain_pokemon(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     GiftReset_Descriptor::Stats& stats = env.current_stats<GiftReset_Descriptor::Stats>();
 
@@ -130,7 +130,7 @@ void GiftReset::obtain_pokemon(SingleSwitchProgramEnvironment& env, ProControlle
         }
         env.log("Initial A press completed.");
     }else{
-        //Need to double check what the first dialog box is for the other gifts
+        //  Need to double check what the first dialog box is for the other gifts
         pbf_press_button(context, BUTTON_A, 320ms, 640ms);
     }
     bool seen_selection_arrow = false;
@@ -174,7 +174,7 @@ void GiftReset::obtain_pokemon(SingleSwitchProgramEnvironment& env, ProControlle
                 }
 
                 if (TARGET == Target::starters){
-                    //Skip past energetic and jingle
+                    //  Skip past energetic and jingle
                     pbf_press_button(context, BUTTON_B, 320ms, 640ms);
                     pbf_wait(context, 500ms);
                     context.wait_for_all_requests();
@@ -187,7 +187,7 @@ void GiftReset::obtain_pokemon(SingleSwitchProgramEnvironment& env, ProControlle
                 //seen_nickname_arrow = true;
 
                 if (TARGET == Target::starters){
-                    //Press B some to try and skip the rival's pickup
+                    //  Press B some to try and skip the rival's pickup
                     pbf_press_button(context, BUTTON_B, 320ms, 640ms);
                     pbf_press_button(context, BUTTON_B, 320ms, 640ms);
                     pbf_press_button(context, BUTTON_B, 320ms, 640ms);
@@ -215,14 +215,14 @@ void GiftReset::obtain_pokemon(SingleSwitchProgramEnvironment& env, ProControlle
     context.wait_for_all_requests();
 }
 
-//Different as lapras has multiple no-red-arrow dialog boxes
+//  Different as lapras has multiple no-red-arrow dialog boxes
 void GiftReset::obtain_lapras(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     env.log("Obtaining Lapras.");
     pbf_press_button(context, BUTTON_A, 320ms, 640ms);
 
-    //At least 9 lines of dialog/No to nickname for Lapras
-    //At least 4 lines of dialog for fossils
-    //This takes care of the entire conversion+nickname+exit dialog
+    //  At least 9 lines of dialog/No to nickname for Lapras
+    //  At least 4 lines of dialog for fossils
+    //  This takes care of the entire conversion+nickname+exit dialog
     int limit = 10;
     if (TARGET == Target::fossils){
         limit = 5;
@@ -235,9 +235,9 @@ void GiftReset::obtain_lapras(SingleSwitchProgramEnvironment& env, ProController
     context.wait_for_all_requests();
 }
 
-//After declining to nickname, clear rival pickup and open your starter's summary
+//  After declining to nickname, clear rival pickup and open your starter's summary
 bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    //From no to nickname to overworld
+    //  From no to nickname to overworld
     StartMenuWatcher start_menu(COLOR_RED);
 
     int ret = run_until<ProControllerContext>(
@@ -277,7 +277,7 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
             return false;
         }
     }else{
-        //Pokedex, Pokemon, Bag, Trainer, Save, Option, Exit
+        //  Pokedex, Pokemon, Bag, Trainer, Save, Option, Exit
         env.log("Navigating to party menu.");
         pbf_wait(context, 200ms);
         context.wait_for_all_requests();
@@ -293,7 +293,7 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
         }
     }
 
-    //Open party menu
+    //  Open party menu
     PartyMenuWatcher blk1(COLOR_RED);
 
     int pm = run_until<ProControllerContext>(
@@ -317,13 +317,13 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
         return false;
     }
 
-    //Press up twice to get to the last slot
+    //  Press up twice to get to the last slot
     if (TARGET != Target::starters){
         PartySlotWatcher last_slot(COLOR_RED, PartySlot::SIX);
         int ps = run_until<ProControllerContext>(
             env.console, context,
             [](ProControllerContext& context){
-                for (int i = 0; i < 15; i++){ //Enough to cycle through 6pty+cxl twice
+                for (int i = 0; i < 15; i++){ //  Enough to cycle through 6pty+cxl twice
                     pbf_wait(context, 320ms);
                     context.wait_for_all_requests();
                     pbf_press_dpad(context, DPAD_UP, 320ms, 320ms);
@@ -344,7 +344,7 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
         }
     }
 
-    //Two presses to open summary
+    //  Two presses to open summary
     BlackScreenOverWatcher blk2(COLOR_RED);
     int sm = run_until<ProControllerContext>(
         env.console, context,
@@ -367,7 +367,7 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
         return false;
     }
 
-    //Double check that we are on summary
+    //  Double check that we are on summary
     SummaryWatcher sum1(COLOR_RED);
     int sm1 = wait_until(
         env.console, context,

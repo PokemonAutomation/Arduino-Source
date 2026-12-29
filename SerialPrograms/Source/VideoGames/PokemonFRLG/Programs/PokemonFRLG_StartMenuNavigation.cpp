@@ -57,7 +57,7 @@ void open_start_menu(ConsoleHandle& console, ProControllerContext& context){
 
 void close_start_menu(ConsoleHandle& console, ProControllerContext& context){
     pbf_mash_button(context, BUTTON_B, 1000ms);
-    // TODO: add overworld detection
+    //  TODO: add overworld detection
     console.log("Start menu closed.");
 }
 
@@ -113,7 +113,7 @@ bool move_cursor_impl(
     return true;
 }
 
-} // anonymous namespace
+} //  anonymous namespace
 
 bool move_cursor_to_position(ConsoleHandle& console, ProControllerContext& context, SelectionArrowPositionStartMenu destination){
     return move_cursor_impl(

@@ -99,62 +99,62 @@ EvTrainer::EvTrainer()
     , HP_EVS(
         "<b>HP EVs:</b>",
         LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 255 // default, min, max
+        0, 0, 255 //  default, min, max
     )
     , ATK_EVS(
         "<b>Attack EVs:</b>",
         LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 255 // default, min, max
+        0, 0, 255 //  default, min, max
     ) 
     , DEF_EVS(
         "<b>Defense EVs:</b>",
         LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 255 // default, min, max
+        0, 0, 255 //  default, min, max
     ) 
     , SPATK_EVS(
         "<b>Sp. Attack EVs:</b>",
         LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 255 // default, min, max
+        0, 0, 255 //  default, min, max
     ) 
     , SPDEF_EVS(
         "<b>Sp. Defense EVs:</b>",
         LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 255 // default, min, max
+        0, 0, 255 //  default, min, max
     )
     , SPEED_EVS(
         "<b>Speed EVs:</b>",
         LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 255 // default, min, max
+        0, 0, 255 //  default, min, max
     )
     , MACHO_BRACE(
         "<b>Macho Brace:</b><br>Macho Brace doubles all earned EVs when held.",
         LockMode::LOCK_WHILE_RUNNING, 
-        false // default
+        false //  default
     )
     , POKERUS(
         "<b>" + Pokemon::STRING_POKERUS + ":</b><br>" + Pokemon::STRING_POKERUS + " doubles all earned EVs (stacks with Macho Brace)",
         LockMode::LOCK_WHILE_RUNNING, 
-        false // default
+        false //  default
     )
     , PREVENT_EVOLUTION(
         "<b>Prevent " + Pokemon::STRING_POKEMON + " from evolving:</b>",
         LockMode::LOCK_WHILE_RUNNING, 
-        false // default
+        false //  default
     )
     , STOP_ON_MOVE_LEARN(
         "<b>Quit when a new move is learned:</b><br>Stop this program when a new move is learned. If unchecked, new moves will not be learned.",
         LockMode::LOCK_WHILE_RUNNING, 
-        false // default
+        false //  default
     )
     , IGNORE_SHINIES(
         "<b>Ignore shinies:</b><br>Do not stop the program when a wild shiny is encountered.",
         LockMode::LOCK_WHILE_RUNNING, 
-        false // default
+        false //  default
     )
     , TAKE_VIDEO(
         "<b>Take Video:</b><br>Record a video when the shiny is found.", 
         LockMode::UNLOCK_WHILE_RUNNING, 
-        true // default
+        true //  default
     )
     , GO_HOME_WHEN_DONE(true)
     , NOTIFICATION_SHINY(
@@ -199,15 +199,15 @@ void travel_to_viridianforest(SingleSwitchProgramEnvironment& env, ProController
     fly_from_kanto_map(env.console, context, KantoFlyLocation::pewtercity);
     visit_pokecenter(env, context);
     env.log("Walking to Viridian Forest.");
-    // down to the trees
+    //  down to the trees
     pbf_move_left_joystick(context, {0, -1}, 2350ms, 200ms);
-    // right to the path
+    //  right to the path
     pbf_move_left_joystick(context, {+1, 0}, 1150ms, 200ms);
-    // down toward the gatehouse
+    //  down toward the gatehouse
     pbf_move_left_joystick(context, {0, -1}, 4150ms, 200ms);
-    // left to line up with the door
+    //  left to line up with the door
     pbf_move_left_joystick(context, {-1, 0}, 950ms, 200ms);
-    // down into the forest
+    //  down into the forest
     pbf_move_left_joystick(context, {0, -1}, 10000ms, 1000ms);
     context.wait_for_all_requests();
 }
@@ -218,17 +218,17 @@ void travel_to_route22(SingleSwitchProgramEnvironment& env, ProControllerContext
     visit_pokecenter(env, context);
     context.wait_for_all_requests();
     env.log("Walking to Route 22.");
-    // left a few steps
+    //  left a few steps
     pbf_move_left_joystick(context, {-1, 0}, 900ms, 200ms);
-    // up to the bush
+    //  up to the bush
     pbf_move_left_joystick(context, {0, +1}, 2300ms, 200ms);
-    // left to the trees
+    //  left to the trees
     pbf_move_left_joystick(context, {-1, 0}, 7800ms, 200ms);
-    // down and over the ledge
+    //  down and over the ledge
     pbf_move_left_joystick(context, {0, -1}, 3000ms, 200ms);
-    // left a couple of steps
+    //  left a couple of steps
     pbf_move_left_joystick(context, {-1, 0}, 600ms, 200ms);
-    // up to into the grass
+    //  up to into the grass
     pbf_move_left_joystick(context, {0, +1}, 1500ms, 1000ms);
     context.wait_for_all_requests();
 }
@@ -238,17 +238,17 @@ void travel_to_rock_tunnel(SingleSwitchProgramEnvironment& env, ProControllerCon
     fly_from_kanto_map(env.console, context, KantoFlyLocation::route10);
     visit_pokecenter(env, context);
     env.log("Walking to Rock Tunnel.");
-    // down to the fence
+    //  down to the fence
     pbf_move_left_joystick(context, {0, -1}, 2367ms, 200ms);
-    // left to the wall
+    //  left to the wall
     pbf_move_left_joystick(context, {-1, 0}, 3000ms, 200ms);
-    // up to the wall
+    //  up to the wall
     pbf_move_left_joystick(context, {0, +1}, 2650ms, 200ms);
-    // right to the entrance
+    //  right to the entrance
     pbf_move_left_joystick(context, {+1, 0}, 1500ms, 200ms);
-    // up into the entrance
+    //  up into the entrance
     pbf_move_left_joystick(context, {0, +1}, 1000ms, 4000ms);
-    // down a few steps into the cave
+    //  down a few steps into the cave
     pbf_move_left_joystick(context, {0, -1}, 500ms, 1000ms);
     context.wait_for_all_requests();
 }
@@ -258,19 +258,19 @@ void travel_to_pokemontower(SingleSwitchProgramEnvironment& env, ProControllerCo
     fly_from_kanto_map(env.console, context, KantoFlyLocation::lavendertown);
     visit_pokecenter(env, context);
     env.log("Walking to Pokemon Tower.");
-    // PokeCenter to tower
+    //  PokeCenter to tower
     pbf_move_left_joystick(context, {0, -1}, 400ms, 200ms);
     pbf_move_left_joystick(context, {+1, 0}, 3200ms, 200ms);
     pbf_move_left_joystick(context, {0, +1}, 1550ms, 2400ms);
-    // 1st floor to 2nd floor
+    //  1st floor to 2nd floor
     pbf_move_left_joystick(context, {0, +1}, 2350ms, 200ms);
     pbf_move_left_joystick(context, {+1, 0}, 3100ms, 1200ms);
-    // 2nd floor to 3rd floor
+    //  2nd floor to 3rd floor
     pbf_move_left_joystick(context, {0, +1}, 1000ms, 200ms);
     pbf_move_left_joystick(context, {-1, 0}, 3600ms, 200ms);
     pbf_move_left_joystick(context, {0, -1}, 1000ms, 200ms);
     pbf_move_left_joystick(context, {-1, 0}, 700ms, 1500ms);
-    // take a few steps away from the stairs
+    //  take a few steps away from the stairs
     pbf_move_left_joystick(context, {0, +1}, 700ms, 1000ms);
     context.wait_for_all_requests();
 }
@@ -297,7 +297,7 @@ void travel_to_surf_spot(SingleSwitchProgramEnvironment& env, ProControllerConte
         int ret = run_until<ProControllerContext>(
             env.console, context,
             [](ProControllerContext& context){
-                // walk up to counter and initiate dialog
+                //  walk up to counter and initiate dialog
                 ssf_press_left_joystick(context, {-1, 0}, 0ms, 10000ms);
                 ssf_mash1_button(context, BUTTON_A, 10000ms);
             },
@@ -311,7 +311,7 @@ void travel_to_surf_spot(SingleSwitchProgramEnvironment& env, ProControllerConte
             continue;
         }
         pbf_mash_button(context, BUTTON_A, 2000ms);
-        // move away from the shore a little bit
+        //  move away from the shore a little bit
         pbf_move_left_joystick(context, {-1, 0}, 3000ms, 200ms);
         context.wait_for_all_requests();
         return;
@@ -324,9 +324,9 @@ void travel_to_route1(SingleSwitchProgramEnvironment& env, ProControllerContext&
     visit_pokecenter(env, context);
     context.wait_for_all_requests();
     env.log("Walking to Route 1.");
-    // left a couple of steps
+    //  left a couple of steps
     pbf_move_left_joystick(context, {-1, 0}, 800ms, 100ms);
-    // down to the tall grass
+    //  down to the tall grass
     pbf_move_left_joystick(context, {0, -1}, 5200ms, 100ms);
     context.wait_for_all_requests();
 }
@@ -343,7 +343,7 @@ void use_dig(SingleSwitchProgramEnvironment& env, ProControllerContext& context)
         }
 
         open_party_menu_from_overworld(env.console, context);
-        // navigate to 2nd to last party slot
+        //  navigate to 2nd to last party slot
         pbf_move_left_joystick(context, {0, +1}, 200ms, 300ms);
         pbf_move_left_joystick(context, {0, +1}, 200ms, 300ms);
         pbf_move_left_joystick(context, {0, +1}, 200ms, 300ms);
@@ -436,7 +436,7 @@ std::string get_ev_message(EvTrainer_Descriptor::Stats& stats){
     return message;
 }
 
-} // namespace
+} //  namespace
 
 
 bool EvTrainer::check_if_finished(EvTrainer_Descriptor::Stats& stats, uint8_t EV_MULTIPLIER
@@ -515,9 +515,9 @@ bool EvTrainer::travel_to_location(SingleSwitchProgramEnvironment& env, ProContr
 }
 
 std::string EvTrainer::get_encounter_species(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EvTrainingLocation location){
-    const double MAX_SPECIES_LOG10P = -1.2; // relaxed from the default of -1.4 to prevent failure to get OCR matches for some species
+    const double MAX_SPECIES_LOG10P = -1.2; //  relaxed from the default of -1.4 to prevent failure to get OCR matches for some species
     
-    // make OCR more reliable by providing possible wild encounters for each location
+    //  make OCR more reliable by providing possible wild encounters for each location
     std::set<std::string> subset = {};
     switch (location){
     case EvTrainingLocation::viridianforest:
@@ -555,8 +555,8 @@ std::string EvTrainer::get_encounter_species(SingleSwitchProgramEnvironment& env
 
 EvTrainer::EffortValues EvTrainer::get_ev_yield(SingleSwitchProgramEnvironment& env, ProControllerContext& context, std::string& species, uint8_t EV_MULTIPLIER){
     std::set<std::string> subset;
-    // It's probably a better idea to generate a more complete list of EVs to use as a resource
-    // ... but this one is enough for the limited number of possible encounters in these few locations
+    //  It's probably a better idea to generate a more complete list of EVs to use as a resource
+    //  ... but this one is enough for the limited number of possible encounters in these few locations
     const std::map<std::string, EffortValues> ev_map = {
         {"caterpie",    {1,0,0,0,0,0}},
         {"metapod",     {0,0,2,0,0,0}},
@@ -579,7 +579,7 @@ EvTrainer::EffortValues EvTrainer::get_ev_yield(SingleSwitchProgramEnvironment& 
 
     if (species == ""){
         env.log("get_ev_yield(): failed to detect species");
-        return {999, 999, 999, 999, 999, 999}; // this will always trigger running away
+        return {999, 999, 999, 999, 999, 999}; //  this will always trigger running away
     }else if (ev_map.find(species) == ev_map.end()){
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
@@ -610,7 +610,7 @@ EvTrainer::EvTrainerEncounterResult EvTrainer::trigger_wild_encounter(SingleSwit
     if (ret < 0){
         res.failed_encounter = true;
         env.log("Failed to trigger encounter: restarting travel");
-        // exit a menu in case there is one open
+        //  exit a menu in case there is one open
         pbf_mash_button(context, BUTTON_B, 1000ms);
     }else{
         stats.encounters++;
@@ -650,7 +650,7 @@ EvTrainer::EvTrainerBattleResult EvTrainer::handle_wild_battle(SingleSwitchProgr
             //TODO: handle exiting the battle in case the player can't escape (low speed, no Smoke Ball)
             pbf_mash_button(context, BUTTON_B, 5000ms);
             context.wait_for_all_requests();
-        }else if (ret == BattleResult::unknown){ // battle fled (no EV gain)
+        }else if (ret == BattleResult::unknown){ //  battle fled (no EV gain)
             // continue;
         }else if (ret == BattleResult::outofpp){
             res.should_heal = true;
@@ -664,7 +664,7 @@ EvTrainer::EvTrainerBattleResult EvTrainer::handle_wild_battle(SingleSwitchProgr
             
             switch (location){
             case EvTrainingLocation::viridianforest:
-                res.finished_stat = stats.hp_evs + EV_MULTIPLIER > HP_EVS; // avoid overshooting with Macho Brace / Pokerus
+                res.finished_stat = stats.hp_evs + EV_MULTIPLIER > HP_EVS; //  avoid overshooting with Macho Brace / Pokerus
                 break;
             case EvTrainingLocation::route22:
                 res.finished_stat = stats.atk_evs + EV_MULTIPLIER > ATK_EVS;
@@ -724,9 +724,9 @@ void EvTrainer::program(SingleSwitchProgramEnvironment& env, ProControllerContex
                 );
             }
 
-            // travel to the relevant Fly spot, heal at a PokeCenter, and walk to the grass
+            //  travel to the relevant Fly spot, heal at a PokeCenter, and walk to the grass
             if (stats.encounters == 0 || failed_last_encounter || finished_stat || should_heal){
-                // use dig to get out of Pokemon Tower or Rock Tunnel
+                //  use dig to get out of Pokemon Tower or Rock Tunnel
                 if (current_location == EvTrainingLocation::pokemontower  || current_location == EvTrainingLocation::rocktunnel){
                     use_dig(env, context);
                 }
@@ -741,7 +741,7 @@ void EvTrainer::program(SingleSwitchProgramEnvironment& env, ProControllerContex
             }
 
                
-            // trigger a wild encounter
+            //  trigger a wild encounter
             EvTrainerEncounterResult encounter_res = trigger_wild_encounter(env, context, stats, spin_leftright);
             failed_last_encounter = encounter_res.failed_encounter;
             if (failed_last_encounter){
@@ -753,7 +753,7 @@ void EvTrainer::program(SingleSwitchProgramEnvironment& env, ProControllerContex
             }
 
 
-            // handle shiny encounters
+            //  handle shiny encounters
             if (encounter_res.shiny_found){
                 env.log("Shiny found!");
                 stats.shinies++;
@@ -776,7 +776,7 @@ void EvTrainer::program(SingleSwitchProgramEnvironment& env, ProControllerContex
             }
 
 
-            // handle the battle and avoid overshooting the target EVs
+            //  handle the battle and avoid overshooting the target EVs
             EvTrainerBattleResult battle_res = handle_wild_battle(env, context, stats
                 , !!STOP_ON_MOVE_LEARN, !!PREVENT_EVOLUTION , EV_MULTIPLIER, current_location
                 , HP_EVS , ATK_EVS, DEF_EVS, SPATK_EVS, SPDEF_EVS, SPEED_EVS);

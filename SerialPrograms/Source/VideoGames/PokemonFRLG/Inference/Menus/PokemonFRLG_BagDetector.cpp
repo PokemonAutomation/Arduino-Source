@@ -31,10 +31,10 @@ BagDetector::BagDetector(Color color)
 {}
 void BagDetector::make_overlays(VideoOverlaySet& items) const{
     const BoxOption& GAME_BOX = GameSettings::instance().GAME_BOX;
-    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_bag_shadow_box));        // Gray   RGB(159, 159, 159)
-    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_pocket_underline_box));  // Orange RGB(255, 152,  50)
-    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_menu_top_box));          // Yellow RGB(255, 225,  93)
-    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_menu_right_box));        // Yellow
+    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_bag_shadow_box));        //  Gray   RGB(159, 159, 159)
+    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_pocket_underline_box));  //  Orange RGB(255, 152,  50)
+    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_menu_top_box));          //  Yellow RGB(255, 225,  93)
+    items.add(COLOR_RED, GAME_BOX.inner_to_outer(m_menu_right_box));        //  Yellow
 
 }
 bool BagDetector::detect(const ImageViewRGB32& screen){

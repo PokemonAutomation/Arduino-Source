@@ -35,7 +35,7 @@ bool ShinySymbolDetector::read(Logger& logger, const ImageViewRGB32& frame){
 
     const bool replace_color_within_range = false;
 
-    //Filter out background
+    //  Filter out background
     ImageRGB32 filtered_region = filter_rgb32_range(
         extract_box_reference(game_screen, m_box_symbol),
         combine_rgb(193, 152, 0), combine_rgb(255, 255, 162), Color(0), replace_color_within_range

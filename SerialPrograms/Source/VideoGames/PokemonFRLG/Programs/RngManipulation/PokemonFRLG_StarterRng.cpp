@@ -132,7 +132,7 @@ StarterRng::StarterRng()
         "<b>Advances:</b><br>"
         "The total number of RNG advances for your target.",
         LockMode::LOCK_WHILE_RUNNING,
-        10000, 940, 1000000000 // default, min
+        10000, 940, 1000000000 //  default, min
     )
     , m_program_settings(
         "<font size=4><b>Program Settings</b></font>"
@@ -141,31 +141,31 @@ StarterRng::StarterRng()
         "<b>Nearby Seed Radius:</b><br>"
         "The number of nearby seeds on each side of the target to search when identifying which seed was hit.",
         LockMode::LOCK_WHILE_RUNNING,
-        5, 1 // default, min
+        5, 1 //  default, min
     )
     , MAX_RESETS(
         "<b>Max Resets:</b>",
         LockMode::UNLOCK_WHILE_RUNNING,
-        50, 0 // default, min
+        50, 0 //  default, min
     )
     , IGNORE_WILD_SHINIES(
         "<b>Ignore wild shinies</b><br>"
         "Do not stop the program when a wild shiny is encountered.",
         LockMode::LOCK_WHILE_RUNNING, 
-        false // default
+        false //  default
     )
     , PROFILE(
         "<b>User Profile Position:</b><br>"
         "The position, from left to right, of the Switch profile with the FRLG save you'd like to use.<br>"
         "If this is set to 0, Switch 1 defaults to the last-used profile, while Switch 2 defaults to the first profile (position 1)",
         LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 8 // default, min, max
+        0, 0, 8 //  default, min, max
     )
     , TAKE_VIDEO(
         "<b>Take Video:</b><br>"
         "Record a video when the shiny is found.", 
         LockMode::LOCK_WHILE_RUNNING, 
-        true // default
+        true //  default
     )
     , GO_HOME_WHEN_DONE(true)
     , NOTIFICATION_SHINY(
@@ -232,17 +232,17 @@ bool StarterRng::walk_to_rival_battle(SingleSwitchProgramEnvironment& env, ProCo
         num_steps_to_the_left = 2;
     }
 
-    // dodge rival
+    //  dodge rival
     pbf_move_left_joystick(context, {0, -1}, 40ms, 460ms);
     pbf_move_left_joystick(context, {0, -1}, 100ms, 400ms);
 
-    // line up with the doorway
-    pbf_move_left_joystick(context, {-1, 0}, 40ms, 460ms); // pivot left
+    //  line up with the doorway
+    pbf_move_left_joystick(context, {-1, 0}, 40ms, 460ms); //  pivot left
     for (int i=0; i<num_steps_to_the_left; i++){
         pbf_move_left_joystick(context, {-1, 0}, 100ms, 400ms);
     }
     
-    // walk down and trigger battle
+    //  walk down and trigger battle
     BlackScreenWatcher black_screen(COLOR_RED);
     context.wait_for_all_requests();
     int ret =  run_until<ProControllerContext>(
@@ -276,16 +276,16 @@ bool StarterRng::auto_battle_rival(
     Pokemon::EVs evyield = {0, 0, 0, 0, 0, 0};
     switch(STARTER){
         case Starter::bulbasaur:
-            evyield.speed = 1;   // from charmander
+            evyield.speed = 1;  //  from charmander
             break;
         case Starter::squirtle:
-            evyield.spatk = 1;   // from bulbasaur
+            evyield.spatk = 1;  //  from bulbasaur
             break;
         case Starter::charmander:
-            evyield.defense = 1; // from squirtle
+            evyield.defense = 1; //  from squirtle
     }
 
-    // detect the battle menu
+    //  detect the battle menu
     BattleMenuWatcher battle_ready(COLOR_RED);
     context.wait_for_all_requests();
     int ret1 = run_until<ProControllerContext>(
@@ -305,8 +305,8 @@ bool StarterRng::auto_battle_rival(
     env.log("Battle started. Using first move...");
 
     // perform the first move and get through Oak's dialogue,
-    // which messes up most detectors when it dims the screen
-    pbf_mash_button(context, BUTTON_A, 1000ms); // execute first move
+    //  which messes up most detectors when it dims the screen
+    pbf_mash_button(context, BUTTON_A, 1000ms); //  execute first move
     context.wait_for_all_requests();
     int ret2 = run_until<ProControllerContext>(
         env.console, context,
@@ -324,7 +324,7 @@ bool StarterRng::auto_battle_rival(
     }
     env.log("Oak tutorial dialogue finished. Mashing A...");
 
-    // mash A until somebody faints
+    //  mash A until somebody faints
     BattleOpponentFaintWatcher player_won(COLOR_RED);
     BattleFaintWatcher player_lost(COLOR_RED);
     context.wait_for_all_requests();
@@ -342,7 +342,7 @@ bool StarterRng::auto_battle_rival(
         break;
     case 1:
         env.log("Lost battle against rival.");
-        pbf_mash_button(context, BUTTON_B, 20s); // exit battle and dialogue
+        pbf_mash_button(context, BUTTON_B, 20s); //  exit battle and dialogue
         return false;
     default:
         send_program_recoverable_error_notification(
@@ -352,7 +352,7 @@ bool StarterRng::auto_battle_rival(
         return true;
     }
 
-    // slowly advance dialog until level-up stats are visible
+    //  slowly advance dialog until level-up stats are visible
     BattleLevelUpWatcher level_up_stats(COLOR_RED, BattleLevelUpDialog::stats, LANGUAGE);
     BlackScreenWatcher black_screen(COLOR_RED);
     context.wait_for_all_requests();
@@ -372,13 +372,13 @@ bool StarterRng::auto_battle_rival(
         break;
     case 1:
         env.log("Battle exited without detecting level-up stats");
-        return true; // will cause issues with keeping track of level and EVs
+        return true; //  will cause issues with keeping track of level and EVs
     default:
         env.log("auto_battle_rival(): no recognized state within 2 minutes of winning battle.");
         return true;
     }
 
-    // read stats
+    //  read stats
     BattleLevelUpReader reader(COLOR_RED);
     VideoOverlaySet overlays(env.console.overlay());
     reader.make_overlays(overlays);
@@ -390,7 +390,7 @@ bool StarterRng::auto_battle_rival(
     update_filters(filters, pokemon, stats, evyield, BASE_STATS);
     RNG_FILTERS.set(filters);   
 
-    // exit battle
+    //  exit battle
     pbf_mash_button(context, BUTTON_B, 20s);
     context.wait_for_all_requests();
 
@@ -400,7 +400,7 @@ bool StarterRng::auto_battle_rival(
 
 
 bool StarterRng::walk_to_route1_from_lab(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    // exit the lab
+    //  exit the lab
     env.log("Exiting the lab...");
     BlackScreenWatcher black_screen(COLOR_RED);
     context.wait_for_all_requests();
@@ -431,7 +431,7 @@ bool StarterRng::walk_to_route1_from_lab(SingleSwitchProgramEnvironment& env, Pr
 }
 
 bool StarterRng::walk_to_route1_from_home(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    // exit the house
+    //  exit the house
     env.log("Exiting the house...");
     BlackScreenWatcher black_screen(COLOR_RED);
     context.wait_for_all_requests();
@@ -478,7 +478,7 @@ int StarterRng::autolevel_on_route1(
     context.wait_for_all_requests();
 
     while (true){
-        // trigger encounter
+        //  trigger encounter
         env.log("Triggering wild encounters...");
         int ret = grass_spin(env.console, context, leftright);
         if (ret < 0){
@@ -489,7 +489,7 @@ int StarterRng::autolevel_on_route1(
             return -1;
         }
 
-        if (ret == 1){ // shiny
+        if (ret == 1){ //  shiny
             return 1;
         }
 
@@ -506,7 +506,7 @@ int StarterRng::autolevel_on_route1(
         switch (ret2){
         case BattleResult::opponentfainted:
             env.log("Opponent fainted.");
-            evyield.speed++; // always rattata or pidgey
+            evyield.speed++; //  always rattata or pidgey
             leftright = !leftright;
 
             context.wait_for_all_requests();
@@ -538,7 +538,7 @@ int StarterRng::autolevel_on_route1(
             }
         case BattleResult::playerfainted:
             env.log("Pokemon fainted. Mashing B through dialogues...");
-            pbf_mash_button(context, BUTTON_B, 30s); // skip through a few transitions and lots of dialogue
+            pbf_mash_button(context, BUTTON_B, 30s); //  skip through a few transitions and lots of dialogue
             failed = walk_to_route1_from_home(env, context);
             if (failed){
                 return -1;
@@ -598,7 +598,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
     const int16_t GENDER_THRESHOLD = STATS.gender_threshold;
     const BaseStats& BASE_STATS = STATS.base_stats;
 
-    static const int64_t FIXED_SEED_OFFSET = -845; // milliseconds, approximate
+    static const int64_t FIXED_SEED_OFFSET = -845; //  milliseconds, approximate
 
     static const uint64_t CONTINUE_SCREEN_FRAMES = 200;
 
@@ -722,7 +722,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             break;
         }
 
-        // Stage 1: initial search -- starter received
+        //  Stage 1: initial search -- starter received
         AdvObservedPokemon pokemon = read_summary(env.console, context, LANGUAGE, SPECIES_LIST);
         pokemon.level[0] = 5;
         AdvRngFilters filters = observation_to_filters(pokemon, BASE_STATS);
@@ -740,7 +740,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             continue;
         }
 
-        // Stage 2: first search update -- post-rival-battle
+        //  Stage 2: first search update -- post-rival-battle
         bool failed = walk_to_rival_battle(env, context);
         if (failed){
             update_history(
@@ -748,7 +748,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 MAX_HISTORY_LENGTH, calibrations, search_hits, 1, 2, true
             );
             stats.errors++;
-            continue; // reset game
+            continue; //  reset game
         }
 
         failed = auto_battle_rival(env, context, pokemon, filters, BASE_STATS);
@@ -758,7 +758,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 MAX_HISTORY_LENGTH, calibrations, search_hits, 1, 2, true
             );
             stats.errors++;
-            continue; // reset game
+            continue; //  reset game
         }
         if (pokemon.level.size() > 1){
             search_hits = get_search_results(env.console, searcher, filters, SEED_VALUES, ADVANCES, advances_radius, GENDER_THRESHOLD);
@@ -775,7 +775,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             }
         }
 
-        // Stage 3: subsequent search updates -- leveling up from wild encounters
+        //  Stage 3: subsequent search updates -- leveling up from wild encounters
         failed = walk_to_route1_from_lab(env, context);
         if (failed){
             update_history(
@@ -783,7 +783,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 MAX_HISTORY_LENGTH, calibrations, search_hits, 1, 2, true
             );
             stats.errors++;
-            continue; // reset game
+            continue; //  reset game
         }
 
         auto num_levels = pokemon.level.size();
@@ -830,7 +830,7 @@ void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 }
             }
             
-            // force the search to finish after enough level-ups 
+            //  force the search to finish after enough level-ups 
             if (pokemon.level.size() > num_levels){
                 num_levels = pokemon.level.size();
                 search_hits = get_search_results(env.console, searcher, filters, SEED_VALUES, ADVANCES, advances_radius, GENDER_THRESHOLD);

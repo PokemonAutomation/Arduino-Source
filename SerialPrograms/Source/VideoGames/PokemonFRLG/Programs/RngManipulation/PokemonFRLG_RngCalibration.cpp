@@ -160,9 +160,9 @@ RngTimings prepare_timings(
 
     uint64_t TEACHY_ADVANCES = 0;
 
-    uint64_t TEACHY_TV_BUFFER = safari_zone ? 20000 : 12000; // Safari zone targets need extra time to walk to the right position
+    uint64_t TEACHY_TV_BUFFER = safari_zone ? 20000 : 12000; //  Safari zone targets need extra time to walk to the right position
 
-    bool should_use_teachy_tv = USE_TEACHY_TV && (modified_ingame_advances > TEACHY_TV_BUFFER); // don't use Teachy TV for short in-game advance targets
+    bool should_use_teachy_tv = USE_TEACHY_TV && (modified_ingame_advances > TEACHY_TV_BUFFER); //  don't use Teachy TV for short in-game advance targets
     if (should_use_teachy_tv){
         TEACHY_ADVANCES = uint64_t((int)std::floor((modified_ingame_advances - TEACHY_TV_BUFFER + 7500) / 313) * 313);
     }
@@ -319,7 +319,7 @@ bool ranges_are_valid(IvRanges ivs){
     );
 }
 
-// reading raw stats is more reliable than reading the level
+//  reading raw stats is more reliable than reading the level
 bool validate_level(
     AdvRngFilters& filters, 
     AdvObservedPokemon& pokemon, 
@@ -362,7 +362,7 @@ bool validate_level(
         filters = observation_to_filters(pokemon, BASE_STATS, filters.method);
         return true;
     }
-    // no unambiguous level was found: leave the caller's state as it was found
+    //  no unambiguous level was found: leave the caller's state as it was found
     pokemon.level[0] = original_level;
     filters = original_filters;
     return false;
@@ -400,14 +400,14 @@ void update_filters(
         if (!ranges_are_valid(new_filters.ivs)){
             IvRanges new_stat_ivs = calc_iv_ranges(BASE_STATS, pokemon.level.back(), pokemon.evs.back(), pokemon.stats.back(), nature_to_adjustment(pokemon.nature));
             if (!ranges_are_valid(new_stat_ivs)){
-                // the newest reading is impossible on its own. 
-                // don't keep it
+                //  the newest reading is impossible on its own. 
+                //  don't keep it
                 pokemon.level.pop_back();
                 pokemon.stats.pop_back();
                 pokemon.evs.pop_back();
             }else{
-                // the newest reading is self-consistent but conflicts with an older one.
-                // discard the oldest reading until things are consistent again
+                //  the newest reading is self-consistent but conflicts with an older one.
+                //  discard the oldest reading until things are consistent again
                 pokemon.level.erase(pokemon.level.begin());
                 pokemon.stats.erase(pokemon.stats.begin());
                 pokemon.evs.erase(pokemon.evs.begin());
@@ -512,11 +512,11 @@ RngCalibrations get_calibrations(
         int64_t prev_advance_miss = int64_t(prev_hit.advance) - int64_t(advances);
 
         if (prev_advance_miss == 0){
-            // don't change anything if the advance target has been hit
+            //  don't change anything if the advance target has been hit
             calibrations.csf_offset = prev_csf_offset;
             calibrations.ingame_offset = prev_ingame_offset;
         }else if (std::abs(prev_advance_miss) < 2){
-            // when very close, take the previous calibration and bump the CSF in the right direction
+            //  when very close, take the previous calibration and bump the CSF in the right direction
             if (prev_advance_miss > 0){
                 calibrations.csf_offset = prev_csf_offset - 0.5;
             }else{
@@ -525,13 +525,13 @@ RngCalibrations get_calibrations(
             calibrations.csf_offset = fmod(calibrations.csf_offset, 2);
             calibrations.ingame_offset = get_advances_calibration(history, advances) - calibrations.csf_offset;
         }else if(csf_first){
-            // adjust the csf, putting anything beyond +/-2 frames into the in-game calibration
+            //  adjust the csf, putting anything beyond +/-2 frames into the in-game calibration
             double new_advances_calibration = get_advances_calibration(history, advances);
             double total_diff = new_advances_calibration - prev_ingame_offset - prev_csf_offset;
             calibrations.csf_offset = fmod(prev_csf_offset + total_diff, 2);
             calibrations.ingame_offset = new_advances_calibration - calibrations.csf_offset;
         }else{
-            // only adjust the in-game offset
+            //  only adjust the in-game offset
             calibrations.csf_offset = prev_csf_offset;
             calibrations.ingame_offset = get_advances_calibration(history, advances) - prev_csf_offset;
         }
@@ -561,14 +561,14 @@ bool update_history(
         return false;
     }
     
-    std::vector<int64_t> uncal_advances; // hit advance - calibrations
+    std::vector<int64_t> uncal_advances; //  hit advance - calibrations
     std::vector<AdvRngState> hits;
     for(auto hit : search_hits){
         uncal_advances.emplace_back(int64_t(std::round(hit.advance - calibrations.csf_offset - calibrations.ingame_offset)));
         hits.emplace_back(hit);
     }
     
-    // get unique advances from new search results
+    //  get unique advances from new search results
     std::sort(uncal_advances.begin(), uncal_advances.end());
     std::vector<int64_t>::iterator iter;
     iter = std::unique(uncal_advances.begin(), uncal_advances.begin() + uncal_advances.size());
@@ -581,7 +581,7 @@ bool update_history(
     if (uncal_advances.size() == 1){
         mode = uncal_advances[0];
     }else{        
-        // check advance history for repeated values
+        //  check advance history for repeated values
         std::vector<uint64_t> counts;
         uint64_t best = 0;
         bool tie = false;
@@ -593,7 +593,7 @@ bool update_history(
                 for (auto& state : res){
                     if (std::abs(int64_t(std::round(state.advance - cals.csf_offset - cals.ingame_offset)) - uadv) <= advance_radius){
                         count++;
-                        break; // only count one possible hit from each attempt
+                        break; //  only count one possible hit from each attempt
                     }
                 }
             }
@@ -612,7 +612,7 @@ bool update_history(
         }
     }
     
-    // add the closest possibility to the advances mode for each attempt to the calibration history
+    //  add the closest possibility to the advances mode for each attempt to the calibration history
     console.log("Hits from previous " + std::to_string(uncertain_history.results.size()) + " attempt(s): ");
     for (size_t i=0; i<uncertain_history.results.size(); i++){
         auto& cals = uncertain_history.calibrations[i];

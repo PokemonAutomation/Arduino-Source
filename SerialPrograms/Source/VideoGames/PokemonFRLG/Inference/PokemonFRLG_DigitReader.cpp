@@ -11,7 +11,7 @@
 #include <optional>
 #include <string>
 #include <opencv2/imgproc.hpp>
-#include "Common/Cpp/Color.h" // needed for COLOR_RED, COLOR_ORANGE
+#include "Common/Cpp/Color.h" //  needed for COLOR_RED, COLOR_ORANGE
 #include "Common/Cpp/Concurrency/Mutex.h"
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Logging/AbstractLogger.h"
@@ -36,13 +36,13 @@ namespace NintendoSwitch{
 namespace PokemonFRLG{
 
 // ---------------------------------------------------------------------------
-// Template store: loads 10 digit matchers from a resource sub-directory.
-// Results are cached in a static map keyed by template type. Several threads
-// can read digits at the same time, so a lock guards the map.
-// Supports:
-// - StatBox (yellow stat boxes): PokemonFRLG/Digits/
-// - LevelBox (lilac level box): PokemonFRLG/LevelDigits/
-// - DialogBox (white dialog box): PokemonFRLG/DialogDigits/
+//  Template store: loads 10 digit matchers from a resource sub-directory.
+//  Results are cached in a static map keyed by template type. Several threads
+//  can read digits at the same time, so a lock guards the map.
+//  Supports:
+//    - StatBox (yellow stat boxes): PokemonFRLG/Digits/
+//    - LevelBox (lilac level box): PokemonFRLG/LevelDigits/
+//    - DialogBox (white dialog box): PokemonFRLG/DialogDigits/
 // ---------------------------------------------------------------------------
 
 static std::string get_template_path(DigitTemplateType type){
@@ -59,7 +59,7 @@ static std::string get_template_path(DigitTemplateType type){
 }
 
 struct DigitTemplates{
-    // matchers[d] is the matcher for digit d (0-9), or nullptr if missing.
+    //  matchers[d] is the matcher for digit d (0-9), or nullptr if missing.
     std::array<std::unique_ptr<ImageMatch::ExactImageMatcher>, 10> matchers;
     bool any_loaded = false;
 
@@ -76,7 +76,7 @@ struct DigitTemplates{
                     any_loaded = true;
                 }
             }catch (...){
-                // Template image missing - slot stays nullptr.
+                //  Template image missing - slot stays nullptr.
             }
         }
         if (!any_loaded){
@@ -105,7 +105,7 @@ struct DigitTemplates{
     }
 };
 
-// Shrink a digit's bounding box down to the glyph itself.
+//  Shrink a digit's bounding box down to the glyph itself.
 static ImagePixelBox tighten_to_glyph(const ImageViewRGB32& region, const ImagePixelBox& box){
     const size_t PADDING = 1;
 
@@ -156,16 +156,16 @@ static ImagePixelBox tighten_to_glyph(const ImageViewRGB32& region, const ImageP
     );
 }
 
-// Return the brightness that separates the digits from the background in `image`.
-// Return std::nullopt if `image` has no digits.
+//  Return the brightness that separates the digits from the background in `image`.
+//  Return std::nullopt if `image` has no digits.
 //
-// - Background brightness is defined as the median brightness of the 1-pixel wide
-//   `image` border. It is relatively bright.
-// - Digits brightness is defined as the 5th percentile brightness of all pixels.
-//   It is relatively dark.
-// The cutoff is 70% of the way from the digits to the background. 
-// If the digits are less than a fifth darker than the background, the region has no
-// digits.
+//    - Background brightness is defined as the median brightness of the 1-pixel wide
+//      `image` border. It is relatively bright.
+//    - Digits brightness is defined as the 5th percentile brightness of all pixels.
+//      It is relatively dark.
+//  The cutoff is 70% of the way from the digits to the background. 
+//  If the digits are less than a fifth darker than the background, the region has no
+//  digits.
 static std::optional<uint32_t> digit_cutoff(Logger& logger, const ImageViewRGB32& image){
     const uint32_t background = image_border_brightest_channel_histogram(image).percentile(0.5);
     const uint32_t digit = image_brightest_channel_histogram(image).percentile(0.05);
@@ -182,7 +182,7 @@ static std::optional<uint32_t> digit_cutoff(Logger& logger, const ImageViewRGB32
 }
 
 // ---------------------------------------------------------------------------
-// Main function
+//  Main function
 // ---------------------------------------------------------------------------
 int read_digits_waterfill_template(
     Logger& logger,
@@ -200,10 +200,10 @@ int read_digits_waterfill_template(
     }
 
     // ------------------------------------------------------------------
-    // Step 1: Gaussian blur on the NATIVE resolution image.
-    //   The GBA pixel font has 1-pixel gaps between segments.
-    //   A 5x5 kernel applied twice bridges those gaps so that waterfill
-    //   sees each digit as a single connected component.
+    //  Step 1: Gaussian blur on the NATIVE resolution image.
+    //  The GBA pixel font has 1-pixel gaps between segments.
+    //  A 5x5 kernel applied twice bridges those gaps so that waterfill
+    //  sees each digit as a single connected component.
     // ------------------------------------------------------------------
     cv::Mat src = to_OpenCV_ref(stat_region);
     cv::Mat blurred;
@@ -215,8 +215,8 @@ int read_digits_waterfill_template(
     blurred.copyTo(to_OpenCV_ref(blurred_img));
 
     // ------------------------------------------------------------------
-    // Step 2: Binarise the blurred image.
-    //   Pixels where ALL channels <= cutoff become 1 (foreground).
+    //  Step 2: Binarise the blurred image.
+    //  Pixels where ALL channels <= cutoff become 1 (foreground).
     // ------------------------------------------------------------------
     const std::optional<uint32_t> cutoff = digit_cutoff(logger, blurred_img);
     if (!cutoff){
@@ -227,23 +227,23 @@ int read_digits_waterfill_template(
         compress_rgb32_to_binary_range(blurred_img, 0xff000000u, cutoff_color);
 
     // ------------------------------------------------------------------
-    // Step 3: Waterfill - find connected dark blobs (individual digits).
-    //   Minimum area of 4 pixels to discard lone noise specks.
-    //   Sort blobs left-to-right by their left edge (min_x).
+    //  Step 3: Waterfill - find connected dark blobs (individual digits).
+    //  Minimum area of 4 pixels to discard lone noise specks.
+    //  Sort blobs left-to-right by their left edge (min_x).
     // ------------------------------------------------------------------
     const size_t min_area = 4;
-    std::map<size_t, WaterfillObject> blobs; // key = min_x, auto-sorted L->R
+    std::map<size_t, WaterfillObject> blobs; //  key = min_x, auto-sorted L->R
     {
         std::unique_ptr<WaterfillSession> session = make_WaterfillSession(matrix);
         auto iter = session->make_iterator(min_area);
         WaterfillObject obj;
         while (blobs.size() < 8 && iter->find_next(obj, false)){
-            // Require at least 5px wide AND 15px tall to discard noise fragments.
+            //  Require at least 5px wide AND 15px tall to discard noise fragments.
             if (obj.max_x - obj.min_x < 5 || obj.max_y - obj.min_y < 15){
                 continue;
             }
-            // Use min_x as key so the map is automatically sorted left-to-right.
-            // If two blobs share an identical min_x, bump the key slightly.
+            //  Use min_x as key so the map is automatically sorted left-to-right.
+            //  If two blobs share an identical min_x, bump the key slightly.
             size_t key = obj.min_x;
             while (blobs.count(key)){
                 ++key;
@@ -258,9 +258,9 @@ int read_digits_waterfill_template(
     }
 
     // ------------------------------------------------------------------
-    // Step 4: For each blob, crop the UNBLURRED original stat_region to
-    //   the blob's bounding box, then template-match against all 10 digit
-    //   templates using ExactImageMatcher::rmsd(). Pick the lowest RMSD.
+    //  Step 4: For each blob, crop the UNBLURRED original stat_region to
+    //  the blob's bounding box, then template-match against all 10 digit
+    //  templates using ExactImageMatcher::rmsd(). Pick the lowest RMSD.
     // ------------------------------------------------------------------
     const DigitTemplates& templates = DigitTemplates::get(template_type);
     std::string result_str;
@@ -271,9 +271,9 @@ int read_digits_waterfill_template(
         size_t width = obj.max_x - obj.min_x;
         size_t height = obj.max_y - obj.min_y;
 
-        // GBA font digits are typically narrower than they are tall (aspect ~0.6).
-        // If the blob's width is wider than expected for a single digit, it's a
-        // merged blob.
+        //  GBA font digits are typically narrower than they are tall (aspect ~0.6).
+        //  If the blob's width is wider than expected for a single digit, it's a
+        //  merged blob.
         int expected_digits = int(std::ceil((double)width / height / 0.6 - 0.5));
         if (expected_digits < 1){
             expected_digits = 1;
@@ -286,7 +286,7 @@ int read_digits_waterfill_template(
             size_t max_x = (i == expected_digits - 1) ? obj.max_x : obj.min_x + (i + 1) * split_w;
 
             // Crop the unblurred region to the split bounding box,
-            // shrink to the glyph so a captured drop shadow doesn't cause an offset
+            //  shrink to the glyph so a captured drop shadow doesn't cause an offset
             ImagePixelBox bbox = tighten_to_glyph(
                 stat_region, ImagePixelBox(min_x, obj.min_y, max_x, obj.max_y)
             );
@@ -296,8 +296,8 @@ int read_digits_waterfill_template(
                 crop.save("DebugDumps/" + dump_prefix + "_x" + std::to_string(min_x) + "_split_raw.png");
             }
 
-            // Compute RMSD against each digit template; pick the minimum.
-            // If no templates are loaded (extraction mode), skip matching entirely.
+            //  Compute RMSD against each digit template; pick the minimum.
+            //  If no templates are loaded (extraction mode), skip matching entirely.
             double best_rmsd = 9999.0;
             int best_digit = -1;
             if (templates.any_loaded){
@@ -313,7 +313,7 @@ int read_digits_waterfill_template(
             }
 
             if (best_rmsd > rmsd_threshold){
-                // Always save the raw crop for user inspection / template extraction.
+                //  Always save the raw crop for user inspection / template extraction.
                 if (save_debug_images){
                     crop.save(
                         "DebugDumps/" + dump_prefix + "_x" + std::to_string(min_x) + "_raw.png"
@@ -334,7 +334,7 @@ int read_digits_waterfill_template(
                 " (RMSD=" + std::to_string(best_rmsd) + ")",
                 LogLevel::Debug
             );
-            // Save crop with prefix so level and stat crops are distinguishable.
+            //  Save crop with prefix so level and stat crops are distinguishable.
             if (save_debug_images){
                 crop.save(
                     "DebugDumps/" + dump_prefix + "_x" + std::to_string(min_x) +
@@ -358,7 +358,7 @@ int read_digits_waterfill_template(
     return number;
 }
 
-} // namespace PokemonFRLG
-} // namespace NintendoSwitch
-} // namespace PokemonAutomation
+} //  namespace PokemonFRLG
+} //  namespace NintendoSwitch
+} //  namespace PokemonAutomation
 

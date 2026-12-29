@@ -21,7 +21,7 @@ using namespace Pokemon;
 namespace{
 
 // Unown forms are not in the name database, 
-// so add their form for clarity
+//  so add their form for clarity
 std::string species_display_name(const std::string& slug){
     if (slug.rfind("unown-", 0) == 0 && slug.size() > 6){
         char form = char(toupper((unsigned char)slug[6]));
@@ -39,7 +39,7 @@ std::string ivs_to_string(const AdvIVs& ivs){
             std::to_string(ivs.speed);
 }
 
-} // namespace
+} //  namespace
 
 SidHelperDisplay::SidHelperDisplay()
     : GroupOption("TID/SID Results", LockMode::READ_ONLY)

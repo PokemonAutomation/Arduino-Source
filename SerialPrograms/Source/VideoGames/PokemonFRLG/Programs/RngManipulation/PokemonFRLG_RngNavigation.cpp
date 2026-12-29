@@ -41,13 +41,13 @@ namespace PokemonFRLG{
 using namespace Pokemon;
 
 void go_to_summary(ConsoleHandle& console, ProControllerContext& context, int from_last, StartMenuContext menu_context){
-    // navigate to the specified party slot
+    //  navigate to the specified party slot
     open_party_menu_from_overworld(console, context, menu_context);
     for (int i=0; i<(2+from_last); i++){
         pbf_move_left_joystick(context, {0, +1}, 200ms, 300ms);
     }
 
-    // open summary
+    //  open summary
     SummaryWatcher summary_open(COLOR_RED);
     context.wait_for_all_requests();
     int ret = run_until<ProControllerContext>(
@@ -80,7 +80,7 @@ AdvObservedPokemon read_summary(
     ConsoleHandle& console, ProControllerContext& context, 
     const Language& language, std::set<std::string> species
 ){
-    // read stats
+    //  read stats
     PokemonFRLG_Stats stats;
     StatsReader reader(COLOR_RED);
 
@@ -112,7 +112,7 @@ AdvObservedPokemon read_summary(
     VideoSnapshot screen2 = console.video().snapshot();
     reader.read_page2(console.logger(), language, screen2, stats);
 
-    // Match the ability read against the species' abilities to get its slot.
+    //  Match the ability read against the species' abilities to get its slot.
     std::vector<std::string> species_abilities;
     if (!stats.name.empty()){
         const RngStats* species_stats = frlg_rng_stats().get_nothrow(stats.name);
@@ -155,7 +155,7 @@ AdvObservedPokemon read_summary(
         break;
     }
     
-    // Unown forms all share one name, so only the sprite can tell them apart.
+    //  Unown forms all share one name, so only the sprite can tell them apart.
     const bool unown = stats.name.rfind("unown", 0) == 0;
     if (
            stats.name.empty()
@@ -214,7 +214,7 @@ bool use_rare_candy(
         pbf_move_left_joystick(context, {0, +1}, 200ms, 300ms);
     }
 
-    // use rare candy and watch for the party screen
+    //  use rare candy and watch for the party screen
     PartyMenuWatcher party_menu(COLOR_RED);
     context.wait_for_all_requests();
     int ret = run_until<ProControllerContext>(
@@ -232,7 +232,7 @@ bool use_rare_candy(
     }
 
     // select the last party slot (unknown how full the party is, so we can't detect a particular slot)
-    // only needed on the first use
+    //  only needed on the first use
     if (first){
         context.wait_for_all_requests();
         for (int i=0; i<(2+from_last); i++){
@@ -240,7 +240,7 @@ bool use_rare_candy(
         }
     }
 
-    // watch for level up stats
+    //  watch for level up stats
     PartyLevelUpWatcher level_up(COLOR_RED, PartyLevelUpDialog::stats, language);
     context.wait_for_all_requests();
     int ret2 = run_until<ProControllerContext>(
@@ -266,7 +266,7 @@ bool use_rare_candy(
     StatReads statreads = reader.read_stats(console.logger(), screen);    
 
     // try to exit the party menu before using the BattleDialogueWatcher,
-    // since the fading party screen can trigger it.
+    //  since the fading party screen can trigger it.
     pbf_press_button(context, BUTTON_B, 200ms, 1800ms);
 
     update_filters(filters, pokemon, statreads, {}, base_stats, method);
@@ -299,7 +299,7 @@ bool use_rare_candy(
             return false;
         case 1:
             console.log("Move learn opportunity detected.");
-            // don't learn move
+            //  don't learn move
             pbf_press_button(context, BUTTON_B, 200ms, 1800ms);
             pbf_press_button(context, BUTTON_A, 200ms, 2800ms);
             continue;
@@ -315,8 +315,8 @@ bool use_rare_candy(
 }
 
 void hatch_togepi_egg(ConsoleHandle& console, ProControllerContext& context){
-    // assumes the player is already on a bike and that the nearby trainer has been defeated
-    // cycle to the right
+    //  assumes the player is already on a bike and that the nearby trainer has been defeated
+    //  cycle to the right
     pbf_move_left_joystick(context, {+1, 0}, 1000ms, 200ms);
     pbf_move_left_joystick(context, {-1, 0}, 100ms, 500ms);
     WhiteDialogWatcher egg_dialog(COLOR_RED);
@@ -326,7 +326,7 @@ void hatch_togepi_egg(ConsoleHandle& console, ProControllerContext& context){
     int ret = run_until<ProControllerContext>(
         console, context,
         [deadline](ProControllerContext& context){
-            // cycle back and forth
+            //  cycle back and forth
             while (current_time() < deadline){
                 pbf_move_left_joystick(context, {-1, 0}, 400ms, 0ms);
                 pbf_move_left_joystick(context, {+1, 0}, 400ms, 0ms); 
@@ -342,13 +342,13 @@ void hatch_togepi_egg(ConsoleHandle& console, ProControllerContext& context){
         );
     }
 
-    // watch hatching animation and decline nickname
+    //  watch hatching animation and decline nickname
     pbf_mash_button(context, BUTTON_B, 15000ms);
     context.wait_for_all_requests();
 }
 
 void hatch_daycare_egg(ConsoleHandle& console, ProControllerContext& context){
-    // assumes the player is already on a bike
+    //  assumes the player is already on a bike
     pbf_move_left_joystick(context, {-1, 0}, 1000ms, 500ms);
     pbf_move_left_joystick(context, {+1, 0}, 60ms, 440ms);
     WhiteDialogWatcher egg_dialog(COLOR_RED);
@@ -358,7 +358,7 @@ void hatch_daycare_egg(ConsoleHandle& console, ProControllerContext& context){
     int ret = run_until<ProControllerContext>(
         console, context,
         [deadline](ProControllerContext& context){
-            // cycle back and forth
+            //  cycle back and forth
             while (current_time() < deadline){
                 pbf_move_left_joystick(context, {+1, 0}, 1700ms, 30ms);
                 pbf_move_left_joystick(context, {-1, 0}, 1700ms, 30ms); 
@@ -374,22 +374,22 @@ void hatch_daycare_egg(ConsoleHandle& console, ProControllerContext& context){
         );
     }
 
-    // watch hatching animation and decline nickname
+    //  watch hatching animation and decline nickname
     pbf_mash_button(context, BUTTON_B, 15000ms);
     context.wait_for_all_requests();
 }
 
 
 void travel_from_celio_to_kanto(ConsoleHandle& console, ProControllerContext& context){
-    // assumes the player is standing on Celio's left (west) side
+    //  assumes the player is standing on Celio's left (west) side
     pbf_move_left_joystick(context, {-1, 0}, 1280ms, 300ms);
     leave_pokecenter(console, context);
-    // walk down to the One Island sign
+    //  walk down to the One Island sign
     WhiteDialogWatcher dialog_detected(COLOR_RED);
     int ret = run_until<ProControllerContext>(
         console, context,
         [](ProControllerContext& context){
-            // walk down
+            //  walk down
             pbf_move_left_joystick(context, {0, -1}, 15000ms, 0ms);
 
         },
@@ -403,7 +403,7 @@ void travel_from_celio_to_kanto(ConsoleHandle& console, ProControllerContext& co
         ); 
     }
 
-    // walk to the ferry and take it to Vermilion
+    //  walk to the ferry and take it to Vermilion
     pbf_wait(context, 500ms);
     pbf_move_left_joystick(context, {-1, 0 }, 430ms, 300ms);
 
@@ -411,7 +411,7 @@ void travel_from_celio_to_kanto(ConsoleHandle& console, ProControllerContext& co
     int ret2 = run_until<ProControllerContext>(
         console, context,
         [](ProControllerContext& context){
-            // walk down to the sailor and initiate dialog
+            //  walk down to the sailor and initiate dialog
             ssf_press_left_joystick(context, {0, -1}, 0ms, 20000ms);
             ssf_mash1_button(context, BUTTON_A, 20000ms);
         },
@@ -430,7 +430,7 @@ void travel_from_celio_to_kanto(ConsoleHandle& console, ProControllerContext& co
     int ret3 = run_until<ProControllerContext>(
         console, context,
         [](ProControllerContext& context){
-            // select vermilion (default option) and take ferry
+            //  select vermilion (default option) and take ferry
             pbf_mash_button(context, BUTTON_A, 20000ms);
         },
         { black_screen }
@@ -443,7 +443,7 @@ void travel_from_celio_to_kanto(ConsoleHandle& console, ProControllerContext& co
         );
     }
 
-    // fly to pewter city
+    //  fly to pewter city
     pbf_wait(context, 6000ms);
     context.wait_for_all_requests();
     console.log("Arrived at the Vermilion docks.");
@@ -453,7 +453,7 @@ void travel_to_route1(ConsoleHandle& console, ProControllerContext& context){
     open_fly_map_from_overworld(console, context);
     fly_from_kanto_map(console, context, KantoFlyLocation::pallettown);
 
-    // walk to the boundary of route 1
+    //  walk to the boundary of route 1
     pbf_move_left_joystick(context, {+1, 0}, 1370ms, 300ms);
     pbf_move_left_joystick(context, {0, +1}, 1450ms, 300ms);
     pbf_move_left_joystick(context, {+1, 0}, 300ms,  300ms);
@@ -466,7 +466,7 @@ void travel_to_route1(ConsoleHandle& console, ProControllerContext& context){
 
 void use_repel(ConsoleHandle& console, ProControllerContext& context){
     open_bag_from_overworld(console, context);
-    // move back to the Items pocket in case Teachy TV was used
+    //  move back to the Items pocket in case Teachy TV was used
     pbf_move_left_joystick(context, {-1, 0}, 500ms, 500ms);
     pbf_move_left_joystick(context, {-1, 0}, 500ms, 500ms);
     // Repel is required to be in the 2nd position (Rare Candy is first)
@@ -476,7 +476,7 @@ void use_repel(ConsoleHandle& console, ProControllerContext& context){
     pbf_wait(context, 500ms);
     pbf_move_left_joystick(context, {0, -1}, 200ms, 300ms);
     pbf_mash_button(context, BUTTON_A, 2000ms);
-    // exit to overworld
+    //  exit to overworld
     pbf_mash_button(context, BUTTON_B, 5000ms);
     context.wait_for_all_requests();
     console.log("Used Repel.");
@@ -545,7 +545,7 @@ int encounter_roamer(
                 continue;
             }
 
-            return ret; // 0
+            return ret; //  0
         }
     }
 }
@@ -639,9 +639,9 @@ void use_max_repel(ConsoleHandle& console, ProControllerContext& context){
 
 void daycare_steps(ConsoleHandle& console, ProControllerContext& context){
     console.log("Taking 250 steps...");
-    // walk down to the south wall
+    //  walk down to the south wall
     pbf_move_left_joystick(context, {0, -1}, 930ms, 570ms);
-    // walk to the southeast corner
+    //  walk to the southeast corner
     pbf_move_left_joystick(context, {+1, 0}, 2500ms, 300ms);
 
     WhiteDialogWatcher repel_over(COLOR_RED);
@@ -668,7 +668,7 @@ void daycare_steps(ConsoleHandle& console, ProControllerContext& context){
     console.log("Max Repel wore off. Taking 4 more steps...");
     pbf_mash_button(context, BUTTON_B, 1000ms);
 
-    // take 4 steps to the left
+    //  take 4 steps to the left
     pbf_move_left_joystick(context, {-1, 0}, 200ms, 720ms);
     pbf_move_left_joystick(context, {-1, 0}, 30ms, 720ms);
     pbf_move_left_joystick(context, {-1, 0}, 30ms, 720ms);
@@ -683,7 +683,7 @@ bool walk_from_daycare_to_pond(ConsoleHandle& console, ProControllerContext& con
     pbf_move_left_joystick(context, {+1, 0}, 2470ms, 300ms);
     pbf_move_left_joystick(context, {0, -1}, 380ms, 300ms);
 
-    // start surfing
+    //  start surfing
     WhiteDialogWatcher surf_dialog(COLOR_RED);
 
     context.wait_for_all_requests();
@@ -713,14 +713,14 @@ void walk_from_pond_to_daycare_man(ConsoleHandle& console, ProControllerContext&
 }
 
 bool smash_daycare_rock(ConsoleHandle& console, ProControllerContext& context){
-    // run to the smashable rock on the beach
+    //  run to the smashable rock on the beach
     ssf_press_button(context, BUTTON_B, 200ms, 6400ms);
     pbf_move_left_joystick(context, {-1, 0}, 1250ms, 200ms);
     pbf_move_left_joystick(context, {0, -1}, 1350ms, 200ms);
     pbf_move_left_joystick(context, {-1, 0}, 750ms,  200ms);
     pbf_move_left_joystick(context, {0, +1}, 2250ms, 300ms);
 
-    // smash rock
+    //  smash rock
     WhiteDialogWatcher rock_dialog(COLOR_RED);
     context.wait_for_all_requests();
     int ret = run_until<ProControllerContext>(
@@ -737,7 +737,7 @@ bool smash_daycare_rock(ConsoleHandle& console, ProControllerContext& context){
     pbf_mash_button(context, BUTTON_A, 2000ms);
     pbf_mash_button(context, BUTTON_B, 4000ms);
 
-    // run back to the day care man
+    //  run back to the day care man
     ssf_press_button(context, BUTTON_B, 200ms, 6750ms);
     pbf_move_left_joystick(context, {0, -1}, 2250ms, 200ms);
     pbf_move_left_joystick(context, {+1, 0}, 600ms,  200ms);
@@ -753,7 +753,7 @@ bool smash_daycare_rock(ConsoleHandle& console, ProControllerContext& context){
 void egg_pickup(ConsoleHandle& console, ProControllerContext& context){
     console.log("Picking up egg...");
 
-    // Clear the save dialogue, if it is open
+    //  Clear the save dialogue, if it is open
     WhiteDialogOverWatcher dialogue_cleared(COLOR_RED);
     context.wait_for_all_requests();
     int ret = run_until<ProControllerContext>(
@@ -771,7 +771,7 @@ void egg_pickup(ConsoleHandle& console, ProControllerContext& context){
         );
     }
 
-    // Talk to the daycare man and wait for the egg prompt.
+    //  Talk to the daycare man and wait for the egg prompt.
     SelectionDialogWatcher egg_prompt(COLOR_RED);
     context.wait_for_all_requests();
     ret = run_until<ProControllerContext>(
@@ -792,10 +792,10 @@ void egg_pickup(ConsoleHandle& console, ProControllerContext& context){
     }
     console.log("Egg selection dialogue detected. Taking the egg...");
 
-    // accept the egg
+    //  accept the egg
     pbf_mash_button(context, BUTTON_A, 1000ms);
 
-    // clear the rest of the dialogue
+    //  clear the rest of the dialogue
     WhiteDialogOverWatcher dialogue_over(COLOR_RED);
     context.wait_for_all_requests();
     ret = run_until<ProControllerContext>(
@@ -823,7 +823,7 @@ bool walk_from_daycare_man_to_pond(ConsoleHandle& console, ProControllerContext&
     pbf_move_left_joystick(context, {+1, 0}, 1340ms, 300ms);
     pbf_move_left_joystick(context, {0, -1}, 300ms, 300ms);
 
-    // start surfing
+    //  start surfing
     WhiteDialogWatcher surf_dialog(COLOR_RED);
 
     context.wait_for_all_requests();
@@ -860,7 +860,7 @@ std::string not_enough_free_slots_message(size_t party_size, size_t free_slots_n
     );
 }
 
-}  // namespace
+}   //  namespace
 
 void check_free_party_slots(
     ConsoleHandle& console,
@@ -889,7 +889,7 @@ void check_free_party_slots(
         throw UserSetupError(logger, not_enough_free_slots_message(party_size, free_slots_needed));
     }
     logger.log("Party has enough free slots.");
-    // Exit party menu and start menu back to the overworld.
+    //  Exit party menu and start menu back to the overworld.
     pbf_mash_button(context, BUTTON_B, 2000ms);
     context.wait_for_all_requests();
 }

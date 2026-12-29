@@ -132,7 +132,7 @@ StaticRng::StaticRng()
     , ADVANCES(
         "<b>Advances:</b><br>The total number of RNG advances for your target.",
         LockMode::LOCK_WHILE_RUNNING,
-        10000, 520, 1000000000 // default, min
+        10000, 520, 1000000000 //  default, min
     )
     , m_program_settings(
         "<font size=4><b>Program Settings</b></font>"
@@ -142,44 +142,44 @@ StaticRng::StaticRng()
         "<br>Opens the Teachy TV to quickly advance the RNG at 313x speed.<br>"
         "<i>Warning: can result in larger misses.</i>",
         LockMode::LOCK_WHILE_RUNNING,
-        false // default
+        false //  default
     )
     , SEED_RADIUS(
         "<b>Nearby Seed Radius:</b><br>"
         "The number of nearby seeds on each side of the target to search when identifying which seed was hit.",
         LockMode::LOCK_WHILE_RUNNING,
-        5, 1 // default, min
+        5, 1 //  default, min
     )
     , MAX_RESETS(
         "<b>Max Resets:</b>",
         LockMode::UNLOCK_WHILE_RUNNING,
-        50, 0 // default, min
+        50, 0 //  default, min
     )
     , MAX_RARE_CANDIES(
         "<b>Max Rare Candies:</b><br>"
         "The number of rare candies in your bag. Make sure these are at the top position of the bag.<br>"
         "Rare candies used during calibration will be restored after resetting.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        0, 0, 70 // default, min, max
+        0, 0, 70 //  default, min, max
     )
     , MAX_BALL_THROWS(
         "<b>Max Balls Thrown:</b><br>"
         "The number of " + STRING_POKEBALL + "s in your bag to attempt to throw. Make sure these are at the top position of the bag.<br>"
         "Balls thrown during calibration will be restored after resetting.",
         LockMode::UNLOCK_WHILE_RUNNING,
-        30, 1, 999 // default, min, max
+        30, 1, 999 //  default, min, max
     )
     , PROFILE(
         "<b>User Profile Position:</b><br>"
         "The position, from left to right, of the Switch profile with the FRLG save you'd like to use.<br>"
         "If this is set to 0, Switch 1 defaults to the last-used profile, while Switch 2 defaults to the first profile (position 1)",
         LockMode::LOCK_WHILE_RUNNING,
-        0, 0, 8 // default, min, max
+        0, 0, 8 //  default, min, max
     )
     , TAKE_VIDEO(
         "<b>Take Video:</b><br>Record a video when the shiny is found.", 
         LockMode::LOCK_WHILE_RUNNING, 
-        true // default
+        true //  default
     )
     , GO_HOME_WHEN_DONE(true)
     , NOTIFICATION_SHINY(
@@ -313,7 +313,7 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     const int16_t GENDER_THRESHOLD = STATS.gender_threshold;
     const BaseStats BASE_STATS = FORM_BASE_STATS.value_or(STATS.base_stats);
 
-    static const int64_t FIXED_SEED_OFFSET = -845; // milliseconds, approximate
+    static const int64_t FIXED_SEED_OFFSET = -845; //  milliseconds, approximate
     
     static const uint64_t CONTINUE_SCREEN_FRAMES = 200;
 
@@ -440,7 +440,7 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
             continue;
         }
 
-        // skip through dialogue after the Hypno battle
+        //  skip through dialogue after the Hypno battle
         if (TARGET == PokemonFRLG_RngTarget::hypno){
             pbf_mash_button(context, BUTTON_B, 15s);
         }

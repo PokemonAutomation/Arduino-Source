@@ -22,8 +22,8 @@ namespace NintendoSwitch{
 namespace PokemonFRLG{
 
 
-// The Party menu has a white box in the bottom right corner when a Pokemon is selected
-// The background around the edges is dark teal/navy
+//  The Party menu has a white box in the bottom right corner when a Pokemon is selected
+//  The background around the edges is dark teal/navy
 class PartySelectionDetector : public StaticScreenDetector{
 public:
     PartySelectionDetector(Color color);

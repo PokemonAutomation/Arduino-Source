@@ -83,7 +83,7 @@ private:
 };
 
 void add_tests_PartyEmptySlotDetector(UnitTestDatabase& database){
-    // Slot 1 is always occupied and is not supported by PartyEmptySlotDetector.
+    //  Slot 1 is always occupied and is not supported by PartyEmptySlotDetector.
     for (unsigned c = 1; c < 6; c++){
         PartySlot slot = static_cast<PartySlot>(c);
         for (unsigned occupied = 1; occupied <= 6; occupied++){

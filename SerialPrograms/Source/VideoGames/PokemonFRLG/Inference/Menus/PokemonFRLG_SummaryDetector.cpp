@@ -21,9 +21,9 @@ namespace NintendoSwitch{
 namespace PokemonFRLG{
 
 SummaryDetector::SummaryDetector(Color color)
-    : m_page_1_box(0.441235, 0.033869, 0.016889, 0.030754) //white
-    , m_page_2_box(0.509681, 0.035206, 0.014223, 0.026742) //blue
-    , m_page_3_box(0.577239, 0.039218, 0.012445, 0.021394) //blue
+    : m_page_1_box(0.441235, 0.033869, 0.016889, 0.030754) //  white
+    , m_page_2_box(0.509681, 0.035206, 0.014223, 0.026742) //  blue
+    , m_page_3_box(0.577239, 0.039218, 0.012445, 0.021394) //  blue
 {}
 void SummaryDetector::make_overlays(VideoOverlaySet& items) const{
     const BoxOption& GAME_BOX = GameSettings::instance().GAME_BOX;
@@ -47,9 +47,9 @@ bool SummaryDetector::detect(const ImageViewRGB32& screen){
 }
 
 SummaryPage2Detector::SummaryPage2Detector(Color color)
-    : m_page_1_box(0.441235, 0.033869, 0.016889, 0.030754) //tan
-    , m_page_2_box(0.509681, 0.035206, 0.014223, 0.026742) //white
-    , m_page_3_box(0.577239, 0.039218, 0.012445, 0.021394) //blue
+    : m_page_1_box(0.441235, 0.033869, 0.016889, 0.030754) //  tan
+    , m_page_2_box(0.509681, 0.035206, 0.014223, 0.026742) //  white
+    , m_page_3_box(0.577239, 0.039218, 0.012445, 0.021394) //  blue
 {}
 void SummaryPage2Detector::make_overlays(VideoOverlaySet& items) const{
     const BoxOption& GAME_BOX = GameSettings::instance().GAME_BOX;
@@ -73,9 +73,9 @@ bool SummaryPage2Detector::detect(const ImageViewRGB32& screen){
 }
 
 SummaryPage3Detector::SummaryPage3Detector(Color color)
-    : m_page_1_box(0.441235, 0.033869, 0.016889, 0.030754) //tan
-    , m_page_2_box(0.509681, 0.035206, 0.014223, 0.026742) //tan
-    , m_page_3_box(0.577239, 0.039218, 0.012445, 0.021394) //white
+    : m_page_1_box(0.441235, 0.033869, 0.016889, 0.030754) //  tan
+    , m_page_2_box(0.509681, 0.035206, 0.014223, 0.026742) //  tan
+    , m_page_3_box(0.577239, 0.039218, 0.012445, 0.021394) //  white
 {}
 void SummaryPage3Detector::make_overlays(VideoOverlaySet& items) const{
     const BoxOption& GAME_BOX = GameSettings::instance().GAME_BOX;

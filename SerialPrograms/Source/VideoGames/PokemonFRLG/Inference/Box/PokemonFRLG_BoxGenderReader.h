@@ -20,7 +20,7 @@ public:
     BoxGenderReader(Color color = COLOR_RED);
 
     void make_overlays(VideoOverlaySet& items) const;
-    // Genderless also covers an empty selection with no gender symbol.
+    //  Genderless also covers an empty selection with no gender symbol.
     Pokemon::StatsHuntGenderFilter read(const ImageViewRGB32& screen) const;
 
 private:

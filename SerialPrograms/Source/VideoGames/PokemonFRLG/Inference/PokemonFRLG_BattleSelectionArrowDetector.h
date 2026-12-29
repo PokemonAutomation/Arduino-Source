@@ -16,7 +16,7 @@ namespace NintendoSwitch{
 namespace PokemonFRLG{
 
 
-// The order of these enums matches the in-game layout (row-major, top-left to bottom-right).
+//  The order of these enums matches the in-game layout (row-major, top-left to bottom-right).
 const int BATTLE_MENU_OPTION_COUNT = 4;
 enum class BattleMenuOption{
     FIGHT,
@@ -33,7 +33,7 @@ enum class SafariBattleMenuOption{
     RUN,
 };
 
-// The four moves in the FIGHT move list, in the same row-major order.
+//  The four moves in the FIGHT move list, in the same row-major order.
 const int BATTLE_MOVE_OPTION_COUNT = 4;
 enum class BattleMoveOption{
     MOVE_1,     //  top left
@@ -91,7 +91,7 @@ public:
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
 
-    // This is not const so that detectors can save/cache state.
+    //  This is not const so that detectors can save/cache state.
     virtual bool detect(const ImageViewRGB32& screen) override;
 
 private:

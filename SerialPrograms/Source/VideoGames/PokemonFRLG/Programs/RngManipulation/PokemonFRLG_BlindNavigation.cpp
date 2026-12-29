@@ -20,28 +20,28 @@ namespace NintendoSwitch{
 namespace PokemonFRLG{
 
 // The fixed parts (ms) of the button press sequences for each target,
-// including the 4000ms spent loading the save and skipping the recap in load_game_after_delay().
-static const uint64_t STARTER_FIXED_DURATION        = 7200;     // 4000ms + 3000ms + 200ms
-static const uint64_t HITMON_FIXED_DURATION         = 4200;     // 4000ms + 200ms
+//  including the 4000ms spent loading the save and skipping the recap in load_game_after_delay().
+static const uint64_t STARTER_FIXED_DURATION        = 7200;     //  4000ms + 3000ms + 200ms
+static const uint64_t HITMON_FIXED_DURATION         = 4200;     //  4000ms + 200ms
 static const uint64_t EEVEE_FIXED_DURATION          = 4000;
-static const uint64_t FOSSIL_FIXED_DURATION         = 5700;     // 4000ms + 1500ms + 200ms
-static const uint64_t GAMECORNER_FIXED_DURATION     = 8200;     // 4000ms + 3000ms + (400ms * 5) + 200ms
-static const uint64_t TOGEPI_FIXED_DURATION         = 11700;    // 4000ms + 7500ms + 200ms
-static const uint64_t TOGEPI_FAST_FIXED_DURATION    = 5200;     // 4000ms + 500ms + 500ms + 200ms
+static const uint64_t FOSSIL_FIXED_DURATION         = 5700;     //  4000ms + 1500ms + 200ms
+static const uint64_t GAMECORNER_FIXED_DURATION     = 8200;     //  4000ms + 3000ms + (400ms * 5) + 200ms
+static const uint64_t TOGEPI_FIXED_DURATION         = 11700;    //  4000ms + 7500ms + 200ms
+static const uint64_t TOGEPI_FAST_FIXED_DURATION    = 5200;     //  4000ms + 500ms + 500ms + 200ms
 static const uint64_t EGG_HELD_FIXED_DURATION       = 4000;
-static const uint64_t EGG_PICKUP_FIXED_DURATION     = 12000;    // 4000ms + 500ms + 500ms + 6000ms + 1000ms
-static const uint64_t STATIC_FIXED_DURATION         = 5000;     // 4000ms + 1000ms
-static const uint64_t SNORLAX_FIXED_DURATION        = 15700;    // 4000ms + 1500ms + 10000ms + 200ms
-static const uint64_t MEWTWO_FIXED_DURATION         = 4200;     // 4000ms + 200ms
+static const uint64_t EGG_PICKUP_FIXED_DURATION     = 12000;    //  4000ms + 500ms + 500ms + 6000ms + 1000ms
+static const uint64_t STATIC_FIXED_DURATION         = 5000;     //  4000ms + 1000ms
+static const uint64_t SNORLAX_FIXED_DURATION        = 15700;    //  4000ms + 1500ms + 10000ms + 200ms
+static const uint64_t MEWTWO_FIXED_DURATION         = 4200;     //  4000ms + 200ms
 static const uint64_t HOOH_FIXED_DURATION           = 4000;
-static const uint64_t HYPNO_FIXED_DURATION          = 12700;    // 4000ms + 8500ms + 200ms
+static const uint64_t HYPNO_FIXED_DURATION          = 12700;    //  4000ms + 8500ms + 200ms
 static const uint64_t SWEET_SCENT_FIXED_DURATION    = 7400;
-static const uint64_t SAFARI_SWEET_SCENT_FIXED_DURATION = 7900; // there is an extra menu option at the top of the start menu
-static const uint64_t ROCK_SMASH_FIXED_DURATION     = 6500;     // 4000ms + 2000ms + 500ms
-static const uint64_t FISHING_FIXED_DURATION        = 4200;     // 4000ms + 200ms
-static const uint64_t FISHING_MAX_RNG_WAIT          = 1000;     // 50ms * 20. The random wait before casting comes out of the variable wait
+static const uint64_t SAFARI_SWEET_SCENT_FIXED_DURATION = 7900; //  there is an extra menu option at the top of the start menu
+static const uint64_t ROCK_SMASH_FIXED_DURATION     = 6500;     //  4000ms + 2000ms + 500ms
+static const uint64_t FISHING_FIXED_DURATION        = 4200;     //  4000ms + 200ms
+static const uint64_t FISHING_MAX_RNG_WAIT          = 1000;     //  50ms * 20. The random wait before casting comes out of the variable wait
 
-// The part of the in-game delay (ms) that is spent walking to each Safari Zone target.
+//  The part of the in-game delay (ms) that is spent walking to each Safari Zone target.
 static const uint64_t SAFARI_CENTER_WALK_DURATION   = 2170;
 static const uint64_t SAFARI_EAST_WALK_DURATION     = 17660;
 static const uint64_t SAFARI_NORTH_WALK_DURATION    = 18910;
@@ -49,15 +49,15 @@ static const uint64_t SAFARI_WEST_WALK_DURATION     = 32930;
 static const uint64_t SAFARI_SURF_WALK_DURATION     = 11800;
 static const uint64_t SAFARI_FISH_WALK_DURATION     = 5300;
 
-// The minimum delay (ms) before the final button press to avoid button press drops
+//  The minimum delay (ms) before the final button press to avoid button press drops
 static const uint64_t MIN_PRESS_GAP = 300;
 
-// frames, approximate
+//  frames, approximate
 static const int64_t DEFAULT_ADVANCES_OFFSET = 160;
 static const int64_t SWEET_SCENT_ADVANCES_OFFSET = -352;
 
 static uint64_t magikarp_fixed_duration(Language language){
-    uint64_t duration = 7200; // 4000ms + 3000ms + 200ms
+    uint64_t duration = 7200; //  4000ms + 3000ms + 200ms
     if (language == Language::French){
         duration -= 1500;
     }
@@ -68,7 +68,7 @@ static uint64_t magikarp_fixed_duration(Language language){
 }
 
 static uint64_t lapras_fixed_duration(Language language){
-    uint64_t duration = 7200; // 4000ms + 3000ms + 200ms
+    uint64_t duration = 7200; //  4000ms + 3000ms + 200ms
     if (language == Language::French){
         duration -= 1500;
     }
@@ -84,7 +84,7 @@ static uint64_t safari_zone_entrance_duration(Language language){
 }
 
 static uint64_t roamer_fixed_duration(Language language){
-    uint64_t duration = 26700; // 5500ms + 4*1500ms + 3500ms + 5500ms + 4*1500 + 200
+    uint64_t duration = 26700; //  5500ms + 4*1500ms + 3500ms + 5500ms + 4*1500 + 200
     if (language == Language::Japanese || language == Language::Italian){
         duration += 1500;
     }else if (language == Language::Spanish){
@@ -95,18 +95,18 @@ static uint64_t roamer_fixed_duration(Language language){
 
 
 void set_seed_after_delay(ProControllerContext& context, SeedButton seed_button, BlackoutButton extra_button, int64_t seed_delay, ConsoleType console_type){
-    // be warned: not tested with all console types
+    //  be warned: not tested with all console types
     switch (console_type){
     case ConsoleType::Switch1:
-        // Switch 1 enters the game a little bit earlier
+        //  Switch 1 enters the game a little bit earlier
         pbf_wait(context, 750ms);
         break;
     default:
         break;
     }
 
-    // wait on title screen for the specified delay    
-    // hold the "blackout" button starting from the black screen after the copyright text until getting to the continue screen
+    //  wait on title screen for the specified delay    
+    //  hold the "blackout" button starting from the black screen after the copyright text until getting to the continue screen
     if (extra_button != BlackoutButton::None){
         Button b_button;
         switch (extra_button){
@@ -119,16 +119,16 @@ void set_seed_after_delay(ProControllerContext& context, SeedButton seed_button,
         default:
             b_button = BUTTON_L;
         }
-        Milliseconds blackout_wait = 3800ms; // wait for the copyright text to disappear
+        Milliseconds blackout_wait = 3800ms; //  wait for the copyright text to disappear
         Milliseconds blackout_delay = std::chrono::milliseconds(seed_delay) - blackout_wait;
-        Milliseconds blackout_hold = 30000ms; // wait for leaves/flames to appear on the title screen. It's okay if this is held over the seed button press
+        Milliseconds blackout_hold = 30000ms; //  wait for leaves/flames to appear on the title screen. It's okay if this is held over the seed button press
         ssf_do_nothing(context, blackout_wait);
         ssf_press_button(context, b_button, blackout_delay, blackout_hold, 0ms);
     }else{
         pbf_wait(context, std::chrono::milliseconds(seed_delay));
     }
 
-    // hold the specified button for a few seconds through the transition to the Continue Screen
+    //  hold the specified button for a few seconds through the transition to the Continue Screen
     Button s_button;
     switch (seed_button){
     case SeedButton::A:
@@ -150,47 +150,47 @@ void set_seed_after_delay(ProControllerContext& context, SeedButton seed_button,
 void load_game_after_delay(ProControllerContext& context, uint64_t csf_delay){
     pbf_wait(context, std::chrono::milliseconds(csf_delay - 3000));
     pbf_press_button(context, BUTTON_A, 50ms, 1450ms);
-    // skip recap
+    //  skip recap
     pbf_press_button(context, BUTTON_B, 50ms, 2450ms);
-    // need to later subtract 4000ms from delay to hit desired number of advances
+    //  need to later subtract 4000ms from delay to hit desired number of advances
 }
 
 void wait_with_teachy_tv(ProControllerContext& context, uint64_t teachy_delay){
-    // open start menu -> bag -> key items -> Teachy TV -> use
+    //  open start menu -> bag -> key items -> Teachy TV -> use
     pbf_press_button(context, BUTTON_PLUS, 200ms, 300ms);
     pbf_move_left_joystick(context, {0, -1}, 200ms, 300ms);
     pbf_move_left_joystick(context, {0, -1}, 200ms, 300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 2300ms);
     pbf_move_left_joystick(context, {+1, 0}, 200ms, 2300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 300ms);
-    pbf_press_button(context, BUTTON_A, 200ms, 367ms); // the "static fuzz" that adds RNG advances doesn't kick in right away
+    pbf_press_button(context, BUTTON_A, 200ms, 367ms); //  the "static fuzz" that adds RNG advances doesn't kick in right away
     pbf_wait(context, std::chrono::milliseconds(teachy_delay));
-    // close teachy tv -> close bag -> reset start menu cursor position - > close start menu
+    //  close teachy tv -> close bag -> reset start menu cursor position - > close start menu
     pbf_press_button(context, BUTTON_B, 200ms, 2300ms);
     pbf_press_button(context, BUTTON_B, 200ms, 2300ms);
     pbf_move_left_joystick(context, {0, +1}, 200ms, 300ms);
     pbf_move_left_joystick(context, {0, +1}, 200ms, 300ms);
     pbf_press_button(context, BUTTON_B, 200ms, 300ms);
-    // total non-teachy delay duration: 14067ms
+    //  total non-teachy delay duration: 14067ms
 }
 
 
 void collect_starter_after_delay(ProControllerContext& context, uint64_t ingame_delay){
-    // Advance through starter dialogue and wait on "really quite energetic!"
+    //  Advance through starter dialogue and wait on "really quite energetic!"
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - STARTER_FIXED_DURATION));
     // Finish dialogue (hits the target advance)
     pbf_press_button(context, BUTTON_A, 200ms, 5800ms);
-    // Decline nickname
+    //  Decline nickname
     pbf_mash_button(context, BUTTON_B, 2500ms);
-    // Advance through rival choice
+    //  Advance through rival choice
     pbf_mash_button(context, BUTTON_B, 5000ms);
     context.wait_for_all_requests();
 }
 
 void collect_magikarp_after_delay(ProControllerContext& context, uint64_t ingame_delay, Language language){
-    // Advance through starter dialogue and wait on YES/NO
+    //  Advance through starter dialogue and wait on YES/NO
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     if (language != Language::French){
         pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
@@ -201,104 +201,104 @@ void collect_magikarp_after_delay(ProControllerContext& context, uint64_t ingame
     pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - magikarp_fixed_duration(language)));
     // Finish dialogue (hits the target advance)
     pbf_press_button(context, BUTTON_A, 200ms, 3800ms);
-    // Decline nickname
+    //  Decline nickname
     pbf_mash_button(context, BUTTON_B, 2000ms);
     context.wait_for_all_requests();
 }
 
 void collect_hitmon_after_delay(ProControllerContext& context, uint64_t ingame_delay){
-    // One dialog before accepting
+    //  One dialog before accepting
     pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - HITMON_FIXED_DURATION));
-    // Confirm selection
+    //  Confirm selection
     pbf_press_button(context, BUTTON_A, 200ms, 1800ms);
-    // Decline nickname
+    //  Decline nickname
     pbf_mash_button(context, BUTTON_B, 2000ms);
     context.wait_for_all_requests();
 }
 
 void collect_eevee_after_delay(ProControllerContext& context, uint64_t ingame_delay){
-    // No dialogue to advance through -- just wait
+    //  No dialogue to advance through -- just wait
     pbf_wait(context, std::chrono::milliseconds(ingame_delay - EEVEE_FIXED_DURATION));
-    // Interact with the pokeball
+    //  Interact with the pokeball
     pbf_press_button(context, BUTTON_A, 200ms, 3800ms);
-    // Decline nickname
+    //  Decline nickname
     pbf_mash_button(context, BUTTON_B, 2000ms);
     context.wait_for_all_requests();
 }
 
 void collect_lapras_after_delay(ProControllerContext& context, uint64_t ingame_delay, Language language){
-    // 3 dialog presses
+    //  3 dialog presses
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     if (language != Language::French){
         pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     }
     pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - lapras_fixed_duration(language)));
-    // Accept Lapras on target frame
+    //  Accept Lapras on target frame
     pbf_press_button(context, BUTTON_A, 200ms, 3800ms);
-    // Decline nickname and exit dialog
+    //  Decline nickname and exit dialog
     pbf_mash_button(context, BUTTON_B, 7500ms);
     context.wait_for_all_requests();
 }
 
 void collect_fossil_after_delay(ProControllerContext& context, uint64_t ingame_delay){
-    // 2 dialog presses
+    //  2 dialog presses
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - FOSSIL_FIXED_DURATION));
-    // Advance dialog on target frame
+    //  Advance dialog on target frame
     pbf_press_button(context, BUTTON_A, 200ms, 2800ms);
-    // Decline nickname
+    //  Decline nickname
     pbf_mash_button(context, BUTTON_B, 2000ms);
     context.wait_for_all_requests();
 }
 
 void collect_gamecorner_after_delay(ProControllerContext& context, uint64_t ingame_delay, int SLOT){
-    // 2 dialog presses
+    //  2 dialog presses
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
-    // navigate to desired option
+    //  navigate to desired option
     for (int i=0; i<SLOT; i++){
         pbf_move_left_joystick(context, {0,-1}, 100ms, 300ms);
     }
     for (int i=SLOT; i<5; i++){
         pbf_wait(context, 400ms);
     }
-    // select option and wait on confirmation
+    //  select option and wait on confirmation
     pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - GAMECORNER_FIXED_DURATION));
-    // confirm prize
+    //  confirm prize
     pbf_press_button(context, BUTTON_A, 200ms, 2800ms);
-    // decline nickname
+    //  decline nickname
     pbf_mash_button(context, BUTTON_B, 2000ms);
     context.wait_for_all_requests();
 }
 
 void collect_togepi_egg_after_delay(ProControllerContext& context, uint64_t ingame_delay){
-    // 6 dialog presses
+    //  6 dialog presses
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - TOGEPI_FIXED_DURATION));
-    // accept egg
+    //  accept egg
     pbf_press_button(context, BUTTON_A, 200ms, 2800ms);
-    // exit dialogue
+    //  exit dialogue
     pbf_mash_button(context, BUTTON_B, 2500ms);
     context.wait_for_all_requests();    
 }
 
 void collect_preapproved_togepi_egg_after_delay(ProControllerContext& context, uint64_t ingame_delay){
-    // wait with the start menu open to avoid overworld stuff causing extra advances
+    //  wait with the start menu open to avoid overworld stuff causing extra advances
     pbf_press_button(context, BUTTON_PLUS, 200ms, 300ms);
     pbf_wait(context, std::chrono::milliseconds(ingame_delay - TOGEPI_FAST_FIXED_DURATION));
     pbf_press_button(context, BUTTON_B, 200ms, 300ms);
-    // accept egg
+    //  accept egg
     pbf_press_button(context, BUTTON_A, 200ms, 2800ms);
-    // exit dialogue
+    //  exit dialogue
     pbf_mash_button(context, BUTTON_B, 2500ms);
 }
 
 void trigger_held_daycare_egg_after_delay(ProControllerContext& context, uint64_t ingame_delay){
-    // No dialogue to advance through -- just wait
+    //  No dialogue to advance through -- just wait
     pbf_wait(context, std::chrono::milliseconds(ingame_delay - EGG_HELD_FIXED_DURATION));
     // Trigger the encounter (WALK LEFT)
     pbf_move_left_joystick(context, {-1, 0}, 200ms, 800ms);
@@ -306,19 +306,19 @@ void trigger_held_daycare_egg_after_delay(ProControllerContext& context, uint64_
 }
 
 void collect_daycare_egg_after_delay(ProControllerContext& context, uint64_t ingame_delay){
-    // wait with the start menu open to avoid overworld stuff causing extra advances
+    //  wait with the start menu open to avoid overworld stuff causing extra advances
     pbf_press_button(context, BUTTON_PLUS, 200ms, 300ms);
     pbf_wait(context, std::chrono::milliseconds(ingame_delay - EGG_PICKUP_FIXED_DURATION));
     pbf_press_button(context, BUTTON_B, 200ms, 300ms);
-    // 5 dialog presses
+    //  5 dialog presses
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 800ms);
-    // accept egg
+    //  accept egg
     pbf_press_button(context, BUTTON_A, 200ms, 2800ms);
-    // exit dialogue
+    //  exit dialogue
     pbf_mash_button(context, BUTTON_B, 2500ms);
     context.wait_for_all_requests();    
 }
@@ -328,17 +328,17 @@ void encounter_static_after_delay(ProControllerContext& context, uint64_t ingame
     pbf_press_button(context, BUTTON_PLUS, 200ms, 300ms);
     pbf_wait(context, std::chrono::milliseconds(ingame_delay - STATIC_FIXED_DURATION));
     pbf_press_button(context, BUTTON_B, 200ms, 300ms);
-    // Interact with the static encounter
+    //  Interact with the static encounter
     pbf_press_button(context, BUTTON_A, 200ms, 800ms);
-    pbf_mash_button(context, BUTTON_A, 1000ms); // finishes dialog for the legendary birds
+    pbf_mash_button(context, BUTTON_A, 1000ms); //  finishes dialog for the legendary birds
     context.wait_for_all_requests();
 }
 
 void encounter_snorlax_after_delay(ProControllerContext& context, uint64_t ingame_delay, Language language){
-    // Interact with Snorlax, YES to PokeFlute, wait on "woke up!"
+    //  Interact with Snorlax, YES to PokeFlute, wait on "woke up!"
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
-    pbf_press_button(context, BUTTON_A, 200ms, 9800ms); // PokeFlute tune
-    if (language == Language::Italian){                 // only one dialogue box in Italian
+    pbf_press_button(context, BUTTON_A, 200ms, 9800ms); //  PokeFlute tune
+    if (language == Language::Italian){                 //  only one dialogue box in Italian
         pbf_wait(context, std::chrono::milliseconds(200 + ingame_delay - SNORLAX_FIXED_DURATION));
     }else{
         pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - SNORLAX_FIXED_DURATION));
@@ -348,15 +348,15 @@ void encounter_snorlax_after_delay(ProControllerContext& context, uint64_t ingam
 }
 
 void encounter_mewtwo_after_delay(ProControllerContext& context, uint64_t ingame_delay){
-    // one dialogue before the encounter happens
+    //  one dialogue before the encounter happens
     pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - MEWTWO_FIXED_DURATION));
-    // Initiate encounter
+    //  Initiate encounter
     pbf_press_button(context, BUTTON_A, 200ms, 200ms); 
     context.wait_for_all_requests();
 }
 
 void encounter_hooh_after_delay(ProControllerContext& context, uint64_t ingame_delay){
-    // No dialogue to advance through -- just wait
+    //  No dialogue to advance through -- just wait
     pbf_wait(context, std::chrono::milliseconds(ingame_delay - HOOH_FIXED_DURATION));
     // Trigger the encounter (WALK UP)
     pbf_move_left_joystick(context, {0, +1}, 800ms, 700ms);
@@ -364,24 +364,24 @@ void encounter_hooh_after_delay(ProControllerContext& context, uint64_t ingame_d
 }
 
 void encounter_hypno_after_delay(ProControllerContext& context, uint64_t ingame_delay){
-    // 5 dialog advances, with the 5th needing some extra time
+    //  5 dialog advances, with the 5th needing some extra time
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 2300ms);
-    // Wait after the 6th
+    //  Wait after the 6th
     pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - HYPNO_FIXED_DURATION));
-    // Initiate encounter
+    //  Initiate encounter
     pbf_press_button(context, BUTTON_A, 200ms, 200ms); 
     context.wait_for_all_requests();
 }
 
 void use_sweet_scent(ProControllerContext& context, uint64_t ingame_delay, bool safari_zone = false){
-    // navigate to last party slot
+    //  navigate to last party slot
     pbf_press_button(context, BUTTON_PLUS, 200ms, 300ms);
     pbf_move_left_joystick(context, {0, -1}, 200ms, 300ms);
-    if (safari_zone){ // there is an extra menu option at the top of the start menu
+    if (safari_zone){ //  there is an extra menu option at the top of the start menu
         pbf_move_left_joystick(context, {0, -1}, 200ms, 300ms); 
     }
     pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
@@ -395,7 +395,7 @@ void use_sweet_scent(ProControllerContext& context, uint64_t ingame_delay, bool 
 }
 
 void use_rock_smash(ProControllerContext& context, uint64_t ingame_delay){
-    // three button presses
+    //  three button presses
     pbf_press_button(context, BUTTON_A, 200ms, 1800ms);
     pbf_press_button(context, BUTTON_A, 200ms, 300ms);
     pbf_wait(context, std::chrono::milliseconds(ingame_delay - ROCK_SMASH_FIXED_DURATION));
@@ -404,7 +404,7 @@ void use_rock_smash(ProControllerContext& context, uint64_t ingame_delay){
 }
 
 void use_registered_fishing_rod(ProControllerContext& context, uint64_t ingame_delay){
-    uint32_t rng_wait = 50 * random_u32(0, 20); // helps avoid always hitting "Not even a nibble" (?)
+    uint32_t rng_wait = 50 * random_u32(0, 20); //  helps avoid always hitting "Not even a nibble" (?)
     pbf_wait(context, std::chrono::milliseconds(rng_wait));
     pbf_press_button(context, BUTTON_MINUS, 200ms, std::chrono::milliseconds(ingame_delay - rng_wait - FISHING_FIXED_DURATION));
     pbf_press_button(context, BUTTON_A, 200ms, 800ms);
@@ -412,7 +412,7 @@ void use_registered_fishing_rod(ProControllerContext& context, uint64_t ingame_d
 }
 
 void enter_safarizone(ProControllerContext& context, Language language){
-    // walk up to initiate dialogue
+    //  walk up to initiate dialogue
     pbf_move_left_joystick(context, {0, +1}, 600ms, 400ms);
     // Advance through the dialogue (waiting a little longer when Safari Balls are received)
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
@@ -425,17 +425,17 @@ void enter_safarizone(ProControllerContext& context, Language language){
     }
     pbf_press_button(context, BUTTON_A, 200ms, 3300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
-    // this last press is needed for German and Japanese, but is performed for all languages
-    // in case it's necessary for languages that haven't been tested directly by a developer
+    //  this last press is needed for German and Japanese, but is performed for all languages
+    //  in case it's necessary for languages that haven't been tested directly by a developer
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
-    // finish dialogue and automatically enter the Safari Zone
+    //  finish dialogue and automatically enter the Safari Zone
     pbf_press_button(context, BUTTON_A, 200ms, 4800ms);
     // total duration: 20000ms (+1500ms for Japanese)
 }
 
 void walk_to_safarizonefish(ProControllerContext& context, Language language){
-    enter_safarizone(context, language); // 20000ms (+1500ms for Japanese)
-    // walk from the entrance to the pond in the central area
+    enter_safarizone(context, language); //  20000ms (+1500ms for Japanese)
+    //  walk from the entrance to the pond in the central area
     pbf_move_left_joystick(context, {0, +1}, 2200ms, 300ms);
     pbf_move_left_joystick(context, {+1, 0}, 1600ms, 300ms);
     pbf_move_left_joystick(context, {0, +1}, 600ms, 300ms);
@@ -443,8 +443,8 @@ void walk_to_safarizonefish(ProControllerContext& context, Language language){
 }
 
 void walk_to_safarizonesurf(ProControllerContext& context, Language language){
-    walk_to_safarizonefish(context, language); // 25300ms (+1500ms for Japanese)
-    // start surfing
+    walk_to_safarizonefish(context, language); //  25300ms (+1500ms for Japanese)
+    //  start surfing
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     pbf_press_button(context, BUTTON_A, 200ms, 3300ms);
@@ -452,20 +452,20 @@ void walk_to_safarizonesurf(ProControllerContext& context, Language language){
 }
 
 void walk_to_safarizonecenter(ProControllerContext& context, Language language){
-    enter_safarizone(context, language); // 20000ms (+1500ms for Japanese)
-    // walk from the entrance to the nearest grass
+    enter_safarizone(context, language); //  20000ms (+1500ms for Japanese)
+    //  walk from the entrance to the nearest grass
     pbf_move_left_joystick(context, {0, +1}, 460ms, 300ms);
     pbf_move_left_joystick(context, {-1, 0}, 1110ms, 300ms);
     // total duration: 22170ms (+1500ms for Japanese)
 }
 
 void walk_to_safarizoneeast(ProControllerContext& context, Language language){
-    enter_safarizone(context, language); // 20000ms (+1500ms for Japanese)
-    // walk from the entrance to the east area
+    enter_safarizone(context, language); //  20000ms (+1500ms for Japanese)
+    //  walk from the entrance to the east area
     pbf_move_left_joystick(context, {0, +1}, 160ms, 300ms);
     pbf_move_left_joystick(context, {+1, 0}, 4400ms, 300ms);
     pbf_move_left_joystick(context, {0, +1}, 3550ms, 300ms);
-    // walk to the nearest grass
+    //  walk to the nearest grass
     pbf_move_left_joystick(context, {+1, 0}, 3600ms, 300ms);
     pbf_move_left_joystick(context, {0, -1}, 700ms, 300ms);
     pbf_move_left_joystick(context, {+1, 0}, 3450ms, 300ms);
@@ -473,8 +473,8 @@ void walk_to_safarizoneeast(ProControllerContext& context, Language language){
 }
 
 void walk_to_safarizonenorth(ProControllerContext& context, Language language){
-    walk_to_safarizonesurf(context, language); // 31800ms (+1500ms for Japanese)
-    // from the pond to the grass in the north area
+    walk_to_safarizonesurf(context, language); //  31800ms (+1500ms for Japanese)
+    //  from the pond to the grass in the north area
     pbf_move_left_joystick(context, {0, +1}, 2810ms, 300ms);
     pbf_move_left_joystick(context, {-1, 0}, 1530ms, 300ms);
     pbf_move_left_joystick(context, {0, +1}, 1870ms, 300ms);
@@ -482,15 +482,15 @@ void walk_to_safarizonenorth(ProControllerContext& context, Language language){
 }
 
 void walk_to_safarizonewest(ProControllerContext& context, Language language){
-    walk_to_safarizonesurf(context, language); // 31800ms (+1500ms for Japanese)
-    // surf past the hedge and exit the pond
+    walk_to_safarizonesurf(context, language); //  31800ms (+1500ms for Japanese)
+    //  surf past the hedge and exit the pond
     pbf_move_left_joystick(context, {-1, 0}, 500ms, 300ms);
     pbf_move_left_joystick(context, {0, -1}, 260ms, 500ms);
-    // walk to the west area
+    //  walk to the west area
     pbf_move_left_joystick(context, {-1, 0}, 5500ms, 300ms);
     pbf_move_left_joystick(context, {0, +1}, 240ms, 300ms);
     pbf_move_left_joystick(context, {-1, 0}, 1200ms, 500ms);
-    // walk to the grass
+    //  walk to the grass
     pbf_move_left_joystick(context, {-1, 0}, 2860ms, 300ms);
     pbf_move_left_joystick(context, {0, +1}, 1390ms, 300ms);
     pbf_move_left_joystick(context, {-1, 0}, 1510ms, 300ms);
@@ -503,31 +503,31 @@ void walk_to_safarizonewest(ProControllerContext& context, Language language){
 void activate_roamer(ProControllerContext& context, uint64_t ingame_delay, Language language){
     uint64_t offset = roamer_fixed_duration(language);
     
-    // a lot of dialogue while Celio inserts the Sapphire
-    pbf_press_button(context, BUTTON_A, 200ms, 5300ms); // handed the sapphire to Celio
+    //  a lot of dialogue while Celio inserts the Sapphire
+    pbf_press_button(context, BUTTON_A, 200ms, 5300ms); //  handed the sapphire to Celio
                                                         // "So this is the gem..."
-    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "<Player>, you've gone through a lot..."
-    if (language == Language::Japanese){                // extra dialog box for the above message
+    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); //  "<Player>, you've gone through a lot..."
+    if (language == Language::Japanese){                //  extra dialog box for the above message
         pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     }
-    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "You don't have to tell  me..."
-    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "Thank you so much!"
-    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "Now it's my turn..."
-    pbf_press_button(context, BUTTON_A, 200ms, 3300ms); // "Okay, this is good..."
-    pbf_press_button(context, BUTTON_A, 200ms, 5300ms); // "I did it! I linked up with LANETTE!"
-    if (language == Language::Spanish){                 // "con AREDIA!" is pushed to a new line
+    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); //  "You don't have to tell  me..."
+    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); //  "Thank you so much!"
+    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); //  "Now it's my turn..."
+    pbf_press_button(context, BUTTON_A, 200ms, 3300ms); //  "Okay, this is good..."
+    pbf_press_button(context, BUTTON_A, 200ms, 5300ms); //  "I did it! I linked up with LANETTE!"
+    if (language == Language::Spanish){                 //  "con AREDIA!" is pushed to a new line
         pbf_press_button(context, BUTTON_A, 200ms, 1300ms);
     }
-    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "<Player!>! <Player>, I did it!"
-    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "I've managed to link up with TRAINERS in the HOENN region!"
+    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); //  "<Player!>! <Player>, I did it!"
+    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); //  "I've managed to link up with TRAINERS in the HOENN region!"
     if (language == Language::Spanish || language == Language::Italian){
-        pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "de HOENN!" / "di HOENN!" gets pushed to a new line
+        pbf_press_button(context, BUTTON_A, 200ms, 1300ms); //  "de HOENN!" / "di HOENN!" gets pushed to a new line
     }
-    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "Finally, the Network Machine..."
-    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); // "<Player>, I owe it all to you!"
+    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); //  "Finally, the Network Machine..."
+    pbf_press_button(context, BUTTON_A, 200ms, 1300ms); //  "<Player>, I owe it all to you!"
     pbf_press_button(context, BUTTON_A, 200ms, std::chrono::milliseconds(ingame_delay - offset));
                                                         // "Thanks to you, my dream came true..."
-    pbf_press_button(context, BUTTON_A, 200ms, 800ms);  // finalize roamer and exit dialogue
+    pbf_press_button(context, BUTTON_A, 200ms, 800ms);  //  finalize roamer and exit dialogue
     context.wait_for_all_requests();
 }
 
@@ -662,10 +662,10 @@ void check_timings(
     std::string message = std::string(sequence.name) + ": the in-game delay (" + std::to_string(timings.ingame_delay)
         + "ms) cannot be less than " + std::to_string(min_delay) + "ms. ";
     if (timings.teachy_delay > 0){
-        // extra advances would be spent in the Teachy TV rather than added to the in-game delay
+        //  extra advances would be spent in the Teachy TV rather than added to the in-game delay
         message += "The Teachy TV doesn't leave enough time for this target. Disable the Teachy TV or pick a new target.";
     }else{
-        // each frame of in-game delay is worth 2 advances. Round up to the nearest 10 advances.
+        //  each frame of in-game delay is worth 2 advances. Round up to the nearest 10 advances.
         uint64_t missing_advances = uint64_t(std::ceil((min_delay - timings.ingame_delay) * 2 / FRLG_FRAME_DURATION));
         uint64_t min_ingame_advances = (ingame_advances + missing_advances + 9) / 10 * 10;
         message += "With your current calibration, this target needs at least " + std::to_string(min_ingame_advances)
@@ -689,7 +689,7 @@ void perform_blind_sequence(
     bool safari_zone,
     ConsoleType console_type
 ){
-    pbf_press_button(context, BUTTON_A, 80ms, 0ms); // start the game from the Home screen
+    pbf_press_button(context, BUTTON_A, 80ms, 0ms); //  start the game from the Home screen
     set_seed_after_delay(context, seed_button, extra_button, timings.seed_delay, console_type);
     load_game_after_delay(context, timings.csf_delay);
     if (timings.teachy_delay > 0){

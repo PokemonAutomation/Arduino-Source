@@ -99,19 +99,19 @@ void home_black_border_check(ConsoleHandle& console, ProControllerContext& conte
 
 
 bool try_soft_reset(ConsoleHandle& console, ProControllerContext& context){
-    // A + B + Select + Start
+    //  A + B + Select + Start
     pbf_press_button(context, BUTTON_B | BUTTON_A | BUTTON_MINUS | BUTTON_PLUS, 360ms, 1440ms);
 
     pbf_mash_button(context, BUTTON_MINUS, GameSettings::instance().SELECT_BUTTON_MASH0);
     context.wait_for_all_requests();
 
-    //Random wait before pressing start/A
+    //  Random wait before pressing start/A
     console.log("Randomly waiting...");
     Milliseconds rng_wait = std::chrono::milliseconds(random_u32(0, 5000));
     pbf_wait(context, rng_wait);
     context.wait_for_all_requests();
 
-    //Mash A until white screen to game load menu
+    //  Mash A until white screen to game load menu
     WhiteScreenOverWatcher whitescreen(COLOR_RED);
     LoadMenuWatcher load_menu(COLOR_BLUE);
 
@@ -133,14 +133,14 @@ bool try_soft_reset(ConsoleHandle& console, ProControllerContext& context){
         console.log("soft_reset(): Unable to enter load menu.", COLOR_RED);
         return false;
     }
-    //Let the animation finish
+    //  Let the animation finish
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
 
-    //Load game
+    //  Load game
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);
 
-    //Wait for game to load in
+    //  Wait for game to load in
     BlackScreenOverWatcher detector(COLOR_RED);
     int ret = wait_until(
         console, context,
@@ -154,11 +154,11 @@ bool try_soft_reset(ConsoleHandle& console, ProControllerContext& context){
         return false;
     }
 
-    //Mash past "previously on..."
+    //  Mash past "previously on..."
     pbf_mash_button(context, BUTTON_B, GameSettings::instance().ENTER_GAME_MASH0);
     context.wait_for_all_requests();
 
-    //Random wait no.2
+    //  Random wait no.2
     console.log("Randomly waiting...");
     Milliseconds rng_wait2 = std::chrono::milliseconds(random_u32(0, 5000));
     pbf_wait(context, rng_wait2);
@@ -230,12 +230,12 @@ bool try_open_slot_six(ConsoleHandle& console, ProControllerContext& context){
     }
     context.wait_for_all_requests();
 
-    //Press up twice to get to the last slot
+    //  Press up twice to get to the last slot
     PartySlotWatcher last_slot(COLOR_RED, PartySlot::SIX);
     int ps = run_until<ProControllerContext>(
         console, context,
         [](ProControllerContext& context){
-            for (int i = 0; i < 15; i++){ //Enough to cycle through 6pty+cxl twice
+            for (int i = 0; i < 15; i++){ //  Enough to cycle through 6pty+cxl twice
                 pbf_wait(context, 320ms);
                 context.wait_for_all_requests();
                 pbf_press_dpad(context, DPAD_UP, 320ms, 320ms);
@@ -251,7 +251,7 @@ bool try_open_slot_six(ConsoleHandle& console, ProControllerContext& context){
         return false;
     }
 
-    //Two presses to open summary
+    //  Two presses to open summary
     BlackScreenOverWatcher blk2(COLOR_RED);
     int sm = run_until<ProControllerContext>(
         console, context,
@@ -270,7 +270,7 @@ bool try_open_slot_six(ConsoleHandle& console, ProControllerContext& context){
         return false;
     }
 
-    //Double check that we are on summary
+    //  Double check that we are on summary
     SummaryWatcher sum1(COLOR_RED);
     int sm1 = wait_until(
         console, context,
@@ -319,7 +319,7 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
         [&](ProControllerContext& context){
             int ret = wait_until(
                 console, context,
-                std::chrono::seconds(30), //More than enough time for shiny sound
+                std::chrono::seconds(30), //  More than enough time for shiny sound
                 {{battle_dialog}}
             );
             if (ret == 0){
@@ -455,7 +455,7 @@ BattleResult spam_first_move(ConsoleHandle& console, ProControllerContext& conte
             ret2 = run_until<ProControllerContext>(
                 console, context,
                 [](ProControllerContext& context){
-                    pbf_press_button(context, BUTTON_A, 200ms, 300ms); // leave enough time for PP color to be detected
+                    pbf_press_button(context, BUTTON_A, 200ms, 300ms); //  leave enough time for PP color to be detected
                     pbf_press_button(context, BUTTON_A, 200ms, 300ms);
                     pbf_mash_button(context, BUTTON_A, 500ms);
                     context.wait_for_all_requests();
@@ -479,14 +479,14 @@ BattleResult spam_first_move(ConsoleHandle& console, ProControllerContext& conte
             console.log("Opponent fainted.");
             return BattleResult::opponentfainted;
         case 3: 
-            console.log("Battle ended"); // the opponent probably fled
+            console.log("Battle ended"); //  the opponent probably fled
             pbf_wait(context, 2000ms);
             context.wait_for_all_requests();
             return BattleResult::unknown;
         default:
             errors++;
             console.log("spam_first_move(): Failed to detect move use. Attempt " + std::to_string(errors) + "/5", COLOR_RED);
-            pbf_mash_button(context, BUTTON_B, 2000ms); // get back to the top-level battle menu
+            pbf_mash_button(context, BUTTON_B, 2000ms); //  get back to the top-level battle menu
             context.wait_for_all_requests();
             continue;
         }
@@ -540,8 +540,8 @@ void flee_battle(ConsoleHandle& console, ProControllerContext& context){
             console.log("Running away...");
         }
         else{
-            // Even though we failed to detect the "ran away" dialog, we might have still successfully fled. 
-            // Attempt the next detections as a possible recovery.
+            //  Even though we failed to detect the "ran away" dialog, we might have still successfully fled. 
+            //  Attempt the next detections as a possible recovery.
             console.log("flee_battle(): Failed to detect flee dialog.", COLOR_RED);
         }
 
@@ -575,9 +575,9 @@ void flee_battle(ConsoleHandle& console, ProControllerContext& context){
 }
 
 bool exit_wild_battle(ConsoleHandle& console, ProControllerContext& context, bool stop_on_move_learn, bool prevent_evolution){
-    // For move learning, there are two dialog selection boxes in a row
-    // we need to decline the first one and accept the second one, so mashing B won't work
-    // The first one will occur after an Advance Battle Dialog
+    //  For move learning, there are two dialog selection boxes in a row
+    //  we need to decline the first one and accept the second one, so mashing B won't work
+    //  The first one will occur after an Advance Battle Dialog
     uint16_t errors = 0;
     uint16_t loops = 0;
     bool first_attempt = true;
@@ -612,11 +612,11 @@ bool exit_wild_battle(ConsoleHandle& console, ProControllerContext& context, boo
             ret = run_until<ProControllerContext>(
                 console, context,
                 [deadline, rejected_first_box](ProControllerContext& context){
-                    pbf_wait(context, 1000ms); // give the watchers a chance to detect something
+                    pbf_wait(context, 1000ms); //  give the watchers a chance to detect something
                     while (current_time() < deadline){
                         pbf_press_button(context, rejected_first_box ? BUTTON_A : BUTTON_B, 200ms, 1800ms);
-                        // Presses are queued, so without this the loop queues a minute of them
-                        // before the deadline and keeps pressing long after it.
+                        //  Presses are queued, so without this the loop queues a minute of them
+                        //  before the deadline and keeps pressing long after it.
                         context.wait_for_all_requests();
                     }
                 },
@@ -629,7 +629,7 @@ bool exit_wild_battle(ConsoleHandle& console, ProControllerContext& context, boo
 
         switch (ret){
         case 0:
-            // check for the evolution screen
+            //  check for the evolution screen
             context.wait_for_all_requests(); 
             ret2 = run_until<ProControllerContext>(
                 console, context,
@@ -643,11 +643,11 @@ bool exit_wild_battle(ConsoleHandle& console, ProControllerContext& context, boo
                 console.log("Evolution detected.");
                 evolved = true;
                 if (!prevent_evolution){
-                    // make sure B isn't pressed too soon, which would cancel the evolution
+                    //  make sure B isn't pressed too soon, which would cancel the evolution
                     pbf_wait(context, 20000ms);
                 }
                 rejected_first_box = false;
-                continue; // press B as in other cases, and handle any move learning loops that might come up
+                continue; //  press B as in other cases, and handle any move learning loops that might come up
             }
             console.log("Battle exited.");
             return move_learned;
@@ -671,9 +671,9 @@ bool exit_wild_battle(ConsoleHandle& console, ProControllerContext& context, boo
             }
             continue;
         default:
-            // An evolution ends on the overworld without another black screen, so nothing above
-            // can see that it is over. Check for the overworld now, instead of pressing B for
-            // another 30 seconds first.
+            //  An evolution ends on the overworld without another black screen, so nothing above
+            //  can see that it is over. Check for the overworld now, instead of pressing B for
+            //  another 30 seconds first.
             if (evolved){
                 evolved = false;
                 first_attempt = false;
@@ -714,7 +714,7 @@ void open_party_menu_from_overworld(ConsoleHandle& console, ProControllerContext
 
         context.wait_for_all_requests();
         if (!start_menu_is_open){
-            open_start_menu(console, context); // This is unavoidable since we cannot detect the overworld.
+            open_start_menu(console, context); //  This is unavoidable since we cannot detect the overworld.
             start_menu_is_open = true;
         }
 
@@ -795,7 +795,7 @@ void open_bag_from_overworld(ConsoleHandle& console, ProControllerContext& conte
 
         context.wait_for_all_requests();
         if (!start_menu_is_open){
-            open_start_menu(console, context); // This is unavoidable since we cannot detect the overworld.
+            open_start_menu(console, context); //  This is unavoidable since we cannot detect the overworld.
             start_menu_is_open = true;
         }
 
@@ -855,7 +855,7 @@ void use_sweet_scent_from_overworld(ConsoleHandle& console, ProControllerContext
         }
 
         open_party_menu_from_overworld(console, context);
-        // navigate to last party slot
+        //  navigate to last party slot
         for (int i=0; i<(2+from_last); i++){
             pbf_move_left_joystick(context, {0, +1}, 200ms, 300ms);
         }
@@ -902,7 +902,7 @@ void use_teleport_from_overworld(ConsoleHandle& console, ProControllerContext& c
         }
 
         open_party_menu_from_overworld(console, context);
-        // navigate to last party slot
+        //  navigate to last party slot
         pbf_move_left_joystick(context, {0, +1}, 200ms, 300ms);
         pbf_move_left_joystick(context, {0, +1}, 200ms, 300ms);
 
@@ -963,7 +963,7 @@ void open_fly_map_from_overworld(ConsoleHandle& console, ProControllerContext& c
         }
 
         open_party_menu_from_overworld(console, context);
-        // navigate to last party slot
+        //  navigate to last party slot
         pbf_move_left_joystick(context, {0, +1}, 200ms, 300ms);
         pbf_move_left_joystick(context, {0, +1}, 200ms, 300ms);
 
@@ -1024,7 +1024,7 @@ void fly_from_kanto_map(ConsoleHandle& console, ProControllerContext& context, K
         pbf_move_left_joystick(context, {-1, +1}, 4000ms, 500ms);
         context.wait_for_all_requests();
 
-        // blindly move the cursor to the specified fly spot
+        //  blindly move the cursor to the specified fly spot
         switch (destination){
         case KantoFlyLocation::pallettown:
             pbf_move_left_joystick(context, {0, -1}, 900ms, 100ms);
@@ -1091,7 +1091,7 @@ void fly_from_kanto_map(ConsoleHandle& console, ProControllerContext& context, K
         int ret = run_until<ProControllerContext>(
             console, context,
             [](ProControllerContext& context){
-                // walk up to counter and initiate dialog
+                //  walk up to counter and initiate dialog
                 pbf_mash_button(context, BUTTON_A, 5000ms);
             },
             { fly_initiated }
@@ -1175,7 +1175,7 @@ void heal_at_pokecenter(ConsoleHandle& console, ProControllerContext& context){
         int ret = run_until<ProControllerContext>(
             console, context,
             [](ProControllerContext& context){
-                // walk up to counter and initiate dialog
+                //  walk up to counter and initiate dialog
                 ssf_press_left_joystick(context, {0, +1}, 0ms, 10000ms);
                 ssf_mash1_button(context, BUTTON_A, 10000ms);
             },
@@ -1197,7 +1197,7 @@ void heal_at_pokecenter(ConsoleHandle& console, ProControllerContext& context){
     }
 }
 
-// tries to pull up the start menu to check if currently in the overworld
+//  tries to pull up the start menu to check if currently in the overworld
 bool in_overworld(
     ConsoleHandle& console,
     ProControllerContext& context
@@ -1326,7 +1326,7 @@ int auto_catch(
                 pbf_mash_button(context, BUTTON_A, 1000ms);
                 context.wait_for_all_requests();
                 continue;
-            case 2: // either failed catch or fainting -> party menu
+            case 2: //  either failed catch or fainting -> party menu
                 pbf_wait(context, 200ms);
                 continue;
             case 3:
@@ -1338,7 +1338,7 @@ int auto_catch(
                 console.log("No recognized state. Try checking if in the overworld...");
                 if (in_overworld(console, context)){
                     console.log("Overworld detected.");
-                    return 0; // no catch detected
+                    return 0; //  no catch detected
                 }
             }
             break;
@@ -1376,7 +1376,7 @@ int auto_catch(
             pbf_move_left_joystick(context, { +1, 0 }, 200ms, 800ms);
         }
 
-        // use ball
+        //  use ball
         pbf_mash_button(context, BUTTON_A, 5s);
     }
 
@@ -1449,7 +1449,7 @@ int auto_catch_safari(
         );
 
         switch (ret){
-        case 0: { // Battle Menu
+        case 0: { //  Battle Menu
             battle_detected = true;
             last_detected_time = current_time();
             SafariBattleMenuOption action = SafariBattleMenuOption::BALL;
@@ -1476,11 +1476,11 @@ int auto_catch_safari(
 
             break;
         }
-        case 1: { // Battle End
+        case 1: { //  Battle End
             console.log("Failed to catch pokemon.");
             return 0;
         }
-        case 2: // Various catch indicators
+        case 2: //  Various catch indicators
         case 3:
         case 4: 
             console.log("Pokemon Caught!");
@@ -1525,7 +1525,7 @@ int grass_spin(ConsoleHandle& console, ProControllerContext& context, bool leftr
     try{
         encounter_shiny = handle_encounter(console, context, true);
     }catch (OperationFailedException&){
-        // check to see if it was a false positive
+        //  check to see if it was a false positive
         if (!in_overworld(console, context)){
             throw;
         }

@@ -82,7 +82,7 @@ bool move_cursor_2d_impl(
     return true;
 }
 
-} // anonymous namespace
+} //  anonymous namespace
 
 
 bool move_cursor_to_option(ConsoleHandle& console, ProControllerContext& context, BattleMenuOption destination){

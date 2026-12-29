@@ -58,8 +58,8 @@ private:
 };
 
 
-// Reads the sprite on the summary screen (any page).
-// The sprite bounces when the summary is opened, so a range of vertical positions is searched.
+//  Reads the sprite on the summary screen (any page).
+//  The sprite bounces when the summary is opened, so a range of vertical positions is searched.
 class SummarySpriteReader{
 public:
     SummarySpriteReader(const std::set<std::string>& subset, Color color = COLOR_RED, bool shiny = false);
@@ -74,7 +74,7 @@ private:
 };
 
 
-// Reads the opponent's sprite on the battle screen.
+//  Reads the opponent's sprite on the battle screen.
 // The sprite's vertical position depends on the species (and whether it floats)
 class BattleSpriteReader{
 public:
