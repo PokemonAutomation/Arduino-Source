@@ -26,7 +26,7 @@ FireForgetDispatcher::FireForgetDispatcher()
 void FireForgetDispatcher::stop(){
     {
         std::lock_guard<Mutex> lg(m_lock);
-        // like with the other thread option, make sure we're not double stopping
+        //  like with the other thread option, make sure we're not double stopping
         if (m_stopping) return;
         m_stopping = true;
         m_cv.notify_all();

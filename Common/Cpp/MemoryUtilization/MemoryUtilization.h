@@ -13,10 +13,10 @@ namespace PokemonAutomation{
 
 
 struct MemoryUsage{
-    size_t total_system_memory = 0; // in bytes
-    size_t total_used_system_memory = 0;  // in bytes
-    size_t process_physical_memory = 0;  // in bytes
-    size_t process_virtual_memory = 0;  // in bytes
+    size_t total_system_memory = 0; //  in bytes
+    size_t total_used_system_memory = 0;  //  in bytes
+    size_t process_physical_memory = 0;  //  in bytes
+    size_t process_virtual_memory = 0;  //  in bytes
 };
 
 

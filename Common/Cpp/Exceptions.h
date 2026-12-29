@@ -120,7 +120,7 @@ public:
     virtual const char* name() const override{ return "SerialProtocolException"; }
     virtual std::string message() const override;
 private:
-    // const char* m_location;
+    //const char* m_location;
     std::string m_message;
 };
 
@@ -128,7 +128,7 @@ private:
 //  These are thrown for logic errors. They are always bugs.
 class InternalProgramError : public Exception{
 public:
-    // location: use `PA_CURRENT_FUNCTION`
+    //  location: use `PA_CURRENT_FUNCTION`
     InternalProgramError(Logger* logger, const char* location, std::string message);
     virtual const char* name() const override{ return "InternalProgramError"; }
     virtual std::string message() const override;
@@ -165,8 +165,8 @@ private:
 //  memory.
 class MLModelSessionCreationError : public Exception{
 public:
-    // If logger is not nullptr, call logger to write error message in the constructor.
-    // Otherwise, write error message to std::cerr.
+    //  If logger is not nullptr, call logger to write error message in the constructor.
+    //  Otherwise, write error message to std::cerr.
     MLModelSessionCreationError(Logger* logger, std::string model_path);
     virtual const char* name() const override{ return "MLModelCreationError"; }
     virtual std::string message() const override;

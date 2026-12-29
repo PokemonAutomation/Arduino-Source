@@ -22,7 +22,7 @@ FileLogger::FileLogger(ThreadPool& thread_pool, FileLoggerConfig config)
     m_file.open(file_path, FileMode::APPEND | FileMode::BINARY);
 
     if (!exists && m_file.is_open()){
-        // Write UTF-8 BOM to new files
+        //  Write UTF-8 BOM to new files
         const char bom[] = "\xef\xbb\xbf";
         m_file.write(bom, 3);
         std::cout << "Write log to new file " << file_path << std::endl;
@@ -99,7 +99,7 @@ std::string FileLogger::normalize_newlines(const std::string& msg){
 }
 
 std::string FileLogger::to_file_str(const std::string& msg){
-    // Replace all newlines with \r\n for the log file (Windows compatibility).
+    //  Replace all newlines with \r\n for the log file (Windows compatibility).
     std::string str;
     for (char ch : msg){
         if (ch == '\n'){
@@ -115,11 +115,11 @@ std::string FileLogger::to_file_str(const std::string& msg){
 void FileLogger::internal_log(const std::string& msg, Color color){
     std::string line = normalize_newlines(msg);
 
-    // Write to file
+    //  Write to file
     if (m_file.is_open()){
         std::string file_str = to_file_str(line);
         m_file.write(file_str);
-        // Flush every time so if the program crashes we will still have the latest log in the log file
+        //  Flush every time so if the program crashes we will still have the latest log in the log file
         m_file.flush();
     }
 }
@@ -143,11 +143,11 @@ void FileLogger::thread_loop(){
         lg.unlock();
         if (++file_size_check_counter >= 100){
             file_size_check_counter = 0;
-            // We call Filesystem::file_size() to check file size, which may be slow.
-            // So we only check every 100 lines.
-            // The counter is initialized to be 100 so we always have a check at start
-            // of the program so if the log file becomes too large from a previous session
-            // we will be able to rotate it.
+            //  We call Filesystem::file_size() to check file size, which may be slow.
+            //  So we only check every 100 lines.
+            //  The counter is initialized to be 100 so we always have a check at start
+            //  of the program so if the log file becomes too large from a previous session
+            //  we will be able to rotate it.
             rotate_log_file();
         }
         internal_log(msg, color);
@@ -164,7 +164,7 @@ void FileLogger::rotate_log_file(){
         return;
     }
 
-    // Check file size
+    //  Check file size
     Filesystem::Path file_path(m_config.file_path);
     std::error_code ec;
     auto size = Filesystem::file_size(file_path, ec);
@@ -172,23 +172,23 @@ void FileLogger::rotate_log_file(){
         return;
     }
 
-    // Close current file
+    //  Close current file
     m_file.close();
 
-    // Generate backup filename: <basename>-<timestamp>.log
+    //  Generate backup filename: <basename>-<timestamp>.log
     std::string stem = file_path.stem().string();
     std::string extension = file_path.extension().string();
 
     std::string backup_filename = stem + "-" + now_to_filestring() + extension;
     Filesystem::Path backup_path = file_path.parent_path() / Filesystem::Path(backup_filename);
 
-    // Rename current file to backup
+    //  Rename current file to backup
     Filesystem::rename(file_path, backup_path, ec);
     if (ec){
         std::cerr << "Failed to rename log file: " << ec.message() << std::endl;
     }
 
-    // Re-open the file (creates a new, empty file)
+    //  Re-open the file (creates a new, empty file)
     bool exists = Filesystem::exists(file_path);
     m_file.open(file_path, FileMode::APPEND | FileMode::BINARY);
     if (!exists && m_file.is_open()){

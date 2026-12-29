@@ -49,14 +49,14 @@ void ThreadPool_Default::stop(){
         }
     }
 
-    // DO NOT JOIN AGAIN IN DESTRUCTOR
+    //  DO NOT JOIN AGAIN IN DESTRUCTOR
     m_threads.clear();
 
     for (auto& task : m_queue){
         task->report_cancelled();
     }
 
-    // DO NOT CLEAR AGAIN IN DESTRUCTOR
+    //  DO NOT CLEAR AGAIN IN DESTRUCTOR
     m_queue.clear();
 }
 
@@ -209,8 +209,8 @@ void ThreadPool_Default::run_in_parallel(
         }
         spawn_threads();
 
-//        //  Don't do this since this thread might be of a different priority.
-//        //  Nevermind: Recursive calls can deadlock if every thread is waiting.
+//  //  Don't do this since this thread might be of a different priority.
+//  //  Nevermind: Recursive calls can deadlock if every thread is waiting.
 #if 1
         //  Use this thread to process the queue until our tasks are done.
         while (!m_queue.empty() && !tasks.back().is_finished()){

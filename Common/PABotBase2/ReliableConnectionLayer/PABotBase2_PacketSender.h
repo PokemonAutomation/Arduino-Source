@@ -112,8 +112,8 @@ public:
 
     //
     //  Send a single packet in two parts:
-    //      1.  Reserve a buffer to fill with the packet.
-    //      2.  Commit the packet to the queue.
+    //   1. Reserve a buffer to fill with the packet.
+    //   2. Commit the packet to the queue.
     //
     //  On success, "reserve()" will return a pointer to the packet to be filled.
     //  All fields of the packet header are already filled and should not be

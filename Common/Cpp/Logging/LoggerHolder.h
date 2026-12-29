@@ -16,23 +16,23 @@
 namespace PokemonAutomation{
 
 
-// Holds a `Logger` and passes log lines to it. Inherit it to give a class logging methods
-// methods directly:
-// - Logger& logger()
-// - void log(...)
-// - void log_verbose(...)
-// - void log_debug(...)
-// - void log_info(...)
-// - void log_warning(...)
-// - void log_error(...)
-// - void log_critical(...)
+//  Holds a `Logger` and passes log lines to it. Inherit it to give a class logging methods
+//  methods directly:
+//    - Logger& logger()
+//    - void log(...)
+//    - void log_verbose(...)
+//    - void log_debug(...)
+//    - void log_info(...)
+//    - void log_warning(...)
+//    - void log_error(...)
+//    - void log_critical(...)
 class LoggerHolder{
 public:
     explicit LoggerHolder(Logger& logger) : m_logger(logger){}
 
     Logger& logger(){ return m_logger; }
 
-    // Same as the `Logger::log()` methods.
+    //  Same as the `Logger::log()` methods.
     void log(const std::string& msg, Color color = Color(), LogLevel level = LogLevel::Info){
         m_logger.log(msg, color, level);
     }

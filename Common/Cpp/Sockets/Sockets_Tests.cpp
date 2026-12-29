@@ -1470,7 +1470,7 @@ void add_client_socket_tests(UnitTestDatabase& database, ThreadPool& thread_pool
 
 
 
-} // anonymous namespace
+} //  anonymous namespace
 
 
 void add_tests_Sockets(UnitTestDatabase& database, ThreadPool& thread_pool){

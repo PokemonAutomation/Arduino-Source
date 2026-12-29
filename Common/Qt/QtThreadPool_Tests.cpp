@@ -20,10 +20,10 @@ namespace PokemonAutomation{
 
 namespace{
 
-// Registry of the currently alive `TrackedObject`s and which worker owns each one.
-// Objects register themselves on construction and unregister on destruction, so the
-// test can tell whether an object it still owns was destroyed behind its back without
-// ever touching freed memory.
+//  Registry of the currently alive `TrackedObject`s and which worker owns each one.
+//  Objects register themselves on construction and unregister on destruction, so the
+//  test can tell whether an object it still owns was destroyed behind its back without
+//  ever touching freed memory.
 struct LiveObjectRegistry{
     Mutex lock;
     std::map<const QObject*, size_t> owners;
@@ -52,19 +52,19 @@ private:
     LiveObjectRegistry& m_registry;
 };
 
-} // anonymous namespace
+} //  anonymous namespace
 
 
 
-// Many workers concurrently add an object to the global `QtEventThreadPool`, check that
-// it's still alive and still theirs, then remove it. This is the access pattern of many
-// console sessions (e.g. parallel unit tests) each creating and destroying their
-// `AudioPassthroughPairQtThread`, which lives on the pool.
+//  Many workers concurrently add an object to the global `QtEventThreadPool`, check that
+//  it's still alive and still theirs, then remove it. This is the access pattern of many
+//  console sessions (e.g. parallel unit tests) each creating and destroying their
+//  `AudioPassthroughPairQtThread`, which lives on the pool.
 //
-// It catches races where the pool hands a busy event thread to a new owner. The new
-// owner's `add_object()` then replaces, and so destroys, the object still in use by
-// the previous owner, which shows up here as an object disappearing from the registry
-// while its worker still owns it.
+//  It catches races where the pool hands a busy event thread to a new owner. The new
+//  owner's `add_object()` then replaces, and so destroys, the object still in use by
+//  the previous owner, which shows up here as an object disappearing from the registry
+//  while its worker still owns it.
 class Test_QtEventThreadPool_ConcurrentAddRemove : public UnitTest{
 public:
     static constexpr size_t WORKERS = 8;

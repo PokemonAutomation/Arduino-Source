@@ -35,12 +35,12 @@ std::string replace(
 }
 
 std::string strip(const std::string& str){
-    size_t first = str.find_first_not_of(" \t\n\r"); // Find first non-whitespace character
-    if (std::string::npos == first) { // If the string is all whitespace or empty
-        return ""; // Return an empty string
+    size_t first = str.find_first_not_of(" \t\n\r"); //  Find first non-whitespace character
+    if (std::string::npos == first) { //  If the string is all whitespace or empty
+        return ""; //  Return an empty string
     }
-    size_t last = str.find_last_not_of(" \t\n\r"); // Find last non-whitespace character
-    return str.substr(first, (last - first + 1)); // Extract the trimmed substring
+    size_t last = str.find_last_not_of(" \t\n\r"); //  Find last non-whitespace character
+    return str.substr(first, (last - first + 1)); //  Extract the trimmed substring
 }
 
 size_t to_size_t(const std::string& str){

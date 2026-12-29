@@ -26,24 +26,24 @@ enum class LockMode{
 };
 enum class ConfigOptionState{
     ENABLED,
-    DISABLED, // aka locked
+    DISABLED, //  aka locked
     HIDDEN,
 };
 
 
-// Abstract base class for An option of a program, like the number of boxes of
-// eggs to hatch, the number of frames to skip, or what type of pokeballs to throw.
-// It is responsible for setting the UI (by calling make_QtWidget()) of this option.
-// It also uses load_json() and to_json() to load and save the option to
-// a json file, so that the program can remember what user has selected.
+//  Abstract base class for An option of a program, like the number of boxes of
+//  eggs to hatch, the number of frames to skip, or what type of pokeballs to throw.
+//  It is responsible for setting the UI (by calling make_QtWidget()) of this option.
+//  It also uses load_json() and to_json() to load and save the option to
+//  a json file, so that the program can remember what user has selected.
 class ConfigOption : public UiState<>{
 public:
-    // the objects that listen to changes on the ConfigOption should inherit
-    // this Listener struct and call ConfigOption::add_listener() to add themselves
-    // to the listener set.
-    // Afterwards, whenever the config state is changed, all added listeners'
-    // corresponding member functions (e.g. value_changed()) will get called by
-    // the config option.
+    //  the objects that listen to changes on the ConfigOption should inherit
+    //  this Listener struct and call ConfigOption::add_listener() to add themselves
+    //  to the listener set.
+    //  Afterwards, whenever the config state is changed, all added listeners'
+    //  corresponding member functions (e.g. value_changed()) will get called by
+    //  the config option.
     struct Listener{
         //  When the config option value is changed, all added listeners' 
         //  value_changed() will get called. 
@@ -99,9 +99,9 @@ public:
 
 public:
     //  Return the lock mode: how locking works on this option. It can be:
-    //  - UNLOCK_WHILE_RUNNING,
-    //  - LOCK_WHILE_RUNNING,
-    //  - READ_ONLY, (aka always locked)
+    //    - UNLOCK_WHILE_RUNNING,
+    //    - LOCK_WHILE_RUNNING,
+    //    - READ_ONLY, (aka always locked)
     //  This value is const throughout the ConfigOption lifetime. It is set
     //  when constructing the ConfigOption.
     LockMode lock_mode() const;
@@ -112,14 +112,14 @@ public:
     virtual void reset_state(){};
 
     //  Thread-safe: return the current visibility state. It can be:
-    //  - ENABLED
-    //  - DISABLED
-    //  - HIDDEN
+    //    - ENABLED
+    //    - DISABLED
+    //    - HIDDEN
     ConfigOptionState visibility() const;
     //  Thread-safe: set the option's visibility state. It can be:
-    //  - ENABLED
-    //  - DISABLED
-    //  - HIDDEN
+    //    - ENABLED
+    //    - DISABLED
+    //    - HIDDEN
     //  If visibility changed, all attached listeners' on_config_visibility_changed()
     //  will be called.
     virtual void set_visibility(ConfigOptionState visibility);

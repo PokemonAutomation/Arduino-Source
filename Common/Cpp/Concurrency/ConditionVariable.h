@@ -12,7 +12,7 @@
 //  Note from Kuro (2026/08/15): I think it's ok to disable this workaround for
 //  mutex and conditional_variable since we're completely leaking the thread.
 //  So the parasitic adoption should dangle these sync classes.
-#if 0 //def PA_ENABLE_QT_ADOPTION_WORKAROUND
+#if 0 //  def PA_ENABLE_QT_ADOPTION_WORKAROUND
 
 #include <mutex>
 #include <QWaitCondition>

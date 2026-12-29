@@ -122,7 +122,7 @@ public:
         , UiState<IntegerEnumDropdownOption, IntegerEnumDropdownCell>(database, lock_while_running, default_value)
         , m_label(std::move(label))
     {}
-    // you can construct IntegerEnumDropdownDatabase using initializer list:
+    //  you can construct IntegerEnumDropdownDatabase using initializer list:
     // {
     //      {0, "<slug_0>", "Display Name 0"},
     //      {1, "<slug 1>", "Display Name 1"},

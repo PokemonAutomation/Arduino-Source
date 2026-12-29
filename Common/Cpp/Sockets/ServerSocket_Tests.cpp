@@ -436,7 +436,7 @@ public:
                 "Machine too starved for a timing-sensitive socket test (timing_unreliable())."
             );
         }
-        constexpr size_t SIZE = 1 << 23;  // 8 MiB
+        constexpr size_t SIZE = 1 << 23;  //  8 MiB
         std::vector<uint8_t> payload(SIZE, 0x5A);
 
         Server2Listener server_listener;
@@ -1659,7 +1659,7 @@ public:
     {
         //  The 64 MiB payload below, plus a transient 64 MiB copy in
         //  the Qt backend's in-flight send data.
-        this->m_memory = 1ull << 28;  // 256 MiB
+        this->m_memory = 1ull << 28;  //  256 MiB
     }
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
@@ -1706,7 +1706,7 @@ public:
                 //  Far larger than the kernel send/receive buffering that
                 //  the send loop can rely on being absent, so the send
                 //  must stop on the stalled reader.
-                constexpr size_t SIZE = 1 << 26;  // 64 MiB
+                constexpr size_t SIZE = 1 << 26;  //  64 MiB
                 std::vector<uint8_t> payload(SIZE, 0xAB);
 
                 //  The deadline is 100 ms, but this test also allocates

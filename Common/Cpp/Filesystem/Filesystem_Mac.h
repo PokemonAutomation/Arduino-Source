@@ -38,7 +38,7 @@ void set_startup_profile(int& argc, char* argv[]){
                 }
             }
             g_startup_profile = std::move(profile);
-            // Shift everything after --profile <name> down by 2.
+            //  Shift everything after --profile <name> down by 2.
             for (int j = i; j + 2 < argc; j++){
                 argv[j] = argv[j + 2];
             }
@@ -53,17 +53,17 @@ const std::string& STARTUP_PROFILE(){
 }
 
 
-// Helper function to safely get the current executable's name on macOS
+//  Helper function to safely get the current executable's name on macOS
 std::string get_macos_executable_name(){
     char path_buffer[PROC_PIDPATHINFO_MAXSIZE];
     pid_t pid = getpid();
 
     if (proc_pidpath(pid, path_buffer, sizeof(path_buffer)) > 0){
         Filesystem::Path full_path(path_buffer);
-        return full_path.filename().string(); // Returns the binary name (e.g., "SerialPrograms")
+        return full_path.filename().string(); //  Returns the binary name (e.g., "SerialPrograms")
     }
 
-    return "UnknownApp"; // Worst-case fallback
+    return "UnknownApp"; //  Worst-case fallback
 }
 
 
@@ -90,18 +90,18 @@ std::filesystem::path CFString_to_path(CFStringRef cfString){
         return {};
     }
 
-    // 1. Get the exact buffer size needed for the file system representation
+    //  1. Get the exact buffer size needed for the file system representation
     CFIndex maxLength = CFStringGetMaximumSizeOfFileSystemRepresentation(cfString);
 
-    // 2. Allocate a buffer to store the raw file system bytes
+    //  2. Allocate a buffer to store the raw file system bytes
     std::vector<char> buffer(maxLength);
 
-    // 3. Extract the file system representation directly into the buffer
+    //  3. Extract the file system representation directly into the buffer
     if (CFStringGetFileSystemRepresentation(cfString, buffer.data(), buffer.size())){
         return std::filesystem::path(buffer.data());
     }
 
-    // Fallback: If file-system specific translation failed, try standard UTF-8 text extraction
+    //  Fallback: If file-system specific translation failed, try standard UTF-8 text extraction
     CFIndex length = CFStringGetLength(cfString);
     CFIndex maxSize = CFStringGetMaximumSizeForEncoding(length, kCFStringEncodingUTF8) + 1;
     std::vector<char> fallbackBuffer(maxSize);
@@ -132,7 +132,7 @@ Path application_install_path(){
     return application_binary_directory();
 }
 Path application_scratch_path(){
-    // 1. Replicate Home folder resolution (~/)
+    //  1. Replicate Home folder resolution (~/)
     const char* home_env = std::getenv("HOME");
     Filesystem::Path app_support_path;
 
@@ -142,17 +142,17 @@ Path application_scratch_path(){
         app_support_path = Filesystem::current_path();
     }
 
-    // 2. Replicate standard macOS AppDataLocation structure programmatically
+    //  2. Replicate standard macOS AppDataLocation structure programmatically
     std::string app_name = get_macos_executable_name();
     app_support_path = app_support_path / "Library" / "Application Support" / app_name;
 
-    // 3. Append your profile path
+    //  3. Append your profile path
     if (!g_startup_profile.empty()){
         app_support_path /= "Profiles";
         app_support_path /= g_startup_profile;
     }
 
-    // 4. Create directory structure
+    //  4. Create directory structure
     Filesystem::create_directories(app_support_path);
 
     return app_support_path.string() + "/";

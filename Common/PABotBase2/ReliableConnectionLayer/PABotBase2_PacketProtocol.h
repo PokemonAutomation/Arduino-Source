@@ -17,8 +17,8 @@ namespace PABotBase2{
 
 //
 //  The currently supported baud rates are:
-//      -   115200
-//      -   921600
+//    - 115200
+//    - 921600
 //
 //  You can use any hardware/OS compatible baud-rate you want, but you must add
 //  it to the search list on CC-side.

@@ -1412,13 +1412,13 @@ constexpr std::chrono::seconds SERVER_IDLE_TIMEOUT{10};
 
 //  The idle timeout, with three clients at once so the test takes one
 //  timeout (about 12 s) instead of three:
-//  1. A keep-alive connection that goes quiet after a response is closed
-//     after the timeout, with nothing more sent to it.
-//  2. A connection stuck in a partial request (headers sent, body not)
-//     gets "408 Request Timeout" and is closed.
-//  3. A handler that runs longer than the timeout doesn't count as idle
-//     time: its connection stays open after the response and serves the
-//     next request.
+//   1. A keep-alive connection that goes quiet after a response is closed
+//      after the timeout, with nothing more sent to it.
+//   2. A connection stuck in a partial request (headers sent, body not)
+//      gets "408 Request Timeout" and is closed.
+//   3. A handler that runs longer than the timeout doesn't count as idle
+//      time: its connection stays open after the response and serves the
+//      next request.
 class Test_Http2_IdleTimeout : public TestHttpServer{
 public:
     using TestHttpServer::TestHttpServer;
@@ -1500,7 +1500,7 @@ public:
         }
 
         //  2. The partial client sends the headers and 2 of the 5 body
-        //     bytes.
+        //  bytes.
         if (error.empty()){
             if (!partial_client.connect(port)){
                 error = "The partial client did not connect";
@@ -1540,8 +1540,8 @@ public:
         }
 
         //  3. The slow client gets its response after the handler ran
-        //     longer than the idle timeout, and its connection still
-        //     serves the next request.
+        //  longer than the idle timeout, and its connection still
+        //  serves the next request.
         if (error.empty()){
             const std::string first = expected_response("/slow");
             const std::string both = first + expected_response("/again");
@@ -1828,7 +1828,7 @@ public:
 
 
 
-} // anonymous namespace
+} //  anonymous namespace
 
 
 void add_tests_HttpServer(UnitTestDatabase& database, ThreadPool& thread_pool){

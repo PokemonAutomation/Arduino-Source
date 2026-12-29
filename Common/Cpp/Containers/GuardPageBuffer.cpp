@@ -79,13 +79,13 @@ void GuardPageMemory::release() noexcept{
 
 //  Map the data pages and the guard page, then place the data so that it ends
 //  at the guard page:
-//  1. Round the data size up to whole pages. Add alignment - 1 bytes first,
-//     so that rounding the start down to "alignment" stays inside the mapping.
-//  2. Map all the pages as read-write (mmap() or VirtualAlloc()). New pages
-//     from the OS are all zero, so the buffer starts as zero bytes.
-//  3. Make the last page no-access (mprotect() with PROT_NONE, or
-//     VirtualProtect() with PAGE_NOACCESS). This is the guard page.
-//  4. Put the start of the data at guard - bytes, rounded down to "alignment".
+//   1. Round the data size up to whole pages. Add alignment - 1 bytes first,
+//      so that rounding the start down to "alignment" stays inside the mapping.
+//   2. Map all the pages as read-write (mmap() or VirtualAlloc()). New pages
+//      from the OS are all zero, so the buffer starts as zero bytes.
+//   3. Make the last page no-access (mprotect() with PROT_NONE, or
+//      VirtualProtect() with PAGE_NOACCESS). This is the guard page.
+//   4. Put the start of the data at guard - bytes, rounded down to "alignment".
 //  Example with 4096-byte pages, bytes = 72 and alignment = 4: it maps 1 data
 //  page and 1 guard page, and the data starts at byte 4024 of the first page,
 //  so the data ends at byte 4096, where the guard page starts.

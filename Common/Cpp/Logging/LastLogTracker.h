@@ -17,17 +17,17 @@
 namespace PokemonAutomation{
 
 
-// A bounded queue that keeps track of the most recent log lines.
-// When the queue exceeds max_lines, the oldest lines are discarded.
-// This class is NOT thread-safe; callers must provide external synchronization.
+//  A bounded queue that keeps track of the most recent log lines.
+//  When the queue exceeds max_lines, the oldest lines are discarded.
+//  This class is NOT thread-safe; callers must provide external synchronization.
 class LastLogTracker : public Logger{
 public:
     LastLogTracker(size_t max_lines = 10000)
         : m_max_lines(max_lines)
     {}
 
-    // Add a log line, with its color and level, to the tracker. If the tracker
-    // exceeds max_lines, the oldest lines are removed.
+    //  Add a log line, with its color and level, to the tracker. If the tracker
+    //  exceeds max_lines, the oldest lines are removed.
     virtual void log(
         const std::string& msg,
         Color color = Color(),
@@ -44,7 +44,7 @@ public:
         LogLevel level = LogLevel::Info
     ) override;
 
-    // Return a copy of all stored log lines, oldest first.
+    //  Return a copy of all stored log lines, oldest first.
     std::vector<LogLine> get_recent(size_t lines) const;
 
 

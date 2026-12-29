@@ -139,7 +139,7 @@ FixedLimitVector<size_t> IntegerEnumDropdownDatabase::all_values() const{
 IntegerEnumDropdownDatabase create_integer_enum_dropdown_database(const std::vector<std::string>& slugs){
     IntegerEnumDropdownDatabase database;
     for (size_t i = 0; i < slugs.size(); i++){
-        // display name is the same as slug
+        //  display name is the same as slug
         database.add(i, slugs[i], slugs[i]);
     }
     return database;

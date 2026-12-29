@@ -14,8 +14,8 @@
 namespace PokemonAutomation{
 
 
-// One log line: its text, the color to show it in, and its level (how important it
-// is).
+//  One log line: its text, the color to show it in, and its level (how important it
+//  is).
 struct LogLine{
     Color color;
     std::string text;
@@ -23,10 +23,10 @@ struct LogLine{
 };
 
 
-// Abstract base class as a logger interface.
+//  Abstract base class as a logger interface.
 class Logger{
 public:
-    // Abstract function for logging one line.
+    //  Abstract function for logging one line.
     virtual void log(
         const std::string& msg,
         Color color = Color(),
@@ -47,15 +47,15 @@ public:
         log(std::string(msg), color, level);
     }
 
-    // Log a line at `level`, in the level's color from `log_level_color()`, e.g.
-    //   logger.log("Unable to read the stat box.", LogLevel::Error);   // red
+    //  Log a line at `level`, in the level's color from `log_level_color()`, e.g.
+    //  logger.log("Unable to read the stat box.", LogLevel::Error);   // red
     inline void log(const std::string& msg, LogLevel level){
         log(msg, log_level_color(level), level);
     }
 
-    // Per-log-level methods below, e.g.
-    //   logger.warning("Did not find the stat box.");          // orange
-    //   logger.info("Found the stat box.", COLOR_BLUE);        // blue
+    //  Per-log-level methods below, e.g.
+    //  logger.warning("Did not find the stat box.");          // orange
+    //  logger.info("Found the stat box.", COLOR_BLUE);        // blue
 
     inline void verbose(const std::string& msg){
         log(msg, LogLevel::Verbose);

@@ -1,10 +1,10 @@
-// Base64 Originally from René Nyffenegger's public domain base64 code
-// (https://renenyffenegger.ch/notes/development/Base64/Encoding-and-decoding-base-64-with-cpp/)
+//  Base64 Originally from René Nyffenegger's public domain base64 code
+//  (https://renenyffenegger.ch/notes/development/Base64/Encoding-and-decoding-base-64-with-cpp/)
 //
-// These changes were made:
-// 1. String input/output interface
-// 2. Proper padding handling
-// 3. Explicit character validation
+//  These changes were made:
+//   1. String input/output interface
+//   2. Proper padding handling
+//   3. Explicit character validation
 
 #include "BitmapConversion.h"
 

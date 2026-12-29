@@ -25,7 +25,7 @@ namespace PokemonAutomation{
 ClientSocket_POSIX::ClientSocket_POSIX(ThreadPool& thread_pool)
     : m_thread_pool(thread_pool)
 {
-    // Ignore SIGPIPE. Handle errors via errno instead
+    //  Ignore SIGPIPE. Handle errors via errno instead
     signal(SIGPIPE, SIG_IGN);
 }
 void ClientSocket_POSIX::close_and_wait() noexcept{

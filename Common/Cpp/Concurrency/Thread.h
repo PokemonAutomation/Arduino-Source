@@ -29,38 +29,38 @@ namespace PokemonAutomation{
 
 class Thread{
 public:
-    // Destructor - automatically joins thread (RAII safety)
+    //  Destructor - automatically joins thread (RAII safety)
     ~Thread();
 
-    // Move-only semantics (same as std::thread)
+    //  Move-only semantics (same as std::thread)
     Thread(Thread&&) noexcept;
     Thread& operator=(Thread&&) noexcept;
 
 public:
-    // Default constructor - creates empty Thread with no underlying thread
+    //  Default constructor - creates empty Thread with no underlying thread
     Thread();
 
-    // Constructor - starts thread immediately with given function like std::thread
-    // Function is moved (not copied) for efficiency
+    //  Constructor - starts thread immediately with given function like std::thread
+    //  Function is moved (not copied) for efficiency
     Thread(std::function<void()>&& function);
 
-    // Returns true if Thread has valid data (not default-constructed or moved-from)
-    // and not joined.
+    //  Returns true if Thread has valid data (not default-constructed or moved-from)
+    //  and not joined.
     operator bool() const{
         return m_data;
     }
 
-    // Join thread - waits for completion (can call multiple times safely).
+    //  Join thread - waits for completion (can call multiple times safely).
     void join();
 
-    // Check if thread has valid data (not default-constructed or moved-from) and
-    // is joinable (active and not yet joined).
+    //  Check if thread has valid data (not default-constructed or moved-from) and
+    //  is joinable (active and not yet joined).
     bool joinable() const;
 
 private:
-    enum class State;  // Reserved for future use
+    enum class State;  //  Reserved for future use
 
-    // PIMPL data - defined in .cpp to hide implementation details
+    //  PIMPL data - defined in .cpp to hide implementation details
     struct Data;
     Pimpl<Data> m_data;
 };
