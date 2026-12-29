@@ -38,9 +38,7 @@ public:
         area = x.area;
         sum_x = x.sum_x;
         sum_y = x.sum_y;
-        if (x.object){
-            object = x.object->clone();
-        }
+        object = x.object ? x.object->clone() : nullptr;
     }
 
 public:
