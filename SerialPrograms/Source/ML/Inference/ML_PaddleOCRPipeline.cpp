@@ -177,7 +177,7 @@ std::string decode_CTC(
 }
 
 
-} //  anonymous namespace
+}   //  anonymous namespace
 
 
 std::pair<std::string, std::string> PaddleOCRPipeline::get_paths(LanguageGroup language_group){
@@ -717,7 +717,7 @@ void add_vertical_padding(cv::Mat& image, const cv::Mat& binary_tight_crop, int 
             image,
             padded_image,
             top, bottom,
-            0, 0, //  no horizontal padding
+            0, 0,               //  no horizontal padding
             cv::BORDER_CONSTANT,
             bg
         );
@@ -819,7 +819,7 @@ void add_horizontal_padding(cv::Mat& image, int debug_image_index){
         cv::copyMakeBorder(
             image,
             padded_image,
-            0, 0, //  no vertical padding
+            0, 0,               //  no vertical padding
             left, right,
             cv::BORDER_CONSTANT,
             bg
@@ -1011,7 +1011,7 @@ public:
 };
 
 
-} //  anonymous namespace
+}   //  anonymous namespace
 
 
 void add_tests_PaddleOCRPipeline(UnitTestDatabase& database){

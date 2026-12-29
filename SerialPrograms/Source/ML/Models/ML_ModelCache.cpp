@@ -44,7 +44,7 @@ const char ROOT_LOCK_FILE_NAME[] = "cache_root.lock";
 
 //  How long to wait for another loader of the same model to finish compiling it.
 //  CoreML compiles even large models (e.g. SAM) well within this.
-constexpr int FOLDER_LOCK_TIMEOUT_MS = 5 * 60 * 1000; //  5 min
+constexpr int FOLDER_LOCK_TIMEOUT_MS = 5 * 60 * 1000;   //  5 min
 //  How long to wait for the cache-wide lock. The lock is only held for file checks
 //  and pruning, so it should be relatively quick.
 constexpr int ROOT_LOCK_TIMEOUT_MS = 60 * 1000; //  1 min

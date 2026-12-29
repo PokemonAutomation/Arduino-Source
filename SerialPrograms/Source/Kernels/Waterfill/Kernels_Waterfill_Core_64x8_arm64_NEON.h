@@ -59,8 +59,8 @@ struct Waterfill_64x8_arm64_NEON_ProcessedMask{
     uint64x2_t m0, m1, m2, m3; //  Copy of logical OR of the mask `m` and recorded tile `x` bits 
     uint64x2_t b0, b1, b2, b3; //  Bit-reversed copy of m0, m1, m2, m3.
     uint64x2_t t0, t1, t2, t3; //  Transposed masks.
-    uint64x2_t f1, f2, f3;     //  Forward-carry mask.
-    uint64x2_t r0, r1, r2;     //  Reverse-carry mask.
+    uint64x2_t f1, f2, f3;      //  Forward-carry mask.
+    uint64x2_t r0, r1, r2;      //  Reverse-carry mask.
 
     PA_FORCE_INLINE Waterfill_64x8_arm64_NEON_ProcessedMask(
         const BinaryTile_64x8_arm64_NEON& m,

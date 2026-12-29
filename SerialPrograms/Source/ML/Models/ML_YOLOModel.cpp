@@ -58,13 +58,13 @@ std::vector<std::string> parse_yolo_metadata_names(const std::string& metadata_v
         // Find the label name (between quotes)
         size_t quote1 = content.find('\'', colon_pos);
         if (quote1 == std::string::npos){
-            quote1 = content.find('"', colon_pos); //  Try double quotes
+            quote1 = content.find('"', colon_pos);  //  Try double quotes
         }
         if (quote1 == std::string::npos){
             break;
         }
 
-        size_t quote2 = content.find(content[quote1], quote1 + 1); //  Find matching quote
+        size_t quote2 = content.find(content[quote1], quote1 + 1);  //  Find matching quote
         if (quote2 == std::string::npos){
             break;
         }
@@ -77,7 +77,7 @@ std::vector<std::string> parse_yolo_metadata_names(const std::string& metadata_v
         if (pos == std::string::npos){
             break;
         }
-        pos++; //  Skip the comma
+        pos++;  //  Skip the comma
     }
 
     // Convert map to vector (in order)
@@ -279,7 +279,7 @@ void YOLOSession::run(const cv::Mat& input_image, std::vector<YOLOSession::Detec
             float sc = cand[4];
 
             float max_score = 0.0;
-            size_t pred_label = 0; //  predicted label
+            size_t pred_label = 0;  //  predicted label
             for (size_t j_label = 0; j_label < m_label_names.size(); j_label++){
                 float score = cand[5 + j_label];
                 if (score > max_score){

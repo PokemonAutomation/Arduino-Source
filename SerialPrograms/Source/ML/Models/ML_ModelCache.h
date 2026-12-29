@@ -30,7 +30,7 @@ struct ModelCachePruneLimits{
     //  `min_unused_seconds_for_size_pruning`.
     uint64_t max_total_bytes = (uint64_t)1 << 30;       //  1 GiB
     //  Never delete a folder used within this time.
-    int64_t min_unused_seconds_for_size_pruning = 30 * 24 * 60 * 60;   //  30 days
+    int64_t min_unused_seconds_for_size_pruning = 30 * 24 * 60 * 60;    //  30 days
 };
 
 

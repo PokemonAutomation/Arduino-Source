@@ -95,7 +95,7 @@ void clear_paddle_ocr_cache(){
     std::map<ML::LanguageGroup, ML::PaddleOCRPipeline>& ocr_pool = globals.ocr_pool;
     WriteSpinLock lg(globals.ocr_pool_lock, "clear_paddle_ocr_cache()");
     // std::lock_guard<Mutex> lg(globals.ocr_pool_lock);
-    ocr_pool.clear(); //  Destroys all pools and their instances.
+    ocr_pool.clear();   //  Destroys all pools and their instances.
 }
 
 

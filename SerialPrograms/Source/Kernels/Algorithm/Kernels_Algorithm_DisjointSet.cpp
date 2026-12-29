@@ -42,7 +42,7 @@ void DisjointSet::merge(size_t x, size_t y){
 }
 
 size_t DisjointSet::set_size(size_t x){
-    x = find(x); //  find root
+    x = find(x);    //  find root
     return m_size[x];
 }
 

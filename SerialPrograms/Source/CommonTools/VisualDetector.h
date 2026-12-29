@@ -165,7 +165,7 @@ public:
     }
 
 private:
-    std::chrono::milliseconds m_duration; //  duration of frames to decide detection outcome
+    std::chrono::milliseconds m_duration;   //  duration of frames to decide detection outcome
     FinderType m_finder_type;
     WallClock m_start_of_detection = WallClock::min();
     int8_t m_last_detected = 0; //  0: no prior detection, 1: last detected positive, -1: last detected negative

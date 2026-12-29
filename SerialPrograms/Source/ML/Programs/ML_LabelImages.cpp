@@ -632,7 +632,7 @@ void LabelImages::delete_selected_annotation(){
         return;
     }
 
-    m_selected_obj_idx = m_annotations.size(); //  don't select anything after deleting an object, but keep the old selected label
+    m_selected_obj_idx = m_annotations.size();  //  don't select anything after deleting an object, but keep the old selected label
     std::string old_label = selected_label();
     set_selected_label(old_label);
     update_rendered_objects();
@@ -651,7 +651,7 @@ void LabelImages::change_annotation_selection_by_mouse(double x, double y){
 
     const size_t old_selected_idx = m_selected_obj_idx;
 
-    m_selected_obj_idx = m_annotations.size(); //  de-select annotations by default, when clicking the screen
+    m_selected_obj_idx = m_annotations.size();  //  de-select annotations by default, when clicking the screen
 
     size_t closest_distance = SIZE_MAX;
     std::vector<size_t> zero_distance_annotations;
@@ -966,7 +966,7 @@ void LabelImages::post_startup(VideoSource* source){
 void LabelImages::load_current_image_source(){
     std::lock_guard<RecursiveMutex> lg(m_lock);
 
-    save_annotation_to_file(); //  save the annotation of the previously loaded image
+    save_annotation_to_file();  //  save the annotation of the previously loaded image
     clear_for_new_image();
 
     std::string image_path;

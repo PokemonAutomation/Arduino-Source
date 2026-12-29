@@ -238,7 +238,7 @@ void clear_tesseract_cache(){
     OcrGlobals& globals = OcrGlobals::instance();
     std::map<Language, TesseractPool>& ocr_pool = globals.ocr_pool;
     WriteSpinLock lg(globals.ocr_pool_lock, "ocr_clear_cache()");
-    ocr_pool.clear(); //  Destroys all pools and their instances.
+    ocr_pool.clear();   //  Destroys all pools and their instances.
 }
 
 

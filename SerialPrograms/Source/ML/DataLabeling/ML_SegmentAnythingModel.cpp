@@ -214,7 +214,7 @@ EmbedImageResult embed_one_image(SAMEmbedderSession& embedding_session, const st
         return EmbedImageResult::UNSUPPORTED_CHANNELS;
     }
 
-    cv::Mat resized_mat; //  resize to the shape for the ML model input
+    cv::Mat resized_mat;    //  resize to the shape for the ML model input
     cv::resize(image, resized_mat, cv::Size(SAM_EMBEDDER_INPUT_IMAGE_WIDTH, SAM_EMBEDDER_INPUT_IMAGE_HEIGHT));
 
     std::vector<float> output_image_embedding;
@@ -352,7 +352,7 @@ void compute_embeddings_for_folder(
                     QString::fromStdString(e.message()));
                 return;
             }
-            continue; //  retry the same image with the CPU session
+            continue;   //  retry the same image with the CPU session
         }
         record_result(image_path, result);
         session_verified = result == EmbedImageResult::SUCCESS;
