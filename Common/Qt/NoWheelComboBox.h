@@ -34,12 +34,12 @@ public:
         //  Set the height for every line in the dropdown
         this->view()->setItemDelegate(new HeightDelegate(this));
 
-        //  this->setStyleSheet("QAbstractItemView::item { height: 100px; }");
+        // this->setStyleSheet("QAbstractItemView::item { height: 100px; }");
         
         //  Optional: Force a standard list view to ensure the stylesheet 
         //  is respected on all platforms (like Windows/macOS)
-        //  #include <QListView>
-        //  this->setView(new QListView()); 
+        // #include <QListView>
+        // this->setView(new QListView()); 
     }
 
     void update_size_cache(){

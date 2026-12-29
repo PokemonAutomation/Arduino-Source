@@ -22,9 +22,9 @@ namespace PokemonAutomation{
 //  Lines are buffered until a newline is encountered, then logged with a tag.
 //
 //  Example usage:
-//    FileLogger file_logger(config);
-//    OutputRedirector cout_redirect(std::cout, file_logger, "stdout", COLOR_WHITE);
-//    std::cout << "Hello World" << std::endl;  // Gets logged to file_logger
+//   FileLogger file_logger(config);
+//   OutputRedirector cout_redirect(std::cout, file_logger, "stdout", COLOR_WHITE);
+//   std::cout << "Hello World" << std::endl;  // Gets logged to file_logger
 //
 //  The original stream buffer is restored when the OutputRedirector is destroyed.
 class OutputRedirector : public std::basic_streambuf<char>{
