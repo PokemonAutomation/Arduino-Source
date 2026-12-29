@@ -15,11 +15,11 @@ class QComboBox;
 namespace PokemonAutomation{
 
 
-// The program selection UI on the left side of the program window.
-// It has a dropdown menu to select which Switch game's program list to show, and
-// a display list window to show the current active game's program list.
-// This class owns the a vector of PanelListDescriptor. A PanelListDescriptor is
-// like a generator for the programs and their UIs for a game.
+//  The program selection UI on the left side of the program window.
+//  It has a dropdown menu to select which Switch game's program list to show, and
+//  a display list window to show the current active game's program list.
+//  This class owns the a vector of PanelListDescriptor. A PanelListDescriptor is
+//  like a generator for the programs and their UIs for a game.
 class ProgramSelect : public QWidget{
 public:
     ProgramSelect(QWidget& parent, PanelHolder& holder);
@@ -27,7 +27,7 @@ public:
     void lock();
     void unlock();
 
-    // Load the panel specified in the persistent setting.
+    //  Load the panel specified in the persistent setting.
     void load_persistent_panel();
 
     virtual QSize sizeHint() const override;
