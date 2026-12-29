@@ -5,6 +5,7 @@
  */
 
 #include <format>
+#include "Common/Cpp/TestRunners/UnitTest.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/ImageTools/ImageStats.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
@@ -15,6 +16,24 @@
 namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonBDSP{
+
+
+//  The menu gains icons as the story goes on.
+//  Options moves as story features unlock. Mystery Gift follows Options.
+//  Row count - 2 has count valid entries; the zero-filled entries after them are unused.
+static constexpr MenuCursorPosition LAYOUTS[7][8] = {
+    {MenuCursorPosition::BAG, MenuCursorPosition::OPTIONS},
+    {MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::OPTIONS},
+    {MenuCursorPosition::POKEDEX, MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::OPTIONS},
+    {MenuCursorPosition::POKEDEX, MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::CARD,
+        MenuCursorPosition::OPTIONS},
+    {MenuCursorPosition::POKEDEX, MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::CARD,
+        MenuCursorPosition::MAP, MenuCursorPosition::OPTIONS},
+    {MenuCursorPosition::POKEDEX, MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::CARD,
+        MenuCursorPosition::MAP, MenuCursorPosition::CAPSULES, MenuCursorPosition::OPTIONS},
+    {MenuCursorPosition::POKEDEX, MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::CARD,
+        MenuCursorPosition::MAP, MenuCursorPosition::CAPSULES, MenuCursorPosition::OPTIONS, MenuCursorPosition::MYSTERYGIFT},
+};
 
 
 std::string menu_cursor_to_string(MenuCursorPosition pos){
@@ -38,6 +57,18 @@ std::string menu_cursor_to_string(MenuCursorPosition pos){
     default:
         return "UNKNOWN";
     }
+}
+
+int menu_cursor_slot(MenuCursorPosition item, int icon_count){
+    if (icon_count < 2 || icon_count > 8){
+        return -1;
+    }
+    for (int slot = 0; slot < icon_count; slot++){
+        if (LAYOUTS[icon_count - 2][slot] == item){
+            return slot;
+        }
+    }
+    return -1;
 }
 
 
@@ -122,22 +153,7 @@ MenuCursorPosition MenuCursorDetector::detect(const ImageViewRGB32& screen, int*
         return MenuCursorPosition::UNKNOWN;
     }
 
-    //  Options moves as story features unlock. Mystery Gift follows Options.
-    //  Row count - 2 has count valid entries; zero-filled trailing entries are unused.
-    //  The gap check and selection checks above ensure 0 <= selected < count (2-8).
-    static constexpr MenuCursorPosition LAYOUTS[7][8] = {
-        {MenuCursorPosition::BAG, MenuCursorPosition::OPTIONS},
-        {MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::OPTIONS},
-        {MenuCursorPosition::POKEDEX, MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::OPTIONS},
-        {MenuCursorPosition::POKEDEX, MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::CARD,
-            MenuCursorPosition::OPTIONS},
-        {MenuCursorPosition::POKEDEX, MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::CARD,
-            MenuCursorPosition::MAP, MenuCursorPosition::OPTIONS},
-        {MenuCursorPosition::POKEDEX, MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::CARD,
-            MenuCursorPosition::MAP, MenuCursorPosition::CAPSULES, MenuCursorPosition::OPTIONS},
-        {MenuCursorPosition::POKEDEX, MenuCursorPosition::POKEMON, MenuCursorPosition::BAG, MenuCursorPosition::CARD,
-            MenuCursorPosition::MAP, MenuCursorPosition::CAPSULES, MenuCursorPosition::OPTIONS, MenuCursorPosition::MYSTERYGIFT},
-    };
+    // The gap check and selection checks above ensure 0 <= selected < count (2-8).
     if (icon_count != nullptr){
         *icon_count = count;
     }
@@ -169,6 +185,57 @@ bool MenuCursorWatcher::process_frame(const ImageViewRGB32& frame, WallClock tim
 
 
 namespace{
+
+class Test_MenuCursorSlot : public UnitTest{
+public:
+    Test_MenuCursorSlot()
+        : UnitTest("PokemonBDSP::menu_cursor_slot")
+    {}
+
+    virtual UnitTestResult run(Logger&, CancellableScope&) const override{
+        using P = MenuCursorPosition;
+        struct Case{
+            MenuCursorPosition item;
+            int icon_count;
+            int slot;
+        };
+        const Case CASES[] = {
+            {P::BAG,         2,  0},
+            {P::OPTIONS,     2,  1},
+            {P::BAG,         3,  1},
+            {P::OPTIONS,     4,  3},
+            {P::BAG,         5,  2},
+            {P::OPTIONS,     5,  4},
+            {P::MAP,         6,  4},
+            {P::OPTIONS,     6,  5},
+            {P::CAPSULES,    7,  5},
+            {P::OPTIONS,     7,  6},
+            {P::POKEDEX,     8,  0},
+            {P::OPTIONS,     8,  6},
+            {P::MYSTERYGIFT, 8,  7},
+            //  Not in the menu yet.
+            {P::POKEDEX,     2, -1},
+            {P::POKEDEX,     3, -1},
+            {P::CARD,        4, -1},
+            {P::MAP,         5, -1},
+            {P::MYSTERYGIFT, 6, -1},
+            {P::MYSTERYGIFT, 7, -1},
+            {P::UNKNOWN,     8, -1},
+            //  Not a menu.
+            {P::BAG,         0, -1},
+            {P::BAG,         9, -1},
+        };
+        for (const Case& test : CASES){
+            int slot = menu_cursor_slot(test.item, test.icon_count);
+            if (slot != test.slot){
+                return std::format("{} with {} icons: expected slot {}, got {}.",
+                    menu_cursor_to_string(test.item), test.icon_count, test.slot, slot);
+            }
+        }
+        return true;
+    }
+};
+
 
 class Test_MenuCursorDetector : public ImageUnitTest{
 public:
@@ -328,6 +395,7 @@ void add_tests_MenuCursorDetector(UnitTestDatabase& database){
     database.add<Test_MenuCursorDetector>("PokemonBDSP/BagDetector/NoBag_SpanishOptions.png", P::UNKNOWN, 0);
 
     database.add<Test_MenuCursorWatcher>();
+    database.add<Test_MenuCursorSlot>();
 }
 
 }

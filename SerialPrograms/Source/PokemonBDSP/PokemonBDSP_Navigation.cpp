@@ -41,33 +41,6 @@ static bool wait_for_reading(
 }
 
 
-//  Where "item" sits among the visible menu icons, which fill rows of four.
-//  -1 if a menu with "icons" icons doesn't have it.
-static int menu_slot(MenuCursorPosition item, int icons){
-    //  The same layouts MenuCursorDetector reads: the menu gains icons as the story goes on,
-    //  and Options (then Mystery Gift) stays at the end.
-    using M = MenuCursorPosition;
-    static const M LAYOUTS[7][8] = {
-        {M::BAG, M::OPTIONS},
-        {M::POKEMON, M::BAG, M::OPTIONS},
-        {M::POKEDEX, M::POKEMON, M::BAG, M::OPTIONS},
-        {M::POKEDEX, M::POKEMON, M::BAG, M::CARD, M::OPTIONS},
-        {M::POKEDEX, M::POKEMON, M::BAG, M::CARD, M::MAP, M::OPTIONS},
-        {M::POKEDEX, M::POKEMON, M::BAG, M::CARD, M::MAP, M::CAPSULES, M::OPTIONS},
-        {M::POKEDEX, M::POKEMON, M::BAG, M::CARD, M::MAP, M::CAPSULES, M::OPTIONS, M::MYSTERYGIFT},
-    };
-    if (icons < 2 || icons > 8){
-        return -1;
-    }
-    for (int slot = 0; slot < icons; slot++){
-        if (LAYOUTS[icons - 2][slot] == item){
-            return slot;
-        }
-    }
-    return -1;
-}
-
-
 bool move_menu_cursor_to(VideoStream& stream, ProControllerContext& context, MenuCursorPosition target){
     for (size_t attempt = 0; attempt < 3; attempt++){
         MenuCursorWatcher cursor;
@@ -80,8 +53,8 @@ bool move_menu_cursor_to(VideoStream& stream, ProControllerContext& context, Men
         if (current == target){
             return true;
         }
-        int from = menu_slot(current, icons);
-        int to = menu_slot(target, icons);
+        int from = menu_cursor_slot(current, icons);
+        int to = menu_cursor_slot(target, icons);
         if (from < 0 || to < 0){
             stream.log_warning(
                 "The menu has no " + menu_cursor_to_string(target) + " icon with "
