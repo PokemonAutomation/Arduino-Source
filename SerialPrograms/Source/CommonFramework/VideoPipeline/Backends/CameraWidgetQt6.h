@@ -18,6 +18,7 @@
 #include "CommonFramework/VideoPipeline/VideoFrameCache.h"
 #include "CommonFramework/VideoPipeline/SnapshotManager.h"
 #include "VideoFrameQt.h"
+#include "VideoFrameRhiWidget.h"
 #include "CameraImplementations.h"
 #include "QCameraWorker.h"
 
@@ -29,8 +30,18 @@ namespace PokemonAutomation{
 namespace CameraQt6QVideoSink{
 
 
+enum class Display{
+    CPU,    //  Paint the frames with QPainter.
+    GPU,    //  Draw the frames with QRhi. Needs Qt 6.7.
+};
+
+
 class CameraBackend : public PokemonAutomation::CameraBackend{
 public:
+    CameraBackend(Display display = Display::CPU)
+        : m_display(display)
+    {}
+
     // Get all cameras' info.
     // Note: to avoid freezing the UI while launching the application, the camera backend when
     // constructed, use a separate thread to query and load camera info. If you call
@@ -46,6 +57,9 @@ public:
         VideoFormat format,
         FramesPerSecond fps
     ) const override;
+
+private:
+    Display m_display;
 };
 
 
@@ -55,6 +69,7 @@ public:
     virtual ~CameraVideoSource();
     CameraVideoSource(
         Logger& logger,
+        Display display,
         const CameraInfo& info,
         Resolution desired_resolution,
         VideoFormat desired_format,
@@ -95,8 +110,10 @@ private:
 
 private:
     friend class CameraVideoDisplay;
+    friend class CameraVideoRhiDisplay;
 
     Logger& m_logger;
+    Display m_display;
     Resolution m_resolution;
     VideoFormat m_format;
     FramesPerSecond m_fps;
@@ -143,6 +160,21 @@ private:
 
     LifetimeSanitizer m_sanitizer;
 };
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+class CameraVideoRhiDisplay : public VideoFrameRhiWidget, private VideoFrameListener{
+public:
+    ~CameraVideoRhiDisplay();
+    CameraVideoRhiDisplay(QWidget* parent, CameraVideoSource& source);
+
+private:
+    virtual void on_frame(std::shared_ptr<const VideoFrame> frame) override;
+    virtual void on_frame_rendered() override;
+
+private:
+    CameraVideoSource& m_source;
+};
+#endif
 
 
 
