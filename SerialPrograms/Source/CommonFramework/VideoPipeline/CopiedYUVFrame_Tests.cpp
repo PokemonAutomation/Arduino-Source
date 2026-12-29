@@ -6,6 +6,7 @@
 
 #include <string.h>
 #include <format>
+#include <optional>
 #include <string>
 #include <vector>
 #include "CopiedYUVFrame.h"
@@ -218,10 +219,163 @@ private:
 };
 
 
+class Test_CopiedYUVFramePool : public UnitTest{
+public:
+    enum class Case{ Reuse, Limit, Distinct, SizeChange, Frames, OutlivesPool };
+
+    Test_CopiedYUVFramePool(const char* name, Case test_case)
+        : UnitTest(std::string("VideoPipeline::CopiedYUVFramePool - ") + name)
+        , m_case(test_case)
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        const size_t BYTES = 4096;
+        const WallClock timestamp = WallClock() + std::chrono::seconds(42);
+        std::optional<CopiedYUVFramePool> pool(std::in_place);
+        switch (m_case){
+        case Case::Reuse:{
+            if (pool->buffers() != 0){
+                return "A new pool has buffers.";
+            }
+            for (size_t i = 0; i < 50; i++){
+                std::shared_ptr<uint8_t[]> buffer = pool->allocate(BYTES);
+                memset(buffer.get(), (int)i, BYTES);
+            }
+            if (pool->buffers() != 1){
+                return std::format("One buffer at a time made {} buffers.", pool->buffers());
+            }
+            for (size_t i = 0; i < 10; i++){
+                std::shared_ptr<uint8_t[]> held[3];
+                for (std::shared_ptr<uint8_t[]>& buffer : held){
+                    buffer = pool->allocate(BYTES);
+                }
+            }
+            if (pool->buffers() != 3){
+                return std::format("Three buffers at a time made {} buffers.", pool->buffers());
+            }
+            return true;
+        }
+        case Case::Limit:{
+            std::vector<std::shared_ptr<uint8_t[]>> held;
+            for (size_t i = 0; i < CopiedYUVFramePool::MAX_BUFFERS + 5; i++){
+                held.emplace_back(pool->allocate(BYTES));
+            }
+            if (pool->buffers() != held.size()){
+                return "The pool lost count of the buffers in use.";
+            }
+            held.clear();
+            if (pool->buffers() != CopiedYUVFramePool::MAX_BUFFERS){
+                return std::format("The pool kept {} unused buffers.", pool->buffers());
+            }
+            return true;
+        }
+        case Case::Distinct:{
+            std::shared_ptr<uint8_t[]> held[4];
+            for (size_t i = 0; i < 4; i++){
+                held[i] = pool->allocate(BYTES);
+                memset(held[i].get(), (int)i + 1, BYTES);
+            }
+            //  Give one back and take it again while the others are in use.
+            held[1].reset();
+            held[1] = pool->allocate(BYTES);
+            memset(held[1].get(), 2, BYTES);
+            for (size_t i = 0; i < 4; i++){
+                for (size_t b = 0; b < BYTES; b++){
+                    if (held[i][b] != i + 1){
+                        return std::format("Buffer {} was written through another buffer.", i);
+                    }
+                }
+            }
+            return true;
+        }
+        case Case::SizeChange:{
+            std::shared_ptr<uint8_t[]> small = pool->allocate(BYTES);
+            memset(small.get(), 1, BYTES);
+            std::shared_ptr<uint8_t[]> large = pool->allocate(2 * BYTES);
+            //  Before writing: a buffer of the old size would be too small.
+            if (pool->buffers() != 1){
+                return "A buffer of the old size was counted with the new size.";
+            }
+            memset(large.get(), 2, 2 * BYTES);
+            for (size_t b = 0; b < BYTES; b++){
+                if (small[b] != 1){
+                    return "The older buffer was overwritten.";
+                }
+            }
+            small.reset();
+            large.reset();
+            if (pool->buffers() != 1){
+                return "A buffer of the old size was kept, or the new one was not.";
+            }
+            //  No bytes at all is still a buffer.
+            std::shared_ptr<uint8_t[]> empty = pool->allocate(0);
+            if (!empty || pool->buffers() != 1){
+                return "No buffer for 0 bytes.";
+            }
+            return true;
+        }
+        case Case::Frames:{
+            //  The same total bytes in two layouts, so the second reuses the first's buffer.
+            const FramePixelFormat formats[] = {FramePixelFormat::YUYV, FramePixelFormat::NV12};
+            const size_t widths[] = {18, 24};
+            for (size_t i = 0; i < 2; i++){
+                SourceFrame source(formats[i], widths[i], 6, Kernels::YUVColorRange::Full);
+                const SourceFrame original(formats[i], widths[i], 6, Kernels::YUVColorRange::Full);
+                const CopiedYUVFrame frame(timestamp, source.view, &*pool);
+                source.clobber();
+                std::unique_ptr<MappedYUVFrame> mapped = frame.map_YUV();
+                if (!mapped){
+                    return "No mapping.";
+                }
+                const std::string error = check_planes(mapped->view(), original);
+                if (!error.empty()){
+                    return std::format("Frame {}: {}", i, error);
+                }
+            }
+            if (pool->buffers() != 1){
+                return std::format("Two frames, one at a time, made {} buffers.", pool->buffers());
+            }
+            return true;
+        }
+        case Case::OutlivesPool:{
+            SourceFrame source(FramePixelFormat::YUYV, 18, 6, Kernels::YUVColorRange::Full);
+            const SourceFrame original(FramePixelFormat::YUYV, 18, 6, Kernels::YUVColorRange::Full);
+            auto frame = std::make_unique<CopiedYUVFrame>(timestamp, source.view, &*pool);
+            std::unique_ptr<MappedYUVFrame> mapped = frame->map_YUV();
+            pool.reset();
+            frame.reset();
+            source.clobber();
+            if (!mapped){
+                return "No mapping.";
+            }
+            const std::string error = check_planes(mapped->view(), original);
+            if (!error.empty()){
+                return error;
+            }
+            return true;
+        }
+        }
+        return "Unknown case.";
+    }
+
+private:
+    Case m_case;
+};
+
+
 }
 
 
 void add_tests_CopiedYUVFrame(UnitTestDatabase& database){
+    {
+        using Case = Test_CopiedYUVFramePool::Case;
+        database.add<Test_CopiedYUVFramePool>("Reuse", Case::Reuse);
+        database.add<Test_CopiedYUVFramePool>("Limit", Case::Limit);
+        database.add<Test_CopiedYUVFramePool>("Distinct", Case::Distinct);
+        database.add<Test_CopiedYUVFramePool>("SizeChange", Case::SizeChange);
+        database.add<Test_CopiedYUVFramePool>("Frames", Case::Frames);
+        database.add<Test_CopiedYUVFramePool>("OutlivesPool", Case::OutlivesPool);
+    }
     using Case = Test_CopiedYUVFrame::Case;
     database.add<Test_CopiedYUVFrame>("Planes", Case::Planes);
     database.add<Test_CopiedYUVFrame>("Conversion", Case::Conversion);
