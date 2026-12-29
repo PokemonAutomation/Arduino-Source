@@ -203,12 +203,12 @@ void DailyHighlightRNG::interact_with_trader(SingleSwitchProgramEnvironment& env
         if (ret == 0 || ret == 1){
             pbf_press_button(context, BUTTON_A, 80ms, 80ms);
         }
-        // ret == -1: probably an in-between screen; not a press
+        //  ret == -1: probably an in-between screen; not a press
     }
 }
 
 void DailyHighlightRNG::buy_highlight(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    // The player is expected to be in main dialog of the trader
+    //  The player is expected to be in main dialog of the trader
     env.log_info("Buying Highlight.");
     env.console.overlay().add_log("Buying Highlight!", COLOR_WHITE);
     pbf_press_dpad(context, DPAD_DOWN, 160ms, 160ms);
@@ -280,21 +280,21 @@ uint8_t DailyHighlightRNG::calibrate_num_npc_from_party(SingleSwitchProgramEnvir
         Xoroshiro128PlusState new_state = result.first;
         uint64_t additional_advances = result.second;
 
-        // Calculate state for possible NPC counts
+        //  Calculate state for possible NPC counts
         std::vector<Xoroshiro128PlusState> rng_states;
 
         for (uint8_t npcs = 0; npcs <= max_expected_npcs; npcs++){
             Xoroshiro128PlusState temp_state = predict_state_after_menu_close(state_before_menu_close, npcs);
             Xoroshiro128Plus temp_rng(temp_state);
 
-            // Do advances that were needed to refind current state
+            //  Do advances that were needed to refind current state
             for (size_t i = 0; i < additional_advances; i++){
                 temp_rng.next();
             }
             rng_states.push_back(temp_rng.get_state());
         }
 
-        // Compare current state to expected states
+        //  Compare current state to expected states
         uint8_t num_npcs = 0;
         uint8_t possible_choices = 0;
         for (uint8_t i = 0; i <= max_expected_npcs; i++){
@@ -307,7 +307,7 @@ uint8_t DailyHighlightRNG::calibrate_num_npc_from_party(SingleSwitchProgramEnvir
 
         stats.reads++;
 
-        // Add another calibration round if multiple npcs counts are possible
+        //  Add another calibration round if multiple npcs counts are possible
         if (possible_choices > 1){
             env.log_info("NPC count is ambiguous.");
             env.console.overlay().add_log("NPC count is ambiguous. Repeat calibration.", COLOR_WHITE);
@@ -345,7 +345,7 @@ size_t DailyHighlightRNG::calculate_target(SingleSwitchProgramEnvironment& env, 
     }
 
     while (!found_advance_amount){
-        // Calculate the result for the current temp_rng state
+        //  Calculate the result for the current temp_rng state
 
         Xoroshiro128PlusState temp_state = predict_state_after_menu_close(rng.get_state(), num_npcs);
         Xoroshiro128Plus temp_rng(temp_state);
@@ -372,14 +372,14 @@ void DailyHighlightRNG::prepare_game_state(SingleSwitchProgramEnvironment& env, 
     env.log_info("Prepare player position.");
     env.console.overlay().add_log("Reset Player Position.", COLOR_WHITE);
     
-    // Open map
+    //  Open map
     pbf_press_button(context, BUTTON_X, 160ms, GameSettings::instance().OVERWORLD_TO_MENU_DELAY0);
     pbf_wait(context, 200ms);
     navigate_to_menu_app(env.console, context, 5);
     pbf_wait(context, 200ms);
     pbf_press_button(context, BUTTON_A, 160ms, 4000ms);
 
-    // Fly to Snowslide Slope
+    //  Fly to Snowslide Slope
     pbf_move_left_joystick(context, {+0.567, -0.646}, 160ms, 160ms);
     pbf_move_left_joystick(context, {+0.173, -0.291}, 160ms, 160ms);
     pbf_mash_button(context, BUTTON_A, 1500ms);
@@ -407,7 +407,7 @@ void DailyHighlightRNG::return_to_overworld(SingleSwitchProgramEnvironment& env,
         );
     }
 
-    // Sometimes Y-Comm is detected before button presses are accepted again
+    //  Sometimes Y-Comm is detected before button presses are accepted again
     if (wait_after_detection){
         context.wait_for(300ms); 
     }
@@ -424,7 +424,7 @@ void DailyHighlightRNG::advance_date(SingleSwitchProgramEnvironment& env, ProCon
     DateChangeWatcher date_reader(env.console);
     date_reader.make_overlays(overlays);
 
-    DateTime date{ 2000, 12, 31, 1, 0, 0 }; // 31st December for fixed Normal weather
+    DateTime date{ 2000, 12, 31, 1, 0, 0 }; //  31st December for fixed Normal weather
     
     if (year >= MAX_YEAR){
         date_reader.set_date(env.program_info(), env.console, context, date);
@@ -485,7 +485,7 @@ void DailyHighlightRNG::program(SingleSwitchProgramEnvironment& env, ProControll
         if (assumed_successful_iterations <= 0){
             prepare_game_state(env, context);
 
-            // open and close the menu and immediately walk to the trader
+            //  open and close the menu and immediately walk to the trader
             pbf_press_button(context, BUTTON_X, 160ms, GameSettings::instance().OVERWORLD_TO_MENU_DELAY0);
             return_to_overworld(env, context);
             move_to_trader(env, context);
@@ -498,7 +498,7 @@ void DailyHighlightRNG::program(SingleSwitchProgramEnvironment& env, ProControll
         navigate_to_party(env, context);
         context.wait_for_all_requests();
 
-        // (Re-)Find RNG state
+        //  (Re-)Find RNG state
         if (assumed_successful_iterations <= 0){
             env.log_info("Finding initial rng state.");
             env.console.overlay().add_log("Initial RNG state:", COLOR_WHITE);
@@ -530,7 +530,7 @@ void DailyHighlightRNG::program(SingleSwitchProgramEnvironment& env, ProControll
             continue;
         }
 
-        // Calibrate number of NPCs in the area and check whether the trader is in the slow state
+        //  Calibrate number of NPCs in the area and check whether the trader is in the slow state
         if ((CALIBRATION_INTERAVAL > 0 && assumed_successful_iterations % CALIBRATION_INTERAVAL == 0) || assumed_successful_iterations <= 0){
             try{
                 num_npcs = calibrate_num_npc_from_party(env, context, rng);
@@ -548,12 +548,12 @@ void DailyHighlightRNG::program(SingleSwitchProgramEnvironment& env, ProControll
             }
         }
 
-        // Do required advances
+        //  Do required advances
         size_t target_advances = calculate_target(env, rng.get_state(), num_npcs, HIGHLIGHT_SELECTION.all_slugs());
         env.console.log_info("Needed advances: " + std::to_string(target_advances));
         do_rng_advances(env.console, context, rng, target_advances, ADVANCE_PRESS_DURATION, ADVANCE_RELEASE_DURATION);
 
-        // Talk to NPC and buy highlight
+        //  Talk to NPC and buy highlight
         return_to_overworld(env, context, false);
         interact_with_trader(env, context);
         if (assumed_successful_iterations >= 2){

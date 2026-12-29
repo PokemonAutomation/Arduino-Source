@@ -144,7 +144,7 @@ BerryFarmer2::BerryFarmer2()
 BerryFarmer2::Rustling BerryFarmer2::check_rustling(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     BerryFarmer2_Descriptor::Stats& stats = env.current_stats<BerryFarmer2_Descriptor::Stats>();
 
-    // wait some time in order to not detect rustling from previous fetch attempt
+    //  wait some time in order to not detect rustling from previous fetch attempt
     pbf_wait(context, 640ms);
     context.wait_for_all_requests();
 
@@ -267,7 +267,7 @@ uint16_t BerryFarmer2::do_secondary_attempts(SingleSwitchProgramEnvironment& env
         return attempts;
     }
     if (current_rustling == Rustling::Fast){
-        // this is the last tree interaction for this time skip
+        //  this is the last tree interaction for this time skip
         pbf_mash_button(context, BUTTON_ZL, SECONDARY_ATTEMPT_MASH_TIME0);
         pbf_mash_button(context, BUTTON_B, 80ms);
         attempts++;
@@ -304,12 +304,12 @@ void BerryFarmer2::program(SingleSwitchProgramEnvironment& env, ProControllerCon
         
         home_roll_date_enter_game_autorollback(env.console, context, year);
         stats.days++;
-        // Interact with the tree
+        //  Interact with the tree
         pbf_mash_button(context, BUTTON_ZL, 3000ms);
         pbf_mash_button(context, BUTTON_B, 80ms);
         stats.shakes++;
 
-        // Rustling after the first fetch attempt
+        //  Rustling after the first fetch attempt
         Rustling current_rustling = check_rustling(env, context);
         
         switch (current_rustling){
@@ -318,7 +318,7 @@ void BerryFarmer2::program(SingleSwitchProgramEnvironment& env, ProControllerCon
             run_away(env.console, context, EXIT_BATTLE_TIMEOUT0);
             break;
         case Rustling::Fast:
-            // Do nothing -> stop current tree session
+            //  Do nothing -> stop current tree session
             break;
         case Rustling::No:
         case Rustling::Slow:
@@ -326,7 +326,7 @@ void BerryFarmer2::program(SingleSwitchProgramEnvironment& env, ProControllerCon
             break;
         }
 
-        // end tree session
+        //  end tree session
         pbf_mash_button(context, BUTTON_B, iteration_attempts > 1 ? 6400ms : 4800ms);
 
         c += iteration_attempts;
@@ -343,8 +343,8 @@ void BerryFarmer2::program(SingleSwitchProgramEnvironment& env, ProControllerCon
             }
         }
 
-        // Tap HOME and quickly spam B. The B spamming ensures that we don't
-        // accidentally update the system if the system update window pops up.
+        //  Tap HOME and quickly spam B. The B spamming ensures that we don't
+        //  accidentally update the system if the system update window pops up.
         ssf_press_button(context, BUTTON_HOME, 120ms, 160ms);
         pbf_mash_button(context, BUTTON_B, GameSettings::instance().GAME_TO_HOME_DELAY_FAST0.get() - 120ms);
     }

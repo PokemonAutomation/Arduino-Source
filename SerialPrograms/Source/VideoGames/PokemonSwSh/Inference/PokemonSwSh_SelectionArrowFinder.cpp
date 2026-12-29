@@ -116,7 +116,7 @@ void SelectionArrowFinder::make_overlays(VideoOverlaySet& items) const{
 }
 bool SelectionArrowFinder::detect(const ImageViewRGB32& screen){
     const double screen_scale = screen.height() / 1080.0;
-    // Smallest arrow takes at least 600 pixels on 1920x1080 screen.
+    //  Smallest arrow takes at least 600 pixels on 1920x1080 screen.
     const size_t min_arrow_area = size_t(600.0 * screen_scale * screen_scale);
     std::vector<ImagePixelBox> arrows = find_selection_arrows(
         extract_box_reference(screen, m_box),
@@ -145,7 +145,7 @@ void SelectionArrowDetector::make_overlays(VideoOverlaySet& items) const{
 }
 bool SelectionArrowDetector::detect(const ImageViewRGB32& screen){
     const double screen_scale = screen.height() / 1080.0;
-    // Smallest arrow takes at least 600 pixels on 1920x1080 screen.
+    //  Smallest arrow takes at least 600 pixels on 1920x1080 screen.
     const size_t min_arrow_area = size_t(600.0 * screen_scale * screen_scale);
     std::vector<ImagePixelBox> arrows = find_selection_arrows(
         extract_box_reference(screen, m_box),

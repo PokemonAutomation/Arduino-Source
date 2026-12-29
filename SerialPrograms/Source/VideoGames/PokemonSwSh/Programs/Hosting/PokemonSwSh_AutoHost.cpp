@@ -234,7 +234,7 @@ void run_autohost(
         }
         pbf_press_button(context, BUTTON_A, 160ms, 640ms);
 
-        // Disable the troll hosting option if the dynamax is set to TRUE.
+        //  Disable the troll hosting option if the dynamax is set to TRUE.
         if (!dynamax && troll_hosting > 0){
             pbf_press_dpad(context, DPAD_DOWN, 160ms, 640ms);
             for (uint8_t c = 0; c < troll_hosting; c++){

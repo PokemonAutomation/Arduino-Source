@@ -19,7 +19,7 @@ BerryTreeRustlingSoundDetector::BerryTreeRustlingSoundDetector(
     DetectedCallback detected_callback,
     float threshold
 )
-    // Use a red as the detection color because the Levelball is made using red apricorns.
+    //  Use a red as the detection color because the Levelball is made using red apricorns.
     : AudioPerSpectrumDetectorBase(
         stream.logger(),
         "BerryTreeRustlingSoundDetector",

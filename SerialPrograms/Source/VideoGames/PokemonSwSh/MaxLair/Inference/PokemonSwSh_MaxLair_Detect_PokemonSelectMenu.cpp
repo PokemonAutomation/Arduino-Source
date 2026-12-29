@@ -72,7 +72,7 @@ bool PokemonSelectMenuDetector::detect(const ImageViewRGB32& screen) const{
 //    if (euclidean_distance(box0.average, box2.average) > 10) return false;
 //    if (euclidean_distance(box3.average, box4.average) > 10) return false;
 //    if (euclidean_distance(box3.average, box5.average) > 10) return false;
-///    if (euclidean_distance(box3.average, box6.average) > 10) return false;
+//  /    if (euclidean_distance(box3.average, box6.average) > 10) return false;
 
     double select0 = image_average(extract_box_reference(screen, m_select0)).sum();
     if (select0 < 200) return true;

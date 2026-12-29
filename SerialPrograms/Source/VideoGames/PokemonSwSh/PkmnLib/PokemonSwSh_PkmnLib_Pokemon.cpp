@@ -22,7 +22,7 @@ namespace papkmnlib{
 #define default_iv 26
 // default ev is 0, none of the pokemon are actually "trained"
 #define default_ev 0
-// the default level for a pokemon is 65
+//  the default level for a pokemon is 65
 #define default_level 65
 // default level for a legendary pokemon is 70
 #define default_legendary_level 70
@@ -58,13 +58,13 @@ Pokemon::Pokemon(
 {
     load_moves();
 
-    // initialize the stats based on the defaults
+    //  initialize the stats based on the defaults
     m_iv_hp = m_iv_atk = m_iv_def = m_iv_spatk = m_iv_spdef = m_iv_speed = default_iv;
 
-    // initialize the default EVs as well
+    //  initialize the default EVs as well
     m_ev_hp = m_ev_atk = m_ev_def = m_ev_spatk = m_ev_spdef = m_ev_speed = default_ev;
 
-    // then we need to calculate our stats
+    //  then we need to calculate our stats
     calculate_stats();
 }
 Pokemon::Pokemon(
@@ -118,34 +118,34 @@ Pokemon::Pokemon(
 
     load_moves();
 
-    // initialize the stats based on the defaults
+    //  initialize the stats based on the defaults
     m_iv_hp = m_iv_atk = m_iv_def = m_iv_spatk = m_iv_spdef = m_iv_speed = default_iv;
 
-    // initialize the default EVs as well
+    //  initialize the default EVs as well
     m_ev_hp = m_ev_atk = m_ev_def = m_ev_spatk = m_ev_spdef = m_ev_speed = default_ev;
 
-    // then we need to calculate our stats
+    //  then we need to calculate our stats
     calculate_stats();
 }
 
 void Pokemon::calculate_stats(){
-    // this method calculates stats from whatever is internally stored, use the update methods
+    //  this method calculates stats from whatever is internally stored, use the update methods
     // if we want to modify IVs or EVs
 
-    // HP stat
+    //  HP stat
     m_max_hp = calc_hp(m_base_hp, m_iv_hp, m_ev_hp, m_level);
-    // make sure we store the current HP
+    //  make sure we store the current HP
     m_current_hp = m_max_hp;
 
-    // physical stats
+    //  physical stats
     m_calc_atk = calc_stat(m_base_atk, m_iv_atk, m_ev_atk, m_level);
     m_calc_def = calc_stat(m_base_def, m_iv_def, m_ev_def, m_level);
 
-    // special stats
+    //  special stats
     m_calc_spatk = calc_stat(m_base_spatk, m_iv_spatk, m_ev_spatk, m_level);
     m_calc_spdef = calc_stat(m_base_spdef, m_iv_spdef, m_ev_spdef, m_level);
 
-    // speed stat
+    //  speed stat
     m_calc_speed = calc_stat(m_base_speed, m_iv_speed, m_ev_speed, m_level);
 }
 void Pokemon::load_moves(){
@@ -175,7 +175,7 @@ void Pokemon::load_moves(){
 }
 
 void Pokemon::update_stats(bool is_iv, uint8_t HP, uint8_t Atk, uint8_t Def, uint8_t SpAtk, uint8_t SpDef, uint8_t Speed){
-    // this method updates internally what the IVs or EVs are and then recalculates stats
+    //  this method updates internally what the IVs or EVs are and then recalculates stats
     if (is_iv){
         m_iv_hp = HP;
         m_iv_atk = Atk;
@@ -192,16 +192,16 @@ void Pokemon::update_stats(bool is_iv, uint8_t HP, uint8_t Atk, uint8_t Def, uin
         m_ev_speed = Speed;
     }
 
-    // then recalculate stats
+    //  then recalculate stats
     calculate_stats();
 }
 void Pokemon::update_stats(
     uint8_t iv_hp, uint8_t iv_atk, uint8_t iv_def, uint8_t iv_spatk, uint8_t iv_spdef, uint8_t iv_speed,
     uint8_t ev_hp, uint8_t ev_atk, uint8_t ev_def, uint8_t ev_spatk, uint8_t ev_spdef, uint8_t ev_speed
 ){
-    // this method updates internally what the IVs and EVs are and then recalculates stats
+    //  this method updates internally what the IVs and EVs are and then recalculates stats
 
-    // update the IVs
+    //  update the IVs
     m_iv_hp = iv_hp;
     m_iv_atk = iv_atk;
     m_iv_def = iv_def;
@@ -209,7 +209,7 @@ void Pokemon::update_stats(
     m_iv_spdef = iv_spdef;
     m_iv_speed = iv_speed;
 
-    // update the EVs
+    //  update the EVs
     m_ev_hp = ev_hp;
     m_ev_atk = ev_atk;
     m_ev_def = ev_def;
@@ -217,7 +217,7 @@ void Pokemon::update_stats(
     m_ev_spdef = ev_spdef;
     m_ev_speed = ev_speed;
 
-    // then recalculate stats
+    //  then recalculate stats
     calculate_stats();
 }
 

@@ -117,7 +117,7 @@ void EggFetcherMultiple::program(SingleSwitchProgramEnvironment& env, ProControl
     for (uint16_t s = 0; s < POKEMON_SPECIES_COUNT; ++s){
         fly_home_collect_egg(context, true);
 
-        //remove the second pokemon from the daycare
+        //  remove the second pokemon from the daycare
         pbf_press_button(context, BUTTON_A , 160ms, 1500ms);
         pbf_press_button(context, BUTTON_A , 160ms, 1500ms);
         pbf_press_button(context, BUTTON_A , 160ms, 1000ms);
@@ -125,7 +125,7 @@ void EggFetcherMultiple::program(SingleSwitchProgramEnvironment& env, ProControl
         pbf_press_button(context, BUTTON_A , 160ms, 1000ms);
         pbf_mash_button (context, BUTTON_B , 5000ms);
 
-        //add a new second pokemon from the daycare
+        //  add a new second pokemon from the daycare
         pbf_press_button(context, BUTTON_A, 160ms, 1000ms);
         pbf_press_button(context, BUTTON_A, 160ms, 1000ms);
         pbf_press_button(context, BUTTON_A, 160ms, 1500ms);

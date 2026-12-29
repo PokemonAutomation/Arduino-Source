@@ -15,15 +15,15 @@ namespace PokemonSwSh{
 
 using namespace Pokemon;
 
-// Performs 128 Orbeetle attack animations. 
-// Returns the state after those animations.
+//  Performs 128 Orbeetle attack animations. 
+//  Returns the state after those animations.
 Xoroshiro128PlusState find_rng_state(
     VideoStream& stream, ProControllerContext& context,
     bool save_screenshots, bool log_values
 );
 
-// Performs Orbeetle attack animations until only one possible state is left.
-// Returns the state after those animations.
+//  Performs Orbeetle attack animations until only one possible state is left.
+//  Returns the state after those animations.
 Xoroshiro128PlusState refind_rng_state(
     VideoStream& stream,
     ProControllerContext& context,
@@ -34,10 +34,10 @@ Xoroshiro128PlusState refind_rng_state(
     bool log_values
 );
 
-// Performs Orbeetle attack animations until only one possible state is left.
-// Returns a pair:
-// first: current RNG state
-// second: the number of animations required to find the state
+//  Performs Orbeetle attack animations until only one possible state is left.
+//  Returns a pair:
+//  first: current RNG state
+//  second: the number of animations required to find the state
 std::pair<Xoroshiro128PlusState, uint64_t> refind_rng_state_and_animations(
     VideoStream& stream,
     ProControllerContext& context,

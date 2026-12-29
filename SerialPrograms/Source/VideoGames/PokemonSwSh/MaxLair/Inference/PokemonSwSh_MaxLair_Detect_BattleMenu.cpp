@@ -140,7 +140,7 @@ bool BattleMenuDetector::detect(const ImageViewRGB32& screen){
     );
 //    cout << "===============" << endl;
     if (!fight){
-        fight = cluster_fit_2(   //  Cheer
+        fight = cluster_fit_2(  //  Cheer
             extract_box_reference(screen, m_icon_cheer),
             Color(0, 0, 0), 1.0,
             Color(9, 162, 218), 1.0,

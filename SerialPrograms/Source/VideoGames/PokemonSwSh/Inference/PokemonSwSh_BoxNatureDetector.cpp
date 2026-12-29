@@ -31,7 +31,7 @@ BoxNatureDetector::BoxNatureDetector(VideoOverlay& overlay)
 NaturePlusMinus BoxNatureDetector::read(Logger& logger, const ImageViewRGB32& frame, const ImageFloatBox& box){
     const bool replace_color_within_range = true;
 
-    //Filter out background - white/gray
+    //  Filter out background - white/gray
     ImageRGB32 filtered_region = filter_rgb32_range(
         extract_box_reference(frame, box),
         combine_rgb(215, 215, 215), combine_rgb(255, 255, 255), Color(0), replace_color_within_range

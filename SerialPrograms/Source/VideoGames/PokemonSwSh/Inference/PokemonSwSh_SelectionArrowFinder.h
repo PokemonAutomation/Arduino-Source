@@ -91,29 +91,29 @@ private:
 };
 
 
-// Selection arrow for the dialog of the egg lady when you would like to retrieve an egg.
+//  Selection arrow for the dialog of the egg lady when you would like to retrieve an egg.
 class RetrieveEggArrowFinder : public SelectionArrowFinder{
 public:
     RetrieveEggArrowFinder(VideoOverlay& overlay);
 };
 
 
-// Selection arrow for the dialog of the egg lady when you check the condition of the pokemon
-// in the Pokemon Nursery, where there is no egg.
+//  Selection arrow for the dialog of the egg lady when you check the condition of the pokemon
+//  in the Pokemon Nursery, where there is no egg.
 class CheckNurseryArrowFinder : public SelectionArrowFinder{
 public:
     CheckNurseryArrowFinder(VideoOverlay& overlay);
 };
 
 
-// Selection arrow for the menu of the pokemon in a pokemon storage box.
-// The menuitems are: "Move", "Check summary", "Check held item", "Change markings", ...
+//  Selection arrow for the menu of the pokemon in a pokemon storage box.
+//  The menuitems are: "Move", "Check summary", "Check held item", "Change markings", ...
 class StoragePokemonMenuArrowFinder : public SelectionArrowFinder{
 public:
     StoragePokemonMenuArrowFinder(VideoOverlay& overlay);
 };
 
-// The arrow that points to one of the ten apps on Rotom Phone menu
+//  The arrow that points to one of the ten apps on Rotom Phone menu
 class RotomPhoneMenuArrowFinder : public StaticScreenDetector{
 public:
     RotomPhoneMenuArrowFinder(VideoOverlay& overlay);
@@ -125,9 +125,9 @@ public:
     virtual void make_overlays(VideoOverlaySet& items) const override;
     virtual bool detect(const ImageViewRGB32& screen) override;
 
-    // Detect which app is selected by the arrow. Return the index of the app
-    // The order is: from top to bottom, from left to right.
-    // If no arrow found, return -1.
+    //  Detect which app is selected by the arrow. Return the index of the app
+    //  The order is: from top to bottom, from left to right.
+    //  If no arrow found, return -1.
     int detect_index(const ImageViewRGB32& screen);
 
 private:

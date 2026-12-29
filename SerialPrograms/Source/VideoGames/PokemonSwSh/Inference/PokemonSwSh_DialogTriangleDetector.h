@@ -18,8 +18,8 @@ namespace NintendoSwitch{
 namespace PokemonSwSh{
 
 
-// Detect the black triangle arrow in the lower right portion of the white dialog box.
-// The dialog box shows up when talking to npcs.
+//  Detect the black triangle arrow in the lower right portion of the white dialog box.
+//  The dialog box shows up when talking to npcs.
 class DialogTriangleDetector : public StaticScreenDetector{
 public:
     DialogTriangleDetector(

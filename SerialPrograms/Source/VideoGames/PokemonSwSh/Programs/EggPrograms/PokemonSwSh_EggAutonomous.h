@@ -56,11 +56,11 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 private:
-    // Run one iteration of the egg loop:
-    // - Hatch five eggs while fetch five eggs.
-    // - Check if pokemon needs to be kept. Keep them if needed.
-    // - Put five eggs from storage to party. Save game if needed.
-    // Return true if the egg loop should stop.
+    //  Run one iteration of the egg loop:
+    //    - Hatch five eggs while fetch five eggs.
+    //    - Check if pokemon needs to be kept. Keep them if needed.
+    //    - Put five eggs from storage to party. Save game if needed.
+    //  Return true if the egg loop should stop.
     bool run_batch(
         SingleSwitchProgramEnvironment& env,
         ProControllerContext& context,
@@ -80,7 +80,7 @@ private:
         size_t max_bike_loop_count
     );
 
-    // Return updated `num_eggs_hatched` to reflect change in hatched eggs.
+    //  Return updated `num_eggs_hatched` to reflect change in hatched eggs.
     size_t hatch_routine(
         SingleSwitchProgramEnvironment& env,
         ProControllerContext& context,
@@ -88,9 +88,9 @@ private:
         size_t num_eggs_hatched
     );
 
-    // Call flying taxi to reset player character position to Nursery front door.
-    // fly_from_overworld: if true, the game is in the overworld while calling this function. If false, the game is in the menu.
-    // Note: the cursor in the menu must already be at Town Map.
+    //  Call flying taxi to reset player character position to Nursery front door.
+    //  fly_from_overworld: if true, the game is in the overworld while calling this function. If false, the game is in the menu.
+    //  Note: the cursor in the menu must already be at Town Map.
     // return true if egg hatching detected while trying to open Rotom phone menu
     bool call_flying_taxi(
         SingleSwitchProgramEnvironment& env,
@@ -98,7 +98,7 @@ private:
         bool fly_from_overworld
     );
 
-    // After detecting egg hatching, call this function to wait until the end of the hatching.
+    //  After detecting egg hatching, call this function to wait until the end of the hatching.
     // num_hatched_eggs: how many eggs hatched (including the current hatching one)
     void wait_for_egg_hatched(
         SingleSwitchProgramEnvironment& env,
@@ -107,11 +107,11 @@ private:
         size_t num_hatched_eggs
     );
 
-    // Call this function when standing in front of the lady to fetch one egg.
+    //  Call this function when standing in front of the lady to fetch one egg.
     // return EggFetchResult, which is a struct of the following:
-    //  - found_egg: boolean that is true if an egg was retrieved from the lady
-    //  - hatch_detected: boolean that is true if hatch was detected.
-    //  - spoke_to_lady: boolean that is true if we spoke to the lady
+    //    - found_egg: boolean that is true if an egg was retrieved from the lady
+    //    - hatch_detected: boolean that is true if hatch was detected.
+    //    - spoke_to_lady: boolean that is true if we spoke to the lady
     EggFetchResult talk_to_lady_to_fetch_egg(
         SingleSwitchProgramEnvironment& env,
         ProControllerContext& context,
@@ -119,12 +119,12 @@ private:
     );
 
     // After all five eggs hatched and another five eggs deposit into the first column of the box,
-    // call this function to:
-    // - Go to pokemon storage.
-    // - Check the hatched pokemon, keep shiny pokemon and those that match the stats requirements. Release the rest.
-    // - Retrieve the stored egg column to the party.
-    // - Call flying taxi to reset player location if needed
-    // Return true if the program should stop
+    //  call this function to:
+    //    - Go to pokemon storage.
+    //    - Check the hatched pokemon, keep shiny pokemon and those that match the stats requirements. Release the rest.
+    //    - Retrieve the stored egg column to the party.
+    //    - Call flying taxi to reset player location if needed
+    //  Return true if the program should stop
     bool process_hatched_pokemon(
         SingleSwitchProgramEnvironment& env,
         ProControllerContext& context,
@@ -132,16 +132,16 @@ private:
         bool need_taxi
     );
 
-    // Starting within the box, confirm that the lead is not an egg, and that the box is full except for the first column
-    // this is run before each batch
+    //  Starting within the box, confirm that the lead is not an egg, and that the box is full except for the first column
+    //  this is run before each batch
     void check_box(VideoStream& stream, ProControllerContext& context);
 
-    // ensure that all rows/columns are filled except the first column
-    // ASSUMES: the cursor should NOT be on the box, with the exception that it can be at the top row. 
-    // This is because it pop-up text otherwise covers up the box slot, preventing proper detection
+    //  ensure that all rows/columns are filled except the first column
+    //  ASSUMES: the cursor should NOT be on the box, with the exception that it can be at the top row. 
+    //  This is because it pop-up text otherwise covers up the box slot, preventing proper detection
     void check_box_filled(VideoStream& stream, const ImageViewRGB32& screen);
 
-    // ensure that the lead pokemon in the party is not an egg
+    //  ensure that the lead pokemon in the party is not an egg
     void check_non_egg_lead(VideoStream& stream, const ImageViewRGB32& screen);
 
     size_t count_eggs_in_party(VideoStream& stream, const ImageViewRGB32& screen);
@@ -182,14 +182,14 @@ private:
     EventNotificationOption m_notification_noop;
     EventNotificationsOption NOTIFICATIONS;
 
-    // How many pokemon have been kept so far. These pokemon are shiny or met certain stats requirement.
+    //  How many pokemon have been kept so far. These pokemon are shiny or met certain stats requirement.
     size_t m_num_pokemon_kept = 0;
 
-    // How many eggs have been placed behind a game save.
-    // This is used so that if we recover from an error, we know how many eggs are in storage.
+    //  How many eggs have been placed behind a game save.
+    //  This is used so that if we recover from an error, we know how many eggs are in storage.
     size_t m_num_eggs_in_storage_when_game_saved = 0;
 
-    // This is used so that if we recover from an error, we know how many eggs are in the party
+    //  This is used so that if we recover from an error, we know how many eggs are in the party
     size_t m_num_eggs_in_party_when_game_saved = 0;
 
     // number of eggs in box column 0 at the start of run_batch()
@@ -198,7 +198,7 @@ private:
     // number of eggs in party at the start of run_batch()
     size_t m_num_eggs_in_party_at_batch_start = 0;
 
-    // Is player's location at the bike loop start
+    //  Is player's location at the bike loop start
     bool m_player_at_loop_start = false;
 };
 
