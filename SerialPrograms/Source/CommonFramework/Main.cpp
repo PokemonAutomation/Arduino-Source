@@ -472,8 +472,8 @@ int main(int argc, char *argv[]){
 
 //
 //  Workaround Qt 6.9 thread-adoption bug on Windows.
-//  https://github.com/PokemonAutomation/Arduino-Source/issues/570
-//  https://bugreports.qt.io/browse/QTBUG-131892
+//      https://github.com/PokemonAutomation/Arduino-Source/issues/570
+//      https://bugreports.qt.io/browse/QTBUG-131892
 //
 //  Joining threads on Qt 6.9+ Windows will hang!
 //
