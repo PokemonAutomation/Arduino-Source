@@ -28,9 +28,9 @@ namespace PokemonSV{
 // Detect the quest in a given position (four positions before having to scroll)
 class BlueberryQuestDetector : public StaticScreenDetector{
 public:
-    //Max quests: 4 in singleplayer (1 red, 3 blue). 17 in multiplayer (with 4 players: 1 gold, 4 red, 12 blue).
-    //For multiplayer, never read other player's quests. So 1 gold, 4 red, 3 blue.
-    //Only 4 quests are visible at a time. Need to scroll down.
+    //  Max quests: 4 in singleplayer (1 red, 3 blue). 17 in multiplayer (with 4 players: 1 gold, 4 red, 12 blue).
+    //  For multiplayer, never read other player's quests. So 1 gold, 4 red, 3 blue.
+    //  Only 4 quests are visible at a time. Need to scroll down.
     enum class QuestPosition{
         FIRST,
         SECOND,
@@ -43,7 +43,7 @@ public:
     virtual void make_overlays(VideoOverlaySet& items) const override;
     virtual bool detect(const ImageViewRGB32& screen) override;
 
-    // Return detected quest slug. Return empty string if not detected
+    //  Return detected quest slug. Return empty string if not detected
     std::string detect_quest(const ImageViewRGB32& screen) const;
 
 protected:

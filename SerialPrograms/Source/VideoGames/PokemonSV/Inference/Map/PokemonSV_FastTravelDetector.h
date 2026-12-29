@@ -31,7 +31,7 @@ class OverlayBoxScope;
 namespace NintendoSwitch{
 namespace PokemonSV{
 
-// The area on the screen with the minimap
+//  The area on the screen with the minimap
 extern ImageFloatBox MINIMAP_AREA;
 
 class FastTravelDetector : public StaticScreenDetector{

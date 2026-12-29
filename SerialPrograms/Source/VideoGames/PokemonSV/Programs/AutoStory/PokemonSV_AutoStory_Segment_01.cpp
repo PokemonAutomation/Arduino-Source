@@ -97,7 +97,7 @@ void checkpoint_01(
     [&](size_t attempt_number){
         
         context.wait_for_all_requests();
-        // set settings
+        //  set settings
         enter_menu_from_overworld(env.program_info(), env.console, context, 0, MenuSide::RIGHT, false);
         change_settings(env, context, language, attempt_number==0);
         pbf_mash_button(context, BUTTON_B, 2000ms);
@@ -223,21 +223,21 @@ void checkpoint_03(
             pbf_move_left_joystick(context, {0, +1}, 640ms, 160ms);
             break;
         }
-        pbf_press_button(context, BUTTON_A, 160ms, 840ms); // choose the starter
+        pbf_press_button(context, BUTTON_A, 160ms, 840ms); //  choose the starter
         env.console.log("clear_dialog: Choose starter. Stop when detect prompt to receive starter.");
         clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 20, {CallbackEnum::PROMPT_DIALOG});
 
-        pbf_press_button(context, BUTTON_A, 160ms, 840ms); // accept the pokemon
+        pbf_press_button(context, BUTTON_A, 160ms, 840ms); //  accept the pokemon
         env.console.log("clear_dialog: Stop when detect prompt to give nickname to starter.");
         clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 20, {CallbackEnum::PROMPT_DIALOG});
 
-        pbf_mash_button(context, BUTTON_B, 800ms);  // Don't give a nickname
+        pbf_mash_button(context, BUTTON_B, 800ms);  //  Don't give a nickname
         env.console.log("clear_dialog: Talk to Nemona and Clavell. Stop when detect overworld.");
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 20, {CallbackEnum::OVERWORLD});
         
         context.wait_for_all_requests();
         env.console.log("Clear auto heal tutorial.");
-        // Press X until Auto heal tutorial shows up
+        //  Press X until Auto heal tutorial shows up
         TutorialWatcher tutorial;
         int ret = run_until<ProControllerContext>(
             env.console, context,

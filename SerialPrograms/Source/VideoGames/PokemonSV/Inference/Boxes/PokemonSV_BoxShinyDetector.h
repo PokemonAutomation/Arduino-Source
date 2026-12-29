@@ -17,7 +17,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonSV{
 
-// Detect the shiny symbol on a pokemon in box system
+//  Detect the shiny symbol on a pokemon in box system
 class BoxShinyDetector : public StaticScreenDetector{
 public:
     BoxShinyDetector(Color color = COLOR_YELLOW, const ImageFloatBox& box = {0.878, 0.081, 0.028, 0.046});

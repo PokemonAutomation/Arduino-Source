@@ -92,7 +92,7 @@ void checkpoint_41(
     [&](size_t attempt_number){         
         context.wait_for_all_requests();
 
-        // section 1
+        //  section 1
         DirectionDetector direction;
         if (attempt_number > 0 || ENABLE_TEST){
             env.console.log("Fly to neighbouring Pokecenter, then fly back, to clear any pokemon covering the minimap.");
@@ -106,7 +106,7 @@ void checkpoint_41(
                 pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
         });        
 
-        // section 2. walk until hit dialog
+        //  section 2. walk until hit dialog
         // realign_player_from_landmark(
         //     env.program_info(), env.console, context, 
         //     {ZoomChange::KEEP_ZOOM, 0, 128, 70},
@@ -134,7 +134,7 @@ void checkpoint_41(
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
 
-        // section 3. 
+        //  section 3. 
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_OLD_MARKER);
         handle_when_stationary_in_overworld(env.program_info(), env.console, context, 
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
@@ -148,7 +148,7 @@ void checkpoint_41(
             }
         );          
 
-        // section 4
+        //  section 4
         // {0.793229, 0.643519}
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, 0, 240ms},
@@ -168,7 +168,7 @@ void checkpoint_41(
             }
         );   
 
-        // section 5
+        //  section 5
         // {0.710938, 0.584259}
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, 0, 240ms},
@@ -187,7 +187,7 @@ void checkpoint_41(
             }
         );   
 
-        // section 6
+        //  section 6
         //{0.670312, 0.678704}
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, 0, 0, 0ms},
@@ -207,7 +207,7 @@ void checkpoint_41(
             }
         );   
 
-         // section 7. walk up to Klawf on the lower wall, so it moves to the high ground
+         //  section 7. walk up to Klawf on the lower wall, so it moves to the high ground
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, -0.173, 400ms},
@@ -225,7 +225,7 @@ void checkpoint_41(
             }
         );   
 
-        // section 8. walk up to Klawf on lower wall
+        //  section 8. walk up to Klawf on lower wall
         //  {0.666667, 0.238889}
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, 0, +1, 240ms},
@@ -236,10 +236,10 @@ void checkpoint_41(
             NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 10, 10, false);        
 
-        // move the marker so it doesn't cover North in the minimap
+        //  move the marker so it doesn't cover North in the minimap
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, 0, 400ms);
 
-        // section 9
+        //  section 9
         do_action_and_monitor_for_battles(env.program_info(), env.console, context,
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
                 pbf_move_right_joystick(context, {+1, 0}, 800ms, 400ms);
@@ -262,7 +262,7 @@ void checkpoint_41(
             0, +1, 25, 25, false);
 
 
-        // battle Klawf phase 1
+        //  battle Klawf phase 1
         confirm_titan_battle(env, context);
 
         env.console.log("Battle Klawf Titan phase 1.");
@@ -277,11 +277,11 @@ void checkpoint_41(
             0, +1, 35, 35, false);
 
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 30, {CallbackEnum::BATTLE});
-        // Klawf battle phase 2
+        //  Klawf battle phase 2
         confirm_titan_battle(env, context);
         env.console.log("Battle Klawf Titan phase 2.");
         run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG, {CallbackEnum::DIALOG_ARROW});
-        // get ride upgrade
+        //  get ride upgrade
         mash_button_till_overworld(env.console, context, BUTTON_A);        
 
        
@@ -302,10 +302,10 @@ void checkpoint_42(
     [&](size_t attempt_number){         
         context.wait_for_all_requests();
 
-        // the landmark Pokecenter is far enough away from current location, that the map Pokemon don't cover it.
-        // Klawf vs Artazon (West) Pokecenter
+        //  the landmark Pokecenter is far enough away from current location, that the map Pokemon don't cover it.
+        //  Klawf vs Artazon (West) Pokecenter
 
-        // section 1
+        //  section 1
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, -0.409, 400ms},
@@ -323,7 +323,7 @@ void checkpoint_42(
             }
         );
 
-        // section 2
+        //  section 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, -0.173, 400ms},
@@ -341,7 +341,7 @@ void checkpoint_42(
             }
         );   
 
-        // section 3
+        //  section 3
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 0ms},
@@ -359,7 +359,7 @@ void checkpoint_42(
             }
         );       
 
-        // section 4. set marker to pokecenter
+        //  section 4. set marker to pokecenter
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 0ms},
@@ -377,14 +377,14 @@ void checkpoint_42(
             }
         );                  
        
-        // section 5. set marker past pokecenter
+        //  section 5. set marker past pokecenter
         handle_unexpected_battles(env.program_info(), env.console, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
             realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, -1, 240ms);
         });      
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
-            0, +0.883, 12, 12, false);           // can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
+            0, +0.883, 12, 12, false);          //  can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
           
 
         fly_to_overlapping_flypoint(env.program_info(), env.console, context);  

@@ -69,7 +69,7 @@ public:
     SandwichMakerOption SANDWICH_OPTIONS;
     FloatingPointOption AUTO_HEAL_PERCENT;
 
-    // Debug options
+    //  Debug options
     SectionDividerOption m_advanced_options;
     BooleanCheckBoxOption SAVE_DEBUG_VIDEO;
     BooleanCheckBoxOption SKIP_WARP_TO_POKECENTER;
@@ -111,7 +111,7 @@ WallClock make_sandwich_material_farm(
 
 // do the given action
 // if encounters battle, run away and try the given action again
-// will re-attempt up to 5 times.
+//  will re-attempt up to 5 times.
 void do_action_and_run_from_battle(
     const ProgramInfo& info, 
     VideoStream& stream,
@@ -123,8 +123,8 @@ void do_action_and_run_from_battle(
     >&& action
 );
 
-// same as do_action_and_run_from_battle, but will 
-// stop the action once the overworld disappears
+//  same as do_action_and_run_from_battle, but will 
+//  stop the action once the overworld disappears
 void do_action_and_run_from_battle2(
     const ProgramInfo& info, 
     VideoStream& stream,

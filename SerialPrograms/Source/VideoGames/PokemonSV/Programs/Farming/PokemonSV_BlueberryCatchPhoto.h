@@ -25,7 +25,7 @@ enum class CameraAngle{
     down
 };
 
-//Navigate to a photo target
+//  Navigate to a photo target
 CameraAngle quest_photo_navi(
     const ProgramInfo& info,
     ConsoleHandle& console, ProControllerContext& context,
@@ -33,7 +33,7 @@ CameraAngle quest_photo_navi(
     BBQuests current_quest
 );
 
-//Take picture of a pokemon/location
+//  Take picture of a pokemon/location
 void quest_photo(
     const ProgramInfo& info,
     ConsoleHandle& console, ProControllerContext& context,
@@ -42,7 +42,7 @@ void quest_photo(
 );
 
 
-//Navigate to a catch target
+//  Navigate to a catch target
 void quest_catch_navi(
     const ProgramInfo& info,
     ConsoleHandle& console, ProControllerContext& context,
@@ -50,7 +50,7 @@ void quest_catch_navi(
     BBQuests current_quest
 );
 
-//Select and throw ball
+//  Select and throw ball
 void quest_catch_throw_ball(
     const ProgramInfo& info,
     ConsoleHandle& console, ProControllerContext& context,
@@ -58,7 +58,7 @@ void quest_catch_throw_ball(
     const std::string& selected_ball
 );
 
-//Handle catching the target
+//  Handle catching the target
 void quest_catch_handle_battle(
     const ProgramInfo& info,
     ConsoleHandle& console, ProControllerContext& context,
@@ -66,7 +66,7 @@ void quest_catch_handle_battle(
     BBQuests current_quest
 );
 
-//Catch a pokemon
+//  Catch a pokemon
 void quest_catch(
     const ProgramInfo& info,
     ConsoleHandle& console, ProControllerContext& context,
@@ -75,7 +75,7 @@ void quest_catch(
 );
 
 
-//Handle battles for tera-self/defeat-wild-tera. Use first attack until victory.
+//  Handle battles for tera-self/defeat-wild-tera. Use first attack until victory.
 void wild_battle_tera(
     const ProgramInfo& info,
     ConsoleHandle& console, ProControllerContext& context,

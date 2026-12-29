@@ -53,8 +53,8 @@ public:
 
 
 
-// start: At Medali Pokecenter.
-// end: Inside Medali Gym building
+//  start: At Medali Pokecenter.
+//  end: Inside Medali Gym building
 void checkpoint_61(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -64,8 +64,8 @@ void checkpoint_61(
     const std::string& checkpoint_text
 );
 
-// start: Inside Medali Gym building
-// end: Beat Medali Gym. Inside Medali Gym building.
+//  start: Inside Medali Gym building
+//  end: Beat Medali Gym. Inside Medali Gym building.
 void checkpoint_62(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -76,8 +76,8 @@ void checkpoint_62(
 );
 
 
-// start: Beat Medali Gym. Inside Medali Gym building.
-// end: At Glaseado Mountain Pokecenter
+//  start: Beat Medali Gym. Inside Medali Gym building.
+//  end: At Glaseado Mountain Pokecenter
 void checkpoint_63(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -87,7 +87,7 @@ void checkpoint_63(
     const std::string& checkpoint_text
 );
 
-// moves player from Medali East Pokecenter to Glaseado Mountain Pokecenter
+//  moves player from Medali East Pokecenter to Glaseado Mountain Pokecenter
 void move_from_medali_to_glaseado_mountain(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
 

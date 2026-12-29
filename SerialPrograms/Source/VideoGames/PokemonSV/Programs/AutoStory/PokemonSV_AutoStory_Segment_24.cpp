@@ -99,13 +99,13 @@ void checkpoint_55(
     [&](size_t attempt_number){
 
         DirectionDetector direction;
-        // recently flew a significant distance, so minimap should be clear of Pokemon
-        // flew from Levincia Gym to Levincia North Pokecenter.
+        //  recently flew a significant distance, so minimap should be clear of Pokemon
+        //  flew from Levincia Gym to Levincia North Pokecenter.
         
         direction.change_direction(env.program_info(), env.console, context, 1.341);
         pbf_move_left_joystick(context, {0, +1}, 3600ms, 800ms);
 
-        // marker 1
+        //  marker 1
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +0.252, +1, 280ms);
 
         handle_when_stationary_in_overworld(env.program_info(), env.console, context, 
@@ -120,7 +120,7 @@ void checkpoint_55(
             }
         );          
 
-        // marker 2. x=0.411979, y=0.730556
+        //  marker 2. x=0.411979, y=0.730556
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, 
             FlyPoint::POKECENTER, 
@@ -138,7 +138,7 @@ void checkpoint_55(
             }
         );         
         
-        // marker 3. x=0.444792, y=0.640741. zoom out
+        //  marker 3. x=0.444792, y=0.640741. zoom out
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_OUT, -1, +1, 0ms}, 
             FlyPoint::POKECENTER, 
@@ -157,7 +157,7 @@ void checkpoint_55(
             }
         );
 
-        // marker 4. blind marker placement
+        //  marker 4. blind marker placement
         realign_player_from_landmark(
             env.program_info(), env.console, context,
             {ZoomChange::KEEP_ZOOM, 0, -1, 400ms},
@@ -175,7 +175,7 @@ void checkpoint_55(
             }
         );
 
-        // marker 5. blind marker placement
+        //  marker 5. blind marker placement
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, 0, -1, 400ms},
@@ -193,7 +193,7 @@ void checkpoint_55(
             }
         );  
         
-        // marker 6. blind marker placement
+        //  marker 6. blind marker placement
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, 0, -1, 400ms},
@@ -201,7 +201,7 @@ void checkpoint_55(
         ); 
         
 
-        // walk forward until dialog
+        //  walk forward until dialog
         handle_when_stationary_in_overworld(env.program_info(), env.console, context, 
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
                 overworld_navigation(env.program_info(), env.console, context, 
@@ -216,7 +216,7 @@ void checkpoint_55(
 
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // resume marker 6
+        //  resume marker 6
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_OLD_MARKER);
         handle_when_stationary_in_overworld(env.program_info(), env.console, context, 
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
@@ -231,7 +231,7 @@ void checkpoint_55(
         ); 
 
 
-        // marker 7. x=0.505729, y=0.675926
+        //  marker 7. x=0.505729, y=0.675926
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, 0, -1, 240ms},
             FlyPoint::POKECENTER, 
@@ -267,7 +267,7 @@ void checkpoint_55(
             }
         );
 
-        // marker 9. at crossroads. x=0.723958, y=0.55463
+        //  marker 9. at crossroads. x=0.723958, y=0.55463
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, 
             FlyPoint::POKECENTER, 
@@ -285,7 +285,7 @@ void checkpoint_55(
             }
         );
 
-        // marker 10. x=0.752604, y=0.643519
+        //  marker 10. x=0.752604, y=0.643519
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, 
             FlyPoint::POKECENTER, 
@@ -305,7 +305,7 @@ void checkpoint_55(
         );
 
 
-        // marker 11. x=0.752083, y=0.702778
+        //  marker 11. x=0.752083, y=0.702778
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, 
             FlyPoint::POKECENTER, 
@@ -324,7 +324,7 @@ void checkpoint_55(
             }
         );
 
-        // marker 12. x=0.685417, y=0.748148
+        //  marker 12. x=0.685417, y=0.748148
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, 
             FlyPoint::POKECENTER, 
@@ -357,9 +357,9 @@ void checkpoint_55(
             pbf_move_left_joystick(context, {0, +1}, 4000ms, 800ms);
             pbf_move_left_joystick(context, {+1, +1}, 1600ms, 800ms);
 
-            // now aligned to the wall next to the hole/passage
+            //  now aligned to the wall next to the hole/passage
 
-            // walk away from wall slightly
+            //  walk away from wall slightly
             pbf_move_left_joystick(context, {0, -1}, 400ms, 800ms);
             get_on_ride(env.program_info(), env.console, context);
 
@@ -367,7 +367,7 @@ void checkpoint_55(
             pbf_move_left_joystick(context, {0, +1}, 2000ms, 800ms);
 
             direction.change_direction(env.program_info(), env.console, context, 2.565);
-            // run at Orthworm. run into its second position as well.
+            //  run at Orthworm. run into its second position as well.
             pbf_move_left_joystick(context, {0, +1}, 400ms, 0ms);
             pbf_controller_state(context, BUTTON_LCLICK, DPAD_NONE, {0, +1}, {0, 0}, 4000ms);
             pbf_move_left_joystick(context, {+1, +1}, 2400ms, 4000ms);
@@ -378,7 +378,7 @@ void checkpoint_55(
             pbf_move_left_joystick(context, {0, +1}, 4000ms, 800ms);
             pbf_move_left_joystick(context, {-1, +1}, 4000ms, 800ms);
 
-            // now aligned to corner.
+            //  now aligned to corner.
 
             direction.change_direction(env.program_info(), env.console, context, 3.736);
             pbf_move_left_joystick(context, {0, +1}, 3200ms, 800ms);
@@ -391,9 +391,9 @@ void checkpoint_55(
             pbf_move_left_joystick(context, {0, +1}, 6400ms, 800ms);
             pbf_move_left_joystick(context, {+1, +1}, 4000ms, 800ms);
 
-            // now aligned to the wall next to the hole/passage   
+            //  now aligned to the wall next to the hole/passage   
 
-            // walk away from wall slightly
+            //  walk away from wall slightly
             pbf_move_left_joystick(context, {0, -1}, 800ms, 800ms);
 
             direction.change_direction(env.program_info(), env.console, context, 5.722795);
@@ -413,7 +413,7 @@ void checkpoint_55(
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
             
             DirectionDetector direction;
-            // we hope minimap is clear of Pokemon, after Orthworm phase 1
+            //  we hope minimap is clear of Pokemon, after Orthworm phase 1
 
             direction.change_direction(env.program_info(), env.console, context, 5.042435);
             pbf_move_left_joystick(context, {0, +1}, 7200ms, 800ms);
@@ -435,16 +435,16 @@ void checkpoint_55(
             pbf_move_left_joystick(context, {+1, +1}, 1600ms, 800ms);
             pbf_move_left_joystick(context, {-1, +1}, 1600ms, 800ms);
 
-            // now aligned to the wall next to the hole/passage   
+            //  now aligned to the wall next to the hole/passage   
 
-            // walk backwards
+            //  walk backwards
             direction.change_direction(env.program_info(), env.console, context, 2.303077);
             pbf_move_left_joystick(context, {0, -1}, 3200ms, 800ms);
             direction.change_direction(env.program_info(), env.console, context, 3.908360);
 
             get_on_ride(env.program_info(), env.console, context);
 
-            // charge at orthworm
+            //  charge at orthworm
             pbf_move_left_joystick(context, {0, +1}, 408ms, 0ms);
             pbf_controller_state(context, BUTTON_LCLICK, DPAD_NONE, {0, +1}, {0, 0}, 102ms);
             pbf_move_left_joystick(context, {0, +1}, 1970ms, 0ms);
@@ -460,7 +460,7 @@ void checkpoint_55(
 
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 30000ms);
 
-        // battle the titan phase 2
+        //  battle the titan phase 2
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE});  
         confirm_titan_battle(env, context);
         env.console.log("Battle Orthworm Titan phase 2.");
@@ -481,11 +481,11 @@ void checkpoint_56(
 ){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // fly back to East Province (Area Three) Watchtower. from Orthworm
-        // this clears Pokemon in minimap
+        //  fly back to East Province (Area Three) Watchtower. from Orthworm
+        //  this clears Pokemon in minimap
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, FlyPoint::FAST_TRAVEL);
 
-        // marker 1
+        //  marker 1
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, 
             FlyPoint::POKECENTER, 
@@ -503,7 +503,7 @@ void checkpoint_56(
             }
         );
 
-        // marker 2
+        //  marker 2
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, 
             FlyPoint::POKECENTER, 
@@ -521,7 +521,7 @@ void checkpoint_56(
             }
         );
 
-        // marker 3
+        //  marker 3
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, -1, 0, 480ms},
             FlyPoint::POKECENTER, 
@@ -539,7 +539,7 @@ void checkpoint_56(
             }
         );
 
-        // marker 4
+        //  marker 4
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, -1, 0, 400ms},
             FlyPoint::POKECENTER, 
@@ -557,7 +557,7 @@ void checkpoint_56(
             }
         );
 
-        // marker 5. set marker to pokecenter
+        //  marker 5. set marker to pokecenter
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, -1, +1, 0ms},
@@ -576,14 +576,14 @@ void checkpoint_56(
             }
         );             
 
-        // marker 6. set marker past pokecenter
+        //  marker 6. set marker past pokecenter
         handle_unexpected_battles(env.program_info(), env.console, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
             realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, 0, +1, 240ms);
         });      
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
-            0, +0.883, 12, 12, false);           // can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
+            0, +0.883, 12, 12, false);          //  can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
           
 
         fly_to_overlapping_flypoint(env.program_info(), env.console, context); 
@@ -603,7 +603,7 @@ void checkpoint_57(
 ){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // empty checkpoint, to preserve ordering
+        //  empty checkpoint, to preserve ordering
     }, false);
 }
 

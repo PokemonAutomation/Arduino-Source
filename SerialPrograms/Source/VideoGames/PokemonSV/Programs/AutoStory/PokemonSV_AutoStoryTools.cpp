@@ -96,7 +96,7 @@ void clear_dialog(VideoStream& stream, ProControllerContext& context,
         AdvanceDialogWatcher    advance_dialog(COLOR_RED);
         OverworldWatcher    overworld(stream.logger(), COLOR_CYAN);
         PromptDialogWatcher prompt(COLOR_YELLOW, {0.50, 0.25, 0.40, 0.65});
-        WhiteButtonWatcher  whitebutton(COLOR_GREEN, WhiteButton::ButtonA_DarkBackground, {0.725, 0.833, 0.024, 0.045}); // {0.650, 0.650, 0.140, 0.240}
+        WhiteButtonWatcher  whitebutton(COLOR_GREEN, WhiteButton::ButtonA_DarkBackground, {0.725, 0.833, 0.024, 0.045}); //  {0.650, 0.650, 0.140, 0.240}
         DialogArrowWatcher dialog_arrow(COLOR_RED, stream.overlay(), {0.850, 0.820, 0.020, 0.050}, 0.8365, 0.846);
         NormalBattleMenuWatcher battle(COLOR_ORANGE);
         TutorialWatcher     tutorial(COLOR_BLUE);
@@ -104,8 +104,8 @@ void clear_dialog(VideoStream& stream, ProControllerContext& context,
         context.wait_for_all_requests();
 
         std::vector<PeriodicInferenceCallback> callbacks; 
-        std::vector<CallbackEnum> enum_all_callbacks{CallbackEnum::ADVANCE_DIALOG}; // mandatory callbacks
-        enum_all_callbacks.insert(enum_all_callbacks.end(), enum_optional_callbacks.begin(), enum_optional_callbacks.end()); // append the mandatory and optional callback vectors together
+        std::vector<CallbackEnum> enum_all_callbacks{CallbackEnum::ADVANCE_DIALOG}; //  mandatory callbacks
+        enum_all_callbacks.insert(enum_all_callbacks.end(), enum_optional_callbacks.begin(), enum_optional_callbacks.end()); //  append the mandatory and optional callback vectors together
         for (const CallbackEnum& enum_callback : enum_all_callbacks){
             switch(enum_callback){
             case CallbackEnum::ADVANCE_DIALOG:
@@ -141,7 +141,7 @@ void clear_dialog(VideoStream& stream, ProControllerContext& context,
         // int ret = wait_until(
         //     stream, context,
         //     std::chrono::seconds(seconds_timeout),
-        //     callbacks
+        //  callbacks
         // );
 
         WallClock start_inference = current_time();
@@ -151,7 +151,7 @@ void clear_dialog(VideoStream& stream, ProControllerContext& context,
 
                 if (mode == ClearDialogMode::STOP_TIMEOUT || !press_A){
                     context.wait_for(Seconds(seconds_timeout));
-                }else{ // press A every 25 seconds, until we time out.
+                }else{ //  press A every 25 seconds, until we time out.
                     auto button_press_period = Seconds(25);
                     while (true){
                         if (current_time() - start_inference > Seconds(seconds_timeout)){
@@ -255,10 +255,10 @@ bool confirm_marker_present(
             {marker, battle}
         );
         switch (ret){
-        case 0: // marker
+        case 0: //  marker
             stream.log("Confirmed that marker is still present.");
             return true;
-        case 1: // battle
+        case 1: //  battle
             throw_and_log<UnexpectedBattleException>(
                 stream.logger(), ErrorReportMode::SEND_ERROR_REPORT,
                 "confirm_marker_present(): Unexpectedly detected battle.",
@@ -338,7 +338,7 @@ void overworld_navigation(
     // WallClock start = current_time();
 
     if (stop_condition == NavigationStopCondition::STOP_MARKER){
-        context.wait_for(Milliseconds(2000)); // the "Destination arrived" notification can sometimes reappear if you opened the map too quickly after you reached the previous marker.
+        context.wait_for(Milliseconds(2000)); //  the "Destination arrived" notification can sometimes reappear if you opened the map too quickly after you reached the previous marker.
     }
 
 
@@ -389,7 +389,7 @@ void overworld_navigation(
                             realign_player(info, stream, context, PlayerRealignMode::REALIGN_OLD_MARKER);
                    
                         }catch (UnexpectedBattleException&){
-                            pbf_wait(context, 30000ms);  // catch exception to allow the battle callback to take over.
+                            pbf_wait(context, 30000ms); //  catch exception to allow the battle callback to take over.
                         }
                         
                     }
@@ -400,7 +400,7 @@ void overworld_navigation(
         context.wait_for(std::chrono::milliseconds(100));
 
         switch (ret){
-        case 0: // battle
+        case 0: //  battle
             stream.log("overworld_navigation: Detected start of battle.");
             if (stop_condition == NavigationStopCondition::STOP_BATTLE){
                 return;
@@ -422,7 +422,7 @@ void overworld_navigation(
             }catch (UnexpectedBattleException&){
                 break;
             }
-        case 1: // dialog
+        case 1: //  dialog
             stream.log("overworld_navigation: Detected dialog.");
             if (stop_condition == NavigationStopCondition::STOP_DIALOG){
                 return;
@@ -436,7 +436,7 @@ void overworld_navigation(
             }
             pbf_press_button(context, BUTTON_A, 160ms, 160ms);
             break;
-        case 2: // marker
+        case 2: //  marker
             stream.log("overworld_navigation: Detected marker.");
             if (stop_condition == NavigationStopCondition::STOP_MARKER){
                 return;
@@ -472,29 +472,29 @@ void swap_starter_moves(
     const ProgramInfo& info = env.program_info();
     VideoStream& stream = env.console;
 
-    // start in the overworld
+    //  start in the overworld
     press_Bs_to_back_to_overworld(info, stream, context);
 
-    // open menu, select your starter
+    //  open menu, select your starter
     enter_menu_from_overworld(info, stream, context, 0, MenuSide::LEFT);
 
-    // enter Pokemon summary screen
+    //  enter Pokemon summary screen
     pbf_press_button(context, BUTTON_A, 160ms, 5000ms);
     pbf_press_dpad(context, DPAD_RIGHT, 120ms, 1000ms);
     pbf_press_button(context, BUTTON_Y, 160ms, 320ms);
 
-    // select move 1
+    //  select move 1
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);  
     pbf_press_dpad(context, DPAD_DOWN, 120ms, 320ms);
     pbf_press_dpad(context, DPAD_DOWN, 120ms, 320ms);
-    // extra button presses to avoid drops
+    //  extra button presses to avoid drops
     pbf_press_dpad(context, DPAD_DOWN, 120ms, 320ms);
     pbf_press_dpad(context, DPAD_DOWN, 120ms, 320ms);
 
-    // select move 3. swap move 1 and move 3.
+    //  select move 3. swap move 1 and move 3.
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);    
 
-    // confirm that Ember/Leafage/Water Gun is in slot 1
+    //  confirm that Ember/Leafage/Water Gun is in slot 1
     context.wait_for_all_requests();
     VideoSnapshot screen = stream.video().snapshot();
     PokemonMovesReader reader(language);
@@ -523,18 +523,18 @@ void confirm_lead_pokemon_moves(SingleSwitchProgramEnvironment& env, ProControll
     const ProgramInfo& info = env.program_info();
     VideoStream& stream = env.console;
 
-    // start in the overworld
+    //  start in the overworld
     press_Bs_to_back_to_overworld(info, stream, context);
 
-    // open menu, select your lead pokemon
+    //  open menu, select your lead pokemon
     enter_menu_from_overworld(info, stream, context, 0, MenuSide::LEFT);
 
-    // enter Pokemon summary screen
+    //  enter Pokemon summary screen
     pbf_press_button(context, BUTTON_A, 160ms, 5000ms);
     pbf_press_dpad(context, DPAD_RIGHT, 120ms, 1000ms);
     pbf_press_button(context, BUTTON_Y, 160ms, 320ms);
 
-    // confirm that moves are: Moonblast, Mystical Fire, Psychic, Misty Terrain
+    //  confirm that moves are: Moonblast, Mystical Fire, Psychic, Misty Terrain
     context.wait_for_all_requests();
     VideoSnapshot screen = stream.video().snapshot();
     PokemonMovesReader reader(language);
@@ -579,25 +579,25 @@ void confirm_minimap_unlocked(SingleSwitchProgramEnvironment& env, ProController
 }
 
 void change_settings_prior_to_autostory_segment_mode(SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t current_segment_num, Language language){
-    // get index of `Options` in the Main Menu, which depends on where you are in Autostory
+    //  get index of `Options` in the Main Menu, which depends on where you are in Autostory
     int8_t options_index;  
     std::string assumption_text = "";
     switch(current_segment_num){
         case 0:
-            return; // can't change settings in the intro cutscene
+            return; //  can't change settings in the intro cutscene
         case 1:
-        // after Intro cutscene done, in room
-            // Menu
-            // - Options
-            // - Save        
+        //  after Intro cutscene done, in room
+            //  Menu
+            //    - Options
+            //    - Save
             options_index = 0;
             assumption_text = "We assume 'Bag' is not yet unlocked.";
             break;
         case 2:
-            // Menu
-            // - Bag  --> unlocked after picked up bag/hat in room. Segment 01, checkpoint 02
-            // - Options
-            // - Save
+            //  Menu
+            //    - Bag  --> unlocked after picked up bag/hat in room. Segment 01, checkpoint 02
+            //    - Options
+            //    - Save
             options_index = 1;
             assumption_text = "We assume 'Boxes' is not yet unlocked.";
             break;
@@ -605,34 +605,34 @@ void change_settings_prior_to_autostory_segment_mode(SingleSwitchProgramEnvironm
         case 4:
         case 5:
         case 6:
-            // Menu
-            // - Bag
-            // - Boxes --> unlocked after battling Nemona and receiving Pokedex app. Segment 02, checkpoint 04
-            // - Options
-            // - Save        
+            //  Menu
+            //    - Bag
+            //    - Boxes --> unlocked after battling Nemona and receiving Pokedex app. Segment 02, checkpoint 04
+            //    - Options
+            //    - Save
             options_index = 2;
             assumption_text = "We assume 'Poke Portal' is not yet unlocked.";
             break;
         case 7:
         case 8:
         case 9:
-            // Menu
-            // - Bag
-            // - Boxes
-            // - Poke Portal --> unlocked after arriving at Los Platos and talking to Nemona. Segment 06, checkpoint 11
-            // - Options
-            // - Save  
+            //  Menu
+            //    - Bag
+            //    - Boxes
+            //    - Poke Portal --> unlocked after arriving at Los Platos and talking to Nemona. Segment 06, checkpoint 11
+            //    - Options
+            //    - Save
             options_index = 3;
             assumption_text = "We assume 'Picnic' is not yet unlocked.";
             break;                    
         default:
-            // Menu
-            // - Bag
-            // - Boxes
-            // - Picnic --> unlocked after finishing tutorial. Segment 09, checkpoint 20
-            // - Poke Portal
-            // - Options
-            // - Save          
+            //  Menu
+            //    - Bag
+            //    - Boxes
+            //    - Picnic --> unlocked after finishing tutorial. Segment 09, checkpoint 20
+            //    - Poke Portal
+            //    - Options
+            //    - Save
             options_index = 4;
             assumption_text = "We assume that the tutorial is done, and all menu items are unlocked.";
             break;
@@ -640,32 +640,32 @@ void change_settings_prior_to_autostory_segment_mode(SingleSwitchProgramEnvironm
     
     env.console.log("change_settings_prior_to_autostory: " + assumption_text + " The index of \"Options\" in the Menu is " + std::to_string(options_index) + ".");
         
-    bool has_minimap = current_segment_num >= 2;  // the minimap only shows up in segment 2 and beyond
+    bool has_minimap = current_segment_num >= 2;    //  the minimap only shows up in segment 2 and beyond
     change_settings_prior_to_autostory(env, context, options_index, has_minimap, language);
 }
 
 void change_settings_prior_to_autostory_checkpoint_mode(SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t current_checkpoint_num, Language language){
-    // get index of `Options` in the Main Menu, which depends on where you are in Autostory
+    //  get index of `Options` in the Main Menu, which depends on where you are in Autostory
     int8_t options_index;  
     std::string assumption_text = "";
     switch(current_checkpoint_num){
         case 0:
-            return; // can't change settings in the intro cutscene
+            return; //  can't change settings in the intro cutscene
         case 1:
         case 2:
-        // after Intro cutscene done, in room
-            // Menu
-            // - Options
-            // - Save        
+        //  after Intro cutscene done, in room
+            //  Menu
+            //    - Options
+            //    - Save
             options_index = 0;
             assumption_text = "We assume 'Bag' is not yet unlocked.";
             break;
         case 3:
         case 4:
-            // Menu
-            // - Bag  --> unlocked after picked up bag/hat in room. Segment 01, checkpoint 02
-            // - Options
-            // - Save
+            //  Menu
+            //    - Bag  --> unlocked after picked up bag/hat in room. Segment 01, checkpoint 02
+            //    - Options
+            //    - Save
             options_index = 1;
             assumption_text = "We assume 'Boxes' is not yet unlocked.";
             break;
@@ -676,11 +676,11 @@ void change_settings_prior_to_autostory_checkpoint_mode(SingleSwitchProgramEnvir
         case 9:
         case 10:
         case 11:
-            // Menu
-            // - Bag
-            // - Boxes --> unlocked after battling Nemona and receiving Pokedex app. Segment 02, checkpoint 04
-            // - Options
-            // - Save        
+            //  Menu
+            //    - Bag
+            //    - Boxes --> unlocked after battling Nemona and receiving Pokedex app. Segment 02, checkpoint 04
+            //    - Options
+            //    - Save
             options_index = 2;
             assumption_text = "We assume 'Poke Portal' is not yet unlocked.";
             break;
@@ -693,12 +693,12 @@ void change_settings_prior_to_autostory_checkpoint_mode(SingleSwitchProgramEnvir
         case 18:
         case 19:
         case 20:
-            // Menu
-            // - Bag
-            // - Boxes
-            // - Poke Portal --> unlocked after arriving at Los Platos and talking to Nemona. Segment 06, checkpoint 11
-            // - Options
-            // - Save  
+            //  Menu
+            //    - Bag
+            //    - Boxes
+            //    - Poke Portal --> unlocked after arriving at Los Platos and talking to Nemona. Segment 06, checkpoint 11
+            //    - Options
+            //    - Save
             options_index = 3;
             assumption_text = "We assume 'Picnic' is not yet unlocked.";
             break;                    
@@ -707,13 +707,13 @@ void change_settings_prior_to_autostory_checkpoint_mode(SingleSwitchProgramEnvir
                 throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "change_settings_prior_to_autostory_checkpoint_mode: current_checkpoint_num should be greater than 20.");           
             }
 
-            // Menu
-            // - Bag
-            // - Boxes
-            // - Picnic --> unlocked after finishing tutorial. Segment 09, checkpoint 20
-            // - Poke Portal
-            // - Options
-            // - Save          
+            //  Menu
+            //    - Bag
+            //    - Boxes
+            //    - Picnic --> unlocked after finishing tutorial. Segment 09, checkpoint 20
+            //    - Poke Portal
+            //    - Options
+            //    - Save
             options_index = 4;
             assumption_text = "We assume that the tutorial is done, and all menu items are unlocked.";
             break;
@@ -721,7 +721,7 @@ void change_settings_prior_to_autostory_checkpoint_mode(SingleSwitchProgramEnvir
     
     env.console.log("change_settings_prior_to_autostory: " + assumption_text + " The index of \"Options\" in the Menu is " + std::to_string(options_index) + ".");
         
-    bool has_minimap = current_checkpoint_num >= 3;  // the minimap only shows up in checkpoint 3 and beyond
+    bool has_minimap = current_checkpoint_num >= 3; //  the minimap only shows up in checkpoint 3 and beyond
     change_settings_prior_to_autostory(env, context, options_index, has_minimap, language);
 }
 
@@ -767,23 +767,23 @@ void change_settings(SingleSwitchProgramEnvironment& env, ProControllerContext& 
         };
         session.set_options(options);        
     }else{
-        config_option(context, 1); // Text Speed: Fast
-        config_option(context, 1); // Skip Move Learning: On
-        config_option(context, 1); // Send to Boxes: Automatic
-        config_option(context, 1); // Give Nicknames: Off
-        config_option(context, 0); // Vertical Camera Controls: Regular
-        config_option(context, 0); // Horizontal Camera Controls: Regular
-        config_option(context, 1); // Camera Support: Off
-        config_option(context, 0); // Camera Interpolation: Normal
-        config_option(context, 0); // Camera Distance: Close
-        config_option(context, 1); // Autosave: Off
-        config_option(context, 1); // Show Nicknames: Don't show
-        config_option(context, 1); // Skip Cutscenes: On
-        config_option(context, 0); // Background Music: 10
-        config_option(context, 0); // Sound Effects: 10
-        config_option(context, 0); // Pokemon Cries: 10
-        config_option(context, 0); // Controller Rumble: On
-        config_option(context, 1); // Helping Functions: Off
+        config_option(context, 1); //  Text Speed: Fast
+        config_option(context, 1); //  Skip Move Learning: On
+        config_option(context, 1); //  Send to Boxes: Automatic
+        config_option(context, 1); //  Give Nicknames: Off
+        config_option(context, 0); //  Vertical Camera Controls: Regular
+        config_option(context, 0); //  Horizontal Camera Controls: Regular
+        config_option(context, 1); //  Camera Support: Off
+        config_option(context, 0); //  Camera Interpolation: Normal
+        config_option(context, 0); //  Camera Distance: Close
+        config_option(context, 1); //  Autosave: Off
+        config_option(context, 1); //  Show Nicknames: Don't show
+        config_option(context, 1); //  Skip Cutscenes: On
+        config_option(context, 0); //  Background Music: 10
+        config_option(context, 0); //  Sound Effects: 10
+        config_option(context, 0); //  Pokemon Cries: 10
+        config_option(context, 0); //  Controller Rumble: On
+        config_option(context, 1); //  Helping Functions: Off
     }
 
     pbf_mash_button(context, BUTTON_A, 500ms);
@@ -811,7 +811,7 @@ void do_action_and_monitor_for_battles(
         },
         {battle_menu}
     );
-    if (ret == 0){ // battle detected
+    if (ret == 0){ //  battle detected
         throw_and_log<UnexpectedBattleException>(
             stream.logger(), ErrorReportMode::SEND_ERROR_REPORT,
             "do_action_and_monitor_for_battles(): Detected battle. Failed to complete action.",
@@ -840,11 +840,11 @@ void do_action_and_monitor_for_battles_early(
         },
         {no_minimap}
     );
-    if (ret == 0){  // if see no minimap. stop and see if we detect a battle. if so, throw Battle exception
+    if (ret == 0){  //  if see no minimap. stop and see if we detect a battle. if so, throw Battle exception
         stream.log("do_action_and_monitor_for_battles_early: Detected no mini-map. Possibly caught in a battle.");
         do_action_and_monitor_for_battles(info, stream, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
-            // wait 30 seconds to see if we detect a battle. If so, this throws an UnexpectedBattleException.
+            //  wait 30 seconds to see if we detect a battle. If so, this throws an UnexpectedBattleException.
             pbf_wait(context, Seconds(30));
         });
 
@@ -881,7 +881,7 @@ void do_action_until_dialog(
     context.wait_for(std::chrono::milliseconds(100));
 
     switch (ret){
-    case 0: // dialog
+    case 0: //  dialog
         stream.log("do_action_until_dialog(): Detected dialog.");
         return;
     default:
@@ -940,7 +940,7 @@ void do_action_and_monitor_for_overworld(
         {overworld}        
     );
     if (ret < 0){
-        // successfully completed action detecting the overworld
+        //  successfully completed action detecting the overworld
         return;
     }else if (ret == 0){
         OperationFailedExceptionWithScreenshot::fire(
@@ -992,7 +992,7 @@ void handle_when_stationary_in_overworld(
             {stationary_overworld}        
         );
         if (ret < 0){
-            // successfully completed action without being stuck in a position where the overworld is stationary.
+            //  successfully completed action without being stuck in a position where the overworld is stationary.
             return;
         }else if (ret == 0){
             // if stationary in overworld, run recovery action then try action again
@@ -1105,7 +1105,7 @@ void press_A_until_dialog(
     int ret = run_until<ProControllerContext>(
         stream, context,
         [seconds_between_button_presses](ProControllerContext& context){
-            pbf_wait(context, Seconds(seconds_between_button_presses)); // avoiding pressing A if dialog already present
+            pbf_wait(context, Seconds(seconds_between_button_presses)); //  avoiding pressing A if dialog already present
             for (size_t c = 0; c < 10; c++){
                 pbf_press_button(context, BUTTON_A, 20*8ms, Seconds(seconds_between_button_presses));
             }
@@ -1126,7 +1126,7 @@ void press_A_until_dialog(
 bool is_ride_active(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
     while (true){
         try{
-            // open main menu
+            //  open main menu
             enter_menu_from_overworld(info, stream, context, -1, MenuSide::NONE, true);
             context.wait_for_all_requests();
             ImageStats ride_indicator = image_stats(
@@ -1136,7 +1136,7 @@ bool is_ride_active(const ProgramInfo& info, VideoStream& stream, ProControllerC
                 )
             );
 
-            bool is_ride_active = !is_black(ride_indicator); // ride is active if the ride indicator isn't black.
+            bool is_ride_active = !is_black(ride_indicator); //  ride is active if the ride indicator isn't black.
             pbf_press_button(context, BUTTON_B, 240ms, 800ms);
             press_Bs_to_back_to_overworld(info, stream, context, 7);
             if (is_ride_active){
@@ -1199,8 +1199,8 @@ void realign_player_from_landmark(
     const int MAX_TRY_COUNT = 17;
     int try_count = 0;
 
-    // failures to fly to pokecenter are often when the Switch lags. from my testing, a 1.4-1.5 adjustment factor seems to work
-    const std::array<double, MAX_TRY_COUNT> adjustment_table =  {1, 1.4, 1, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 0.9, 0.8, 1.4}; // {1, 1.4, 1.5};
+    //  failures to fly to pokecenter are often when the Switch lags. from my testing, a 1.4-1.5 adjustment factor seems to work
+    const std::array<double, MAX_TRY_COUNT> adjustment_table =  {1, 1.4, 1, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 0.9, 0.8, 1.4}; //  {1, 1.4, 1.5};
 
     while (true){
         if (current_time() - start > std::chrono::minutes(5)){
@@ -1238,7 +1238,7 @@ void realign_player_from_landmark(
             Milliseconds move_duration1 = move_cursor_near_landmark.move_duration;
             pbf_move_left_joystick(context, {move_x1, move_y1}, move_duration1, 1000ms);
 
-            // move cursor to pokecenter
+            //  move cursor to pokecenter
             double push_scale = 0.29 * adjustment_table[try_count];
             if (!detect_closest_flypoint_and_move_map_cursor_there(info, stream, context, FlyPoint::POKECENTER, push_scale)){
                 OperationFailedExceptionWithScreenshot::fire(
@@ -1248,9 +1248,9 @@ void realign_player_from_landmark(
                 );         
             }
 
-            confirm_cursor_centered_on_pokecenter(info, stream, context); // throws exception if fails
+            confirm_cursor_centered_on_pokecenter(info, stream, context); //  throws exception if fails
 
-            // move cursor from landmark to target
+            //  move cursor from landmark to target
             switch(move_cursor_to_target.zoom_change){
             case ZoomChange::ZOOM_IN:
                 pbf_press_button(context, BUTTON_ZR, 160ms, 840ms);
@@ -1274,7 +1274,7 @@ void realign_player_from_landmark(
             Milliseconds move_duration2 = move_cursor_to_target.move_duration;
             pbf_move_left_joystick(context, {move_x2, move_y2}, move_duration2, 1000ms);
 
-            // place down marker
+            //  place down marker
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             leave_phone_to_overworld(info, stream, context);
@@ -1329,8 +1329,8 @@ void move_cursor_towards_flypoint_and_go_there(
     const int MAX_TRY_COUNT = 17;
     int try_count = 0;
     
-    // failures to fly to pokecenter are often when the Switch lags. from my testing, a 1.4-1.5 adjustment factor seems to work
-    const std::array<double, MAX_TRY_COUNT> adjustment_table =  {1, 1.4, 1, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 0.9, 0.8, 1.4}; // {1, 1.4, 1.5};
+    //  failures to fly to pokecenter are often when the Switch lags. from my testing, a 1.4-1.5 adjustment factor seems to work
+    const std::array<double, MAX_TRY_COUNT> adjustment_table =  {1, 1.4, 1, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 0.9, 0.8, 1.4}; //  {1, 1.4, 1.5};
 
     while (true){
         if (current_time() - start > std::chrono::minutes(5)){
@@ -1408,8 +1408,8 @@ void check_num_sunflora_found(SingleSwitchProgramEnvironment& env, ProController
     std::string number_string = std::to_string(number);
     std::string expected_number_string = std::to_string(expected_number);
 
-    // checks that expected_number is a prefix of number
-    // this is to handle the Asian languages that have extra characters after the number
+    //  checks that expected_number is a prefix of number
+    //  this is to handle the Asian languages that have extra characters after the number
     if (number_string.compare(0, expected_number_string.size(), expected_number_string) == 0){
         env.console.log("Number of sunflora found: " + expected_number_string);
     }else{
@@ -1454,7 +1454,7 @@ void checkpoint_reattempt_loop(
        
         break;
     }catch (OperationFailedException& e){
-        if (i == 10){  // send an error report for debugging if 10 failed attempts for a given checkpoint.
+        if (i == 10){   //  send an error report for debugging if 10 failed attempts for a given checkpoint.
             auto snapshot = env.console.video().snapshot().frame;
             std::string message = "10 failed attempts. " + checkpoint_text;
             send_program_recoverable_error_notification_and_telemetry_report(
@@ -1514,7 +1514,7 @@ void checkpoint_reattempt_loop_tutorial(
 
         break;  
     }catch (OperationFailedException& e){
-        if (i == 10){  // send an error report for debugging if 10 failed attempts for a given checkpoint.
+        if (i == 10){   //  send an error report for debugging if 10 failed attempts for a given checkpoint.
             auto snapshot = env.console.video().snapshot().frame;
             std::string message = "10 failed attempts. " + checkpoint_text;
             send_program_recoverable_error_notification_and_telemetry_report(
@@ -1568,7 +1568,7 @@ void move_player_forward(
                     // pbf_move_left_joystick(context, 128, y, forward_duration, 0);
                     ssf_press_left_joystick(context, {0, +1}, 0ms, 800ms, 0ms);
 
-                    if (mash_A){ // mashing A and Let's go aren't compatible. you end up talking to your Let's go pokemon if you mash A.
+                    if (mash_A){ //  mashing A and Let's go aren't compatible. you end up talking to your Let's go pokemon if you mash A.
                         pbf_mash_button(context, BUTTON_A, forward_duration);
                     }
                 }else{
@@ -1597,7 +1597,7 @@ void move_forward_until_yolo_object_above_min_size(
     Milliseconds delay_after_lets_go
 ){
     context.wait_for_all_requests();
-    pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+    pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
 
     VideoOverlaySet overlays(env.console.overlay());
     bool seen_object = false;
@@ -1619,9 +1619,9 @@ void move_forward_until_yolo_object_above_min_size(
                     not_detected_cont++;
                     if (not_detected_cont > max_not_detected){
                         exceed_times_not_detected = true;
-                        return;      // when too many failed attempts, just assume we're too close to the target to detect it.
+                        return;     //  when too many failed attempts, just assume we're too close to the target to detect it.
                     }
-                    context.wait_for(1000ms); // if we can't see the object, it might just be temporarily obscured. wait one second and reattempt.
+                    context.wait_for(1000ms); //  if we can't see the object, it might just be temporarily obscured. wait one second and reattempt.
                     return;
                 }else{
                     seen_object = true;
@@ -1630,7 +1630,7 @@ void move_forward_until_yolo_object_above_min_size(
 
                 if (target_box.width > min_width && target_box.height > min_height){
                     reached_target = true;
-                    return; // stop when the target is above a certain size. i.e. we are close enough to the target.
+                    return; //  stop when the target is above a certain size. i.e. we are close enough to the target.
                 }
             
                 pbf_move_left_joystick(context, {0, y}, forward_duration, 0ms);
@@ -1678,7 +1678,7 @@ void move_player_until_yolo_object_detected(
     Milliseconds delay_after_lets_go
 ){
     context.wait_for_all_requests();
-    pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+    pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
 
     VideoOverlaySet overlays(env.console.overlay());
     bool found_target = false;
@@ -1744,7 +1744,7 @@ void move_forward_until_yolo_object_not_detected(
             context.wait_for_all_requests();
             ImageFloatBox target_box = get_highest_confident_yolo_box(env, context, overlays, yolo_detector, target_label);
             target_visible = target_box.x != -1;
-            if (!target_visible){  // stop when target not visible
+            if (!target_visible){   //  stop when target not visible
                 times_not_seen++;
                 if (times_not_seen >= times_not_seen_threshold){
                     return;
@@ -1802,9 +1802,9 @@ bool move_player_to_realign_via_yolo(
                 not_detected_count++;
                 if (not_detected_count > max_not_detected){
                     exceed_max_not_detected = true;
-                    return;      // when too many failed attempts, just assume we're too close to the target to detect it.
+                    return;     //  when too many failed attempts, just assume we're too close to the target to detect it.
                 }
-                context.wait_for(1000ms); // if we can't see the object, it might just be temporarily obscured. wait one second and reattempt.
+                context.wait_for(1000ms); //  if we can't see the object, it might just be temporarily obscured. wait one second and reattempt.
                 return;
             }else{
                 seen_object = true;
@@ -1818,7 +1818,7 @@ bool move_player_to_realign_via_yolo(
             env.console.log("diff: " + std::to_string(diff));
             if (std::abs(diff) < 0.05){
                 reached_target_line = true;
-                return;    // close enough to target_line. stop.
+                return;     //  close enough to target_line. stop.
             }
             
             double duration_scale_factor = 500 / std::sqrt(std::abs(diff));
@@ -1882,7 +1882,7 @@ void move_player_to_realign_via_yolo_with_recovery(
     bool succeed_realign_attempt_1 = move_player_to_realign_via_yolo(env, context, yolo_detector, target_label, x_target);
     if (!succeed_realign_attempt_1){
         recovery_action();
-        move_player_to_realign_via_yolo(env, context, yolo_detector, target_label, x_target); // second attempt.
+        move_player_to_realign_via_yolo(env, context, yolo_detector, target_label, x_target); //  second attempt.
     }
 }
 
@@ -1948,8 +1948,8 @@ void confirm_titan_battle(SingleSwitchProgramEnvironment& env, ProControllerCont
 
         ImageStats hp_bar_stats = image_stats(extract_box_reference(screen, hp_bar_box));
         // cout << "hp_bar_stats.average.sum(): " << hp_bar_stats.average.sum() << endl;    
-        // expected color is green: {R 25-32, G 255, B 32-76}  {30, 255, 55}. total = 30+255+55 = 340
-        // 30/340, 255/340, 55/340
+        //  expected color is green: {R 25-32, G 255, B 32-76}  {30, 255, 55}. total = 30+255+55 = 340
+        //  30/340, 255/340, 55/340
         is_green_hp_bar = is_solid(hp_bar_stats, {0.088235, 0.75, 0.161765}, 0.25, 30);
         if (is_green_hp_bar){
             break;

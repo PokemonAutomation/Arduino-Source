@@ -103,9 +103,9 @@ void checkpoint_11(
             }
         );
 
-        // cover for case where you fall into water. 
+        //  cover for case where you fall into water. 
         // This will clear the dialog telling you that you fell into water, 
-        // therefore preventing false positives on clear_dialog() assuming we're talking to Nemona.
+        //  therefore preventing false positives on clear_dialog() assuming we're talking to Nemona.
         pbf_mash_button(context, BUTTON_A, 5000ms);
         context.wait_for_all_requests();
         

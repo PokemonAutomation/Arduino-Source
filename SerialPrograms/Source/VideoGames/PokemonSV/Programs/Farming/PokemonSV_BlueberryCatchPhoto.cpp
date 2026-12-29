@@ -38,12 +38,12 @@ CameraAngle quest_photo_navi(
 ){
     CameraAngle angle = CameraAngle::none;
 
-    //Navigate to target
+    //  Navigate to target
     switch (current_quest){
         case BBQuests::photo_fly: case BBQuests::photo_psychic:
             console.log("Photo: In-flight/Psychic");
 
-            //Polar Rest Area - targeting Duosion fixed spawn
+            //  Polar Rest Area - targeting Duosion fixed spawn
             central_to_polar_rest(info, console, context);
 
             pbf_press_button(context, BUTTON_L, 80ms, 400ms);
@@ -54,7 +54,7 @@ CameraAngle quest_photo_navi(
         case BBQuests::photo_swim: case BBQuests::photo_water: case BBQuests::photo_polar:
             console.log("Photo: Swimming/Water/Polar");
 
-            //Polar Outdoor Classroom 1 - fixed Horsea
+            //  Polar Outdoor Classroom 1 - fixed Horsea
             central_to_polar_class1(info, console, context);
 
             pbf_wait(context, 1600ms);
@@ -69,12 +69,12 @@ CameraAngle quest_photo_navi(
         case BBQuests::photo_coastal: case BBQuests::photo_grass: case BBQuests::photo_dragon:
             console.log("Photo: Coastal/Grass/Dragon");
 
-            //Coastal Plaza - Exeggutor-A
+            //  Coastal Plaza - Exeggutor-A
             central_to_coastal_plaza(info, console, context);
 
             pbf_move_left_joystick(context, {-1, +0.102}, 3200ms, 160ms);
 
-            //Jump down
+            //  Jump down
             pbf_press_button(context, BUTTON_L | BUTTON_PLUS, 160ms, 840ms);
             ssf_press_button(context, BUTTON_B, 0ms, 800ms);
             ssf_press_button(context, BUTTON_B, 0ms, 160ms, 80ms);
@@ -93,7 +93,7 @@ CameraAngle quest_photo_navi(
         case BBQuests::photo_canyon: case BBQuests::photo_ghost: case BBQuests::photo_ground:
             console.log("Photo: Canyon/Ghost/Ground");
 
-            //Canyon Plaza - Golett
+            //  Canyon Plaza - Golett
             central_to_canyon_plaza(info, console, context);
 
             pbf_move_left_joystick(context, {+0.646, 0}, 80ms, 160ms);
@@ -107,7 +107,7 @@ CameraAngle quest_photo_navi(
         case BBQuests::photo_savanna: case BBQuests::photo_normal: case BBQuests::photo_fire:
             console.log("Photo: Normal/Fire");
 
-            //Savanna Plaza - Pride Rock
+            //  Savanna Plaza - Pride Rock
             central_to_savanna_plaza(info, console, context);
 
             pbf_move_left_joystick(context, {+0.724, -1}, 80ms, 160ms);
@@ -121,7 +121,7 @@ CameraAngle quest_photo_navi(
             pbf_press_button(context, BUTTON_L, 160ms, 400ms);
             pbf_move_left_joystick(context, {0, +1}, 800ms, 400ms);
 
-            //Turn slightly for switch 1
+            //  Turn slightly for switch 1
             if (console.state().console_type() == ConsoleType::Switch1){
                 pbf_move_left_joystick(context, {-1, +1}, 160ms, 400ms);
             }
@@ -130,7 +130,7 @@ CameraAngle quest_photo_navi(
         case BBQuests::photo_bug: case BBQuests::photo_rock:
             console.log("Photo: Bug/Rock");
 
-            //Kleavor
+            //  Kleavor
             central_to_canyon_plaza(info, console, context);
 
             pbf_move_left_joystick(context, {+0.606, +0.5}, 160ms, 840ms);
@@ -144,7 +144,7 @@ CameraAngle quest_photo_navi(
         case BBQuests::photo_fairy:
             console.log("Photo: Fairy");
 
-            //Snubbull - Central plaza
+            //  Snubbull - Central plaza
             open_map_from_overworld(info, console, context);
             fly_to_overworld_from_map(info, console, context);
 
@@ -163,7 +163,7 @@ CameraAngle quest_photo_navi(
         case BBQuests::photo_ice:
             console.log("Photo: Ice");
 
-            //Snover - Start at central plaza, fly north-ish
+            //  Snover - Start at central plaza, fly north-ish
             open_map_from_overworld(info, console, context);
             fly_to_overworld_from_map(info, console, context);
 
@@ -180,7 +180,7 @@ CameraAngle quest_photo_navi(
         case BBQuests::photo_flying:
             console.log("Photo: Flying");
 
-            //Vullaby/Mandibuzz
+            //  Vullaby/Mandibuzz
             central_to_savanna_plaza(info, console, context);
 
             pbf_move_left_joystick(context, {+1, +1}, 80ms, 160ms);
@@ -198,7 +198,7 @@ CameraAngle quest_photo_navi(
         case BBQuests::photo_electric:
             console.log("Photo: Electric");
 
-            //Electabuzz
+            //  Electabuzz
             central_to_canyon_rest(info, console, context);
 
             pbf_move_left_joystick(context, {+1, -1}, 80ms, 160ms);
@@ -209,7 +209,7 @@ CameraAngle quest_photo_navi(
         case BBQuests::photo_fighting:
             console.log("Photo: Fighting");
 
-            //Hitmontop (TERA ICE) - Canyon Plaza or Classroom
+            //  Hitmontop (TERA ICE) - Canyon Plaza or Classroom
             central_to_canyon_plaza(info, console, context);
             pbf_move_left_joystick(context, {-1, 0}, 3200ms, 160ms);
             pbf_press_button(context, BUTTON_L, 80ms, 400ms);
@@ -225,7 +225,7 @@ CameraAngle quest_photo_navi(
         case BBQuests::photo_poison: case BBQuests::photo_dark:
             console.log("Photo: Poison/Dark");
 
-            //Muk-A - area a bit laggy but consistently so
+            //  Muk-A - area a bit laggy but consistently so
             central_to_coastal_plaza(info, console, context);
             pbf_move_left_joystick(context, {-1, 0}, 160ms, 400ms);
 
@@ -233,13 +233,13 @@ CameraAngle quest_photo_navi(
 
             if (console.state().console_type() == ConsoleType::Switch1){
                 jump_glide_fly(console, context, BBQ_OPTIONS.INVERTED_FLIGHT, 8000ms, 11200ms, 2400ms);
-            }else{ //Switch 2
+            }else{ //  Switch 2
                 jump_glide_fly(console, context, BBQ_OPTIONS.INVERTED_FLIGHT, 8000ms, 10400ms, 2400ms);
             }
             pbf_press_button(context, BUTTON_PLUS, 160ms, 840ms);
             pbf_move_left_joystick(context, {0, +1}, 1200ms, 400ms);
             pbf_move_left_joystick(context, {+0.409, +1}, 160ms, 400ms);
-            pbf_wait(context, 1600ms); //Give it time to spawn/load.
+            pbf_wait(context, 1600ms); //  Give it time to spawn/load.
             context.wait_for_all_requests();
 
             angle = CameraAngle::down;
@@ -248,7 +248,7 @@ CameraAngle quest_photo_navi(
         case BBQuests::photo_steel:
             console.log("Photo: Steel");
 
-            //Dugtrio-A - area a bit laggy but should work most of the time
+            //  Dugtrio-A - area a bit laggy but should work most of the time
             central_to_coastal_plaza(info, console, context);
             pbf_move_left_joystick(context, {-1, 0}, 160ms, 400ms);
 
@@ -256,7 +256,7 @@ CameraAngle quest_photo_navi(
 
             if (console.state().console_type() == ConsoleType::Switch1){
                 jump_glide_fly(console, context, BBQ_OPTIONS.INVERTED_FLIGHT, 1600ms, 4600ms, 1600ms);
-            }else{ //Switch 2
+            }else{ //  Switch 2
                 jump_glide_fly(console, context, BBQ_OPTIONS.INVERTED_FLIGHT, 1600ms, 400ms, 1600ms);
             }
 
@@ -294,7 +294,7 @@ void quest_photo(
 
                 move_camera = quest_photo_navi(info, console, context, BBQ_OPTIONS, current_quest);
 
-                //Take photo.
+                //  Take photo.
                 console.log("Taking photo.");
                 PromptDialogWatcher photo_prompt(COLOR_RED);
                 OverworldWatcher overworld(console.logger(), COLOR_BLUE);
@@ -321,7 +321,7 @@ void quest_photo(
                     console.log("Photo not taken.");
                 }
 
-                //Mash B until overworld
+                //  Mash B until overworld
                 int exit = run_until<ProControllerContext>(
                     console, context,
                     [&](ProControllerContext& context){
@@ -353,7 +353,7 @@ void quest_photo(
             }else{
                 console.log("Detected battle. Running from battle and returning to plaza.");
                 try{
-                    //Smoke Ball or Flying type required due to Arena Trap/Magnet Pull
+                    //  Smoke Ball or Flying type required due to Arena Trap/Magnet Pull
                     NormalBattleMenuWatcher battle_menu(COLOR_YELLOW);
                     battle_menu.move_to_slot(console, context, 3);
                     pbf_press_button(context, BUTTON_A, 80ms, 400ms);
@@ -384,7 +384,7 @@ void quest_catch_navi(
         case BBQuests::catch_any: case BBQuests::catch_normal: case BBQuests::catch_fire:
             console.log("Catch: Any/Normal/Fire");
 
-            //Savanna Plaza - Pride Rock
+            //  Savanna Plaza - Pride Rock
             central_to_savanna_plaza(info, console, context);
 
             pbf_move_left_joystick(context, {+0.724, -1}, 80ms, 160ms);
@@ -398,7 +398,7 @@ void quest_catch_navi(
             pbf_press_button(context, BUTTON_L, 160ms, 400ms);
             pbf_move_left_joystick(context, {0, +1}, 800ms, 400ms);
 
-            //Turn slightly for switch 1
+            //  Turn slightly for switch 1
             if (console.state().console_type() == ConsoleType::Switch1){
                 pbf_move_left_joystick(context, {-1, +1}, 160ms, 400ms);
                 pbf_press_button(context, BUTTON_L, 160ms, 400ms);
@@ -409,7 +409,7 @@ void quest_catch_navi(
         case BBQuests::catch_psychic:
             console.log("Catch: Psychic");
 
-            //Polar Rest Area - targeting Duosion fixed spawn
+            //  Polar Rest Area - targeting Duosion fixed spawn
             central_to_polar_rest(info, console, context);
 
             pbf_press_button(context, BUTTON_L, 80ms, 400ms);
@@ -424,12 +424,12 @@ void quest_catch_navi(
         case BBQuests::catch_grass: case BBQuests::catch_dragon:
             console.log("Catch: Grass/Dragon");
 
-            //Coastal Plaza - Exeggutor-A
+            //  Coastal Plaza - Exeggutor-A
             central_to_coastal_plaza(info, console, context);
 
             pbf_move_left_joystick(context, {-1, +0.102}, 3200ms, 160ms);
 
-            //Jump down
+            //  Jump down
             pbf_press_button(context, BUTTON_L | BUTTON_PLUS, 160ms, 840ms);
             ssf_press_button(context, BUTTON_B, 0ms, 800ms);
             ssf_press_button(context, BUTTON_B, 0ms, 160ms, 80ms);
@@ -447,7 +447,7 @@ void quest_catch_navi(
         case BBQuests::catch_ghost: case BBQuests::catch_ground:
             console.log("Catch: Ghost/Ground");
 
-            //Canyon Plaza - Golett
+            //  Canyon Plaza - Golett
             central_to_canyon_plaza(info, console, context);
 
             pbf_move_left_joystick(context, {+0.646, 0}, 80ms, 160ms);
@@ -465,8 +465,8 @@ void quest_catch_navi(
         case BBQuests::catch_fairy:
             console.log("Catch: Fairy");
 
-            //Snubbull - Central plaza
-            //Tested while snowing, seems fine?
+            //  Snubbull - Central plaza
+            //  Tested while snowing, seems fine?
             open_map_from_overworld(info, console, context);
             fly_to_overworld_from_map(info, console, context);
 
@@ -484,7 +484,7 @@ void quest_catch_navi(
         case BBQuests::catch_fighting:
             console.log("Catch: Fighting");
 
-            //Hitmontop (TERA ICE) - Canyon Plaza or Classroom
+            //  Hitmontop (TERA ICE) - Canyon Plaza or Classroom
             central_to_canyon_plaza(info, console, context);
             pbf_move_left_joystick(context, {-1, 0}, 3200ms, 160ms);
             pbf_press_button(context, BUTTON_L, 80ms, 400ms);
@@ -508,7 +508,7 @@ void quest_catch_navi(
         case BBQuests::catch_flying:
             console.log("Catch: Flying");
 
-            //Vullaby/Mandibuzz
+            //  Vullaby/Mandibuzz
             central_to_savanna_plaza(info, console, context);
 
             pbf_move_left_joystick(context, {+1, +0.688}, 80ms, 160ms);
@@ -543,7 +543,7 @@ void quest_catch_navi(
         case BBQuests::catch_rock: case BBQuests::catch_electric:
             console.log("Catch: Rock/Electric");
 
-            //Geodude-A
+            //  Geodude-A
             open_map_from_overworld(info, console, context);
             fly_to_overworld_from_map(info, console, context);
             pbf_press_button(context, BUTTON_L, 160ms, 400ms);
@@ -560,7 +560,7 @@ void quest_catch_navi(
         case BBQuests::catch_steel:
             console.log("Catch: Steel");
 
-            //Dugtrio-A - area a bit laggy but should work most of the time
+            //  Dugtrio-A - area a bit laggy but should work most of the time
             central_to_coastal_plaza(info, console, context);
             pbf_move_left_joystick(context, {-1, 0}, 160ms, 400ms);
 
@@ -568,7 +568,7 @@ void quest_catch_navi(
 
             if (console.state().console_type() == ConsoleType::Switch1){
                 jump_glide_fly(console, context, BBQ_OPTIONS.INVERTED_FLIGHT, 1600ms, 4600ms, 1600ms);
-            }else{ //Switch 2
+            }else{ //  Switch 2
                 jump_glide_fly(console, context, BBQ_OPTIONS.INVERTED_FLIGHT, 1600ms, 4000ms, 1600ms);
             }
 
@@ -581,7 +581,7 @@ void quest_catch_navi(
         case BBQuests::catch_poison: case BBQuests::catch_dark: 
             console.log("Catch: Poison/Dark");
 
-            //Muk-A - area a bit laggy but consistently so
+            //  Muk-A - area a bit laggy but consistently so
             central_to_coastal_plaza(info, console, context);
             pbf_move_left_joystick(context, {-1, 0}, 160ms, 400ms);
 
@@ -595,13 +595,13 @@ void quest_catch_navi(
 
             pbf_press_button(context, BUTTON_PLUS, 160ms, 840ms);
 
-            //Extra throws for this one
+            //  Extra throws for this one
             ssf_press_button(context, BUTTON_ZR, 0ms, 1600ms);
             ssf_press_button(context, BUTTON_ZL, 800ms, 400ms);
             ssf_press_button(context, BUTTON_ZL, 1200ms, 400ms);
             pbf_wait(context, 1600ms);
             context.wait_for_all_requests();
-            pbf_press_button(context, BUTTON_ZR, 160ms, 400ms); //Withdraw pokemon
+            pbf_press_button(context, BUTTON_ZR, 160ms, 400ms); //  Withdraw pokemon
 
             pbf_move_left_joystick(context, {+1, 0}, 160ms, 400ms);
             pbf_press_button(context, BUTTON_L, 160ms, 400ms);
@@ -610,7 +610,7 @@ void quest_catch_navi(
             ssf_press_button(context, BUTTON_ZL, 1200ms, 400ms);
             pbf_wait(context, 1600ms);
             context.wait_for_all_requests();
-            pbf_press_button(context, BUTTON_ZR, 160ms, 400ms); //Withdraw pokemon
+            pbf_press_button(context, BUTTON_ZR, 160ms, 400ms); //  Withdraw pokemon
 
             pbf_press_button(context, BUTTON_L, 160ms, 400ms);
             pbf_move_left_joystick(context, {+1, 0}, 160ms, 400ms);
@@ -620,7 +620,7 @@ void quest_catch_navi(
         case BBQuests::catch_water: case BBQuests::catch_ice:
             console.log("Catch: Water/Ice");
 
-            //Lapras - Tera Bug
+            //  Lapras - Tera Bug
             central_to_polar_rest(info, console, context);
             pbf_press_button(context, BUTTON_L, 80ms, 400ms);
             pbf_move_left_joystick(context, {0, +1}, 1840ms, 160ms);
@@ -641,7 +641,7 @@ void quest_catch_navi(
             break;
     }
 
-    //Lock on and throw ball
+    //  Lock on and throw ball
     ssf_press_button(context, BUTTON_ZR, 0ms, 1600ms);
     ssf_press_button(context, BUTTON_ZL, 800ms, 400ms);
     ssf_press_button(context, BUTTON_ZL, 1200ms, 400ms);
@@ -672,11 +672,11 @@ void quest_catch_throw_ball(
             );
         }
 
-        //Mash B to exit anything else
+        //  Mash B to exit anything else
         pbf_mash_button(context, BUTTON_B, 1000ms);
         context.wait_for_all_requests();
 
-        //Press X to open Ball menu
+        //  Press X to open Ball menu
         pbf_press_button(context, BUTTON_X, 160ms, 800ms);
         context.wait_for_all_requests();
 
@@ -698,7 +698,7 @@ void quest_catch_throw_ball(
         console.log("Unable to read ball quantity.", COLOR_RED);
     }
 
-    //Throw ball
+    //  Throw ball
     console.log("Throwing ball.");
     pbf_mash_button(context, BUTTON_A, 1200ms);
     context.wait_for_all_requests();
@@ -727,7 +727,7 @@ void quest_catch_handle_battle(
         console, context,
         [&](ProControllerContext& context){
             while (true){
-                //Check that battle menu appears - this is in case of swapping pokemon
+                //  Check that battle menu appears - this is in case of swapping pokemon
                 NormalBattleMenuWatcher menu_before_throw(COLOR_YELLOW);
                 int bMenu = wait_until(
                     console, context,
@@ -743,7 +743,7 @@ void quest_catch_handle_battle(
                     );
                 }
                 
-                //Check for catch menu - if none it is a tera pokemon
+                //  Check for catch menu - if none it is a tera pokemon
                 console.log("Checking for ball menu.");
                 BattleBallReader exists(console, BBQ_OPTIONS.LANGUAGE);
                 std::string ball_exists = "";
@@ -764,8 +764,8 @@ void quest_catch_handle_battle(
 
                     tera_target = true;
                 }else{
-                    //Quick ball occurs before anything else in battle.
-                    //Do not throw if target is a tera pokemon.
+                    //  Quick ball occurs before anything else in battle.
+                    //  Do not throw if target is a tera pokemon.
                     if (use_quickball && !quickball_thrown && tera_target == false){
                         console.log("Quick Ball option checked. Throwing Quick Ball.");
                         quest_catch_throw_ball(info, console, context, BBQ_OPTIONS.LANGUAGE, "quick-ball");
@@ -775,7 +775,7 @@ void quest_catch_handle_battle(
                         quest_catch_throw_ball(info, console, context, BBQ_OPTIONS.LANGUAGE, BBQ_OPTIONS.BALL_SELECT.slug());
                     }
 
-                    //Check for battle menu, if found use fourth attack this turn
+                    //  Check for battle menu, if found use fourth attack this turn
                     NormalBattleMenuWatcher battle_menu(COLOR_YELLOW);
                     int ret = wait_until(
                         console, context,
@@ -808,9 +808,9 @@ void quest_catch_handle_battle(
                         pbf_wait(context, 800ms);
                         context.wait_for_all_requests();
 
-                        //Check for battle menu
-                        //If found after a second, assume out of PP and stop as this is a setup issue
-                        //None of the target pokemon for this program have disable, taunt, etc.
+                        //  Check for battle menu
+                        //  If found after a second, assume out of PP and stop as this is a setup issue
+                        //  None of the target pokemon for this program have disable, taunt, etc.
                         NormalBattleMenuWatcher battle_menu2(COLOR_YELLOW);
                         int ret3 = wait_until(
                             console, context,
@@ -826,7 +826,7 @@ void quest_catch_handle_battle(
                             );
                         }
                     }else{
-                        //Wild pokemon's turn/wait for catch animation
+                        //  Wild pokemon's turn/wait for catch animation
                         pbf_mash_button(context, BUTTON_B, 7200ms);
                         context.wait_for_all_requests();
                     }
@@ -899,7 +899,7 @@ void quest_catch(
 ){
     EncounterWatcher encounter_watcher(console, COLOR_RED);
 
-    //Navigate to target and start battle
+    //  Navigate to target and start battle
     int ret = run_until<ProControllerContext>(
         console, context,
         [&](ProControllerContext& context){
@@ -939,14 +939,14 @@ void quest_catch(
 
     return_to_plaza(info, console, context);
 
-    //Day skip and attempt to respawn fixed encounters
+    //  Day skip and attempt to respawn fixed encounters
     pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY1);
     home_to_date_time(console, context, true);
     roll_date_forward_1(console, context, true);
     pbf_press_button(context, BUTTON_HOME, 160ms, ConsoleSettings::instance().SETTINGS_TO_HOME_DELAY0);
     resume_game_from_home(console, context);
 
-    //Heal up and then reset position again.
+    //  Heal up and then reset position again.
     OverworldWatcher done_healing(console.logger(), COLOR_BLUE);
     pbf_move_left_joystick(context, {0, +1}, 800ms, 160ms);
 
@@ -995,7 +995,7 @@ void wild_battle_tera(
 
                 if (first_turn && tera_self){
                     console.log("Turn 1: Tera.");
-                    //Open move menu
+                    //  Open move menu
                     pbf_press_button(context, BUTTON_A, 80ms, 400ms);
                     pbf_wait(context, 800ms);
                     context.wait_for_all_requests();

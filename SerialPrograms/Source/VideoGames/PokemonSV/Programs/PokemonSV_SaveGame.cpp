@@ -120,12 +120,12 @@ void save_game_tutorial(
     stream.log("Save game from tutorial. Open the menu.");
     context.wait_for_all_requests();
     
-    // open the menu.
+    //  open the menu.
     MainMenuWatcher menu(COLOR_RED);
     int ret0 = run_until<ProControllerContext>(
         stream, context,
         [](ProControllerContext& context){
-            pbf_wait(context, 4000ms); // avoiding pressing X if menu already open
+            pbf_wait(context, 4000ms); //  avoiding pressing X if menu already open
             for (size_t i = 0; i < 10; i++){
                 pbf_press_button(context, BUTTON_X, 160ms, 4000ms);
             }

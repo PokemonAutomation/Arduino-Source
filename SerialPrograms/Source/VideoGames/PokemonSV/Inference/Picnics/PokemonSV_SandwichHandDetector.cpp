@@ -60,7 +60,7 @@ public:
     }
 };
 
-} // anonymous namespace
+} //  anonymous namespace
 
 std::string SANDWICH_HAND_TYPE_NAMES(SandwichHandType type){
     switch (type)
@@ -174,7 +174,7 @@ public:
         Logger& logger, CancellableScope& scope,
         const std::vector<ImageRGB32>& images
     ) const override{
-        // five words: hand_type("Free"/"Grabbing"), <image float box (four words total)>
+        //  five words: hand_type("Free"/"Grabbing"), <image float box (four words total)>
         if (m_words.size() < 5){
             std::stringstream ss;
             ss << "Error: not enough number of words in the filename. Found only " << m_words.size() << "." << std::endl;

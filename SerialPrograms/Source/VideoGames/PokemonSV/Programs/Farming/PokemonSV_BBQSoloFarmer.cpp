@@ -80,7 +80,7 @@ void BBQSoloFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
 
     BBQSoloFarmer_Descriptor::Stats& stats = env.current_stats<BBQSoloFarmer_Descriptor::Stats>();
 
-    //Make sure console type is set
+    //  Make sure console type is set
     if (env.console.state().console_type() == ConsoleType::Unknown){
         throw UserSetupError(env.console, "Console Type (Switch 1 or 2) must be specified.");
     }
@@ -88,16 +88,16 @@ void BBQSoloFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
     //  Connect the controller.
     require_player(env.console, context, BUTTON_LCLICK);
     
-    //Fly to plaza
+    //  Fly to plaza
     open_map_from_overworld(env.program_info(), env.console, context);
     fly_to_overworld_from_map(env.program_info(), env.console, context);
 
-    std::vector<BBQuests> quest_list; //all quests
-    std::vector<BBQuests> quests_to_do; //do-able quests
-    uint8_t eggs_hatched = 0; //Track eggs
+    std::vector<BBQuests> quest_list; //  all quests
+    std::vector<BBQuests> quests_to_do; //  do-able quests
+    uint8_t eggs_hatched = 0; //  Track eggs
     uint64_t num_completed_quests = 0;
 
-    //Test a specific quest
+    //  Test a specific quest
     /*
     BBQuests test_quest = BBQuests::catch_water;
     bool questTest = process_and_do_quest(env, env.console, context, BBQ_OPTIONS, test_quest, eggs_hatched);
@@ -112,12 +112,12 @@ void BBQSoloFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
             break;
         }
 
-        //Get and reroll quests until we can at least one
+        //  Get and reroll quests until we can at least one
         while (quests_to_do.size() < 1){
             quest_list = read_quests(env.program_info(), env.console, context, BBQ_OPTIONS);
             quests_to_do = process_quest_list(env.program_info(), env.console, context, BBQ_OPTIONS, quest_list, eggs_hatched);
 
-            //Clear out the regular quest list.
+            //  Clear out the regular quest list.
             quest_list.clear();
         }
 
@@ -136,7 +136,7 @@ void BBQSoloFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
                     env.log("Quest did not complete successfully.");
                 }
             }else{
-                //Note: This doesn't account for case such as "sneak up" being added and then completed alongside the next quest
+                //  Note: This doesn't account for case such as "sneak up" being added and then completed alongside the next quest
                 env.log("Current quest does not exist on list. Quest completed at some point.");
                 stats.questsCompleted++;
                 env.update_stats();
@@ -144,10 +144,10 @@ void BBQSoloFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
             }
             quest_list.clear();
         }
-        //Clear out the todo list
+        //  Clear out the todo list
         quests_to_do.clear();
 
-        //Fix the time to prevent running out of years
+        //  Fix the time to prevent running out of years
         pbf_wait(context, 2000ms);
         context.wait_for_all_requests();
         go_home(env.console, context);

@@ -59,8 +59,8 @@ public:
 
 
 
-// start: Defeated Klawf. At Artazon (West) Pokecenter.
-// end: Battled Nemona. Inside Artazon Gym building.
+//  start: Defeated Klawf. At Artazon (West) Pokecenter.
+//  end: Battled Nemona. Inside Artazon Gym building.
 void checkpoint_43(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -70,8 +70,8 @@ void checkpoint_43(
     const std::string& checkpoint_text
 );
 
-// start: Battled Nemona. Inside Artazon Gym building.
-// end: Finished Sunflora gym challenge.
+//  start: Battled Nemona. Inside Artazon Gym building.
+//  end: Finished Sunflora gym challenge.
 void checkpoint_44(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -81,8 +81,8 @@ void checkpoint_44(
     const std::string& checkpoint_text
 );
 
-// start: Finished Sunflora gym challenge.
-// end: Defeated Artazon Gym (Grass). Inside gym building.
+//  start: Finished Sunflora gym challenge.
+//  end: Defeated Artazon Gym (Grass). Inside gym building.
 void checkpoint_45(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -92,8 +92,8 @@ void checkpoint_45(
     const std::string& checkpoint_text
 );
 
-// start: Defeated Artazon Gym (Grass). Inside gym building.
-// end: At East Province (Area One) Pokecenter.
+//  start: Defeated Artazon Gym (Grass). Inside gym building.
+//  end: At East Province (Area One) Pokecenter.
 void checkpoint_46(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

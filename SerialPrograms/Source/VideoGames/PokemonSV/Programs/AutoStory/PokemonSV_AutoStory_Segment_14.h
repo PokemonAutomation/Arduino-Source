@@ -44,8 +44,8 @@ public:
 
 
 
-// start: At West Province Area One Central Pokecenter
-// end: Defeated Bombirdier
+//  start: At West Province Area One Central Pokecenter
+//  end: Defeated Bombirdier
 void checkpoint_30(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -55,8 +55,8 @@ void checkpoint_30(
     const std::string& checkpoint_text
 );
 
-// start: Defeated Bombirdier
-// end: At West Province Area One North Pokecenter
+//  start: Defeated Bombirdier
+//  end: At West Province Area One North Pokecenter
 void checkpoint_31(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

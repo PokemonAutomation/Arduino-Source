@@ -60,7 +60,7 @@ public:
 };
 
 
-} // end anonymous namespace
+} //  end anonymous namespace
 
 
 ImageFloatBox MAP_READABLE_AREA{0.197, 0.182, 0.678, 0.632};
@@ -173,7 +173,7 @@ public:
         Logger& logger, CancellableScope& scope,
         const std::vector<ImageRGB32>& images
     ) const override{
-        // two words: <Map ready to exit> <In fixed view (instead of the rotated view)>
+        //  two words: <Map ready to exit> <In fixed view (instead of the rotated view)>
         if (m_words.size() < 2){
             std::stringstream ss;
             ss << "Error: not enough number of words in the filename. Found only " << m_words.size() << "." << std::endl;

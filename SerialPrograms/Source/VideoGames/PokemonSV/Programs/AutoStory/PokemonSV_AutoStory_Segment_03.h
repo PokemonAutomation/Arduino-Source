@@ -50,8 +50,8 @@ public:
 };
 
 
-// start: Battled Nemona on the beach.
-// end: Met mom at gate. Received mom's sandwich.
+//  start: Battled Nemona on the beach.
+//  end: Met mom at gate. Received mom's sandwich.
 void checkpoint_05(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -61,8 +61,8 @@ void checkpoint_05(
     const std::string& checkpoint_text
 );
 
-// start: Met mom at gate. Received mom's sandwich.
-// end: Cleared catch tutorial.
+//  start: Met mom at gate. Received mom's sandwich.
+//  end: Cleared catch tutorial.
 void checkpoint_06(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -72,8 +72,8 @@ void checkpoint_06(
     const std::string& checkpoint_text
 );
 
-// start: Cleared catch tutorial.
-// end: Moved to cliff. Heard mystery cry. Standing in front of Nemona near the cliff.
+//  start: Cleared catch tutorial.
+//  end: Moved to cliff. Heard mystery cry. Standing in front of Nemona near the cliff.
 void checkpoint_07(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

@@ -35,8 +35,8 @@ public:
 };
 
 
-// start: Arrived at Los Platos pokecenter. Cleared Let's go tutorial.
-// end: Arrived at Mesagoza (South) Pokecenter
+//  start: Arrived at Los Platos pokecenter. Cleared Let's go tutorial.
+//  end: Arrived at Mesagoza (South) Pokecenter
 void checkpoint_12(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

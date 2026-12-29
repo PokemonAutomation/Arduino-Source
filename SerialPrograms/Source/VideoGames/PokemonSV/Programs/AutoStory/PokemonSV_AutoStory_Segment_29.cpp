@@ -103,8 +103,8 @@ void checkpoint_71(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         DirectionDetector direction;
 
         env.console.log("Fly to neighbouring Pokecenter, then fly back, to clear any pokemon covering the minimap.");
-        // fly_to_overworld_from_map() may fail since the snowy background on the map will false positive the destinationMenuItemWatcher (MapDestinationMenuDetector at box {0.523000, 0.680000, 0.080000, 0.010000}), which causes the fly to fail
-        // we can get around this by either placing down a marker, or by zooming out so that that section isn't white snow.
+        //  fly_to_overworld_from_map() may fail since the snowy background on the map will false positive the destinationMenuItemWatcher (MapDestinationMenuDetector at box {0.523000, 0.680000, 0.080000, 0.010000}), which causes the fly to fail
+        //  we can get around this by either placing down a marker, or by zooming out so that that section isn't white snow.
         place_marker_offset_from_flypoint(env.program_info(), env.console, context,
             {ZoomChange::KEEP_ZOOM, 0, -1, 280ms},
             FlyPoint::POKECENTER, 
@@ -135,16 +135,16 @@ void checkpoint_71(SingleSwitchProgramEnvironment& env, ProControllerContext& co
                 walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 30000ms);
             }, 
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
-                pbf_move_left_joystick(context, {+1, +1}, 800ms, 400ms); // if to the left of the door, will move right and enter
-                pbf_move_left_joystick(context, {-1, 0}, 2400ms, 400ms); // if to the right of the door, will move left
-                pbf_move_left_joystick(context, {+1, +1}, 800ms, 400ms); // then move right and enter
+                pbf_move_left_joystick(context, {+1, +1}, 800ms, 400ms); //  if to the left of the door, will move right and enter
+                pbf_move_left_joystick(context, {-1, 0}, 2400ms, 400ms); //  if to the right of the door, will move left
+                pbf_move_left_joystick(context, {+1, +1}, 800ms, 400ms); //  then move right and enter
             }
         );
         
-        // speak to Jacq, inside the gym
+        //  speak to Jacq, inside the gym
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // speak to gym receptionist
+        //  speak to gym receptionist
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 20000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD});
 
@@ -159,15 +159,15 @@ void checkpoint_72(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving gym
+        //  wait for overworld after leaving gym
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
         DirectionDetector direction;
-        // Minimap should be clear of Pokemon, since we haven't opened the map, since we cleared the Pokemon in checkpoint 71
-        direction.change_direction(env.program_info(), env.console, context, 2.462858);  // 2.496149  // 2.479418
+        //  Minimap should be clear of Pokemon, since we haven't opened the map, since we cleared the Pokemon in checkpoint 71
+        direction.change_direction(env.program_info(), env.console, context, 2.462858); //  2.496149  // 2.479418
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 20000ms);
 
-        // speak to MC Sledge
+        //  speak to MC Sledge
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::PROMPT_DIALOG, CallbackEnum::BATTLE, CallbackEnum:: DIALOG_ARROW});
 
         env.console.log("Battle trainer 1 in the Gym challenge.");
@@ -190,7 +190,7 @@ void checkpoint_73(SingleSwitchProgramEnvironment& env, ProControllerContext& co
     [&](size_t attempt_number){
 
         DirectionDetector direction;
-        // Minimap should be clear of Pokemon, since we haven't opened the map, since we cleared the Pokemon in checkpoint 71
+        //  Minimap should be clear of Pokemon, since we haven't opened the map, since we cleared the Pokemon in checkpoint 71
         direction.change_direction(env.program_info(), env.console, context, 5.478851);
 
         handle_when_stationary_in_overworld(env.program_info(), env.console, context, 
@@ -198,12 +198,12 @@ void checkpoint_73(SingleSwitchProgramEnvironment& env, ProControllerContext& co
                 walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 30000ms);
             }, 
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){           
-                pbf_move_left_joystick(context, {+1, 0}, 1600ms, 400ms); // if to the left of the door, will move right
+                pbf_move_left_joystick(context, {+1, 0}, 1600ms, 400ms); //  if to the left of the door, will move right
                 pbf_move_left_joystick(context, {0, +1}, 1600ms, 400ms);
             }
         );
 
-        mash_button_till_overworld(env.console, context, BUTTON_A, 420); // fight the Ghost Gym
+        mash_button_till_overworld(env.console, context, BUTTON_A, 420); //  fight the Ghost Gym
 
     });  
 }
@@ -213,16 +213,16 @@ void checkpoint_74(SingleSwitchProgramEnvironment& env, ProControllerContext& co
     [&](size_t attempt_number){
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving gym
+        //  wait for overworld after leaving gym
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
-        // fly_to_overworld_from_map() may fail since the snowy background on the map will false positive the destinationMenuItemWatcher (MapDestinationMenuDetector at box {0.523000, 0.680000, 0.080000, 0.010000}), which causes the fly to fail
-        // we can get around this by either placing down a marker, or by zooming out so that that section isn't white snow. 
-        // We place a marker in this case
+        //  fly_to_overworld_from_map() may fail since the snowy background on the map will false positive the destinationMenuItemWatcher (MapDestinationMenuDetector at box {0.523000, 0.680000, 0.080000, 0.010000}), which causes the fly to fail
+        //  we can get around this by either placing down a marker, or by zooming out so that that section isn't white snow. 
+        //  We place a marker in this case
         env.console.log("fly somewhere else (Glaseado Mountain), then back to Montenevera Pokecenter");
         env.console.log("Fly to neighbouring Pokecenter, then fly back, to clear any pokemon covering the minimap.");
 
-        // remove old marker, then place new one
+        //  remove old marker, then place new one
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, 0, 400ms);
         place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
                 {ZoomChange::KEEP_ZOOM, 0, -1, 280ms},
@@ -244,7 +244,7 @@ void checkpoint_74(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 
 void move_from_montenevera_to_glaseado_gym(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     DirectionDetector direction;
-    // minimap was cleared at the beginning of this checkpoint
+    //  minimap was cleared at the beginning of this checkpoint
     direction.change_direction(env.program_info(), env.console, context, 1.255489);
     pbf_move_left_joystick(context, {0, +1}, 3200ms, 400ms);
 
@@ -308,7 +308,7 @@ void move_from_montenevera_to_glaseado_gym(SingleSwitchProgramEnvironment& env, 
                 NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
                 0, +1, 30, 10, false);
         }, 
-        [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){ // todo: get on ride?
+        [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){ //  todo: get on ride?
             pbf_move_left_joystick(context, {+1, -1}, 320ms, 400ms);
             realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_OLD_MARKER);
         }
@@ -443,14 +443,14 @@ void move_from_montenevera_to_glaseado_gym(SingleSwitchProgramEnvironment& env, 
     );
 
 
-    // marker 11. set marker past pokecenter
+    //  marker 11. set marker past pokecenter
     handle_unexpected_battles(env.program_info(), env.console, context,
     [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +0.646, +1, 400ms);
     });      
     overworld_navigation(env.program_info(), env.console, context, 
         NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
-        0, +0.883, 12, 12, false);           // can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
+        0, +0.883, 12, 12, false);          //  can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
         
 
     fly_to_overlapping_flypoint(env.program_info(), env.console, context); 

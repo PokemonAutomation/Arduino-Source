@@ -86,9 +86,9 @@ TeraRollFilter::FilterResult TeraRollFilter::run_filter(
     case EventCheckMode::CHECK_ALL:
         break;
     case EventCheckMode::CHECK_ONLY_EVENT:
-        // this makes sure that we only check sparkling raids
-        // and that includes event & 6 star raids
-        // a later star check will be performed to exclude 6 star raids
+        //  this makes sure that we only check sparkling raids
+        //  and that includes event & 6 star raids
+        //  a later star check will be performed to exclude 6 star raids
         if (!is_sparkling_raid(stream, context)){
             stream.log("No sparkling raid detected, skipping...", COLOR_ORANGE);
 //            data.event_type = TeraRaidData::EventType::NORMAL;
@@ -122,8 +122,8 @@ TeraRollFilter::FilterResult TeraRollFilter::run_filter(
     case EventCheckMode::CHECK_ALL:
         break;
     case EventCheckMode::CHECK_ONLY_EVENT:
-        // only sparkling raids at this point
-        // skip 6 star raids
+        //  only sparkling raids at this point
+        //  skip 6 star raids
         if (data.stars == 6){
             stream.log("Detected non-event 6 star raid, skipping...", COLOR_ORANGE);
             close_raid(info, stream, context);
@@ -131,7 +131,7 @@ TeraRollFilter::FilterResult TeraRollFilter::run_filter(
         }
         break;
     case EventCheckMode::CHECK_ONLY_NONEVENT:
-        // skip sparkling raids unless 6 stars
+        //  skip sparkling raids unless 6 stars
         if (sparkling_raid && data.stars != 6){
             stream.log("Detected event raid, skipping...", COLOR_ORANGE);
             close_raid(info, stream, context);
@@ -146,7 +146,7 @@ TeraRollFilter::FilterResult TeraRollFilter::run_filter(
         return FilterResult::FAILED;
     }
 
-    // TODO: Add species filter
+    //  TODO: Add species filter
 
     if (!check_herba(data.species)){
         stream.log("Raid cannot have all herbas. Skipping...");

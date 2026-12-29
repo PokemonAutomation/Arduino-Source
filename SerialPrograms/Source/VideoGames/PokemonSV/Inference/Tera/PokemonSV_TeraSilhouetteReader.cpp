@@ -85,7 +85,7 @@ ImageMatch::ImageMatchResult TeraSilhouetteReader::read(const ImageViewRGB32& sc
 //        cout << "check2" << endl;
         const ImagePixelBox tight_box = ImageMatch::enclosing_rectangle_with_pixel_filter(
             preprocessed_image,
-            // The filter is a lambda function that returns true on black silhouette pixels.
+            //  The filter is a lambda function that returns true on black silhouette pixels.
             [=](Color pixel){
                 return (uint32_t)pixel.red() + pixel.green() + pixel.blue() <= threshold;
             }

@@ -125,7 +125,7 @@ std::array<int16_t, 10> ItemPrinterPrizeReader::read_quantity(
 ) const{
     size_t total_rows = 10;
 
-    // determine whether to use normal or bonus boxes for OCR
+    //  determine whether to use normal or bonus boxes for OCR
     double total_average_sum_normal = 0;
     double total_average_sum_bonus = 0;
     for (size_t i = 0; i < total_rows; i++){
@@ -170,7 +170,7 @@ int16_t ItemPrinterPrizeReader::read_number(
     int16_t number = (int16_t)OCR::read_number_waterfill(logger, cropped, 0xff808000, 0xffffffff, true, line_index);
 
     if (number < 1 || number > 40){
-        number = 1; // default to 1 if we can't read the prize quantity
+        number = 1; //  default to 1 if we can't read the prize quantity
     }
     return (int16_t)number;
 }

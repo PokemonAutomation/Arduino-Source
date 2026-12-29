@@ -18,7 +18,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonSV{
 
-// Detect that the minimap is not visible
+//  Detect that the minimap is not visible
 class NoMinimapDetector : public StaticScreenDetector{
 public:
     NoMinimapDetector(Logger& logger, Color color = COLOR_RED);

@@ -124,15 +124,15 @@ public:
 };
 
 
-// press A to clear tutorial screens
+//  press A to clear tutorial screens
 // throw exception if tutorial screen never detected
 void clear_tutorial(VideoStream& stream, ProControllerContext& context, uint16_t seconds_timeout = 5);
 
-// spam the A button to clear dialog.
-// stop depending on ClearDialogMode: stop when detect overworld, or dialog prompt, or A button prompt. Or if times out
+//  spam the A button to clear dialog.
+//  stop depending on ClearDialogMode: stop when detect overworld, or dialog prompt, or A button prompt. Or if times out
 // throw exception if times out, unless this is the intended stop condition.
-// also throw exception if dialog is never detected.
-// NOTE: seconds_timeout is rounded up to a multiple of 25, unless press_A is false or ClearDialogMode == STOP_TIMEOUT
+//  also throw exception if dialog is never detected.
+//  NOTE: seconds_timeout is rounded up to a multiple of 25, unless press_A is false or ClearDialogMode == STOP_TIMEOUT
 void clear_dialog(VideoStream& stream, ProControllerContext& context,
     ClearDialogMode mode, uint16_t seconds_timeout = 75,
     std::vector<CallbackEnum> optional_callbacks = {},
@@ -147,20 +147,20 @@ bool confirm_marker_present(
     ProControllerContext& context
 );
 
-// align player orientation based on the alignment mode
-// The direction is specified by (x, y) with floating point values in [-1, +1]:
-// x = -1 : left
-// x = 0 : neutral
-// x = +1 : right
-// y = -1 : down
-// y = 0 : neutral
-// y = +1 : up
-// - REALIGN_NEW_MARKER: place down a map marker, which will align the player towards the marker
-// location of the marker is set with move_x, move_y, move_duration
-// - REALIGN_OLD_MARKER: assuming a marker is already set, open and close the map, 
-// which will align the player towards the marker
-// - REALIGN_NO_MARKER: move player towards in the direction set by move_x, move_y, move_duration
-// then re-align the camera
+//  align player orientation based on the alignment mode
+//  The direction is specified by (x, y) with floating point values in [-1, +1]:
+//  x = -1 : left
+//  x = 0 : neutral
+//  x = +1 : right
+//  y = -1 : down
+//  y = 0 : neutral
+//  y = +1 : up
+//  - REALIGN_NEW_MARKER: place down a map marker, which will align the player towards the marker
+//  location of the marker is set with move_x, move_y, move_duration
+//  - REALIGN_OLD_MARKER: assuming a marker is already set, open and close the map, 
+//  which will align the player towards the marker
+//  - REALIGN_NO_MARKER: move player towards in the direction set by move_x, move_y, move_duration
+//  then re-align the camera
 void realign_player(
     const ProgramInfo& info,
     VideoStream& stream, ProControllerContext& context,
@@ -169,8 +169,8 @@ void realign_player(
 );
 
 
-// move character with ssf left joystick, as per given x, y, until 
-// stop_condition is met (e.g. Dialog detected). 
+//  move character with ssf left joystick, as per given x, y, until 
+//  stop_condition is met (e.g. Dialog detected). 
 // throw exception if reaches timeout before detecting stop condition
 void overworld_navigation(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context,
     NavigationStopCondition stop_condition,
@@ -183,7 +183,7 @@ void overworld_navigation(const ProgramInfo& info, VideoStream& stream, ProContr
 
 void config_option(ProControllerContext& context, int change_option_value);
 
-// enter menu and swap the first and third moves for your starter
+//  enter menu and swap the first and third moves for your starter
 void swap_starter_moves(
     SingleSwitchProgramEnvironment& env, 
     ProControllerContext& context, 
@@ -191,13 +191,13 @@ void swap_starter_moves(
     EventNotificationOption& notif_error_recoverable
 );
 
-// confirm the moves for the Lead pokemon: Moonblast, Mystical Fire, Psychic, Misty Terrain
-// start and end in the overworld
+//  confirm the moves for the Lead pokemon: Moonblast, Mystical Fire, Psychic, Misty Terrain
+//  start and end in the overworld
 void confirm_lead_pokemon_moves(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Language language);
 
 void confirm_minimap_unlocked(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
-// run the given `action`. if detect a battle, stop the action, and throw exception
+//  run the given `action`. if detect a battle, stop the action, and throw exception
 void do_action_and_monitor_for_battles(
     const ProgramInfo& info, 
     VideoStream& stream,
@@ -209,8 +209,8 @@ void do_action_and_monitor_for_battles(
     >&& action
 );
 
-// run the given `action`. if detect no minimap, stop the action. 
-// wait 15 seconds and see if we find a battle. if so, throw Battle exception. if no battle, then throw OperationFailedException
+//  run the given `action`. if detect no minimap, stop the action. 
+//  wait 15 seconds and see if we find a battle. if so, throw Battle exception. if no battle, then throw OperationFailedException
 void do_action_and_monitor_for_battles_early(
     const ProgramInfo& info, 
     VideoStream& stream,
@@ -246,7 +246,7 @@ void handle_unexpected_battles(
     >&& action
 );
 
-// run the given `action`. if detect the overworld, stop the action, and throw exception
+//  run the given `action`. if detect the overworld, stop the action, and throw exception
 void do_action_and_monitor_for_overworld(
     const ProgramInfo& info, 
     VideoStream& stream,
@@ -259,8 +259,8 @@ void do_action_and_monitor_for_overworld(
 // if stationary in overworld for an amount of time (seconds_stationary), run `recovery_action` then try `action` again
 // return once successfully completed `action`
 // throw exception if fails to complete `action` within a certain amount of time (minutes_timeout).
-// NOTE: if using this function to wrap overworld_navigation(), keep in mind that 
-// confirm_marker_present() will keep the player still for 5 seconds before moving. Therefore, seconds_stationary should be greater than 5 seconds in this case.
+//  NOTE: if using this function to wrap overworld_navigation(), keep in mind that 
+//  confirm_marker_present() will keep the player still for 5 seconds before moving. Therefore, seconds_stationary should be greater than 5 seconds in this case.
 void handle_when_stationary_in_overworld(
     const ProgramInfo& info, 
     VideoStream& stream,
@@ -331,8 +331,8 @@ void get_on_or_off_ride(const ProgramInfo& info, VideoStream& stream, ProControl
 void change_settings_prior_to_autostory_segment_mode(SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t current_segment_num, Language language);
 void change_settings_prior_to_autostory_checkpoint_mode(SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t current_checkpoint_num, Language language);
 
-// change the settings prior to Autostory
-// Assumes that `current_segment` represents where we currently are in the story.
+//  change the settings prior to Autostory
+//  Assumes that `current_segment` represents where we currently are in the story.
 void change_settings_prior_to_autostory(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     int options_index,
@@ -340,19 +340,19 @@ void change_settings_prior_to_autostory(
     Language language
 );
 
-// from within the Settings/Options menu, change the settings
+//  from within the Settings/Options menu, change the settings
 void change_settings(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Language language, bool use_inference = true);
 
 
 void checkpoint_save(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, AutoStoryStats& stats);
 
 
-// place a marker on the map, not relative to the current player position, but based on a fixed landmark, such as a pokecenter
-// How this works:
-//  - cursor is moved to a point near the landmark, as per `move_cursor_near_landmark`
-//  - move the cursor onto the landmark using `detect_closest_flypoint_and_move_map_cursor_there`.
-//  - confirm that the pokecenter is centered within cursor. If not, close map app, and re-try.
-//  - cursor is moved to target location, as per `move_cursor_to_target`. A marker is placed down here.
+//  place a marker on the map, not relative to the current player position, but based on a fixed landmark, such as a pokecenter
+//  How this works:
+//    - cursor is moved to a point near the landmark, as per `move_cursor_near_landmark`
+//    - move the cursor onto the landmark using `detect_closest_flypoint_and_move_map_cursor_there`.
+//    - confirm that the pokecenter is centered within cursor. If not, close map app, and re-try.
+//    - cursor is moved to target location, as per `move_cursor_to_target`. A marker is placed down here.
 void realign_player_from_landmark(
     const ProgramInfo& info, 
     VideoStream& stream,
@@ -361,12 +361,12 @@ void realign_player_from_landmark(
     MoveCursor move_cursor_to_target
 );
 
-// confirm that the cursor is centered on the pokecenter, within the map app
+//  confirm that the cursor is centered on the pokecenter, within the map app
 // else throw exception
 void confirm_cursor_centered_on_pokecenter(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context);
 
-// open map, then move cursor to a point near a flypoint as per `move_cursor_near_flypoint`
-// then fly to the closest pokecenter near the cursor
+//  open map, then move cursor to a point near a flypoint as per `move_cursor_near_flypoint`
+//  then fly to the closest pokecenter near the cursor
 void move_cursor_towards_flypoint_and_go_there(
     const ProgramInfo& info, 
     VideoStream& stream,
@@ -378,8 +378,8 @@ void move_cursor_towards_flypoint_and_go_there(
 
 void check_num_sunflora_found(SingleSwitchProgramEnvironment& env, ProControllerContext& context, int expected_number);
 
-// run given action, with max_attempts number of attempts
-// save prior to first attempt
+//  run given action, with max_attempts number of attempts
+//  save prior to first attempt
 // throw exception if we try to exceed max_attempts.
 void checkpoint_reattempt_loop(
     SingleSwitchProgramEnvironment& env,
@@ -403,9 +403,9 @@ void checkpoint_reattempt_loop_tutorial(
 );
 
 
-// walk forward for forward_duration. repeat this for num_rounds.
+//  walk forward for forward_duration. repeat this for num_rounds.
 // if detect battle, kill the Pokemon. then continue. If we run into a battle, this round is considered to be done and will not be repeated.
-// NOTE: mashing A and Let's go aren't compatible. you end up talking to your Let's go pokemon if you mash A.
+//  NOTE: mashing A and Let's go aren't compatible. you end up talking to your Let's go pokemon if you mash A.
 void move_player_forward(
     SingleSwitchProgramEnvironment& env, 
     ProControllerContext& context, 
@@ -420,7 +420,7 @@ void move_player_forward(
 );
 
 // move forward until detected object is a certain width and height on screen (min_size)
-// walk forward for forward_duration each time
+//  walk forward for forward_duration each time
 // if caught in battle, run recovery_action
 // throw exception if forward_move_count is above 50.
 // throw exception if never detected yolo object
@@ -437,8 +437,8 @@ void move_forward_until_yolo_object_above_min_size(
     Milliseconds delay_after_lets_go = Milliseconds(840)
 );
 
-// walk forward for forward_duration each time
-// walk until we find the target object.
+//  walk forward for forward_duration each time
+//  walk until we find the target object.
 // if caught in battle, run recovery_action
 // throw exception if exceed max_rounds.
 void move_player_until_yolo_object_detected(
@@ -455,8 +455,8 @@ void move_player_until_yolo_object_detected(
     Milliseconds delay_after_lets_go = Milliseconds(840)
 );
 
-// walk forward for forward_duration each time
-// walk until we no longer see the target object. and haven't seen `it times_not_seen_threshold` times.
+//  walk forward for forward_duration each time
+//  walk until we no longer see the target object. and haven't seen `it times_not_seen_threshold` times.
 // if caught in battle, run recovery_action
 // throw exception if exceed max_rounds.
 void move_forward_until_yolo_object_not_detected(
@@ -473,7 +473,7 @@ void move_forward_until_yolo_object_not_detected(
 );
 
 
-// move the player sideways until the target object is aligned with x_target
+//  move the player sideways until the target object is aligned with x_target
 // throw exception if never detected yolo object
 bool move_player_to_realign_via_yolo(
     SingleSwitchProgramEnvironment& env, 
@@ -484,7 +484,7 @@ bool move_player_to_realign_via_yolo(
 );
 
 
-// move the player sideways until the target object is aligned with x_target
+//  move the player sideways until the target object is aligned with x_target
 // if failed. try recovery action once, then re-try.
 void move_player_to_realign_via_yolo_with_recovery(
     SingleSwitchProgramEnvironment& env, 
@@ -495,7 +495,7 @@ void move_player_to_realign_via_yolo_with_recovery(
     std::function<void()>&& recovery_action
 );
 
-// move camera in X direction until we find the target object.
+//  move camera in X direction until we find the target object.
 // if caught in battle, run recovery_action
 // throw exception if exceed max_rounds.
 void move_camera_until_yolo_object_detected(

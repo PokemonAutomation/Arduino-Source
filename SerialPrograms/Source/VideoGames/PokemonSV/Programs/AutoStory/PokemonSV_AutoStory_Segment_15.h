@@ -52,8 +52,8 @@ public:
 
 
 
-// start: At West Province Area One North Pokecenter
-// end: At West Province Area One North Pokecenter
+//  start: At West Province Area One North Pokecenter
+//  end: At West Province Area One North Pokecenter
 void checkpoint_32(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -63,8 +63,8 @@ void checkpoint_32(
     const std::string& checkpoint_text
 );
 
-// start: At West Province Area One North Pokecenter
-// end: Defeated Team Star (Dark) boss
+//  start: At West Province Area One North Pokecenter
+//  end: Defeated Team Star (Dark) boss
 void checkpoint_33(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -74,8 +74,8 @@ void checkpoint_33(
     const std::string& checkpoint_text
 );
 
-// start: Defeated Team Star (Dark) boss
-// end: At Cascarrafa (West) Pokecenter.
+//  start: Defeated Team Star (Dark) boss
+//  end: At Cascarrafa (West) Pokecenter.
 void checkpoint_34(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

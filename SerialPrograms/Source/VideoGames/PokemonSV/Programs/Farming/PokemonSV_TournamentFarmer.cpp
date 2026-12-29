@@ -162,15 +162,15 @@ void TournamentFarmer::on_press(ButtonCell& button){
     STOP_AFTER_CURRENT.set_pressed();
 }
 
-//Check and process the amount of money earned at the end of a battle
+//  Check and process the amount of money earned at the end of a battle
 void TournamentFarmer::check_money(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     TournamentFarmer_Descriptor::Stats& stats = env.current_stats<TournamentFarmer_Descriptor::Stats>();
 
     int top_money = -1;
     int bottom_money = -1;
 
-    //There must be a value for top money
-    //Bottom money only appear after 1st battle and should clear out
+    //  There must be a value for top money
+    //  Bottom money only appear after 1st battle and should clear out
     for (uint16_t c = 0; c < 3 && top_money == -1; c++){
         VideoSnapshot screen = env.console.video().snapshot();
         ImageFloatBox top_notif(0.745, 0.152, 0.206, 0.083);
@@ -183,7 +183,7 @@ void TournamentFarmer::check_money(SingleSwitchProgramEnvironment& env, ProContr
         );
         //image_top.save("./image_top.png");
 
-        //Different color range on the bottom notif ~B0B5B8
+        //  Different color range on the bottom notif ~B0B5B8
         ImageRGB32 image_bottom = to_blackwhite_rgb32_range(
             extract_box_reference(screen, bottom_notif),
             true,
@@ -197,11 +197,11 @@ void TournamentFarmer::check_money(SingleSwitchProgramEnvironment& env, ProContr
         //dump_image(
         //    env.console, env.program_info(),
         //    "battledone",
-        //    screen
+        //  screen
         //);
 
-        //Filter out low and high numbers in case of misreads
-        //From bulbapedia: Nemona is lowest at 8640,  Penny and Geeta are highest at 16800
+        //  Filter out low and high numbers in case of misreads
+        //  From bulbapedia: Nemona is lowest at 8640,  Penny and Geeta are highest at 16800
         //Max earnings? in one battle: happy hour * amulet coin * (base winnings + (8 * make it rain lv100))
         if (top_money < 8000 || top_money > 80000 ){
             top_money = -1;
@@ -212,7 +212,7 @@ void TournamentFarmer::check_money(SingleSwitchProgramEnvironment& env, ProContr
     }
 
     if (top_money != -1){
-        //If both notification boxes appear take the newer one.
+        //  If both notification boxes appear take the newer one.
         if (bottom_money != -1){
             stats.money += bottom_money;
             env.update_stats();
@@ -227,20 +227,20 @@ void TournamentFarmer::check_money(SingleSwitchProgramEnvironment& env, ProContr
 }
 
 
-//Handle a single battle by mashing A until AdvanceDialog (end of battle) is detected
+//  Handle a single battle by mashing A until AdvanceDialog (end of battle) is detected
 void TournamentFarmer::run_battle(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     TournamentFarmer_Descriptor::Stats& stats = env.current_stats<TournamentFarmer_Descriptor::Stats>();
 
-    //Only applies if the player has The Hidden Treasure of Area Zero Hisuian Zoroark
+    //  Only applies if the player has The Hidden Treasure of Area Zero Hisuian Zoroark
     if (HHH_ZOROARK){
         env.log("Zoroark option checked.");
         
-        //Use happy hour
+        //  Use happy hour
         env.log("Using Happy Hour.");
         pbf_mash_button(context, BUTTON_A, 2400ms);
         context.wait_for_all_requests();
 
-        //If not already dead, use memento and die
+        //  If not already dead, use memento and die
         NormalBattleMenuWatcher memento(COLOR_RED);
         MoveSelectDetector move_select(COLOR_BLUE);
         SwapMenuWatcher fainted(COLOR_YELLOW);
@@ -261,7 +261,7 @@ void TournamentFarmer::run_battle(SingleSwitchProgramEnvironment& env, ProContro
             pbf_press_button(context, BUTTON_A, 80ms, 400ms);
             context.wait_for_all_requests();
 
-            //Try six times, in case of paralysis (only applies to Pachirisu's Nuzzle) preventing use of Memento.
+            //  Try six times, in case of paralysis (only applies to Pachirisu's Nuzzle) preventing use of Memento.
             int retF = run_until<ProControllerContext>(
                 env.console, context,
                 [&](ProControllerContext& context){
@@ -310,12 +310,12 @@ void TournamentFarmer::run_battle(SingleSwitchProgramEnvironment& env, ProContro
             );
         }
 
-        //Select 2nd pokemon from swap menu and send it out
+        //  Select 2nd pokemon from swap menu and send it out
         fainted.move_to_slot(env.console, context, 1);
         pbf_mash_button(context, BUTTON_A, 2400ms);
         context.wait_for_all_requests();
 
-        //Check for battle menu to ensure it's sent out
+        //  Check for battle menu to ensure it's sent out
         NormalBattleMenuWatcher resume_battle(COLOR_RED);
         int retRes = wait_until(
             env.console, context,
@@ -338,10 +338,10 @@ void TournamentFarmer::run_battle(SingleSwitchProgramEnvironment& env, ProContro
 
     }
 
-    //Assuming the player has a charged orb
+    //  Assuming the player has a charged orb
     if (TRY_TO_TERASTILLIZE){
         env.log("Attempting to terastallize.");
-        //Open move menu
+        //  Open move menu
         pbf_press_button(context, BUTTON_A, 80ms, 400ms);
         pbf_wait(context, 800ms);
         context.wait_for_all_requests();
@@ -350,14 +350,14 @@ void TournamentFarmer::run_battle(SingleSwitchProgramEnvironment& env, ProContro
         pbf_press_button(context, BUTTON_A, 80ms, 400ms);
     }
 
-    //Mash A until battle finished
+    //  Mash A until battle finished
     AdvanceDialogWatcher end_of_battle(COLOR_YELLOW);
     WallClock start = current_time();
     uint8_t switch_party_slot = HHH_ZOROARK ? 2: 1;
     int ret_black = run_until<ProControllerContext>(
         env.console, context,
         [&](ProControllerContext& context){
-            for (size_t c = 0; c < 30; c++){ //Sylveon build has 16 PP at max, and Chi-Yu build has 24.
+            for (size_t c = 0; c < 30; c++){ //  Sylveon build has 16 PP at max, and Chi-Yu build has 24.
                 if (current_time() - start > std::chrono::minutes(5)){
                     env.log("Timed out during battle after 5 minutes.", COLOR_RED);
                     stats.errors++;
@@ -378,13 +378,13 @@ void TournamentFarmer::run_battle(SingleSwitchProgramEnvironment& env, ProContro
 
                 int ret = wait_until(
                     env.console, context,
-                    std::chrono::seconds(90), //Tera takes ~25 to 30 seconds each, slightly over 60 seconds if both player and opponent uses in the same turn
+                    std::chrono::seconds(90), //  Tera takes ~25 to 30 seconds each, slightly over 60 seconds if both player and opponent uses in the same turn
                     {
                         switch_pokemon,
                         battle_menu,
                         move_select,
                         fainted,
-                    }   //End of battle from tera'd ace takes longer, 45 seconds was not enough
+                    }   //  End of battle from tera'd ace takes longer, 45 seconds was not enough
                 );
                 switch (ret){
                 case 0:
@@ -400,7 +400,7 @@ void TournamentFarmer::run_battle(SingleSwitchProgramEnvironment& env, ProContro
                     pbf_mash_button(context, BUTTON_A, 3000ms);
                     break;
                 case 3:
-                    // Since we can't run from the tournament, loop through all party Pokemon spamming their first move.
+                    //  Since we can't run from the tournament, loop through all party Pokemon spamming their first move.
                     env.log("Detected fainted " + STRING_POKEMON + ". Switching to next living " + STRING_POKEMON + "...");
                     if (fainted.move_to_slot(env.console, context, switch_party_slot)){
                         pbf_mash_button(context, BUTTON_A, 3000ms);
@@ -422,19 +422,19 @@ void TournamentFarmer::run_battle(SingleSwitchProgramEnvironment& env, ProContro
         { end_of_battle }
         );
     if (ret_black == 0){
-        env.log("Battle finished."); //Cannot tell if win or loss.
+        env.log("Battle finished."); //  Cannot tell if win or loss.
         stats.battles++;
         env.update_stats();
         send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE);
 
-        //Close dialog and then check money
+        //  Close dialog and then check money
         pbf_press_button(context, BUTTON_B, 80ms, 400ms);
         pbf_wait(context, 800ms);
         context.wait_for_all_requests();
 
         check_money(env, context);
 
-        //Clear any remaining dialog
+        //  Clear any remaining dialog
         pbf_mash_button(context, BUTTON_B, 2400ms);
         context.wait_for_all_requests();
     }else{
@@ -452,7 +452,7 @@ void TournamentFarmer::run_battle(SingleSwitchProgramEnvironment& env, ProContro
 }
 
 
-//Check prize and notify if it matches filters after a tournament win
+//  Check prize and notify if it matches filters after a tournament win
 void TournamentFarmer::check_prize(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     TournamentFarmer_Descriptor::Stats& stats = env.current_stats<TournamentFarmer_Descriptor::Stats>();
 
@@ -498,15 +498,15 @@ void TournamentFarmer::check_prize(SingleSwitchProgramEnvironment& env, ProContr
 }
 
 
-//Tournament won and over
+//  Tournament won and over
 void TournamentFarmer::handle_end_of_tournament(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     TournamentFarmer_Descriptor::Stats& stats = env.current_stats<TournamentFarmer_Descriptor::Stats>();
 
-    //Space out the black screen detection after the "champion" battle
+    //  Space out the black screen detection after the "champion" battle
     //pbf_wait(context, 700);
     //context.wait_for_all_requests();
 
-    //One more black screen when done to load the academy
+    //  One more black screen when done to load the academy
     BlackScreenOverWatcher black_screen(COLOR_RED, { 0.2, 0.2, 0.6, 0.6 });
     int ret_black_won = run_until<ProControllerContext>(
         env.console, context,
@@ -520,7 +520,7 @@ void TournamentFarmer::handle_end_of_tournament(SingleSwitchProgramEnvironment& 
     }
     context.wait_for_all_requests();
 
-    //Wait for congrats dialog - wait an extra bit since the dialog appears while still loading in
+    //  Wait for congrats dialog - wait an extra bit since the dialog appears while still loading in
     AdvanceDialogWatcher advance_detector(COLOR_YELLOW);
     int ret_dialog = wait_until(env.console, context, Milliseconds(1000), { advance_detector });
     if (ret_dialog == 0){
@@ -529,14 +529,14 @@ void TournamentFarmer::handle_end_of_tournament(SingleSwitchProgramEnvironment& 
     pbf_wait(context, 2400ms);
     context.wait_for_all_requests();
 
-    //Next dialog is prize dialog - wait until all dialog has appeared then check prize
+    //  Next dialog is prize dialog - wait until all dialog has appeared then check prize
     pbf_press_button(context, BUTTON_A, 80ms, 800ms);
     pbf_wait(context, 800ms);
     context.wait_for_all_requests();
 
     check_prize(env, context);
 
-    //Clear remaining dialog
+    //  Clear remaining dialog
     OverworldWatcher overworld(env.console, COLOR_CYAN);
     int ret_over = run_until<ProControllerContext>(
         env.console, context,
@@ -556,7 +556,7 @@ void TournamentFarmer::handle_end_of_tournament(SingleSwitchProgramEnvironment& 
 }
 
 
-//Fly to academy from west pokemon center after losing.
+//  Fly to academy from west pokemon center after losing.
 void return_to_academy_after_loss(
     ProgramEnvironment& env,
     VideoStream& stream,
@@ -573,7 +573,7 @@ void return_to_academy_after_loss(
     pbf_move_left_joystick(context, {-1, 0}, 64ms, 0ms);
     pbf_press_button(context, BUTTON_L, 400ms, 320ms);
     pbf_press_button(context, BUTTON_PLUS, 400ms, 320ms);
-    pbf_press_button(context, BUTTON_B, 400ms, 320ms); //Trying to jump/glide over npc spawns
+    pbf_press_button(context, BUTTON_B, 400ms, 320ms); //  Trying to jump/glide over npc spawns
     pbf_press_button(context, BUTTON_B, 400ms, 320ms);
     pbf_move_left_joystick(context, {0, +1}, 4000ms, 0ms);
     pbf_press_button(context, BUTTON_B, 400ms, 320ms);
@@ -592,7 +592,7 @@ void return_to_academy_after_loss(
         env.log("Black screen detected.");
     }
 
-    //Wait for academy to load.
+    //  Wait for academy to load.
     OverworldWatcher overworld(stream.logger(), COLOR_CYAN);
     int ret_academy = wait_until(stream, context, Milliseconds(4000), { overworld });
     if (ret_academy == 0){
@@ -600,7 +600,7 @@ void return_to_academy_after_loss(
     }
     context.wait_for_all_requests();
 
-    //Move to tournament entry
+    //  Move to tournament entry
     pbf_move_left_joystick(context, {0, +1}, 4000ms, 0ms);
     pbf_move_left_joystick(context, {-1, 0}, 800ms, 0ms);
     pbf_move_left_joystick(context, {+1, +1}, 800ms, 0ms);
@@ -702,7 +702,7 @@ void TournamentFarmer::program(SingleSwitchProgramEnvironment& env, ProControlle
         int ret_battle = run_until<ProControllerContext>(
             env.console, context,
             [](ProControllerContext& context){
-                pbf_mash_button(context, BUTTON_B, 80000ms); //it takes a while to load and start
+                pbf_mash_button(context, BUTTON_B, 80000ms); //  it takes a while to load and start
             },
             { battle_menu }
         );
@@ -713,8 +713,8 @@ void TournamentFarmer::program(SingleSwitchProgramEnvironment& env, ProControlle
 
         bool battle_lost = false;
         for (uint16_t battles = 0; battles < 4; battles++){
-            NormalBattleMenuWatcher battle_menu2(COLOR_YELLOW); //Next battle started
-            OverworldWatcher overworld(env.console, COLOR_CYAN); //Previous battle was lost
+            NormalBattleMenuWatcher battle_menu2(COLOR_YELLOW); //  Next battle started
+            OverworldWatcher overworld(env.console, COLOR_CYAN); //  Previous battle was lost
             int ret_battle2 = run_until<ProControllerContext>(
                 env.console, context,
                 [](ProControllerContext& context){
@@ -749,11 +749,11 @@ void TournamentFarmer::program(SingleSwitchProgramEnvironment& env, ProControlle
                 break;
             }
 
-            //If this is the last battle in the tournament check for overworld in case player lost
+            //  If this is the last battle in the tournament check for overworld in case player lost
             if (battles == 3){
                 env.log("Final battle of the tournament complete, checking for overworld/loss.");
 
-                //Clear dialog, mash B
+                //  Clear dialog, mash B
                 pbf_mash_button(context, BUTTON_B, 3200ms);
                 context.wait_for_all_requests();
 
@@ -783,21 +783,21 @@ void TournamentFarmer::program(SingleSwitchProgramEnvironment& env, ProControlle
             }
         }
 
-        //Tournament won
+        //  Tournament won
         if (!battle_lost){
             handle_end_of_tournament(env, context);
         }
 
         env.log("Tournament loop complete.");
 
-        //Save the game if option is set
+        //  Save the game if option is set
         uint16_t num_rounds_temp = SAVE_NUM_ROUNDS;
         if (num_rounds_temp != 0 && ((c + 1) % num_rounds_temp) == 0){
             env.log("Saving game.");
             save_game_from_overworld(env.program_info(), env.console, context);
         }
 
-        //Break loop and finish program if money limit is hit
+        //  Break loop and finish program if money limit is hit
         uint32_t earnings_temp = MONEY_LIMIT;
         if (earnings_temp != 0 && stats.money >= earnings_temp){
             env.log("Money limit hit. Ending program.");

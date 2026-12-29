@@ -28,7 +28,7 @@ enum class BBQAction{
     reroll
 };
 
-//Quest exclusion table
+//  Quest exclusion table
 const EnumDropdownDatabase<BBQuests>& BBQuests_database();
 
 class BBQuestTableRow : public EditableTableRow{
@@ -50,7 +50,7 @@ public:
 };
 
 
-//BBQ Options
+//  BBQ Options
 class BBQOption : public GroupOption{
 
 public:
@@ -83,17 +83,17 @@ public:
 
     BooleanCheckBoxOption INVERTED_FLIGHT;
 
-    //For catching pokemon quests
+    //  For catching pokemon quests
     BooleanCheckBoxOption QUICKBALL;
     PokemonSwSh::PokemonBallSelectOption BALL_SELECT;
-    //BattleMoveTable BATTLE_MOVES; No need, not catching legendaries.
+    //  BattleMoveTable BATTLE_MOVES; No need, not catching legendaries.
 
-    //For egg hatching quest
+    //  For egg hatching quest
     SimpleIntegerOption<uint8_t> NUM_EGGS;
     EnumDropdownOption<OOEggs> OUT_OF_EGGS;
     BooleanCheckBoxOption FIX_TIME_FOR_HATCH;
 
-    //Tera raid
+    //  Tera raid
     TeraAIOption BATTLE_AI;
     TeraFarmerCatchOnWin CATCH_ON_WIN;
 

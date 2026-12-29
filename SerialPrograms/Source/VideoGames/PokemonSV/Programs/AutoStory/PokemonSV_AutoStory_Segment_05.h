@@ -42,8 +42,8 @@ public:
     virtual void run_checkpoint(SingleSwitchProgramEnvironment& env, ProControllerContext& context, AutoStoryOptions options, AutoStoryStats& stats) const override;
 };
 
-// start: Rescued Koraidon/Miraidon and escaped from the Houndoom Cave. Standing next to Koraidon/Miraidon just outside the cave exit.
-// end: Battled Arven and received Legendary's Pokeball.
+//  start: Rescued Koraidon/Miraidon and escaped from the Houndoom Cave. Standing next to Koraidon/Miraidon just outside the cave exit.
+//  end: Battled Arven and received Legendary's Pokeball.
 void checkpoint_09(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -53,8 +53,8 @@ void checkpoint_09(
     const std::string& checkpoint_text
 );
 
-// start: Battled Arven and received Legendary's Pokeball.
-// end: Talked to Nemona at roof of the Lighthouse.
+//  start: Battled Arven and received Legendary's Pokeball.
+//  end: Talked to Nemona at roof of the Lighthouse.
 void checkpoint_10(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

@@ -117,7 +117,7 @@ std::string MenuOption::read_option(const ImageViewRGB32& cropped) const{
 
     if (results.empty()){
         if (m_language == Language::German){
-            // German Menu Option uses numbers for text speed settings, which string OCR has trouble with detecting.
+            //  German Menu Option uses numbers for text speed settings, which string OCR has trouble with detecting.
             int16_t number = read_number(m_stream.logger(), cropped);
             switch (number){
                 case 1:
@@ -191,7 +191,7 @@ void MenuOption::move_to_option(const MenuOptionItemEnum target_option_enum) con
     // cout << "current_option diff: " << std::to_string(current_option.index) << endl;
     // cout << "diff: " << std::to_string(diff) << endl;
     while (diff != 0){
-        // move cursor in direction of target_option
+        //  move cursor in direction of target_option
         if (diff > 0){
             for (size_t i = 0; i < (size_t)diff; i++){
                 pbf_press_dpad(m_context, DPAD_DOWN, 80ms, 400ms);

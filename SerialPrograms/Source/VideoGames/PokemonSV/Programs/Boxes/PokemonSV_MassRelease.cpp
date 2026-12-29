@@ -117,13 +117,13 @@ void MassRelease::release_one(BoxDetector& box_detector, SingleSwitchProgramEnvi
         return;
     }
 
-    // Try to change to stats or judge view
+    //  Try to change to stats or judge view
     if (m_in_judge_view == false){
         const bool throw_exception = false;
         if (change_view_to_stats_or_judge(env.console, context, throw_exception)){
             m_in_judge_view = true;
         }else{
-            // it is an egg
+            //  it is an egg
             stats.m_eggs++;
             return;
         }
@@ -155,7 +155,7 @@ void MassRelease::release_one(BoxDetector& box_detector, SingleSwitchProgramEnvi
 void MassRelease::release_box(BoxDetector& box_detector, SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     for (uint8_t row = 0; row < 5; row++){
         for (uint8_t j_col = 0; j_col < 6; j_col++){
-            // Go through slots in a Z-shape pattern
+            //  Go through slots in a Z-shape pattern
             uint8_t col = (row % 2 == 0 ? j_col : 5 - j_col);
             move_box_cursor(env.program_info(), env.console, context, BoxCursorLocation::SLOTS, row, col);
             release_one(box_detector, env, context);

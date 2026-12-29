@@ -204,7 +204,7 @@ bool run_tera_battle(
     bool battle_menu_seen = false;
     bool next_turn_on_battle_menu = false;
     while (true){
-        // Warning, this terastallizing detector isn't used in the wait_until() below.
+        //  Warning, this terastallizing detector isn't used in the wait_until() below.
         TerastallizingDetector terastallizing(COLOR_ORANGE);
         VideoOverlaySet overlay_set(stream.overlay());
         terastallizing.make_overlays(overlay_set);

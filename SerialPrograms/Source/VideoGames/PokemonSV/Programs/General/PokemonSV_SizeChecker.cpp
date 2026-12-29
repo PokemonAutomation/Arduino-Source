@@ -116,12 +116,12 @@ void SizeChecker::enter_check_mode(SingleSwitchProgramEnvironment& env, ProContr
 
         switch (ret){
 
-        case 0: // dialog
-        case 1: // overworld
-        case 2: // prompt
+        case 0: //  dialog
+        case 1: //  overworld
+        case 2: //  prompt
             pbf_press_button(context, BUTTON_A, 160ms, 40ms);
             continue;
-        case 3: // box
+        case 3: //  box
             return;
 
         default:
@@ -166,7 +166,7 @@ void SizeChecker::exit_check_mode(SingleSwitchProgramEnvironment& env, ProContro
 
         switch (ret){
 
-        case 0: // ribbon
+        case 0: //  ribbon
             stats.m_mark++;
             env.update_stats();
 
@@ -176,10 +176,10 @@ void SizeChecker::exit_check_mode(SingleSwitchProgramEnvironment& env, ProContro
                 {}, "",
                 screen
             );
-        case 1: // dialog
+        case 1: //  dialog
             pbf_press_button(context, BUTTON_A, 160ms, 40ms);
             continue;
-        case 2: // overworld
+        case 2: //  overworld
             return;
 
         default:
@@ -204,7 +204,7 @@ void SizeChecker::program(SingleSwitchProgramEnvironment& env, ProControllerCont
     //  Connect the controller.
     require_player(env.console, context, BUTTON_L);
 
-    // Loop through boxes.
+    //  Loop through boxes.
     for (uint8_t box = 0; box < BOXES_TO_CHECK; box++){
         enter_check_mode(env, context);
         context.wait_for_all_requests();
@@ -214,7 +214,7 @@ void SizeChecker::program(SingleSwitchProgramEnvironment& env, ProControllerCont
         }
         context.wait_for_all_requests();
 
-        // Loop through the rows and columns.
+        //  Loop through the rows and columns.
         for (uint8_t row = 0; row < 5; row++){
             for (uint8_t col = 0; col < 6; col++){
                 enter_check_mode(env, context);
@@ -245,7 +245,7 @@ void SizeChecker::program(SingleSwitchProgramEnvironment& env, ProControllerCont
                 }
                 context.wait_for_all_requests();
 
-                // Initiate size checking prompt.
+                //  Initiate size checking prompt.
                 DialogBoxWatcher dialog(COLOR_GREEN, true, std::chrono::milliseconds(250), DialogType::DIALOG_WHITE);
                 int ret = run_until<ProControllerContext>(
                     env.console, context,
@@ -277,7 +277,7 @@ void SizeChecker::program(SingleSwitchProgramEnvironment& env, ProControllerCont
         env.update_stats();
     }
 
-    // handle last box space being empty
+    //  handle last box space being empty
     press_Bs_to_back_to_overworld(env.program_info(), env.console, context);
 
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);

@@ -84,27 +84,27 @@ void checkpoint_100(SingleSwitchProgramEnvironment& env, ProControllerContext& c
 
         pbf_move_left_joystick(context, {0, -1}, 3200ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving research station
+        //  wait for overworld after leaving research station
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
-        pbf_move_right_joystick(context, {0, -0.252}, 240ms, 0ms);  // adjust camera so that head doesn't cover the rock.
+        pbf_move_right_joystick(context, {0, -0.252}, 240ms, 0ms);  //  adjust camera so that head doesn't cover the rock.
 
 
 
-        // align to rock-4-1.  
-        // center before: 
-        // center after: center-y: 0.295833   center-x: 0.511719
+        //  align to rock-4-1.  
+        //  center before: 
+        //  center after: center-y: 0.295833   center-x: 0.511719
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "rock-4-1", 0.295833,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-4-1", 0.5);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-4-1", 0.5);  //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "rock-4-1", 0.5,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -113,39 +113,39 @@ void checkpoint_100(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             0.24, 0.3950,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-4-1", 0.5);  // realign to target X
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-4-1", 0.5);  //  realign to target X
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
-        // align to cave-entrance.  
-        // center before: y: 0.35    x: 0.211719
-        // center after:  center-y: 0.329167   center-x: 0.517188
+        //  align to cave-entrance.  
+        //  center before: y: 0.35    x: 0.211719
+        //  center after:  center-y: 0.329167   center-x: 0.517188
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "cave-entrance", 0.329167,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "cave-entrance", 0.25);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "cave-entrance", 0.25);    //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "cave-entrance", 0.5,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
-        // move forward until we see rock-4-2
+        //  move forward until we see rock-4-2
         move_player_until_yolo_object_detected(env, context, yolo_detector, "rock-4-2", 
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
                 move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "cave-entrance", 0.5,
                     [&](){
                         run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                        pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                        pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
                     }        
                 );
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             },
             30
         );
@@ -156,20 +156,20 @@ void checkpoint_100(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             }
         );
 
-        // align to rock-4-2.  
-        // center before: y: 0.463     x: 0.6085
-        // center after:  center-y: 0.295833   center-x: 0.550781
+        //  align to rock-4-2.  
+        //  center before: y: 0.463     x: 0.6085
+        //  center after:  center-y: 0.295833   center-x: 0.550781
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "rock-4-2", 0.295833,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-4-2", 0.6);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-4-2", 0.6);  //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "rock-4-2", 0.550781,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -178,25 +178,25 @@ void checkpoint_100(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             0.08, 0.086,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-4-2", 0.55);  // realign to target X
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-4-2", 0.55); //  realign to target X
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
-        // align to rock-4-3.  
-        // center before: Y: 0.211  x: 0.789
-        // center after: 0.181944   center-x: 0.503125
+        //  align to rock-4-3.  
+        //  center before: Y: 0.211  x: 0.789
+        //  center after: 0.181944   center-x: 0.503125
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "rock-4-3", 0.181944,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-4-3", 0.75);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-4-3", 0.75); //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "rock-4-3", 0.5,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -205,8 +205,8 @@ void checkpoint_100(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             0.142, 0.211,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-4-3", 0.5);  // realign to target X
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-4-3", 0.5);  //  realign to target X
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
@@ -215,7 +215,7 @@ void checkpoint_100(SingleSwitchProgramEnvironment& env, ProControllerContext& c
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "cave-archway-1", 0.5,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -227,10 +227,10 @@ void checkpoint_100(SingleSwitchProgramEnvironment& env, ProControllerContext& c
                         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "cave-archway-1", 0.5,
                             [&](){
                                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
                             } 
                         );
-                        pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                        pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
                     }
                 );
             }
@@ -250,20 +250,20 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
 
         YOLODetector yolo_detector(DOWNLOADED_RESOURCE_PATH() + "PokemonSV/AreaZero/A0-station-4b.onnx");
 
-        // align to crystal-4-1.  
-        // center before: X: 0.84
-        // center after: center-y: 0.195833   center-x: 0.621875
+        //  align to crystal-4-1.  
+        //  center before: X: 0.84
+        //  center after: center-y: 0.195833   center-x: 0.621875
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "crystal-4-1", 0.195833,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-1", 0.8);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-1", 0.8);   //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "crystal-4-1", 0.621875,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -272,12 +272,12 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             0.1, 0.338,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-1", 0.7);  // realign to target X
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-1", 0.7);   //  realign to target X
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
-        // confirm we can see cave-archway-2. move left
+        //  confirm we can see cave-archway-2. move left
         move_player_until_yolo_object_detected(env, context, yolo_detector, "cave-archway-2", 
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
@@ -288,30 +288,30 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
         );
 
 
-        // align to cave-archway-2.  
-        // center before: x: 0.7
-        // center after:  center-y: 0.173611   center-x: 0.531250
+        //  align to cave-archway-2.  
+        //  center before: x: 0.7
+        //  center after:  center-y: 0.173611   center-x: 0.531250
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "cave-archway-2", 0.173611,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "cave-archway-2", 0.7);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "cave-archway-2", 0.7);    //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "cave-archway-2", 0.531250,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
-        // move forward until cave-archway-2 not detected
+        //  move forward until cave-archway-2 not detected
         move_forward_until_yolo_object_not_detected(env, context, yolo_detector, "cave-archway-2", 
             3,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
                 move_player_to_realign_via_yolo(env, context, yolo_detector, "cave-archway-2", 0.5);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
@@ -319,20 +319,20 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
 
         
 
-        // align to crystal-4-3.  
-        // center before: y:   x: 0.59
-        // center after: center-y: 0.390278   center-x: 0.495313
+        //  align to crystal-4-3.  
+        //  center before: y:   x: 0.59
+        //  center after: center-y: 0.390278   center-x: 0.495313
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "crystal-4-3", 0.390278,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-3", 0.59);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-3", 0.59);  //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "crystal-4-3", 0.5,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -341,27 +341,27 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             0.118750, 0.2,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-3", 0.5);  // realign to target X
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-3", 0.5);   //  realign to target X
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
 
 
-        // align to crystal-4-4.  
-        // center before: y:  x: 0.9
-        // center after: center-y: 0.184722   center-x: 0.524219
+        //  align to crystal-4-4.  
+        //  center before: y:  x: 0.9
+        //  center after: center-y: 0.184722   center-x: 0.524219
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "crystal-4-4", 0.184722,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-4", 0.9);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-4", 0.9);   //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "crystal-4-4", 0.5,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -370,20 +370,20 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             0.046875, 0.102778,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-4", 0.5);  // realign to target X
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-4", 0.5);   //  realign to target X
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
 
-        // align to crystal-4-4.  
-        // center before: y:  x: 
-        // center after: center-y: 0.375000   center-x: 0.492188
+        //  align to crystal-4-4.  
+        //  center before: y:  x: 
+        //  center after: center-y: 0.375000   center-x: 0.492188
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "crystal-4-4", 0.375,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-4", 0.5);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-4", 0.5);   //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -393,30 +393,30 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             0.118750, 0.25,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-4", 0.5);  // realign to target X
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-4", 0.5);   //  realign to target X
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
-        pbf_move_right_joystick(context, {0, -0.252}, 240ms, 0ms);  // adjust camera so that head doesn't cover the crystal.
+        pbf_move_right_joystick(context, {0, -0.252}, 240ms, 0ms);  //  adjust camera so that head doesn't cover the crystal.
   
         move_camera_until_yolo_object_detected(env, context, yolo_detector, "crystal-4-5", +1, 240ms);
 
 
-        // align to crystal-4-5.  
-        // center before: y:  x: 0.75
-        // center after: center-y: 0.288889   center-x: 0.564844
+        //  align to crystal-4-5.  
+        //  center before: y:  x: 0.75
+        //  center after: center-y: 0.288889   center-x: 0.564844
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "crystal-4-5", 0.288889,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-5", 0.75);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-5", 0.75);  //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "crystal-4-5", 0.5,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -425,12 +425,12 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             0.207813, 0.400000,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-5", 0.5);  // realign to target X
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "crystal-4-5", 0.5);   //  realign to target X
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
-        // confirm we can see station-crystal-4. move left
+        //  confirm we can see station-crystal-4. move left
         move_player_until_yolo_object_detected(env, context, yolo_detector, "station-crystal-4", 
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
@@ -440,20 +440,20 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             -1, 0
         );
 
-        // align to station-crystal-4.  
-        // center before: y:    x: 0.67
-        // center after: center-y: 0.456944   center-x: 0.539844
+        //  align to station-crystal-4.  
+        //  center before: y:    x: 0.67
+        //  center after: center-y: 0.456944   center-x: 0.539844
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "station-crystal-4", 0.45,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "station-crystal-4", 0.67);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "station-crystal-4", 0.67);    //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "station-crystal-4", 0.539844,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -462,25 +462,25 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             0.393, 0.2111,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "station-crystal-4", 0.58);  // realign to target X
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "station-crystal-4", 0.58);    //  realign to target X
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
-        // align to station-4.  
-        // center before: y:   x: 0.87
-        // center after: center-y: 0.231944   center-x: 0.496875
+        //  align to station-4.  
+        //  center before: y:   x: 0.87
+        //  center after: center-y: 0.231944   center-x: 0.496875
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "station-4", 0.231944,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "station-4", 0.87);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "station-4", 0.87);    //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "station-4", 0.5,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -489,25 +489,25 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             0.284375, 0.2,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "station-4", 0.5);  // realign to target X
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "station-4", 0.5); //  realign to target X
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
-        // align to station-door-4.  
-        // center before: y:   x: 0.53
-        // center after: center-y: 0.227778   center-x: 0.354688
+        //  align to station-door-4.  
+        //  center before: y:   x: 0.53
+        //  center after: center-y: 0.227778   center-x: 0.354688
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "station-door-4", 0.227778,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "station-door-4", 0.5);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "station-door-4", 0.5);    //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "station-door-4", 0.354688,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -516,25 +516,25 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
             0.1, 0.316,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "station-door-4", 0.3);  // realign to target X
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "station-door-4", 0.3);    //  realign to target X
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
-        // align to station-door-4.  
-        // center before: 
-        // center after: center-y: 0.318056   center-x: 0.514844
+        //  align to station-door-4.  
+        //  center before: 
+        //  center after: center-y: 0.318056   center-x: 0.514844
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "station-door-4", 0.5,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "station-door-4", 0.318056,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
                 move_player_to_realign_via_yolo(env, context, yolo_detector, "station-door-4", 0.5);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -547,10 +547,10 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
                         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "station-door-4", 0.5,
                             [&](){
                                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
                             } 
                         );
-                        pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                        pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
                     }
                 );
             }
@@ -559,9 +559,9 @@ void checkpoint_101(SingleSwitchProgramEnvironment& env, ProControllerContext& c
 
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 120, {CallbackEnum::OVERWORLD, CallbackEnum::BLACK_DIALOG_BOX});
         pbf_move_left_joystick(context, {0, +1}, 800ms, 0ms);
-        // disable Lock at Station 4
+        //  disable Lock at Station 4
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 20000ms);
-        mash_button_till_overworld(env.console, context, BUTTON_A);  // black dialog, prompt
+        mash_button_till_overworld(env.console, context, BUTTON_A); //  black dialog, prompt
 
         
     }, false);

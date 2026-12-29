@@ -101,7 +101,7 @@ void checkpoint_61(
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text, 
     [&](size_t attempt_number){
 
-        // first, clear Pokemon in Minimap.
+        //  first, clear Pokemon in Minimap.
         if (attempt_number > 0 || ENABLE_TEST){
             env.console.log("Fly to neighbouring Pokecenter, then fly back, to clear any pokemon covering the minimap.");
             move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::KEEP_ZOOM, -1, +1, 0ms});
@@ -141,16 +141,16 @@ void checkpoint_61(
                 walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 20000ms);
             }, 
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
-                pbf_move_left_joystick(context, {+1, +1}, 800ms, 400ms); // if to the left of the door, will move right and enter
-                pbf_move_left_joystick(context, {-1, 0}, 2400ms, 400ms); // if to the right of the door, will move left
-                pbf_move_left_joystick(context, {+1, +1}, 800ms, 400ms); // then move right and enter
+                pbf_move_left_joystick(context, {+1, +1}, 800ms, 400ms); //  if to the left of the door, will move right and enter
+                pbf_move_left_joystick(context, {-1, 0}, 2400ms, 400ms); //  if to the right of the door, will move left
+                pbf_move_left_joystick(context, {+1, +1}, 800ms, 400ms); //  then move right and enter
             }
         );
 
-        // speak to Nemona, inside the gym
+        //  speak to Nemona, inside the gym
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // speak to gym receptionist
+        //  speak to gym receptionist
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 20000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD});
 
@@ -171,7 +171,7 @@ void checkpoint_62(
 
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving gym
+        //  wait for overworld after leaving gym
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
 
@@ -193,7 +193,7 @@ void checkpoint_62(
         pbf_move_left_joystick(context, {0, +1}, 2400ms, 400ms);
 
          
-        direction.change_direction(env.program_info(), env.console, context, 5.114177);  // old 4.975295
+        direction.change_direction(env.program_info(), env.console, context, 5.114177); //  old 4.975295
 
         
         env.console.log("Attempt to enter Eatery.");
@@ -225,7 +225,7 @@ void checkpoint_62(
         ); 
 
         pbf_wait(context, 3000ms);
-        // wait for overworld after entering Eatery
+        //  wait for overworld after entering Eatery
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
         pbf_move_left_joystick(context, {+1, 0}, 400ms, 400ms);
@@ -233,18 +233,18 @@ void checkpoint_62(
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A);
         clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
 
-        // grilled rice balls
+        //  grilled rice balls
         pbf_press_button(context, BUTTON_A, 400ms, 400ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
-        // medium serving
+        //  medium serving
         pbf_press_dpad(context, DPAD_DOWN, 104ms, 160ms);
         pbf_press_button(context, BUTTON_A, 400ms, 400ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
-        // extra crispy
+        //  extra crispy
         pbf_press_dpad(context, DPAD_UP, 104ms, 160ms);
         pbf_press_button(context, BUTTON_A, 400ms, 400ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
-        // lemon
+        //  lemon
         pbf_press_dpad(context, DPAD_DOWN, 104ms, 160ms);
         pbf_press_button(context, BUTTON_A, 400ms, 400ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD}, false);
@@ -255,8 +255,8 @@ void checkpoint_62(
 
         env.console.log("Battle Normal Gym leader.");
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
-        // We see Dialog right before the final pokemon terastalizes, but after you select your move. So, technically, we see dialog before the battle officially ends.
-        // it's fine as long as you OHKO Larry's final Pokemon. If you can't OHKO the final Staraptor, they you probably won't be able to beat the Elite Four.
+        //  We see Dialog right before the final pokemon terastalizes, but after you select your move. So, technically, we see dialog before the battle officially ends.
+        //  it's fine as long as you OHKO Larry's final Pokemon. If you can't OHKO the final Staraptor, they you probably won't be able to beat the Elite Four.
         clear_dialog(env.console, context, ClearDialogMode::STOP_TIMEOUT, 60);
         pbf_mash_button(context, BUTTON_A, 1000ms);
 
@@ -282,13 +282,13 @@ void checkpoint_63(
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
 
-        // Gym leader defeated. Standing in Gym building
+        //  Gym leader defeated. Standing in Gym building
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving Gym
+        //  wait for overworld after leaving Gym
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
-        // fly to Medali East Pokecenter
+        //  fly to Medali East Pokecenter
         env.console.log("Fly back to Medali East Pokecenter");
         env.console.log("Fly to neighbouring Pokecenter, then fly back, to clear any pokemon covering the minimap.");
         env.console.log("Fly to Cascaraffa north to clear minimap. Then Medali West. End up in Medal East Pokecenter.");
@@ -308,7 +308,7 @@ void move_from_medali_to_glaseado_mountain(SingleSwitchProgramEnvironment& env, 
     context.wait_for_all_requests();
 
 
-    // marker 1.    x=0.399479, y=0.713889
+    //  marker 1.    x=0.399479, y=0.713889
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, -1, +1, 0ms},
         FlyPoint::POKECENTER, 
@@ -327,7 +327,7 @@ void move_from_medali_to_glaseado_mountain(SingleSwitchProgramEnvironment& env, 
     );
     
 
-    // marker 2.     x=0.410417, y=0.760185
+    //  marker 2.     x=0.410417, y=0.760185
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, +1, +1, 240ms},
         FlyPoint::POKECENTER, 
@@ -346,7 +346,7 @@ void move_from_medali_to_glaseado_mountain(SingleSwitchProgramEnvironment& env, 
     );
 
 
-    // marker 3.     : x=0.3875, y=0.712037
+    //  marker 3.     : x=0.3875, y=0.712037
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_OUT, -1, +1, 0ms},
         FlyPoint::POKECENTER, 
@@ -365,7 +365,7 @@ void move_from_medali_to_glaseado_mountain(SingleSwitchProgramEnvironment& env, 
     );
 
 
-    // marker 4. cross creek     x=0.502083, y=0.255556
+    //  marker 4. cross creek     x=0.502083, y=0.255556
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_OUT, 0, +1, 160ms},
         FlyPoint::POKECENTER, 
@@ -392,7 +392,7 @@ void move_from_medali_to_glaseado_mountain(SingleSwitchProgramEnvironment& env, 
 
     
 
-    // marker 5.     x=0.461458, y=0.297222
+    //  marker 5.     x=0.461458, y=0.297222
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_OUT, -1, +1, 0ms},
         FlyPoint::POKECENTER, 
@@ -410,7 +410,7 @@ void move_from_medali_to_glaseado_mountain(SingleSwitchProgramEnvironment& env, 
         }
     );
 
-    // marker 6.     x=0.451562, y=0.288889
+    //  marker 6.     x=0.451562, y=0.288889
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, 0, +1, 400ms},
         FlyPoint::POKECENTER, 
@@ -429,7 +429,7 @@ void move_from_medali_to_glaseado_mountain(SingleSwitchProgramEnvironment& env, 
     );
 
 
-    // marker 7.    : x=0.623958, y=0.35463
+    //  marker 7.    : x=0.623958, y=0.35463
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_IN, -1, +1, 400ms},
         FlyPoint::POKECENTER, 
@@ -447,7 +447,7 @@ void move_from_medali_to_glaseado_mountain(SingleSwitchProgramEnvironment& env, 
         }
     );
 
-    // marker 8.     x=0.544271, y=0.5
+    //  marker 8.     x=0.544271, y=0.5
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_IN, -1, +1, 0ms},
         FlyPoint::POKECENTER, 
@@ -465,7 +465,7 @@ void move_from_medali_to_glaseado_mountain(SingleSwitchProgramEnvironment& env, 
         }
     );
 
-    // marker 9.    : x=0.417708, y=0.388889
+    //  marker 9.    : x=0.417708, y=0.388889
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_IN, -1, +1, 0ms},
         FlyPoint::POKECENTER, 
@@ -484,7 +484,7 @@ void move_from_medali_to_glaseado_mountain(SingleSwitchProgramEnvironment& env, 
     );
 
 
-    // marker 10. set marker to pokecenter
+    //  marker 10. set marker to pokecenter
     realign_player_from_landmark(
         env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_IN, -1, +1, 0ms},
@@ -502,14 +502,14 @@ void move_from_medali_to_glaseado_mountain(SingleSwitchProgramEnvironment& env, 
         }
     ); 
 
-    // marker 11. set marker past pokecenter
+    //  marker 11. set marker past pokecenter
     handle_unexpected_battles(env.program_info(), env.console, context,
     [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -0.844, +1, 320ms);
     });      
     overworld_navigation(env.program_info(), env.console, context, 
         NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
-        0, +0.883, 12, 12, false);           // can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
+        0, +0.883, 12, 12, false);          //  can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
         
 
     fly_to_overlapping_flypoint(env.program_info(), env.console, context); 

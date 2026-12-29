@@ -50,7 +50,7 @@ std::array<ImageRGB32, NUM_TERA_TYPE> BUILD_TERA_TYPE_ICONS(){
         const auto& type_name = TERA_TYPE_NAMES[i];
         const std::string image_path = image_folder_path + type_name + ".png";
 
-        // Trim the image to remove 0-alpha boundaries.
+        //  Trim the image to remove 0-alpha boundaries.
         ImageRGB32 image(ImageMatch::trim_image_alpha(ImageRGB32(image_path)).copy());
         ret[i] = std::move(image);
     }

@@ -73,8 +73,8 @@ void ESPTraining::program(SingleSwitchProgramEnvironment& env, ProControllerCont
     for (uint32_t c = 0; c < ROUNDS; c++){
         env.log("Round: " + tostr_u_commas(c));
 
-        //Initiate dialog with Dendra
-        //Dendra needs time to turn and face the player
+        //  Initiate dialog with Dendra
+        //  Dendra needs time to turn and face the player
         AdvanceDialogWatcher advance_detector(COLOR_YELLOW);
         pbf_press_button(context, BUTTON_A, 80ms, 400ms);
         int retD = wait_until(env.console, context, Milliseconds(4000), { advance_detector });
@@ -83,32 +83,32 @@ void ESPTraining::program(SingleSwitchProgramEnvironment& env, ProControllerCont
         }
         pbf_press_button(context, BUTTON_A, 80ms, 400ms);
 
-        //Yes let's train
+        //  Yes let's train
         pbf_press_button(context, BUTTON_A, 80ms, 400ms);
         pbf_wait(context, 800ms);
         context.wait_for_all_requests();
 
-        //What mode? - Knockout
+        //  What mode? - Knockout
         pbf_press_button(context, BUTTON_A, 80ms, 400ms);
         pbf_press_dpad(context, DPAD_DOWN, 80ms, 400ms);
         pbf_press_button(context, BUTTON_A, 80ms, 400ms);
         context.wait_for_all_requests();
 
-        //mash past other dialog
+        //  mash past other dialog
         pbf_mash_button(context, BUTTON_A, 2880ms);
             
-        //wait for start
+        //  wait for start
         context.wait_for(std::chrono::milliseconds(13000));
         context.wait_for_all_requests();
 
 
 
-        // Run the ESP training mini game
+        //  Run the ESP training mini game
         run_esp_training(env, context, stats);
 
 
 
-        //Program done, mash B until overworld detected
+        //  Program done, mash B until overworld detected
         OverworldWatcher overworld(env.console, COLOR_CYAN);
         int ret = run_until<ProControllerContext>(
             env.console, context,
@@ -122,7 +122,7 @@ void ESPTraining::program(SingleSwitchProgramEnvironment& env, ProControllerCont
         }
         context.wait_for_all_requests();
 
-        //Save the game if option checked, then loop again
+        //  Save the game if option checked, then loop again
         if(SAVE){
             save_game_from_overworld(env.program_info(), env.console, context);
         }
@@ -144,7 +144,7 @@ void run_esp_training(SingleSwitchProgramEnvironment& env, ProControllerContext&
         ESPShowNewEmotionDetector ESPstop;
         ESPEmotionDetector detector;
         {
-            //Countdown -> Dialog w/emotion
+            //  Countdown -> Dialog w/emotion
             int ret = wait_until(
                 env.console, context,
                 std::chrono::seconds(15),
@@ -192,9 +192,9 @@ void run_esp_training(SingleSwitchProgramEnvironment& env, ProControllerContext&
                 stats.m_excitement++;
                 break;
             case Detection::GREY:
-                //Press any button to start next round
-                //Pressing A tends to make Dendra :D two extra times during the transition so press B instead
-                //Sometimes this is detected as blue, the B press there also works
+                //  Press any button to start next round
+                //  Pressing A tends to make Dendra :D two extra times during the transition so press B instead
+                //  Sometimes this is detected as blue, the B press there also works
                 env.log("ESPEmotionDetector: Grey - Mash though dialog", COLOR_BLACK);
                 emotion_button = BUTTON_B;
                 break;
@@ -203,8 +203,8 @@ void run_esp_training(SingleSwitchProgramEnvironment& env, ProControllerContext&
                 break;
             }
 
-            // Press button and check it did not drop input. Press again if it did.
-            // This will result in a duplicate press between phases, but the press will do nothing.
+            //  Press button and check it did not drop input. Press again if it did.
+            //  This will result in a duplicate press between phases, but the press will do nothing.
             pbf_press_button(context, emotion_button, 80ms, 400ms);
             env.update_stats();
 
@@ -221,7 +221,7 @@ void run_esp_training(SingleSwitchProgramEnvironment& env, ProControllerContext&
                 env.log("Emotion press detected.");
             }
 
-            //Look for the brief moment the dialog bubble vanishes
+            //  Look for the brief moment the dialog bubble vanishes
             ret = wait_until(
                 env.console, context,
                 std::chrono::seconds(15),

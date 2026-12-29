@@ -89,7 +89,7 @@ void checkpoint_08(
         env.console.log("Look over the injured Miraidon/Koraidon on the beach.");
         clear_dialog(env.console, context, ClearDialogMode::STOP_TIMEOUT, 5, {});
         env.console.log("Fall down the cliff.");
-        pbf_wait(context, 20000ms);  // long animation
+        pbf_wait(context, 20000ms); //  long animation
         context.wait_for_all_requests();
         clear_dialog(env.console, context, ClearDialogMode::STOP_TIMEOUT, 10, {});
         env.console.log("Go to Legendary pokemon laying on the beach.");
@@ -98,7 +98,7 @@ void checkpoint_08(
         env.console.log("clear_dialog: Offer Miraidon/Koraidon a sandwich.");
         clear_dialog(env.console, context, ClearDialogMode::STOP_TIMEOUT, 10, {});
 
-        // TODO: Bag menu navigation
+        //  TODO: Bag menu navigation
         context.wait_for_all_requests();
         env.console.log("Feed mom's sandwich");
         env.console.overlay().add_log("Feed mom's sandwich", COLOR_WHITE);
@@ -123,14 +123,14 @@ void checkpoint_08(
             );  
         }
 
-        // only press A when the sandwich is selected
+        //  only press A when the sandwich is selected
         pbf_mash_button(context, BUTTON_A, 800ms);
 
         env.console.log("Miraidon/Koraidon eats the sandwich.");
-        clear_dialog(env.console, context, ClearDialogMode::STOP_TIMEOUT, 35, {});  // long animation
+        clear_dialog(env.console, context, ClearDialogMode::STOP_TIMEOUT, 35, {});  //  long animation
         env.console.log("Miraidon/Koraidon is now up and at the cave entrance."); 
 
-        // First Nemona cave conversation
+        //  First Nemona cave conversation
         context.wait_for_all_requests();
         env.console.log("Enter cave");
         env.console.overlay().add_log("Enter cave", COLOR_WHITE);
@@ -149,7 +149,7 @@ void checkpoint_08(
 
         do_action_and_monitor_for_battles(env.program_info(), env.console, context,
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
-                // Legendary rock break
+                //  Legendary rock break
                 context.wait_for_all_requests();
                 stream.log("Rock break");
                 stream.overlay().add_log("Rock break", COLOR_WHITE);
@@ -157,11 +157,11 @@ void checkpoint_08(
                 realign_player(env.program_info(), stream, context, PlayerRealignMode::REALIGN_NO_MARKER, +0.803, +0.805, 240ms);
                 pbf_move_left_joystick(context, {0, +1}, 2000ms, 5000ms);
 
-                // Houndour wave
+                //  Houndour wave
                 context.wait_for_all_requests();
                 stream.log("Houndour wave");
                 stream.overlay().add_log("Houndour wave", COLOR_WHITE);
-                // walk to room entrance
+                //  walk to room entrance
                 realign_player(env.program_info(), stream, context, PlayerRealignMode::REALIGN_NO_MARKER, +0.173, +0.883, 240ms);
                 pbf_move_left_joystick(context, {0, +0.844}, 4000ms, 2000ms);
 
@@ -177,7 +177,7 @@ void checkpoint_08(
                 realign_player(env.program_info(), stream, context, PlayerRealignMode::REALIGN_NO_MARKER, +0.646, +0.805, 200ms);
                 pbf_move_left_joystick(context, {0, +0.844}, 6000ms, 20000ms);
 
-                // Houndoom encounter
+                //  Houndoom encounter
                 context.wait_for_all_requests();
                 stream.log("Houndoom encounter");
                 stream.overlay().add_log("Houndoom encounter", COLOR_WHITE);

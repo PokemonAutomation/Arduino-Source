@@ -192,14 +192,14 @@ void ShinyHuntScatterbug::program(SingleSwitchProgramEnvironment& env, ProContro
             e.send_recoverable_error_notif_and_telemetry_report(env, NOTIFICATION_ERROR_RECOVERABLE);
 
             if (SAVE_DEBUG_VIDEO){
-                // Take a video to give more context for debugging
+                //  Take a video to give more context for debugging
                 pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 2000ms);
                 context.wait_for_all_requests();
             }
 
             if (m_pending_save){
-                // We have found a pokemon to keep, but before we can save the game to protect the pokemon, an error occurred.
-                // To not lose the pokemon, don't reset.
+                //  We have found a pokemon to keep, but before we can save the game to protect the pokemon, an error occurred.
+                //  To not lose the pokemon, don't reset.
                 env.log("Found an error before we can save the game to protect the newly kept pokemon.", COLOR_RED);
                 env.log("Don't reset game to protect it.", COLOR_RED);
                 throw std::move(e);
@@ -227,11 +227,11 @@ void ShinyHuntScatterbug::program(SingleSwitchProgramEnvironment& env, ProContro
 }
 
 
-// This function wraps around an action (e.g. go out of PokeCenter to make a sandwich) so that
-// we can handle pokemon wild encounters when executing the action.
-// Whenever a battle happens, we check shinies and handle battle according to user setting. After battle ends, move
-// back to PokeCenter to start the `action` again.
-// `action` must be an action starting at the PokeCenter
+//  This function wraps around an action (e.g. go out of PokeCenter to make a sandwich) so that
+//  we can handle pokemon wild encounters when executing the action.
+//  Whenever a battle happens, we check shinies and handle battle according to user setting. After battle ends, move
+//  back to PokeCenter to start the `action` again.
+//  `action` must be an action starting at the PokeCenter
 void ShinyHuntScatterbug::handle_battles_and_back_to_pokecenter(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     std::function<void(SingleSwitchProgramEnvironment& env, ProControllerContext& context)>&& action
@@ -244,7 +244,7 @@ void ShinyHuntScatterbug::handle_battles_and_back_to_pokecenter(
 
     bool action_finished = false;
     bool first_iteration = true;
-    // a flag for the case that the action has finished but not yet returned to pokecenter
+    //  a flag for the case that the action has finished but not yet returned to pokecenter
     bool returned_to_pokecenter = false;
     while(action_finished == false || returned_to_pokecenter == false){
         // env.console.overlay().add_log("Calculate what to do next");
@@ -253,20 +253,20 @@ void ShinyHuntScatterbug::handle_battles_and_back_to_pokecenter(
             env.console, context,
             [&](ProControllerContext& context){
                 if (action_finished){
-                    // `action` is already finished. Now we just try to get back to pokecenter:
+                    //  `action` is already finished. Now we just try to get back to pokecenter:
                     reset_to_pokecenter(env.program_info(), env.console, context);
                     context.wait_for_all_requests();
                     returned_to_pokecenter = true;
                     return;
                 }
-                // We still need to carry out `action`
+                //  We still need to carry out `action`
                 if (first_iteration){
                     first_iteration = false;
                 }else{
-                    // This is at least the second iteration in the while-loop.
-                    // So a previous round of action failed.
-                    // We need to first re-initialize our position to the PokeCenter
-                    // Use map to fly back to the pokecenter
+                    //  This is at least the second iteration in the while-loop.
+                    //  So a previous round of action failed.
+                    //  We need to first re-initialize our position to the PokeCenter
+                    //  Use map to fly back to the pokecenter
                     reset_to_pokecenter(env.program_info(), env.console, context);
                 }
                 context.wait_for_all_requests();
@@ -302,12 +302,12 @@ void ShinyHuntScatterbug::handle_battles_and_back_to_pokecenter(
                 throw;
             }
         }
-        // Back on the overworld.
-    } // end while(action_finished == false || returned_to_pokecenter == false)
+        //  Back on the overworld.
+    } //  end while(action_finished == false || returned_to_pokecenter == false)
 }
 
-// Start at Mesagoza South Gate pokecenter, make a sandwich, then use let's go repeatedly until 30 min passes.
-// If 
+//  Start at Mesagoza South Gate pokecenter, make a sandwich, then use let's go repeatedly until 30 min passes.
+//  If 
 void ShinyHuntScatterbug::run_one_sandwich_iteration(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context
 ){
@@ -328,11 +328,11 @@ void ShinyHuntScatterbug::run_one_sandwich_iteration(
     handle_battles_and_back_to_pokecenter(
         env, context,
         [this, &last_sandwich_time](SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-            // Orient camera to look at same direction as player character
-            // This is needed because when save-load the game, the camera is reset
-            // to this location.
+            //  Orient camera to look at same direction as player character
+            //  This is needed because when save-load the game, the camera is reset
+            //  to this location.
             pbf_press_button(context, BUTTON_L, 400ms, 320ms);
-            // Move forward
+            //  Move forward
             pbf_move_left_joystick(context, {0, +1}, 1440ms, 0ms);
             if (!SKIP_SANDWICH){
                 picnic_from_overworld(env.program_info(), env.console, context);
@@ -350,13 +350,13 @@ void ShinyHuntScatterbug::run_one_sandwich_iteration(
     env.console.overlay().add_log("Started Let's Go Paths");
     save_if_needed();
 
-    // Which path to choose starting at the PokeCenter.
+    //  Which path to choose starting at the PokeCenter.
     size_t path_id = 0;
     const size_t num_paths = 2;
 
     LetsGoHpWatcher hp_watcher(COLOR_RED);
-    // In each iteration of this while-loop, it picks a path starting from the pokecenter or the
-    // last sandwich making spot, use Let's Go along the path, then fly back to pokecenter.
+    //  In each iteration of this while-loop, it picks a path starting from the pokecenter or the
+    //  last sandwich making spot, use Let's Go along the path, then fly back to pokecenter.
     for (;;path_id = (path_id + 1) % num_paths){
         if (last_sandwich_time + std::chrono::minutes(30) < current_time()){
             env.log("Sandwich expires.");
@@ -390,13 +390,13 @@ void ShinyHuntScatterbug::run_one_sandwich_iteration(
                     },
                     {hp_watcher}
                 );
-            } // end [](...)
-        ); // end handle_battles_and_back_to_pokecenter()
+            } //  end [](...)
+        ); //  end handle_battles_and_back_to_pokecenter()
         save_if_needed();
-    } // end for (;;path_id = (path_id + 1) % num_paths)
+    } //  end for (;;path_id = (path_id + 1) % num_paths)
 
     if (!saved_after_this_sandwich){
-        // Reset game to save rare herbs
+        //  Reset game to save rare herbs
         reset_game(env.program_info(), env.console, context);
         ++stats.m_game_resets;
         env.update_stats();
@@ -404,13 +404,13 @@ void ShinyHuntScatterbug::run_one_sandwich_iteration(
     }
 }
 
-// One iteration of the hunt: 
+//  One iteration of the hunt: 
 // start at Mesagoza South Gate pokecenter, go out and use Let's Go to battle Scatterbug, 
 void ShinyHuntScatterbug::run_lets_go_iteration(SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t path_id){
     auto& console = env.console;
-    // Orient camera to look at same direction as player character
-    // This is needed because when save-load the game, the camera is reset
-    // to this location.
+    //  Orient camera to look at same direction as player character
+    //  This is needed because when save-load the game, the camera is reset
+    //  to this location.
     pbf_press_button(context, BUTTON_L, 400ms, 320ms);
 
     const bool throw_ball_if_bubble = true;
@@ -419,31 +419,31 @@ void ShinyHuntScatterbug::run_lets_go_iteration(SingleSwitchProgramEnvironment& 
         context.wait_for_all_requests();
         for (int i = 0; i < num_iterations; i++){
             use_lets_go_to_clear_in_front(console, context, *m_encounter_tracker, throw_ball_if_bubble, [&](ProControllerContext& context){
-                // Do the following movement while the Let's Go pokemon clearing wild pokemon.
-                // Slowly Moving forward
+                //  Do the following movement while the Let's Go pokemon clearing wild pokemon.
+                //  Slowly Moving forward
                 pbf_move_left_joystick(context, {0, +0.18}, 6400ms, 0ms);
             });
         }
     };
 
     if (path_id == 0){
-        // move rightward, to the west
+        //  move rightward, to the west
         pbf_move_left_joystick(context, {+1, 0}, 800ms, 160ms);
-        // Align camera
+        //  Align camera
         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
 
         move_forward_with_lets_go(10);
-    }else{ // path_id == 1
-        // move leftward, to the east
+    }else{ //  path_id == 1
+        //  move leftward, to the east
         pbf_move_left_joystick(context, {-1, 0}, 800ms, 160ms);
-        // Align camera
+        //  Align camera
         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
 
         move_forward_with_lets_go(5);
 
-        // move rightward, to south
+        //  move rightward, to south
         pbf_move_left_joystick(context, {+1, 0}, 400ms, 160ms);
-        // Align camera
+        //  Align camera
         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
 
         move_forward_with_lets_go(5);

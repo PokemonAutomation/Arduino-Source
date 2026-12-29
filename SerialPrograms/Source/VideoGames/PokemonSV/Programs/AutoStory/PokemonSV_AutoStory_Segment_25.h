@@ -52,8 +52,8 @@ public:
 
 
 
-// start: Beat Orthworm. At East Province (Area Three) Pokecenter.
-// end: Beat Orthworm. At East Province (Area Three) Pokecenter.
+//  start: Beat Orthworm. At East Province (Area Three) Pokecenter.
+//  end: Beat Orthworm. At East Province (Area Three) Pokecenter.
 void checkpoint_58(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -63,7 +63,7 @@ void checkpoint_58(
     const std::string& checkpoint_text
 );
 
-// start: Beat Orthworm. At East Province (Area Three) Pokecenter.
+//  start: Beat Orthworm. At East Province (Area Three) Pokecenter.
 // end: Beat Team Star (Poison)
 void checkpoint_59(
     SingleSwitchProgramEnvironment& env,
@@ -75,7 +75,7 @@ void checkpoint_59(
 );
 
 // start: Beat Team Star (Poison)
-// end: At Medali Pokecenter.
+//  end: At Medali Pokecenter.
 void checkpoint_60(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -85,7 +85,7 @@ void checkpoint_60(
     const std::string& checkpoint_text
 );
 
-// moves player from Porto Marinada Pokecenter to Medali West Pokecenter
+//  moves player from Porto Marinada Pokecenter to Medali West Pokecenter
 void move_from_porto_marinada_to_medali(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
 

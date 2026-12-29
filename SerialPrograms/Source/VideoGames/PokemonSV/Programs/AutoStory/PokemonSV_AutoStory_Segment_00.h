@@ -35,8 +35,8 @@ public:
 };
 
 
-// start: after selecting character name, style and the cutscene has started
-// end: stood up from chair. Walked to left side of room.
+//  start: after selecting character name, style and the cutscene has started
+//  end: stood up from chair. Walked to left side of room.
 void checkpoint_00(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
 

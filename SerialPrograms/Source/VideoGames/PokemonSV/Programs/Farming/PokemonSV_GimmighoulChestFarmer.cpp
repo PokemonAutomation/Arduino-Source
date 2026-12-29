@@ -107,24 +107,24 @@ GimmighoulChestFarmer::GimmighoulChestFarmer()
 }
 
 void GimmighoulChestFarmer::navigate_to_gimmi(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    //Cursor is already in position
+    //  Cursor is already in position
     fly_to_overworld_from_map(env.program_info(), env.console, context);
     pbf_move_left_joystick(context, {-1, +1}, 1264ms, 0ms);
     pbf_press_button(context, BUTTON_L, 400ms, 320ms);
     pbf_move_left_joystick(context, {0, +1}, 800ms, 0ms);
-    //Climb ladder
+    //  Climb ladder
     pbf_press_button(context, BUTTON_L, 400ms, 320ms);
     pbf_move_left_joystick(context, {0, +1}, 18800ms, 0ms);
     pbf_press_button(context, BUTTON_L, 400ms, 320ms);
     pbf_wait(context, 800ms);
     context.wait_for_all_requests();
-    //Walk into the wall
+    //  Walk into the wall
     pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
     context.wait_for_all_requests();
-    //Turn back
+    //  Turn back
     pbf_move_left_joystick(context, {0, -1}, 480ms, 800ms);
     context.wait_for_all_requests();
-    //Position toward chest
+    //  Position toward chest
     pbf_move_left_joystick(context, {0, +1}, 240ms, 0ms);
     context.wait_for_all_requests();
 }
@@ -139,28 +139,28 @@ void GimmighoulChestFarmer::program(SingleSwitchProgramEnvironment& env, ProCont
     GimmighoulChestFarmer_Descriptor::Stats& stats = env.current_stats<GimmighoulChestFarmer_Descriptor::Stats>();
 
     if (START_LOCATION == StartLocation::FlyPoint){
-        //Set starting position by flying - must fly to East Province (Area One) Watchtower, do not move from fly point
+        //  Set starting position by flying - must fly to East Province (Area One) Watchtower, do not move from fly point
         open_map_from_overworld(env.program_info(), env.console, context);
         fly_to_overworld_from_map(env.program_info(), env.console, context);
         pbf_move_left_joystick(context, {-1, +1}, 1264ms, 0ms);
         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
         pbf_move_left_joystick(context, {0, +1}, 800ms, 0ms);
-        //Climb ladder
+        //  Climb ladder
         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
         pbf_move_left_joystick(context, {0, +1}, 18800ms, 0ms);
         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
         pbf_wait(context, 800ms);
         context.wait_for_all_requests();
-        //Walk into the wall
+        //  Walk into the wall
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
         context.wait_for_all_requests();
-        //Press A in case there's already a chest
-        //The remaining commands will run harmlessly during the battle intro if there is a chest
+        //  Press A in case there's already a chest
+        //  The remaining commands will run harmlessly during the battle intro if there is a chest
         pbf_press_button(context, BUTTON_A, 400ms, 320ms);
-        //Turn back
+        //  Turn back
         pbf_move_left_joystick(context, {0, -1}, 480ms, 800ms);
         context.wait_for_all_requests();
-        //Position toward chest
+        //  Position toward chest
         pbf_move_left_joystick(context, {0, +1}, 240ms, 0ms);
         context.wait_for_all_requests();
     }
@@ -171,7 +171,7 @@ void GimmighoulChestFarmer::program(SingleSwitchProgramEnvironment& env, ProCont
         //  Press A to enter battle, assuming there is a chest
         env.log("Fetch Attempts: " + tostr_u_commas(c));
         pbf_mash_button(context, BUTTON_A, 1000ms);
-        pbf_wait(context, 1000ms); //Wait extra to make sure the overworld map vanishes
+        pbf_wait(context, 1000ms); //  Wait extra to make sure the overworld map vanishes
         context.wait_for_all_requests();
 
         OverworldWatcher battleStarting(env.console, COLOR_RED);
@@ -182,7 +182,7 @@ void GimmighoulChestFarmer::program(SingleSwitchProgramEnvironment& env, ProCont
             {battleStarting, battle_detected}
         );
         if (retOverworld != 0){
-            //Wait for the battle to load then check for battle menu, if there isn't a battle menu then no chest
+            //  Wait for the battle to load then check for battle menu, if there isn't a battle menu then no chest
             NormalBattleMenuWatcher battle_menu(COLOR_YELLOW);
             int ret = wait_until(
                 env.console, context,
@@ -214,13 +214,13 @@ void GimmighoulChestFarmer::program(SingleSwitchProgramEnvironment& env, ProCont
                 env.update_stats();
                 send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE);
 
-                //Set starting position by flying - move map cursor
+                //  Set starting position by flying - move map cursor
                 open_map_from_overworld(env.program_info(), env.console, context);
                 pbf_press_button(context, BUTTON_ZR, 400ms, 320ms);
                 pbf_move_left_joystick(context, {-0.625, -0.5}, 80ms, 0ms);
                 navigate_to_gimmi(env, context);
 
-                //Check for tauros interrupt before pressing A - reset position if there was one
+                //  Check for tauros interrupt before pressing A - reset position if there was one
                 ret = wait_until(
                     env.console, context,
                     std::chrono::seconds(1),
@@ -244,7 +244,7 @@ void GimmighoulChestFarmer::program(SingleSwitchProgramEnvironment& env, ProCont
                             env.console
                         );
                     }
-                    //Don't move map cursor this time
+                    //  Don't move map cursor this time
                     open_map_from_overworld(env.program_info(), env.console, context);
                     navigate_to_gimmi(env, context);
 

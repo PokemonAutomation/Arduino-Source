@@ -94,14 +94,14 @@ void checkpoint_30(
 
         heal_at_pokecenter(env.program_info(), env.console, context);
 
-        // section 1
+        //  section 1
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, 0, 136ms);
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 20, 10, false);    
 
 
-        // section 2
+        //  section 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, -0.567, 1600ms},
@@ -111,7 +111,7 @@ void checkpoint_30(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 20, 10, false);
 
-        // section 3
+        //  section 3
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, -0.567, 1600ms},
@@ -121,7 +121,7 @@ void checkpoint_30(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 20, 10, false);
 
-        // section 4. walk until Arven dialog
+        //  section 4. walk until Arven dialog
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, -0.567, 1600ms},
@@ -133,13 +133,13 @@ void checkpoint_30(
 
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 30, {CallbackEnum::OVERWORLD, CallbackEnum::BLACK_DIALOG_BOX});
 
-        // after Arven dialog. section 5
+        //  after Arven dialog. section 5
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_OLD_MARKER);
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 18, 6, false);        
 
-        // section 6
+        //  section 6
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, -1, +1, 0ms},
@@ -151,7 +151,7 @@ void checkpoint_30(
 
         get_on_ride(env.program_info(), env.console, context);
 
-        // section 7
+        //  section 7
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, -1, +1, 0ms},
@@ -161,7 +161,7 @@ void checkpoint_30(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 20, 10, false);
 
-        // section 8. enter left side of boulder field
+        //  section 8. enter left side of boulder field
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, -1, 400ms},
@@ -171,11 +171,11 @@ void checkpoint_30(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 18, 6, false); 
 
-        // section 8.1. move up
+        //  section 8.1. move up
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, +1, 400ms);
         pbf_move_left_joystick(context, {0, +1}, 800ms, 800ms);
 
-        // section 9. go to middle-right of boulder field
+        //  section 9. go to middle-right of boulder field
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, -1, 400ms},
@@ -189,7 +189,7 @@ void checkpoint_30(
         // realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +0.094, +1, 400ms);        
         // pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
 
-        // section 10. walk up right edge
+        //  section 10. walk up right edge
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, -1, 640ms},
@@ -199,18 +199,18 @@ void checkpoint_30(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 40, 5, false);  
 
-        // section 10.1 walk up right edge. until hit rock
+        //  section 10.1 walk up right edge. until hit rock
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, +0.883, 400ms);          
 
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
             +0.094, +1, 10, 5, false);        
 
-        // section 10.2. move away from rock.
+        //  section 10.2. move away from rock.
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -0.375, -1, 400ms);  
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
 
-        // section 11
+        //  section 11
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, -1, 800ms},
@@ -220,7 +220,7 @@ void checkpoint_30(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 40, 5, false);  
 
-        // section 12. reach the top. battle Bombirdier
+        //  section 12. reach the top. battle Bombirdier
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, -1, 800ms},
@@ -231,10 +231,10 @@ void checkpoint_30(
                 NavigationStopCondition::STOP_BATTLE, NavigationMovementMode::DIRECTIONAL_ONLY, 
                 0, +1, 40, 5, false);   
         }catch (OperationFailedException&){ 
-            // likely attempted to open/close phone to realign, but failed
-            // likely already reached cutscene to battle Bombirdeier.
+            //  likely attempted to open/close phone to realign, but failed
+            //  likely already reached cutscene to battle Bombirdeier.
 
-            // keep waiting until battle detected.
+            //  keep waiting until battle detected.
             overworld_navigation(env.program_info(), env.console, context, 
                 NavigationStopCondition::STOP_BATTLE, NavigationMovementMode::DIRECTIONAL_ONLY, 
                 0, 0, 30, 30, false);          
@@ -246,10 +246,10 @@ void checkpoint_30(
         env.console.log("Battle Bombirdier Titan phase 1.");
         run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 30, {CallbackEnum::BATTLE});
-        // round 2 of battle 
+        //  round 2 of battle 
         env.console.log("Battle Bombirdier Titan phase 2.");
         run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG, {CallbackEnum::DIALOG_ARROW});
-        // get ride upgrade
+        //  get ride upgrade
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
        
@@ -270,7 +270,7 @@ void checkpoint_31(
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){         
         context.wait_for_all_requests();
-        // section 1. fall down the mountain
+        //  section 1. fall down the mountain
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, +0.375, 1440ms},
@@ -279,7 +279,7 @@ void checkpoint_31(
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 50, 10, false); 
-        // section 2
+        //  section 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, +0.375, 800ms},
@@ -288,7 +288,7 @@ void checkpoint_31(
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 40, 10, false);         
-        // section 3. align to pokecenter
+        //  section 3. align to pokecenter
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, +1, 320ms},
@@ -298,7 +298,7 @@ void checkpoint_31(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 40, 10, false);      
 
-        // section 4. set marker past pokecenter
+        //  section 4. set marker past pokecenter
         handle_unexpected_battles(env.program_info(), env.console, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
             realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, +0.531, 320ms);

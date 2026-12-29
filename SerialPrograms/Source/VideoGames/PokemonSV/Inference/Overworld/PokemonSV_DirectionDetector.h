@@ -34,7 +34,7 @@ public:
     bool detect_north(Logger& logger, const ImageViewRGB32& screen) const;
 
     // return the coordinates of the N symbol, where the coordinates are measured in absolute pixels (scaled to 1080/height)
-    // with respect to the radar ball
+    //  with respect to the radar ball
     // return 0,0 if unable to locate the N symbol
     std::pair<double, double> locate_north(Logger& logger, const ImageViewRGB32& screen) const;
 
@@ -46,8 +46,8 @@ public:
 
     bool is_minimap_definitely_locked(VideoStream& stream, ProControllerContext& context, double current_direction) const;
 
-    // given direction in radians (North-clockwise), rotate the camera so N is pointing in the desired direction.
-    // mini-map must be unlocked.
+    //  given direction in radians (North-clockwise), rotate the camera so N is pointing in the desired direction.
+    //  mini-map must be unlocked.
     void change_direction(
         const ProgramInfo& info,
         VideoStream& stream,

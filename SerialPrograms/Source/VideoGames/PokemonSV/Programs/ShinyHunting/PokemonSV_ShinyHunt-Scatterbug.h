@@ -67,7 +67,7 @@ private:
 
     FloatingPointOption AUTO_HEAL_PERCENT;
 
-    // Debug options
+    //  Debug options
     BooleanCheckBoxOption SAVE_DEBUG_VIDEO;
     BooleanCheckBoxOption DEBUG_WARP_TO_POKECENTER;
     BooleanCheckBoxOption SKIP_SANDWICH;

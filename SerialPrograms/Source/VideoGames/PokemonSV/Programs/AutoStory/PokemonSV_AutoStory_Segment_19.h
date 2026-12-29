@@ -44,8 +44,8 @@ public:
 
 
 
-// start: At South Province (Area Three) Pokecenter.
-// end: Defeated Klawf.
+//  start: At South Province (Area Three) Pokecenter.
+//  end: Defeated Klawf.
 void checkpoint_41(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -55,8 +55,8 @@ void checkpoint_41(
     const std::string& checkpoint_text
 );
 
-// start: Defeated Klawf.
-// end: Defeated Klawf. At Artazon (West) Pokecenter.
+//  start: Defeated Klawf.
+//  end: Defeated Klawf. At Artazon (West) Pokecenter.
 void checkpoint_42(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

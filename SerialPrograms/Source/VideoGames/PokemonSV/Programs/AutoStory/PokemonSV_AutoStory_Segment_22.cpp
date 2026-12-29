@@ -108,7 +108,7 @@ void checkpoint_50(
     [&](size_t attempt_number){
         
         context.wait_for_all_requests();
-        // set down marker 1
+        //  set down marker 1
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, +0.531, 400ms);
 
         DirectionDetector direction;
@@ -136,7 +136,7 @@ void checkpoint_50(
         
         get_off_ride(env.program_info(), env.console, context);
 
-        // marker 2
+        //  marker 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, +0.609, 400ms},
@@ -156,7 +156,7 @@ void checkpoint_50(
 
         get_on_ride(env.program_info(), env.console, context);
         
-        // marker 3
+        //  marker 3
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, 0, 160ms},
@@ -169,7 +169,7 @@ void checkpoint_50(
                     0, +1, 40, 10, false);
             }, 
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
-                // jump over the fence when stationary
+                //  jump over the fence when stationary
                 context.wait_for_all_requests();
                 pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 800ms);
                 realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_OLD_MARKER);
@@ -207,12 +207,12 @@ void checkpoint_51(
                 walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 20000ms);
             }, 
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
-                pbf_move_left_joystick(context, {-1, +1}, 800ms, 400ms);   // move forward/left
+                pbf_move_left_joystick(context, {-1, +1}, 800ms, 400ms);    //  move forward/left
             },
             5, 5
         );         
 
-        // enter gym building. talk to Hassel, meet Rika
+        //  enter gym building. talk to Hassel, meet Rika
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::PROMPT_DIALOG, CallbackEnum::OVERWORLD}); 
 
 
@@ -230,18 +230,18 @@ void checkpoint_52(
 ){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // talk to receptionist
+        //  talk to receptionist
         env.console.log("Talk to Levincia gym receptionist.");
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD});
         
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for dialog after leaving gym
+        //  wait for dialog after leaving gym
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 20000ms, 0, -1);
         
         WhiteTriangleWatcher white_triangle(COLOR_RED, ImageFloatBox(0.946, 0.029, 0.013874, 0.024668));
-        // mash A until detect top right white triangle 1
+        //  mash A until detect top right white triangle 1
         int ret = run_until<ProControllerContext>(
             env.console, context,
             [&](ProControllerContext& context){
@@ -258,17 +258,17 @@ void checkpoint_52(
         }
         env.console.log("Detected white triangle in top right. Assume we are in the Levincia Hide-and-Seek gym challenge.");
 
-        // select Clavell 1
+        //  select Clavell 1
         pbf_move_left_joystick(context, {+1, +1}, 2000ms, 480ms);
         pbf_move_left_joystick(context, {-0.922, -1}, 800ms, 800ms);
         pbf_mash_button(context, BUTTON_A, 1000ms);
 
-        // mash B until detect battle 1
+        //  mash B until detect battle 1
         NormalBattleMenuWatcher battle(COLOR_BLUE);
         ret = run_until<ProControllerContext>(
             env.console, context,
             [&](ProControllerContext& context){
-                pbf_mash_button(context, BUTTON_B, 100000ms); // press B so we don't mash past the Battle menu
+                pbf_mash_button(context, BUTTON_B, 100000ms); //  press B so we don't mash past the Battle menu
             },
             {battle}
         );
@@ -282,11 +282,11 @@ void checkpoint_52(
 
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
 
-        // mash B until detect top right white triangle 2
+        //  mash B until detect top right white triangle 2
         ret = run_until<ProControllerContext>(
             env.console, context,
             [&](ProControllerContext& context){
-                pbf_mash_button(context, BUTTON_B, 100000ms); // press B so we don't accidentally select random guy
+                pbf_mash_button(context, BUTTON_B, 100000ms); //  press B so we don't accidentally select random guy
             },
             {white_triangle}
         );
@@ -299,16 +299,16 @@ void checkpoint_52(
         }        
         env.console.log("Detected white triangle in top right. Assume we are in the Levincia Hide-and-Seek gym challenge.");
 
-        // select Clavell 2
+        //  select Clavell 2
         pbf_move_left_joystick(context, {-1, +1}, 3000ms, 480ms);
         pbf_move_left_joystick(context, {+1, -0.961}, 800ms, 800ms);
         pbf_mash_button(context, BUTTON_A, 1000ms);
 
-        // mash B until detect battle 2
+        //  mash B until detect battle 2
         ret = run_until<ProControllerContext>(
             env.console, context,
             [&](ProControllerContext& context){
-                pbf_mash_button(context, BUTTON_B, 100000ms); // press B so we don't mash past the Battle menu
+                pbf_mash_button(context, BUTTON_B, 100000ms); //  press B so we don't mash past the Battle menu
                 // for (size_t i = 0; i < 200; i++){
                 //     pbf_press_button(context, BUTTON_A, 800ms, 800ms);
                 // }
@@ -325,7 +325,7 @@ void checkpoint_52(
 
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);        
 
-        // mash B until detect top right white triangle 3
+        //  mash B until detect top right white triangle 3
         ret = run_until<ProControllerContext>(
             env.console, context,
             [&](ProControllerContext& context){
@@ -343,7 +343,7 @@ void checkpoint_52(
 
         env.console.log("Detected white triangle in top right. Assume we are in the Levincia Hide-and-Seek gym challenge.");
 
-        // select Clavell 3
+        //  select Clavell 3
         pbf_move_left_joystick(context, {+1, +1}, 2000ms, 480ms);
         pbf_move_left_joystick(context, {-0.336, -1}, 640ms, 800ms);
 
@@ -366,14 +366,14 @@ void checkpoint_53(
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
 
-        // realign camera. 
+        //  realign camera. 
         pbf_press_button(context, BUTTON_L, 240ms, 240ms);
 
-        // walk backwards into the Gym building
+        //  walk backwards into the Gym building
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
 
-        // talk to Gym receptionist
+        //  talk to Gym receptionist
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 30000ms);
 
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::PROMPT_DIALOG, CallbackEnum::BATTLE, CallbackEnum::DIALOG_ARROW});
@@ -381,13 +381,13 @@ void checkpoint_53(
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // Gym leader defeated. Standing in Gym building
+        //  Gym leader defeated. Standing in Gym building
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving Gym
+        //  wait for overworld after leaving Gym
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
-        // fly to Levincia (North) Pokecenter
+        //  fly to Levincia (North) Pokecenter
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::KEEP_ZOOM, -0.219, +1, 400ms});
 
     });

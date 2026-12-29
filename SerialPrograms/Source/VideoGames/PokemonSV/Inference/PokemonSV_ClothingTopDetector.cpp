@@ -15,7 +15,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonSV{
 
-//This detects that the gradient arrow is in the top slot of a clothing store menu
+//  This detects that the gradient arrow is in the top slot of a clothing store menu
 ClothingTopDetector::ClothingTopDetector(Color color)
     : m_arrow(color, GradientArrowType::RIGHT, { 0.009, 0.158, 0.061, 0.153 })
 {}

@@ -55,7 +55,7 @@ private:
     std::atomic<Detection> m_last;
 };
 
-//This checks for the Dendra's dialog box
+//  This checks for the Dendra's dialog box
 class ESPStartDetector : public VisualInferenceCallback{
 public:
     ESPStartDetector();
@@ -70,7 +70,7 @@ private:
     ImageFloatBox m_right_box;
 };
 
-// This checks that Dendra's box vanished to shout the next emotion
+//  This checks that Dendra's box vanished to shout the next emotion
 class ESPShowNewEmotionDetector : public VisualInferenceCallback{
 public:
     ESPShowNewEmotionDetector();
@@ -85,7 +85,7 @@ private:
     ImageFloatBox m_right_box;
 };
 
-// Check that an emotion is pressed by looking for yellow in the lower right interface
+//  Check that an emotion is pressed by looking for yellow in the lower right interface
 class ESPPressedEmotionDetector : public VisualInferenceCallback{
 public:
     ESPPressedEmotionDetector();

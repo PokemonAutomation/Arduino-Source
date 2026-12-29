@@ -119,7 +119,7 @@ void checkpoint_78(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 void checkpoint_79(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // empty checkpoint
+        //  empty checkpoint
 
     }, false);
 }
@@ -149,7 +149,7 @@ void checkpoint_81(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 void checkpoint_82(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // empty checkpoint
+        //  empty checkpoint
 
     }, false);  
 }
@@ -211,7 +211,7 @@ void move_from_north_province_area_one_to_north_province_area_two(SingleSwitchPr
 
  
 
-    // marker 3             {0.764583, 0.244444}            (0.775000, 0.250000).
+    //  marker 3             {0.764583, 0.244444}            (0.775000, 0.250000).
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, -1, +1, 0ms},
         FlyPoint::POKECENTER, 
@@ -319,7 +319,7 @@ void move_from_north_province_area_one_to_north_province_area_two(SingleSwitchPr
         }
     );
 
-    // speak to Clavell at Fighting base
+    //  speak to Clavell at Fighting base
     mash_button_till_overworld(env.console, context, BUTTON_A, 360);
 
 
@@ -348,7 +348,7 @@ void beat_team_star_fighting1(SingleSwitchProgramEnvironment& env, ProController
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::KEEP_ZOOM, +1, 0, 640ms});
     }
 
-    // marker 1
+    //  marker 1
     realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, -0.488, 240ms);
 
     handle_when_stationary_in_overworld(env.program_info(), env.console, context, 
@@ -584,11 +584,11 @@ void beat_team_star_fighting2(SingleSwitchProgramEnvironment& env, ProController
 
 }
 
-// NOTE: This function isn't used
+//  NOTE: This function isn't used
 void move_from_fighting_base_to_north_province_area_two(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     context.wait_for_all_requests();
 
-    // marker 1. set marker to pokecenter
+    //  marker 1. set marker to pokecenter
     realign_player_from_landmark(
         env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_IN, -1, +1, 0ms},
@@ -606,14 +606,14 @@ void move_from_fighting_base_to_north_province_area_two(SingleSwitchProgramEnvir
         }
     ); 
 
-    // marker 2. set marker past pokecenter
+    //  marker 2. set marker past pokecenter
     handle_unexpected_battles(env.program_info(), env.console, context,
     [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, +0.531, 400ms);
     });      
     overworld_navigation(env.program_info(), env.console, context, 
         NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
-        0, +0.883, 12, 12, false);           // can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
+        0, +0.883, 12, 12, false);          //  can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
         
 
     fly_to_overlapping_flypoint(env.program_info(), env.console, context); 
@@ -625,12 +625,12 @@ void move_from_fighting_base_to_north_province_area_two(SingleSwitchProgramEnvir
 void move_from_west_province_area_one_north_to_alfornada(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     context.wait_for_all_requests();
     DirectionDetector direction;
-    // recently flew here, so Minimap should be clear of Pokemon. and we should have no issues detecting direction.
-    // from Team Star Fighting to West Province Area One Pokecenter
+    //  recently flew here, so Minimap should be clear of Pokemon. and we should have no issues detecting direction.
+    //  from Team Star Fighting to West Province Area One Pokecenter
 
     do_action_and_monitor_for_battles(env.program_info(), env.console, context,
     [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
-        // marker 1
+        //  marker 1
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +0.094, -1, 240ms);
         direction.change_direction(env.program_info(), env.console, context, 4.047990);
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 400ms);
@@ -731,32 +731,32 @@ void move_from_west_province_area_one_north_to_alfornada(SingleSwitchProgramEnvi
     
     do_action_and_monitor_for_battles(env.program_info(), env.console, context,
     [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
-        // walk towards wall
+        //  walk towards wall
         direction.change_direction(env.program_info(), env.console, context, 2.85);
 
         walk_forward_while_clear_front_path(env.program_info(), env.console, context, 5600ms);
 
-        // back away from wall and get on ride
+        //  back away from wall and get on ride
         pbf_move_left_joystick(context, {0, -1}, 400ms, 400ms);
         get_on_ride(env.program_info(), env.console, context);
 
-        // move back towards wall
+        //  move back towards wall
         pbf_move_left_joystick(context, {0, +1}, 800ms, 400ms);
         pbf_move_left_joystick(context, {-1, 0}, 800ms, 400ms);
         pbf_move_left_joystick(context, {-1, +1}, 3200ms, 400ms);
 
-        direction.change_direction(env.program_info(), env.console, context, 2.575); //2.566167
+        direction.change_direction(env.program_info(), env.console, context, 2.575); //  2.566167
 
-        // climb the wall
-        pbf_press_button(context, BUTTON_B, 528ms, 0ms); // jump
-        pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 51ms);  // climb
-        pbf_move_left_joystick(context, {0, +1}, 5002ms, 0ms); // up
+        //  climb the wall
+        pbf_press_button(context, BUTTON_B, 528ms, 0ms); //  jump
+        pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 51ms);  //  climb
+        pbf_move_left_joystick(context, {0, +1}, 5002ms, 0ms); //  up
         pbf_wait(context, 1551ms);
-        pbf_move_left_joystick(context, {-1, 0}, 4400ms, 0ms); // left
+        pbf_move_left_joystick(context, {-1, 0}, 4400ms, 0ms); //  left
         pbf_wait(context, 1000ms);
-        pbf_move_left_joystick(context, {0, +1}, 4000ms, 0ms); // up
+        pbf_move_left_joystick(context, {0, +1}, 4000ms, 0ms); //  up
         pbf_wait(context, 1000ms);
-        pbf_move_left_joystick(context, {1, 0}, 1300ms, 0ms); // right
+        pbf_move_left_joystick(context, {1, 0}, 1300ms, 0ms); //  right
         pbf_wait(context, 1000ms);
         
     });
@@ -766,7 +766,7 @@ void move_from_west_province_area_one_north_to_alfornada(SingleSwitchProgramEnvi
 
     get_off_ride(env.program_info(), env.console, context);
 
-    // realign to marker 6
+    //  realign to marker 6
     realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_OLD_MARKER);
 
     handle_when_stationary_in_overworld(env.program_info(), env.console, context, 
@@ -800,7 +800,7 @@ void move_from_west_province_area_one_north_to_alfornada(SingleSwitchProgramEnvi
         }
     );
 
-    // marker 8. set marker to pokecenter
+    //  marker 8. set marker to pokecenter
     realign_player_from_landmark(
         env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, 0, -1, 240ms},
@@ -819,14 +819,14 @@ void move_from_west_province_area_one_north_to_alfornada(SingleSwitchProgramEnvi
         }
     );
 
-    // marker 9. set marker past pokecenter
+    //  marker 9. set marker past pokecenter
     handle_unexpected_battles(env.program_info(), env.console, context,
     [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -0.062, -1, 400ms);
     });      
     overworld_navigation(env.program_info(), env.console, context, 
         NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
-        0, +0.883, 12, 12, false);           // can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
+        0, +0.883, 12, 12, false);          //  can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
         
 
     fly_to_overlapping_flypoint(env.program_info(), env.console, context); 

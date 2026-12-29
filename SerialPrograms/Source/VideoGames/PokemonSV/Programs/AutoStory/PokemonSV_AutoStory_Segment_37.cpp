@@ -91,41 +91,41 @@ void checkpoint_98(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 
 
 
-        // arrived at research station 1
+        //  arrived at research station 1
 
         pbf_move_left_joystick(context, {-1, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving research station
+        //  wait for overworld after leaving research station
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
 
-        // left research station 1
+        //  left research station 1
 
 
-        // align to rock-3-0.  
-        // center before: center-y: 0.618056   center-x: 0.260156
-        // center after: center-y: 0.248611   center-x: 0.452344
+        //  align to rock-3-0.  
+        //  center before: center-y: 0.618056   center-x: 0.260156
+        //  center after: center-y: 0.248611   center-x: 0.452344
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "rock-3-0", 0.248611,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-3-0", 0.260156);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-3-0", 0.260156); //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "rock-3-0", 0.452344,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
-        // move forward until rock-3-0 not detected
+        //  move forward until rock-3-0 not detected
         move_forward_until_yolo_object_not_detected(env, context, yolo_detector, "rock-3-0", 
             2,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
                 move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-3-0", 0.452344);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
@@ -136,36 +136,36 @@ void checkpoint_98(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 
 
 
-        // align to waterfall-3-1.  
-        // center before: y:0.22         x: 0.31
-        // center after: center-y: 0.220833   center-x: 0.754687
+        //  align to waterfall-3-1.  
+        //  center before: y:0.22         x: 0.31
+        //  center after: center-y: 0.220833   center-x: 0.754687
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "waterfall-3-1", 0.220833,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "waterfall-3-1", 0.31);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "waterfall-3-1", 0.31);    //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "waterfall-3-1", 0.754687,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
-        // walk off the cliff
+        //  walk off the cliff
 
 
-        // move forward until we see rock-3-1
+        //  move forward until we see rock-3-1
         move_player_until_yolo_object_detected(env, context, yolo_detector, "rock-3-1", 
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
                 pbf_press_button(context, BUTTON_L, 240ms, 100ms);
                 move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "waterfall-3-1", 0.754687,
                     [&](){
                         run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                        pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                        pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
                     }        
                 );
             },
@@ -174,47 +174,47 @@ void checkpoint_98(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 
 
 
-        // align to rock-3-1.  
-        // center before:  center-y: 0.538889   center-x: 0.384375
-        // center after: center-y: 0.295833   center-x: 0.577344
+        //  align to rock-3-1.  
+        //  center before:  center-y: 0.538889   center-x: 0.384375
+        //  center after: center-y: 0.295833   center-x: 0.577344
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "rock-3-1", 0.295833,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-3-1", 0.4);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-3-1", 0.4);  //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "rock-3-1", 0.577344,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
-        // move forward until rock-3-1 not detected
+        //  move forward until rock-3-1 not detected
         move_forward_until_yolo_object_not_detected(env, context, yolo_detector, "rock-3-1", 
             1,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
                 move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-3-1", 0.577344);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
-        // align to tree-3-1.  
-        // center before: center-y: 0.189   center-x: 0.21
-        // center after: center-y: 0.318056   center-x: 0.522656
+        //  align to tree-3-1.  
+        //  center before: center-y: 0.189   center-x: 0.21
+        //  center after: center-y: 0.318056   center-x: 0.522656
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "tree-3-1", 0.318056,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "tree-3-1", 0.3);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "tree-3-1", 0.3);  //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "tree-3-1", 0.5,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -223,35 +223,35 @@ void checkpoint_98(SingleSwitchProgramEnvironment& env, ProControllerContext& co
             0.118, 0.2,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "tree-3-1", 0.5);  // realign to target X
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "tree-3-1", 0.5);  //  realign to target X
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
-        // align to tree-3-1.  
-        // center before: center-y: 0.150000   center-x: 0.517969
-        // center after: center-y: 0.151389   center-x: 0.358594
+        //  align to tree-3-1.  
+        //  center before: center-y: 0.150000   center-x: 0.517969
+        //  center after: center-y: 0.151389   center-x: 0.358594
         move_camera_yolo(env, context, CameraAxis::Y, yolo_detector, "tree-3-1", 0.151389,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                move_player_to_realign_via_yolo(env, context, yolo_detector, "tree-3-1", 0.5);  // x-position of target object prior to camera move
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                move_player_to_realign_via_yolo(env, context, yolo_detector, "tree-3-1", 0.5);  //  x-position of target object prior to camera move
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "tree-3-1", 0.358594,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
-        // move forward until tree-3-1 not detected
+        //  move forward until tree-3-1 not detected
         move_forward_until_yolo_object_not_detected(env, context, yolo_detector, "tree-3-1", 
             1,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
                 move_player_to_realign_via_yolo(env, context, yolo_detector, "tree-3-1", 0.5);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
@@ -264,24 +264,24 @@ void checkpoint_98(SingleSwitchProgramEnvironment& env, ProControllerContext& co
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
                 pbf_move_right_joystick(context, {0, -1}, 1600ms, 0ms);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
-        // move towards beyond-cliff-3 until it takes up most of screen
+        //  move towards beyond-cliff-3 until it takes up most of screen
         move_forward_until_yolo_object_above_min_size(env, context, yolo_detector, "beyond-cliff-3",
             0.5, 0.9,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
                 pbf_move_right_joystick(context, {0, -1}, 1600ms, 0ms);
                 
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }
         );
 
-        // walked off cliff. now move backwards
+        //  walked off cliff. now move backwards
 
-        pbf_move_left_joystick(context, {0, -1}, 6400ms, 400ms); // move forward to align with camera
+        pbf_move_left_joystick(context, {0, -1}, 6400ms, 400ms); //  move forward to align with camera
 
         pbf_press_button(context, BUTTON_L, 240ms, 100ms);
 
@@ -291,7 +291,7 @@ void checkpoint_98(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "station-3", 0.5,
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
             }        
         );
 
@@ -304,10 +304,10 @@ void checkpoint_98(SingleSwitchProgramEnvironment& env, ProControllerContext& co
                         move_camera_yolo(env, context, CameraAxis::X, yolo_detector, "station-3", 0.5,
                             [&](){
                                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
                             } 
                         );
-                        pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                        pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
                     }
                 );
             }
@@ -319,7 +319,7 @@ void checkpoint_98(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
 
-        YOLODetector yolo_detector2(DOWNLOADED_RESOURCE_PATH() + "PokemonSV/AreaZero/station-door-1.onnx");  // we can reuse the detector for station door 1.
+        YOLODetector yolo_detector2(DOWNLOADED_RESOURCE_PATH() + "PokemonSV/AreaZero/station-door-1.onnx"); //  we can reuse the detector for station door 1.
 
         do_action_until_dialog(env.program_info(), env.console, context,
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
@@ -330,20 +330,20 @@ void checkpoint_98(SingleSwitchProgramEnvironment& env, ProControllerContext& co
                         move_camera_yolo(env, context, CameraAxis::X, yolo_detector2, "station-door-1", 0.5,
                             [&](){
                                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
-                                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                                pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
                             } 
                         );
-                        pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); // move forward to align with camera
+                        pbf_move_left_joystick(context, {0, +1}, 80ms, 400ms); //  move forward to align with camera
                     }
                 );
             }
         );
 
-        mash_button_till_overworld(env.console, context, BUTTON_A);  // black dialog
+        mash_button_till_overworld(env.console, context, BUTTON_A); //  black dialog
 
-        // disable Lock at Station 3
+        //  disable Lock at Station 3
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 20000ms);
-        mash_button_till_overworld(env.console, context, BUTTON_A);  // black dialog, prompt
+        mash_button_till_overworld(env.console, context, BUTTON_A); //  black dialog, prompt
 
     }, false);   
 }
@@ -351,7 +351,7 @@ void checkpoint_98(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 void checkpoint_99(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // empty checkpoint
+        //  empty checkpoint
 
     }, false);     
 }

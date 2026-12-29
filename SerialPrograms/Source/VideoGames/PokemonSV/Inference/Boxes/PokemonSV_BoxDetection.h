@@ -53,7 +53,7 @@ class BoxSelectDetector : public StaticScreenDetector{
 public:
     BoxSelectDetector(Color color);
 
-    // If there is a pokemon/egg in the current slot in box or party, while in box system view
+    //  If there is a pokemon/egg in the current slot in box or party, while in box system view
     bool exists(const ImageViewRGB32& screen);
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
@@ -80,11 +80,11 @@ public:
 
 enum class BoxCursorLocation{
     NONE,
-    PARTY,      // player's party
-    BOX_CHANGE, // on the box title bar
-    ALL_BOXES,  // bottom-middle "All Boxes" button
-    SEARCH,     // bottom-right "Search" button
-    SLOTS,      // one of the 5 x 6 slots in the box
+    PARTY,      //  player's party
+    BOX_CHANGE, //  on the box title bar
+    ALL_BOXES,  //  bottom-middle "All Boxes" button
+    SEARCH,     //  bottom-right "Search" button
+    SLOTS,      //  one of the 5 x 6 slots in the box
 };
 std::string BOX_CURSOR_LOCATION_NAMES(BoxCursorLocation location);
 
@@ -95,7 +95,7 @@ struct BoxCursorCoordinates{
     uint8_t col;
 };
 
-// Detect if the game is in box system view
+//  Detect if the game is in box system view
 class BoxDetector : public StaticScreenDetector{
 public:
     BoxDetector(Color color = COLOR_RED);
@@ -130,9 +130,9 @@ public:
     {}
 };
 
-// Detect whether a box slot is empty by checking color stddev on that slot
-// Note: due to the very slow loading of sprites in Pokemon SV box system, you need to make sure the sprites
-// are fully loaded before calling this detector.
+//  Detect whether a box slot is empty by checking color stddev on that slot
+//  Note: due to the very slow loading of sprites in Pokemon SV box system, you need to make sure the sprites
+//  are fully loaded before calling this detector.
 class BoxEmptySlotDetector : public StaticScreenDetector{
 public:
     BoxEmptySlotDetector(
@@ -160,14 +160,14 @@ public:
 };
 
 
-// Detect party empty slots (the five slots after the party lead). Useful for egg hatching.
+//  Detect party empty slots (the five slots after the party lead). Useful for egg hatching.
 class BoxEmptyPartyWatcher : public VisualInferenceCallback{
 public:
     BoxEmptyPartyWatcher(Color color = COLOR_RED);
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
     
-    // Return true when the watcher is sure that each of the five slots is either egg, non-egg pokemon or empty.
+    //  Return true when the watcher is sure that each of the five slots is either egg, non-egg pokemon or empty.
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 
     uint8_t num_empty_slots_found() const;
@@ -177,29 +177,29 @@ private:
 };
 
 
-// Detect whether there is a button Y in the bottom row of the box system view
+//  Detect whether there is a button Y in the bottom row of the box system view
 class BoxBottomButtonYDetector : public WhiteButtonDetector{
 public:
     BoxBottomButtonYDetector(Color color = COLOR_RED);
 };
 
-// Detect whether there is a button B in the bottom row of the box system view
+//  Detect whether there is a button B in the bottom row of the box system view
 class BoxBottomButtonBDetector : public WhiteButtonDetector{
 public:
     BoxBottomButtonBDetector(Color color = COLOR_RED);
 };
 
-// Detect whether we are in box selection mode or not
+//  Detect whether we are in box selection mode or not
 class BoxSelectionBoxModeWatcher : public VisualInferenceCallback{
 public:
     BoxSelectionBoxModeWatcher(Color color = COLOR_RED);
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
     
-    // Return true when the watcher is sure that we are either in box selection mode or not
+    //  Return true when the watcher is sure that we are either in box selection mode or not
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 
-    // Return whether in box selection mode
+    //  Return whether in box selection mode
     bool in_box_selection_mode() const;
 
 private:

@@ -33,13 +33,13 @@ const std::string TournamentPrizeNameDatabase::NULL_SLUG;
 
 TournamentPrizeNameDatabase::TournamentPrizeNameDatabase()
 {
-    // Load a list of tournament prize slugs in the desired order:
-    // ["potion", "fresh-water", ... ]
+    //  Load a list of tournament prize slugs in the desired order:
+    //  ["potion", "fresh-water", ... ]
     std::string path_slugs = RESOURCE_PATH() + "PokemonSV/AAT/TournamentPrizeList.json";
     JsonValue json_slugs = load_json_file(path_slugs);
     JsonArray& slugs = json_slugs.to_array_throw(path_slugs);
 
-    // Load a map of tournament prize slugs to item names in all languages, e.g.:
+    //  Load a map of tournament prize slugs to item names in all languages, e.g.:
     // {
     //      "potion": {
     //          "eng": "Potion",

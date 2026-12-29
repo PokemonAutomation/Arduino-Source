@@ -109,7 +109,7 @@ void checkpoint_43(
     [&](size_t attempt_number){
         context.wait_for_all_requests();
 
-        // place the marker somewhere else. the current location disrupts the Stationary detector
+        //  place the marker somewhere else. the current location disrupts the Stationary detector
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, 0, 400ms);
 
         DirectionDetector direction;
@@ -126,17 +126,17 @@ void checkpoint_43(
                 direction.change_direction(env.program_info(), env.console, context, 4.693);
                 pbf_move_left_joystick(context, {0, +1}, 8000ms, 800ms);
         });
-        // walk up right set of stairs
+        //  walk up right set of stairs
         direction.change_direction(env.program_info(), env.console, context, 4.276);
         pbf_move_left_joystick(context, {0, +1}, 5600ms, 800ms);
 
-        // realign using lamp-post
+        //  realign using lamp-post
         direction.change_direction(env.program_info(), env.console, context, 2.34);
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 1.81);
         pbf_move_left_joystick(context, {+1, +1}, 4800ms, 800ms);
 
-        // move toward gym building
+        //  move toward gym building
         direction.change_direction(env.program_info(), env.console, context, 4.26);
         pbf_move_left_joystick(context, {0, +1}, 7200ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 3.05);
@@ -154,7 +154,7 @@ void checkpoint_43(
             5, 5
         );          
 
-        // enter gym building. talk go Nemona and battle her.
+        //  enter gym building. talk go Nemona and battle her.
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BLACK_DIALOG_BOX, CallbackEnum::PROMPT_DIALOG, CallbackEnum::DIALOG_ARROW, CallbackEnum::BATTLE});        
         env.console.log("Battle Nemona.");
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
@@ -179,29 +179,29 @@ void checkpoint_44(
 
         context.wait_for_all_requests();
 
-        // talk to receptionist
+        //  talk to receptionist
         env.console.log("Talk to Artazon gym receptionist.");
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD});
 
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving gym
+        //  wait for overworld after leaving gym
         wait_for_overworld(env.program_info(), env.console, context, 30);      
         
-        // talk to Sunflora NPC
+        //  talk to Sunflora NPC
         DirectionDetector direction;
         direction.change_direction(env.program_info(), env.console, context, 4.91);
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD, CallbackEnum::PROMPT_DIALOG});
 
-        // realign to wall
+        //  realign to wall
         direction.change_direction(env.program_info(), env.console, context, 1.477);
         pbf_move_left_joystick(context, {0, +1}, 4000ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 2.166);
         pbf_move_left_joystick(context, {-1, +1}, 2400ms, 800ms);
 
-        // get sunflora 1
+        //  get sunflora 1
         direction.change_direction(env.program_info(), env.console, context, 4.85);
         pbf_move_left_joystick(context, {0, +1}, 2400ms, 800ms);
         handle_failed_action(env.program_info(), env.console, context,
@@ -215,7 +215,7 @@ void checkpoint_44(
             3
         );
 
-        // get sunflora 2
+        //  get sunflora 2
         direction.change_direction(env.program_info(), env.console, context, 0.384);
         pbf_move_left_joystick(context, {0, +1}, 960ms, 800ms);
         handle_failed_action(env.program_info(), env.console, context,
@@ -229,7 +229,7 @@ void checkpoint_44(
             3
         );        
 
-        // get sunflora 3
+        //  get sunflora 3
         direction.change_direction(env.program_info(), env.console, context, 5.377);
         pbf_move_left_joystick(context, {0, +1}, 960ms, 800ms);
         handle_failed_action(env.program_info(), env.console, context,
@@ -245,14 +245,14 @@ void checkpoint_44(
 
         get_on_ride(env.program_info(), env.console, context);
 
-        // get sunflora 4
-        // align to corner 4.1
+        //  get sunflora 4
+        //  align to corner 4.1
         direction.change_direction(env.program_info(), env.console, context, 1.90);
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 2.166);
         pbf_move_left_joystick(context, {-1, +1}, 2400ms, 800ms);
 
-        // align to corner 4.2
+        //  align to corner 4.2
         direction.change_direction(env.program_info(), env.console, context, 6.056);
         pbf_move_left_joystick(context, {0, +1}, 5360ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 1.55);
@@ -273,8 +273,8 @@ void checkpoint_44(
             3
         );        
 
-        // get sunflora 5
-        // align to corner 5.1
+        //  get sunflora 5
+        //  align to corner 5.1
         direction.change_direction(env.program_info(), env.console, context, 1.59);
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 1.79);
@@ -289,7 +289,7 @@ void checkpoint_44(
         direction.change_direction(env.program_info(), env.console, context, 2.53);   
         pbf_move_left_joystick(context, {0, +1}, 1280ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 0.78);   
-        pbf_move_left_joystick(context, {0, +1}, 720ms, 800ms);  // todo: adjust this. 80 -> 90?
+        pbf_move_left_joystick(context, {0, +1}, 720ms, 800ms); //  todo: adjust this. 80 -> 90?
         handle_failed_action(env.program_info(), env.console, context,
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
                 pbf_mash_button(context, BUTTON_A, 4000ms);
@@ -301,8 +301,8 @@ void checkpoint_44(
             3
         );        
 
-        // sunflora 6
-        // align to corner 6.1
+        //  sunflora 6
+        //  align to corner 6.1
         direction.change_direction(env.program_info(), env.console, context, 4.2);
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 4.38);   
@@ -324,8 +324,8 @@ void checkpoint_44(
             3
         );        
 
-        // sunflora 7
-        // align to corner 7.1
+        //  sunflora 7
+        //  align to corner 7.1
         direction.change_direction(env.program_info(), env.console, context, 2.06);
         pbf_move_left_joystick(context, {0, +1}, 640ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 4.7); 
@@ -333,14 +333,14 @@ void checkpoint_44(
         direction.change_direction(env.program_info(), env.console, context, 5.01);               
         pbf_move_left_joystick(context, {0, +1}, 12800ms, 800ms);
 
-        // align to corner 7.2. bush
+        //  align to corner 7.2. bush
         direction.change_direction(env.program_info(), env.console, context, 2.34);
         pbf_move_left_joystick(context, {0, +1}, 5600ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 3.42);
         pbf_move_left_joystick(context, {0, +1}, 3200ms, 800ms);
 
-        // align to corner 7.3. lamp-post
-        // todo: adjust routine to get to lamppost. go behind the sculpture and goat?
+        //  align to corner 7.3. lamp-post
+        //  todo: adjust routine to get to lamppost. go behind the sculpture and goat?
         direction.change_direction(env.program_info(), env.console, context, 0);
         pbf_move_left_joystick(context, {0, +1}, 960ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 1.75);
@@ -352,7 +352,7 @@ void checkpoint_44(
         direction.change_direction(env.program_info(), env.console, context, 1.01);
         pbf_move_left_joystick(context, {0, +1}, 2400ms, 800ms);
 
-        // align to corner 7.4. wall corner
+        //  align to corner 7.4. wall corner
         direction.change_direction(env.program_info(), env.console, context, 3.70);
         pbf_move_left_joystick(context, {0, +1}, 3200ms, 800ms);
         direction.change_direction(env.program_info(), env.console, context, 4.28);
@@ -360,7 +360,7 @@ void checkpoint_44(
         direction.change_direction(env.program_info(), env.console, context, 3.54);
         pbf_move_left_joystick(context, {0, +1}, 4800ms, 800ms);
 
-        // align to corner 7.5. bush
+        //  align to corner 7.5. bush
         direction.change_direction(env.program_info(), env.console, context, 3.11);
         pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 1200ms);
         pbf_move_left_joystick(context, {0, +1}, 480ms, 800ms);
@@ -382,8 +382,8 @@ void checkpoint_44(
             3
         );           
 
-        // sunflora 8
-        // align to corner 8.1. bush
+        //  sunflora 8
+        //  align to corner 8.1. bush
         direction.change_direction(env.program_info(), env.console, context, 4.54);
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
         pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 1200ms);
@@ -399,7 +399,7 @@ void checkpoint_44(
         handle_failed_action(env.program_info(), env.console, context,
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
                 pbf_press_button(context, BUTTON_A, 400ms, 400ms);
-                pbf_press_button(context, BUTTON_A, 400ms, 400ms); // extra press in case one is dropped
+                pbf_press_button(context, BUTTON_A, 400ms, 400ms); //  extra press in case one is dropped
                 pbf_press_button(context, BUTTON_A, 400ms, 400ms);
                 pbf_wait(context, 2000ms);
                 press_Bs_to_back_to_overworld(env.program_info(), env.console, context);
@@ -443,8 +443,8 @@ void checkpoint_44(
             3
         );
 
-        // sunflora 10
-        // align to corner 10.1. bush
+        //  sunflora 10
+        //  align to corner 10.1. bush
         pbf_move_left_joystick(context, {-1, 0}, 1600ms, 800ms);
 
         direction.change_direction(env.program_info(), env.console, context, 4.02);
@@ -460,8 +460,8 @@ void checkpoint_44(
             3
         );
 
-        // go back to Sunflora NPC
-        // align to corner 11.1. bush
+        //  go back to Sunflora NPC
+        //  align to corner 11.1. bush
         direction.change_direction(env.program_info(), env.console, context, 0.65);
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
         pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 1200ms);
@@ -561,15 +561,15 @@ void checkpoint_46(
 
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving Gym
+        //  wait for overworld after leaving Gym
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
-        // At this startpoint, no Pokemon show up on minimap/map
+        //  At this startpoint, no Pokemon show up on minimap/map
 
-        // fly to Artazon east pokecenter
+        //  fly to Artazon east pokecenter
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::ZOOM_IN, +1, 0, 400ms});
 
-        // section 1. set marker to pokecenter
+        //  section 1. set marker to pokecenter
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, +1, 400ms},
@@ -579,7 +579,7 @@ void checkpoint_46(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 80, 20, false);  
 
-        // section 2. set marker past pokecenter
+        //  section 2. set marker past pokecenter
         handle_unexpected_battles(env.program_info(), env.console, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
             realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +0.409, +1, 240ms);

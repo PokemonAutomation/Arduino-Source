@@ -15,7 +15,7 @@ namespace NintendoSwitch{
 namespace PokemonSV{
 
 
-// Read the numeric balance from a captured 16:9 quest panel; -1 on OCR failure.
+//  Read the numeric balance from a captured 16:9 quest panel; -1 on OCR failure.
 int read_BP_from_image(Logger& logger, const ImageViewRGB32& screen);
 
 

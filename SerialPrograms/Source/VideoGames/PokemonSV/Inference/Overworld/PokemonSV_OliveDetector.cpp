@@ -124,7 +124,7 @@ ImageFloatBox OliveDetector::get_olive_floatbox(VideoStream& stream, ProControll
         auto snapshot = stream.video().snapshot();
         ImageFloatBox olive_box = get_olive_floatbox(snapshot, context, rgb_gap, box);
         if (olive_box.x == 0 && olive_box.y == 0){
-            // Olive not detected. try again. may have been obscured by the player's head/hat
+            //  Olive not detected. try again. may have been obscured by the player's head/hat
             context.wait_for(Milliseconds(2000));
             continue;
         }
@@ -182,7 +182,7 @@ ImageFloatBox OliveDetector::align_to_olive(
         }
         if (push_direction * -1 == prev_push_direction){  
             // if you overshot the olive, and are now pushing in the opposite direction
-            // then reduce the push_duration.
+            //  then reduce the push_duration.
             scale_factor = int16_t(scale_factor * 0.5);
         }
         
@@ -194,7 +194,7 @@ ImageFloatBox OliveDetector::align_to_olive(
 
         uint16_t push_duration_ticks = std::max(uint16_t((std::abs(diff_from_center) + 0.02) * scale_factor / (olive_y)), uint16_t(15));
         Milliseconds push_duration = push_duration_ticks * 8ms;
-        double push_magnitude = 1; // std::max(double(128 / (i + 1)), double(20)); // push less with each iteration/attempt
+        double push_magnitude = 1; //  std::max(double(128 / (i + 1)), double(20)); // push less with each iteration/attempt
         double push_x = std::max(std::min(push_direction * push_magnitude, 1.0), -1.0);
         stream.log("scale_factor: " + std::to_string(scale_factor));
         stream.log("push x: " + std::to_string(push_x) + ", push duration: " +  std::to_string(push_duration.count()) + "ms");
@@ -235,8 +235,8 @@ ImageFloatBox OliveDetector::align_to_olive(
     }
     return olive_box;
 
-    // don't throw an exception, since sometimes the program has trouble detecting the olive's exact location with the white logo on the olive.
-    // so we rely on maxing out the attempts to move on.
+    //  don't throw an exception, since sometimes the program has trouble detecting the olive's exact location with the white logo on the olive.
+    //  so we rely on maxing out the attempts to move on.
     // throw OliveActionFailedException(
     //     console, ErrorReportMode::SEND_ERROR_REPORT,
     //     "align_to_olive(): Failed to align to olive.",
@@ -246,8 +246,8 @@ ImageFloatBox OliveDetector::align_to_olive(
 }
 
 
-// todo: detect and handle case where olive is stuck.
-// todo: detect and handle case where olive is slightly to the left, and so we need to move on to the next phase
+//  todo: detect and handle case where olive is stuck.
+//  todo: detect and handle case where olive is slightly to the left, and so we need to move on to the next phase
 Milliseconds OliveDetector::push_olive_forward(
     const ProgramInfo& info, 
     VideoStream& stream,
@@ -274,7 +274,7 @@ Milliseconds OliveDetector::push_olive_forward(
         }
 
         align_to_olive(info, stream, context, direction_facing, rgb_gap, area_to_check, throw_if_fail_change_dir);
-        // check location of olive before and after push
+        //  check location of olive before and after push
         // if olive is approximately in the same location, then the olive is stuck. try moving backward and running forward again.
         ImageFloatBox olive_box_1 = get_olive_floatbox(stream, context, rgb_gap, area_to_check);
         for (size_t j = 0; j < 3; j++){
@@ -297,9 +297,9 @@ Milliseconds OliveDetector::push_olive_forward(
                 stream.log("Olive is stuck? Move backwards and try pushing again.");
                 stream.log("Olive 1: area: " + std::to_string(box_1_area) + ", x: " + std::to_string(olive_box_1.x) + ", y: " + std::to_string(olive_box_1.y));
                 stream.log("Olive 2: area: " + std::to_string(box_2_area) + ", x: " + std::to_string(olive_box_2.x) + ", y: " + std::to_string(olive_box_2.y));
-                pbf_move_left_joystick(context, {0, -1}, 600ms, 800ms);  // walk backwards
+                pbf_move_left_joystick(context, {0, -1}, 600ms, 800ms); //  walk backwards
                 walked -= push_olive;
-                push_olive = 1600ms; // run forward more on the next push
+                push_olive = 1600ms; //  run forward more on the next push
 
                 if (j == 2){
                     throw_and_log<OliveActionFailedException>(
@@ -362,8 +362,8 @@ Milliseconds OliveDetector::walk_up_to_olive(
             return walked;
         }        
         stream.log("push duration: " +  std::to_string(push_duration.count()) + " ms");
-        // when push durations are low, the player moves less than expected
-        // once above 45, you walk about as much as expected
+        //  when push durations are low, the player moves less than expected
+        //  once above 45, you walk about as much as expected
         double walking_factor = 1;
         if (push_duration <= 160ms){
             walking_factor = 0.40;

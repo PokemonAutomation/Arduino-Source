@@ -68,7 +68,7 @@ private:
 
     int16_t check_obtained_quantity(std::map<std::string, uint16_t> obtained_prizes, std::string desired_slug);
 
-    // move from item printer to material farming, run material farmer, then 
+    //  move from item printer to material farming, run material farmer, then 
     // return to item printer
     void run_material_farming_then_return_to_item_printer(
         SingleSwitchProgramEnvironment& env, 

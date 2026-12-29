@@ -131,11 +131,11 @@ StatsReset::StatsReset()
         FILTERS.set_default(std::move(ret));
     }
     PA_ADD_OPTION(TARGET);
-    PA_ADD_OPTION(LANGUAGE); //This is required
+    PA_ADD_OPTION(LANGUAGE); //  This is required
     PA_ADD_OPTION(BALL_SELECT);
     PA_ADD_OPTION(QUICKBALL);
     PA_ADD_OPTION(BATTLE_MOVES);
-    PA_ADD_OPTION(FILTERS); //Note: None of these can be shiny, and the quartet will have some perfect IVs.
+    PA_ADD_OPTION(FILTERS); //  Note: None of these can be shiny, and the quartet will have some perfect IVs.
     PA_ADD_OPTION(GO_HOME_WHEN_DONE);
     PA_ADD_OPTION(NOTIFICATIONS);
 }
@@ -143,7 +143,7 @@ StatsReset::StatsReset()
 bool StatsReset::enter_battle(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     StatsReset_Descriptor::Stats& stats = env.current_stats<StatsReset_Descriptor::Stats>();
 
-    //Press A to talk to target
+    //  Press A to talk to target
     AdvanceDialogWatcher advance_detector(COLOR_YELLOW);
     pbf_press_button(context, BUTTON_A, 80ms, 400ms);
     int retD = wait_until(env.console, context, Milliseconds(4000), { advance_detector });
@@ -153,22 +153,22 @@ bool StatsReset::enter_battle(SingleSwitchProgramEnvironment& env, ProController
 
     switch (TARGET){
     case Target::TreasuresOfRuin:
-        //~30 seconds to start battle?
+        //  ~30 seconds to start battle?
         pbf_mash_button(context, BUTTON_A, 26000ms);
         context.wait_for_all_requests();
         break;
     case Target::LoyalThree:
-        //Mash through dialog box
+        //  Mash through dialog box
         pbf_mash_button(context, BUTTON_B, 10400ms);
         context.wait_for_all_requests();
         break;
     case Target::Snacksworth:
-        //The same as generic, but Snacksworth legendaries are not in the dex and skip the caught/summary/add to party menu.
+        //  The same as generic, but Snacksworth legendaries are not in the dex and skip the caught/summary/add to party menu.
         pbf_mash_button(context, BUTTON_B, 2000ms);
         context.wait_for_all_requests();
         break;
     case Target::Generic:
-        //Mash A to initiate battle
+        //  Mash A to initiate battle
         pbf_mash_button(context, BUTTON_A, 720ms);
         context.wait_for_all_requests();
         break;
@@ -220,11 +220,11 @@ void StatsReset::open_ball_menu(SingleSwitchProgramEnvironment& env, ProControll
             );
         }
 
-        //Mash B to exit anything else
+        //  Mash B to exit anything else
         pbf_mash_button(context, BUTTON_B, 1000ms);
         context.wait_for_all_requests();
 
-        //Press X to open Ball menu
+        //  Press X to open Ball menu
         pbf_press_button(context, BUTTON_X, 160ms, 800ms);
         context.wait_for_all_requests();
 
@@ -233,8 +233,8 @@ void StatsReset::open_ball_menu(SingleSwitchProgramEnvironment& env, ProControll
     }
 }
 
-//Returns target_fainted. If overworld is detected then the target fainted.
-//Otherwise if AdvanceDialog is detected the Pokemon was caught or the player lost.
+//  Returns target_fainted. If overworld is detected then the target fainted.
+//  Otherwise if AdvanceDialog is detected the Pokemon was caught or the player lost.
 bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     StatsReset_Descriptor::Stats& stats = env.current_stats<StatsReset_Descriptor::Stats>();
 
@@ -254,7 +254,7 @@ bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerCo
         env.console, context,
         [&](ProControllerContext& context){
             while (true){
-                //Check that battle menu appears - this is in case of swapping pokemon
+                //  Check that battle menu appears - this is in case of swapping pokemon
                 NormalBattleMenuWatcher menu_before_throw(COLOR_YELLOW);
                 int bMenu = wait_until(
                     env.console, context,
@@ -272,7 +272,7 @@ bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerCo
                     );
                 }
 
-                //Quick ball occurs before anything else in battle, so we can throw the ball without worrying about bounce/fainted/etc.
+                //  Quick ball occurs before anything else in battle, so we can throw the ball without worrying about bounce/fainted/etc.
                 if (QUICKBALL && !quickball_thrown){
                     env.log("Quick Ball option checked. Throwing Quick Ball.");
 
@@ -282,7 +282,7 @@ bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerCo
                     env.log("Selecting Quick Ball.");
                     int quantity = move_to_ball(reader, env.console, context, "quick-ball");
                     if (quantity == 0){
-                        //Stop so user can check they have quick balls.
+                        //  Stop so user can check they have quick balls.
                         env.console.log("Unable to find Quick Ball on turn 1.");
                         stats.errors++;
                         env.update_stats();
@@ -298,7 +298,7 @@ bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerCo
                         env.console.log("Unable to read ball quantity.", COLOR_RED);
                     }
 
-                    //Throw ball
+                    //  Throw ball
                     env.log("Throwing Quick Ball.");
                     pbf_mash_button(context, BUTTON_A, 1200ms);
                     context.wait_for_all_requests();
@@ -310,8 +310,8 @@ bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerCo
                     pbf_mash_button(context, BUTTON_B, 7200ms);
                     context.wait_for_all_requests();
                 }else if (switch_party_slot == 1 && !move_table.empty() && table_turn < move_table.size()){
-                    //Lead pokemon not fainted and table has not been completed
-                    //Run through moves in table
+                    //  Lead pokemon not fainted and table has not been completed
+                    //  Run through moves in table
                     env.log("Lead has not fainted, using move.");
 
                     MoveSelectWatcher move_watcher(COLOR_BLUE);
@@ -319,7 +319,7 @@ bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerCo
                     BattleMoveType move = move_table.at(table_turn)->type;
                     uint8_t move_slot = 0;
 
-                    //Leaving room to expand to other battle actions later
+                    //  Leaving room to expand to other battle actions later
                     switch (move){
                     case BattleMoveType::Move1:
                         move_slot = 0;
@@ -335,7 +335,7 @@ bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerCo
                         break;
                     }
 
-                    //Select and use move
+                    //  Select and use move
                     int ret_move_select = run_until<ProControllerContext>(
                     env.console, context,
                     [&](ProControllerContext& context){
@@ -358,9 +358,9 @@ bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerCo
                     context.wait_for_all_requests();
                     table_turn++;
 
-                    //Check for battle menu
-                    //If found after a second, assume out of PP and stop as this is a setup issue
-                    //None of the target pokemon for this program have disable, taunt, etc.
+                    //  Check for battle menu
+                    //  If found after a second, assume out of PP and stop as this is a setup issue
+                    //  None of the target pokemon for this program have disable, taunt, etc.
                     NormalBattleMenuWatcher battle_menu(COLOR_YELLOW);
                     int ret = wait_until(
                         env.console, context,
@@ -403,14 +403,14 @@ bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerCo
                         env.console.log("Unable to read ball quantity.", COLOR_RED);
                     }
 
-                    //Throw ball
+                    //  Throw ball
                     env.log("Throwing selected ball.");
                     pbf_mash_button(context, BUTTON_A, 1200ms);
                     context.wait_for_all_requests();
 
-                    //Check for battle menu
-                    //If found after a second then assume Chi-Yu used Bounce and is invulnerable
-                    //Use first attack this turn!
+                    //  Check for battle menu
+                    //  If found after a second then assume Chi-Yu used Bounce and is invulnerable
+                    //  Use first attack this turn!
                     NormalBattleMenuWatcher battle_menu(COLOR_YELLOW);
                     int ret = wait_until(
                         env.console, context,
@@ -422,7 +422,7 @@ bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerCo
                         pbf_mash_button(context, BUTTON_A, 2000ms);
                         context.wait_for_all_requests();
                     }else{
-                        //Wild pokemon's turn/wait for catch animation
+                        //  Wild pokemon's turn/wait for catch animation
                         stats.balls++;
                         env.update_stats();
                         pbf_mash_button(context, BUTTON_B, 7200ms);
@@ -468,9 +468,9 @@ bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerCo
 
     switch (ret){
     case 0:
-        //Non-Snack: dialog appears on caught screen.
-        //Snack: "target fled somewhere..."
-        //Lost battle: joy dialog
+        //  Non-Snack: dialog appears on caught screen.
+        //  Snack: "target fled somewhere..."
+        //  Lost battle: joy dialog
         env.log("Advance Dialog detected. Caught regular target, lost battle, or fainted Snacksworth.");
         target_fainted = false;
         break;
@@ -489,7 +489,7 @@ bool StatsReset::run_battle(SingleSwitchProgramEnvironment& env, ProControllerCo
         break;
     default:
         if (out_of_balls){
-            target_fainted = true; //Resets game.
+            target_fainted = true; //  Resets game.
             env.log("Ran out of selected Pokeball. Resetting.");
             break;
         }

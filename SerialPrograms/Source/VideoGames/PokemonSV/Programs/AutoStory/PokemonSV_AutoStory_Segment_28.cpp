@@ -91,7 +91,7 @@ void AutoStory_Checkpoint_70::run_checkpoint(SingleSwitchProgramEnvironment& env
 void checkpoint_68(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // empty checkpoint, to preserve ordering
+        //  empty checkpoint, to preserve ordering
         
     
     }, false);
@@ -103,15 +103,15 @@ void checkpoint_69(SingleSwitchProgramEnvironment& env, ProControllerContext& co
     [&](size_t attempt_number){
 
         context.wait_for_all_requests();
-        // move the marker elsewhere, away from North
+        //  move the marker elsewhere, away from North
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, 0, -1, 400ms);
 
         DirectionDetector direction;
         if (attempt_number > 0 || ENABLE_TEST){
             env.console.log("Fly to neighbouring Pokecenter, then fly back, to clear any pokemon covering the minimap.");
             move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::KEEP_ZOOM, 0, -1, 400ms});
-            // fly_to_overworld_from_map() may fail since the snowy background on the map will false positive the destinationMenuItemWatcher (MapDestinationMenuDetector at box {0.523000, 0.680000, 0.080000, 0.010000}), which causes the fly to fail
-            // we can get around this by either placing down a marker, or by zooming out so that that section isn't white snow.
+            //  fly_to_overworld_from_map() may fail since the snowy background on the map will false positive the destinationMenuItemWatcher (MapDestinationMenuDetector at box {0.523000, 0.680000, 0.080000, 0.010000}), which causes the fly to fail
+            //  we can get around this by either placing down a marker, or by zooming out so that that section isn't white snow.
             move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::ZOOM_OUT, 0, +1, 100ms});
         }
 
@@ -132,7 +132,7 @@ void checkpoint_69(SingleSwitchProgramEnvironment& env, ProControllerContext& co
             }
         ); 
 
-        // talk to Clavell
+        //  talk to Clavell
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD, CallbackEnum::PROMPT_DIALOG});
 
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, +1, 800ms);
@@ -149,7 +149,7 @@ void checkpoint_69(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         ); 
 
 
-        // battle Team Star Grunt
+        //  battle Team Star Grunt
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::PROMPT_DIALOG, CallbackEnum::DIALOG_ARROW, CallbackEnum::BATTLE});
         env.console.log("Battle Mr. Harrington.");
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
@@ -159,7 +159,7 @@ void checkpoint_69(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         context.wait_for_all_requests();
         do_action_and_monitor_for_battles(env.program_info(), env.console, context,
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
-                // don't use marker since it covers up north
+                //  don't use marker since it covers up north
                 DirectionDetector direction;
 
                 direction.change_direction(env.program_info(), env.console, context, 0.261697);
@@ -304,13 +304,13 @@ void checkpoint_70(SingleSwitchProgramEnvironment& env, ProControllerContext& co
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
         context.wait_for_all_requests();
-        // fly back to North Province Area Three
-        // fly_to_overworld_from_map() may fail since the snowy background on the map will false positive the destinationMenuItemWatcher (MapDestinationMenuDetector at box {0.523000, 0.680000, 0.080000, 0.010000}), which causes the fly to fail
-        // we can get around this by either placing down a marker, or by zooming out so that that section isn't white snow.
+        //  fly back to North Province Area Three
+        //  fly_to_overworld_from_map() may fail since the snowy background on the map will false positive the destinationMenuItemWatcher (MapDestinationMenuDetector at box {0.523000, 0.680000, 0.080000, 0.010000}), which causes the fly to fail
+        //  we can get around this by either placing down a marker, or by zooming out so that that section isn't white snow.
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::ZOOM_OUT, -1, +1, 0ms}, FlyPoint::POKECENTER);
 
-        // fly back to Glaseado Mountain Pokecenter
-        // this clears Pokemon in minimap
+        //  fly back to Glaseado Mountain Pokecenter
+        //  this clears Pokemon in minimap
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::ZOOM_OUT, -1, +1, 0ms}, FlyPoint::POKECENTER);
 
         move_from_glaseado_mountain_to_montenevera(env, context);
@@ -359,7 +359,7 @@ void move_from_glaseado_mountain_to_montenevera(SingleSwitchProgramEnvironment& 
         }
     );
 
-    // marker 3       x=0.396354, y=0.69537.  x=0.396875, y=0.725926
+    //  marker 3       x=0.396354, y=0.69537.  x=0.396875, y=0.725926
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, +1, -0.567, 400ms},
         FlyPoint::POKECENTER, 

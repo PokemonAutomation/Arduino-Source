@@ -22,7 +22,7 @@ class EggPowerSandwichOption : public GroupOption{
 public:
     EggPowerSandwichOption();
 
-    // Make sure herb indices are correct. If they are wrong, throw UserSetUpError.
+    //  Make sure herb indices are correct. If they are wrong, throw UserSetUpError.
     // void make_egg_sandwich()
 
 public:

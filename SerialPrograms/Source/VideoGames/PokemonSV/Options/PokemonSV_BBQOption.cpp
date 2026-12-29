@@ -10,7 +10,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonSV{
 
-//Does not include multiplayer quests
+//  Does not include multiplayer quests
 const EnumDropdownDatabase<BBQuests>& BBQuests_database(){
     static EnumDropdownDatabase<BBQuests> database{
         {BBQuests::auto_10,         "auto-10",          "Defeat 10 wild Pokemon using Auto Battle!"},
@@ -111,8 +111,8 @@ BBQuestTable::BBQuestTable()
         "The program will automatically reroll all quests if none are possible, but will not handle being out of BP. "
         "Does not include egg hatching or pickup quests, as eggs are handled in other options and pickup is not possible. ",
         //"Duplicates of the same quest",
-        //duplicates will work in table order. might lead to weird behavior like rerolling and then marking a quest as complete.
-        //won't break the program though.
+        //  duplicates will work in table order. might lead to weird behavior like rerolling and then marking a quest as complete.
+        //  won't break the program though.
         LockMode::LOCK_WHILE_RUNNING,
         make_defaults()
     )

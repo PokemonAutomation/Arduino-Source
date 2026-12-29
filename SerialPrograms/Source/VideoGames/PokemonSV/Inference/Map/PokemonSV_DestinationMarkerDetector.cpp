@@ -90,7 +90,7 @@ std::vector<ImageFloatBox> DestinationMarkerDetector::detect_all(const ImageView
     };
 
 
-    const double rmsd_threshold = 65.0;  // from my testing: RMSD is 15 at 1080p, 60 at 720p
+    const double rmsd_threshold = 65.0; //  from my testing: RMSD is 15 at 1080p, 60 at 720p
     const double min_object_size = 150.0;
 
     const double screen_rel_size = (screen.height() / 1080.0);
@@ -122,11 +122,11 @@ std::vector<ImageFloatBox> DestinationMarkerDetector::detect_all(const ImageView
 
 std::vector<ImageFloatBox> DestinationMarkerDetector::detect_all_yellow(const ImageViewRGB32& screen) const{
     const std::vector<std::pair<uint32_t, uint32_t>> filters = {
-        {combine_rgb(180, 100, 0), combine_rgb(255, 190, 70)},  // to detect the marker within the minimap, when the radar beam is covering the marker
+        {combine_rgb(180, 100, 0), combine_rgb(255, 190, 70)},  //  to detect the marker within the minimap, when the radar beam is covering the marker
     };
 
 
-    const double rmsd_threshold = 60.0;  // from my testing, RMSD ranges from 15-50, even at 720p
+    const double rmsd_threshold = 60.0; //  from my testing, RMSD ranges from 15-50, even at 720p
     /* 
     - min object size restrictions also helps to filter out false positives
     at pokemon centers

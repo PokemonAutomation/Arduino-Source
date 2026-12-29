@@ -83,16 +83,16 @@ void checkpoint_104(SingleSwitchProgramEnvironment& env, ProControllerContext& c
         pbf_move_left_joystick(context, {-1, 0}, 1040ms, 400ms);
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms);
 
-        // now in elevator
+        //  now in elevator
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
         pbf_move_left_joystick(context, {+1, 0}, 560ms, 400ms);
 
-        // talk to the AI professor
+        //  talk to the AI professor
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms);
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // put the book in the machine
+        //  put the book in the machine
         pbf_press_button(context, BUTTON_L, 240ms, 80ms);
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms);
 
@@ -101,15 +101,15 @@ void checkpoint_104(SingleSwitchProgramEnvironment& env, ProControllerContext& c
 
 
         env.console.log("Battle AI Professor.");
-        SinglesMoveEntry move1{SinglesMoveType::Move1, false};  // Moonblast
-        SinglesMoveEntry move3{SinglesMoveType::Move3, false}; // Psychic
+        SinglesMoveEntry move1{SinglesMoveType::Move1, false};  //  Moonblast
+        SinglesMoveEntry move3{SinglesMoveType::Move3, false}; //  Psychic
         
 
         std::vector<SinglesMoveEntry> move_table1 = {move3, move1};
         bool terastallized = false;
-        // start with Psychic to defeat Iron Moth for Violet, which quad resists Moonblast.
+        //  start with Psychic to defeat Iron Moth for Violet, which quad resists Moonblast.
         bool is_won = run_pokemon(env.console, context, move_table1, true, terastallized);
-        if (!is_won){// throw exception if we lose
+        if (!is_won){ //  throw exception if we lose
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "Failed to beat the AI Professor. Reset.",
@@ -133,11 +133,11 @@ void checkpoint_104(SingleSwitchProgramEnvironment& env, ProControllerContext& c
         pbf_mash_button(context, BUTTON_A, 4000ms);
 
         env.console.log("Battle AI Professor's Koraidon/Miraidon.");
-        SinglesMoveEntry move4{SinglesMoveType::Move4, false}; // Koraidon/Miraidon: Tera Blast
-        SinglesMoveEntry move4_tera{SinglesMoveType::Move4, true}; // Koraidon/Miraidon: Tera Blast
+        SinglesMoveEntry move4{SinglesMoveType::Move4, false}; //  Koraidon/Miraidon: Tera Blast
+        SinglesMoveEntry move4_tera{SinglesMoveType::Move4, true}; //  Koraidon/Miraidon: Tera Blast
         std::vector<SinglesMoveEntry> move_table2 = {move4, move4, move4, move4, move4, move4_tera};
         is_won = run_pokemon(env.console, context, move_table2, true, terastallized);
-        if (!is_won){// throw exception if we lose
+        if (!is_won){ //  throw exception if we lose
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "Failed to beat the AI Professor, round 2. This shouldn't be possible. Reset.",
@@ -148,7 +148,7 @@ void checkpoint_104(SingleSwitchProgramEnvironment& env, ProControllerContext& c
         mash_button_till_overworld(env.console, context, BUTTON_A, 800);
 
         env.console.log("Clear Koraidon/Miraidon form change tutorial.");
-        // Press X until tutorial shows up
+        //  Press X until tutorial shows up
         TutorialWatcher tutorial;
         int ret = run_until<ProControllerContext>(
             env.console, context,

@@ -139,7 +139,7 @@ void checkpoint_86(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, 0, 400ms);
         DirectionDetector direction;
-        // minimap should be clear of Pokemon within Mesagoza
+        //  minimap should be clear of Pokemon within Mesagoza
         direction.change_direction(env.program_info(), env.console, context, 1.222127);
         pbf_move_left_joystick(context, {0, +1}, 8800ms, 400ms);
 
@@ -250,20 +250,20 @@ void checkpoint_87(SingleSwitchProgramEnvironment& env, ProControllerContext& co
                 walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A);
             }
         );
-        // talk to door man
+        //  talk to door man
         // clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD, CallbackEnum::PROMPT_DIALOG});
         mash_button_till_overworld(env.console, context, BUTTON_A);
         
         do_action_and_monitor_for_overworld(env.program_info(), env.console, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
-            // move left to sit down
+            //  move left to sit down
             pbf_move_left_joystick(context, {-1, 0}, 800ms, 400ms);
 
-            // talk to Rika 1. Choose first option. Walked here.
+            //  talk to Rika 1. Choose first option. Walked here.
             clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
             pbf_mash_button(context, BUTTON_A, 1000ms);
             
-            // talk to Rika 2. Choose option based on your game title
+            //  talk to Rika 2. Choose option based on your game title
             clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
 
             switch(game_title){
@@ -280,32 +280,32 @@ void checkpoint_87(SingleSwitchProgramEnvironment& env, ProControllerContext& co
             }
             pbf_mash_button(context, BUTTON_A, 1000ms);
             
-            // talk to Rika 3. Came to become a Champion
+            //  talk to Rika 3. Came to become a Champion
             clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
             pbf_press_dpad(context, DPAD_DOWN, 104ms, 160ms);
             pbf_mash_button(context, BUTTON_A, 1000ms);
 
-            // talk to Rika 4. Become stronger
+            //  talk to Rika 4. Become stronger
             clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
             pbf_mash_button(context, BUTTON_A, 1000ms);
 
-            // talk to Rika 5. Difficult gym: Alfornada
-            clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
-            pbf_press_dpad(context, DPAD_UP, 104ms, 160ms);
-            pbf_mash_button(context, BUTTON_A, 1000ms);
-
-            // talk to Rika 6. Difficult gym leader name: Tulip
+            //  talk to Rika 5. Difficult gym: Alfornada
             clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
             pbf_press_dpad(context, DPAD_UP, 104ms, 160ms);
             pbf_mash_button(context, BUTTON_A, 1000ms);
 
-            // talk to Rika 7. Difficult gym leader type: Psychic
+            //  talk to Rika 6. Difficult gym leader name: Tulip
+            clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
+            pbf_press_dpad(context, DPAD_UP, 104ms, 160ms);
+            pbf_mash_button(context, BUTTON_A, 1000ms);
+
+            //  talk to Rika 7. Difficult gym leader type: Psychic
             clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
             pbf_press_dpad(context, DPAD_UP, 104ms, 160ms);
             pbf_press_dpad(context, DPAD_UP, 104ms, 160ms);
             pbf_mash_button(context, BUTTON_A, 1000ms);
 
-            // talk to Rika 8. Starter pokemon: Grass/Fire/Water
+            //  talk to Rika 8. Starter pokemon: Grass/Fire/Water
             clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
             switch(starter_choice){
             case StarterChoice::SPRIGATITO:
@@ -321,20 +321,20 @@ void checkpoint_87(SingleSwitchProgramEnvironment& env, ProControllerContext& co
                 throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Invalid starter pokemon type. This shouldn't happen.");
                 break;
             }
-            size_t num_extra_clicks = attempt_number % 3;  // we add extra clicks when attempt_number > 0, to account for the fact that the user might not be entering the correct starter.
+            size_t num_extra_clicks = attempt_number % 3;   //  we add extra clicks when attempt_number > 0, to account for the fact that the user might not be entering the correct starter.
             for (size_t i = 0; i < num_extra_clicks; i++){
                 pbf_press_dpad(context, DPAD_DOWN, 104ms, 160ms);
             }
 
             pbf_mash_button(context, BUTTON_A, 1000ms);
 
-            // talk to Rika 9. Become stronger
-            // talk to Rika 10. do you like pokemon
+            //  talk to Rika 9. Become stronger
+            //  talk to Rika 10. do you like pokemon
             clear_dialog(env.console, context, ClearDialogMode::STOP_TIMEOUT, 20, {CallbackEnum::PROMPT_DIALOG});
 
         });
 
-        pbf_move_left_joystick(context, {0, +1}, 800ms, 400ms); // stand up
+        pbf_move_left_joystick(context, {0, +1}, 800ms, 400ms); //  stand up
 
 
     }); 
@@ -344,30 +344,30 @@ void checkpoint_87(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 void checkpoint_88(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // standing in front of Rika
-        // now done talking to Rika. walk around Rika's desk.
+        //  standing in front of Rika
+        //  now done talking to Rika. walk around Rika's desk.
 
-        pbf_move_left_joystick(context, {-1, 0}, 400ms, 400ms); // go left
-        pbf_move_left_joystick(context, {0, +1}, 1600ms, 400ms); // straight
-        pbf_move_left_joystick(context, {+1, 0}, 400ms, 400ms); // right
+        pbf_move_left_joystick(context, {-1, 0}, 400ms, 400ms); //  go left
+        pbf_move_left_joystick(context, {0, +1}, 1600ms, 400ms); //  straight
+        pbf_move_left_joystick(context, {+1, 0}, 400ms, 400ms); //  right
         
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 60000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::DIALOG_ARROW});
 
 
         env.console.log("Battle Elite Four 1.");
-        SinglesMoveEntry move1{SinglesMoveType::Move1, false};  // Moonblast
-        SinglesMoveEntry move2{SinglesMoveType::Move2, false}; // Mystical Fire
-        SinglesMoveEntry move4{SinglesMoveType::Move4, false}; // Misty Terrain
+        SinglesMoveEntry move1{SinglesMoveType::Move1, false};  //  Moonblast
+        SinglesMoveEntry move2{SinglesMoveType::Move2, false}; //  Mystical Fire
+        SinglesMoveEntry move4{SinglesMoveType::Move4, false}; //  Misty Terrain
         std::vector<SinglesMoveEntry> move_table1 = {move1, move4, move1};
         bool terastallized = false;
-        // use Moonblast to KO the Whiscash. Then setup Misty Terrain on the second pokemon, Camerupt.
-        // Then spam Moonblast to finish off the rest of the team.
-        // We setup Misty Terrain to prevent getting poisoned by the Donphan's Poison Jab, since it survives with Sturdy.
-        // Getting poisoned will cause us to fail the Elite Four since we have no easy way to heal off poison.
-        // We don't setup Misty Terrain on the Whiscash since Muddy Water can lower our accuracy.
+        //  use Moonblast to KO the Whiscash. Then setup Misty Terrain on the second pokemon, Camerupt.
+        //  Then spam Moonblast to finish off the rest of the team.
+        //  We setup Misty Terrain to prevent getting poisoned by the Donphan's Poison Jab, since it survives with Sturdy.
+        //  Getting poisoned will cause us to fail the Elite Four since we have no easy way to heal off poison.
+        //  We don't setup Misty Terrain on the Whiscash since Muddy Water can lower our accuracy.
         bool is_won = run_pokemon(env.console, context, move_table1, true, terastallized);
-        if (!is_won){// throw exception if we lose
+        if (!is_won){ //  throw exception if we lose
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "Failed to beat the Ground trainer. Reset.",
@@ -375,20 +375,20 @@ void checkpoint_88(SingleSwitchProgramEnvironment& env, ProControllerContext& co
             );
         }
 
-        // finished battle
+        //  finished battle
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // heal
+        //  heal
         auto_heal_from_menu_or_overworld(env.program_info(), env.console, context, 0, true);
 
-        // engage next battle
+        //  engage next battle
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 60000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::DIALOG_ARROW, CallbackEnum::PROMPT_DIALOG});
 
-        env.console.log("Battle Elite Four 2.");  // select move 2, which should be a fire move. to battle the steel trainer
+        env.console.log("Battle Elite Four 2.");    //  select move 2, which should be a fire move. to battle the steel trainer
         std::vector<SinglesMoveEntry> move_table2 = {move2};
         is_won = run_pokemon(env.console, context, move_table2, true, terastallized);
-        if (!is_won){// throw exception if we lose
+        if (!is_won){ //  throw exception if we lose
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "Failed to beat the Steel trainer. Reset.",
@@ -396,30 +396,30 @@ void checkpoint_88(SingleSwitchProgramEnvironment& env, ProControllerContext& co
             );
         }
 
-        // finished battle
+        //  finished battle
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // heal
+        //  heal
         auto_heal_from_menu_or_overworld(env.program_info(), env.console, context, 0, true);
 
-        // engage next battle
+        //  engage next battle
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 60000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::DIALOG_ARROW, CallbackEnum::PROMPT_DIALOG});
 
         env.console.log("Battle Elite Four 3.");
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
 
-        // finished battle
+        //  finished battle
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // engage next battle
+        //  engage next battle
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 60000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::DIALOG_ARROW, CallbackEnum::PROMPT_DIALOG});
 
         env.console.log("Battle Elite Four 4.");
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
 
-        // finished battle
+        //  finished battle
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD});
 
     });     
@@ -434,17 +434,17 @@ void checkpoint_89(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         env.console.log("Battle Geeta.");
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
 
-        // finished battle
+        //  finished battle
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // move to Pokecenter
+        //  move to Pokecenter
         handle_unexpected_battles(env.program_info(), env.console, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
             realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, +0.609, 400ms);
         });      
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
-            0, +0.883, 12, 12, false);           // can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
+            0, +0.883, 12, 12, false);          //  can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
             
 
         fly_to_overlapping_flypoint(env.program_info(), env.console, context); 

@@ -25,11 +25,11 @@ enum class BBQuests{
     UnableToDetect
 };
 
-// Map a quest slug (as returned by BlueberryQuestDetector) to its enum.
-// Unrecognized slugs return UnableToDetect.
+//  Map a quest slug (as returned by BlueberryQuestDetector) to its enum.
+//  Unrecognized slugs return UnableToDetect.
 BBQuests BBQuests_string_to_enum(const std::string& token);
 
-// Map a quest to its slug. UnableToDetect maps to the empty string.
+//  Map a quest to its slug. UnableToDetect maps to the empty string.
 const std::string& BBQuests_enum_to_string(BBQuests quest);
 
 

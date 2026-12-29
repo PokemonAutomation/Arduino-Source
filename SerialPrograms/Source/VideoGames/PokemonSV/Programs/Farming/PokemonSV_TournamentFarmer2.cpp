@@ -190,7 +190,7 @@ void TournamentFarmer2::program(SingleSwitchProgramEnvironment& env, ProControll
             int ret = run_until<ProControllerContext>(
                 env.console, context,
                 [](ProControllerContext& context){
-                    pbf_mash_button(context, BUTTON_B, 80000ms); //it takes a while to load and start
+                    pbf_mash_button(context, BUTTON_B, 80000ms); //  it takes a while to load and start
                 },
                 {battle_menu}
             );
@@ -313,7 +313,7 @@ void TournamentFarmer2::program(SingleSwitchProgramEnvironment& env, ProControll
 
         env.log("Tournament loop complete.");
 
-        //Save the game if option is set
+        //  Save the game if option is set
         uint16_t num_rounds_temp = SAVE_NUM_ROUNDS;
         if (num_rounds_temp != 0 && ((c + 1) % num_rounds_temp) == 0){
             env.log("Saving game.");

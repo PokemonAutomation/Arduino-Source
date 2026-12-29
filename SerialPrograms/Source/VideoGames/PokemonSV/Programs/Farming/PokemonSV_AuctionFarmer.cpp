@@ -128,10 +128,10 @@ std::vector<ImagePixelBox> AuctionFarmer::detect_dialog_boxes(const ImageViewRGB
         WaterfillObject object;
         while (iter->find_next(object, false)){
             //  Discard objects touching the edge of the screen or bottom right corner where the map is located or if the object is too small
-            if (object.min_x == 0 || object.min_y == 0 // touching left or top edge
-                || object.max_x + 1 >= width || object.max_y + 1 >= height // touching right or bottom edge
-                || (object.max_x > width * 0.82 && object.max_y > height * 0.68) // touches mini map area
-                || object.width() < width * 0.0926 || object.height() < height * 0.0926 // object is too small
+            if (object.min_x == 0 || object.min_y == 0 //  touching left or top edge
+                || object.max_x + 1 >= width || object.max_y + 1 >= height //  touching right or bottom edge
+                || (object.max_x > width * 0.82 && object.max_y > height * 0.68) //  touches mini map area
+                || object.width() < width * 0.0926 || object.height() < height * 0.0926 //  object is too small
             ){
                 continue;
             }
@@ -141,7 +141,7 @@ std::vector<ImagePixelBox> AuctionFarmer::detect_dialog_boxes(const ImageViewRGB
 //            extract_box_reference(screen, object).save("image-" + std::to_string(c++) + ".png");
 
 #if 1
-            // check for yellow inside the orange border
+            //  check for yellow inside the orange border
             ImagePixelBox border_pixel_box(object);
 //            ImageFloatBox border_float_box = pixelbox_to_floatbox(screen, border_pixel_box);
             ImageViewRGB32 dialog = extract_box_reference(screen, border_pixel_box);
@@ -218,7 +218,7 @@ std::vector<std::pair<AuctionOffer, ImageFloatBox>> AuctionFarmer::check_offers(
         send_program_recoverable_error_notification(env, NOTIFICATION_ERROR_RECOVERABLE, "Could not detect any offer dialogs.", screen);
     }
 
-    // read dialog bubble
+    //  read dialog bubble
     ImageFloatBox top_offer_box(0.05, 0.02, 0.90, 0.49);
     ImageFloatBox bottom_offer_box(0.05, 0.49, 0.90, 0.49);
     std::vector<ImageFloatBox> offer_boxes = {top_offer_box};
@@ -282,7 +282,7 @@ std::vector<std::pair<AuctionOffer, ImageFloatBox>> AuctionFarmer::check_offers(
 }
 
 bool AuctionFarmer::is_good_offer(AuctionOffer offer){
-    // Special handling for Japanese bottle cap items
+    //  Special handling for Japanese bottle cap items
     bool any_bottle_cap = false;
     if (LANGUAGE == Language::Japanese){
         any_bottle_cap = (offer.item == "bottle-cap" || offer.item == "gold-bottle-cap") 
@@ -292,7 +292,7 @@ bool AuctionFarmer::is_good_offer(AuctionOffer offer){
     return TARGET_ITEMS.find_item(offer.item) || any_bottle_cap ;
 }
 
-// Move to auctioneer and interact
+//  Move to auctioneer and interact
 void AuctionFarmer::move_to_auctioneer(SingleSwitchProgramEnvironment& env, ProControllerContext& context, AuctionOffer offer){
     AdvanceDialogWatcher advance_detector(COLOR_YELLOW);
 
@@ -318,8 +318,8 @@ void AuctionFarmer::move_to_auctioneer(SingleSwitchProgramEnvironment& env, ProC
     );
 }
 
-// Dialog is the only piece of orientation we have, so the goal is to put it into the center of the screen so we know in which direction the character walks.
-// This is only used for multiple NPCs.
+//  Dialog is the only piece of orientation we have, so the goal is to put it into the center of the screen so we know in which direction the character walks.
+//  This is only used for multiple NPCs.
 void AuctionFarmer::move_dialog_to_center(SingleSwitchProgramEnvironment& env, ProControllerContext& context, AuctionOffer wanted){
     double center_x = 0.0f;
     double center_y = 0.0f;
@@ -339,7 +339,7 @@ void AuctionFarmer::move_dialog_to_center(SingleSwitchProgramEnvironment& env, P
             center_y = offer.second.y + (0.5 * offer.second.height);
 
 
-            // check whether the stop condition is fulfilled by now.
+            //  check whether the stop condition is fulfilled by now.
             if (!(center_x < 0.43 || center_x > 0.57)){
                 break;
             }
@@ -366,19 +366,19 @@ void AuctionFarmer::move_dialog_to_center(SingleSwitchProgramEnvironment& env, P
 
 void AuctionFarmer::reset_position(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     if (ONE_NPC){
-        // No movement, player character should always be directly in front of an auctioneer.
+        //  No movement, player character should always be directly in front of an auctioneer.
         return;
     }
 
-    // move backwards, TODO: check position(?) and orientation
+    //  move backwards, TODO: check position(?) and orientation
     pbf_move_left_joystick(context, {0, -1}, 400ms, 160ms);
     return;
 }
 
 
 uint64_t read_next_bid(VideoStream& stream, ProControllerContext& context, Language language, bool high){
-    // How much to cut off from the bid text in order to not read currencies and exclamation marks as numbers.
-    // Values are pixels for a 1920x1080 screen, negative values are padding
+    //  How much to cut off from the bid text in order to not read currencies and exclamation marks as numbers.
+    //  Values are pixels for a 1920x1080 screen, negative values are padding
     static const std::map<Language, std::pair<int, int>> cutoffs = {
         { Language::English, {22, 6} },
         { Language::Japanese, {-5, 54} },
@@ -417,18 +417,18 @@ uint64_t read_next_bid(VideoStream& stream, ProControllerContext& context, Langu
 
     float box_y = high ? 0.42f : 0.493f;
     float box_x = high ? high_x.at(language) : low_x.at(language);
-    float width = 0.9f - box_x; // max_x is always the same for all languages
+    float width = 0.9f - box_x; //  max_x is always the same for all languages
     OverlayBoxScope box(stream.overlay(), { box_x, box_y, width, 0.048 });
 
     std::unordered_map<uint64_t, size_t> read_bids;
     size_t highest_read = 0;
     uint64_t read_value = 0;
 
-    // read next bid multiple times since the selection arrow sometimes blocks the first digit
+    //  read next bid multiple times since the selection arrow sometimes blocks the first digit
     for (size_t i = 0; i < 10; i++){
         VideoSnapshot screen = stream.video().snapshot();
         double screen_scale = (double)screen->width() / 1920.0;
-        double vertical_padding = 5.0; // small amount of pixels so numbers do not touch the edge of the view when reading them
+        double vertical_padding = 5.0; //  small amount of pixels so numbers do not touch the edge of the view when reading them
 
         ImageViewRGB32 raw_bid_image = extract_box_reference(screen, box);
         ImagePixelBox bid_bounding_box = ImageMatch::enclosing_rectangle_with_pixel_filter(
@@ -575,7 +575,7 @@ void AuctionFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
 
                         npc_tries++;
                         // if ONE_NPC the program already tries multiple times without change to compensate for dropped inputs
-                        // at this point it is more likely to be non-recoverable
+                        //  at this point it is more likely to be non-recoverable
                         size_t max_npc_tries = ONE_NPC ? 1 : 3;
 
                         if (npc_tries < max_npc_tries){

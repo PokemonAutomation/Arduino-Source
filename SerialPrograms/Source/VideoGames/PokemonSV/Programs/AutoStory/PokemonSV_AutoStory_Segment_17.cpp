@@ -98,20 +98,20 @@ void checkpoint_37(
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
                 realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, -1, 400ms);
 
-                // section 1
+                //  section 1
                 direction.change_direction(env.program_info(), env.console, context, 1.606);
                 pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
 
                 get_on_ride(env.program_info(), env.console, context);
 
-                // section 2
+                //  section 2
                 realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_OLD_MARKER);
         });
 
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 30, 10, false);          
-        // section 3. set marker to shop/Kofu
+        //  section 3. set marker to shop/Kofu
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, -0.094, 216ms);
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 20000ms);
 
@@ -139,7 +139,7 @@ void checkpoint_38(
         context.wait_for_all_requests();
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::KEEP_ZOOM, +1, -0.409, 1360ms});
         DirectionDetector direction;
-        // recently flew a significant distance, so minimap should be clear of Pokemon
+        //  recently flew a significant distance, so minimap should be clear of Pokemon
         
         do_action_and_monitor_for_battles(env.program_info(), env.console, context,
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
@@ -151,12 +151,12 @@ void checkpoint_38(
 
         direction.change_direction(env.program_info(), env.console, context, 3.771252);
         get_on_ride(env.program_info(), env.console, context);
-        // walk towards elevator
+        //  walk towards elevator
         pbf_move_left_joystick(context, {0, +1}, 5600ms, 800ms);
-        // jump to ensure you get on elevator
+        //  jump to ensure you get on elevator
         pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 1600ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld to reappear after stepping off elevator
+        //  wait for overworld to reappear after stepping off elevator
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
         pbf_move_left_joystick(context, {0, +1}, 960ms, 800ms);
@@ -175,24 +175,24 @@ void checkpoint_38(
                 pbf_move_left_joystick(context, {-1, +1}, 800ms, 400ms);
             }
         );         
-        // talk to Nemona
+        //  talk to Nemona
         mash_button_till_overworld(env.console, context, BUTTON_A, 360);
 
-        // talk to reception. Battle Kofu
+        //  talk to reception. Battle Kofu
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::PROMPT_DIALOG, CallbackEnum::DIALOG_ARROW});
         env.console.log("Battle Water Gym.");
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
         mash_button_till_overworld(env.console, context, BUTTON_A, 360);
         
-        // Gym now defeated. now in Cascarrafa gym building
+        //  Gym now defeated. now in Cascarrafa gym building
         context.wait_for_all_requests();
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving Gym
+        //  wait for overworld after leaving Gym
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
-        // fly to Porto Marinada pokecenter
+        //  fly to Porto Marinada pokecenter
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::KEEP_ZOOM, -1, +0.375, 1200ms});
 
     });

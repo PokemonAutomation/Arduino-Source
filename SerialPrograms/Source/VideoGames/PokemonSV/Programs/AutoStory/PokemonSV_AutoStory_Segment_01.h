@@ -51,8 +51,8 @@ public:
     virtual void run_checkpoint(SingleSwitchProgramEnvironment& env, ProControllerContext& context, AutoStoryOptions options, AutoStoryStats& stats) const override;
 };
 
-// start: stood up from chair. Walked to left side of room.
-// end: standing in room. updated settings
+//  start: stood up from chair. Walked to left side of room.
+//  end: standing in room. updated settings
 void checkpoint_01(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -63,8 +63,8 @@ void checkpoint_01(
     Language language
 );
 
-// start: standing in room. updated settings
-// end: standing in front of power of science NPC. Cleared map tutorial.
+//  start: standing in room. updated settings
+//  end: standing in front of power of science NPC. Cleared map tutorial.
 void checkpoint_02(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -74,8 +74,8 @@ void checkpoint_02(
     const std::string& checkpoint_text
 );
 
-// start: standing in front of power of science NPC. Cleared map tutorial.
-// end: received starter, changed move order
+//  start: standing in front of power of science NPC. Cleared map tutorial.
+//  end: received starter, changed move order
 void checkpoint_03(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

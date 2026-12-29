@@ -100,14 +100,14 @@ void AutoItemPrinter::enter_printing_mode(SingleSwitchProgramEnvironment& env, P
         context.wait_for_all_requests();
 
         switch (ret_printer_entry){
-        case 0: // material
+        case 0: //  material
             env.console.log("Material selection screen detected.");
             return;
-        case 1: // overworld
-        case 2: // dialog
+        case 1: //  overworld
+        case 2: //  dialog
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             continue;
-        case 3: // prompt
+        case 3: //  prompt
             env.console.log("Prompt detected.");
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             continue;
