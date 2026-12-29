@@ -285,6 +285,9 @@ void add_tests_GigantamaxDetector(UnitTestDatabase& database){
     database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/zarude_Regular_none_1792424967363.png", false);
     database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", false);
     database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", false);
+    database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", false);
+    database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", false);
+    database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", false);
 }
 
 

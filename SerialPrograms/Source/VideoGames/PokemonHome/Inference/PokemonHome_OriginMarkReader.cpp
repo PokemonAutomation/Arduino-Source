@@ -294,6 +294,9 @@ void add_tests_OriginMarkReader(UnitTestDatabase& database){
     database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/zarude_Regular_none_1792424967363.png", OriginMark::GALAR);
     database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", OriginMark::GALAR);
     database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", OriginMark::GALAR);
+    database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", OriginMark::GAMEBOYADVANCE);
+    database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", OriginMark::GAMEBOYADVANCE);
+    database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", OriginMark::GALAR);
 }
 
 

@@ -187,7 +187,11 @@ std::pair<double, PokemonType> match_type_symbol(const ImageViewRGB32& image, Po
                 << ", ratio = " << ratio << endl;
         }
 #endif
-        if (std::abs(ratio - 1) > 0.2){
+        // The thin lower arc of the Gen 9 Water icon can join the droplet on
+        // HOME captures, making the detected symbol taller than the template.
+        const double min_ratio = generation == PokemonTypeGeneration::GEN9 && item.first == PokemonType::WATER
+            ? 0.75 : 0.80;
+        if (ratio < min_ratio || ratio > 1.20){
             continue;
         }
 

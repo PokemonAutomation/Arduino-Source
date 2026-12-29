@@ -583,6 +583,9 @@ void add_tests_SelectionArrowDetector(UnitTestDatabase& database){
     database.add<Test_SelectionArrowDetector>("PokemonHome/SummaryScreen/zarude_Regular_none_1792424967363.png", std::nullopt);
     database.add<Test_SelectionArrowDetector>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", std::nullopt);
     database.add<Test_SelectionArrowDetector>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", std::nullopt);
+    database.add<Test_SelectionArrowDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", std::nullopt);
+    database.add<Test_SelectionArrowDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", std::nullopt);
+    database.add<Test_SelectionArrowDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", std::nullopt);
 }
 
 }

@@ -301,6 +301,9 @@ void add_tests_SummaryScreenDetector(UnitTestDatabase& database){
     database.add<Test_SummaryScreenDetector>("PokemonHome/SummaryScreen/zarude_Regular_none_1792424967363.png", true);
     database.add<Test_SummaryScreenDetector>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", true);
     database.add<Test_SummaryScreenDetector>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", true);
+    database.add<Test_SummaryScreenDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", true);
+    database.add<Test_SummaryScreenDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", true);
+    database.add<Test_SummaryScreenDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", true);
 }
 
 }

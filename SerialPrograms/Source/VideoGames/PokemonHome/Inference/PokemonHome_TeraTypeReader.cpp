@@ -496,6 +496,9 @@ void add_tests_TeraTypeReader(UnitTestDatabase& database){
     database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/zarude_Regular_none_1792424967363.png", PokemonTeraType::NONE);
     database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", PokemonTeraType::NONE);
     database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", PokemonTeraType::NONE);
+    database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", PokemonTeraType::NONE);
+    database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", PokemonTeraType::NONE);
+    database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", PokemonTeraType::NONE);
 
 }
 

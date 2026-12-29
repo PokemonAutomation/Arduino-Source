@@ -370,6 +370,9 @@ void add_tests_BoxViewDetector(UnitTestDatabase& database){
     database.add<Test_BoxViewDetector>("PokemonHome/SummaryScreen/zarude_Regular_none_1792424967363.png", false);
     database.add<Test_BoxViewDetector>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", false);
     database.add<Test_BoxViewDetector>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", false);
+    database.add<Test_BoxViewDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", false);
+    database.add<Test_BoxViewDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", false);
+    database.add<Test_BoxViewDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", false);
 }
 
 }

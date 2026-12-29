@@ -171,6 +171,9 @@ void add_tests_MenuSelectionArrowDetector(UnitTestDatabase& database){
     database.add<Test_MenuSelectionArrowDetector>("PokemonHome/SummaryMenu/CheckSummary_BottomLeft.png", ImagePixelBox(241, 532, 255, 546));
     database.add<Test_MenuSelectionArrowDetector>("PokemonHome/BoxView/SelectionArrow_Normal_Grid_Row0_Column1_01.png");
     database.add<Test_MenuSelectionArrowDetector>("PokemonHome/SummaryScreen/GBA-Origin-ElgatoHD60Pro-NV12.png");
+    database.add<Test_MenuSelectionArrowDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png");
+    database.add<Test_MenuSelectionArrowDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png");
+    database.add<Test_MenuSelectionArrowDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png");
     database.add<Test_MenuSelectionArrowMovement>();
 }
 
