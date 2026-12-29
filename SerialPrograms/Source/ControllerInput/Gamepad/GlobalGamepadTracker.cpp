@@ -11,6 +11,7 @@
 #include <string>
 #include <SDL3/SDL.h>
 #include "Common/Cpp/Exceptions.h"
+#include "Common/Cpp/PanicDump.h"
 //#include "Common/Cpp/Logging/GlobalLogger.h"
 #include "CommonFramework/Logging/Logger.h"
 #include "CommonFramework/Tools/GlobalThreadPools.h"
@@ -50,7 +51,10 @@ void GamepadTracker::start(){
     SDL_SetJoystickEventsEnabled(false);
     m_stopping.store(false, std::memory_order_release);
     m_thread = GlobalThreadPools::unlimited_realtime().dispatch_now_blocking([this]{
-        thread_loop();
+        run_with_catch(
+            "GamepadTracker::thread_loop()",
+            [this]{ thread_loop(); }
+        );
     });
 }
 
