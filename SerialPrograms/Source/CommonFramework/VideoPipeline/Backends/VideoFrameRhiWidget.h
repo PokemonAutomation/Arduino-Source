@@ -52,7 +52,7 @@ private:
     virtual void releaseResources() override;
 
     bool upload_frame(QRhiResourceUpdateBatch* updates);
-    void upload_plane(
+    bool upload_plane(
         QRhiResourceUpdateBatch* updates, QRhiTexture* texture,
         const void* data, size_t source_bytes_per_row, int rows
     );
@@ -74,16 +74,20 @@ private:
     std::unique_ptr<QRhiGraphicsPipeline> m_pipeline;
     bool m_vertices_uploaded = false;
 
-    //  What the last uploaded frame needs to be drawn again. The frame itself is
-    //  not kept: the upload copies the pixels, and holding a mapped frame would
-    //  keep a buffer out of the camera's capture pool.
+    //  The last upload's source. Qt reads it after upload_plane() returns, so it
+    //  is held until the next frame, which keeps one frame mapped.
+    std::shared_ptr<const VideoFrame> m_uploaded_frame;
+    std::unique_ptr<MappedYUVFrame> m_uploaded_mapping;
+    ImageRGB32 m_uploaded_image;
+
+    //  What the last uploaded frame needs to be drawn again.
     VideoShaderYUV m_yuv{};
     int m_layout = -1;
     int m_width = 0;
     int m_height = 0;
 
-    //  Staging buffers the planes are copied into before upload, so that the
-    //  per-frame upload does not allocate. See upload_plane(). Two sets,
+    //  Staging buffers for planes whose rows are padded, so that removing the
+    //  padding does not allocate per frame. See upload_plane(). Two sets,
     //  alternating per frame; a frame uploads at most 2 planes (luma and
     //  chroma, or just the converted image).
     static const int STAGE_PLANE_COUNT = 2;

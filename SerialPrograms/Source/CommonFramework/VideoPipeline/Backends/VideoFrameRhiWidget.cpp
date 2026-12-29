@@ -149,6 +149,9 @@ void VideoFrameRhiWidget::releaseResources(){
     m_uniforms.reset();
     m_vertices.reset();
     m_vertices_uploaded = false;
+    m_uploaded_mapping.reset();
+    m_uploaded_frame.reset();
+    m_uploaded_image = ImageRGB32();
     m_yuv = VideoShaderYUV{};
     m_layout = -1;
     m_rhi = nullptr;
@@ -247,7 +250,6 @@ bool VideoFrameRhiWidget::upload_frame(QRhiResourceUpdateBatch* updates){
 
     const bool force_full_range = GlobalSettings::instance().VIDEO_PIPELINE->FORCE_FULL_COLOR_RANGE;
 
-    //  The mapping and the converted image only live in this function.
     std::unique_ptr<MappedYUVFrame> mapped = frame->map_YUV();
     Layout layout = mapped ? shader_layout(mapped->view().pixel_format) : LAYOUT_UNSUPPORTED;
     ImageRGB32 image;
@@ -307,26 +309,39 @@ bool VideoFrameRhiWidget::upload_frame(QRhiResourceUpdateBatch* updates){
     //  update batch (see upload_plane()).
     m_stage_alternation = !m_stage_alternation;
     m_stage_plane = 0;
+    bool viewed = false;
     if (mapped){
         const YUVFramePlane* planes = mapped->view().planes;
-        upload_plane(updates, m_texture.get(), planes[0].data, planes[0].bytes_per_row, height);
+        viewed |= upload_plane(updates, m_texture.get(), planes[0].data, planes[0].bytes_per_row, height);
         if (texture_format == QRhiTexture::R8){
-            upload_plane(updates, m_texture_uv.get(), planes[1].data, planes[1].bytes_per_row, height / 2);
+            viewed |= upload_plane(updates, m_texture_uv.get(), planes[1].data, planes[1].bytes_per_row, height / 2);
         }
     }else{
-        upload_plane(updates, m_texture.get(), image.data(), image.bytes_per_row(), height);
+        viewed |= upload_plane(updates, m_texture.get(), image.data(), image.bytes_per_row(), height);
     }
+
+    //  The last frame's upload has executed by now, so its pixels can go. Of
+    //  this frame, hold only what Qt has yet to read.
+    if (!viewed){
+        mapped.reset();
+        image = ImageRGB32();
+    }
+    if (!mapped){
+        frame.reset();
+    }
+    m_uploaded_mapping = std::move(mapped);
+    m_uploaded_frame = std::move(frame);
+    m_uploaded_image = std::move(image);
     return true;
 }
 
 
-//  Copies the plane into a persistent staging buffer and uploads that. The
-//  buffer is reused across frames, so this allocates nothing per frame: the
-//  "QRhiTextureSubresourceUploadDescription(data, size)" constructor would
-//  deep-copy the whole plane into a fresh QByteArray every frame instead.
-//  upload_frame() alternates "m_stage_alternation" and resets "m_stage_plane"
-//  for each new frame.
-//      The description built from a QByteArray only takes a reference, which Qt
+//  A plane with unpadded rows is not copied: Qt reads "data" itself, and this
+//  returns true. The caller then keeps "data" valid until the next upload.
+//  Padded rows are packed into a reused staging buffer, since OpenGL ES 2
+//  cannot upload with a row stride. upload_frame() alternates
+//  "m_stage_alternation" and resets "m_stage_plane" for each new frame.
+//      The staging description only takes a reference to its buffer, which Qt
 //      releases when the batch executes; on OpenGL the command buffer holds it
 //      until the frame's commands execute (per the review of #2051). What was
 //      measured with Qt 6.10's Null backend over 300 frames is the property
@@ -334,11 +349,9 @@ bool VideoFrameRhiWidget::upload_frame(QRhiResourceUpdateBatch* updates){
 //      buffer, i.e. one set would suffice. The second set is kept so that no
 //      write can ever find the buffer referenced, whatever a future Qt does
 //      with batches: a COW detach would silently reallocate every frame.
-//      Copying also de-pads the rows, so the upload stride is the texture's
-//      own tight row even when the source's "bytes_per_row" has padding.
 //      The buffers live as long as the widget: about 8 MiB at 1080p YUYV, and
 //      they only grow with the resolution, never shrink.
-void VideoFrameRhiWidget::upload_plane(
+bool VideoFrameRhiWidget::upload_plane(
     QRhiResourceUpdateBatch* updates, QRhiTexture* texture,
     const void* data, size_t source_bytes_per_row, int rows
 ){
@@ -359,26 +372,30 @@ void VideoFrameRhiWidget::upload_plane(
     const size_t row_bytes = (size_t)texture->pixelSize().width() * texel_bytes;
     const size_t bytes = row_bytes * (size_t)rows;
 
-    QByteArray& buffer = m_stage[m_stage_alternation ? 1 : 0][m_stage_plane++];
-    //  No allocation while the buffer is big enough and nothing else references
-    //  it, which the alternation guarantees. It only reallocates when the
-    //  resolution grows.
-    buffer.resize((int)bytes);
-    uint8_t* dst = reinterpret_cast<uint8_t*>(buffer.data());
-    const uint8_t* src = reinterpret_cast<const uint8_t*>(data);
-    if (source_bytes_per_row == row_bytes){
-        memcpy(dst, src, bytes);
+    const bool view = source_bytes_per_row == row_bytes;
+    QByteArray upload;
+    if (view){
+        upload = QByteArray::fromRawData(static_cast<const char*>(data), (qsizetype)bytes);
     }else{
+        QByteArray& buffer = m_stage[m_stage_alternation ? 1 : 0][m_stage_plane++];
+        //  No allocation while the buffer is big enough and nothing else references
+        //  it, which the alternation guarantees. It only reallocates when the
+        //  resolution grows.
+        buffer.resize((int)bytes);
+        uint8_t* dst = reinterpret_cast<uint8_t*>(buffer.data());
+        const uint8_t* src = reinterpret_cast<const uint8_t*>(data);
         for (int r = 0; r < rows; r++){
             memcpy(dst, src, row_bytes);
             dst += row_bytes;
             src += source_bytes_per_row;
         }
+        upload = buffer;
     }
 
-    QRhiTextureSubresourceUploadDescription description(buffer);
+    QRhiTextureSubresourceUploadDescription description(upload);
     description.setDataStride((quint32)row_bytes);
     updates->uploadTexture(texture, QRhiTextureUploadEntry(0, 0, description));
+    return view;
 }
 
 void VideoFrameRhiWidget::render(QRhiCommandBuffer* cb){
