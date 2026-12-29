@@ -90,8 +90,7 @@ public:
 //    - Click:                 select/deselect the annotation under the cursor.
 //    - Ctrl(Cmd)+click:       add a segmentation inclusion point.
 //    - Shift+click:           add a segmentation exclusion point.
-//    - Ctrl(Cmd)+D / Shift+D: remove the inclusion/exclusion point closest to
-//      the cursor.
+//    - Ctrl(Cmd)+D / Shift+D: remove the inclusion/exclusion point closest to the cursor.
 //    - Delete/Backspace:      delete the selected annotation.
 //    - z/x, Shift+z/Shift+x:  move 1/10 images backwards/forwards in the folder.
 class LabelImages
