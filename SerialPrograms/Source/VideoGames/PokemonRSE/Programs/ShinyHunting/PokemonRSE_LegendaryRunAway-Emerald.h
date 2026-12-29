@@ -54,8 +54,8 @@ private:
     EventNotificationOption NOTIFICATION_STATUS_UPDATE;
     EventNotificationsOption NOTIFICATIONS;
 
-    //For easier testing after release
-    //regis are up/down only and don't really need
+    //  For easier testing after release
+    //  regis are up/down only and don't really need
     SectionDividerOption m_advanced_options;
     MillisecondsOption GROUDON_LEFT_FIRST;
     MillisecondsOption GROUDON_RIGHT_FIRST;

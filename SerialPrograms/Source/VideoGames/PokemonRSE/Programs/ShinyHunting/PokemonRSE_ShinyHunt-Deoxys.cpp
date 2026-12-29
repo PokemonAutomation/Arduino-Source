@@ -227,7 +227,7 @@ void ShinyHuntDeoxys::program(SingleSwitchProgramEnvironment& env, ProController
                 break;
             case StartPos::boat:
                 env.log_info("StartPos: Walking up to Deoxys.");
-                //Walk up to the triangle rock from the ship. No bike allowed.
+                //  Walk up to the triangle rock from the ship. No bike allowed.
                 ssf_press_button(context, BUTTON_B, 0ms, WALK_UP_DOWN_TIME0);
                 pbf_press_dpad(context, DPAD_UP, WALK_UP_DOWN_TIME0, 160ms);
                 context.wait_for_all_requests();
@@ -248,7 +248,7 @@ void ShinyHuntDeoxys::program(SingleSwitchProgramEnvironment& env, ProController
             first_run = false;
         }
 
-        //Start battle
+        //  Start battle
         BlackScreenWatcher legendary_battle_start(COLOR_RED);
         int ret3 = run_until<ProControllerContext>(
             env.console, context,
@@ -298,18 +298,18 @@ void ShinyHuntDeoxys::program(SingleSwitchProgramEnvironment& env, ProController
         env.log_info("No shiny found.");
         flee_battle(env.console, context);
 
-        //After pressing the flee button, additional dialog box pops up for Deoxys
+        //  After pressing the flee button, additional dialog box pops up for Deoxys
         pbf_mash_button(context, BUTTON_B, 2000ms);
         context.wait_for_all_requests();
         
-        //Walk down from the triangle rock to the ship.
+        //  Walk down from the triangle rock to the ship.
         env.log_info("Walking down to ship.");
         ssf_press_button(context, BUTTON_B, 0ms, WALK_UP_DOWN_TIME0);
         pbf_press_dpad(context, DPAD_DOWN, WALK_UP_DOWN_TIME0, 160ms);
         context.wait_for_all_requests();
 
         env.log_info("Walking up to Deoxys rock.");
-        //Walk up to the triangle rock from the ship. Bike is not allowed on Birth Island.
+        //  Walk up to the triangle rock from the ship. Bike is not allowed on Birth Island.
         ssf_press_button(context, BUTTON_B, 0ms, WALK_UP_DOWN_TIME0);
         pbf_press_dpad(context, DPAD_UP, WALK_UP_DOWN_TIME0, 160ms);
         context.wait_for_all_requests();

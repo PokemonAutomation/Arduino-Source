@@ -76,7 +76,7 @@ bool SelectionArrowDetector::detect(const ImageViewRGB32& screen){
     size_t min_area = size_t(screen_rel_size_2 * min_area_1080p);
 
     const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
-        {0xfff0aa00, 0xffffffc8} // RGB(240, 170, 0), RGB(255, 255, 200)
+        {0xfff0aa00, 0xffffffc8} //  RGB(240, 170, 0), RGB(255, 255, 200)
     };
 
     bool found = match_template_by_waterfill(

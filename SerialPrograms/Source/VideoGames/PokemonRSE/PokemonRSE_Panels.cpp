@@ -42,7 +42,7 @@ std::vector<PanelEntry> PanelListFactory::make_panels() const{
 
     //ret.emplace_back("---- General ----");
 
-    ret.emplace_back("---- Shiny Hunting (Ruby/Sapphire) ----"); //Remove RS only if E is fixed
+    ret.emplace_back("---- Shiny Hunting (Ruby/Sapphire) ----"); //  Remove RS only if E is fixed
     ret.emplace_back(make_SingleSwitchProgram<AudioStarterReset>());
     ret.emplace_back(make_SingleSwitchProgram<LegendaryReset>());
     ret.emplace_back(make_SingleSwitchProgram<GiftReset>());
@@ -55,7 +55,7 @@ std::vector<PanelEntry> PanelListFactory::make_panels() const{
 
     if (STATIC_GLOBALS.DEVELOPER_MODE){
         ret.emplace_back("---- Test ----");
-        ret.emplace_back(make_SingleSwitchProgram<StarterReset>()); //outdated early test program
+        ret.emplace_back(make_SingleSwitchProgram<StarterReset>()); //  outdated early test program
 
         ret.emplace_back("---- Developer Tools ----");
         ret.emplace_back(make_SingleSwitchProgram<SoundListener>());

@@ -62,7 +62,7 @@ bool InfoIconDetector::detect(const ImageViewRGB32& screen){
     size_t min_area = size_t(screen_rel_size_2 * min_area_1080p);
 
     const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
-        {0xffd26e00, 0xffffbe64} // RGB(210, 120, 0), RGB(255, 190, 100)
+        {0xffd26e00, 0xffffbe64} //  RGB(210, 120, 0), RGB(255, 190, 100)
     };
 
     bool found = match_template_by_waterfill(
@@ -107,9 +107,9 @@ bool BlueDialogDetector::detect(const ImageViewRGB32& screen){
 
 class StampMatcher : public ImageMatch::WaterfillTemplateMatcher{
 public:
-    // image template matcher for stamps
-    // - min_width: candidate image min width if video stream is 1080p
-    // - min_height: candidate image min height if video stream is 1080p
+    //  image template matcher for stamps
+    //    - min_width: candidate image min width if video stream is 1080p
+    //    - min_height: candidate image min height if video stream is 1080p
     StampMatcher(Stamp stamp, size_t min_width, size_t min_height, double max_rmsd);
     static const StampMatcher& mew(){
         static StampMatcher matcher(Stamp::MEW, 40, 40, 100);
@@ -145,11 +145,11 @@ const char* template_path(Stamp stamp){
     }
 }
 
-// Using same filter for template and detect for now
+//  Using same filter for template and detect for now
 std::pair<uint32_t, uint32_t> filter(Stamp stamp){
     switch (stamp){
     case Stamp::MEW:
-        return {0xff5a50aa, 0xffd2beff}; // RGB(90, 80, 170), RGB(210, 190, 255)
+        return {0xff5a50aa, 0xffd2beff}; //  RGB(90, 80, 170), RGB(210, 190, 255)
     default:
         throw InternalProgramError(
             nullptr, PA_CURRENT_FUNCTION, "No corresponding filter for Stamp"
@@ -228,7 +228,7 @@ bool StampDetector::detect(const ImageViewRGB32& screen){
 
 class RecipeIconMatcher : public ImageMatch::WaterfillTemplateMatcher{
 public:
-    // Match the yellow negative space for the recipe icon
+    //  Match the yellow negative space for the recipe icon
     RecipeIconMatcher(const char* path)
         : WaterfillTemplateMatcher(
             path,
@@ -280,7 +280,7 @@ bool RecipeIconDetector::detect(const ImageViewRGB32& screen){
     size_t min_area = size_t(screen_rel_size_2 * min_area_1080p);
 
     const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
-        {0xffd2b400, 0xfffffaa0} // RGB(210, 180, 0), RGB(255, 250, 160)
+        {0xffd2b400, 0xfffffaa0} //  RGB(210, 180, 0), RGB(255, 250, 160)
     };
 
     const std::vector<std::pair<const RecipeIconMatcher&, RecipeType>> matchers = {
@@ -325,7 +325,7 @@ bool RecipeIconDetector::detect(const ImageViewRGB32& screen){
 
 CoinCountDetector::CoinCountDetector(Logger& logger)
 : m_logger(logger)
-// location in the shop menu
+//  location in the shop menu
 , m_coin_count_box{0.900000, 0.053000, 0.075000, 0.035000}
 {}
 
@@ -339,9 +339,9 @@ bool CoinCountDetector::detect(const ImageViewRGB32& screen){
     const bool text_inside_range = true;
     const bool prioritize_numeric_only_results = true;
     const size_t width_max = SIZE_MAX;
-    // The coin crop includes the "," in coin numbers like "1,000".
-    // We have to use `min_digit_area` to filter out "," when doing OCR.
-    // The min digit area computation is that any dot with size smaller than coin_image_crop.height()/5 is filtered out when OCR.
+    //  The coin crop includes the "," in coin numbers like "1,000".
+    //  We have to use `min_digit_area` to filter out "," when doing OCR.
+    //  The min digit area computation is that any dot with size smaller than coin_image_crop.height()/5 is filtered out when OCR.
     const size_t min_digit_area = coin_image_crop.height()*coin_image_crop.height() / 25;
     m_coin_count = 0;
     const std::vector<std::pair<uint32_t, uint32_t>> filters = {
@@ -412,7 +412,7 @@ bool CoinIconDetector::detect(const ImageViewRGB32& screen){
     size_t min_area = size_t(screen_rel_size_2 * min_area_1080p);
 
     const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
-        {0xffd2961e, 0xfffff08c} // RGB(210, 150, 30), RGB(255, 240, 140)
+        {0xffd2961e, 0xfffff08c} //  RGB(210, 150, 30), RGB(255, 240, 140)
     };
 
     bool found = match_template_by_waterfill(

@@ -240,7 +240,7 @@ void validate_living_dex_template(const JsonValue& json, const std::string& path
             }
         }
 
-        // Bundled templates reserve empty slots with this placeholder entry.
+        //  Bundled templates reserve empty slots with this placeholder entry.
         if (nat_id == 0){
             if (species != "empty" || !form.empty() || !slug.empty() || !primary.empty()
                 || secondary_type != PokemonType::NONE || gender_difference
@@ -395,9 +395,9 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
     std::string ot_name_normalized = utf32_to_str(OCR::normalize_utf32(ot_name));
     env.log_info("OT Name normalized: " + ot_name_normalized);
 
-    // TODO allow users to have rules for the "best" version of a pokemon to be kept in the living dex box
-    // It would be nice to add OT as most users that care about living dex also like to have it with their OT
-    // Sort preferences isn't really used as the json/options dictate the exact pokemon to be placed in each slot.
+    //  TODO allow users to have rules for the "best" version of a pokemon to be kept in the living dex box
+    //  It would be nice to add OT as most users that care about living dex also like to have it with their OT
+    //  Sort preferences isn't really used as the json/options dictate the exact pokemon to be placed in each slot.
     const std::vector<SortingRule> sort_preferences(
         {
             { SortingRuleType::NationalDexNo, false }
@@ -475,7 +475,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
 
             found = true;
             if (i == j){
-                // already in the right spot, do nothing
+                //  already in the right spot, do nothing
                 break;
             }
             else{
@@ -542,7 +542,7 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
             continue;
         }
 
-        // move the pokemon in the current living dex slot to the reject box or later in the living dex
+        //  move the pokemon in the current living dex slot to the reject box or later in the living dex
         size_t empty_reject_slot = SIZE_MAX;
         size_t empty_living_dex_slot = SIZE_MAX;
         for (size_t j = 0; j < reject_boxes_data.size(); j++){

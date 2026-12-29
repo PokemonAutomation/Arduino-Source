@@ -128,7 +128,7 @@ BoxSorter::BoxSorter()
           &NOTIFICATION_PROGRAM_FINISH
     })
 {
-    PA_ADD_OPTION(BOX_NUMBER); //number of box to check and sort
+    PA_ADD_OPTION(BOX_NUMBER); //  number of box to check and sort
     PA_ADD_OPTION(HOME_LANGUAGE);
     PA_ADD_OPTION(SORT_TABLE);
     PA_ADD_OPTION(OUTPUT_FILE);
@@ -151,11 +151,11 @@ void sort(
     env.log_to_ui("Start Sorting...");
 
     std::ostringstream ss;
-    // this need to be separated into functions when I will redo the whole thing but I just wanted it to work
+    //  this need to be separated into functions when I will redo the whole thing but I just wanted it to work
 
-    // going thru the sorted list one by one and for each one go through the current pokemon layout to find the closest possible match to fill the slot
+    //  going thru the sorted list one by one and for each one go through the current pokemon layout to find the closest possible match to fill the slot
     for (size_t poke_nb_s = 0; poke_nb_s < boxes_sorted.size(); poke_nb_s++){
-        if (boxes_sorted[poke_nb_s] == std::nullopt){ // we've hit the end of the sorted list.
+        if (boxes_sorted[poke_nb_s] == std::nullopt){ //  we've hit the end of the sorted list.
             break;
         }
         for (size_t poke_nb = poke_nb_s; poke_nb < boxes_data.size(); poke_nb++){
@@ -168,10 +168,10 @@ void sort(
             // env.console.log(ss.str());
             // ss.str("");
 
-            //check for a match and also check if the pokemon is not already in the slot
+            //  check for a match and also check if the pokemon is not already in the slot
             stats.compare++;
             env.update_stats();
-            if(boxes_sorted[poke_nb_s] == boxes_data[poke_nb] && poke_nb_s == poke_nb){ // Same spot no need to move.
+            if(boxes_sorted[poke_nb_s] == boxes_data[poke_nb] && poke_nb_s == poke_nb){ //  Same spot no need to move.
                 break;
             }
             if(boxes_sorted[poke_nb_s] == boxes_data[poke_nb]){
@@ -216,10 +216,10 @@ void BoxSorter::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         sort_preferences, Language::None, HOME_LANGUAGE
     );
 
-    // copy boxes data to sort
+    //  copy boxes data to sort
     std::vector<std::optional<CollectedPokemonInfo>> boxes_sorted = boxes_data;
 
-    // sorting copy of boxes_data
+    //  sorting copy of boxes_data
     std::sort(boxes_sorted.begin(), boxes_sorted.end());
 
     env.log_debug("Current boxes data :");

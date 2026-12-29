@@ -92,15 +92,15 @@ void SurfItemDuper::program(SingleSwitchProgramEnvironment& env, ProControllerCo
     while (c < ATTEMPTS){
         env.log("Current Attempts: " + tostr_u_commas(c));
 
-        //Initiate Shield Surf
+        //  Initiate Shield Surf
         ssf_press_button(context, BUTTON_ZL, 0ms, 640ms);
         ssf_press_button(context, BUTTON_X, 40ms, 240ms);
         ssf_press_button(context, BUTTON_A, 80ms, 640ms);
 
-        //Open menu
+        //  Open menu
         pbf_press_button(context, BUTTON_PLUS, 160ms, 800ms);
 
-        //Select 5 of the item to dupe - if less than 5 this still works
+        //  Select 5 of the item to dupe - if less than 5 this still works
         pbf_press_button(context, BUTTON_X, 80ms, 80ms);
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
@@ -108,13 +108,13 @@ void SurfItemDuper::program(SingleSwitchProgramEnvironment& env, ProControllerCo
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
 
-        //Now press Y (sort) and B (exit) at the same time
+        //  Now press Y (sort) and B (exit) at the same time
         pbf_press_button(context, BUTTON_B | BUTTON_Y, 80ms, 320ms);
 
-        //Drop to the ground
+        //  Drop to the ground
         pbf_press_button(context, BUTTON_B, 160ms, 400ms);
 
-        //Pick up duped items - extra presses just in case
+        //  Pick up duped items - extra presses just in case
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
@@ -123,7 +123,7 @@ void SurfItemDuper::program(SingleSwitchProgramEnvironment& env, ProControllerCo
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
 
-        //Turn around and try to pick up items as well
+        //  Turn around and try to pick up items as well
         pbf_move_left_joystick(context, {0, -1}, 80ms, 40ms);
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
@@ -132,7 +132,7 @@ void SurfItemDuper::program(SingleSwitchProgramEnvironment& env, ProControllerCo
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
 
-        // increment counter, increment stats
+        //  increment counter, increment stats
         c++;
         stats.dupe_attempts++;
         env.update_stats();

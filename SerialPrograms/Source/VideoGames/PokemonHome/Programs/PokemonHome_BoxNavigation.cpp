@@ -42,10 +42,10 @@ namespace PokemonHome{
 using namespace Pokemon;
 
 
-// Read current screen to find occupied and empty slots in the box.
-// Add a placeholder value for each slot in order into `boxes_data`. For empty slot the value is just std::nullopt, while
+//  Read current screen to find occupied and empty slots in the box.
+//  Add a placeholder value for each slot in order into `boxes_data`. For empty slot the value is just std::nullopt, while
 // for the occupied slot it is an empty pokemon struct `CollectedPokemonInfo`.
-// Return the (row, col) index of the first pokemon (aka non-empty) slot in the box.
+//  Return the (row, col) index of the first pokemon (aka non-empty) slot in the box.
 static std::array<size_t, 2> find_occupied_slots_in_box(
     SingleSwitchProgramEnvironment& env,
     std::vector<std::optional<CollectedPokemonInfo>>& boxes_data,
@@ -66,10 +66,10 @@ static std::array<size_t, 2> find_occupied_slots_in_box(
 
             ss << current_box_value;
 
-            //checking color to know if a pokemon is on the slot or not
+            //  checking color to know if a pokemon is on the slot or not
             if (current_box_value < 10){
                 num_empty_slots++;
-                boxes_data.push_back(std::nullopt); //empty optional to make sorting easier later
+                boxes_data.push_back(std::nullopt); //  empty optional to make sorting easier later
                 ss << "\u274c ";    //  "X"
             }
             else{
@@ -80,7 +80,7 @@ static std::array<size_t, 2> find_occupied_slots_in_box(
                     CollectedPokemonInfo{
                         .preferences = &sort_preferences
                     }
-                ); //default initialised pokemon to know there is a pokemon here that needs a value
+                ); //  default initialised pokemon to know there is a pokemon here that needs a value
                 ss << "\u2705 ";    //  checkbox
             }
         }
@@ -93,7 +93,7 @@ static std::array<size_t, 2> find_occupied_slots_in_box(
     return first_pokemon_slot;
 }
 
-// Read the current summary screen and assign various pokemon info into `cur_pokemon_info`
+//  Read the current summary screen and assign various pokemon info into `cur_pokemon_info`
 void read_summary_screen(
     SingleSwitchProgramEnvironment& env, 
     CollectedPokemonInfo& cur_pokemon_info, 
@@ -102,8 +102,8 @@ void read_summary_screen(
 ){
     VideoOverlaySet video_overlay_set(env.console);
 
-    ImageFloatBox pokemon_box(0.69, 0.18, 0.28, 0.46); // pokemon render pos
-    ImageFloatBox type_box(0.615, 0.240, 0.071, 0.057); // Type symbols
+    ImageFloatBox pokemon_box(0.69, 0.18, 0.28, 0.46); //  pokemon render pos
+    ImageFloatBox type_box(0.615, 0.240, 0.071, 0.057); //  Type symbols
     video_overlay_set.add(COLOR_DARK_BLUE, pokemon_box);
     video_overlay_set.add(COLOR_RED, type_box);
 
@@ -361,7 +361,7 @@ void exit_menus(SingleSwitchProgramEnvironment& env, ProControllerContext& conte
         );
     }
 
-    // Page view can be detected as Box view. Extra B to ensure we are in box view and not page view.
+    //  Page view can be detected as Box view. Extra B to ensure we are in box view and not page view.
     pbf_press_button(context, BUTTON_B, 80ms, 250ms);
     context.wait_for(250ms);
     context.wait_for_all_requests();
@@ -387,7 +387,7 @@ void switch_selection_mode(SingleSwitchProgramEnvironment& env, ProControllerCon
         return;
     }
 
-    // ZL cycles Normal -> Relocate -> Multi -> Normal; ZR goes in reverse.
+    //  ZL cycles Normal -> Relocate -> Multi -> Normal; ZR goes in reverse.
     const bool select_left =
         (selection->mode == BoxSelectionMode::Normal && desired_mode == BoxSelectionMode::Relocate)
         || (selection->mode == BoxSelectionMode::Relocate && desired_mode == BoxSelectionMode::Multi)

@@ -56,8 +56,8 @@ bool StartMenuDetector::detect(const ImageViewRGB32& screen){
 }
 
 
-// Row of each option from the top of the menu, per state; -1 = not shown
-// column = (int)StartMenuSlot, row = (int)StartMenuState.
+//  Row of each option from the top of the menu, per state; -1 = not shown
+//  column = (int)StartMenuSlot, row = (int)StartMenuState.
 //                       DEX  MON  BAG  NAV  TRN  SAV  OPT  EXT  RET
 constexpr int8_t START_MENU_ROWS[5][9] = {
     /* PRE_POKEMON */ {  -1,  -1,   0,  -1,   1,   2,   3,   4,  -1 },
@@ -75,7 +75,7 @@ static std::vector<SlotCandidate> start_menu_slot_candidates(StartMenuSlot slot,
     double offset = SELECTION_SLOT_OFFSETS[row];
     return {
         { 0.725, 0.098 + offset, SelectionIndicator::ARROW  },
-        { 0.759, 0.098 + offset, SelectionIndicator::ARROW  }, // jpn rse
+        { 0.759, 0.098 + offset, SelectionIndicator::ARROW  }, //  jpn rse
         { 0.754, 0.106 + offset, SelectionIndicator::BORDER }
     };
 }
@@ -116,7 +116,7 @@ private:
 };
 
 void add_tests_StartMenuDetector(UnitTestDatabase & database){
-    // Switch 1/2
+    //  Switch 1/2
 
     /*
     // Original GBA resolution; {0.0, 0.0, 1.0, 1.0}
@@ -169,7 +169,7 @@ private:
 };
 
 void add_tests_StartMenuSlotDetector(UnitTestDatabase & database){
-    // Switch 1/2
+    //  Switch 1/2
 
     /*
     // Original GBA resolution; {0.0, 0.0, 1.0, 1.0}

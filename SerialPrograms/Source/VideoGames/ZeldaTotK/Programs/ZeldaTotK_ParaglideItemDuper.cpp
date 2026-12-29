@@ -106,17 +106,17 @@ void ParaglideItemDuper::program(SingleSwitchProgramEnvironment& env, ProControl
     while (c < ATTEMPTS){
         env.log("Current Attempts: " + tostr_u_commas(c));
 
-        //Walk forward from teleportation point
+        //  Walk forward from teleportation point
         pbf_move_left_joystick(context, {0, +1}, 80ms, 40ms);
 
-        //Jump and open paraglider
+        //  Jump and open paraglider
         pbf_press_button(context, BUTTON_X, 160ms, 640ms);
         pbf_press_button(context, BUTTON_X, 160ms, 160ms);
 
-        //Open menu
+        //  Open menu
         pbf_press_button(context, BUTTON_PLUS, 160ms, 800ms);
 
-        //Select 5 of the item to dupe - if less than 5 this still works
+        //  Select 5 of the item to dupe - if less than 5 this still works
         pbf_press_button(context, BUTTON_A, 160ms, 160ms);
         pbf_press_dpad(context, DPAD_DOWN, 160ms, 160ms);
         pbf_press_button(context, BUTTON_A, 160ms, 160ms);
@@ -125,14 +125,14 @@ void ParaglideItemDuper::program(SingleSwitchProgramEnvironment& env, ProControl
         pbf_press_button(context, BUTTON_A, 160ms, 160ms);
         pbf_press_button(context, BUTTON_A, 160ms, 160ms);
 
-        //Now press Y (sort) and B (exit) at the same time
+        //  Now press Y (sort) and B (exit) at the same time
         ssf_press_button(context, BUTTON_B, 0ms, 80ms);
         pbf_press_button(context, BUTTON_Y, 80ms, 320ms);
 
-        //Close paraglider and drop to the ground
+        //  Close paraglider and drop to the ground
         pbf_press_button(context, BUTTON_B, 160ms, 400ms);
 
-        //Pick up duped items - extra presses just in case
+        //  Pick up duped items - extra presses just in case
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
@@ -141,7 +141,7 @@ void ParaglideItemDuper::program(SingleSwitchProgramEnvironment& env, ProControl
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
 
-        //Turn around and try to pick up items as well
+        //  Turn around and try to pick up items as well
         pbf_move_left_joystick(context, {0, -1}, 80ms, 40ms);
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
@@ -150,17 +150,17 @@ void ParaglideItemDuper::program(SingleSwitchProgramEnvironment& env, ProControl
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
 
-        //Open map and teleport back
+        //  Open map and teleport back
         pbf_press_button(context, BUTTON_MINUS, 160ms, 80ms);
         pbf_move_left_joystick(context, {0, -1}, 80ms, 80ms);
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
 
-        //Wait for loading screen
+        //  Wait for loading screen
         pbf_wait(context, LOAD_DELAY0);
         context.wait_for_all_requests();
 
-        // increment counter, increment stats
+        //  increment counter, increment stats
         c++;
         stats.dupe_attempts++;
         env.update_stats();

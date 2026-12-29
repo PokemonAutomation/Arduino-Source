@@ -154,7 +154,7 @@ LegendaryRunAwayEmerald::LegendaryRunAwayEmerald()
 void LegendaryRunAwayEmerald::reset_regi(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     LegendaryRunAwayEmerald_Descriptor::Stats& stats = env.current_stats<LegendaryRunAwayEmerald_Descriptor::Stats>();
 
-    //turn around, walk down 4/until black screen over
+    //  turn around, walk down 4/until black screen over
     BlackScreenOverWatcher exit_area(COLOR_RED);
     BlackScreenOverWatcher enter_area(COLOR_RED);
     int ret = run_until<ProControllerContext>(
@@ -182,7 +182,7 @@ void LegendaryRunAwayEmerald::reset_regi(SingleSwitchProgramEnvironment& env, Pr
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
 
-    //turn around, up one/black screen over
+    //  turn around, up one/black screen over
     int ret2 = run_until<ProControllerContext>(
         env.console, context,
         [](ProControllerContext& context){
@@ -207,7 +207,7 @@ void LegendaryRunAwayEmerald::reset_regi(SingleSwitchProgramEnvironment& env, Pr
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
 
-    //walk back up to the regi
+    //  walk back up to the regi
     ssf_press_button(context, BUTTON_B, 0ms, 480ms);
     pbf_press_dpad(context, DPAD_UP, 480ms, 160ms);
 
@@ -217,7 +217,7 @@ void LegendaryRunAwayEmerald::reset_regi(SingleSwitchProgramEnvironment& env, Pr
 void LegendaryRunAwayEmerald::reset_groudon(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     LegendaryRunAwayEmerald_Descriptor::Stats& stats = env.current_stats<LegendaryRunAwayEmerald_Descriptor::Stats>();
 
-    //Turn left. Take 10 steps.
+    //  Turn left. Take 10 steps.
     ssf_press_button(context, BUTTON_B, 0ms, GROUDON_LEFT_FIRST);
     pbf_press_dpad(context, DPAD_LEFT, GROUDON_LEFT_FIRST, 0ms);
     context.wait_for_all_requests();
@@ -227,7 +227,7 @@ void LegendaryRunAwayEmerald::reset_groudon(SingleSwitchProgramEnvironment& env,
     pbf_press_dpad(context, DPAD_UP, 1920ms, 0ms);
     context.wait_for_all_requests();
 
-    //Turn right. Take 2 steps.
+    //  Turn right. Take 2 steps.
     ssf_press_button(context, BUTTON_B, 0ms, GROUDON_RIGHT_FIRST);
     pbf_press_dpad(context, DPAD_RIGHT, GROUDON_RIGHT_FIRST, 0ms);
     context.wait_for_all_requests();
@@ -237,12 +237,12 @@ void LegendaryRunAwayEmerald::reset_groudon(SingleSwitchProgramEnvironment& env,
     pbf_press_dpad(context, DPAD_UP, 1120ms, 0ms);
     context.wait_for_all_requests();
 
-    //Turn left. Take 4 steps.
+    //  Turn left. Take 4 steps.
     ssf_press_button(context, BUTTON_B, 0ms, GROUDON_LEFT_SECOND);
     pbf_press_dpad(context, DPAD_LEFT, GROUDON_LEFT_SECOND, 0ms);
     context.wait_for_all_requests();
 
-    //Turn down. Exit. Black screen over.
+    //  Turn down. Exit. Black screen over.
     BlackScreenOverWatcher exit_area(COLOR_RED);
     int ret = run_until<ProControllerContext>(
         env.console, context,
@@ -269,7 +269,7 @@ void LegendaryRunAwayEmerald::reset_groudon(SingleSwitchProgramEnvironment& env,
     pbf_wait(context, 1000ms);
     context.wait_for_all_requests();
 
-    //Reverse above steps.
+    //  Reverse above steps.
     BlackScreenOverWatcher enter_area(COLOR_RED);
     int ret2 = run_until<ProControllerContext>(
         env.console, context,
@@ -320,37 +320,37 @@ void LegendaryRunAwayEmerald::reset_groudon(SingleSwitchProgramEnvironment& env,
 void LegendaryRunAwayEmerald::reset_kyogre(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     LegendaryRunAwayEmerald_Descriptor::Stats& stats = env.current_stats<LegendaryRunAwayEmerald_Descriptor::Stats>();
 
-    //Turn down. Take 1 step and hit the wall. No config needed.
+    //  Turn down. Take 1 step and hit the wall. No config needed.
     ssf_press_button(context, BUTTON_B, 0ms, 200ms);
     pbf_press_dpad(context, DPAD_DOWN, 200ms, 0ms);
     context.wait_for_all_requests();
 
-    //Turn right. Take 9 steps.
+    //  Turn right. Take 9 steps.
     ssf_press_button(context, BUTTON_B, 0ms, KYOGRE_RIGHT_FIRST);
     pbf_press_dpad(context, DPAD_RIGHT, KYOGRE_RIGHT_FIRST, 0ms);
     context.wait_for_all_requests();
 
-    //Turn up. 13 steps. Wall. No config needed.
+    //  Turn up. 13 steps. Wall. No config needed.
     ssf_press_button(context, BUTTON_B, 0ms, 1800ms);
     pbf_press_dpad(context, DPAD_UP, 1800ms, 0ms);
     context.wait_for_all_requests();
 
-    //Turn left. 4 steps. Wall. No config needed.
+    //  Turn left. 4 steps. Wall. No config needed.
     ssf_press_button(context, BUTTON_B, 0ms, 680ms);
     pbf_press_dpad(context, DPAD_LEFT, 680ms, 0ms);
     context.wait_for_all_requests();
 
-    //Turn up. 10 steps.
+    //  Turn up. 10 steps.
     ssf_press_button(context, BUTTON_B, 0ms, KYOGRE_UP_FIRST);
     pbf_press_dpad(context, DPAD_UP, KYOGRE_UP_FIRST, 0ms);
     context.wait_for_all_requests();
 
-    //Turn right. 6 steps.
+    //  Turn right. 6 steps.
     ssf_press_button(context, BUTTON_B, 0ms, KYOGRE_RIGHT_SECOND);
     pbf_press_dpad(context, DPAD_RIGHT, KYOGRE_RIGHT_SECOND, 0ms);
     context.wait_for_all_requests();
 
-    //Turn down. Exit. Black screen over.
+    //  Turn down. Exit. Black screen over.
     BlackScreenOverWatcher exit_area(COLOR_RED);
     int ret = run_until<ProControllerContext>(
         env.console, context,
@@ -433,12 +433,12 @@ void LegendaryRunAwayEmerald::reset_hooh(SingleSwitchProgramEnvironment& env, Pr
     LegendaryRunAwayEmerald_Descriptor::Stats& stats = env.current_stats<LegendaryRunAwayEmerald_Descriptor::Stats>();
 
     BlackScreenOverWatcher exit_area(COLOR_RED);
-    //Turn around, 10 steps down
+    //  Turn around, 10 steps down
     ssf_press_button(context, BUTTON_B, 0ms, HOOH_UP_DOWN);
     pbf_press_dpad(context, DPAD_DOWN, HOOH_UP_DOWN, 0ms);
     context.wait_for_all_requests();
 
-    //Turn right, take 1 step. Wait for black screen over.
+    //  Turn right, take 1 step. Wait for black screen over.
     int ret = run_until<ProControllerContext>(
         env.console, context,
         [](ProControllerContext& context){
@@ -465,7 +465,7 @@ void LegendaryRunAwayEmerald::reset_hooh(SingleSwitchProgramEnvironment& env, Pr
     context.wait_for_all_requests();
 
     BlackScreenOverWatcher enter_area(COLOR_RED);
-    //turn left, take one step. now turn back right and take a step. wait for black screen over.
+    //  turn left, take one step. now turn back right and take a step. wait for black screen over.
     int ret2 = run_until<ProControllerContext>(
         env.console, context,
         [](ProControllerContext& context){
@@ -494,8 +494,8 @@ void LegendaryRunAwayEmerald::reset_hooh(SingleSwitchProgramEnvironment& env, Pr
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
 
-    //reverse above steps, but only take 9 steps up
-    //doesn't really matter since we want to trigger the encounter anyway
+    //  reverse above steps, but only take 9 steps up
+    //  doesn't really matter since we want to trigger the encounter anyway
     pbf_press_dpad(context, DPAD_LEFT, HOOH_LEFT_RIGHT, 160ms);
 
     ssf_press_button(context, BUTTON_B, 0ms, HOOH_UP_DOWN);
@@ -508,12 +508,12 @@ void LegendaryRunAwayEmerald::reset_lugia(SingleSwitchProgramEnvironment& env, P
     LegendaryRunAwayEmerald_Descriptor::Stats& stats = env.current_stats<LegendaryRunAwayEmerald_Descriptor::Stats>();
 
     BlackScreenOverWatcher exit_area(COLOR_RED);
-    //Turn around, 5 steps down
+    //  Turn around, 5 steps down
     ssf_press_button(context, BUTTON_B, 0ms, LUGIA_UP_DOWN0);
     pbf_press_dpad(context, DPAD_DOWN, LUGIA_UP_DOWN0, 0ms);
     context.wait_for_all_requests();
 
-    //Turn right, 3 steps right. Wait for black screen over.
+    //  Turn right, 3 steps right. Wait for black screen over.
     int ret = run_until<ProControllerContext>(
         env.console, context,
         [](ProControllerContext& context){
@@ -540,7 +540,7 @@ void LegendaryRunAwayEmerald::reset_lugia(SingleSwitchProgramEnvironment& env, P
     context.wait_for_all_requests();
 
     BlackScreenOverWatcher enter_area(COLOR_RED);
-    //turn up, take one step. then turn back down and take a step. wait for black screen over.
+    //  turn up, take one step. then turn back down and take a step. wait for black screen over.
     int ret2 = run_until<ProControllerContext>(
         env.console, context,
         [](ProControllerContext& context){
@@ -569,7 +569,7 @@ void LegendaryRunAwayEmerald::reset_lugia(SingleSwitchProgramEnvironment& env, P
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
 
-    //reverse above steps
+    //  reverse above steps
     ssf_press_button(context, BUTTON_B, 0ms, LUGIA_LEFT_RIGHT0);
     pbf_press_dpad(context, DPAD_LEFT, LUGIA_LEFT_RIGHT0, 0ms);
 
@@ -603,7 +603,7 @@ void LegendaryRunAwayEmerald::program(SingleSwitchProgramEnvironment& env, ProCo
                     case Target::hooh:
                     case Target::kyogre:
                     case Target::groudon:
-                        //Step forward to start the encounter.
+                        //  Step forward to start the encounter.
                         pbf_press_dpad(context, DPAD_UP, 160ms, 400ms);
                         break;
                     //case Target::groudon: //Step up is easier.
@@ -661,11 +661,11 @@ void LegendaryRunAwayEmerald::program(SingleSwitchProgramEnvironment& env, ProCo
         env.log_info("No shiny found.");
         flee_battle(env.console, context);
         
-        //Close out dialog box
+        //  Close out dialog box
         pbf_mash_button(context, BUTTON_B, 2000ms);
         context.wait_for_all_requests();
         
-        //Exit and re-enter the room
+        //  Exit and re-enter the room
         switch (TARGET){
         case Target::regis:
             reset_regi(env, context);

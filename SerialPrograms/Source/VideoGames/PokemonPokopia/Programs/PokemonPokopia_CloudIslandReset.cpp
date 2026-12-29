@@ -122,14 +122,14 @@ void CloudIslandReset::delete_cloud_island_save(SingleSwitchProgramEnvironment& 
     generic_select_and_open(env.console, context, LINK_PLAY_MENU, 3, SelectionArrowType::RIGHT);
     env.console.log("Opened Link Play Settings menu");
 
-    // Navigate Link Play Settings menu and enter Cloud Island Settings [Palette Town, Cloud Island]
+    //  Navigate Link Play Settings menu and enter Cloud Island Settings [Palette Town, Cloud Island]
     std::vector<ImageFloatBox> settings_menu_boxes = get_generic_options_boxes(2);
     generic_select_and_open(env.console, context, settings_menu_boxes, 1, SelectionArrowType::RIGHT);
     env.console.log("Opened Cloud Island Settings menu");
 
-    // Navigate to the delete option in settings
-    SettingsScreenWatcher settings_loaded_watcher({0.342500, 0.170000, 0.050000, 0.143000}); // Top setting, used to detect page is loaded
-    SettingsScreenWatcher delete_button_watcher({0.342500, 0.521500, 0.050000, 0.143000}); // Bottom setting
+    //  Navigate to the delete option in settings
+    SettingsScreenWatcher settings_loaded_watcher({0.342500, 0.170000, 0.050000, 0.143000}); //  Top setting, used to detect page is loaded
+    SettingsScreenWatcher delete_button_watcher({0.342500, 0.521500, 0.050000, 0.143000}); //  Bottom setting
     int ret = wait_until(
         env.console, context,
         30s,
@@ -168,7 +168,7 @@ void CloudIslandReset::delete_cloud_island_save(SingleSwitchProgramEnvironment& 
     }
     env.console.log("Navigated to delete save option");
 
-    // Select delete
+    //  Select delete
     continue_until_prompt(env.console, context, CONFIRM_NO_BOX);
     env.console.log("Navigated through delete confirmation");
 
@@ -192,17 +192,17 @@ void CloudIslandReset::create_cloud_island_after_delete(SingleSwitchProgramEnvir
     generic_select_and_open(env.console, context, LINK_PLAY_MENU, 2, SelectionArrowType::RIGHT);
     env.console.log("Opened Link Play Settings menu");
 
-    // Navigate Cloud Island menu and create new Cloud Island [go to, search, create]
+    //  Navigate Cloud Island menu and create new Cloud Island [go to, search, create]
     std::vector<ImageFloatBox> cloud_island_menu_boxes = get_generic_options_boxes(3);
     generic_select_and_open(env.console, context, cloud_island_menu_boxes, 2, SelectionArrowType::RIGHT);
     env.console.log("Opened Cloud Island Settings menu");
 
-    // Navigate Create Cloud Island menu and generate random [random, magic number]
+    //  Navigate Create Cloud Island menu and generate random [random, magic number]
     std::vector<ImageFloatBox> create_cloud_island_menu_boxes = get_generic_options_boxes(2);
     generic_select_and_open(env.console, context, create_cloud_island_menu_boxes, 0, SelectionArrowType::RIGHT);
     env.console.log("Opened Create Cloud Island Settings menu");
 
-    // A hacky way to get through name entry and island settings, wait at final confirmation
+    //  A hacky way to get through name entry and island settings, wait at final confirmation
     ImageFloatBox final_confirm_box{0.202000, 0.722000, 0.027500, 0.057500};
     SelectionArrowWatcher create_island_confirm_watcher(
         COLOR_YELLOW, &env.console.overlay(),
@@ -236,7 +236,7 @@ void CloudIslandReset::create_cloud_island_after_delete(SingleSwitchProgramEnvir
     generic_select_and_open(env.console, context, {final_confirm_box}, 0, SelectionArrowType::RIGHT);
     env.console.log("Confirmed create island");
 
-    // Nearby Pokemon can randomly ask to tag along so mash B until black screen
+    //  Nearby Pokemon can randomly ask to tag along so mash B until black screen
     BlackScreenWatcher black_screen_watcher;
     ret = run_until<ProControllerContext>(
         env.console, context,
@@ -293,7 +293,7 @@ bool CloudIslandReset::add_todays_stamp(SingleSwitchProgramEnvironment& env, Pro
 
     for (int i = 0; i < 5; i++){
         env.console.log("Check stamp " + std::to_string(i + 1) + " / 5");
-        // last_detected set in navigation routines
+        //  last_detected set in navigation routines
         ImageFloatBox selection_arrow = replace_stamp_selection_watcher.last_detected();
         Stamp slot_stamp = get_stamp_from_selection(env.console, context, selection_arrow);
         if (slot_stamp != Stamp::MEW){
@@ -304,7 +304,7 @@ bool CloudIslandReset::add_todays_stamp(SingleSwitchProgramEnvironment& env, Pro
                 env.update_stats();
             }
             exit_pc(env.console, context);
-            if (i == 4){ // replaced the last slot, so all stamps should be mew
+            if (i == 4){ //  replaced the last slot, so all stamps should be mew
                 return true;
             }
             return false;
@@ -332,8 +332,8 @@ bool CloudIslandReset::buy_recipes(SingleSwitchProgramEnvironment& env, ProContr
         // recipe_type = RecipeType::SINGLE; // Bypass for testing
         // if (i != 1){ continue; } // Bypass for testing
         switch (recipe_type){
-        // For now, treat all recipes types with the same priority
-        // TODO: Recipes costs are assumed to be 400 here but recipes can be on sale and cheaper ones can be prioritized
+        //  For now, treat all recipes types with the same priority
+        //  TODO: Recipes costs are assumed to be 400 here but recipes can be on sale and cheaper ones can be prioritized
         case RecipeType::SINGLE:
         case RecipeType::DOUBLE:
         case RecipeType::TRIPLE:
@@ -353,7 +353,7 @@ bool CloudIslandReset::buy_recipes(SingleSwitchProgramEnvironment& env, ProContr
                 );
             }
             env.console.log("Detected coin count: " + std::to_string(coin_watcher.coin_count()));
-            // For now, assume all recipes are the full 400 coins
+            //  For now, assume all recipes are the full 400 coins
             if (coin_watcher.coin_count() - 400 < SPEND_LIMIT){
                 env.console.log("Spend limit reached, not buying more recipes");
                 return true;
@@ -429,7 +429,7 @@ void CloudIslandReset::program(SingleSwitchProgramEnvironment& env, ProControlle
             all_stamps_mew = add_todays_stamp(env, context);
         }
         else{
-            exit_pc(env.console, context); // Exit PC since first access always force opens stamp card
+            exit_pc(env.console, context); //  Exit PC since first access always force opens stamp card
         }
 
         if (BUY_RECIPES && !spend_limit_reached){

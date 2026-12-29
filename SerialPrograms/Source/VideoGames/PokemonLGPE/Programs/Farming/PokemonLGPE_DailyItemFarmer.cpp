@@ -60,7 +60,7 @@ DailyItemFarmer::DailyItemFarmer()
     )
     , LINK_CODE(
         "<b>Link Code:</b><br>The link code used when matching for a trade/battle. This only needs to be changed when running multiple LGPE date-skip programs at the same time.",
-        {   //Combinations of 3 different symbols is possible but 10 choices seems like enough.
+        {   //  Combinations of 3 different symbols is possible but 10 choices seems like enough.
             {LinkCode::Pikachu,     "pikachu",      "Pikachu"},
             {LinkCode::Eevee,       "eevee",        "Eevee"},
             {LinkCode::Bulbasaur,   "bulbasaur",    "Bulbasaur"},
@@ -95,7 +95,7 @@ DailyItemFarmer::DailyItemFarmer()
 
 void DailyItemFarmer::start_local_trade(SingleSwitchProgramEnvironment& env, JoyconContext& context){
     env.log_info("Starting local trade.");
-    //Open Menu -> Communication -> Nearby player -> Local Trade
+    //  Open Menu -> Communication -> Nearby player -> Local Trade
     pbf_press_button(context, BUTTON_X, 200ms, 800ms);
     pbf_move_joystick(context, {+1, 0}, 100ms, 400ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
@@ -103,7 +103,7 @@ void DailyItemFarmer::start_local_trade(SingleSwitchProgramEnvironment& env, Joy
     pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
     pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
 
-    //Enter link code
+    //  Enter link code
     switch(LINK_CODE){
     case LinkCode::Pikachu:
         break;
@@ -146,11 +146,11 @@ void DailyItemFarmer::start_local_trade(SingleSwitchProgramEnvironment& env, Joy
         env.log_warning("Invalid link code selection. Defaulting to Pikachu.");
         break;
     }
-    //Select symbol three times, then enter link search
+    //  Select symbol three times, then enter link search
     pbf_press_button(context, BUTTON_A, 200ms, 100ms);
     pbf_press_button(context, BUTTON_A, 200ms, 100ms);
     pbf_press_button(context, BUTTON_A, 200ms, 100ms);
-    pbf_wait(context, 1000ms); //let search start
+    pbf_wait(context, 1000ms); //  let search start
     context.wait_for_all_requests();
 }
 
@@ -169,7 +169,7 @@ void DailyItemFarmer::program(SingleSwitchProgramEnvironment& env, CancellableSc
 
     uint8_t year = MAX_YEAR;
 
-    //Roll the date back before doing anything else.
+    //  Roll the date back before doing anything else.
     start_local_trade(env, context);
 
     go_home(env.console, context);

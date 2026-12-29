@@ -20,10 +20,10 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonRSE{
 
-// Detect the default (first) Pokemon Summary page
-// This has nature and OT, but no stats
-// This will work with all languages, as the page indicators are in the same positions
-// pg 2 stats, pg 3 moves, pg4 contest
+//  Detect the default (first) Pokemon Summary page
+//  This has nature and OT, but no stats
+//  This will work with all languages, as the page indicators are in the same positions
+//  pg 2 stats, pg 3 moves, pg4 contest
 class SummaryDetector : public StaticScreenDetector{
 public:
     SummaryDetector(Color color);

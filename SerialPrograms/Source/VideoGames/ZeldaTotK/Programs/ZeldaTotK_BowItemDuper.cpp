@@ -75,7 +75,7 @@ void BowItemDuper::program(SingleSwitchProgramEnvironment& env, ProControllerCon
 
     // assert_16_9_720p_min(env.logger(), env.console);
 
-    // just do a forever loop where we have to do stuff
+    //  just do a forever loop where we have to do stuff
     uint32_t c = 0;
     BowItemDuper_Descriptor::Stats& stats = env.current_stats<BowItemDuper_Descriptor::Stats>();
 
@@ -83,66 +83,66 @@ void BowItemDuper::program(SingleSwitchProgramEnvironment& env, ProControllerCon
 
         env.log("Current Attempts: " + tostr_u_commas(c));
 
-        // this routine is thanks to koboldtime#2248 on the PA discord server
-        // it has been adjusted and modified by denvoros#0001
+        //  this routine is thanks to koboldtime#2248 on the PA discord server
+        //  it has been adjusted and modified by denvoros#0001
 
-        // zr to pull out bow
+        //  zr to pull out bow
         pbf_press_button(context, BUTTON_ZR, 96ms, 96ms);
-        // dpad up to try to fuse the item, release for a while to make sure fused
+        //  dpad up to try to fuse the item, release for a while to make sure fused
         pbf_press_dpad(context, DPAD_UP, 160ms, 1600ms);
         
-        // then go ahead and enter the menu and do the various menuing in order to actually perform glitch
+        //  then go ahead and enter the menu and do the various menuing in order to actually perform glitch
         pbf_press_button(context, BUTTON_PLUS, 160ms, 80ms);
 
-        // drop current bow
+        //  drop current bow
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
         pbf_press_dpad(context, DPAD_DOWN, 80ms, 40ms);
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
-        // now go to other bow and equip
+        //  now go to other bow and equip
         pbf_press_dpad(context, DPAD_RIGHT, 80ms, 40ms);
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
         pbf_press_button(context, BUTTON_A, 80ms, 120ms);
 
-        // NOW WE HAVE TO PRESS PLUS AS FAST AS POSSIBLE
+        //  NOW WE HAVE TO PRESS PLUS AS FAST AS POSSIBLE
         pbf_press_button(context, BUTTON_PLUS, 24ms, TICK_DELAY0);
         pbf_press_button(context, BUTTON_PLUS, 24ms, 24ms);
 
-        // navigate back to the "current" bow, then drop it
+        //  navigate back to the "current" bow, then drop it
         pbf_press_dpad(context, DPAD_LEFT, 80ms, 40ms);
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
         pbf_press_dpad(context, DPAD_DOWN, 80ms, 40ms);
         pbf_press_button(context, BUTTON_A, 80ms, 160ms);
 
-        // back to overworld
+        //  back to overworld
         pbf_press_button(context, BUTTON_PLUS, 80ms, 80ms);
 
-        // turn around
+        //  turn around
         pbf_move_left_joystick(context, {0, +1}, 24ms, 80ms);
-        // wait half a second
+        //  wait half a second
         pbf_wait(context, 300ms);
 
-        // pick up both bows
+        //  pick up both bows
         pbf_press_button(context, BUTTON_A, 160ms, 80ms);
         pbf_press_button(context, BUTTON_A, 160ms, 160ms);
 
-        // turn back around and wait before reopening menu
+        //  turn back around and wait before reopening menu
         pbf_move_left_joystick(context, {0, -1}, 24ms, 80ms);
-        // wait half a second
+        //  wait half a second
         pbf_wait(context, 400ms);
 
-        // now go back into the menu
+        //  now go back into the menu
         pbf_press_button(context, BUTTON_PLUS, 80ms, 80ms);
 
-        // reset the cursor location, then go back to overworld to start again
+        //  reset the cursor location, then go back to overworld to start again
         pbf_press_dpad(context, DPAD_LEFT, 80ms, 40ms);
 
         pbf_press_button(context, BUTTON_PLUS, 160ms, 320ms);
-        // NOTE: needs a short buffer between runs to make sure new bow is ready
+        //  NOTE: needs a short buffer between runs to make sure new bow is ready
 
-        // wait for everything before we try anything else
+        //  wait for everything before we try anything else
         context.wait_for_all_requests();
 
-        // increment counter, increment stats
+        //  increment counter, increment stats
         c++;
         stats.dupe_attempts++;
         env.update_stats();
@@ -150,7 +150,7 @@ void BowItemDuper::program(SingleSwitchProgramEnvironment& env, ProControllerCon
 
     }
 
-    // then we can finish up
+    //  then we can finish up
     GO_HOME_WHEN_DONE.run_end_of_program(context);
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);
 }

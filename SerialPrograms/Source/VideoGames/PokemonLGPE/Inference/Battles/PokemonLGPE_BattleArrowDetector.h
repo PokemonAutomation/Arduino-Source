@@ -28,7 +28,7 @@ public:
     (align right)
     Don't know what changes for a double battle.
     */
-    //Arrow bounces back and forth.
+    //  Arrow bounces back and forth.
     BattleArrowDetector(Color color, const ImageFloatBox& box);
 
     virtual void make_overlays(VideoOverlaySet& items) const override;

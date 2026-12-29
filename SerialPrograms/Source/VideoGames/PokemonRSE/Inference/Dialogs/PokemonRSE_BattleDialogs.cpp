@@ -57,9 +57,9 @@ bool BattleDialogDetector::detect(const ImageViewRGB32& screen){
 */
 
 BattleMenuDetector::BattleMenuDetector(Color color)
-    : m_menu_top_box(0.599462, 0.738530, 0.366233, 0.004011) //top of the white box
+    : m_menu_top_box(0.599462, 0.738530, 0.366233, 0.004011) //  top of the white box
     , m_menu_bottom_box(0.602128, 0.947120, 0.368010, 0.006686)
-    , m_dialog_top_box(0.068780, 0.739867, 0.488903, 0.008023) //teal boxes
+    , m_dialog_top_box(0.068780, 0.739867, 0.488903, 0.008023) //  teal boxes
     , m_dialog_right_box(0.553238, 0.739867, 0.006222, 0.215276)
 
     , m_menu_top_eme_box(0.534571, 0.746553, 0.434679, 0.008023)
@@ -82,24 +82,24 @@ void BattleMenuDetector::make_overlays(VideoOverlaySet& items) const{
 bool BattleMenuDetector::detect(const ImageViewRGB32& screen){
     ImageViewRGB32 game_screen = extract_box_reference(screen, GameSettings::instance().GAME_BOX);
 
-    //Menu is white
+    //  Menu is white
     ImageViewRGB32 menu_top_image = extract_box_reference(game_screen, m_menu_top_box);
     ImageViewRGB32 menu_bottom_image = extract_box_reference(game_screen, m_menu_bottom_box);
     ImageViewRGB32 menu_top_jpn_image = extract_box_reference(game_screen, m_menu_top_eme_box);
     ImageViewRGB32 menu_right_jpn_image = extract_box_reference(game_screen, m_menu_right_eme_box);
 
-    //Background dialog is teal
+    //  Background dialog is teal
     ImageViewRGB32 dialog_top_image = extract_box_reference(game_screen, m_dialog_top_box);
     ImageViewRGB32 dialog_right_image = extract_box_reference(game_screen, m_dialog_right_box);
     ImageViewRGB32 dialog_top_jpn_image = extract_box_reference(game_screen, m_dialog_top_eme_box);
     ImageViewRGB32 dialog_right_jpn_image = extract_box_reference(game_screen, m_dialog_right_eme_box);
 
-    if ((is_white(menu_top_image) //Ruby/Sapphire, all languages. Emerald Japan.
+    if ((is_white(menu_top_image) //  Ruby/Sapphire, all languages. Emerald Japan.
         && is_white(menu_bottom_image)
         && is_solid(dialog_top_image, { 0.176, 0.357, 0.467 }, 0.25, 20)
         && is_solid(dialog_right_image, { 0.176, 0.357, 0.467 }, 0.25, 20))
         ||
-        (is_white(menu_top_jpn_image) //Emerald, all languages except Japan.
+        (is_white(menu_top_jpn_image) //  Emerald, all languages except Japan.
         && is_white(menu_right_jpn_image)
         && is_solid(dialog_top_jpn_image, { 0.176, 0.357, 0.467 }, 0.25, 20)
         && is_solid(dialog_right_jpn_image, { 0.176, 0.357, 0.467 }, 0.25, 20))
@@ -132,7 +132,7 @@ bool AdvanceBattleDialogDetector::detect(const ImageViewRGB32& screen){
 
     const bool replace_color_within_range = false;
 
-    //Filter out background
+    //  Filter out background
     ImageRGB32 filtered_region = filter_rgb32_range(
         extract_box_reference(game_screen, m_dialog_box),
         combine_rgb(164, 0, 0), combine_rgb(255, 114, 87), Color(0), replace_color_within_range
@@ -146,7 +146,7 @@ bool AdvanceBattleDialogDetector::detect(const ImageViewRGB32& screen){
     cout << stats.average.b << endl;
     */
 
-    //japanese
+    //  japanese
     ImageRGB32 filtered_region_jpn = filter_rgb32_range(
         extract_box_reference(game_screen, m_dialog_jpn_box),
         combine_rgb(164, 0, 0), combine_rgb(255, 114, 87), Color(0), replace_color_within_range

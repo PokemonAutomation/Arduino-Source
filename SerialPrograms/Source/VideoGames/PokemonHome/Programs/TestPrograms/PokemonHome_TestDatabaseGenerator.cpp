@@ -139,11 +139,11 @@ namespace{
     return value ? "true" : "false";
 }
 
-// Map the language tag on the summary screen to the language of the original trainer name.
-// `SummaryReader::read_language_of_origin()` reads this tag.
+//  Map the language tag on the summary screen to the language of the original trainer name.
+//  `SummaryReader::read_language_of_origin()` reads this tag.
 //
-// The tag shows the language of the game that the Pokemon comes from. The trainer name comes
-// from the same game, so it can be Japanese while the Pokemon Home menus are in English.
+//  The tag shows the language of the game that the Pokemon comes from. The trainer name comes
+//  from the same game, so it can be Japanese while the Pokemon Home menus are in English.
 static const std::map<std::string, Language> LANGUAGE_TAG_TO_LANGUAGE{
     {"JPN",     Language::Japanese},
     {"ENG",     Language::English},
@@ -157,7 +157,7 @@ static const std::map<std::string, Language> LANGUAGE_TAG_TO_LANGUAGE{
     {"CHT",     Language::ChineseTraditional},
 };
 
-// Map a language to its name in C++ code, to write it into the generated tests.
+//  Map a language to its name in C++ code, to write it into the generated tests.
 static const std::map<Language, std::string> LANGUAGE_TO_CPP_NAME{
     {Language::Japanese,            "Language::Japanese"},
     {Language::English,             "Language::English"},
@@ -232,7 +232,7 @@ void TestDatabaseGenerator::program(
             const int dex_number = summary_reader.read_national_dex(env.console, image);
             const int original_trainer_id = summary_reader.read_original_trainer_id(env.console, image);
             const std::string language_of_origin = summary_reader.read_language_of_origin(image);
-            // The tag is empty if the screenshot shows another screen. Use English then.
+            //  The tag is empty if the screenshot shows another screen. Use English then.
             const auto language_iter = LANGUAGE_TAG_TO_LANGUAGE.find(language_of_origin);
             const Language trainer_name_language = language_iter != LANGUAGE_TAG_TO_LANGUAGE.end()
                 ? language_iter->second

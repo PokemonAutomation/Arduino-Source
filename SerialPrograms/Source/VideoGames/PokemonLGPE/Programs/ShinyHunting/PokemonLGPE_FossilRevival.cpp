@@ -94,10 +94,10 @@ FossilRevival::FossilRevival()
 
 void FossilRevival::run_revives(SingleSwitchProgramEnvironment& env, JoyconContext& context){
     FossilRevival_Descriptor::Stats& stats = env.current_stats<FossilRevival_Descriptor::Stats>();
-    //Press A to get to selection
+    //  Press A to get to selection
     env.log_info("Starting dialog.");
     pbf_press_button(context, BUTTON_A, 100ms, 800ms);
-    pbf_wait(context, 1000ms); //Wait for scientist to turn and face player
+    pbf_wait(context, 1000ms); //  Wait for scientist to turn and face player
     context.wait_for_all_requests();
     pbf_press_button(context, BUTTON_A, 100ms, 500ms);
     pbf_press_button(context, BUTTON_A, 100ms, 500ms);
@@ -108,14 +108,14 @@ void FossilRevival::run_revives(SingleSwitchProgramEnvironment& env, JoyconConte
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
 
-    //Select fossil slot
+    //  Select fossil slot
     env.log_info("Selecting fossil.");
     for (uint16_t c = 0; c < (uint16_t)SLOT.current_value(); c++){
         pbf_move_joystick(context, {0, -1}, 100ms, 200ms);
     }
     context.wait_for_all_requests();
 
-    //Mash A until revival over
+    //  Mash A until revival over
     BlackScreenOverWatcher revival_over(COLOR_RED);
     int ret = run_until<JoyconContext>(
         env.console, context,
@@ -161,7 +161,7 @@ void FossilRevival::run_revives(SingleSwitchProgramEnvironment& env, JoyconConte
         env.log_info("Summary closed/Pokemon tucked away in box/team.");
     }
 
-    //Close out come back soon text.
+    //  Close out come back soon text.
     pbf_mash_button(context, BUTTON_B, 1000ms);
     context.wait_for_all_requests();
 }
@@ -186,7 +186,7 @@ void FossilRevival::program(SingleSwitchProgramEnvironment& env, CancellableScop
 
     bool shiny_found = false;
     while (!shiny_found){
-        //Run revives
+        //  Run revives
         for (uint32_t i = 0; i < NUM_REVIVALS; i++){
             env.log_info("Running trade.");
             run_revives(env, context);
@@ -201,30 +201,30 @@ void FossilRevival::program(SingleSwitchProgramEnvironment& env, CancellableScop
             "Done reviving. Checking boxes."
         );
 
-        //Wait a bit.
+        //  Wait a bit.
         pbf_wait(context, 2500ms);
         context.wait_for_all_requests();
 
-        //Open menu, open party, open boxes
+        //  Open menu, open party, open boxes
         env.log_info("Opening boxes.");
         pbf_press_button(context, BUTTON_X, 200ms, 500ms);
         pbf_press_button(context, BUTTON_A, 200ms, 1500ms);
         pbf_press_button(context, BUTTON_Y, 200ms, 2000ms);
         context.wait_for_all_requests();
 
-        //Sort by order caught
+        //  Sort by order caught
         env.log_info("Sorting by order caught.");
         pbf_press_button(context, BUTTON_Y, 200ms, 1000ms);
         pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
         pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
         context.wait_for_all_requests();
 
-        //Press left to go to last (most recent) Pokemon
+        //  Press left to go to last (most recent) Pokemon
         env.log_info("Opening summary of most recent Pokemon.");
         pbf_move_joystick(context, {-1, 0}, 100ms, 100ms);
         context.wait_for_all_requests();
 
-        //View summary - it takes a moment to load
+        //  View summary - it takes a moment to load
         pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
         pbf_move_joystick(context, {0, -1}, 100ms, 100ms);
         pbf_move_joystick(context, {0, -1}, 100ms, 100ms);
@@ -234,7 +234,7 @@ void FossilRevival::program(SingleSwitchProgramEnvironment& env, CancellableScop
         pbf_wait(context, 5000ms);
         context.wait_for_all_requests();
 
-        //Now check for shinies. Check everything that was traded.
+        //  Now check for shinies. Check everything that was traded.
         env.log_info("Checking received Pokemon.");
         for (uint32_t i = 0; i < NUM_REVIVALS; i++){
             VideoSnapshot screen = env.console.video().snapshot();
@@ -248,7 +248,7 @@ void FossilRevival::program(SingleSwitchProgramEnvironment& env, CancellableScop
                 send_program_notification(env, NOTIFICATION_SHINY, COLOR_YELLOW, "Shiny found!", {}, "", screen, true);
                 shiny_found = true;
 
-                //Back out to menu and favorite the shiny.
+                //  Back out to menu and favorite the shiny.
                 env.log_info("Favoriting shiny.");
                 pbf_press_button(context, BUTTON_B, 200ms, 5000ms);
                 pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
@@ -259,7 +259,7 @@ void FossilRevival::program(SingleSwitchProgramEnvironment& env, CancellableScop
                 pbf_press_button(context, BUTTON_A, 200ms, 800ms);
                 pbf_press_button(context, BUTTON_B, 200ms, 800ms);
 
-                //Go into summary again
+                //  Go into summary again
                 env.log_info("Navigating back into summary.");
                 pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
                 pbf_move_joystick(context, {0, -1}, 100ms, 100ms);
@@ -272,7 +272,7 @@ void FossilRevival::program(SingleSwitchProgramEnvironment& env, CancellableScop
                 env.log_info("Not shiny.");
             }
 
-            //Move left, check next.
+            //  Move left, check next.
             pbf_move_joystick(context, {-1, 0}, 100ms, 100ms);
             pbf_press_button(context, BUTTON_X, 0ms, 1000ms);
             context.wait_for_all_requests();

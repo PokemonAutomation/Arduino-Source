@@ -116,7 +116,7 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
             return true;
         });
 
-        //Pressing A opens the bag so the screen goes black
+        //  Pressing A opens the bag so the screen goes black
         env.log_info("Opening bag and selecting starter.");
         BlackScreenOverWatcher bag_opened(COLOR_RED);
         int ret = run_until<ProControllerContext>(
@@ -147,11 +147,11 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
         switch (TARGET){
         case Target::treecko:
             env.log_debug("Treecko selected. Moving left.");
-            pbf_press_dpad(context, DPAD_LEFT, 120ms, 100ms); //Double up in case
-            pbf_press_dpad(context, DPAD_LEFT, 120ms, 100ms); //of dropped press
+            pbf_press_dpad(context, DPAD_LEFT, 120ms, 100ms); //  Double up in case
+            pbf_press_dpad(context, DPAD_LEFT, 120ms, 100ms); //  of dropped press
             break;
         case Target::torchic:
-            //Default cursor position, do nothing.
+            //  Default cursor position, do nothing.
             env.log_debug("Torchic selected. Do not move cursor.");
             break;
         case Target::mudkip:
@@ -171,7 +171,7 @@ void AudioStarterReset::program(SingleSwitchProgramEnvironment& env, ProControll
             break;
         }
 
-        //Mash A to select starter. Stop once black screen is detected to start listening for shiny pooch.
+        //  Mash A to select starter. Stop once black screen is detected to start listening for shiny pooch.
         BlackScreenWatcher starter_battle_start(COLOR_RED);
         int ret3 = run_until<ProControllerContext>(
             env.console, context,

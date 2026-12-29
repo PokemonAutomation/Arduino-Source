@@ -15,7 +15,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonHome{
 
-// These locations are the same for both Box View and Page View.
+//  These locations are the same for both Box View and Page View.
 inline const ImageFloatBox STORAGE_HEADER_STRIP(0.17, 0.083, 0.16, 0.004);
 inline const ImageFloatBox STORAGE_PLUS_BUTTON(0.100, 0.940, 0.107, 0.057);
 inline const ImageFloatBox STORAGE_CANCEL_BUTTON(0.100, 0.956, 0.107, 0.041);
@@ -32,7 +32,7 @@ inline StorageViewHeader classify_storage_header(const ImageViewRGB32& screen){
         return StorageViewHeader::Unknown;
     }
     const FloatPixel color = image_average(header);
-    // Both headers are teal. Page View has a stronger blue channel.
+    //  Both headers are teal. Page View has a stronger blue channel.
     if (color.g <= color.r + 80){
         return StorageViewHeader::Unknown;
     }

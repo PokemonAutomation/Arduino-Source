@@ -21,8 +21,8 @@ namespace PokemonPokopia{
 
 namespace{
 
-// Get the box for each PC menu item
-// Palette Town has an extra "Appraise" box which skews the layout of the bottom row
+//  Get the box for each PC menu item
+//  Palette Town has an extra "Appraise" box which skews the layout of the bottom row
 ImageFloatBox get_pc_menu_option_box(PCMenuOption option, bool is_palette_town=false){
     switch (option){
     case PCMenuOption::CHALLENGES:
@@ -83,8 +83,8 @@ std::vector<ImageFloatBox> get_shop_daily_item_selection_boxes(){
     return boxes;
 }
 
-// Interact when the A button prompt appears
-// Watches for the A button prompt and wait for it to clear
+//  Interact when the A button prompt appears
+//  Watches for the A button prompt and wait for it to clear
 bool interact_button_a_prompt(ConsoleHandle& console, ProControllerContext& context){
     ButtonWatcher button_a(
         COLOR_GREEN, ButtonType::ButtonA,
@@ -118,8 +118,8 @@ bool interact_button_a_prompt(ConsoleHandle& console, ProControllerContext& cont
     return false;
 }
 
-// Wait for PC to be open by watching for selectors
-// Return status depending on what menu is first opened
+//  Wait for PC to be open by watching for selectors
+//  Return status depending on what menu is first opened
 PCOpenStatus wait_for_pc_open(ConsoleHandle& console, ProControllerContext& context){
     SelectionArrowWatcher challenges_selector(
         COLOR_YELLOW, &console.overlay(),
@@ -132,7 +132,7 @@ PCOpenStatus wait_for_pc_open(ConsoleHandle& console, ProControllerContext& cont
         ADD_STAMP_BOX
     );
     BlueDialogWatcher stamp_redeem_dialog(COLOR_YELLOW);
-    // TODO: Handle environment change menu
+    //  TODO: Handle environment change menu
 
     int ret = wait_until(
         console, context,
@@ -159,8 +159,8 @@ PCOpenStatus wait_for_pc_open(ConsoleHandle& console, ProControllerContext& cont
     }
 }
 
-// Check if the row the selector is currently on is the same as the target row
-// The Challenges and Shop menu options are fixed on the top row so check those
+//  Check if the row the selector is currently on is the same as the target row
+//  The Challenges and Shop menu options are fixed on the top row so check those
 bool is_current_selector_on_target_row(ConsoleHandle& console, bool target_is_on_top_row){
     SelectionArrowDetector challenges_selector(
         COLOR_YELLOW, &console.overlay(),
@@ -182,7 +182,7 @@ bool is_current_selector_on_target_row(ConsoleHandle& console, bool target_is_on
     return false;
 }
 
-// Move the selector to the right row if it isn't already there
+//  Move the selector to the right row if it isn't already there
 bool set_selector_on_target_row(ConsoleHandle& console, ProControllerContext& context, bool target_is_on_top_row){
     WallClock deadline = current_time() + 30s;
     while (current_time() < deadline){
@@ -200,8 +200,8 @@ bool set_selector_on_target_row(ConsoleHandle& console, ProControllerContext& co
     return false;
 }
 
-// Helper to move the selector within the current row until the target is hovered
-// Check for both possible locations for palette town and everywhere else
+//  Helper to move the selector within the current row until the target is hovered
+//  Check for both possible locations for palette town and everywhere else
 bool set_selector_on_target_within_row_routine(ConsoleHandle& console, ProControllerContext& context, PCMenuOption target){
     SelectionArrowWatcher target_selector(
         COLOR_YELLOW, &console.overlay(),
@@ -235,7 +235,7 @@ bool set_selector_on_target_within_row_routine(ConsoleHandle& console, ProContro
     return false;
 }
 
-// Move the selector within the current row until the target is hovered
+//  Move the selector within the current row until the target is hovered
 bool set_selector_on_target_within_row(ConsoleHandle& console, ProControllerContext& context, PCMenuOption target){
     WallClock deadline = current_time() + 30s;
     while (current_time() < deadline){
@@ -251,8 +251,8 @@ bool set_selector_on_target_within_row(ConsoleHandle& console, ProControllerCont
     return false;
 }
 
-// Move the selector to hover the menu option specified by the target_selector
-// Move vertically to the right row, then horizontally to the right option within the row
+//  Move the selector to hover the menu option specified by the target_selector
+//  Move vertically to the right row, then horizontally to the right option within the row
 bool set_menu_option(ConsoleHandle& console, ProControllerContext& context, PCMenuOption option){
     bool target_is_on_top_row = (option == PCMenuOption::CHALLENGES || option == PCMenuOption::SHOP);
 
@@ -268,7 +268,7 @@ bool set_menu_option(ConsoleHandle& console, ProControllerContext& context, PCMe
     return false;
 }
 
-// Get the index of the selector in a list of image box locations
+//  Get the index of the selector in a list of image box locations
 int get_current_selector_index(ConsoleHandle& console, const std::vector<ImageFloatBox>& option_boxes, SelectionArrowType arrow_type){
     std::vector<std::unique_ptr<SelectionArrowDetector>> selectors;
     for (const ImageFloatBox& box : option_boxes){
@@ -292,7 +292,7 @@ int get_current_selector_index(ConsoleHandle& console, const std::vector<ImageFl
     return -1;
 }
 
-// Move the selector to the target index in a list of options
+//  Move the selector to the target index in a list of options
 bool generic_navigate_to_target_routine(
     ConsoleHandle& console, 
     ProControllerContext& context, 
@@ -335,7 +335,7 @@ bool generic_navigate_to_target_routine(
     return false;
 }
 
-// Move the selector to the target index in a list of options and confirm it is there
+//  Move the selector to the target index in a list of options and confirm it is there
 bool generic_navigate_to_target(
     ConsoleHandle& console, 
     ProControllerContext& context, 
@@ -359,9 +359,9 @@ bool generic_navigate_to_target(
     return false;
 }
 
-} // Namespace
+} //  Namespace
 
-// Top-level functions
+//  Top-level functions
 
 void wait_for_overworld(ConsoleHandle& console, ProControllerContext& context){
     OverworldWatcher overworld_watcher(
@@ -421,13 +421,13 @@ std::vector<ImageFloatBox> get_generic_options_boxes(size_t option_count){
 }
 
 void access_pc_from_overworld(ConsoleHandle& console, ProControllerContext& context, bool stop_on_stamp_card){
-    // Mash out of any possible event dialogs
+    //  Mash out of any possible event dialogs
     mash_until_overworld(console, context);
 
-    // Need to physically face PC for PC open prompt
+    //  Need to physically face PC for PC open prompt
     ButtonWatcher button_a_watcher(
         COLOR_RED, ButtonType::ButtonA, 
-        {0.250000, 0.000000, 0.500000, 1.000000}, // Button A can fall in a fairly large area
+        {0.250000, 0.000000, 0.500000, 1.000000}, //  Button A can fall in a fairly large area
         &console.overlay()
     );
     SelectionArrowWatcher challenges_watcher(
@@ -442,17 +442,17 @@ void access_pc_from_overworld(ConsoleHandle& console, ProControllerContext& cont
     );
     WallClock deadline;
 
-    // Wandering Pokemon can trigger the same prompt, retry a few times
+    //  Wandering Pokemon can trigger the same prompt, retry a few times
     for (int i = 0; i < 5; i++){
         int ret = run_until<ProControllerContext>(
             console, context,
             [&](ProControllerContext& context){
                 pbf_move_left_joystick(context, {0, +0.8}, 25ms, 1000ms);
-                pbf_move_left_joystick(context, {0, -0.8}, 25ms, 240ms); // return position
+                pbf_move_left_joystick(context, {0, -0.8}, 25ms, 240ms); //  return position
                 pbf_move_left_joystick(context, {+0.8, 0}, 25ms, 1000ms);
-                pbf_move_left_joystick(context, {-0.8, 0}, 25ms, 240ms); // return position
+                pbf_move_left_joystick(context, {-0.8, 0}, 25ms, 240ms); //  return position
                 pbf_move_left_joystick(context, {-0.8, 0}, 25ms, 1000ms);
-                pbf_move_left_joystick(context, {+0.8, 0}, 25ms, 240ms); // return position
+                pbf_move_left_joystick(context, {+0.8, 0}, 25ms, 240ms); //  return position
             },
             {button_a_watcher}
         );
@@ -470,7 +470,7 @@ void access_pc_from_overworld(ConsoleHandle& console, ProControllerContext& cont
                     if (stop_on_stamp_card){
                         return;
                     }
-                    // Go one level up until challenges menu on main menu is seen
+                    //  Go one level up until challenges menu on main menu is seen
                     ret = run_until<ProControllerContext>(
                         console, context,
                         [&](ProControllerContext& context){
@@ -490,7 +490,7 @@ void access_pc_from_overworld(ConsoleHandle& console, ProControllerContext& cont
                     }
                 case PCOpenStatus::STAMP_REDEEM:
                     console.log("Opened stamp redeem prompt instead of main PC menu");
-                    // Redeem stamps
+                    //  Redeem stamps
                     deadline = current_time() + 60s;
                     while (current_time() < deadline){
                         context.wait_for_all_requests();
@@ -521,14 +521,14 @@ void access_pc_from_overworld(ConsoleHandle& console, ProControllerContext& cont
                         pbf_press_button(context, BUTTON_B, 160ms, 240ms);
                     }
                     break;
-                // Not sure how to handle this case, can't test it. Attempt to back out and try again for now
-                // Currently not being detected
+                //  Not sure how to handle this case, can't test it. Attempt to back out and try again for now
+                //  Currently not being detected
                 case PCOpenStatus::ENVIRONMENT_CHANGE:
                     console.log("Environment change detected");
                     pbf_mash_button(context, BUTTON_B, 15s);
                     break;
                 case PCOpenStatus::FAILURE:
-                    console.log("Failed to open PC"); // Likely stuck talking to a wandering Pokemon
+                    console.log("Failed to open PC"); //  Likely stuck talking to a wandering Pokemon
                     pbf_mash_button(context, BUTTON_B, 15s);
                     continue;
                 default:
@@ -613,7 +613,7 @@ void open_menu_option(ConsoleHandle& console, ProControllerContext& context, PCM
             }
         }
         else{
-            console.log("PC Menu option opened"); // For subsequent menus without selectors
+            console.log("PC Menu option opened"); //  For subsequent menus without selectors
             return;
         }
     }
@@ -776,7 +776,7 @@ Stamp get_stamp(
         stamp_box,
         &console.overlay()
     );
-    for (int i = 0; i < 5; i++){ // Take 5 samples to account for glint
+    for (int i = 0; i < 5; i++){ //  Take 5 samples to account for glint
         VideoSnapshot screen = console.video().snapshot();
         if (mew_stamp_detector.detect(screen)){
             console.log("Detected Mew Stamp");

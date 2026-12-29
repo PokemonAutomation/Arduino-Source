@@ -26,7 +26,7 @@ namespace PokemonRSE{
 
 
 PokenavDialogDetector::PokenavDialogDetector(Color color)
-    : m_dialog_border_box(0.04, 0.717, 0.926425, 0.002033) //Very narrow, not many places to detect
+    : m_dialog_border_box(0.04, 0.717, 0.926425, 0.002033) //  Very narrow, not many places to detect
     , m_dialog_main_box(0.039784, 0.759311, 0.039008, 0.010672)
 {}
 void PokenavDialogDetector::make_overlays(VideoOverlaySet& items) const{
@@ -40,7 +40,7 @@ bool PokenavDialogDetector::detect(const ImageViewRGB32& screen){
     ImageViewRGB32 dialog_border_image = extract_box_reference(game_screen, m_dialog_border_box);
     ImageViewRGB32 dialog_main_image = extract_box_reference(game_screen, m_dialog_main_box);
 
-    if (is_solid(dialog_border_image, { 0.20498, 0.45, 0.3448 }, 0.25, 20) //mint green 107, 235, 180
+    if (is_solid(dialog_border_image, { 0.20498, 0.45, 0.3448 }, 0.25, 20) //  mint green 107, 235, 180
         && is_white(dialog_main_image)
     ){
         return true;
@@ -54,7 +54,7 @@ DialogDetector::DialogDetector(Color color)
     , m_inner_box(0.044217, 0.756643, 0.007092, 0.17875)
 
     , m_side_box_jpn(0.067267, 0.763312, 0.018618, 0.170746)
-    , m_inner_box_jpn(0.114254, 0.771316, 0.007092, 0.161409) //white
+    , m_inner_box_jpn(0.114254, 0.771316, 0.007092, 0.161409) //  white
 {}
 void DialogDetector::make_overlays(VideoOverlaySet& items) const{
     const BoxOption& GAME_BOX = GameSettings::instance().GAME_BOX;
@@ -77,8 +77,8 @@ bool DialogDetector::detect(const ImageViewRGB32& screen){
         && is_white(dialog_top_image))
         ||
         (is_white(dialog_inner_image_jpn)
-        && (is_solid(dialog_side_image_jpn, { 0.2300556, 0.34508, 0.42486 }, 0.25, 20) //RS - blue - 124 186 229
-            || is_solid(dialog_side_image_jpn, { 0.0025575, 0.516624, 0.4808184 }, 0.25, 20))) //E - green - 1 202 188
+        && (is_solid(dialog_side_image_jpn, { 0.2300556, 0.34508, 0.42486 }, 0.25, 20) //  RS - blue - 124 186 229
+            || is_solid(dialog_side_image_jpn, { 0.0025575, 0.516624, 0.4808184 }, 0.25, 20))) //  E - green - 1 202 188
     ){
         return true;
     }
@@ -117,7 +117,7 @@ bool AdvanceDialogDetector::detect(const ImageViewRGB32& screen){
 
     const bool replace_color_within_range = false;
 
-    //Filter out background
+    //  Filter out background
     ImageRGB32 filtered_region = filter_rgb32_range(
         extract_box_reference(game_screen, m_dialog_box),
         combine_rgb(164, 0, 0), combine_rgb(255, 114, 87), Color(0), replace_color_within_range
@@ -131,7 +131,7 @@ bool AdvanceDialogDetector::detect(const ImageViewRGB32& screen){
     cout << stats.average.b << endl;
     */
 
-    //japanese
+    //  japanese
     ImageRGB32 filtered_region_jpn = filter_rgb32_range(
         extract_box_reference(game_screen, m_dialog_jpn_box),
         combine_rgb(164, 0, 0), combine_rgb(255, 114, 87), Color(0), replace_color_within_range
@@ -144,8 +144,8 @@ bool AdvanceDialogDetector::detect(const ImageViewRGB32& screen){
         && (stats.average.r > stats.average.g + 180))
         ||
         (is_white(dialog_inner_image_jpn)
-        && (is_solid(dialog_side_image_jpn, { 0.2300556, 0.34508, 0.42486 }, 0.25, 20) //RS - blue - 124 186 229
-            || is_solid(dialog_side_image_jpn, { 0.0025575, 0.516624, 0.4808184 }, 0.25, 20)) //E - green - 1 202 188
+        && (is_solid(dialog_side_image_jpn, { 0.2300556, 0.34508, 0.42486 }, 0.25, 20) //  RS - blue - 124 186 229
+            || is_solid(dialog_side_image_jpn, { 0.0025575, 0.516624, 0.4808184 }, 0.25, 20)) //  E - green - 1 202 188
         && (stats2.average.r > stats2.average.b + 180)
         && (stats2.average.r > stats2.average.g + 180))
     ){
@@ -161,7 +161,7 @@ SelectionDialogDetector::SelectionDialogDetector(Color color)
     , m_inner_box(0.044217, 0.756643, 0.007092, 0.17875)
 
     , m_side_box_jpn(0.067267, 0.763312, 0.018618, 0.170746)
-    , m_inner_box_jpn(0.114254, 0.771316, 0.007092, 0.161409) //white
+    , m_inner_box_jpn(0.114254, 0.771316, 0.007092, 0.161409) //  white
 
     , m_yes_box(0.85, 0.46, 0.007, 0.069)
     , m_no_box(0.85, 0.57, 0.007, 0.069)
@@ -193,8 +193,8 @@ bool SelectionDialogDetector::detect(const ImageViewRGB32& screen){
         && ((is_white(dialog_inner_image) && is_white(dialog_top_image))
             ||
             (is_white(dialog_inner_image_jpn)
-            && (is_solid(dialog_side_image_jpn, { 0.2300556, 0.34508, 0.42486 }, 0.25, 20) //RS - blue - 124 186 229
-                || is_solid(dialog_side_image_jpn, { 0.0025575, 0.516624, 0.4808184 }, 0.25, 20)))) //E - green - 1 202 188
+            && (is_solid(dialog_side_image_jpn, { 0.2300556, 0.34508, 0.42486 }, 0.25, 20) //  RS - blue - 124 186 229
+                || is_solid(dialog_side_image_jpn, { 0.0025575, 0.516624, 0.4808184 }, 0.25, 20)))) //  E - green - 1 202 188
     ){
         return true;
     }
@@ -219,13 +219,13 @@ static std::vector<SlotCandidate> confirm_candidates(ConfirmSlot slot, ConfirmPo
     case ConfirmPosition::STARTER:
         return {
             { 0.79, 0.45 + offset, SelectionIndicator::ARROW  },
-            { 0.725, 0.397 + offset, SelectionIndicator::ARROW  }, // jpn rs
+            { 0.725, 0.397 + offset, SelectionIndicator::ARROW  }, //  jpn rs
             { 0.72, 0.405 + offset, SelectionIndicator::BORDER }
         };
     case ConfirmPosition::MART:
         return {
             { 0.69, 0.45 + offset, SelectionIndicator::ARROW  },
-            { 0.255, 0.45 + offset, SelectionIndicator::ARROW  }, // jpn rs
+            { 0.255, 0.45 + offset, SelectionIndicator::ARROW  }, //  jpn rs
             { 0.25, 0.458 + offset, SelectionIndicator::BORDER }
         };
     case ConfirmPosition::TOP_LEFT:
@@ -273,7 +273,7 @@ private:
 };
 
 void add_tests_SelectionDialogDetector(UnitTestDatabase& database){
-    // Switch 1/2
+    //  Switch 1/2
     
     /*
     // Original GBA resolution; {0.0, 0.0, 1.0, 1.0}
@@ -319,7 +319,7 @@ private:
 };
 
 void add_tests_ConfirmSlotDetector(UnitTestDatabase& database){
-    // Switch 1/2
+    //  Switch 1/2
 
     /*
     // Original GBA resolution {0.0, 0.0, 1.0, 1.0}

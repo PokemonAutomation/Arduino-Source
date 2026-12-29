@@ -36,13 +36,13 @@ bool LoadMenuDetector::detect(const ImageViewRGB32& screen){
     ImageViewRGB32 left_image = extract_box_reference(game_screen, m_left_box);
     ImageViewRGB32 save_image = extract_box_reference(game_screen, m_save_box);
 
-    //Ruby and Sapphire
-    if ((is_solid(right_image, { 0.254, 0.274576, 0.471186 }, 0.25, 2) //75, 81, 139
+    //  Ruby and Sapphire
+    if ((is_solid(right_image, { 0.254, 0.274576, 0.471186 }, 0.25, 2) //  75, 81, 139
         && is_solid(left_image, { 0.254, 0.274576, 0.471186 }, 0.25, 2)
-        && is_white(save_image)) //white
+        && is_white(save_image)) //  white
         ||
-        (is_solid(right_image, { 0.259259, 0.27037, 0.47037 }, 0.25, 2) //Emerald
-         && is_solid(right_image, { 0.259259, 0.27037, 0.47037 }, 0.25, 2) //140, 146, 254
+        (is_solid(right_image, { 0.259259, 0.27037, 0.47037 }, 0.25, 2) //  Emerald
+         && is_solid(right_image, { 0.259259, 0.27037, 0.47037 }, 0.25, 2) //  140, 146, 254
          && is_white(save_image)
         )
     ){

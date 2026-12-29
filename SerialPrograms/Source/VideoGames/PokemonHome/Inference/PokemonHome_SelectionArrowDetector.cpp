@@ -62,7 +62,7 @@ const auto& arrow_styles(){
     return styles;
 }
 
-// Arrows have a slightly different starting Y compared to the hand.
+//  Arrows have a slightly different starting Y compared to the hand.
 std::optional<BoxSelection> grid_selection_at(
     const ImageFloatBox& cursor, double first_row_y, BoxSelectionMode mode
 ){
@@ -84,7 +84,7 @@ std::optional<BoxSelection> grid_selection_at(
 }
 
 std::optional<BoxSelection> selection_at(const ImageFloatBox& arrow, const ArrowStyle& style){
-    // Right arrows are used for buttons outside the grid.
+    //  Right arrows are used for buttons outside the grid.
     if (style.down){
         constexpr double FIRST_COLUMN_Y = 0.16;
         return grid_selection_at(arrow, FIRST_COLUMN_Y, style.mode);
@@ -107,7 +107,7 @@ std::optional<BoxSelection> selection_at(const ImageFloatBox& arrow, const Arrow
 }
 
 std::optional<BoxSelectionMode> hand_selection_mode(const ImageViewRGB32& screen){
-    // The hand is white in every mode. The active toolbar icon has a colored border.
+    //  The hand is white in every mode. The active toolbar icon has a colored border.
     const FloatPixel color = image_average(extract_box_reference(screen, MODE_ICON_BORDER));
     if (color.r > 170 && color.g < 120 && color.b < 120){
         return BoxSelectionMode::Normal;
@@ -151,7 +151,7 @@ std::optional<BoxSelection> detect_hand(
                 return false;
             }
 
-            // Verify black pixels at the wrist. Ensuring we don't detect a blob of white pixels.
+            //  Verify black pixels at the wrist. Ensuring we don't detect a blob of white pixels.
             const ImageFloatBox wrist_outline(
                 hand.x + hand.width * 0.4, hand.y - hand.height * 0.065,
                 hand.width * 0.2, hand.height * 0.04

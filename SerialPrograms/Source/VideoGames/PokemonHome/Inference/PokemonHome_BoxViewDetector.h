@@ -23,7 +23,7 @@ public:
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
     virtual bool detect(const ImageViewRGB32& screen) override{ return detect(screen, false); }
-    // Match the footer prompt for the given held state.
+    //  Match the footer prompt for the given held state.
     bool detect(const ImageViewRGB32& screen, bool holding_pokemon);
     virtual void reset_state() override{
         m_button_plus_detector.reset_state();

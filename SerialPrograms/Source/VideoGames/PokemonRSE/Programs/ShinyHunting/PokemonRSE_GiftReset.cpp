@@ -143,11 +143,11 @@ void GiftReset::obtain_pokemon(SingleSwitchProgramEnvironment& env, ProControlle
             env.log_debug("Detected Selection Dialog. Pressing A.");
             if (!seen_selection_arrow){
 
-                if (TARGET == Target::beldum){ //two yes/no boxes, castform and fossils???
+                if (TARGET == Target::beldum){ //  two yes/no boxes, castform and fossils???
                     env.log_debug("First selection box detected. YES to obtain.");
                     seen_selection_arrow = true;
                     pbf_press_button(context, BUTTON_A, 320ms, 640ms);
-                }else{ //fossils
+                }else{ //  fossils
                     env.log_debug("Selection box detected. NO to nickname.");
                     pbf_press_button(context, BUTTON_B, 320ms, 640ms);
                     context.wait_for_all_requests();
@@ -171,7 +171,7 @@ void GiftReset::obtain_pokemon(SingleSwitchProgramEnvironment& env, ProControlle
                 env.console
             );
         }
-        //Small wait for dialog boxes
+        //  Small wait for dialog boxes
         //pbf_wait(context, 500ms);
         //context.wait_for_all_requests();
     }
@@ -182,8 +182,8 @@ void GiftReset::obtain_fossils(SingleSwitchProgramEnvironment& env, ProControlle
     env.log_info("Obtaining Fossil.");
     pbf_press_button(context, BUTTON_A, 320ms, 640ms);
 
-    //At least 6 lines of dialog/No to nickname for fossils
-    //This takes care of the entire conversion+nickname+exit dialog
+    //  At least 6 lines of dialog/No to nickname for fossils
+    //  This takes care of the entire conversion+nickname+exit dialog
     int limit = 10;
     for (int i = 0; i < limit; i++){
         pbf_press_button(context, BUTTON_B, 320ms, 640ms);
@@ -239,7 +239,7 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
     }
     */
 
-    //Open party menu
+    //  Open party menu
     PartyMenuWatcher blk1(COLOR_RED);
 
     int pm = run_until<ProControllerContext>(
@@ -263,12 +263,12 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
         return false;
     }
 
-    //Press up twice to get to the last slot
+    //  Press up twice to get to the last slot
     PartySlotWatcher last_slot(COLOR_RED, PartySlot::SIX);
     int ps = run_until<ProControllerContext>(
         env.console, context,
         [](ProControllerContext& context){
-            for (int i = 0; i < 15; i++){ //Enough to cycle through 6pty+cxl twice
+            for (int i = 0; i < 15; i++){ //  Enough to cycle through 6pty+cxl twice
                 pbf_wait(context, 320ms);
                 context.wait_for_all_requests();
                 pbf_press_dpad(context, DPAD_UP, 320ms, 320ms);
@@ -288,7 +288,7 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
         return false;
     }
 
-    //Two presses to open summary
+    //  Two presses to open summary
     BlackScreenOverWatcher blk2(COLOR_RED);
     int sm = run_until<ProControllerContext>(
         env.console, context,
@@ -311,7 +311,7 @@ bool GiftReset::try_open_summary(SingleSwitchProgramEnvironment& env, ProControl
         return false;
     }
 
-    //Double check that we are on summary
+    //  Double check that we are on summary
     SummaryWatcher sum1(COLOR_RED);
     int sm1 = wait_until(
         env.console, context,

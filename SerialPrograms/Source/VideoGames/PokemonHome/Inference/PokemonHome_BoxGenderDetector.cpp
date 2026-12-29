@@ -34,7 +34,7 @@ void BoxGenderDetector::make_overlays(VideoOverlaySet& items){
 Pokemon::StatsHuntGenderFilter BoxGenderDetector::detect(const ImageViewRGB32& screen){
     const auto region = extract_box_reference(screen, GENDER_BOX);
 
-    // Retain only red pixels from region
+    //  Retain only red pixels from region
     const bool replace_color_within_range = false;
     const ImageRGB32 red_region = filter_rgb32_range(
         region,
@@ -42,7 +42,7 @@ Pokemon::StatsHuntGenderFilter BoxGenderDetector::detect(const ImageViewRGB32& s
     );
     const size_t num_red_pixels = image_stats(red_region).count;
 
-    // Retain only blue pixels from region
+    //  Retain only blue pixels from region
     const ImageRGB32 blue_region = filter_rgb32_range(
         region,
         combine_rgb(0, 0, 150), combine_rgb(100, 100, 255), Color(0), replace_color_within_range

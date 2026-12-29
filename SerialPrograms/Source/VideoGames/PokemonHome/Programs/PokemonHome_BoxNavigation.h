@@ -24,7 +24,7 @@ namespace PokemonHome{
 
 inline constexpr size_t MAX_HOME_BOXES = 300;
 
-// Scan a consecutive range of HOME boxes. The starting box index is zero-based.
+//  Scan a consecutive range of HOME boxes. The starting box index is zero-based.
 std::vector<std::optional<Pokemon::CollectedPokemonInfo>> scan_box_range(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     size_t first_box, size_t box_count,
@@ -37,7 +37,7 @@ struct BoxSortRange{
     const std::vector<std::optional<Pokemon::CollectedPokemonInfo>>& expected;
 };
 
-// Rescan all ranges and report every mismatched slot before throwing.
+//  Rescan all ranges and report every mismatched slot before throwing.
 void verify_box_sort(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     std::initializer_list<BoxSortRange> ranges,
@@ -45,7 +45,7 @@ void verify_box_sort(
     Language ot_name_language, Language home_language
 );
 
-// Read the current summary screen and assign various pokemon info into cur_pokemon_info
+//  Read the current summary screen and assign various pokemon info into cur_pokemon_info
 void read_summary_screen(
     SingleSwitchProgramEnvironment& env,
     Pokemon::CollectedPokemonInfo& cur_pokemon_info,
@@ -58,7 +58,7 @@ void print_boxes_data(
     SingleSwitchProgramEnvironment& env
 );
 
-// Backout of any menus to the box view.
+//  Backout of any menus to the box view.
 void exit_menus(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
 void switch_selection_mode(SingleSwitchProgramEnvironment& env, ProControllerContext& context, BoxSelectionMode desired_mode);

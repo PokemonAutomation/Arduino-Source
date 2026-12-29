@@ -20,9 +20,9 @@ using Pokemon::ORIGIN_MARK_SLUGS;
 
 namespace{
 
-// Load the silhouettes of all origin marks from RESOURCE_PATH()/PokemonHome/OriginMarks/.
-// In these images, the mark is opaque and the background is transparent.
-// Throws FileException if an image can't be read.
+//  Load the silhouettes of all origin marks from RESOURCE_PATH()/PokemonHome/OriginMarks/.
+//  In these images, the mark is opaque and the background is transparent.
+//  Throws FileException if an image can't be read.
 ImageMatch::SilhouetteDictionaryMatcher make_origin_mark_matcher(){
     const std::map<OriginMark, std::string> origin_mark_to_filename{
         {OriginMark::KALOS, "kalos.png"},
@@ -48,7 +48,7 @@ ImageMatch::SilhouetteDictionaryMatcher make_origin_mark_matcher(){
     return matcher;
 }
 
-// Return the matcher from `make_origin_mark_matcher()`. The images are loaded only once.
+//  Return the matcher from `make_origin_mark_matcher()`. The images are loaded only once.
 const ImageMatch::SilhouetteDictionaryMatcher& ORIGIN_MARK_MATCHER(){
     static const ImageMatch::SilhouetteDictionaryMatcher matcher = make_origin_mark_matcher();
     return matcher;
@@ -67,18 +67,18 @@ void OriginMarkReader::make_overlays(VideoOverlaySet& items) const{
     items.add(m_color, m_box);
 }
 
-// All origin marks are dark gray shapes on a light background. So the reader keeps only
-// the dark pixels and returns the mark whose silhouette is the closest to their shape.
+//  All origin marks are dark gray shapes on a light background. So the reader keeps only
+//  the dark pixels and returns the mark whose silhouette is the closest to their shape.
 OriginMark OriginMarkReader::read_mark(const ImageViewRGB32& original_screen){
-    // On all measured capture cards, the mark's gray is 80 to 110 and the green channel of
-    // the background is at least 190. This is in between.
+    //  On all measured capture cards, the mark's gray is 80 to 110 and the green channel of
+    //  the background is at least 190. This is in between.
     const uint32_t MAX_MARK_COLOR = combine_rgb(140, 140, 140);
-    // The right mark scores below this. A solid dark block scores at least 280.
+    //  The right mark scores below this. A solid dark block scores at least 280.
     const double MAX_RMSD = 270;
 
     m_last_detected_box.reset();
 
-    // Make the background transparent.
+    //  Make the background transparent.
     const ImageRGB32 mark_image = filter_rgb32_range(
         extract_box_reference(original_screen, m_box),
         combine_rgb(0, 0, 0), MAX_MARK_COLOR,

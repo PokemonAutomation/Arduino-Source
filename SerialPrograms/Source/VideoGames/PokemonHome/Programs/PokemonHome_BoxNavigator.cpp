@@ -45,15 +45,15 @@ constexpr std::array INPUTS = {Input::Left, Input::Right, Input::Up, Input::Down
 constexpr std::array INPUT_NAMES = {"Left", "Right", "Up", "Down", "L", "R", "A"};
 
 bool page_title_is_clear(BoxSelectionLocation location, size_t row){
-    // The popup for a top-row box can overlap the page title.
+    //  The popup for a top-row box can overlap the page title.
     return location == BoxSelectionLocation::Grid && row != 0;
 }
 
-// Rows BOX_ROWS and BOX_ROWS + 1 represent the footer and header. Keep the
-// column used to enter these controls, since the arrow cannot show that column.
+//  Rows BOX_ROWS and BOX_ROWS + 1 represent the footer and header. Keep the
+//  column used to enter these controls, since the arrow cannot show that column.
 struct Position{
     bool page_view;
-    size_t index; // Box index in Box View, page index in Box Spaces.
+    size_t index; //  Box index in Box View, page index in Box Spaces.
     size_t row;
     size_t column;
     bool page_number_verified = true;
@@ -87,8 +87,8 @@ size_t page_count(size_t capacity){
 }
 
 std::optional<Position> move(Position position, Input input, size_t capacity){
-    // On entering Box Spaces at the top row, clear the title and verify the
-    // page before the route can use a bumper or select a box.
+    //  On entering Box Spaces at the top row, clear the title and verify the
+    //  page before the route can use a bumper or select a box.
     if (!position.page_number_verified && input != Input::Down){
         return std::nullopt;
     }
@@ -111,8 +111,8 @@ std::optional<Position> move(Position position, Input input, size_t capacity){
     }
     case Input::Up:
     case Input::Down:{
-        // HOME's Box View cycles through the grid, the footer, and the header.
-        // Use the grid directly to reach another slot in Box Spaces.
+        //  HOME's Box View cycles through the grid, the footer, and the header.
+        //  Use the grid directly to reach another slot in Box Spaces.
         const bool down = input == Input::Down;
         if (position.page_view && position.location() == BoxSelectionLocation::Grid
             && (down ? position.row + 1 == BOX_ROWS : position.row == 0)){
@@ -194,8 +194,8 @@ std::vector<Step> plan_route(Position from, size_t capacity, Goal goal, RouteInp
     std::vector<bool> visited((capacity + page_count(capacity)) * (BOX_ROWS + 2) * BOX_COLS * 2);
     visited[from.id(capacity)] = true;
 
-    // Breadth-first search counts every press equally. D-pad and bumpers
-    // precede A so equal-length routes prefer delaying a view change.
+    //  Breadth-first search counts every press equally. D-pad and bumpers
+    //  precede A so equal-length routes prefer delaying a view change.
     for (size_t index = 0; index < nodes.size(); index++){
         const Position position = nodes[index].position;
         if (goal(position)){
@@ -222,7 +222,7 @@ std::vector<Step> plan_route(Position from, size_t capacity, Goal goal, RouteInp
     return {};
 }
 
-// Each checkpoint is the number of route inputs to send before reading the screen.
+//  Each checkpoint is the number of route inputs to send before reading the screen.
 std::vector<size_t> route_checkpoints(const Position& start, const std::vector<Step>& route, bool verify_each_bumper){
     std::vector<size_t> checkpoints;
     bool unread_page_turn = false;
@@ -232,8 +232,8 @@ std::vector<size_t> route_checkpoints(const Position& start, const std::vector<S
         const Position& next = step.destination;
         const bool switches_view = previous.page_view != next.page_view;
         const bool hides_page_title = next.page_view && !page_title_is_clear(next.location(), next.row);
-        // Read a changed page while the title is still visible. The last few
-        // D-pad presses may bring the cursor onto a cell that hides it.
+        //  Read a changed page while the title is still visible. The last few
+        //  D-pad presses may bring the cursor onto a cell that hides it.
         if (index != 0 && (switches_view || (unread_page_turn && hides_page_title))
             && (checkpoints.empty() || checkpoints.back() != index)){
             checkpoints.push_back(index);
@@ -243,7 +243,7 @@ std::vector<size_t> route_checkpoints(const Position& start, const std::vector<S
         if (next.page_view && bumper){
             unread_page_turn = true;
         }
-        // After a mismatch, confirm each box or page change before sending more inputs.
+        //  After a mismatch, confirm each box or page change before sending more inputs.
         const bool reveals_page_title = !previous.page_number_verified && next.page_number_verified;
         if (switches_view || reveals_page_title || (verify_each_bumper && bumper) || index + 1 == route.size()){
             checkpoints.push_back(index + 1);
@@ -305,14 +305,14 @@ RecoveryAction choose_recovery(
 ){
     const bool switched_view = current.page_view != expected.page_view;
     if (switched_view && observed.matches(current, observed.index.has_value())){
-        // A can leave us on a top-row page cell whose number is hidden.
+        //  A can leave us on a top-row page cell whose number is hidden.
         return RecoveryAction::RetryInput;
     }
     if (observed.page_view != expected.page_view){
         return RecoveryAction::Fail;
     }
     if (observed.page_view && !observed.index && (switched_view || read_number)){
-        // The box index from before a view change cannot identify a page.
+        //  The box index from before a view change cannot identify a page.
         return observed.location == BoxSelectionLocation::Grid
             ? RecoveryAction::ReadPageNumber : RecoveryAction::Fail;
     }
@@ -406,7 +406,7 @@ public:
         if (!selection){
             return std::nullopt;
         }
-        // Outside the Box View grid, HOME can show an arrow while holding a Pokemon.
+        //  Outside the Box View grid, HOME can show an arrow while holding a Pokemon.
         if (m_expected_hand && box_view && selection->location == BoxSelectionLocation::Grid
             && selection->is_hand != holding_pokemon){
             return std::nullopt;
@@ -488,8 +488,8 @@ private:
 };
 
 void Navigator::press(Input input, bool page_view){
-    // Blind inputs need a release interval between presses, especially when
-    // bumpers animate a box or page change. A is followed by a screen check.
+    //  Blind inputs need a release interval between presses, especially when
+    //  bumpers animate a box or page change. A is followed by a screen check.
     switch (input){
     case Input::Left:  
         pbf_press_dpad(m_context, DPAD_LEFT, 80ms, 80ms); 
@@ -518,7 +518,7 @@ Position Navigator::read_page_position(Observation observed, size_t capacity){
     if (!observed.index){
         size_t row = observed.row;
         if (!page_title_is_clear(observed.location, row)){
-            // Moving down clears the title without turning the page.
+            //  Moving down clears the title without turning the page.
             press(Input::Down, observed.page_view);
             row++;
         }
@@ -558,8 +558,8 @@ Position Navigator::verify_in_box_spaces(Position current, size_t capacity){
         fail("Could not reach Box Spaces for a second box reading.");
     }
 
-    // Opening Box Spaces highlights the box that was showing. Keep that cell
-    // with the page reading even if we have to move the highlight to see the title.
+    //  Opening Box Spaces highlights the box that was showing. Keep that cell
+    //  with the page reading even if we have to move the highlight to see the title.
     press(Input::A, current.page_view);
     const auto observed = observe(std::nullopt, false, true);
     if (!observed || !observed->page_view || observed->location != BoxSelectionLocation::Grid){
@@ -676,8 +676,8 @@ void Navigator::navigate_from(Position current, const Position& target, size_t c
                 box_verified_in_page_view = false;
                 break;
             case RecoveryAction::UseObservation:{
-                // Across views, the only unnumbered arrival we can trust is
-                // the box selected on a verified page during OCR recovery.
+                //  Across views, the only unnumbered arrival we can trust is
+                //  the box selected on a verified page during OCR recovery.
                 const size_t fallback_index = switched_view ? expected.index : current.index;
                 const size_t index = observed->index.value_or(fallback_index);
                 if (index >= (observed->page_view ? page_count(capacity) : capacity)){
@@ -769,7 +769,7 @@ private:
     std::vector<size_t> m_checkpoints;
 };
 
-// The box spaces and newest 30 buttons are mapped to the first four columns and last two columns.
+//  The box spaces and newest 30 buttons are mapped to the first four columns and last two columns.
 class Test_BoxNavigationFooter : public UnitTest{
 public:
     Test_BoxNavigationFooter() : UnitTest("PokemonHome::BoxNavigator - Remember the column at the Box View footer") {}
@@ -855,7 +855,7 @@ public:
             return "An unreadable box number after leaving Box Spaces should trigger an independent box reading.";
         }
 
-        // Box 184 to box 42 uses two R presses in Box View and five L presses in Box Spaces.
+        //  Box 184 to box 42 uses two R presses in Box View and five L presses in Box Spaces.
         const Position start{false, 183, 1, 1};
         const auto route = plan_route(start, MAX_HOME_BOXES, [](const Position& position){
             return position == Position{false, 41, 4, 0};

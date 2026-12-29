@@ -23,9 +23,9 @@ enum class SelectionArrowType{
 };
 
 
-// Note: there are two slightly different colored arrows
-// A single filter currently is capturing both and using the same template
-// If there are issues, then use both templates
+//  Note: there are two slightly different colored arrows
+//  A single filter currently is capturing both and using the same template
+//  If there are issues, then use both templates
 class SelectionArrowDetector : public StaticScreenDetector{
 public:
     SelectionArrowDetector(
