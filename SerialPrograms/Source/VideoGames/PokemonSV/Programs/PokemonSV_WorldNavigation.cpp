@@ -790,7 +790,7 @@ void heal_at_pokecenter(
     //     OperationFailedExceptionWithScreenshot::fire(
     //         ErrorReportMode::SEND_ERROR_REPORT,
     //         "Failed to fly to pokecenter.",
-    //  stream
+    //         stream
     //     );  
     // }           
     uint16_t seconds_timeout = 60;

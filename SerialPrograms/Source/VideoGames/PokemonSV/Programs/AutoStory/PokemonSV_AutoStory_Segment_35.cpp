@@ -320,7 +320,7 @@ void checkpoint_94(SingleSwitchProgramEnvironment& env, ProControllerContext& co
             [&](){
                 run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
                 // move_player_to_realign_via_yolo_with_recovery(env, context, yolo_detector, "rock-2", 0.5, 
-                //  [&](){
+                //     [&](){
                 //         move_player_to_realign_via_yolo(env, context, yolo_detector, "rock-1", 0.7);
                 //     }
                 // );

@@ -197,7 +197,7 @@ void TournamentFarmer::check_money(SingleSwitchProgramEnvironment& env, ProContr
         //dump_image(
         //    env.console, env.program_info(),
         //    "battledone",
-        //  screen
+        //    screen
         //);
 
         //  Filter out low and high numbers in case of misreads

@@ -141,7 +141,7 @@ void clear_dialog(VideoStream& stream, ProControllerContext& context,
         // int ret = wait_until(
         //     stream, context,
         //     std::chrono::seconds(seconds_timeout),
-        //  callbacks
+        //     callbacks
         // );
 
         WallClock start_inference = current_time();

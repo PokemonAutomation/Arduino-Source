@@ -74,7 +74,7 @@ MaterialFarmerOptions::MaterialFarmerOptions(
 //    , SAVE_GAME_BEFORE_SANDWICH(
 //        "<b>Save Game before each round:</b>",
 //        LockMode::UNLOCK_WHILE_RUNNING,
-//  true
+//        true
 //    )
 //    , SAVE_GAME_BEFORE_SANDWICH_STATIC_TEXT("")
 //    , NUM_SANDWICH_ROUNDS_STATIC_TEXT("")
@@ -110,7 +110,7 @@ MaterialFarmerOptions::MaterialFarmerOptions(
 //        "<b>Enable Sandwich making:</b><br>"
 //        "This is for boosting spawn rates of specific Pokemon.",
 //        LockMode::UNLOCK_WHILE_RUNNING,
-//  false
+//        false
 //    )
     , TIME_PER_SANDWICH(
         "<b>Time per sandwich:</b><br>Number of minutes before resetting sandwich.",
