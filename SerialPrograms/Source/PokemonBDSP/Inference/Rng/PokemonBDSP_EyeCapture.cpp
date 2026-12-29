@@ -235,11 +235,13 @@ EyeCaptureResult record_eye_templates(
         result.eyes.emplace_back(std::move(recorded.image));
         result.consistency.emplace_back(recorded.consistency);
     }
-    logger.log(
-        "Recorded eye templates from " + std::to_string(frames)
-        + " frames (consistency): " + report + ".",
-        failed.empty() ? COLOR_BLUE : COLOR_RED
-    );
+    std::string message = "Recorded eye templates from " + std::to_string(frames)
+        + " frames (consistency): " + report + ".";
+    if (failed.empty()){
+        logger.info(message, COLOR_BLUE);
+    }else{
+        logger.warning(message);
+    }
 
     if (!failed.empty()){
         result.failure_reason = "could not record a steady open eye for " + failed

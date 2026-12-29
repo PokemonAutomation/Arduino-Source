@@ -31,7 +31,7 @@ std::string start_recovery_record(
         return "";
     }
     std::string folder = USER_FILE_PATH() + "/DebugDumps/BlinkRecovery/" + now_to_filestring() + "/";
-    env.log("Saving blink recovery record to " + folder);
+    env.log_info("Saving blink recovery record to " + folder);
     VideoSnapshot scene = env.console.video().snapshot();
     if (scene){
         scene.frame->save(folder + "scene.png");
@@ -121,7 +121,7 @@ void write_recovery_record(
         file << "state=" << tostr_hex_padded(8, state.s0) << "," << tostr_hex_padded(8, state.s1)
             << "," << tostr_hex_padded(8, state.s2) << "," << tostr_hex_padded(8, state.s3) << "\n";
     }
-    env.log("Saved blink recovery record to " + folder);
+    env.log_info("Saved blink recovery record to " + folder);
 }
 
 

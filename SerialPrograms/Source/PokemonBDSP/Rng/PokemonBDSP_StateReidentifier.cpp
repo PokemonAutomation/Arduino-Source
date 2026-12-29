@@ -102,7 +102,7 @@ static ReidentifyResult reidentify_by_intervals(
     result.advances_to_first_blink = first_match;
     result.advances_to_last_blink = first_match + span;
     if (logger != nullptr){
-        logger->log(
+        logger->info(
             "Reidentified: " + std::to_string(result.advances_to_last_blink)
             + " advances since the known state.",
             COLOR_BLUE
@@ -190,7 +190,7 @@ static ReidentifyResult reidentify_by_types(
     result.advances_to_first_blink = first_match;
     result.advances_to_last_blink = last_match_end;
     if (logger != nullptr){
-        logger->log(
+        logger->info(
             "Reidentified: " + std::to_string(result.advances_to_last_blink)
             + " advances since the known state.",
             COLOR_BLUE

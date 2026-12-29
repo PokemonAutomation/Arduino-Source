@@ -72,11 +72,11 @@ static bool blink_scene_ready(
             continue;
         }
         if (++streak >= config.required_streak){
-            env.log("Characters in position.");
+            env.log_info("Characters in position.");
             return true;
         }
     }
-    env.log("Not settled yet. Best steadiness: " + tostr_default(best_seen) + ".");
+    env.log_debug("Not settled yet. Best steadiness: " + tostr_default(best_seen) + ".");
     return false;
 }
 
@@ -102,10 +102,10 @@ bool wait_for_blink_scene(
             return true;
         }
         if (config.frame_filter && filter_seen){
-            env.log(scene_name + " reached but not still yet. Waiting again.", COLOR_ORANGE);
+            env.log_warning(scene_name + " reached but not still yet. Waiting again.");
             continue;
         }
-        env.log(scene_name + " not reached. Pressing again.", COLOR_ORANGE);
+        env.log_warning(scene_name + " not reached. Pressing again.");
         if (config.retry_press){
             config.retry_press(context);
         }else{
@@ -113,7 +113,7 @@ bool wait_for_blink_scene(
         }
         context.wait_for_all_requests();
     }
-    env.log(scene_name + " never reached.", COLOR_RED);
+    env.log_warning(scene_name + " never reached.");
     return false;
 }
 
@@ -128,7 +128,7 @@ static bool locate_scene_eyes_once(
     EyeLocateConfig config;
     if (GameSettings::instance().save_eye_locator_crops()){
         config.dump_folder = USER_FILE_PATH() + "/DebugDumps/EyeLocator/" + now_to_filestring() + "/";
-        env.log("Saving eye locator crops to " + config.dump_folder);
+        env.log_info("Saving eye locator crops to " + config.dump_folder);
     }
 
     std::vector<EyeLocateResult> located;
@@ -191,8 +191,7 @@ bool locate_scene_eyes(
         if (attempt >= 3){
             return false;
         }
-        env.log("Looking for the eyes again (try " + std::to_string(attempt + 1) + " of 3).",
-            COLOR_ORANGE);
+        env.log_warning("Looking for the eyes again (try " + std::to_string(attempt + 1) + " of 3).");
     }
 }
 
@@ -437,7 +436,7 @@ void BlinkReader::log_new_blinks(){
                 double gap = std::chrono::duration<double>(when - m_last_logged[w]).count();
                 text += ", " + tostr_fixed(gap, 2) + "s after the last";
             }
-            m_env.log(text + ".");
+            m_env.log_debug(text + ".");
             m_last_logged[w] = when;
         }
     }
@@ -557,7 +556,7 @@ BlinkRecovery recover_state_from_blinks(
         }
         if (!reported_thresholds){
             reported_thresholds = true;
-            env.log("Blink thresholds: " + threshold_report(watchers, thresholds) + ".");
+            env.log_debug("Blink thresholds: " + threshold_report(watchers, thresholds) + ".");
         }
         const std::vector<std::vector<BlinkEvent>>& streams = reader.streams();
         WallClock origin = reader.origin();
@@ -666,12 +665,12 @@ BlinkRecovery recover_state_from_blinks(
         }
         if (!solved.success){
             failed_solves++;
-            env.log(
+            env.log_debug(
                 std::to_string(events) + " rolls seen, no solution yet."
                 + (last_failure.empty() ? "" : " " + last_failure)
             );
             if (have_candidate && failed_solves % 10 == 1){
-                env.log(
+                env.log_debug(
                     "Provisional state against the blinks: " + describe_disagreements(
                         candidate, streams, candidate_slots, humanoids,
                         fit.period_seconds, watchers
@@ -686,7 +685,7 @@ BlinkRecovery recover_state_from_blinks(
                     finish("failed");
                     return ret;
                 }
-                env.log("The provisional state stopped fitting. Dropping it.", COLOR_ORANGE);
+                env.log_warning("The provisional state stopped fitting. Dropping it.");
                 have_candidate = false;
                 candidate_events = 0;
             }
@@ -695,13 +694,13 @@ BlinkRecovery recover_state_from_blinks(
         failed_solves = 0;
 
         if (!config.find_other_slots && !config.slots.empty() && winning_slots != config.slots){
-            env.log("The state solved with a different slot order than the scene lists.", COLOR_ORANGE);
+            env.log_warning("The state solved with a different slot order than the scene lists.");
         }
         if (solved.missed_blink_advance.has_value()){
-            env.log("Missed blink at advance " + std::to_string(*solved.missed_blink_advance) + ".", COLOR_ORANGE);
+            env.log_warning("Missed blink at advance " + std::to_string(*solved.missed_blink_advance) + ".");
         }
         if (!have_candidate){
-            env.log("Provisional state " + solved.state.to_string() + " with "
+            env.log_info("Provisional state " + solved.state.to_string() + " with "
                 + std::to_string(winning_count) + " humanoid(s). Confirming.");
             humanoids = winning_count;
             have_candidate = true;
@@ -712,7 +711,7 @@ BlinkRecovery recover_state_from_blinks(
             continue;
         }
         if (solved.state != candidate){
-            env.log("The provisional state changed. Confirming again.", COLOR_ORANGE);
+            env.log_warning("The provisional state changed. Confirming again.");
             candidate = solved.state;
             candidate_slots = winning_slots;
             candidate_events = events;
@@ -746,7 +745,7 @@ BlinkRecovery recover_state_from_blinks(
                 found += (w == 0 ? "" : ", ") + watchers[w]->label() + " "
                     + std::to_string(winning_slots[w]);
             }
-            env.log("Slots in the tick found from the blinks: " + found + ".", COLOR_BLUE);
+            env.log_info("Slots in the tick found from the blinks: " + found + ".", COLOR_BLUE);
         }
         ret.anchor_stream = anchor_stream;
         ret.clock.anchor_advance = anchor_advance;
@@ -945,8 +944,7 @@ BlinkRecovery reidentify_state_from_blinks(
                         + std::to_string(check.rolls_checked) + " rolls";
                     if (!reported_unverified){
                         reported_unverified = true;
-                        env.log("Placement failed verification: " + last_failure + ".",
-                            COLOR_ORANGE);
+                        env.log_warning("Placement failed verification: " + last_failure + ".");
                     }
                     continue;
                 }
@@ -1013,7 +1011,7 @@ BlinkRecovery reidentify_state_from_blinks(
             last_failure = "only " + watchers[placements[0].stream]->label() + " could place the state";
             if (!reported_withheld){
                 reported_withheld = true;
-                env.log("Placement withheld: " + last_failure + ".", COLOR_ORANGE);
+                env.log_warning("Placement withheld: " + last_failure + ".");
             }
             continue;
         }
@@ -1021,7 +1019,7 @@ BlinkRecovery reidentify_state_from_blinks(
             last_failure = "the eyes disagree about where the state is";
             if (!reported_disagreement){
                 reported_disagreement = true;
-                env.log("Placement rejected: " + last_failure + ".", COLOR_ORANGE);
+                env.log_warning("Placement rejected: " + last_failure + ".");
             }
             continue;
         }
@@ -1068,8 +1066,8 @@ BlinkRecovery reidentify_state_from_blinks(
         ret.anchor_stream = reanchor_stream;
         ret.success = true;
 
-        env.log("Blink thresholds: " + threshold_report(watchers, thresholds) + ".");
-        env.log("Placed against the known state at advance " + std::to_string(best->advance) + ".", COLOR_BLUE);
+        env.log_debug("Blink thresholds: " + threshold_report(watchers, thresholds) + ".");
+        env.log_info("Placed against the known state at advance " + std::to_string(best->advance) + ".", COLOR_BLUE);
         finish("placed");
         return ret;
     }

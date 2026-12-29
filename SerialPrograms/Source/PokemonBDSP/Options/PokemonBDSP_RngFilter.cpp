@@ -305,9 +305,8 @@ StatsHuntAction BdspRngFilterSnapshot::get_action(
 
         //  Conflicting actions.
         if (action != filter_action){
-            global_logger_tagged().log(
-                "Multiple filters matched with conflicting actions. Stopping program...",
-                COLOR_RED
+            global_logger_tagged().error(
+                "Multiple filters matched with conflicting actions. Stopping program..."
             );
             return StatsHuntAction::StopProgram;
         }
