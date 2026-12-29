@@ -59,7 +59,7 @@ bool AudioFileLoader::start(){
     m_frames_per_timeout = m_audio_format.sampleRate() * m_timer_interval_ms / 1000;
 
     if (has_extension(m_filename, "wav")){
-        // Use WavFile to load unencoded samples:
+        //  Use WavFile to load unencoded samples:
         if (!init_wav_file()){
             return false;
         }
@@ -81,18 +81,18 @@ bool AudioFileLoader::start(){
         return false;
     }
 
-    // Use QAudioDecoder to decode compressed audio file:
+    //  Use QAudioDecoder to decode compressed audio file:
     m_audio_decoder_worker = static_cast<AudioDecoderWorker*>(
         GlobalThreadPools::qt_event_threadpool().add_object([this]{
             return std::make_unique<AudioDecoderWorker>(nullptr, m_filename, m_audio_format, m_raw_buffer);
         })
     );
 
-    // When the decoder finishes decoding the entire file, launch a timer to send decoded audio
-    // frames to outside at desired frame rate.
-    // Note: here we save all the decoded raw samples to memory before sending them out.
-    // For a large audio file this is problematic, will consume lots of memory. But for small audio
-    // files this is OK.
+    //  When the decoder finishes decoding the entire file, launch a timer to send decoded audio
+    //  frames to outside at desired frame rate.
+    //  Note: here we save all the decoded raw samples to memory before sending them out.
+    //  For a large audio file this is problematic, will consume lots of memory. But for small audio
+    //  files this is OK.
     connect(m_audio_decoder_worker, &AudioDecoderWorker::finished, this, [&](){
         std::cout << "Audio decoder finishes decoding. Start playing audio at desired sample rate" << std::endl;
         if (m_raw_buffer.empty()){
@@ -118,7 +118,7 @@ void AudioFileLoader::build_timer(){
 
 std::tuple<const char*, size_t> AudioFileLoader::load_full_audio(){
     if (has_extension(m_filename, "wav")){
-        // Use WavFile to load unencoded samples:
+        //  Use WavFile to load unencoded samples:
         if (!init_wav_file()){
             return std::make_tuple<const char*, size_t>(nullptr, 0);
         }
@@ -262,12 +262,12 @@ std::pair<const char*, size_t> AudioFileLoader::convert_raw_wav_samples(){
 
     const size_t wav_bytes_read = m_raw_buffer.size();
     
-    // Simple case, the target audio format is the same as the format used in the wav file.
+    //  Simple case, the target audio format is the same as the format used in the wav file.
     if (m_audio_format == wav_audio_format){
         return {m_raw_buffer.data(), wav_bytes_read};
     }
 
-    // Now we need to convert the audio samples to the target format:
+    //  Now we need to convert the audio samples to the target format:
 
     const size_t wav_bytes_per_frame = wav_audio_format.bytesPerFrame();
     const size_t wav_num_channels = wav_audio_format.channelCount();
@@ -275,8 +275,8 @@ std::pair<const char*, size_t> AudioFileLoader::convert_raw_wav_samples(){
     const size_t frames_read = wav_bytes_read / wav_bytes_per_frame;
     const size_t samples_read = wav_bytes_read / wav_bytes_per_sample;
 
-    // m_float_buffer holds the converted float-type samples
-    // TODO: design a general format conversion method
+    //  m_float_buffer holds the converted float-type samples
+    //  TODO: design a general format conversion method
     m_float_buffer.resize(samples_read);
     convert_samples_to_float(wav_audio_format, m_raw_buffer.data(), wav_bytes_read, m_float_buffer.data());
     
@@ -288,8 +288,8 @@ std::pair<const char*, size_t> AudioFileLoader::convert_raw_wav_samples(){
     }
     
     if(m_audio_format.channelCount() == 1){
-        // Input wav file has stereo or more channels, but output format is mono,
-        // average L and R channel samples per frame:
+        //  Input wav file has stereo or more channels, but output format is mono,
+        //  average L and R channel samples per frame:
         for (size_t i = 0; i < frames_read; i++){
             m_float_buffer[i] = (m_float_buffer[2*i] + m_float_buffer[2*i+1]) / 2.0f;
         }
@@ -297,8 +297,8 @@ std::pair<const char*, size_t> AudioFileLoader::convert_raw_wav_samples(){
     }
     
     if(wav_audio_format.channelCount() == 1){
-        // Input wav is mono but output format is stereo,
-        // Duplicate samples for each channel:
+        //  Input wav is mono but output format is stereo,
+        //  Duplicate samples for each channel:
         m_float_buffer.resize(samples_read * m_audio_format.channelCount());
         for (size_t i = samples_read; i-- > 0;){
             const float v = m_float_buffer[i];
@@ -340,14 +340,14 @@ void AudioDecoderWorker::internal_start(){
     );
 #endif
 
-    // Whenever a new buffer of audio frames decoded, save them by calling read_audio_decoder_buffer().
+    //  Whenever a new buffer of audio frames decoded, save them by calling read_audio_decoder_buffer().
     connect(m_audio_decoder, &QAudioDecoder::bufferReady, this, &AudioDecoderWorker::read_audio_decoder_buffer);
 
-    // When the decoder finishes decoding the entire file, launch a timer to send decoded audio
-    // frames to outside at desired frame rate.
-    // Note: here we save all the decoded raw samples to memory before sending them out.
-    // For a large audio file this is problematic, will consume lots of memory. But for small audio
-    // files this is OK.
+    //  When the decoder finishes decoding the entire file, launch a timer to send decoded audio
+    //  frames to outside at desired frame rate.
+    //  Note: here we save all the decoded raw samples to memory before sending them out.
+    //  For a large audio file this is problematic, will consume lots of memory. But for small audio
+    //  files this is OK.
     connect(m_audio_decoder, &QAudioDecoder::finished, this, &AudioDecoderWorker::audio_decoder_finished);
 
     m_audio_decoder->setAudioFormat(m_audio_format);
@@ -376,8 +376,8 @@ bool AudioDecoderWorker::start(){
     if (QThread::currentThread() == thread()){
         internal_start();
     }else{
-        // Called from any another thread
-        // `QMetaObject::invokeMethod()` blocks until it has run there
+        //  Called from any another thread
+        //  `QMetaObject::invokeMethod()` blocks until it has run there
         QMetaObject::invokeMethod(this, &AudioDecoderWorker::internal_start, Qt::BlockingQueuedConnection);
     }
     return m_start_succeeded;

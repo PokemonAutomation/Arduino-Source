@@ -30,8 +30,8 @@ std::string dump_image_alone(
 );
 #endif
 
-// Call CommonFramework/ErrorReports/ErrorReports.h:report_error_to_telemetry() to create an error
-// report with image. Check the comments of report_error_to_telemetry() for more details.
+//  Call CommonFramework/ErrorReports/ErrorReports.h:report_error_to_telemetry() to create an error
+//  report with image. Check the comments of report_error_to_telemetry() for more details.
 void dump_image(
     Logger& logger,
     const ProgramInfo& program_info, const std::string& label,
@@ -39,9 +39,9 @@ void dump_image(
     const StreamHistorySession* stream_history = nullptr
 );
 
-// Take a screenshot from the video stream and call
-// CommonFramework/ErrorReports/ErrorReports.h:report_error_to_telemetry() to create an error
-// report with the screenshot. Check the comments of report_error_to_telemetry() for more details.
+//  Take a screenshot from the video stream and call
+//  CommonFramework/ErrorReports/ErrorReports.h:report_error_to_telemetry() to create an error
+//  report with the screenshot. Check the comments of report_error_to_telemetry() for more details.
 void dump_image(
     Logger& logger,
     const ProgramInfo& program_info,
@@ -49,8 +49,8 @@ void dump_image(
     const std::string& label
 );
 
-// Throw an OperationFailedException that will trigger error report creation.
-// Check OperationFailedExceptionWithScreenshot::fire() for more details.
+//  Throw an OperationFailedException that will trigger error report creation.
+//  Check OperationFailedExceptionWithScreenshot::fire() for more details.
 [[noreturn]] void dump_image_and_throw_recoverable_exception(
     const ProgramInfo& program_info,
     VideoStream& stream,

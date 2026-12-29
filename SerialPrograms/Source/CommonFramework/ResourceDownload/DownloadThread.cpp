@@ -43,7 +43,7 @@ void DownloadThread::start_download_thread(){
 
         }
         
-        // runs when lambda is finished
+        //  runs when lambda is finished
         ScopeExit on_exit([&, this]{
             m_hooks.on_finished(success);
         });
@@ -52,7 +52,7 @@ void DownloadThread::start_download_thread(){
 
             // Logger& logger = global_logger_tagged();
             // throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, 
-            //         "Test");
+            //        "Test");
             // throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Test."); 
 
 
@@ -64,7 +64,7 @@ void DownloadThread::start_download_thread(){
             success = true;
 
         }catch(OperationCancelledException&){
-            // user cancelled action
+            //  user cancelled action
             success = false;
 
         }catch(OperationFailedException&){
@@ -95,10 +95,10 @@ void DownloadThread::run_download(DownloadedResourceMetadata resource_metadata){
     std::string resource_directory = DOWNLOADED_RESOURCE_PATH() + resource_name;
     try{
 
-        // delete directory and the old resource
+        //  delete directory and the old resource
         Filesystem::remove_all(resource_directory);
 
-        // download
+        //  download
         std::string zip_path = resource_directory + "/temp.zip";
         FileDownloader::download_file_to_disk(
             *this,
@@ -111,7 +111,7 @@ void DownloadThread::run_download(DownloadedResourceMetadata resource_metadata){
             }
         );
 
-        // hash
+        //  hash
         std::string hash = 
             hash_file(
                 this,
@@ -133,7 +133,7 @@ void DownloadThread::run_download(DownloadedResourceMetadata resource_metadata){
         // Filesystem::Path p{zip_path};
         // cout << "File size: " << std::filesystem::file_size(p) << endl;
 
-        // unzip
+        //  unzip
         unzip_file(
             *this,
             zip_path.c_str(), 
@@ -143,23 +143,23 @@ void DownloadThread::run_download(DownloadedResourceMetadata resource_metadata){
             }
         );
 
-        // delete old zip file
+        //  delete old zip file
         Filesystem::remove(zip_path);
 
         throw_if_cancelled();
 
     }catch(OperationCancelledException&){
-        // delete directory and the resource
+        //  delete directory and the resource
         Filesystem::remove_all(resource_directory);
 
         throw;
     }catch(OperationFailedException&){
-        // delete directory and the resource
+        //  delete directory and the resource
         Filesystem::remove_all(resource_directory);
 
         throw;
     }catch(...){
-        // delete directory and the resource
+        //  delete directory and the resource
         Filesystem::remove_all(resource_directory);
 
         throw;

@@ -379,7 +379,7 @@ AsyncTask send_all_unsent_reports(Logger& logger, bool allow_prompt){
                     : "There are " + tostr_u_commas(reports.size()) + " error reports.<br><br>"
                       "Would you like to help make this program better by sending them to the developers?<br><br>"
                 ) +
-                make_text_url(ERROR_PATH_UNSENT, "View unsent error reports.")// + "<br><br>"
+                make_text_url(ERROR_PATH_UNSENT, "View unsent error reports.") //  + "<br><br>"
 //                "(You can change )"
             ),
             QMessageBox::Yes | QMessageBox::No,

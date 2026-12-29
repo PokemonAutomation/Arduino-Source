@@ -36,15 +36,15 @@ public:
     // void report_download_failed(const std::string& resource_slug);
     // void report_unexpected_exception_caught(const std::string& error_msg);
 
-public:  // ResourceDownload::Listener
-    // Remove the corresponding Resource from m_missing_resources
-    // if the download was a success, run check_if_all_downloads_done()
+public: //  ResourceDownload::Listener
+    //  Remove the corresponding Resource from m_missing_resources
+    //  if the download was a success, run check_if_all_downloads_done()
     virtual void on_download_finished(bool success, const std::string& resource_slug) override;
     
     virtual void on_download_failed(const std::string& resource_slug) override;
     virtual void on_exception_caught(const std::string& error_msg) override;
 
-public:  // Cancellable::CancelListener
+public: //  Cancellable::CancelListener
     virtual void on_cancellable_cancel(
         Cancellable& cancellable,
         std::exception_ptr reason

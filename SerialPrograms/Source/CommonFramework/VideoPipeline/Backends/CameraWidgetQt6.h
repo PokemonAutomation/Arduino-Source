@@ -42,11 +42,11 @@ public:
         : m_display(display)
     {}
 
-    // Get all cameras' info.
-    // Note: to avoid freezing the UI while launching the application, the camera backend when
-    // constructed, use a separate thread to query and load camera info. If you call
-    // `get_all_cameras()` immediately after the backend is constructed, it may not give you
-    // all cameras' info.
+    //  Get all cameras' info.
+    //  Note: to avoid freezing the UI while launching the application, the camera backend when
+    //  constructed, use a separate thread to query and load camera info. If you call
+    //  `get_all_cameras()` immediately after the backend is constructed, it may not give you
+    //  all cameras' info.
     virtual std::vector<CameraInfo> get_all_cameras() const override;
     virtual std::string get_camera_name(const CameraInfo& info) const override;
 

@@ -75,7 +75,7 @@ void ResourceDownload::cancel_download(){
 
 
 //////////////////////////
-// Listeners
+//  Listeners
 //////////////////////////
 void ResourceDownload::add_listener(Listener& listener){
     m_listeners.add(listener);

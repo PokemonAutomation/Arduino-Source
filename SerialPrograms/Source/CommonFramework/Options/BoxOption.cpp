@@ -78,10 +78,10 @@ void BoxOption::on_config_value_changed(void* object){
         for (size_t i = 0; i < limit; ++i){
             const auto& s = all_coords[i];
             char* endptr;
-            // Parses directly from the buffer without locale or exception overhead
+            //  Parses directly from the buffer without locale or exception overhead
             double value = std::strtod(s.data(), &endptr);
             
-            // Validate that at least some characters were parsed successfully
+            //  Validate that at least some characters were parsed successfully
             if (endptr != s.data()){
                 *targets[i] = value;
             }

@@ -40,7 +40,7 @@ std::string hash_file(
     uint64_t total_bytes_read = 0;
 
     constexpr size_t BUFFER_SIZE = 1024 * 1024;
-    void* buffer = aligned_malloc(BUFFER_SIZE, 4096);   // Pre-allocate 1MB once
+    void* buffer = aligned_malloc(BUFFER_SIZE, 4096); //  Pre-allocate 1MB once
     ScopeExit sg([&]{ aligned_free(buffer); });
 
     size_t bytes_read;

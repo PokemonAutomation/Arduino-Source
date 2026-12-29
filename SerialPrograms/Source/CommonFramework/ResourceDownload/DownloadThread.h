@@ -39,7 +39,7 @@ public:
 public:
     void start_download_thread();
 
-    // throws OperationCancelledException if the user cancels the action
+    //  throws OperationCancelledException if the user cancels the action
     void run_download(DownloadedResourceMetadata resource_metadata);
 
     

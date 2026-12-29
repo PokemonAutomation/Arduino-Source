@@ -155,7 +155,7 @@ void download_file_to_disk(
     Filesystem::create_directories(save_path.parent_path());
 
     //  1. Write to a unique temporary file in the same directory, then
-    //     rename it onto the destination on success (atomic save).
+    //  rename it onto the destination on success (atomic save).
     const Filesystem::Path save_temp_path = Filesystem::unique_temp_path(save_path);
     FileIO file(save_temp_path, FileMode::WRITE | FileMode::BINARY);
     if (!file.is_open()){
@@ -164,13 +164,13 @@ void download_file_to_disk(
     }
 
     QNetworkRequest request(QUrl(QString::fromStdString(url)));
-    // request.setAttribute(QNetworkRequest::AutoRedirectionPolicyAttribute, true);  // enable auto-redirects
+    //  request.setAttribute(QNetworkRequest::AutoRedirectionPolicyAttribute, true);  // enable auto-redirects
     request.setTransferTimeout(std::chrono::seconds(5));
     
-    // 2. Start the GET request
+    //  2. Start the GET request
     QNetworkReply* reply = network_access_manager.get(request);
 
-    // Progress Bar Logic. and check for Cancel
+    //  Progress Bar Logic. and check for Cancel
     QObject::connect(reply, &QNetworkReply::downloadProgress, 
         [reply, &scope, expected_size, progress_callback](qint64 bytesReceived, qint64 bytesTotal){
 
@@ -178,35 +178,35 @@ void download_file_to_disk(
                 reply->abort();
             }
             
-            // Use expected_size if the network doesn't provide one
+            //  Use expected_size if the network doesn't provide one
             uint64_t total = (bytesTotal > 0) ? (uint64_t)bytesTotal : expected_size;
 
             progress_callback(bytesReceived, total);
         }
     );
 
-    // 3. Stream chunks directly to the temporary file
+    //  3. Stream chunks directly to the temporary file
     QObject::connect(reply, &QNetworkReply::readyRead, [&file, reply](){
         QByteArray data = reply->readAll();
         file.write(data.constData(), data.size());
     });
 
-    // 4. Handle completion and errors
+    //  4. Handle completion and errors
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
     
-    // Start the loop. local wait mechanism that pauses execution of the function 
-    // while Qt handles the network request. 
-    // the loop stops once we see the signal QNetworkReply::finished.
+    //  Start the loop. local wait mechanism that pauses execution of the function 
+    //  while Qt handles the network request. 
+    //  the loop stops once we see the signal QNetworkReply::finished.
     loop.exec();
 
-    // // Final check for remaining data
+    //  // Final check for remaining data
     if (reply->bytesAvailable() > 0){
         QByteArray data = reply->readAll();
         file.write(data.constData(), data.size());
     }
     file.close();
 
-    // 5. Finalize the transaction
+    //  5. Finalize the transaction
     if (reply->error() == QNetworkReply::NoError){
         //  This moves the temporary file to the final destination 'file_path'
         std::error_code ec;

@@ -336,16 +336,16 @@ void draw_box(ImageRGB32& image, const ImagePixelBox& pixel_box, uint32_t color,
         }
     };
 
-    ptrdiff_t lo = ((ptrdiff_t)thickness - 1) / 2; // lower offset
-    ptrdiff_t uo = (ptrdiff_t)thickness - lo - 1; // upper offset
+    ptrdiff_t lo = ((ptrdiff_t)thickness - 1) / 2; //  lower offset
+    ptrdiff_t uo = (ptrdiff_t)thickness - lo - 1; //  upper offset
 
-    // draw the upper horizontal line
+    //  draw the upper horizontal line
     draw_solid_rect(pixel_box.min_x-lo, pixel_box.min_y-lo, pixel_box.max_x+uo-1, pixel_box.min_y+uo);
-    // draw the lower horizontal line
+    //  draw the lower horizontal line
     draw_solid_rect(pixel_box.min_x-lo, pixel_box.max_y-lo-1, pixel_box.max_x+uo-1, pixel_box.max_y+uo-1);
-    // draw the left vertical line
+    //  draw the left vertical line
     draw_solid_rect(pixel_box.min_x-lo, pixel_box.min_y-lo, pixel_box.min_x+uo, pixel_box.max_y+uo-1);
-    // draw the right vertical line
+    //  draw the right vertical line
     draw_solid_rect(pixel_box.max_x-lo-1, pixel_box.min_y-lo, pixel_box.max_x+uo-1, pixel_box.max_y+uo-1);
 }
 

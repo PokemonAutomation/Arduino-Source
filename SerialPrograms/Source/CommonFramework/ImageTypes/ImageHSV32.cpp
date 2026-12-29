@@ -87,8 +87,8 @@ uint32_t hsv_to_rgb(uint32_t p){
         }
     }
     // cout << "H standard = " << Hf * 60.0 << endl;
-    // This Hf * 60.0 is the standard H value, which ranges in [0, 360).
-    // To hold it in a uint8, need to convert its range to [0, 255]
+    //  This Hf * 60.0 is the standard H value, which ranges in [0, 360).
+    //  To hold it in a uint8, need to convert its range to [0, 255]
     int H = std::max(int(Hf * 256.0 / 6.0 + 0.5) % 256, 0);
     // cout << "H=" << H << ", S=" << S << ", M=" << M << endl;
 

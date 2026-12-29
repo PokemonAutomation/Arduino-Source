@@ -27,14 +27,14 @@ enum class VideoSourceType{
 
 
 
-//  - Describe basic attributes of a video source. The source can be webcam or
-//    the capture card that streams a Switch console.
-//  - Can load and save the attributes to JSON.
-//  - Can call make_VideoSource() to create a VideoSource object that manages
-//    the video source and can create UI widget to display it.
-//  - After user selects a new video source on the UI, call run_post_select()
-//    to do some optional additional stuff after the user's selection, e.g.
-//    open a file selection dialog box to continue user interaction.
+//    - Describe basic attributes of a video source. The source can be webcam or
+//      the capture card that streams a Switch console.
+//    - Can load and save the attributes to JSON.
+//    - Can call make_VideoSource() to create a VideoSource object that manages
+//      the video source and can create UI widget to display it.
+//    - After user selects a new video source on the UI, call run_post_select()
+//      to do some optional additional stuff after the user's selection, e.g.
+//      open a file selection dialog box to continue user interaction.
 class VideoSourceDescriptor{
 public:
     const VideoSourceType type;

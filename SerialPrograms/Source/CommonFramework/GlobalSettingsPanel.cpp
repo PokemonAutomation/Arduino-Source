@@ -226,7 +226,7 @@ GlobalSettings::GlobalSettings()
     PA_ADD_OPTION(WALLPAPER);
     PA_ADD_OPTION(OCR_LIBRARY);
 
-    // gated behind Dev mode. see GlobalSettings::load_json
+    //  gated behind Dev mode. see GlobalSettings::load_json
     // PA_ADD_OPTION(OCR_WARNING); // TODO: enable this when Tesseract is no longer a default resource.
     PA_ADD_OPTION(RESOURCE_DOWNLOAD_TABLE);
     PA_ADD_OPTION(DOWNLOAD_ERROR);
@@ -257,7 +257,7 @@ GlobalSettings::GlobalSettings()
     PA_ADD_OPTION(DUMP_VIDEO_FORMATS);
     PA_ADD_OPTION(SAVE_DEBUG_IMAGES);
 
-    // gated behind Dev mode. see GlobalSettings::load_json
+    //  gated behind Dev mode. see GlobalSettings::load_json
     PA_ADD_OPTION(SAVE_DEBUG_VIDEOS_ON_SWITCH);
 //    PA_ADD_OPTION(NAUGHTY_MODE);
 
@@ -267,7 +267,7 @@ GlobalSettings::GlobalSettings()
     PA_ADD_OPTION(VIDEO_PIPELINE);
 
     add_option(ControllerSettings::instance().COMMAND_QUEUE_LIMIT, "COMMAND_QUEUE_LIMIT");
-    // gated behind Dev mode. see GlobalSettings::load_json
+    //  gated behind Dev mode. see GlobalSettings::load_json
     add_option(ControllerSettings::instance().DEVICE_LOGGING_FLAG, "DEVICE_LOGGING_FLAG");
 
 
@@ -366,7 +366,7 @@ void GlobalSettings::on_config_value_changed(void* object){
 void GlobalSettings::on_press(ButtonCell& button){
 #ifdef QT_CORE_LIB
     if (&button == &OPEN_BASE_FOLDER_BUTTON){
-        // Open the runtime base folder in the system file manager
+        //  Open the runtime base folder in the system file manager
         QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdString(RUNTIME_BASE_PATH())));
         return;
     }

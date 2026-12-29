@@ -69,7 +69,7 @@ VideoSourceSelectorWidget::VideoSourceSelectorWidget(Logger& logger, VideoSessio
     update_source_list();
     update_resolution_list();
 
-    // Set the action for the video source selection box
+    //  Set the action for the video source selection box
     connect(
         m_sources_box, static_cast<void(QComboBox::*)(int)>(&QComboBox::activated),
         this, [this](int index){
@@ -82,7 +82,7 @@ VideoSourceSelectorWidget::VideoSourceSelectorWidget(Logger& logger, VideoSessio
         }
     );
 
-    // Set the action for the video resolution selection box
+    //  Set the action for the video resolution selection box
     connect(
         m_resolution_box, static_cast<void(QComboBox::*)(int)>(&QComboBox::activated),
         this, [this](int index){
@@ -94,7 +94,7 @@ VideoSourceSelectorWidget::VideoSourceSelectorWidget(Logger& logger, VideoSessio
         }
     );
 
-    // Set the action for the video format selection box
+    //  Set the action for the video format selection box
     connect(
         m_format_box, static_cast<void(QComboBox::*)(int)>(&QComboBox::activated),
         this, [this](int index){

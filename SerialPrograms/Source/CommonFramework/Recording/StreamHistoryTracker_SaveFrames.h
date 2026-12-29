@@ -66,7 +66,7 @@ public:
 
 private:
     void clear_old();
-    void worker_loop(); // The function that runs in the thread
+    void worker_loop(); //  The function that runs in the thread
 
 private:
     static constexpr size_t MAX_PENDING_FRAMES = 10;
@@ -92,7 +92,7 @@ private:
     AsyncTask m_worker;
     std::atomic<bool> m_stopping{false};
     
-    // Queue for the worker thread
+    //  Queue for the worker thread
     Mutex m_queue_lock;
     ConditionVariable m_cv;
     std::deque<std::shared_ptr<const VideoFrame>> m_pending_frames;

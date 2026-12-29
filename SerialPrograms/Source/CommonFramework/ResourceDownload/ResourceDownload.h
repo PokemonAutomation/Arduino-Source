@@ -50,7 +50,7 @@ public:
     void report_unzip_progress(uint64_t bytes_done, uint64_t total_bytes);
     void report_hash_progress(uint64_t bytes_done, uint64_t total_bytes);
 
-    // NOTE: this runs regardless of success or failure
+    //  NOTE: this runs regardless of success or failure
     void report_download_finished(bool success);
 
     void report_download_failed();

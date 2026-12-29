@@ -24,8 +24,8 @@ VideoDisplayWindow::VideoDisplayWindow(VideoDisplayWidget* display_widget)
     setWindowTitle("Console: " + QString::number(m_display_widget->id()));
     this->setWindowIcon(QIcon(QString::fromStdString(RESOURCE_PATH() + "icon.png")));
 
-    // Sets m_display_widget to be the VideoDisplayWindow's central widget.
-    // VideoDisplayWindow now takes ownership of m_display_widget as a QWidget
+    //  Sets m_display_widget to be the VideoDisplayWindow's central widget.
+    //  VideoDisplayWindow now takes ownership of m_display_widget as a QWidget
     this->setCentralWidget(m_display_widget);
 
     // this->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
@@ -37,8 +37,8 @@ VideoDisplayWindow::VideoDisplayWindow(VideoDisplayWidget* display_widget)
     // cout << this->width() << " x " << this->height() << endl;
 
     this->show();
-    this->raise(); // bring the window to front on macOS
-    this->activateWindow(); // bring the window to front on Windows
+    this->raise(); //  bring the window to front on macOS
+    this->activateWindow(); //  bring the window to front on Windows
 
     setFocusPolicy(Qt::StrongFocus);
     add_window(*this);

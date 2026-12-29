@@ -87,7 +87,7 @@ void send_raw_notification(
 ){
     bool hasImageFile = false;
     std::shared_ptr<PendingFileSend> file;
-    if (image.image.width() > 0 && image.image.height() > 0){ // if image not empty
+    if (image.image.width() > 0 && image.image.height() > 0){ //  if image not empty
         file = std::make_shared<PendingFileSend>(logger, image);
         hasImageFile = !file->filepath().empty();
     };

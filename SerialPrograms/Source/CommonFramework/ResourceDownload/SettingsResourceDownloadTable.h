@@ -30,8 +30,8 @@ private:
 
 
 private:
-    // must use a vector of pointers to the Row, since the Row class contains a mutex 
-    // and so can't be moved
+    //  must use a vector of pointers to the Row, since the Row class contains a mutex 
+    //  and so can't be moved
     std::vector<std::unique_ptr<SettingsResourceDownloadRow>> m_resource_rows;
 
 };

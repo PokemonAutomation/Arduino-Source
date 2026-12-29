@@ -44,20 +44,20 @@ private:
 
     void close_panel() noexcept;
 
-    // implements PanelHolder::report_new_panel_intent()
+    //  implements PanelHolder::report_new_panel_intent()
     virtual bool report_new_panel_intent(const PanelDescriptor& descriptor) override;
-    // implements PanelHolder::load_panel()
+    //  implements PanelHolder::load_panel()
     virtual void load_panel(
         std::shared_ptr<const PanelDescriptor> descriptor,
         std::unique_ptr<PanelSession> panel
     ) override;
 
 private:
-    // implements PanelHolder::on_busy()
-    // called when an automation program is running
+    //  implements PanelHolder::on_busy()
+    //  called when an automation program is running
     virtual void on_busy() override;
-    // implements PanelHolder::on_idle()
-    // called when no automation program is not running
+    //  implements PanelHolder::on_idle()
+    //  called when no automation program is not running
     virtual void on_idle() override;
     virtual void on_config_value_changed(void* object) override;
     virtual void sleep_suppress_state_changed(SleepSuppress new_state) override;
@@ -102,9 +102,9 @@ private:
     bool m_panel_transition = false;
 };
 
-// returns given X value, but bounded by 0 and screen_width
+//  returns given X value, but bounded by 0 and screen_width
 int32_t move_x_within_screen_bounds(int32_t x_pos);
-// returns given y value, but bounded by 0 and screen_height
+//  returns given y value, but bounded by 0 and screen_height
 int32_t move_y_within_screen_bounds(int32_t y_pos);
 
 

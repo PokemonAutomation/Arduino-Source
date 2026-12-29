@@ -83,7 +83,7 @@ void SettingsResourceDownloadTable::connect_row_with_download(const std::string&
         }
     }
 
-    // resource_slug not found within m_resource_rows
+    //  resource_slug not found within m_resource_rows
     throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "connect_row_with_download: resource_slug not found within m_resource_rows.");
 }
 

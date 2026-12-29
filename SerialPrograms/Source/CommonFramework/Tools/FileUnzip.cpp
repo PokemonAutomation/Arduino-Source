@@ -35,25 +35,25 @@ struct ProgressData {
     CancellableScope& scope;
 };
 
-// Callback triggered for every chunk of decompressed data
-// pOpaque is an opaque pointer that actually represents ProgressData
+//  Callback triggered for every chunk of decompressed data
+//  pOpaque is an opaque pointer that actually represents ProgressData
 size_t write_callback(void* pOpaque, [[maybe_unused]] mz_uint64 file_ofs, const void* pBuf, size_t n){
     ProgressData* data = static_cast<ProgressData*>(pOpaque);
 
     if (data->scope.cancelled()){
-        return 0;  // this causes mz_zip_reader_extract_to_callback to return an error
+        return 0; //  this causes mz_zip_reader_extract_to_callback to return an error
     }
 
-    // Check if we actually need to seek
-    // tellp() returns the current 'put' position.  get the current position of the write pointer in an output stream.
+    //  Check if we actually need to seek
+    //  tellp() returns the current 'put' position.  get the current position of the write pointer in an output stream.
     // if (static_cast<mz_uint64>(data->out_file->tellp()) != file_ofs){
-    //     data->out_file->seekp(file_ofs);
+    //    data->out_file->seekp(file_ofs);
     // }
         
-    // Write chunk to disk
+    //  Write chunk to disk
     data->out_file->write(static_cast<const char*>(pBuf), n);
     
-    // Update and display progress
+    //  Update and display progress
     data->processed_bytes += n;
 
     data->progress_callback(data->processed_bytes, data->total_bytes);
@@ -63,29 +63,29 @@ size_t write_callback(void* pOpaque, [[maybe_unused]] mz_uint64 file_ofs, const 
     return n;
 }
 
-// ensure that entry_name is inside target_dir, to prevent path traversal attacks.
-// assumes target_dir exists
+//  ensure that entry_name is inside target_dir, to prevent path traversal attacks.
+//  assumes target_dir exists
 bool is_safe(const std::string& target_dir, const std::string& entry_name){
     try {
-        // 1. Get absolute, normalized paths
-        // handles symlinks. and resolves .. and . components. throws error if path doesn't exist
+        //  1. Get absolute, normalized paths
+        //  handles symlinks. and resolves .. and . components. throws error if path doesn't exist
         Filesystem::Path base = fs::absolute(Filesystem::Path(target_dir)).lexically_normal();
-        // confirms that base is a directory, and not a file
+        //  confirms that base is a directory, and not a file
         if (!fs::is_directory(base)) return false;
         
-        // resolves .. and . components and returns an absolute path without requiring the final path to exist.
+        //  resolves .. and . components and returns an absolute path without requiring the final path to exist.
         fs::path target = fs::absolute(Filesystem::Path(base / Filesystem::Path(entry_name))).lexically_normal();
 
         // cout << base << endl;
         // cout << target << endl;
 
-        // 2. Use lexically_relative to find the path from base to target
+        //  2. Use lexically_relative to find the path from base to target
         fs::path rel = target.lexically_relative(base);
 
-        // 3. Validation:
-        // - If rel is empty, they are likely different roots
-        // - If rel starts with "..", it escaped the base
-        // - If rel is ".", it IS the base directory (usually safe)
+        //  3. Validation:
+        //  - If rel is empty, they are likely different roots
+        //  - If rel starts with "..", it escaped the base
+        //  - If rel is ".", it IS the base directory (usually safe)
         if (rel.empty() || *rel.begin() == ".."){
             return false;
         }
@@ -120,29 +120,29 @@ void unzip_file(
     mz_zip_archive zip_archive;
     memset(&zip_archive, 0, sizeof(zip_archive));
 
-    // Opens the ZIP file at zip_path
-    // zip_archive holds the state and metadata of the ZIP archive.
+    //  Opens the ZIP file at zip_path
+    //  zip_archive holds the state and metadata of the ZIP archive.
     if (!mz_zip_reader_init_file(&zip_archive, zip_path, 0)){
         throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, 
             "unzip_file: failed to run mz_zip_reader_init_file. mz_zip_error: " + std::to_string(mz_zip_get_last_error(&zip_archive)));
     } 
 
-    // This automatically calls mz_zip_reader_end when this function exits for any reason.
+    //  This automatically calls mz_zip_reader_end when this function exits for any reason.
     ScopeExit on_exit([&]{
         mz_zip_reader_end(&zip_archive);
     });
 
-    // Get total number of files in the archive
+    //  Get total number of files in the archive
     int num_files = (int)mz_zip_reader_get_num_files(&zip_archive);
 
-    // calculate total uncompressed size
+    //  calculate total uncompressed size
     uint64_t total_uncompressed_size = 0;
     for (int i = 0; i < num_files; i++){
         scope.throw_if_cancelled();
 
-        mz_zip_archive_file_stat file_stat; // holds info on the specific file
+        mz_zip_archive_file_stat file_stat; //  holds info on the specific file
 
-        // fills file_stat with the data for the current index
+        //  fills file_stat with the data for the current index
         if (!mz_zip_reader_file_stat(&zip_archive, i, &file_stat)) continue;
 
         // cout << std::to_string(file_stat.m_uncomp_size) << endl;
@@ -153,27 +153,27 @@ void unzip_file(
     for (int i = 0; i < num_files; i++){
         scope.throw_if_cancelled();
 
-        mz_zip_archive_file_stat file_stat; // holds info on the specific file
+        mz_zip_archive_file_stat file_stat; //  holds info on the specific file
 
-        // fills file_stat with the data for the current index
+        //  fills file_stat with the data for the current index
         if (!mz_zip_reader_file_stat(&zip_archive, i, &file_stat)) continue;
 
-        // Checks if the current entry is a folder. Miniz treats folders as entries; 
-        // this code skips them to avoid trying to "write" a folder as if it were a file.
+        //  Checks if the current entry is a folder. Miniz treats folders as entries; 
+        //  this code skips them to avoid trying to "write" a folder as if it were a file.
         if (mz_zip_reader_is_file_a_directory(&zip_archive, i)){
             continue;
         }
 
-        // ensure that entry_name is inside target_dir. to prevent path traversal attacks.
+        //  ensure that entry_name is inside target_dir. to prevent path traversal attacks.
         if (!is_safe(target_dir, file_stat.m_filename)){
             throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "unzip_file: Attempted to unzip a file that was trying to leave its base directory. This is a security risk.");
         }
 
-        // Construct your output path (e.g., target_dir + file_stat.m_filename)
+        //  Construct your output path (e.g., target_dir + file_stat.m_filename)
         Filesystem::Path out_path = Filesystem::Path(target_dir) / Filesystem::Path(file_stat.m_filename);
         Filesystem::Path const parent_dir{out_path.parent_path()};
 
-        // Create the entire directory, including intermediate directories for this file
+        //  Create the entire directory, including intermediate directories for this file
         std::error_code ec{};
         fs::create_directories(parent_dir, ec);
         if (ec){
@@ -182,17 +182,17 @@ void unzip_file(
         }
 
         
-        std::ofstream out_file(out_path.string(), std::ios::binary); // std::ios::binary is to prevent line-ending conversions.
+        std::ofstream out_file(out_path.string(), std::ios::binary); //  std::ios::binary is to prevent line-ending conversions.
         ProgressData progress = { &out_file, total_uncompressed_size, total_processed_bytes, -1, progress_callback, scope };
 
-        // Extract using the callback
-        // decompresses the file in chunks and repeatedly calls write_callback to save those chunks to the disk via the out_file
+        //  Extract using the callback
+        //  decompresses the file in chunks and repeatedly calls write_callback to save those chunks to the disk via the out_file
         mz_bool status = mz_zip_reader_extract_to_callback(&zip_archive, i, write_callback, &progress, 0);
 
         if (!status){
             out_file.close();
             if (scope.cancelled()){
-                // close and delete the partially unzipped file
+                //  close and delete the partially unzipped file
                 fs::remove(out_path, ec);
                 throw OperationCancelledException();
             }

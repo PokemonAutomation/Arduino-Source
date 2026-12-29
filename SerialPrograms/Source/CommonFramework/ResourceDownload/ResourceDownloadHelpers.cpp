@@ -95,7 +95,7 @@ ResourceVersionStatus compare_version_num(uint16_t expected_version_num, std::op
         return ResourceVersionStatus::OUTDATED;
     }else if (current_version_num == expected_version_num){
         return ResourceVersionStatus::CURRENT;
-    }else{ // current > expected
+    }else{ //  current > expected
         return ResourceVersionStatus::FUTURE_VERSION;
     }
 }
@@ -106,7 +106,7 @@ ResourceVersionInfo get_local_version_info(const std::string& target_resource_sl
 
     Filesystem::Path filepath{DOWNLOADED_RESOURCE_PATH() + expected_resource.resource_name};
     bool is_downloaded = std::filesystem::is_directory(filepath);
-    std::optional<uint16_t> current_version_num;  // default nullopt
+    std::optional<uint16_t> current_version_num; //  default nullopt
     if (is_downloaded){
         current_version_num = get_resource_version_num(filepath);
     }
@@ -199,7 +199,7 @@ DownloadedResourceMetadata get_remote_resource_metadata_from_resource_slug(const
     Logger& logger = global_logger_tagged();
     std::vector<DownloadedResourceMetadata> remote_resources;
 
-    // Step 1: Attempt to fetch the list of available downloads
+    //  Step 1: Attempt to fetch the list of available downloads
     try{
         remote_resources = remote_resource_download_list();
     }catch(OperationFailedException&){
@@ -208,7 +208,7 @@ DownloadedResourceMetadata get_remote_resource_metadata_from_resource_slug(const
             "Error: Download failed. Failed to fetch the list of available downloads. Check your internet connection.");
     }
 
-    // Step 2: Attempt to extract metadata for the specific slug
+    //  Step 2: Attempt to extract metadata for the specific slug
     try{
         return get_resource_metadata_from_resource_type(target_resource_slug, remote_resources);
     }catch(OperationFailedException&){

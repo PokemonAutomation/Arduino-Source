@@ -158,10 +158,10 @@ void render_overlay_images(
 
     for (const auto& image_overlay: images){
         QImage q_image = to_QImage_ref(image_overlay.image);
-        // source rect is the entire portion of the q_image, in pixel units
+        //  source rect is the entire portion of the q_image, in pixel units
         QRectF source_rect(0.0, 0.0, static_cast<double>(q_image.width()), static_cast<double>(q_image.height()));
-        // build a target_rect. target_rect is what region the overlay image should appear inside the overlay viewport.
-        // target_rect is in pixel units of the viewport
+        //  build a target_rect. target_rect is what region the overlay image should appear inside the overlay viewport.
+        //  target_rect is in pixel units of the viewport
         const double target_start_x = dw * image_overlay.box.x;
         const double target_start_y = dh * image_overlay.box.y;
         const double target_width = dw * image_overlay.box.width;
@@ -192,9 +192,9 @@ void render_overlay_log(
 
     //  Draw the box.
     {
-        // set a semi-transparent dark color so that user can see the log lines while can also see
-        // vaguely the video stream content behind it
-        QColor box_color(10, 10, 10, 200); // r=g=b=10, alpha=200
+        //  set a semi-transparent dark color so that user can see the log lines while can also see
+        //  vaguely the video stream content behind it
+        QColor box_color(10, 10, 10, 200); //  r=g=b=10, alpha=200
         painter.setPen(box_color);
         const int xmin = std::max((int)(width * LOG_MIN_X + 0.5), 1);
         const int ymin = std::max((int)(height * (LOG_MAX_Y - log_bg_height) + 0.5), 1);

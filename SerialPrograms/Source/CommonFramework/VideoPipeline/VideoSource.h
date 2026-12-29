@@ -76,7 +76,7 @@ protected:
 
     void report_source_frame(std::shared_ptr<const VideoFrame> frame);
 
-    // Called by UI to report a frame is rendered
+    //  Called by UI to report a frame is rendered
     void report_rendered_frame(WallClock timestamp);
 
 

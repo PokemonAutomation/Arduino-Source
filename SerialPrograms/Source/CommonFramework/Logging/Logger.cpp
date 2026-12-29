@@ -20,12 +20,12 @@ Logger& global_logger_tagged(){
 }
 
 
-// A logger that wraps around a logger to also print logs to stdout.
-// Useful for command-line tests.
-// To keep the console output short, it prints to stdout only lines at or above a
-// minimum level (Info by default, see `set_command_line_log_level()`). Every line,
-// e.g. each Debug OCR read result, still goes to the original logger it is
-// initialized with.
+//  A logger that wraps around a logger to also print logs to stdout.
+//  Useful for command-line tests.
+//  To keep the console output short, it prints to stdout only lines at or above a
+//  minimum level (Info by default, see `set_command_line_log_level()`). Every line,
+//  e.g. each Debug OCR read result, still goes to the original logger it is
+//  initialized with.
 class CommandLineLogger : public Logger{
 public:
     CommandLineLogger(Logger& logger)

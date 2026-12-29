@@ -29,7 +29,7 @@ public:
 
 
 public:
-    // get the audio source path
+    //  get the audio source path
     std::string path() const;
 
     virtual bool should_reload() const override{ return true; }

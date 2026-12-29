@@ -28,10 +28,10 @@ AudioSpectrumHolder::AudioSpectrumHolder()
 //    , m_spectrograph(m_num_freq_visualization_blocks, m_num_freq_windows)
     , m_freq_vis_stamps(m_num_freq_windows)
 {
-    // We will display frequencies in log scale, so need to convert
-    // log scale: 0, 1/m_numFreqVisBlocks, 2/m_numFreqVisBlocks, ..., 1.0
-    // to linear scale:
-    // The conversion function is: linear_value = (exp(log_value * LOG_MAX) - 1) / 10
+    //  We will display frequencies in log scale, so need to convert
+    //  log scale: 0, 1/m_numFreqVisBlocks, 2/m_numFreqVisBlocks, ..., 1.0
+    //  to linear scale:
+    //  The conversion function is: linear_value = (exp(log_value * LOG_MAX) - 1) / 10
 //    const float LOG_SCALE_MAX = std::log(11.0f);
 
     size_t blocks = 384;
@@ -113,8 +113,8 @@ void AudioSpectrumHolder::clear(){
         m_freq_vis_stamps.assign(m_freq_vis_stamps.size(), SIZE_MAX);
 
         {
-            // update m_spectrum_stamp_start in case the audio widget is used
-            // again to store new spectrums.
+            //  update m_spectrum_stamp_start in case the audio widget is used
+            //  again to store new spectrums.
             if (m_spectrums.size() > 0){
                 m_spectrum_stamp_start = m_spectrums.front().stamp + 1;
             }
@@ -136,7 +136,7 @@ void AudioSpectrumHolder::clear(){
 //void AudioSpectrumHolder::reset(){}
 
 
-// TODO: move this to a common lib folder:
+//  TODO: move this to a common lib folder:
 PA_FORCE_INLINE uint32_t jet_color_map(float v){
     if (v <= 0.f){
         return combine_rgb(0,0,0);
@@ -212,7 +212,7 @@ void AudioSpectrumHolder::push_spectrum(
                     mag = std::sqrt(mag);
                 }
 
-                // Clamp to [0.0, 1.0]
+                //  Clamp to [0.0, 1.0]
                 mag = std::min(mag, 1.0f);
                 mag = std::max(mag, 0.0f);
             }
@@ -248,14 +248,14 @@ void AudioSpectrumHolder::add_overlay(
 
         m_overlay.emplace_front(std::forward_as_tuple(starting_stamp, end_stamp, color));
 
-        // Now try to remove old overlays that are no longer showed on the spectrogram view.
+        //  Now try to remove old overlays that are no longer showed on the spectrogram view.
 
-        // get the timestamp of the oldest window in the display history.
+        //  get the timestamp of the oldest window in the display history.
         uint64_t oldest_stamp = m_freq_vis_stamps[m_next_fft_window_index];
-        // SIZE_MAX means this slot is not yet assigned an FFT window
+        //  SIZE_MAX means this slot is not yet assigned an FFT window
         if (oldest_stamp != SIZE_MAX){
-            // Note: in this file we never consider the case that stamp may overflow.
-            // It requires on the order of 1e10 years to overflow if we have about 25ms per stamp.
+            //  Note: in this file we never consider the case that stamp may overflow.
+            //  It requires on the order of 1e10 years to overflow if we have about 25ms per stamp.
             while(!m_overlay.empty() && std::get<1>(m_overlay.back()) <= oldest_stamp){
                 m_overlay.pop_back();
             }
@@ -314,13 +314,13 @@ AudioSpectrumHolder::SpectrographSnapshot AudioSpectrumHolder::get_spectrograph(
     //  Here we use the validity of the time stamp to find the real oldest one.
     for (; oldest_window_id < m_num_freq_windows; oldest_window_id++){
         if (oldest_stamp != SIZE_MAX){
-            // it's a window with valid stamp
+            //  it's a window with valid stamp
             break;
         }
         oldest_stamp = m_freq_vis_stamps[(m_next_fft_window_index+oldest_window_id) % m_num_freq_windows];
     }
     if (oldest_stamp == SIZE_MAX){
-        // we have no valid windows in the spectrogram, so no overlays to render:
+        //  we have no valid windows in the spectrogram, so no overlays to render:
         return ret;
     }
     size_t newest_stamp = m_freq_vis_stamps[(m_next_fft_window_index + m_num_freq_windows - 1) % m_num_freq_windows];
@@ -335,7 +335,7 @@ AudioSpectrumHolder::SpectrographSnapshot AudioSpectrumHolder::get_spectrograph(
         }
 
         // std::cout << "Render overlay at (" << starting_stamp << ", " << end_stamp
-        //     << ") oldest_stamp " << oldest_stamp << " w_id " << oldest_window_id << " newest stamp " << newest_stamp << std::endl;
+        //    << ") oldest_stamp " << oldest_stamp << " w_id " << oldest_window_id << " newest stamp " << newest_stamp << std::endl;
 
         if (end_stamp <= oldest_stamp || starting_stamp > newest_stamp){
             continue;

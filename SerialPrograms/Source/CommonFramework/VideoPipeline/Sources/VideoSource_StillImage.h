@@ -28,7 +28,7 @@ public:
     static std::shared_ptr<const VideoSourceDescriptor_StillImage> from_json(const JsonValue& json);
 
 public:
-    // get the image source path
+    //  get the image source path
     std::string path() const;
 
     virtual bool should_reload() const override{ return true; }

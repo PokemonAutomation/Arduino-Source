@@ -265,7 +265,7 @@ RunnablePanelActionBar::RunnablePanelActionBar(
         }
     );
 
-    // F5 only starts the program and never stops it
+    //  F5 only starts the program and never stops it
     QShortcut* start_shortcut = new QShortcut(QKeySequence(Qt::Key_F5), this);
     start_shortcut->setContext(Qt::ApplicationShortcut);
     connect(

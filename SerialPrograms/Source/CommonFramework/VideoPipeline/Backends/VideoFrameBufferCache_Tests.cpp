@@ -265,7 +265,7 @@ public:
 
 
 
-} // anonymous namespace
+} //  anonymous namespace
 
 
 void add_tests_VideoFrameBufferCache(UnitTestDatabase& database){

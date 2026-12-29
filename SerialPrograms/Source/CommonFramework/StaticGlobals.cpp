@@ -19,11 +19,11 @@ namespace PokemonAutomation{
 
 
 const std::set<std::string> TOKENS{
-    // new tokens - post regular/internal dev mode split
+    //  new tokens - post regular/internal dev mode split
     "4478663b6c92cb7eccd19131dce1c9a0f3fc113d9d21d87d602516c92756fc73",
 
 
-    // old tokens
+    //  old tokens
 //    "f6538243092d8a3b9959bca988f054e1670f57c7246df2cbba25c4df3fe7a4e7",
     "2d04af67f6520e3550842d7eeb292868c6d0d4809b607f5a454712023d8815e1",
     "475d0a0a305a02cbf8b602bd47c3b275dccd5ac19fbe480729804a8e4e360b71",

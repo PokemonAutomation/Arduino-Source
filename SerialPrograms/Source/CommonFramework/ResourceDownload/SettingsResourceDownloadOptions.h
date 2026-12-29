@@ -48,7 +48,7 @@ public:
     SettingsResourceDownloadRow& row;
 
 private:
-    bool m_enabled;  // button should be blocked during an active task. m_enabled is false when blocked
+    bool m_enabled; //  button should be blocked during an active task. m_enabled is false when blocked
 
     
 
@@ -111,7 +111,7 @@ public:
     void update_progress(uint64_t bytes_done, uint64_t total_bytes);
     void reset_progress();
 
-public: // ResourceDownload::Listener
+public: //  ResourceDownload::Listener
     virtual void on_download_progress(uint64_t bytes_done, uint64_t total_bytes) override;
     virtual void on_unzip_progress(uint64_t bytes_done, uint64_t total_bytes) override;
     virtual void on_hash_progress(uint64_t bytes_done, uint64_t total_bytes) override;
