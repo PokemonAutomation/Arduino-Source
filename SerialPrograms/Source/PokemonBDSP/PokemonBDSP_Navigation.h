@@ -2,45 +2,24 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  The bag readers are ported from the BDSP AutoStory work (PR #1717,
- *  PokemonBDSP_AutoStoryTools.cpp) and can move to a shared place once it is merged.
- *
  */
 
 #ifndef PokemonAutomation_PokemonBDSP_Navigation_H
 #define PokemonAutomation_PokemonBDSP_Navigation_H
 
-#include <string>
+#include <functional>
+#include <optional>
 #include "Common/Cpp/Time.h"
-#include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 #include "CommonFramework/Tools/VideoStream.h"
 #include "Controllers/Joystick.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.h"
+#include "PokemonBDSP/Inference/PokemonBDSP_BagDetector.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_MenuCursorDetector.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonBDSP{
-
-
-//  Bag pockets, numbered left to right as the bag shows them.
-enum class BagPocket{
-    Medicine = 1,
-    Balls = 2,
-    BattleItems = 3,
-    Berries = 4,
-    OtherItems = 5,
-    TMs = 6,
-    Treasures = 7,
-    KeyItems = 8,
-};
-
-//  Which pocket is selected (1-8), or 0 when it is not clear.
-int bag_pocket_position(const ImageViewRGB32& frame);
-
-//  Which of the seven visible item rows has the cursor (1-7), or 0 when it is not clear.
-int bag_cursor_position(const ImageViewRGB32& frame);
 
 
 //  In the overworld, close a dialogue box, such as the one Plus opens.
@@ -91,13 +70,34 @@ bool walk_until_faded(
 );
 
 //  With the screen faded out, wait until the next area shows.
-//  "faded_time" is when the screen faded.
-//  Returns the seconds it was faded for, or -1 if it stayed that way.
-double wait_until_shown(
+//  Returns false if the screen stayed faded.
+bool wait_until_shown(
     VideoStream& stream, ProControllerContext& context,
-    WallClock faded_time,
     ScreenFade fade = ScreenFade::Black,
     Milliseconds timeout = std::chrono::milliseconds(15000)
+);
+
+//  Walk until the screen fades out, then wait until the next area shows.
+bool walk_to_next_area(
+    VideoStream& stream, ProControllerContext& context,
+    const JoystickPosition& direction,
+    ScreenFade fade = ScreenFade::Black
+);
+
+//  Run "command" until the screen fades out to either color.
+//  Returns the color, or std::nullopt if the command finished first.
+std::optional<ScreenFade> run_until_faded(
+    VideoStream& stream, ProControllerContext& context,
+    const std::function<void(ProControllerContext& context)>& command
+);
+
+//  With the screen faded out, wait until an area shows and the screen doesn't fade again for "quiet".
+//  B is mashed meanwhile, to clear any dialogue.
+//  This is for when several fades come one after another.
+//  Returns false if the screen stayed faded, or never stopped fading.
+bool wait_until_fades_end(
+    VideoStream& stream, ProControllerContext& context,
+    ScreenFade fade, Milliseconds quiet
 );
 
 

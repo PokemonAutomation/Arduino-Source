@@ -7,10 +7,11 @@
 #include <chrono>
 #include <cstdlib>
 #include <functional>
+#include <optional>
+#include <string>
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Time.h"
-#include "CommonFramework/ImageTools/ImageBoxes.h"
-#include "CommonFramework/ImageTools/ImageStats.h"
+#include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "CommonTools/Async/InferenceRoutines.h"
@@ -28,85 +29,6 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 using namespace std::chrono_literals;
-
-
-static bool is_red(uint32_t pixel, int min_red, int lead){
-    int r = (pixel >> 16) & 255;
-    int g = (pixel >> 8) & 255;
-    int b = pixel & 255;
-    return r > min_red && r > g + lead && r > b + lead;
-}
-
-
-int bag_pocket_position(const ImageViewRGB32& frame){
-    if (!frame){
-        return 0;
-    }
-    int selected = 0;
-    for (int pocket = 1; pocket <= 8; pocket++){
-        //  The lower left edge of each tab, below the red NEW badge.
-        //  Red when the tabs have focus, blue when the item list does.
-        ImageViewRGB32 edge = extract_box_reference(
-            frame, ImageFloatBox(0.570 + (pocket - 1) * 0.0421, 0.098, 0.0045, 0.021)
-        );
-        size_t colored = 0;
-        for (size_t y = 0; y < edge.height(); y++){
-            for (size_t x = 0; x < edge.width(); x++){
-                uint32_t pixel = edge.pixel(x, y);
-                int r = (pixel >> 16) & 255;
-                int g = (pixel >> 8) & 255;
-                int b = pixel & 255;
-                colored += is_red(pixel, 160, 60) || (b > 160 && b > r + 40 && b > g + 20);
-            }
-        }
-        double pixels = (double)edge.width() * edge.height();
-        if (pixels > 0 && colored / pixels >= 0.18){
-            if (selected != 0){
-                return 0;
-            }
-            selected = pocket;
-        }
-    }
-    return selected;
-}
-
-
-int bag_cursor_position(const ImageViewRGB32& frame){
-    if (!frame){
-        return 0;
-    }
-    //  A narrow strip down the left side of the red border around the selected row,
-    //  split into the seven row bands.
-    ImageViewRGB32 strip = extract_box_reference(frame, ImageFloatBox(0.431, 0.229, 0.005, 0.470));
-    double best = 0;
-    double second = 0;
-    int position = 0;
-    for (int row = 0; row < 7; row++){
-        size_t top = (size_t)(strip.height() * (row * 0.075 / 0.470));
-        size_t bottom = (size_t)(strip.height() * ((row * 0.075 + 0.020) / 0.470));
-        size_t red = 0;
-        size_t total = 0;
-        for (size_t y = top; y < bottom && y < strip.height(); y++){
-            for (size_t x = 0; x < strip.width(); x++){
-                uint32_t pixel = strip.pixel(x, y);
-                int r = (pixel >> 16) & 255;
-                int g = (pixel >> 8) & 255;
-                int b = pixel & 255;
-                red += r > 180 && g < 120 && b < 120;
-                total++;
-            }
-        }
-        double score = total == 0 ? 0 : (double)red / total;
-        if (score > best){
-            second = best;
-            best = score;
-            position = row + 1;
-        }else if (score > second){
-            second = score;
-        }
-    }
-    return best >= 0.15 && best - second >= 0.10 ? position : 0;
-}
 
 
 //  Wait until "read" gives the same nonzero answer on 3 frames in a row.
@@ -176,7 +98,7 @@ bool move_menu_cursor_to(VideoStream& stream, ProControllerContext& context, Men
     for (size_t attempt = 0; attempt < 3; attempt++){
         int read = read_steady(stream, context, read_cursor, 3000ms);
         if (read == 0){
-            stream.log("Could not read the menu cursor.", COLOR_ORANGE);
+            stream.log_warning("Could not read the menu cursor.");
             return false;
         }
         MenuCursorPosition current = (MenuCursorPosition)(read - 1);
@@ -186,9 +108,9 @@ bool move_menu_cursor_to(VideoStream& stream, ProControllerContext& context, Men
         int from = menu_slot(current, icons);
         int to = menu_slot(target, icons);
         if (from < 0 || to < 0){
-            stream.log(
+            stream.log_warning(
                 "The menu has no " + menu_cursor_to_string(target) + " icon with "
-                + std::to_string(icons) + " icons shown.", COLOR_ORANGE
+                + std::to_string(icons) + " icons shown."
             );
             return false;
         }
@@ -231,8 +153,8 @@ bool open_menu(VideoStream& stream, ProControllerContext& context){
             context.wait_for(100ms);
             return true;
         }
-        stream.log("The menu did not open (try " + std::to_string(c + 1) + " of "
-            + std::to_string(TRIES) + ").", COLOR_ORANGE);
+        stream.log_warning("The menu did not open (try " + std::to_string(c + 1) + " of "
+            + std::to_string(TRIES) + ").");
         //  Close whatever is in the way, or the menu if it opened without being seen.
         pbf_mash_button(context, BUTTON_B, 1s);
     }
@@ -247,12 +169,36 @@ bool open_menu_to(VideoStream& stream, ProControllerContext& context, MenuCursor
 }
 
 
+//  Which pocket is selected (1-8), or 0 if it cannot be read.
+static int read_bag_pocket(VideoStream& stream, ProControllerContext& context){
+    BagPocketDetector detector;
+    return read_steady(
+        stream, context,
+        [&](const ImageViewRGB32& frame){ return (int)detector.detect(frame); },
+        3000ms
+    );
+}
+
+//  Which visible row has the cursor (1-7), or 0 if it cannot be read.
+static int read_bag_cursor(VideoStream& stream, ProControllerContext& context){
+    BagCursorDetector detector;
+    return read_steady(
+        stream, context,
+        [&](const ImageViewRGB32& frame){ return detector.detect(frame); },
+        3000ms
+    );
+}
+
+
 bool bag_navigate_to_pocket(VideoStream& stream, ProControllerContext& context, BagPocket pocket){
+    if (pocket == BagPocket::Unknown){
+        throw InternalProgramError(&stream.logger(), PA_CURRENT_FUNCTION, "No bag pocket was given.");
+    }
     int target = (int)pocket;
     for (size_t attempt = 0; attempt < 3; attempt++){
-        int current = read_steady(stream, context, bag_pocket_position, 3000ms);
+        int current = read_bag_pocket(stream, context);
         if (current == 0){
-            stream.log("Could not read which bag pocket is selected.", COLOR_ORANGE);
+            stream.log_warning("Could not read which bag pocket is selected.");
             return false;
         }
         if (current == target){
@@ -268,26 +214,26 @@ bool bag_navigate_to_pocket(VideoStream& stream, ProControllerContext& context, 
         }
         pbf_wait(context, 350ms);
     }
-    return read_steady(stream, context, bag_pocket_position, 3000ms) == target;
+    return read_bag_pocket(stream, context) == target;
 }
 
 
 bool bag_select_first_item(VideoStream& stream, ProControllerContext& context){
-    int row = read_steady(stream, context, bag_cursor_position, 3000ms);
+    int row = read_bag_cursor(stream, context);
     if (row == 0){
-        stream.log("Could not read the bag cursor.", COLOR_ORANGE);
+        stream.log_warning("Could not read the bag cursor.");
         return false;
     }
 
     //  Down from row 1 always moves the cursor, unless the pocket has only one item.
     if (row == 1){
         pbf_press_dpad(context, DPAD_DOWN, 80ms, 200ms);
-        int next = read_steady(stream, context, bag_cursor_position, 3000ms);
+        int next = read_bag_cursor(stream, context);
         if (next == 1){
             return true;
         }
         if (next == 0){
-            stream.log("Could not read the bag cursor.", COLOR_ORANGE);
+            stream.log_warning("Could not read the bag cursor.");
             return false;
         }
         row = next;
@@ -299,18 +245,18 @@ bool bag_select_first_item(VideoStream& stream, ProControllerContext& context){
     //  Holding up would wrap and keep going.
     for (size_t c = 0; c < 200; c++){
         pbf_press_dpad(context, DPAD_UP, 80ms, 200ms);
-        int next = read_steady(stream, context, bag_cursor_position, 3000ms);
+        int next = read_bag_cursor(stream, context);
         if (next == 0){
-            stream.log("Could not read the bag cursor.", COLOR_ORANGE);
+            stream.log_warning("Could not read the bag cursor.");
             return false;
         }
         if (next > row){
             pbf_press_dpad(context, DPAD_DOWN, 80ms, 200ms);
-            row = read_steady(stream, context, bag_cursor_position, 3000ms);
+            row = read_bag_cursor(stream, context);
             if (row != 1){
-                stream.log(
+                stream.log_warning(
                     "The bag cursor is on row " + std::to_string(row) + " after wrapping back "
-                    "to the first item.", COLOR_ORANGE
+                    "to the first item."
                 );
                 return false;
             }
@@ -318,7 +264,7 @@ bool bag_select_first_item(VideoStream& stream, ProControllerContext& context){
         }
         row = next;
     }
-    stream.log("The bag cursor never wrapped around to the last item.", COLOR_ORANGE);
+    stream.log_warning("The bag cursor never wrapped around to the last item.");
     return false;
 }
 
@@ -327,14 +273,22 @@ bool open_bag_on_first_item(
     VideoStream& stream, ProControllerContext& context, BagPocket pocket
 ){
     if (!open_menu_to(stream, context, MenuCursorPosition::BAG)){
-        stream.log("Could not move the menu cursor to the bag.", COLOR_ORANGE);
+        stream.log_warning("Could not move the menu cursor to the bag.");
         return false;
     }
-    pbf_press_button(context, BUTTON_A, 160ms, 2000ms);
+    pbf_press_button(context, BUTTON_A, 160ms, 0ms);
+    context.wait_for_all_requests();
+    BagWatcher bag;
+    if (wait_until(stream, context, 5s, {{bag}}) < 0){
+        stream.log_warning("The bag did not open.");
+        return false;
+    }
+    //  The bag may not take button presses right away.
+    context.wait_for(500ms);
     if (!bag_navigate_to_pocket(stream, context, pocket)
         || !bag_select_first_item(stream, context)
     ){
-        stream.log("Could not find the first item in the bag pocket.", COLOR_ORANGE);
+        stream.log_warning("Could not find the first item in the bag pocket.");
         return false;
     }
     return true;
@@ -353,26 +307,36 @@ bool use_first_bag_item(
     //  Close the message, the bag and the menu.
     pbf_mash_button(context, BUTTON_B, 5s);
     if (!close_overworld_dialog(stream, context)){
-        stream.log("The item's message did not close.", COLOR_ORANGE);
+        stream.log_warning("The item's message did not close.");
         return false;
     }
     return true;
+}
+
+
+namespace{
+
+//  Watch for the screen fading out to each color.
+struct FadeWatchers{
+    BlackScreenWatcher black{
+        COLOR_RED, {0.1, 0.1, 0.8, 0.8}, 100, 10,
+        BlackScreenWatcher::FinderType::PRESENT, 0ms
+    };
+    DetectorToFinder<WhiteScreenDetector> white{
+        "WhiteScreenWatcher", DetectorToFinder<WhiteScreenDetector>::FinderType::PRESENT, 0ms
+    };
+};
+
 }
 
 bool walk_until_faded(
     VideoStream& stream, ProControllerContext& context,
     const JoystickPosition& direction, ScreenFade fade, Milliseconds timeout
 ){
-    BlackScreenWatcher black(
-        COLOR_RED, {0.1, 0.1, 0.8, 0.8}, 100, 10,
-        BlackScreenWatcher::FinderType::PRESENT, 0ms
-    );
-    DetectorToFinder<WhiteScreenDetector> white(
-        "WhiteScreenWatcher", DetectorToFinder<WhiteScreenDetector>::FinderType::PRESENT, 0ms
-    );
+    FadeWatchers watchers;
     VisualInferenceCallback& faded = fade == ScreenFade::White
-        ? static_cast<VisualInferenceCallback&>(white)
-        : static_cast<VisualInferenceCallback&>(black);
+        ? static_cast<VisualInferenceCallback&>(watchers.white)
+        : static_cast<VisualInferenceCallback&>(watchers.black);
     int ret = run_until<ProControllerContext>(
         stream, context,
         [direction, timeout](ProControllerContext& context){
@@ -381,15 +345,15 @@ bool walk_until_faded(
         {{faded, 15ms}}
     );
     if (ret < 0){
-        stream.log("The screen never faded out.", COLOR_ORANGE);
+        stream.log_warning("The screen never faded out.");
         return false;
     }
     return true;
 }
 
-double wait_until_shown(
+bool wait_until_shown(
     VideoStream& stream, ProControllerContext& context,
-    WallClock faded_time, ScreenFade fade, Milliseconds timeout
+    ScreenFade fade, Milliseconds timeout
 ){
     BlackScreenOverWatcher black_over;
     WhiteScreenOverWatcher white_over;
@@ -397,10 +361,63 @@ double wait_until_shown(
         ? static_cast<VisualInferenceCallback&>(white_over)
         : static_cast<VisualInferenceCallback&>(black_over);
     if (wait_until(stream, context, timeout, {{shown, 15ms}}) < 0){
-        stream.log("The screen never faded back in.", COLOR_ORANGE);
-        return -1;
+        stream.log_warning("The screen never faded back in.");
+        return false;
     }
-    return std::chrono::duration<double>(current_time() - faded_time).count();
+    return true;
+}
+
+bool walk_to_next_area(
+    VideoStream& stream, ProControllerContext& context,
+    const JoystickPosition& direction, ScreenFade fade
+){
+    return walk_until_faded(stream, context, direction, fade)
+        && wait_until_shown(stream, context, fade);
+}
+
+std::optional<ScreenFade> run_until_faded(
+    VideoStream& stream, ProControllerContext& context,
+    const std::function<void(ProControllerContext& context)>& command
+){
+    FadeWatchers watchers;
+    int ret = run_until<ProControllerContext>(
+        stream, context,
+        [&command](ProControllerContext& context){
+            command(context);
+        },
+        {{watchers.black, 15ms}, {watchers.white, 15ms}}
+    );
+    switch (ret){
+    case 0:
+        return ScreenFade::Black;
+    case 1:
+        return ScreenFade::White;
+    default:
+        return std::nullopt;
+    }
+}
+
+bool wait_until_fades_end(
+    VideoStream& stream, ProControllerContext& context,
+    ScreenFade fade, Milliseconds quiet
+){
+    for (size_t c = 0; c < 6; c++){
+        if (!wait_until_shown(stream, context, fade)){
+            return false;
+        }
+        std::optional<ScreenFade> again = run_until_faded(
+            stream, context,
+            [quiet](ProControllerContext& context){
+                pbf_mash_button(context, BUTTON_B, quiet);
+            }
+        );
+        if (!again){
+            return true;
+        }
+        fade = *again;
+    }
+    stream.log_warning("The screen kept fading.");
+    return false;
 }
 
 
@@ -433,7 +450,7 @@ void set_clock_hour_from_home(
     pbf_press_button(context, BUTTON_A, 160ms, 240ms);
     pbf_press_button(context, BUTTON_HOME, 160ms, ConsoleSettings::instance().SETTINGS_TO_HOME_DELAY0);
     context.wait_for_all_requests();
-    env.log("Set the Switch's clock to " + std::to_string(hour) + ":00.", COLOR_BLUE);
+    env.log_info("Set the Switch's clock to " + std::to_string(hour) + ":00.", COLOR_BLUE);
 }
 
 
