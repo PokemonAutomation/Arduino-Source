@@ -200,9 +200,9 @@ const std::vector<StaticEncounter>& static_encounters(){
             },
             //  All of Arceus's sway, with room to spare.
             .interacting_search_box = {0.500000, 0.037037, 0.062500, 0.101852},
-            //  About 50 were seen.
-            .interact_least_rolls = 30,
-            .interact_most_rolls = 80,
+            //  49 to 51 were seen, over 44 attempts.
+            .interact_least_rolls = 40,
+            .interact_most_rolls = 60,
             .start_advances = 84,
             .battle_gap_seconds = 1.8,
             .battle_gap_spread_seconds = 0.25,
