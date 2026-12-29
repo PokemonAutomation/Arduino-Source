@@ -42,8 +42,8 @@ public:
 
     void test_code(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
-    // test the checkpoints from start to end, inclusive
-    // test each checkpoints "loop" number of times
+    //  test the checkpoints from start to end, inclusive
+    //  test each checkpoints "loop" number of times
     void test_checkpoints(
         SingleSwitchProgramEnvironment& env,
         VideoStream& stream,

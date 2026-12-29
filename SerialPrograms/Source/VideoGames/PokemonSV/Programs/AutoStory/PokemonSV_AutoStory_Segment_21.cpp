@@ -95,7 +95,7 @@ void checkpoint_47(
     
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // empty checkpoint, to preserve ordering
+        //  empty checkpoint, to preserve ordering
        
     }, false);
 
@@ -140,16 +140,16 @@ void checkpoint_48(
             }
         );
 
-        // speak to Clive and Cassiopeia
+        //  speak to Clive and Cassiopeia
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // move towards Team Star base gate
+        //  move towards Team Star base gate
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -0.844, -1, 320ms);
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_DIALOG, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 40, 20, false);
 
-        // battle Team Star Grunt
+        //  battle Team Star Grunt
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::PROMPT_DIALOG, CallbackEnum::DIALOG_ARROW, CallbackEnum::BATTLE});
         env.console.log("Battle team star grunt.");
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
@@ -302,11 +302,11 @@ void checkpoint_49(
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
 
-        // the landmark Pokecenter is far enough away from current location, that the map Pokemon don't cover it.
-        // Team Fire Base vs East Province (Area Two) Pokecenter
+        //  the landmark Pokecenter is far enough away from current location, that the map Pokemon don't cover it.
+        //  Team Fire Base vs East Province (Area Two) Pokecenter
 
         context.wait_for_all_requests();
-        // marker 1
+        //  marker 1
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, 0, 240ms},
@@ -324,7 +324,7 @@ void checkpoint_49(
             }
         );  
 
-        // marker 2
+        //  marker 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, 0, +1, 240ms},
@@ -342,7 +342,7 @@ void checkpoint_49(
             }
         );   
         
-        // marker 3
+        //  marker 3
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, -0.409, 400ms},
@@ -360,19 +360,19 @@ void checkpoint_49(
             }
         );      
         
-        // marker 4
+        //  marker 4
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, -0.409, 400ms},
             {ZoomChange::ZOOM_IN, -1, +0.609, 1480ms}
         );  
-        // walk until you run into the wall
+        //  walk until you run into the wall
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 10, 10, false);        
   
         
-        // marker 5. put marker on other side of bridge
+        //  marker 5. put marker on other side of bridge
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, 0, 0, 0ms},
@@ -391,14 +391,14 @@ void checkpoint_49(
         );         
         
 
-        // marker 6. set marker past pokecenter
+        //  marker 6. set marker past pokecenter
         handle_unexpected_battles(env.program_info(), env.console, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
             realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, -1, 240ms);
         });      
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
-            0, +0.883, 12, 12, false);           // can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
+            0, +0.883, 12, 12, false);          //  can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
           
 
         fly_to_overlapping_flypoint(env.program_info(), env.console, context);         

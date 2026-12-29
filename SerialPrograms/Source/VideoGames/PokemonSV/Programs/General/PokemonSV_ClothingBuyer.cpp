@@ -128,7 +128,7 @@ void ClothingBuyer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
                 pbf_press_dpad(context, DPAD_DOWN, 80ms, 800ms);
             }
             env.log("Purchasing.");
-            //Purchase, then wait a bit more for wear prompt detector.
+            //  Purchase, then wait a bit more for wear prompt detector.
             pbf_press_button(context, BUTTON_A, 80ms, 800ms);
             pbf_wait(context, 800ms);
             context.wait_for_all_requests();
@@ -198,14 +198,14 @@ void ClothingBuyer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
                 );
                 break;
         }
-        //Out of cash/LP, stop.
+        //  Out of cash/LP, stop.
         if (finish_program){
             break;
         }
 
         env.log("Moving on to next item.");
         pbf_press_dpad(context, DPAD_DOWN, 80ms, 800ms);
-        //Wait to load a bit for next item
+        //  Wait to load a bit for next item
         pbf_wait(context, 800ms);
         context.wait_for_all_requests();
 

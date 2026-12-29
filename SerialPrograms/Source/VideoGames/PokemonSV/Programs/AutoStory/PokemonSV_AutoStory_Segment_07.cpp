@@ -76,9 +76,9 @@ void checkpoint_12(
     AutoStoryStats& stats,
     const std::string& checkpoint_text
 ){
-    // reset rate: ~25%. 12 resets out of 52. 
+    //  reset rate: ~25%. 12 resets out of 52. 
     // resets due to: getting attacked by wild pokemon, either from behind, 
-    // or when lead pokemon not strong enough to clear them with Let's go
+    //  or when lead pokemon not strong enough to clear them with Let's go
     
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
@@ -86,22 +86,22 @@ void checkpoint_12(
         fly_to_overlapping_flypoint(env.program_info(), env.console, context);
         context.wait_for_all_requests();
 
-        // re-orient camera
+        //  re-orient camera
         pbf_press_button(context, BUTTON_L, 160ms, 160ms);
         do_action_and_monitor_for_battles(env.program_info(), env.console, context,
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
                 walk_forward_while_clear_front_path(env.program_info(), env.console, context, 280ms);
 
-                // place the marker elsewhere
+                //  place the marker elsewhere
                 realign_player(info, env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, 0, 400ms);
 
                 DirectionDetector direction;
                 direction.change_direction(info, env.console, context, 0);
                 walk_forward_while_clear_front_path(info, env.console, context, 26400ms, +1, 1000ms, 1000ms);
 
-                // check we're not still at the Los Platos Pokecenter.
+                //  check we're not still at the Los Platos Pokecenter.
                 confirm_no_overlapping_flypoint(info, env.console, context);
-                // not stuck at Los Platos Pokecenter
+                //  not stuck at Los Platos Pokecenter
                 pbf_press_button(context, BUTTON_B, 160ms, 1000ms);
                 pbf_press_button(context, BUTTON_B, 160ms, 1000ms);
                 press_Bs_to_back_to_overworld(info, env.console, context, 7);

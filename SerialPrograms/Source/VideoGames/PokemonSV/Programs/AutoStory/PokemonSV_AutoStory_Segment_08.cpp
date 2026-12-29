@@ -95,7 +95,7 @@ void checkpoint_13(
     AutoStoryStats& stats,
     const std::string& checkpoint_text
 ){
-    // reset rate: 0%. 0 resets out of 70.
+    //  reset rate: 0%. 0 resets out of 70.
     
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
@@ -115,7 +115,7 @@ void checkpoint_13(
             {CallbackEnum::PROMPT_DIALOG, CallbackEnum::DIALOG_ARROW, CallbackEnum::BATTLE});
         
         env.console.log("Battle with Nemona at Mesagoza gate. Stop when detect dialog.");
-        // story continues even if you lose, no need to detect wipeout
+        //  story continues even if you lose, no need to detect wipeout
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
         
         env.console.log("clear_dialog: Talk with Nemona within Mesagoza. Stop when detect overworld.");
@@ -140,36 +140,36 @@ void checkpoint_14(
     [&](size_t attempt_number){
 
         context.wait_for_all_requests();
-        // realign diagonally to the left
+        //  realign diagonally to the left
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -0.375, +1, 800ms);
-        // walk forward so you're off center
+        //  walk forward so you're off center
         pbf_move_left_joystick(context, {0, +1}, 800ms, 800ms);
-        // realign going straight
+        //  realign going straight
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, 0, +1, 800ms);
-        // walk forward, while still off center
+        //  walk forward, while still off center
         pbf_move_left_joystick(context, {0, +1}, 16000ms, 800ms);
-        // realign diagonally to the right
+        //  realign diagonally to the right
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +0.394, +1, 800ms);
-        // walk forward so you're closer to the center
+        //  walk forward so you're closer to the center
         pbf_move_left_joystick(context, {0, +1}, 1200ms, 800ms);
-        // realign going straight
+        //  realign going straight
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, 0, +1, 800ms);
-        // walk forward until hit dialog at top of stairs
+        //  walk forward until hit dialog at top of stairs
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 60000ms);
-        // clear dialog until battle. with prompt, battle
+        //  clear dialog until battle. with prompt, battle
         env.console.log("clear_dialog: Talk with Team Star at the top of the stairs. Stop when detect battle.");
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::PROMPT_DIALOG, CallbackEnum::BATTLE, CallbackEnum::DIALOG_ARROW});
-        // run battle until dialog
+        //  run battle until dialog
         env.console.log("Battle with Team Star grunt 1. Stop when detect dialog.");
-        run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG, {}, true);  // need to detect wipeouts, since you need to win, and you likely only have 1 pokemon
-        // clear dialog until battle, with prompt, white button, tutorial, battle
+        run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG, {}, true);   //  need to detect wipeouts, since you need to win, and you likely only have 1 pokemon
+        //  clear dialog until battle, with prompt, white button, tutorial, battle
         env.console.log("clear_dialog: Talk with Team Star and Nemona. Receive Tera orb. Stop when detect battle.");
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, 
             {CallbackEnum::PROMPT_DIALOG, CallbackEnum::WHITE_A_BUTTON, CallbackEnum::TUTORIAL, CallbackEnum::BATTLE, CallbackEnum::DIALOG_ARROW});
-        // run battle until dialog
+        //  run battle until dialog
         env.console.log("Battle with Team Star grunt 2. Stop when detect dialog.");
-        run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG, {}, true); // need to detect wipeouts, since you need to win, and you likely only have 1 pokemon
-        // clear dialog until overworld
+        run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG, {}, true); //  need to detect wipeouts, since you need to win, and you likely only have 1 pokemon
+        //  clear dialog until overworld
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD});
        
     }, false);
@@ -189,17 +189,17 @@ void checkpoint_15(
     [&](size_t attempt_number){
 
         context.wait_for_all_requests();
-        // realign diagonally to the right
+        //  realign diagonally to the right
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +0.394, +1, 800ms);
-        // walk forward so you're closer to the center
+        //  walk forward so you're closer to the center
         pbf_move_left_joystick(context, {0, +1}, 800ms, 800ms);
-        // realign going straight
+        //  realign going straight
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, 0, +1, 800ms);
-        // walk forward up stairs
+        //  walk forward up stairs
         pbf_move_left_joystick(context, {0, +1}, 8000ms, 800ms);
-        // realign going straight
+        //  realign going straight
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_OLD_MARKER);
-        // walk forward until hit dialog inside the school
+        //  walk forward until hit dialog inside the school
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 60000ms);
 
         env.console.log("clear_dialog: Talk with Nemona, Clavell, and Jacq inside the school. Stop when detect overworld.");

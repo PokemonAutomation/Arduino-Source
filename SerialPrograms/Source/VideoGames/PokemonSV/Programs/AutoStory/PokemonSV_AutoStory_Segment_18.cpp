@@ -93,23 +93,23 @@ void checkpoint_39(
         context.wait_for_all_requests();
 
         DirectionDetector direction;
-        // recently flew a significant distance, so minimap should be clear of Pokemon
-        // flew from Cascarrafa gym building to Porto Marinada Pokecenter
+        //  recently flew a significant distance, so minimap should be clear of Pokemon
+        //  flew from Cascarrafa gym building to Porto Marinada Pokecenter
         
-        // section 1
+        //  section 1
         do_action_and_monitor_for_battles(env.program_info(), env.console, context,
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
                 direction.change_direction(env.program_info(), env.console, context, 4.677921);
                 pbf_move_left_joystick(context, {0, +1}, 1200ms, 800ms);
         });        
 
-        // section 2
+        //  section 2
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, -0.803, 960ms);
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 60, 10, false);         
 
-        // section 3. enter circle
+        //  section 3. enter circle
         realign_player_from_landmark(
             env.program_info(), env.console, context,
             {ZoomChange::KEEP_ZOOM, -1, +1, 400ms},
@@ -122,11 +122,11 @@ void checkpoint_39(
 
         DialogBoxWatcher        dialog(COLOR_RED, true);
 
-        // section 4
+        //  section 4
         int ret = run_until<ProControllerContext>(
             env.console, context,
             [&](ProControllerContext& context){
-                // run around in circles until you run into the titan
+                //  run around in circles until you run into the titan
                 WallClock start = current_time();
 
                 while (true){
@@ -207,7 +207,7 @@ void checkpoint_39(
             );            
         }
 
-        // battle the titan phase 1
+        //  battle the titan phase 1
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::BLACK_DIALOG_BOX});
 
         confirm_titan_battle(env, context);
@@ -215,7 +215,7 @@ void checkpoint_39(
         env.console.log("Battle Great Tusk/Iron Treads Titan phase 1.");
         run_wild_battle_press_A(env.console, context, BattleStopCondition::STOP_OVERWORLD);
 
-        // section 5
+        //  section 5
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, 0, +1, 320ms},
@@ -225,7 +225,7 @@ void checkpoint_39(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 20, 10, false);  
 
-        // section 6
+        //  section 6
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, 0, +1, 400ms},
@@ -236,7 +236,7 @@ void checkpoint_39(
             NavigationStopCondition::STOP_DIALOG, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 40, 40, false);        
 
-        // battle the titan phase 2
+        //  battle the titan phase 2
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE});  
 
         confirm_titan_battle(env, context);
@@ -261,27 +261,27 @@ void checkpoint_40(
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){         
         context.wait_for_all_requests();
-        // fly to Mesagoza East from Great Tusk/Iron Treads
-        // this clears Pokemon in minimap
+        //  fly to Mesagoza East from Great Tusk/Iron Treads
+        //  this clears Pokemon in minimap
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::KEEP_ZOOM, +1, -0.449, 3520ms});
 
-        // place down marker, for section 1
+        //  place down marker, for section 1
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, -0.409, 720ms);
 
         DirectionDetector direction;
-        // recently flew a significant distance, so minimap should be clear of Pokemon, or at least the Pokemon have been reset
+        //  recently flew a significant distance, so minimap should be clear of Pokemon, or at least the Pokemon have been reset
         
         direction.change_direction(env.program_info(), env.console, context, 5.60);
 
         get_on_ride(env.program_info(), env.console, context);
 
-        // jump over the fence to exit Mesagoza
+        //  jump over the fence to exit Mesagoza
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 400ms);
         pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 1600ms);
 
         wait_for_overworld(env.program_info(), env.console, context);
 
-        // section 1
+        //  section 1
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_OLD_MARKER);
         handle_when_stationary_in_overworld(env.program_info(), env.console, context, 
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
@@ -295,7 +295,7 @@ void checkpoint_40(
             }
         ); 
         
-        // section 2
+        //  section 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, 0, 320ms},
@@ -313,7 +313,7 @@ void checkpoint_40(
             }
         );   
 
-        // section 3
+        //  section 3
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, -0.173, 400ms},
@@ -331,7 +331,7 @@ void checkpoint_40(
             }
         );               
 
-        // section 4. set marker to pokecenter
+        //  section 4. set marker to pokecenter
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, +0.609, 240ms},
@@ -350,14 +350,14 @@ void checkpoint_40(
             }
         );             
 
-        // section 5. set marker past pokecenter
+        //  section 5. set marker past pokecenter
         handle_unexpected_battles(env.program_info(), env.console, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
             realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, -0.252, 320ms);
         });      
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
-            0, +0.883, 12, 12, false);           // can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
+            0, +0.883, 12, 12, false);          //  can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
           
 
         fly_to_overlapping_flypoint(env.program_info(), env.console, context); 

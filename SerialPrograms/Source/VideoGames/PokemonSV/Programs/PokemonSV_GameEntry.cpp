@@ -168,7 +168,7 @@ void reset_game(
         }
     }catch (OperationFailedExceptionWithScreenshot& e){
         // To be safe: avoid doing anything outside of game on Switch,
-        // make game resetting non error recoverable
+        //  make game resetting non error recoverable
         throw FatalProgramException(e.error_report_mode(), e.message(), e.video_stream(), e.screenshot());
     }
 }

@@ -26,7 +26,7 @@ public:
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
     // return true if the screen within `m_box` doesn't change for am amount of time as per `seconds_stationary`
-    // the overworld must be detected throughout this.
+    //  the overworld must be detected throughout this.
     virtual bool process_frame(const VideoSnapshot& frame) override;
 
 

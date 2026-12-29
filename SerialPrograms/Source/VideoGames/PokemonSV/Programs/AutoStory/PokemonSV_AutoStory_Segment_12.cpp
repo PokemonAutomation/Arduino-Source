@@ -127,19 +127,19 @@ void checkpoint_28(
 
         wait_for_overworld(env.program_info(), env.console, context);
 
-        // talk to receptionist
+        //  talk to receptionist
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::PROMPT_DIALOG, CallbackEnum::DIALOG_ARROW});
 
-        // battle Katy
+        //  battle Katy
         env.console.log("Battle Grass Gym.");
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
         mash_button_till_overworld(env.console, context, BUTTON_A, 360);
 
-        // leave gym building
+        //  leave gym building
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving gym
+        //  wait for overworld after leaving gym
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
         pbf_move_left_joystick(context, {0, +1}, 3600ms, 800ms);

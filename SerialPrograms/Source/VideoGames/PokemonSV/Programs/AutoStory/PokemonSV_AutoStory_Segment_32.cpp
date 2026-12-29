@@ -84,7 +84,7 @@ void AutoStory_Checkpoint_84::run_checkpoint(SingleSwitchProgramEnvironment& env
 void checkpoint_83(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // empty checkpoint
+        //  empty checkpoint
 
 
     }, false);  
@@ -145,24 +145,24 @@ void checkpoint_84(SingleSwitchProgramEnvironment& env, ProControllerContext& co
                 walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_ONLY, 30000ms);
             }, 
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){           
-                pbf_move_left_joystick(context, {-1, +1}, 2400ms, 400ms); // move left
-                pbf_move_left_joystick(context, {+1, 0}, 480ms, 400ms); // move right. center on door
-                pbf_move_left_joystick(context, {0, +1}, 2400ms, 400ms);  // move forward
+                pbf_move_left_joystick(context, {-1, +1}, 2400ms, 400ms); //  move left
+                pbf_move_left_joystick(context, {+1, 0}, 480ms, 400ms); //  move right. center on door
+                pbf_move_left_joystick(context, {0, +1}, 2400ms, 400ms);    //  move forward
             }
         );
 
-        // speak to Nemona
+        //  speak to Nemona
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD});
 
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 30000ms);
         
-        // speak to receptionist
+        //  speak to receptionist
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD});
 
 
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving gym
+        //  wait for overworld after leaving gym
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
 
@@ -174,16 +174,16 @@ void checkpoint_84(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 30000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
 
-        //mash past other dialog
+        //  mash past other dialog
         pbf_mash_button(context, BUTTON_A, 2880ms);
             
-        //wait for start
+        //  wait for start
         context.wait_for(std::chrono::milliseconds(30000));
         context.wait_for_all_requests();
 
 
-        // Run the ESP training mini game
-        ESPTrainingStats esp_training_stats; // dummy stats
+        //  Run the ESP training mini game
+        ESPTrainingStats esp_training_stats; //  dummy stats
         run_esp_training(env, context, esp_training_stats);
 
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::DIALOG_ARROW});
@@ -195,15 +195,15 @@ void checkpoint_84(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         clear_dialog(env.console, context, ClearDialogMode::STOP_TIMEOUT, 5);
         pbf_wait(context, 10000ms);
 
-        //mash past other dialog
+        //  mash past other dialog
         pbf_mash_button(context, BUTTON_A, 2880ms);
             
-        //wait for start
+        //  wait for start
         context.wait_for(std::chrono::milliseconds(8000));
         context.wait_for_all_requests();
 
 
-        // Run the ESP training mini game
+        //  Run the ESP training mini game
         run_esp_training(env, context, esp_training_stats);
 
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::DIALOG_ARROW});
@@ -212,7 +212,7 @@ void checkpoint_84(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD});
 
-        // Gym challenge now done
+        //  Gym challenge now done
 
         direction.change_direction(env.program_info(), env.console, context, 2.336990);
         pbf_move_left_joystick(context, {0, +1}, 3200ms, 400ms);
@@ -224,14 +224,14 @@ void checkpoint_84(SingleSwitchProgramEnvironment& env, ProControllerContext& co
                 walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 30000ms);
             }, 
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){           
-                pbf_move_left_joystick(context, {-1, +1}, 2400ms, 400ms); // move left
-                pbf_move_left_joystick(context, {+1, 0}, 480ms, 400ms); // move right. center on door
-                pbf_move_left_joystick(context, {0, +1}, 2400ms, 400ms);  // move forward
+                pbf_move_left_joystick(context, {-1, +1}, 2400ms, 400ms); //  move left
+                pbf_move_left_joystick(context, {+1, 0}, 480ms, 400ms); //  move right. center on door
+                pbf_move_left_joystick(context, {0, +1}, 2400ms, 400ms);    //  move forward
             }
         );
 
 
-        // speak to receptionist. if we fail to detect a battle, then we know we failed the Gym test. we then reset.
+        //  speak to receptionist. if we fail to detect a battle, then we know we failed the Gym test. we then reset.
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::PROMPT_DIALOG, CallbackEnum::BATTLE, CallbackEnum:: DIALOG_ARROW});
         env.console.log("Battle Psychic Gym leader.");
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
@@ -240,7 +240,7 @@ void checkpoint_84(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving gym
+        //  wait for overworld after leaving gym
         wait_for_overworld(env.program_info(), env.console, context, 30);
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, FlyPoint::POKECENTER);
 

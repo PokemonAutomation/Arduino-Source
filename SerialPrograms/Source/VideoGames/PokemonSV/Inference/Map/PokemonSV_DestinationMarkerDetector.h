@@ -34,7 +34,7 @@ public:
     std::vector<ImageFloatBox> detect_all(const ImageViewRGB32& screen) const;
 
     // for detecting the marker within the minimap
-    // ImageFloatBox for detecting within the minimap {0.815, 0.645, 0.180, 0.320}. needs to be slightly higher up than the minimap since the marker will stick up past the minimap
+    //  ImageFloatBox for detecting within the minimap {0.815, 0.645, 0.180, 0.320}. needs to be slightly higher up than the minimap since the marker will stick up past the minimap
     std::vector<ImageFloatBox> detect_all_yellow(const ImageViewRGB32& screen) const;
 
 protected:

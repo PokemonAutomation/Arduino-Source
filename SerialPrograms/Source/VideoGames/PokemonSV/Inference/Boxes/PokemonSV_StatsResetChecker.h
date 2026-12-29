@@ -27,7 +27,7 @@ namespace PokemonSV{
 
 
 
-//This is a similar to check_baby_info, except for Stats Reset
+//  This is a similar to check_baby_info, except for Stats Reset
 bool check_stats_reset_info(
     VideoStream& stream, ProControllerContext& context,
     OCR::LanguageOCROption& LANGUAGE, Pokemon::StatsHuntIvJudgeFilterTable& FILTERS,

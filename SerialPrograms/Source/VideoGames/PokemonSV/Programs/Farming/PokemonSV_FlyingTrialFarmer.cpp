@@ -151,12 +151,12 @@ bool FlyingTrialFarmer::run_rewards(SingleSwitchProgramEnvironment& env, ProCont
         context.wait_for_all_requests();
 
         switch (ret_finish){
-        case 0: // overworld
+        case 0: //  overworld
             return trial_passed;
-        case 1: // white dialog
+        case 1: //  white dialog
             pbf_press_button(context, BUTTON_B, 160ms, 0ms);
             continue;
-        case 2: // black dialog
+        case 2: //  black dialog
             pbf_press_button(context, BUTTON_B, 160ms, 0ms);
             trial_passed = true;
             continue;

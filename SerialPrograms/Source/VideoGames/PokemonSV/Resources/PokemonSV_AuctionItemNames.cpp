@@ -34,13 +34,13 @@ const std::string AuctionItemNameDatabase::NULL_SLUG;
 
 AuctionItemNameDatabase::AuctionItemNameDatabase()
 {
-    // Load a list of auction item slugs in the desired order:
-    // ["potion", "fresh-water", ... ]
+    //  Load a list of auction item slugs in the desired order:
+    //  ["potion", "fresh-water", ... ]
     std::string path_slugs = RESOURCE_PATH() + "PokemonSV/Auction/AuctionItemList.json";
     JsonValue json_slugs = load_json_file(path_slugs);
     JsonArray& slugs = json_slugs.to_array_throw(path_slugs);
 
-    // Load a map of auction item slugs to item names in all languages, e.g.:
+    //  Load a map of auction item slugs to item names in all languages, e.g.:
     // {
     //      "potion": {
     //          "eng": "Potion",

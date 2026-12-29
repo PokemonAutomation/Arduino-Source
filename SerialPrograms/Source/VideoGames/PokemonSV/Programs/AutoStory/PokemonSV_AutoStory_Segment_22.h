@@ -61,8 +61,8 @@ public:
 
 
 
-// start: Defeated Team Star (Fire). At East Province (Area Two) Pokecenter.
-// end: At Levincia (South) Pokecenter.
+//  start: Defeated Team Star (Fire). At East Province (Area Two) Pokecenter.
+//  end: At Levincia (South) Pokecenter.
 void checkpoint_50(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -72,8 +72,8 @@ void checkpoint_50(
     const std::string& checkpoint_text
 );
 
-// start: At Levincia (South) Pokecenter.
-// end: Inside Levincia gym building. Talked to Hassel, met Rika.
+//  start: At Levincia (South) Pokecenter.
+//  end: Inside Levincia gym building. Talked to Hassel, met Rika.
 void checkpoint_51(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -84,8 +84,8 @@ void checkpoint_51(
 );
 
 
-// start: Inside Levincia gym building. Talked to Hassel, met Rika.
-// end: Finished Levincia gym challenge. Outside Levincia gym building.
+//  start: Inside Levincia gym building. Talked to Hassel, met Rika.
+//  end: Finished Levincia gym challenge. Outside Levincia gym building.
 void checkpoint_52(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -96,8 +96,8 @@ void checkpoint_52(
 );
 
 
-// start: Finished Levincia gym challenge. Outside Levincia gym building.
-// end: Defeated Levincia Gym (Electric). At Levincia (North) Pokecenter.
+//  start: Finished Levincia gym challenge. Outside Levincia gym building.
+//  end: Defeated Levincia Gym (Electric). At Levincia (North) Pokecenter.
 void checkpoint_53(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

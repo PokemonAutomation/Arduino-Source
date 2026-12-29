@@ -43,7 +43,7 @@ namespace PokemonSV{
 
 bool fly_to_overworld_from_map(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context, bool check_fly_menuitem){
     context.wait_for_all_requests();
-    // Press A to bring up the prompt dialog on choosing "Fly here", "Set as destination", "Never mind".
+    //  Press A to bring up the prompt dialog on choosing "Fly here", "Set as destination", "Never mind".
     pbf_press_button(context, BUTTON_A, 160ms, 1040ms);
 
     WallClock start = current_time();
@@ -68,7 +68,7 @@ bool fly_to_overworld_from_map(const ProgramInfo& info, VideoStream& stream, Pro
         context.wait_for_all_requests();
 
         std::vector<PeriodicInferenceCallback> callbacks{overworld, map, spot_dialog_watcher, confirm_watcher, battle};
-        if (check_fly_menuitem){ // callbacks: overworld, map, flyMenuItemWatcher, confirm_watcher, battle, destinationMenuItemWatcher
+        if (check_fly_menuitem){ //  callbacks: overworld, map, flyMenuItemWatcher, confirm_watcher, battle, destinationMenuItemWatcher
             callbacks[2] = flyMenuItemWatcher;
             callbacks.push_back(destinationMenuItemWatcher);
         }
@@ -76,31 +76,31 @@ bool fly_to_overworld_from_map(const ProgramInfo& info, VideoStream& stream, Pro
         ret = wait_until(stream, context, std::chrono::minutes(2), callbacks);
         context.wait_for(std::chrono::milliseconds(100));
         switch (ret){
-        case 0: // overworld
+        case 0: //  overworld
             stream.log("Detected overworld. Fly successful.");
             return true;
-        case 1: // map
+        case 1: //  map
             stream.log("Detected map. Pressing A to open map menu.");
-            // Press A to bring up the prompt dialog on choosing "Fly here", "Set as destination", "Never mind".
+            //  Press A to bring up the prompt dialog on choosing "Fly here", "Set as destination", "Never mind".
             pbf_press_button(context, BUTTON_A, 160ms, 1040ms);
             continue;
-        case 2: // spot_dialog_watcher or flyMenuItemWatcher
+        case 2: //  spot_dialog_watcher or flyMenuItemWatcher
             stream.log("Detected fly here prompt dialog.");
             stream.overlay().add_log("Fly");
             pbf_press_button(context, BUTTON_A, 160ms, 1040ms);
             continue;
-        case 3: //confirm_watcher
+        case 3: //  confirm_watcher
             stream.log("Detected fly confirmation prompt.");
             pbf_press_button(context, BUTTON_A, 160ms, 1040ms);
             continue;
-        case 4: //battle
+        case 4: //  battle
             stream.log("Detected battle.");
             throw_and_log<UnexpectedBattleException>(
                 stream.logger(), ErrorReportMode::SEND_ERROR_REPORT,
                 "fly_to_overworld_from_map(): Unexpectedly detected battle.",
                 stream
             ); 
-        case 5: //destinationMenuItemWatcher
+        case 5: //  destinationMenuItemWatcher
             stream.log("Detected no fly spot here.");
             stream.overlay().add_log("No fly spot", COLOR_RED);
             return false;
@@ -143,7 +143,7 @@ void picnic_from_overworld(const ProgramInfo& info, VideoStream& stream, ProCont
         switch (ret){
         case 0:
             stream.log("Detected overworld.");
-            pbf_press_button(context, BUTTON_X, 160ms, 840ms); // open menu
+            pbf_press_button(context, BUTTON_X, 160ms, 840ms); //  open menu
             continue;
         case 1:
             stream.log("Detected main menu.");
@@ -155,13 +155,13 @@ void picnic_from_overworld(const ProgramInfo& info, VideoStream& stream, ProCont
                     stream
                 );
             }
-            pbf_mash_button(context, BUTTON_A, 1000ms); // mash button A to enter picnic mode
+            pbf_mash_button(context, BUTTON_A, 1000ms); //  mash button A to enter picnic mode
             continue;
         case 2:
             stream.log("Detected picnic.");
             stream.overlay().add_log("Start picnic", COLOR_WHITE);
-            // extra wait to make sure by the end the player can move.
-            // the player throwing out pokeballs animation is long.
+            //  extra wait to make sure by the end the player can move.
+            //  the player throwing out pokeballs animation is long.
             pbf_wait(context, 8000ms);
             context.wait_for_all_requests();
             return;
@@ -203,16 +203,16 @@ void leave_picnic(const ProgramInfo& info, VideoStream& stream, ProControllerCon
             );
         }
 
-        // prompt not found, maybe button Y dropped?
+        //  prompt not found, maybe button Y dropped?
         pbf_press_button(context, BUTTON_Y, 240ms, 800ms);
     }
 
-    // We have now the prompt to asking for confirmation of leaving picnic.
-    // Mash A to confirm
+    //  We have now the prompt to asking for confirmation of leaving picnic.
+    //  Mash A to confirm
     pbf_mash_button(context, BUTTON_A, 1200ms);
     context.wait_for_all_requests();
     
-    // Wait for overworld:
+    //  Wait for overworld:
     OverworldWatcher overworld(stream.logger(), COLOR_CYAN);
     int ret = wait_until(
         stream, context,
@@ -226,7 +226,7 @@ void leave_picnic(const ProgramInfo& info, VideoStream& stream, ProControllerCon
             stream
         );
     }
-    // Wait three more seconds to make sure the player character is free to operate:
+    //  Wait three more seconds to make sure the player character is free to operate:
     context.wait_for(std::chrono::seconds(3));
 }
 
@@ -273,7 +273,7 @@ void print_flypoint_location(const ProgramInfo& info, VideoStream& stream, ProCo
 
     for (const auto& box: found_locations){
         std::ostringstream os;
-        os << "Found " + fly_point_string + " at box: {" << box.x << ", " << box.y << "}"; // << ", width=" << box.width << ", height=" << box.height;
+        os << "Found " + fly_point_string + " at box: {" << box.x << ", " << box.y << "}"; //  << ", width=" << box.width << ", height=" << box.height;
         stream.log(os.str());
   
     }
@@ -331,7 +331,7 @@ void place_marker_offset_from_flypoint(
 
             move_cursor_to_position_offset_from_flypoint(info, stream, context, fly_point, {marker_offset.x, marker_offset.y});
 
-            // place down marker
+            //  place down marker
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             leave_phone_to_overworld(info, stream, context);
@@ -341,15 +341,15 @@ void place_marker_offset_from_flypoint(
         }catch (UnexpectedBattleException&){
             run_wild_battle_press_A(stream, context, BattleStopCondition::STOP_OVERWORLD);
         }catch (OperationFailedException&){
-            // reset to overworld if failed to center on the pokecenter, and re-try
+            //  reset to overworld if failed to center on the pokecenter, and re-try
             leave_phone_to_overworld(info, stream, context);
         }
     }
 }
 
 void move_cursor_to_position_offset_from_flypoint(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context, FlyPoint fly_point, ExpectedMarkerPosition marker_offset){
-    // loop through flypoint locations. find the point that is closest to marker_offset, by distance x_diff^2 + y_diff^2
-    // based on the closest point, move cursor based on x_diff and y_diff. do this again until x_diff/y_diff are within certain margins
+    //  loop through flypoint locations. find the point that is closest to marker_offset, by distance x_diff^2 + y_diff^2
+    //  based on the closest point, move cursor based on x_diff and y_diff. do this again until x_diff/y_diff are within certain margins
     std::string fly_point_string = get_flypoint_string(fly_point);
     size_t MAX_ATTEMPTS = 20;
     for (size_t i = 0; i < MAX_ATTEMPTS; i++){
@@ -366,7 +366,7 @@ void move_cursor_to_position_offset_from_flypoint(const ProgramInfo& info, Video
         const double expected_y = marker_offset.y;
         double closest_icon_x = 0.0; 
         double closest_icon_y = 0.0;
-        double closest_dist2 = DBL_MAX;  // distance^2 in pixels
+        double closest_dist2 = DBL_MAX; //  distance^2 in pixels
 
         for (const auto& box: found_locations){
             const double found_x = box.x;
@@ -385,7 +385,7 @@ void move_cursor_to_position_offset_from_flypoint(const ProgramInfo& info, Video
         stream.log("Found closest " + fly_point_string + " icon on map: (" + std::to_string(closest_icon_x) + ", " + std::to_string(closest_icon_y) + ").");
 
 
-        // Convert the vector from ExpectedMarkerPosition to the FlyPoint icon into a left joystick movement
+        //  Convert the vector from ExpectedMarkerPosition to the FlyPoint icon into a left joystick movement
         const double dif_x = (closest_icon_x - expected_x) * 1920;
         const double dif_y = (closest_icon_y - expected_y) * 1080;
         const double magnitude = std::max(std::sqrt(closest_dist2), 1.0);
@@ -393,13 +393,13 @@ void move_cursor_to_position_offset_from_flypoint(const ProgramInfo& info, Video
         double push_y = dif_y * 0.5 / magnitude;
 
         double scale = 0.29;
-        if (closest_dist2 < 1000){ // if we're already very close to the target, reduce push velocity and push duration
+        if (closest_dist2 < 1000){ //  if we're already very close to the target, reduce push velocity and push duration
             scale = 0.1;
             push_x *= 0.25;
             push_y *= 0.25;
         }
 
-        if (closest_dist2 < 5){ // if we're very very close to the target, reduce push velocity and push duration even further
+        if (closest_dist2 < 5){ //  if we're very very close to the target, reduce push velocity and push duration even further
             push_x *= 0.5;
             push_y *= 0.5;
         }
@@ -421,14 +421,14 @@ void move_cursor_to_position_offset_from_flypoint(const ProgramInfo& info, Video
         Milliseconds push_time = push_time_ticks * 8ms;
         pbf_move_left_joystick(context, {move_x, move_y}, push_time, 240ms);
         if (closest_dist2 > 100 && i > 4){ 
-            // add a wait for the case where the cursor is bouncing between a snap point and the desired location.
-            // the wait allows the true distance to be calculated. Without the wait, you could end up capturing a transitional moment 
-            // where the cursor is falling towards the snap point, therefore causing the calculated distance to be 
-            // less than expected, leading to the push being weaker than needed, which could perpetuate the issue
-            // as the push may not be strong enough to escape the gravity of a snap point.
-            // e.g. when caught in the gravity of a snap point, sqrt(closest_dist2) could be 45-50. But if you wait to let the 
-            // distance settle, the true sqrt(closest_dist2) could be 68.
-            // we only add the wait if closest_dist2 is large, so that we don't reduce the efficiency of small adjustments
+            //  add a wait for the case where the cursor is bouncing between a snap point and the desired location.
+            //  the wait allows the true distance to be calculated. Without the wait, you could end up capturing a transitional moment 
+            //  where the cursor is falling towards the snap point, therefore causing the calculated distance to be 
+            //  less than expected, leading to the push being weaker than needed, which could perpetuate the issue
+            //  as the push may not be strong enough to escape the gravity of a snap point.
+            //  e.g. when caught in the gravity of a snap point, sqrt(closest_dist2) could be 45-50. But if you wait to let the 
+            //  distance settle, the true sqrt(closest_dist2) could be 68.
+            //  we only add the wait if closest_dist2 is large, so that we don't reduce the efficiency of small adjustments
             pbf_wait(context, 500ms);
         }
         context.wait_for_all_requests();
@@ -436,8 +436,8 @@ void move_cursor_to_position_offset_from_flypoint(const ProgramInfo& info, Video
 
 }
 
-// While in the current map zoom level, detect pokecenter icons and move the map cursor there.
-// Return true if succeed. Return false if no visible pokecenter on map
+//  While in the current map zoom level, detect pokecenter icons and move the map cursor there.
+//  Return true if succeed. Return false if no visible pokecenter on map
 bool detect_closest_flypoint_and_move_map_cursor_there(
     const ProgramInfo& info,
     VideoStream& stream,
@@ -462,7 +462,7 @@ bool detect_closest_flypoint_and_move_map_cursor_there(
             return false;
         }
         
-        // Find the detected PokeCenter icon closest to the screen center (where player character is on the map).
+        //  Find the detected PokeCenter icon closest to the screen center (where player character is on the map).
         for (const auto& box: found_locations){
             const double loc_x = (box.x + box.width/2) * screen_width;
             const double loc_y = (box.y + box.height/2) * screen_height;
@@ -482,13 +482,13 @@ bool detect_closest_flypoint_and_move_map_cursor_there(
         stream.overlay().add_log("Detected " + fly_point_string + " icon");
     }
 
-    // Convert the vector from center to the PokeCenter icon into a left joystick movement
+    //  Convert the vector from center to the PokeCenter icon into a left joystick movement
     const double dif_x = (closest_icon_x - center_x) * 1920/ screen_width;
     const double dif_y = (closest_icon_y - center_y) * 1080/ screen_height;
     const double magnitude = std::max(std::sqrt(max_dist), 1.0);
     const double push_x = dif_x * 0.5 / magnitude, push_y = dif_y * 0.5 / magnitude;
 
-    // 0.5 is too large, 0.25 a little too small, 0.30 is a bit too much for a far-away pokecenter
+    //  0.5 is too large, 0.25 a little too small, 0.30 is a bit too much for a far-away pokecenter
     const double scale = push_scale;
 
     const double move_x = std::max(std::min(push_x, +1.0), -1.0);
@@ -502,9 +502,9 @@ bool detect_closest_flypoint_and_move_map_cursor_there(
     return true;
 }
 
-// While in the current map zoom level, detect pokecenter icons and fly to the closest one.
-// Return true if succeed. Return false if no visible pokecenter on map
-// Throw Operation failed Exception if detected pokecenter, but failed to fly there.
+//  While in the current map zoom level, detect pokecenter icons and fly to the closest one.
+//  Return true if succeed. Return false if no visible pokecenter on map
+//  Throw Operation failed Exception if detected pokecenter, but failed to fly there.
 bool fly_to_visible_closest_flypoint_cur_zoom_level(
     const ProgramInfo& info, 
     VideoStream& stream,
@@ -520,7 +520,7 @@ bool fly_to_visible_closest_flypoint_cur_zoom_level(
     if (success){
         return true;
     }else{
-        // detected pokecenter, but failed to fly there.
+        //  detected pokecenter, but failed to fly there.
         OperationFailedExceptionWithScreenshot::fire(
             ErrorReportMode::SEND_ERROR_REPORT,
             "fly_to_visible_closest_flypoint_cur_zoom_level(): Detected pokecenter, but failed to fly there as no \"Fly\" menuitem.",
@@ -534,13 +534,13 @@ bool fly_to_visible_closest_flypoint_cur_zoom_level(
 void fly_to_closest_pokecenter_on_map(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
     const int MAX_TRY_COUNT = 17;
     int try_count = 0;
-    // Part 1: Tries to detect a pokecenter that is very close to the player
-    // Zoom in one level onto the map.
-    // If the player character icon or any wild pokemon icon overlaps with the PokeCenter icon, the code cannot
-    // detect it. So we zoom in as much as we can to prevent any icon overlap.
+    //  Part 1: Tries to detect a pokecenter that is very close to the player
+    //  Zoom in one level onto the map.
+    //  If the player character icon or any wild pokemon icon overlaps with the PokeCenter icon, the code cannot
+    //  detect it. So we zoom in as much as we can to prevent any icon overlap.
 
-    // failures to fly to pokecenter are often when the Switch lags. from my testing, a 1.4-1.5 adjustment factor seems to work
-    const std::array<double, MAX_TRY_COUNT> adjustment_table =  {1, 1.4, 1, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 0.9, 0.8, 1.4}; // {1, 1.4, 1.5};
+    //  failures to fly to pokecenter are often when the Switch lags. from my testing, a 1.4-1.5 adjustment factor seems to work
+    const std::array<double, MAX_TRY_COUNT> adjustment_table =  {1, 1.4, 1, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 0.9, 0.8, 1.4}; //  {1, 1.4, 1.5};
     
     while(true){
         try{
@@ -549,12 +549,12 @@ void fly_to_closest_pokecenter_on_map(const ProgramInfo& info, VideoStream& stre
             double push_scale = 0.29 * adjustment_table[try_count];
             // std::cout << "push_scale: " << std::to_string(push_scale) << std::endl;
             if (fly_to_visible_closest_flypoint_cur_zoom_level(info, stream, context, FlyPoint::POKECENTER, push_scale)){
-                return; // success in finding the closest pokecenter. Return.
+                return; //  success in finding the closest pokecenter. Return.
             }
 
-            // no visible pokecenters at this zoom level. Move on to part 2.
+            //  no visible pokecenters at this zoom level. Move on to part 2.
             break;
-        }catch (OperationFailedException&){ // pokecenter was detected, but failed to fly there
+        }catch (OperationFailedException&){ //  pokecenter was detected, but failed to fly there
             try_count++;
             if (try_count >= MAX_TRY_COUNT){
                 OperationFailedExceptionWithScreenshot::fire(
@@ -569,8 +569,8 @@ void fly_to_closest_pokecenter_on_map(const ProgramInfo& info, VideoStream& stre
         }
     }
 
-    // Part 2: Tries to detect any pokecenter that is overlapped with the player.
-    // Zoom out to the max warpable level and try pressing on the player character.
+    //  Part 2: Tries to detect any pokecenter that is overlapped with the player.
+    //  Zoom out to the max warpable level and try pressing on the player character.
     stream.log("Zoom to max map level to try searching for Pokecenter again.");
     stream.overlay().add_log("Pokecenter Icon occluded");
     pbf_press_button(context, BUTTON_ZL, 320ms, 800ms);
@@ -578,27 +578,27 @@ void fly_to_closest_pokecenter_on_map(const ProgramInfo& info, VideoStream& stre
 
     const bool check_fly_menuitem = true;
     if (fly_to_overworld_from_map(info, stream, context, check_fly_menuitem)){
-        return; // success in flying to the pokecenter that overlaps with the player character at max warpable level.
+        return; //  success in flying to the pokecenter that overlaps with the player character at max warpable level.
     }
 
-    // Failed to find pokecenter overlapping with player
+    //  Failed to find pokecenter overlapping with player
     stream.log("No PokeCenter icon overlapping with the player character on the max warpable level");
     stream.overlay().add_log("No overlapping PokeCenter");
-    // press B to close the destination menu item
+    //  press B to close the destination menu item
     pbf_press_button(context, BUTTON_B, 480ms, 800ms);
 
 
-    // Part 3: Tries to detect a pokecenter that is further away from the player, while at max warpable level
+    //  Part 3: Tries to detect a pokecenter that is further away from the player, while at max warpable level
     try_count = 0;
     while(true){
         try{
             double push_scale = 0.29 * adjustment_table[try_count];
             // std::cout << "push_scale: " << std::to_string(push_scale) << std::endl;
-            // Now try finding the closest pokecenter at the max warpable level
+            //  Now try finding the closest pokecenter at the max warpable level
             if (fly_to_visible_closest_flypoint_cur_zoom_level(info, stream, context, FlyPoint::POKECENTER, push_scale)){
-                return; // success in finding the closest pokecenter. Return.
+                return; //  success in finding the closest pokecenter. Return.
             }else{
-                // Does not detect any pokecenter on map
+                //  Does not detect any pokecenter on map
                 stream.overlay().add_log("Still no PokeCenter Found!", COLOR_RED);
                 OperationFailedExceptionWithScreenshot::fire(
                     ErrorReportMode::SEND_ERROR_REPORT,
@@ -609,15 +609,15 @@ void fly_to_closest_pokecenter_on_map(const ProgramInfo& info, VideoStream& stre
         }catch (OperationFailedException&){ 
             try_count++;
             if (try_count >= MAX_TRY_COUNT){
-                // either: 
-                // - pokecenter was detected, but failed to fly there. 
-                // - could not find pokecenter icon.
+                //  either: 
+                //    - pokecenter was detected, but failed to fly there.
+                //    - could not find pokecenter icon.
                 throw;
             }
             stream.log("Failed to find the fly menuitem. Restart the closest Pokecenter travel process.");
             press_Bs_to_back_to_overworld(info, stream, context);
             open_map_from_overworld(info, stream, context);
-            // zoom out to max warpable level
+            //  zoom out to max warpable level
             pbf_press_button(context, BUTTON_ZL, 320ms, 800ms);
         }
     }
@@ -645,7 +645,7 @@ void jump_off_wall_until_map_open(const ProgramInfo& info, VideoStream& stream, 
     );
 }
 
-// Open map and teleport back to town pokecenter
+//  Open map and teleport back to town pokecenter
 void reset_to_pokecenter(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
     while (true){
         try{
@@ -691,7 +691,7 @@ void walk_forward_until_dialog(
     context.wait_for(std::chrono::milliseconds(100));
 
     switch (ret){
-    case 0: // dialog
+    case 0: //  dialog
         stream.log("walk_forward_until_dialog(): Detected dialog.");
         return;
     default:
@@ -795,19 +795,19 @@ void heal_at_pokecenter(
     // }           
     uint16_t seconds_timeout = 60;
 
-    // re-orient camera
+    //  re-orient camera
     pbf_press_button(context, BUTTON_L, 160ms, 160ms);
-    // move towards pokecenter
+    //  move towards pokecenter
     pbf_move_left_joystick(context, {0, -1}, 800ms, 160ms);
-    // re-orient camera
+    //  re-orient camera
     pbf_press_button(context, BUTTON_L, 160ms, 160ms);
 
     bool seen_prompt = false;
 
     while (true){
         OverworldWatcher    overworld(stream.logger(), COLOR_CYAN);
-        // TODO: test the Prompt watcher on all languages. Ensure FloatBox is sized correctly.
-        PromptDialogWatcher prompt(COLOR_YELLOW, {0.50, 0.400, 0.400, 0.320}); // 0.50, 0.400, 0.400, 0.080  // 0.630, 0.400, 0.100, 0.080 // {0.50, 0.40, 0.40, 0.50}
+        //  TODO: test the Prompt watcher on all languages. Ensure FloatBox is sized correctly.
+        PromptDialogWatcher prompt(COLOR_YELLOW, {0.50, 0.400, 0.400, 0.320}); //  0.50, 0.400, 0.400, 0.080  // 0.630, 0.400, 0.100, 0.080 // {0.50, 0.40, 0.40, 0.50}
         AdvanceDialogWatcher    advance_dialog(COLOR_RED);
         TutorialWatcher     tutorial(COLOR_RED);
         context.wait_for_all_requests();
@@ -820,7 +820,7 @@ void heal_at_pokecenter(
         context.wait_for(std::chrono::milliseconds(100));
 
         switch (ret){
-        case 0: // overworld
+        case 0: //  overworld
             stream.log("heal_at_pokecenter: Detected overworld.");
             if (seen_prompt){ 
                 // if have seen the prompt dialog and are now in overworld, assume we have healed
@@ -829,16 +829,16 @@ void heal_at_pokecenter(
             }
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             break;
-        case 1: // prompt
+        case 1: //  prompt
             stream.log("heal_at_pokecenter: Detected prompt.");
             seen_prompt = true;
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             break;
-        case 2: // advance dialog
+        case 2: //  advance dialog
             stream.log("heal_at_pokecenter: Detected advance dialog.");
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             break;
-        case 3: // tutorial
+        case 3: //  tutorial
             stream.log("heal_at_pokecenter: Detected tutorial.");
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             break;   
@@ -854,7 +854,7 @@ void heal_at_pokecenter(
 }
 
 
-// spam A button to choose the first move
+//  spam A button to choose the first move
 // throw exception if wipeout or if your lead faints.
 void run_battle_press_A(
     VideoStream& stream,
@@ -881,9 +881,9 @@ void run_battle_press_A(
         //  mandatory callbacks: Battle, Overworld, Advance Dialog, Swap menu, Move select
         //  optional callbacks: DIALOG_ARROW, NEXT_POKEMON, SELECT_MOVE_TARGET, BATTLE_BAG
 
-        // merge the mandatory and optional callbacks as a set, to avoid duplicates. then convert to vector
-        std::unordered_set<CallbackEnum> enum_all_callbacks_set{CallbackEnum::BATTLE, CallbackEnum::OVERWORLD, CallbackEnum::ADVANCE_DIALOG, CallbackEnum::SWAP_MENU, CallbackEnum::MOVE_SELECT}; // mandatory callbacks
-        enum_all_callbacks_set.insert(enum_optional_callbacks.begin(), enum_optional_callbacks.end()); // append the mandatory and optional callback sets together
+        //  merge the mandatory and optional callbacks as a set, to avoid duplicates. then convert to vector
+        std::unordered_set<CallbackEnum> enum_all_callbacks_set{CallbackEnum::BATTLE, CallbackEnum::OVERWORLD, CallbackEnum::ADVANCE_DIALOG, CallbackEnum::SWAP_MENU, CallbackEnum::MOVE_SELECT}; //  mandatory callbacks
+        enum_all_callbacks_set.insert(enum_optional_callbacks.begin(), enum_optional_callbacks.end()); //  append the mandatory and optional callback sets together
         enum_all_callbacks.assign(enum_all_callbacks_set.begin(), enum_all_callbacks_set.end());
 
         for (const CallbackEnum& enum_callback : enum_all_callbacks){
@@ -900,10 +900,10 @@ void run_battle_press_A(
             case CallbackEnum::BATTLE:
                 callbacks.emplace_back(battle);
                 break;
-            case CallbackEnum::NEXT_POKEMON: // to detect the "next pokemon" prompt.
+            case CallbackEnum::NEXT_POKEMON: //  to detect the "next pokemon" prompt.
                 callbacks.emplace_back(next_pokemon);
                 break;
-            case CallbackEnum::SWAP_MENU:  // detecting Swap Menu implies your lead fainted.
+            case CallbackEnum::SWAP_MENU:   //  detecting Swap Menu implies your lead fainted.
                 callbacks.emplace_back(fainted);
                 break;                     
             case CallbackEnum::MOVE_SELECT:
@@ -937,7 +937,7 @@ void run_battle_press_A(
 
         CallbackEnum enum_callback = enum_all_callbacks[ret];
         switch (enum_callback){
-        case CallbackEnum::BATTLE: // battle
+        case CallbackEnum::BATTLE: //  battle
             stream.log("Detected battle menu.");
             consecutive_move_select = 0;
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
@@ -947,7 +947,7 @@ void run_battle_press_A(
             consecutive_move_select++;
             select_top_move(stream, context, consecutive_move_select);
             break;
-        case CallbackEnum::OVERWORLD: // overworld
+        case CallbackEnum::OVERWORLD: //  overworld
             stream.log("Detected overworld, battle over.");
             num_times_seen_overworld++;
             if (stop_condition == BattleStopCondition::STOP_OVERWORLD){
@@ -961,7 +961,7 @@ void run_battle_press_A(
                 );  
             }            
             break;
-        case CallbackEnum::ADVANCE_DIALOG: // advance dialog
+        case CallbackEnum::ADVANCE_DIALOG: //  advance dialog
             stream.log("Detected dialog.");
 
             if (detect_wipeout){
@@ -983,7 +983,7 @@ void run_battle_press_A(
             }
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             break;
-        case CallbackEnum::DIALOG_ARROW:  // dialog arrow
+        case CallbackEnum::DIALOG_ARROW:    //  dialog arrow
             stream.log("run_battle_press_A: Detected dialog arrow.");
             pbf_press_button(context, BUTTON_A, 160ms, 840ms);
             break;
@@ -1020,7 +1020,7 @@ void run_trainer_double_battle_press_A(
     std::unordered_set<CallbackEnum> enum_optional_callbacks,
     bool detect_wipeout
 ){
-    enum_optional_callbacks.insert(CallbackEnum::SELECT_MOVE_TARGET);  // always check for the "Select Move target" arrow, for double battles
+    enum_optional_callbacks.insert(CallbackEnum::SELECT_MOVE_TARGET);   //  always check for the "Select Move target" arrow, for double battles
     run_battle_press_A(stream, context, stop_condition, enum_optional_callbacks, detect_wipeout);
 }
 
@@ -1031,7 +1031,7 @@ void run_trainer_battle_press_A(
     std::unordered_set<CallbackEnum> enum_optional_callbacks,
     bool detect_wipeout
 ){
-    enum_optional_callbacks.insert(CallbackEnum::NEXT_POKEMON);  // always check for the "Next pokemon" prompt when in trainer battles
+    enum_optional_callbacks.insert(CallbackEnum::NEXT_POKEMON); //  always check for the "Next pokemon" prompt when in trainer battles
     run_battle_press_A(stream, context, stop_condition, enum_optional_callbacks, detect_wipeout);
 }
 
@@ -1042,7 +1042,7 @@ void run_wild_battle_press_A(
     std::unordered_set<CallbackEnum> enum_optional_callbacks,
     bool detect_wipeout
 ){
-    enum_optional_callbacks.insert(CallbackEnum::BATTLE_BAG);  // check for Bag.
+    enum_optional_callbacks.insert(CallbackEnum::BATTLE_BAG);   //  check for Bag.
     run_battle_press_A(stream, context, stop_condition, enum_optional_callbacks, detect_wipeout);
 }
 
@@ -1050,7 +1050,7 @@ void run_wild_battle_press_A(
 
 void select_top_move(VideoStream& stream, ProControllerContext& context, size_t consecutive_move_select){
     if (consecutive_move_select > 3){
-        // to handle case where move is disabled/out of PP/taunted
+        //  to handle case where move is disabled/out of PP/taunted
         stream.log("Failed to select a move 3 times. Choosing a different move.", COLOR_RED);
         pbf_press_dpad(context, DPAD_DOWN, 160ms, 320ms);
     }

@@ -44,8 +44,8 @@ public:
 
 
 
-// start: At Porto Marinada Pokecenter.
-// end: Won auction at Porto Marinada, passed Gym challenge.
+//  start: At Porto Marinada Pokecenter.
+//  end: Won auction at Porto Marinada, passed Gym challenge.
 void checkpoint_37(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -55,8 +55,8 @@ void checkpoint_37(
     const std::string& checkpoint_text
 );
 
-// start: Won auction at Porto Marinada, passed Gym challenge.
-// end: Defeat Cascarrafa Gym. At Porto Marinada Pokecenter.
+//  start: Won auction at Porto Marinada, passed Gym challenge.
+//  end: Defeat Cascarrafa Gym. At Porto Marinada Pokecenter.
 void checkpoint_38(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

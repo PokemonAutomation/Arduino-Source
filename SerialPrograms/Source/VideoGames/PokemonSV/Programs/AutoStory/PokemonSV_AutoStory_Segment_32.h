@@ -45,12 +45,12 @@ public:
 
 
 
-// start: At Alfornada Pokecenter.
-// end: At Alfornada Pokecenter.
+//  start: At Alfornada Pokecenter.
+//  end: At Alfornada Pokecenter.
 void checkpoint_83(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text);
 
-// start: At Alfornada Pokecenter.
-// end: Beat Alfornada gym challenge. Beat Alfornada gym. At Alfornada Pokecenter.
+//  start: At Alfornada Pokecenter.
+//  end: Beat Alfornada gym challenge. Beat Alfornada gym. At Alfornada Pokecenter.
 void checkpoint_84(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text);
 
 

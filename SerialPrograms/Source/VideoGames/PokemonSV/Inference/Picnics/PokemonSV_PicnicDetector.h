@@ -18,7 +18,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonSV{
 
-// Detect the player character is in a picnic
+//  Detect the player character is in a picnic
 class PicnicDetector : public StaticScreenDetector{
 public:
     PicnicDetector(Color color = COLOR_YELLOW);

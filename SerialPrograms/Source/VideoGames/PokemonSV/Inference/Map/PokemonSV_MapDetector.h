@@ -19,11 +19,11 @@ namespace NintendoSwitch{
 namespace PokemonSV{
 
 
-// The area on the screen that the program can clearly read map info, when the map is opened.
+//  The area on the screen that the program can clearly read map info, when the map is opened.
 extern ImageFloatBox MAP_READABLE_AREA;
 
-// Detect the orange arrow pointing up on the lower left corner of the map, when the map is in the fixed view mode.
-// This arrow is used to differentiate the rotation view mode.
+//  Detect the orange arrow pointing up on the lower left corner of the map, when the map is in the fixed view mode.
+//  This arrow is used to differentiate the rotation view mode.
 class MapFixedViewDetector : public StaticScreenDetector{
 public:
     MapFixedViewDetector(Color color = COLOR_RED);
@@ -43,9 +43,9 @@ public:
 };
 
 
-// Detect the orange double-direction arrows pointing sideways on the lower left corner of the map, when the map is
-// in the rotated view mode.
-// This arrow is used to differentiate the fixed view mode.
+//  Detect the orange double-direction arrows pointing sideways on the lower left corner of the map, when the map is
+//  in the rotated view mode.
+//  This arrow is used to differentiate the fixed view mode.
 class MapRotatedViewDetector : public StaticScreenDetector{
 public:
     MapRotatedViewDetector(Color color = COLOR_RED);
@@ -64,8 +64,8 @@ public:
     {}
 };
 
-// Detect whether map is opened and ready to be closed.
-// Can also detect whether the map is in the fixed view or rotated view mode.
+//  Detect whether map is opened and ready to be closed.
+//  Can also detect whether the map is in the fixed view or rotated view mode.
 class MapWatcher : public VisualInferenceCallback{
 public:
     MapWatcher(Color color = COLOR_RED);
@@ -73,7 +73,7 @@ public:
     virtual void make_overlays(VideoOverlaySet& items) const override;
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 
-    // Whether the map is in the fixed view instead of rotated view.
+    //  Whether the map is in the fixed view instead of rotated view.
     bool map_in_fixed_view() const { return m_in_fixed_view; }
 
 private:

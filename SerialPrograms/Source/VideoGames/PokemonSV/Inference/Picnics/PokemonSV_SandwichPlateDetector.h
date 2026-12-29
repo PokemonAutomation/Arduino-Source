@@ -42,11 +42,11 @@ public:
     virtual void make_overlays(VideoOverlaySet& items) const override;
     virtual bool detect(const ImageViewRGB32& screen) override;
 
-    // Return detected sandwich filling name slug. Return empty string if not detected
+    //  Return detected sandwich filling name slug. Return empty string if not detected
     std::string detect_filling_name(const ImageViewRGB32& screen) const;
 
-    // check if the filling name label is yellow.
-    // It is yellow when a filling is grabbed by the sandwich hand in the minigame.
+    //  check if the filling name label is yellow.
+    //  It is yellow when a filling is grabbed by the sandwich hand in the minigame.
     bool is_label_yellow(const ImageViewRGB32& screen) const;
 
 protected:

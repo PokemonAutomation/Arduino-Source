@@ -53,21 +53,21 @@ public:
 
 
 
-// start: At Glaseado Gym Pokecenter
-// end: Battled Nemona. Spoke to Glaseado Gym receptionist. Inside Glaseado Gym building.
+//  start: At Glaseado Gym Pokecenter
+//  end: Battled Nemona. Spoke to Glaseado Gym receptionist. Inside Glaseado Gym building.
 void checkpoint_75(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text);
 
-// start: Spoke to Glaseado Gym receptionist. Inside Glaseado Gym building.
-// end: Beat Glaseado Gym Challenge. Beat Glaseado Gym (Ice). Inside Glaseado Gym building.
+//  start: Spoke to Glaseado Gym receptionist. Inside Glaseado Gym building.
+//  end: Beat Glaseado Gym Challenge. Beat Glaseado Gym (Ice). Inside Glaseado Gym building.
 void checkpoint_76(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text);
 
-// start: Beat Glaseado Gym Challenge. Beat Glaseado Gym (Ice). Inside Glaseado Gym building.
-// end: At North Province Area One Pokecenter
+//  start: Beat Glaseado Gym Challenge. Beat Glaseado Gym (Ice). Inside Glaseado Gym building.
+//  end: At North Province Area One Pokecenter
 void checkpoint_77(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text);
 
 
 
-// moves player from Glaseado Gym Pokecenter to North Province Area One
+//  moves player from Glaseado Gym Pokecenter to North Province Area One
 void move_from_glaseado_gym_to_north_province_area_one(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
 

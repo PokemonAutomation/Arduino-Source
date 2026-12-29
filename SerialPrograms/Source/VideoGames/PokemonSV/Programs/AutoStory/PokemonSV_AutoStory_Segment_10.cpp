@@ -100,13 +100,13 @@ void checkpoint_21(
 
         context.wait_for_all_requests();
         pbf_press_button(context, BUTTON_L, 160ms, 160ms);
-        // move forward
+        //  move forward
         pbf_move_left_joystick(context, {0, +1}, 240ms, 800ms);
-        // get on ride
+        //  get on ride
         get_on_ride(env.program_info(), env.console, context);
-        // turn left
+        //  turn left
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NO_MARKER, -1, 0, 400ms);
-        // move forward
+        //  move forward
         pbf_move_left_joystick(context, {0, +1}, 800ms, 800ms);
 
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, -0.567, 560ms);
@@ -115,10 +115,10 @@ void checkpoint_21(
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, 0, 560ms);
         pbf_move_left_joystick(context, {0, +1}, 5600ms, 800ms);
 
-        // turn towards wall
+        //  turn towards wall
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, 0, +1, 400ms);
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
-        // run and jump over wall
+        //  run and jump over wall
         pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 800ms);
 
         BlackScreenOverWatcher black_screen(COLOR_RED, { 0.2, 0.2, 0.6, 0.6 });
@@ -154,11 +154,11 @@ void checkpoint_22(
     [&](size_t attempt_number){         
         context.wait_for_all_requests();
 
-        // the landmark Pokecenter is far enough away from current location, that the map Pokemon don't cover it.
-        // Mesagoza West Gate flypoint vs South Province (Area Two) Pokecenter
-        // minimap Pokemon are refreshed after first marker
+        //  the landmark Pokecenter is far enough away from current location, that the map Pokemon don't cover it.
+        //  Mesagoza West Gate flypoint vs South Province (Area Two) Pokecenter
+        //  minimap Pokemon are refreshed after first marker
 
-        // section 1
+        //  section 1
         realign_player_from_landmark(
             env.program_info(), env.console, context,
             {ZoomChange::ZOOM_IN, -1, 0, 640ms},
@@ -168,7 +168,7 @@ void checkpoint_22(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 40, 20);
 
-        // section 2
+        //  section 2
         realign_player_from_landmark(
             env.program_info(), env.console, context,
             {ZoomChange::ZOOM_IN, -1, 0, 320ms},
@@ -178,7 +178,7 @@ void checkpoint_22(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 30, 15);
         
-        // section 3. set marker to pokecenter
+        //  section 3. set marker to pokecenter
         realign_player_from_landmark(
             env.program_info(), env.console, context,
             {ZoomChange::ZOOM_IN, 0, 0, 0ms},
@@ -188,7 +188,7 @@ void checkpoint_22(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 30, 15);
 
-        // section 3. set marker past pokecenter
+        //  section 3. set marker past pokecenter
         handle_unexpected_battles(env.program_info(), env.console, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
             realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, +0.453, 240ms);
@@ -218,16 +218,16 @@ void checkpoint_23(
     [&](size_t attempt_number){         
         context.wait_for_all_requests();
 
-        // the landmark Pokecenter is far enough away from startpoint, that the map Pokemon don't cover it.
+        //  the landmark Pokecenter is far enough away from startpoint, that the map Pokemon don't cover it.
 
-        // section 1
+        //  section 1
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -0.141, +1, 240ms);
 
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY,
             0, +1, 20, 10);
 
-        // section 2
+        //  section 2
         realign_player_from_landmark(
             env.program_info(), env.console, context,
             {ZoomChange::ZOOM_IN, -1, 0, 640ms},
@@ -245,7 +245,7 @@ void checkpoint_23(
             }
         );                
 
-        // section 3
+        //  section 3
         realign_player_from_landmark(
             env.program_info(), env.console, context,
             {ZoomChange::ZOOM_IN, -1, 0, 640ms},
@@ -263,7 +263,7 @@ void checkpoint_23(
             }
         );                     
 
-        // section 4
+        //  section 4
         realign_player_from_landmark(
             env.program_info(), env.console, context,
             {ZoomChange::ZOOM_IN, -1, 0, 400ms},
@@ -281,7 +281,7 @@ void checkpoint_23(
             }
         );                
 
-        // section 5. set marker to pokecenter
+        //  section 5. set marker to pokecenter
         realign_player_from_landmark(
             env.program_info(), env.console, context,
             {ZoomChange::ZOOM_IN, 0, 0, 0ms},
@@ -299,7 +299,7 @@ void checkpoint_23(
             }
         );                
 
-        // section 6. set marker past pokecenter
+        //  section 6. set marker past pokecenter
         handle_unexpected_battles(env.program_info(), env.console, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
             realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, +0.141, 400ms);

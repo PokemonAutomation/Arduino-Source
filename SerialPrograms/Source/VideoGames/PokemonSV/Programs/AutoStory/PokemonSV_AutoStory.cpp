@@ -377,49 +377,49 @@ AutoStory::AutoStory()
         StorySection::TUTORIAL
     )    
     , STARTPOINT_TUTORIAL(
-        "<b>Start Segment:</b>", //<br>Program will start with this segment.
+        "<b>Start Segment:</b>", //  <br>Program will start with this segment.
         TUTORIAL_SEGMENTS_SELECT_DATABASE(),
         LockMode::LOCK_WHILE_RUNNING,
         "0"
     )
     , ENDPOINT_TUTORIAL(
-        "<b>End Segment:</b>", //<br>Program will stop after completing this segment.
+        "<b>End Segment:</b>", //  <br>Program will stop after completing this segment.
         TUTORIAL_SEGMENTS_SELECT_DATABASE(),
         LockMode::UNLOCK_WHILE_RUNNING,
         std::to_string(INDEX_OF_LAST_TUTORIAL_SEGMENT)
     )   
     , STARTPOINT_MAINSTORY(
-        "<b>Start Segment:</b>", //<br>Program will start with this segment.
+        "<b>Start Segment:</b>", //  <br>Program will start with this segment.
         MAINSTORY_SEGMENTS_SELECT_DATABASE(),
         LockMode::UNLOCK_WHILE_RUNNING,
         std::to_string(INDEX_OF_LAST_TUTORIAL_SEGMENT+1)
     )
     , ENDPOINT_MAINSTORY(
-        "<b>End Segment:</b>", //<br>Program will stop after completing this segment.
+        "<b>End Segment:</b>", //  <br>Program will stop after completing this segment.
         MAINSTORY_SEGMENTS_SELECT_DATABASE(),
         LockMode::UNLOCK_WHILE_RUNNING,
         std::to_string(ALL_SEGMENTS_SELECT_DATABASE()->case_list().size()-1)
     )       
     , START_CHECKPOINT_TUTORIAL(
-        "<b>Start Checkpoint:</b>", //<br>Program will start with this checkpoint.
+        "<b>Start Checkpoint:</b>", //  <br>Program will start with this checkpoint.
         TUTORIAL_CHECKPOINTS_SELECT_DATABASE(),
         LockMode::LOCK_WHILE_RUNNING,
         "0"
     )
     , END_CHECKPOINT_TUTORIAL(
-        "<b>End Checkpoint:</b>", //<br>Program will stop after completing this checkpoint.
+        "<b>End Checkpoint:</b>", //  <br>Program will stop after completing this checkpoint.
         TUTORIAL_CHECKPOINTS_SELECT_DATABASE(),
         LockMode::UNLOCK_WHILE_RUNNING,
         std::to_string(INDEX_OF_LAST_TUTORIAL_CHECKPOINT)
     ) 
     , START_CHECKPOINT_MAINSTORY(
-        "<b>Start Checkpoint:</b>", //<br>Program will start with this checkpoint.
+        "<b>Start Checkpoint:</b>", //  <br>Program will start with this checkpoint.
         MAINSTORY_CHECKPOINTS_SELECT_DATABASE(),
         LockMode::LOCK_WHILE_RUNNING,
         std::to_string(INDEX_OF_LAST_TUTORIAL_CHECKPOINT+1)
     )
     , END_CHECKPOINT_MAINSTORY(
-        "<b>End Checkpoint:</b>", //<br>Program will stop after completing this checkpoint.
+        "<b>End Checkpoint:</b>", //  <br>Program will stop after completing this checkpoint.
         MAINSTORY_CHECKPOINTS_SELECT_DATABASE(),
         LockMode::UNLOCK_WHILE_RUNNING,
         std::to_string(ALL_CHECKPOINTS_SELECT_DATABASE()->case_list().size()-1)
@@ -1005,14 +1005,14 @@ void AutoStory::test_checkpoints(
                     try{
                         reset_game(env.program_info(), env.console, context);
                         enter_menu_from_overworld(env.program_info(), env.console, context, -1, MenuSide::NONE, has_minimap);
-                        // we wait 5 seconds then save, so that the initial conditions are slightly different on each reset.
+                        //  we wait 5 seconds then save, so that the initial conditions are slightly different on each reset.
                         env.log("Wait 5 seconds.");
                         context.wait_for(Milliseconds(5 * 1000));
                     }catch (...){
                         // try one more time
                         reset_game(env.program_info(), env.console, context);
                         enter_menu_from_overworld(env.program_info(), env.console, context, -1, MenuSide::NONE, has_minimap);
-                        // we wait 5 seconds then save, so that the initial conditions are slightly different on each reset.
+                        //  we wait 5 seconds then save, so that the initial conditions are slightly different on each reset.
                         env.log("Wait 5 seconds.");
                         context.wait_for(Milliseconds(5 * 1000));                        
 
@@ -1166,7 +1166,7 @@ void AutoStory::test_code(SingleSwitchProgramEnvironment& env, ProControllerCont
     }            
 
     if (ENABLE_TEST_CHECKPOINTS){
-        // test individual checkpoints
+        //  test individual checkpoints
         test_checkpoints(env, env.console, context, START_CHECKPOINT, END_CHECKPOINT, LOOP_CHECKPOINT, START_LOOP, END_LOOP);
         GO_HOME_WHEN_DONE.run_end_of_program(context);
         return;
@@ -1214,7 +1214,7 @@ void AutoStory::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     assert_16_9_720p_min(env.logger(), env.console);
 
 
-    // test code
+    //  test code
     if (TEST_FLYPOINT_LOCATIONS || TEST_MOVE_CURSOR_OFFSET_FROM_FLYPOINT || ENABLE_TEST_CHECKPOINTS || ENABLE_MISC_TEST || TEST_PBF_LEFT_JOYSTICK || TEST_PBF_JOYSTICK2 || TEST_CHANGE_DIRECTION || TEST_CURRENT_DIRECTION){
         test_code(env, context);
         return;
@@ -1240,7 +1240,7 @@ void AutoStory::program(SingleSwitchProgramEnvironment& env, ProControllerContex
         env.console.log("Start Segment " + ALL_AUTO_STORY_SEGMENT_LIST()[get_start_segment_index()]->name(), COLOR_ORANGE);
     }
 
-    // Set settings. to ensure autosave is off.
+    //  Set settings. to ensure autosave is off.
     if (CHANGE_SETTINGS){
         if (ENABLE_ADVANCED_MODE){
             change_settings_prior_to_autostory_checkpoint_mode(env, context, get_start_checkpoint_index(), LANGUAGE);
@@ -1295,7 +1295,7 @@ void AutoStory::program(SingleSwitchProgramEnvironment& env, ProControllerContex
 bool AutoStory::is_main_story_start_point_indoors(){
 
     bool start_indoors = false;
-    if (ENABLE_ADVANCED_MODE){  // checkpoint mode
+    if (ENABLE_ADVANCED_MODE){  //  checkpoint mode
         size_t checkpoint_index = get_start_checkpoint_index();
 
         start_indoors = 
@@ -1311,12 +1311,12 @@ bool AutoStory::is_main_story_start_point_indoors(){
             checkpoint_index == 88 ||
             checkpoint_index == 89 ||
             checkpoint_index == 91 ||
-            checkpoint_index >= 94;  // all of area zero is considered indoors
-    }else{  // segment mode
+            checkpoint_index >= 94; //  all of area zero is considered indoors
+    }else{ //  segment mode
         size_t segment_index = get_start_segment_index();
 
-        start_indoors = segment_index >= 35; // all of area zero is considered indoors
-        // all previous main story segments start outdoors
+        start_indoors = segment_index >= 35; //  all of area zero is considered indoors
+        //  all previous main story segments start outdoors
     }
 
     return start_indoors;

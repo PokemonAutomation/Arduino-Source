@@ -287,10 +287,10 @@ void ItemPrinterRNG::on_config_value_changed(void* object){
 }
 
 
-// - return true if the user is trying to trigger another Ball/Item bonus without
+//    - return true if the user is trying to trigger another Ball/Item bonus without
 // using up the previous bonus. Doing this can mess up rewards for subsequent prints, 
-// since a ball bonus interferes with activating an item bonus and vice versa.
-// - each Bonus lasts for 10 prints.
+//  since a ball bonus interferes with activating an item bonus and vice versa.
+//    - each Bonus lasts for 10 prints.
 bool ItemPrinterRNG::overlapping_bonus(){
     // for each row in table. if ball/item bonus, ensure that sum of prints in subsequent rows >=10 before the next bonus, or end of the table.
     uint16_t total_prints_since_last_bonus = 10;
@@ -667,12 +667,12 @@ void ItemPrinterRNG::run_item_printer_rng_automode(
     //  Each time we run the material farmer, we reset jobs_counter to 0.
     uint32_t jobs_counter = 0;
 
-    // Check material quantity when:
-    // - once when first starting the item printer
-    // - before starting material farming. If still have material, 
+    //  Check material quantity when:
+    //    - once when first starting the item printer
+    //    - before starting material farming. If still have material,
     // can keep using item printer. But this check is only done once, 
-    // until you farm materials again.
-    // - when back from material farming
+    //  until you farm materials again.
+    //    - when back from material farming
     bool done_one_last_material_check_before_mat_farming = false;
     uint32_t material_farmer_jobs_period = calc_num_jobs_using_happiny_dust(env, context, min_happiny_dust);   
     bool have_cleared_out_bonus = false;
@@ -688,11 +688,11 @@ void ItemPrinterRNG::run_item_printer_rng_automode(
             int16_t quantity_to_print = desired_quantity - obtained_quantity;
             std::vector<ItemPrinterRngRowSnapshot> print_table = desired_print_table(desired_row.item, quantity_to_print);
             if (!have_cleared_out_bonus){
-                // 2323229535, 8 Ability Patches, with no bonus active
+                //  2323229535, 8 Ability Patches, with no bonus active
                 // x2 Magnet, x9 Exp. Candy S, x7 Pretty Feather, x2 Ability Patch, x2 Ability Patch, 
-                // x7 Big Pearl, x1 Ability Patch, x1 Ability Patch, x16 Ground Tera Shard, x2 Ability Patch     
+                //  x7 Big Pearl, x1 Ability Patch, x1 Ability Patch, x16 Ground Tera Shard, x2 Ability Patch     
 
-                // start with printing out 10 just to clear out any lingering bonuses.       
+                //  start with printing out 10 just to clear out any lingering bonuses.       
                 ItemPrinterRngRowSnapshot print_10_items = {false, from_seconds_since_epoch(2323229535), ItemPrinterJobs::Jobs_10};
                 print_table.insert(print_table.begin(), print_10_items);
                 have_cleared_out_bonus = true;
@@ -701,10 +701,10 @@ void ItemPrinterRNG::run_item_printer_rng_automode(
             for (const ItemPrinterRngRowSnapshot& row : print_table){
                 env.console.log(desired_slug + ": " + std::to_string(check_obtained_quantity(obtained_prizes, desired_slug)) + "/" + std::to_string(desired_quantity));
 
-                // check if need to run material farmer
+                //  check if need to run material farmer
                 while (jobs_counter >= material_farmer_jobs_period){ 
                     if (!done_one_last_material_check_before_mat_farming){
-                        // one more material quantity check before material farming
+                        //  one more material quantity check before material farming
                         // if still have material, keep using item printer
                         material_farmer_jobs_period = calc_num_jobs_using_happiny_dust(env, context, min_happiny_dust);
                         jobs_counter = 0;
@@ -716,7 +716,7 @@ void ItemPrinterRNG::run_item_printer_rng_automode(
                     run_material_farming_then_return_to_item_printer(env, context, stats, material_farmer_options);
 
                     // Recheck number of Happiny Dust after returning from Material Farming,
-                    // prior to restarting Item printing
+                    //  prior to restarting Item printing
                     material_farmer_jobs_period = calc_num_jobs_using_happiny_dust(env, context, min_happiny_dust);
                     jobs_counter = 0;
                     done_one_last_material_check_before_mat_farming = false;
@@ -787,10 +787,10 @@ std::vector<ItemPrinterRngRowSnapshot> ItemPrinterRNG::desired_print_table(
 ){
     ItemPrinter::ItemPrinterEnumOption desired_enum_option = option_lookup_by_enum(desired_item);
 
-    // one bonus bundle is Item/Ball Bonus -> 5 print -> 5 print
-    // quantity_obtained stores the quantity of the desired item that
-    // is produced with one 5 print, with the bonus active.
-    uint16_t num_bonus_bundles = (quantity_to_print + (desired_enum_option.quantity_obtained * 2) - 1)/(desired_enum_option.quantity_obtained * 2); // round up after dividing
+    //  one bonus bundle is Item/Ball Bonus -> 5 print -> 5 print
+    //  quantity_obtained stores the quantity of the desired item that
+    //  is produced with one 5 print, with the bonus active.
+    uint16_t num_bonus_bundles = (quantity_to_print + (desired_enum_option.quantity_obtained * 2) - 1)/(desired_enum_option.quantity_obtained * 2); //  round up after dividing
 
     ItemPrinter::PrebuiltOptions bonus_type = get_bonus_type(desired_item);
     ItemPrinter::ItemPrinterEnumOption bonus_enum_option = option_lookup_by_enum(bonus_type);
@@ -800,8 +800,8 @@ std::vector<ItemPrinterRngRowSnapshot> ItemPrinterRNG::desired_print_table(
     std::vector<ItemPrinterRngRowSnapshot> print_table;
     for (size_t i = 0; i < num_bonus_bundles; i++){
         print_table.push_back(bonus_snapshot);
-        // - we assume all the desired item prints are 5 prints,
-        // since all the single item prints stored in the database are 5 prints.
+        //    - we assume all the desired item prints are 5 prints,
+        //  since all the single item prints stored in the database are 5 prints.
         print_table.push_back(desired_item_snapshot); 
         print_table.push_back(desired_item_snapshot);
     }
@@ -841,12 +841,12 @@ void ItemPrinterRNG::run_item_printer_rng(
     bool done_one_last_material_check_before_mat_farming = false;
     uint32_t material_farmer_jobs_period = MATERIAL_FARMER_FIXED_NUM_JOBS;
     if (MATERIAL_FARMER_OPTIONS.enabled() && MATERIAL_FARMER_TRIGGER == MaterialFarmerTrigger::MINIMUM_HAPPINY_DUST){
-        // Check material quantity when:
-        // - once when first starting the item printer
-        // - before starting material farming. If still have material, 
+        //  Check material quantity when:
+        //    - once when first starting the item printer
+        //    - before starting material farming. If still have material,
         // can keep using item printer. But this check is only done once, 
-        // until you farm materials again.
-        // - when back from material farming
+        //  until you farm materials again.
+        //    - when back from material farming
 
         uint32_t num_jobs_with_happiny_dust = calc_num_jobs_using_happiny_dust(env, context, MIN_HAPPINY_DUST);
         material_farmer_jobs_period = num_jobs_with_happiny_dust;
@@ -894,7 +894,7 @@ void ItemPrinterRNG::run_item_printer_rng(
             if (MATERIAL_FARMER_TRIGGER == MaterialFarmerTrigger::MINIMUM_HAPPINY_DUST 
                 && !done_one_last_material_check_before_mat_farming
             ){
-                // one more material quantity check before material farming
+                //  one more material quantity check before material farming
                 // if still have material, keep using item printer
                 uint32_t num_jobs_with_happiny_dust = calc_num_jobs_using_happiny_dust(env, context, MIN_HAPPINY_DUST);
                 material_farmer_jobs_period = num_jobs_with_happiny_dust;
@@ -918,7 +918,7 @@ void ItemPrinterRNG::run_item_printer_rng(
             move_from_material_farming_to_item_printer(env.program_info(), env.console, context);
 
             // Recheck number of Happiny Dust after returning from Material Farming,
-            // prior to restarting Item printing
+            //  prior to restarting Item printing
             if (MATERIAL_FARMER_TRIGGER == MaterialFarmerTrigger::MINIMUM_HAPPINY_DUST){
                 uint32_t num_jobs_with_happiny_dust = calc_num_jobs_using_happiny_dust(env, context, MIN_HAPPINY_DUST);
                 material_farmer_jobs_period = num_jobs_with_happiny_dust;
@@ -943,12 +943,12 @@ uint32_t ItemPrinterRNG::calc_num_jobs_using_happiny_dust(
 ){
     uint32_t num_happiny_dust = check_num_happiny_dust(env, context);
 
-    // give a buffer of 50, for a margin of safety. signed int to handle negative numbers
+    //  give a buffer of 50, for a margin of safety. signed int to handle negative numbers
     int32_t num_happiny_dust_can_use = num_happiny_dust - MIN_HAPPINY_DUST - 50; 
     num_happiny_dust_can_use = num_happiny_dust_can_use < 0 ? 0 : num_happiny_dust_can_use;
 
-    // assume 62% value for Happiny Dust to account for item printer wastage.
-    uint32_t num_print_jobs = (uint32_t)(num_happiny_dust_can_use * 0.62); // truncate the float back to int
+    //  assume 62% value for Happiny Dust to account for item printer wastage.
+    uint32_t num_print_jobs = (uint32_t)(num_happiny_dust_can_use * 0.62); //  truncate the float back to int
     env.console.log("Number of Happiny Dust we have: " + std::to_string(num_happiny_dust));
     env.console.log("Number of Happiny Dust we can use (with some safety margins): " + std::to_string(num_happiny_dust_can_use));
     env.console.log("Number of print jobs we can do before material farming: " + std::to_string(num_print_jobs));
@@ -1043,7 +1043,7 @@ void ItemPrinterRNG::program(SingleSwitchProgramEnvironment& env, ProControllerC
 
 
     if (MODE == ItemPrinterMode::AUTO_MODE || MATERIAL_FARMER_OPTIONS.enabled()){
-        // - Ensure audio input is enabled
+        //    - Ensure audio input is enabled
         LetsGoKillSoundDetector audio_detector(env.console, [](float){ return true; });
         wait_until(
             env.console, context,

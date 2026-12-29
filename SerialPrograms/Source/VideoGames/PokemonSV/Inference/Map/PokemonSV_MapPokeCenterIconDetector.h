@@ -24,7 +24,7 @@ class OverlayBoxScope;
 namespace NintendoSwitch{
 namespace PokemonSV{
 
-// Detect one or more pokecenter icons on map
+//  Detect one or more pokecenter icons on map
 class MapPokeCenterIconDetector : public StaticScreenDetector{
 public:
     MapPokeCenterIconDetector(Color color, const ImageFloatBox& box);
@@ -40,7 +40,7 @@ protected:
 };
 
 
-// Watch for at least one pokecenter icon appearing on map
+//  Watch for at least one pokecenter icon appearing on map
 class MapPokeCenterIconWatcher : public VisualInferenceCallback{
 public:
     ~MapPokeCenterIconWatcher();

@@ -143,15 +143,15 @@ void checkpoint_24(
             },
             5, 5
         ); 
-        // enter gym building. talk go Nemona
+        //  enter gym building. talk go Nemona
         mash_button_till_overworld(env.console, context, BUTTON_A, 360);
-        // talk to receptionist
+        //  talk to receptionist
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD});
 
         pbf_move_left_joystick(context, {0, -1}, 2400ms, 800ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld after leaving gym
+        //  wait for overworld after leaving gym
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
         pbf_move_left_joystick(context, {0, +1}, 3600ms, 800ms);
@@ -178,13 +178,13 @@ void checkpoint_25(
     [&](size_t attempt_number){         
         context.wait_for_all_requests();
 
-        // section 1. align to Olive roll NPC
+        //  section 1. align to Olive roll NPC
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +0.228, +1, 320ms);
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 40, 10);
         
-        // section 1.1. keep walking forward and talk to Olive roll NPC
+        //  section 1.1. keep walking forward and talk to Olive roll NPC
         do_action_and_monitor_for_battles(env.program_info(), env.console, context,
             [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
                 walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms);
@@ -194,21 +194,21 @@ void checkpoint_25(
 
         context.wait_for_all_requests();
 
-        // section 2
+        //  section 2
         pbf_move_left_joystick(context, {0, +1}, 10400ms, 800ms);
 
-        // section 3
+        //  section 3
         DirectionDetector direction;
-        // we just hope the minimap Direction isn't covered
+        //  we just hope the minimap Direction isn't covered
 
         direction.change_direction(env.program_info(), env.console, context, 6.0);
         pbf_move_left_joystick(context, {0, +1}, 5600ms, 800ms);
 
-        // section 4. align to corner
+        //  section 4. align to corner
         direction.change_direction(env.program_info(), env.console, context,  4.69);
         pbf_move_left_joystick(context, {0, +1}, 1200ms, 800ms);
 
-        // section 5. battle first NPC
+        //  section 5. battle first NPC
         direction.change_direction(env.program_info(), env.console, context,  1.485);
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms, 0, +0.844);
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::DIALOG_ARROW});
@@ -216,19 +216,19 @@ void checkpoint_25(
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // section 6
+        //  section 6
         direction.change_direction(env.program_info(), env.console, context, 5.95);
         pbf_move_left_joystick(context, {0, +1}, 8000ms, 800ms);
 
-        // section 7
+        //  section 7
         direction.change_direction(env.program_info(), env.console, context,  1.327);
         pbf_move_left_joystick(context, {0, +1}, 5600ms, 800ms);
 
-        // section 8
+        //  section 8
         direction.change_direction(env.program_info(), env.console, context,  6.106);
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 800ms);
 
-        // section 9. battle second NPC
+        //  section 9. battle second NPC
         direction.change_direction(env.program_info(), env.console, context,  4.275);
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms, 0, +0.844);
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::DIALOG_ARROW});
@@ -236,7 +236,7 @@ void checkpoint_25(
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // section 10. leave Olive roll
+        //  section 10. leave Olive roll
         pbf_mash_button(context, BUTTON_Y, 800ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_PROMPT, 60, {CallbackEnum::PROMPT_DIALOG});
         clear_dialog(env.console, context, ClearDialogMode::STOP_TIMEOUT, 15, {CallbackEnum::PROMPT_DIALOG});
@@ -260,16 +260,16 @@ void checkpoint_26(
     [&](size_t attempt_number){         
         context.wait_for_all_requests();
 
-        // change the time of day: close game, change time to 5:45 am.
+        //  change the time of day: close game, change time to 5:45 am.
         pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY1);
         change_date(env, context, {2025, 1, 1, 5, 45, 0});
         reset_game_from_home(env.program_info(), env.console, context);
 
-        // talk to Olive roll NPC
+        //  talk to Olive roll NPC
         walk_forward_until_dialog(env.program_info(), env.console, context, NavigationMovementMode::DIRECTIONAL_SPAM_A, 10000ms, 0, +0.844);
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // section 1
+        //  section 1
         pbf_move_left_joystick(context, {0, +1}, 3200ms, 400ms);
         OliveDetector green(env.console);
         size_t MAX_ATTEMPTS_SECTION_1 = 2;
@@ -291,13 +291,13 @@ void checkpoint_26(
                     throw;
                 }                
                 if (e.m_fail_reason == OliveFail::NO_OLIVE_DETECTED || e.m_fail_reason == OliveFail::FAILED_WALK_TO_OLIVE){
-                    // may have walked past olive
+                    //  may have walked past olive
                     pbf_move_left_joystick(context, {0, -1}, 1600ms, 400ms);
                     pbf_wait(context, 5000ms);
                     context.wait_for_all_requests();
                     duration_to_walk_for_section1 = 800ms;
                     push_strength_section_1 = 400ms;
-                }else{ // FAILED_PUSH_OLIVE_TOTAL_DISTANCE
+                }else{ //  FAILED_PUSH_OLIVE_TOTAL_DISTANCE
                     throw;
                 }
 
@@ -305,9 +305,9 @@ void checkpoint_26(
         }        
 
 
-        // section 1b. realign using fence corner
+        //  section 1b. realign using fence corner
         DirectionDetector direction;
-        // we just hope the minimap Direction isn't covered
+        //  we just hope the minimap Direction isn't covered
 
         direction.change_direction(env.program_info(), env.console, context,  2.74);
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 400ms);
@@ -316,7 +316,7 @@ void checkpoint_26(
         direction.change_direction(env.program_info(), env.console, context,  1.22);
         pbf_move_left_joystick(context, {0, +1}, 600ms, 400ms);
 
-        // section 2.1 nudge olive straight
+        //  section 2.1 nudge olive straight
         size_t MAX_ATTEMPTS_SECTION_2_1 = 2;
         for (size_t i = 0; i < MAX_ATTEMPTS_SECTION_2_1; i++){
             try{
@@ -329,7 +329,7 @@ void checkpoint_26(
 
                 if (e.m_fail_reason == OliveFail::NO_OLIVE_DETECTED){
                     pbf_move_left_joystick(context, {0, -1}, 2000ms, 400ms);
-                    pbf_move_left_joystick(context, {0, +1}, 400ms, 400ms);  // move forward slight in case the olive is undetectable since it's right in front of the character
+                    pbf_move_left_joystick(context, {0, +1}, 400ms, 400ms); //  move forward slight in case the olive is undetectable since it's right in front of the character
                     pbf_wait(context, 5000ms);
                     context.wait_for_all_requests();
                 }else if (e.m_fail_reason == OliveFail::FAILED_WALK_TO_OLIVE || e.m_fail_reason == OliveFail::OLIVE_STUCK){
@@ -338,8 +338,8 @@ void checkpoint_26(
                     pbf_move_left_joystick(context, {0, +1}, 1200ms, 400ms);
                     pbf_wait(context, 7000ms);
                     context.wait_for_all_requests();
-                    break; // then move on to next section
-                }else{ // FAILED_PUSH_OLIVE_TOTAL_DISTANCE, 
+                    break; //  then move on to next section
+                }else{ //  FAILED_PUSH_OLIVE_TOTAL_DISTANCE, 
                     throw;
                 }                
                 
@@ -350,7 +350,7 @@ void checkpoint_26(
         green.align_to_olive(env.program_info(), env.console, context, 5.95);
         pbf_move_left_joystick(context, {0, -1}, 4000ms, 400ms);
 
-        // section 2.2 push at angle towards outer fence
+        //  section 2.2 push at angle towards outer fence
         size_t MAX_ATTEMPTS_SECTION_2_2 = 2;
         // uint16_t ticks_walked_section2_2 = 0;
         for (size_t i = 0; i < MAX_ATTEMPTS_SECTION_2_2; i++){
@@ -362,19 +362,19 @@ void checkpoint_26(
                     throw;
                 }
 
-                if (e.m_fail_reason == OliveFail::OLIVE_STUCK){  // olive possibly stuck on fence
+                if (e.m_fail_reason == OliveFail::OLIVE_STUCK){ //  olive possibly stuck on fence
                     pbf_move_left_joystick(context, {0, -1}, 160ms, 400ms);
                     pbf_move_left_joystick(context, {-1, 0}, 800ms, 400ms);
                     pbf_move_left_joystick(context, {0, +1}, 1600ms, 400ms);
-                    // push olive parallel to fence
+                    //  push olive parallel to fence
                     green.align_to_olive(env.program_info(), env.console, context, 4.28, 20);
                     green.walk_up_to_olive(env.program_info(), env.console, context, 4.28);
                     green.push_olive_forward(env.program_info(), env.console, context, 4.28, 800ms);
                     green.align_to_olive(env.program_info(), env.console, context, 4.28, 20);
                     green.walk_up_to_olive(env.program_info(), env.console, context, 4.28);
-                    // back off
+                    //  back off
                     pbf_move_left_joystick(context, {0, -1}, 400ms, 400ms);
-                    // realign using fence corner
+                    //  realign using fence corner
                     direction.change_direction(env.program_info(), env.console, context,  2.74);
                     pbf_move_left_joystick(context, {0, +1}, 3200ms, 400ms);
                     direction.change_direction(env.program_info(), env.console, context,  4.328);
@@ -392,7 +392,7 @@ void checkpoint_26(
                     pbf_move_left_joystick(context, {0, +1}, 1200ms, 400ms);
                     pbf_wait(context, 7000ms);
                     context.wait_for_all_requests();
-                }else{ // FAILED_PUSH_OLIVE_TOTAL_DISTANCE, 
+                }else{ //  FAILED_PUSH_OLIVE_TOTAL_DISTANCE, 
                     // continue trying to push the olive. at a different angle
                     break;
                 }
@@ -403,7 +403,7 @@ void checkpoint_26(
         green.align_to_olive(env.program_info(), env.console, context, 5.95);
         pbf_move_left_joystick(context, {0, -1}, 4000ms, 400ms);
 
-        // section 2.3 push olive past first NPC
+        //  section 2.3 push olive past first NPC
         Milliseconds duration_to_walk_for_section2_3 = 7600ms;
         size_t MAX_ATTEMPTS = 2;
         for (size_t i = 0; i < MAX_ATTEMPTS; i++){
@@ -422,19 +422,19 @@ void checkpoint_26(
                     throw;
                 }                
                 if (e.m_fail_reason == OliveFail::NO_OLIVE_DETECTED || e.m_fail_reason == OliveFail::FAILED_WALK_TO_OLIVE){
-                    // may have walked past olive
+                    //  may have walked past olive
                     pbf_move_left_joystick(context, {0, -1}, 1600ms, 400ms);
                     pbf_wait(context, 5000ms);
                     context.wait_for_all_requests();                    
                     // ticks_to_walk_for_section2_3 = 500;                    
-                }else{ // FAILED_PUSH_OLIVE_TOTAL_DISTANCE
+                }else{ //  FAILED_PUSH_OLIVE_TOTAL_DISTANCE
                     throw;
                 }
 
             }
         }
 
-        // section 2b. realign using fence corner
+        //  section 2b. realign using fence corner
         direction.change_direction(env.program_info(), env.console, context,  4.5);
         pbf_move_left_joystick(context, {0, +1}, 1600ms, 400ms);
         direction.change_direction(env.program_info(), env.console, context, 5.86);
@@ -442,7 +442,7 @@ void checkpoint_26(
         direction.change_direction(env.program_info(), env.console, context,  2.76);
         pbf_move_left_joystick(context, {0, +1}, 400ms, 400ms);
 
-        // section 3.1 push olive across the hump
+        //  section 3.1 push olive across the hump
         Milliseconds duration_to_walk_for_section3_1 = 2800ms;
         Milliseconds duration_walked_section3_1 = 0ms;
         for (size_t i = 0; i < MAX_ATTEMPTS; i++){
@@ -457,14 +457,14 @@ void checkpoint_26(
                 );
                 break;
             }catch (OliveActionFailedException& e){
-                // may have failed to push the olive past the hump. and walked past it
+                //  may have failed to push the olive past the hump. and walked past it
                 if (i >= MAX_ATTEMPTS-1){
                     throw;
                 }
 
                 if (e.m_fail_reason == OliveFail::NO_OLIVE_DETECTED){
                     pbf_move_left_joystick(context, {0, -1}, 2000ms, 400ms);
-                    pbf_move_left_joystick(context, {0, +1}, 400ms, 400ms);  // move forward slight in case the olive is undetectable since it's right in front of the character
+                    pbf_move_left_joystick(context, {0, +1}, 400ms, 400ms); //  move forward slight in case the olive is undetectable since it's right in front of the character
                     pbf_wait(context, 5000ms);
                     context.wait_for_all_requests();                    
                     duration_to_walk_for_section3_1 = 1600ms;
@@ -475,7 +475,7 @@ void checkpoint_26(
                     pbf_wait(context, 7000ms);
                     context.wait_for_all_requests();
                     duration_to_walk_for_section3_1 = 1600ms;
-                }else{ // FAILED_PUSH_OLIVE_TOTAL_DISTANCE, 
+                }else{ //  FAILED_PUSH_OLIVE_TOTAL_DISTANCE, 
                     throw;
                 }
                 
@@ -483,7 +483,7 @@ void checkpoint_26(
         }
 
         
-        // section 3.2 push olive across the hump and into fence
+        //  section 3.2 push olive across the hump and into fence
         Milliseconds total_duration_to_walk_for_section3 = 4400ms;
         Milliseconds duration_to_walk_for_section3_2 = 0ms;
         if (duration_walked_section3_1 < total_duration_to_walk_for_section3){
@@ -497,7 +497,7 @@ void checkpoint_26(
                 green.walk_up_to_olive(env.program_info(), env.console, context, 1.27);
                 break;
             }catch (OliveActionFailedException& e){
-                // may have failed to push the olive past the hump. and walked past it
+                //  may have failed to push the olive past the hump. and walked past it
                 if (i >= MAX_ATTEMPTS-1){
                     throw;
                 }
@@ -512,7 +512,7 @@ void checkpoint_26(
                     pbf_move_left_joystick(context, {0, +1}, 1200ms, 400ms);
                     pbf_wait(context, 7000ms);
                     context.wait_for_all_requests();
-                }else{ // FAILED_PUSH_OLIVE_TOTAL_DISTANCE, 
+                }else{ //  FAILED_PUSH_OLIVE_TOTAL_DISTANCE, 
                     throw;
                 }
 
@@ -520,13 +520,13 @@ void checkpoint_26(
         }
         
 
-        // section 3b. realign using fence.
+        //  section 3b. realign using fence.
         direction.change_direction(env.program_info(), env.console, context,  3.0);
         pbf_move_left_joystick(context, {0, +1}, 600ms, 400ms);
         direction.change_direction(env.program_info(), env.console, context,  1.17);
         pbf_move_left_joystick(context, {0, +1}, 800ms, 400ms);
 
-        // section 4.1 last stretch. nudge the olive
+        //  section 4.1 last stretch. nudge the olive
         for (size_t i = 0; i < MAX_ATTEMPTS; i++){
             try{
                 green.align_to_olive(env.program_info(), env.console, context, 6.0);
@@ -534,7 +534,7 @@ void checkpoint_26(
                 green.push_olive_forward(env.program_info(), env.console, context, 6.0, 400ms, 400ms);
                 break;
             }catch (OliveActionFailedException& e){
-                // may have failed to push the olive. and walked past it
+                //  may have failed to push the olive. and walked past it
                 if (e.m_fail_reason == OliveFail::NO_OLIVE_DETECTED){
                     pbf_move_left_joystick(context, {0, -1}, 1600ms, 400ms);
                     pbf_wait(context, 7000ms);
@@ -545,13 +545,13 @@ void checkpoint_26(
                     pbf_move_left_joystick(context, {0, +1}, 800ms, 400ms);
                     pbf_wait(context, 7000ms);
                     context.wait_for_all_requests();
-                }else{ // FAILED_PUSH_OLIVE_TOTAL_DISTANCE, 
+                }else{ //  FAILED_PUSH_OLIVE_TOTAL_DISTANCE, 
                     throw;
                 }
             }
         }
 
-        // section 4.2 past second NPC and into the finish line
+        //  section 4.2 past second NPC and into the finish line
         NoMinimapWatcher no_minimap(env.console, COLOR_RED, Milliseconds(500));
         size_t MAX_ATTEMPTS_SECTION_4 = 3;
         int ret = run_until<ProControllerContext>(
@@ -565,7 +565,7 @@ void checkpoint_26(
                         green.push_olive_forward(env.program_info(), env.console, context, 6.1, 1600ms, 600ms, 20, {0, 0.3, 1.0, 0.40}, false);
                         break;
                     }catch (OliveActionFailedException& e){
-                        // may have failed to push the olive. and walked past it
+                        //  may have failed to push the olive. and walked past it
                         if (e.m_fail_reason == OliveFail::NO_OLIVE_DETECTED){
                             pbf_move_left_joystick(context, {0, -1}, 1600ms, 400ms);
                             pbf_wait(context, 7000ms);
@@ -576,9 +576,9 @@ void checkpoint_26(
                             pbf_move_left_joystick(context, {0, +1}, 1200ms, 400ms);
                             pbf_wait(context, 7000ms);
                             context.wait_for_all_requests();
-                            // then push angled towards the right
+                            //  then push angled towards the right
                             green.push_olive_forward(env.program_info(), env.console, context, 5.8, 800ms, 600ms, 20, {0, 0.3, 1.0, 0.40}, false);
-                        }else{ // FAILED_PUSH_OLIVE_TOTAL_DISTANCE, 
+                        }else{ //  FAILED_PUSH_OLIVE_TOTAL_DISTANCE, 
                             throw;
                         }
                     }
@@ -595,10 +595,10 @@ void checkpoint_26(
         }
         env.log("No minimap seen. Likely finished the Olive roll.");
 
-        // section 8. finish olive roll
+        //  section 8. finish olive roll
         mash_button_till_overworld(env.console, context, BUTTON_A, 360);
         
-        // fix the time
+        //  fix the time
         go_home(env.console, context);
         home_to_date_time(env.console, context, false);
         pbf_press_button(context, BUTTON_A, 160ms, 840ms);

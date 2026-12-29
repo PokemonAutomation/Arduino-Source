@@ -56,11 +56,11 @@ public:
     //  Like `WaterfillTemplateMatcher::rmsd_original()`, but first make the candidate as bright as the template.
     //  The template's white intensity (as uint8) is about 254, but a dark capture card can show the egg's white at about 175.
     //  Steps:
-    //  1. Scale the candidate image size to the template size
-    //  2. Use solid color check `is_white()` to filter out non-uniform color input.
-    //  3. Multiply all three channels of the candidate by one ratio, so its average brightness on the template's white
-    //     part equals the template's.
-    //  4. Compute the RMSD against the template as usual.
+    //   1. Scale the candidate image size to the template size
+    //   2. Use solid color check `is_white()` to filter out non-uniform color input.
+    //   3. Multiply all three channels of the candidate by one ratio, so its average brightness on the template's white
+    //      part equals the template's.
+    //   4. Compute the RMSD against the template as usual.
     virtual double rmsd_original(
         Resolution input_resolution,
         const ImageViewRGB32& original_image,
@@ -122,7 +122,7 @@ private:
     double m_rgb_sum = 0.0;
 };
 
-} // end anonymous namespace
+} //  end anonymous namespace
 
 
 
@@ -210,9 +210,9 @@ void BoxEggPartyColumnWatcher::make_overlays(VideoOverlaySet& items) const{
 bool BoxEggPartyColumnWatcher::process_frame(const ImageViewRGB32& frame, WallClock timestamp){
     bool all_certain = true;
     for (int i = 0; i < 5; i++){
-        // Return true if an egg is detected
+        //  Return true if an egg is detected
         const bool egg_certain =  m_egg_watchers[i].process_frame(frame, timestamp);
-        // Return true if it is sure that the slot is empty or not
+        //  Return true if it is sure that the slot is empty or not
         const bool empty_certain = m_empty_watchers[i].process_frame(frame, timestamp);
 
         if (!egg_certain || !empty_certain){

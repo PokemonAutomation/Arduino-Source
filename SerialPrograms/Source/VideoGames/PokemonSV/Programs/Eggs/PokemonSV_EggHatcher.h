@@ -38,11 +38,11 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 private:
-    // Start at box system, where party is empty, the program will:
-    // - load one column to party
-    // - hatch
-    // - return to box system and offline paty
-    // Repeat for all six columns of a box
+    //  Start at box system, where party is empty, the program will:
+    //    - load one column to party
+    //    - hatch
+    //    - return to box system and offline paty
+    //  Repeat for all six columns of a box
     void hatch_one_box(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
 private:

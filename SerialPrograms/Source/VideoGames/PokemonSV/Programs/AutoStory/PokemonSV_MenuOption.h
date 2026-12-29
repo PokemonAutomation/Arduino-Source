@@ -29,7 +29,7 @@ public:
         Language language
     );
 
-    // change all settings as per options
+    //  change all settings as per options
     void set_options(
         const std::vector<std::pair<MenuOptionItemEnum, std::vector<MenuOptionToggleEnum>>>& options) const;
 
@@ -37,10 +37,10 @@ public:
 
 private:
 
-    // set the current selected option, to one of the option_toggle in the given list.
-    // We need a list of option_toggle since the mapping for the options in each language is slightly different.
-    //  - e.g. For "Send to Boxes", the options may be Manual/Automatic in English, but may be On/Off in other languages.
-    // the program keeps cycling the options, until it matches one of the option_toggles in the list.
+    //  set the current selected option, to one of the option_toggle in the given list.
+    //  We need a list of option_toggle since the mapping for the options in each language is slightly different.
+    //    - e.g. For "Send to Boxes", the options may be Manual/Automatic in English, but may be On/Off in other languages.
+    //  the program keeps cycling the options, until it matches one of the option_toggles in the list.
     void set_target_option(
         const std::vector<MenuOptionToggleEnum>& target_option_toggle_list
     ) const;
@@ -58,7 +58,7 @@ private:
     std::string read_option_toggle() const;
 
     // return the index row of the currently selected item.
-    // this detects the gradient arrow.
+    //  this detects the gradient arrow.
     int8_t get_selected_index(const ImageViewRGB32& screen) const;
     
 

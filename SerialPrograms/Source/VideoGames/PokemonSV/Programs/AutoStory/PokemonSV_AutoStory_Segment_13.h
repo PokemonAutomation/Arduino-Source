@@ -36,8 +36,8 @@ public:
 
 
 
-// start: At Cortondo West Pokecenter.
-// end: At West Province Area One Central Pokecenter
+//  start: At Cortondo West Pokecenter.
+//  end: At West Province Area One Central Pokecenter
 void checkpoint_29(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

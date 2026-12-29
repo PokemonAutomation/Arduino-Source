@@ -31,7 +31,7 @@ Detection ESPEmotionReader::detect(const ImageViewRGB32& screen) const{
         return Detection::YELLOW;
     }
     if (is_solid(symbol, { 0.132, 0.332, 0.536 }, 0.2, 40)){
-        return Detection::BLUE; //Sometimes picks up the grey as well but that works
+        return Detection::BLUE; //  Sometimes picks up the grey as well but that works
     }
     if (is_solid(symbol, { 0.323, 0.491, 0.184 }, 0.2, 40)){
         return Detection::GREEN;

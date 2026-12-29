@@ -87,8 +87,8 @@ void checkpoint_04(
 
         context.wait_for_all_requests();
         env.console.log("Starting battle...");
-        // TODO: Battle start prompt detection
-        // can lose this battle, and story will continue
+        //  TODO: Battle start prompt detection
+        //  can lose this battle, and story will continue
         mash_button_till_overworld(env.console, context);
         context.wait_for_all_requests();
         env.console.log("Finished battle.");

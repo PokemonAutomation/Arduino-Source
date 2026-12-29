@@ -52,7 +52,7 @@ int read_BP(const ProgramInfo& info, VideoStream& stream, ProControllerContext& 
     int result = run_until<ProControllerContext>(
         stream, context,
         [&](ProControllerContext& context){
-            for (int i = 0; i < 6; i++){ //try 6 times
+            for (int i = 0; i < 6; i++){ //  try 6 times
                 pbf_press_dpad(context, DPAD_RIGHT, 400ms, 160ms);
                 pbf_wait(context, 1600ms);
                 context.wait_for_all_requests();
@@ -67,7 +67,7 @@ int read_BP(const ProgramInfo& info, VideoStream& stream, ProControllerContext& 
     
     VideoSnapshot screen = stream.video().snapshot();
 
-    //Close panel
+    //  Close panel
     pbf_mash_button(context, BUTTON_B, 800ms);
     context.wait_for_all_requests();
 
@@ -81,12 +81,12 @@ std::vector<BBQuests> read_quests(
 ){
     std::vector<BBQuests> quest_list;
 
-    //Open quest list. Wait for it to open.
+    //  Open quest list. Wait for it to open.
     WhiteButtonWatcher right_panel(COLOR_BLUE, WhiteButton::ButtonB, {0.484, 0.117, 0.022, 0.037});
     int result = run_until<ProControllerContext>(
         stream, context,
         [&](ProControllerContext& context){
-            for (int i = 0; i < 6; i++){ //try 6 times
+            for (int i = 0; i < 6; i++){ //  try 6 times
                 pbf_press_dpad(context, DPAD_RIGHT, 400ms, 160ms);
                 pbf_wait(context, 1600ms);
                 context.wait_for_all_requests();
@@ -99,7 +99,7 @@ std::vector<BBQuests> read_quests(
     }
     context.wait_for_all_requests();
 
-    //Read in the initial 4 quests.
+    //  Read in the initial 4 quests.
     stream.log("Reading quests.");
     VideoSnapshot screen = stream.video().snapshot();
     BlueberryQuestDetector first_quest_detector(stream.logger(), COLOR_GREEN, BBQ_OPTIONS.LANGUAGE, BlueberryQuestDetector::QuestPosition::FIRST);
@@ -116,7 +116,7 @@ std::vector<BBQuests> read_quests(
         quest_list.push_back(BBQuests_string_to_enum(fourth_quest));
     }
 
-    //Close quest list
+    //  Close quest list
     pbf_mash_button(context, BUTTON_B, 800ms);
     context.wait_for_all_requests();
 
@@ -136,12 +136,12 @@ std::vector<BBQuests> process_quest_list(
     int questpos = 0;
 
     stream.log("Processing quests.");
-    //Put all do-able quests into a different list
+    //  Put all do-able quests into a different list
     for (auto n : quest_list){
         if (not_possible_quests.contains(n)){
             stream.log("Quest not possible");
         }else{
-            //Check eggs remaining.
+            //  Check eggs remaining.
             if (n == BBQuests::hatch_egg && eggs_hatched >= BBQ_OPTIONS.NUM_EGGS){
                 stream.log("Out of eggs! Quest not possible.");
 
@@ -182,7 +182,7 @@ std::vector<BBQuests> process_quest_list(
                     stream.log("Keep Going selected. Ignoring quest.");
                     break;
                 default:
-                    //This case is handled in BBQSoloFarmer.
+                    //  This case is handled in BBQSoloFarmer.
                     stream.log("OOEggs is Stop in process_quest_list().");
                     OperationFailedExceptionWithScreenshot::fire(
                         ErrorReportMode::SEND_ERROR_REPORT,
@@ -223,14 +223,14 @@ std::vector<BBQuests> process_quest_list(
                             }
                             context.wait_for_all_requests();
                             
-                            //Move cursor down to quest
+                            //  Move cursor down to quest
                             for (int i = 0; i < questpos; i++){
                                 pbf_press_dpad(context, DPAD_DOWN, 160ms, 160ms);
                                 pbf_wait(context, 800ms);
                                 context.wait_for_all_requests();
                             }
                             
-                            //Reroll
+                            //  Reroll
                             pbf_press_button(context, BUTTON_A, 160ms, 400ms);
                             pbf_press_button(context, BUTTON_A, 160ms, 400ms);
                             pbf_wait(context, 800ms);
@@ -256,13 +256,13 @@ std::vector<BBQuests> process_quest_list(
         questpos++;
     }
     
-    //Check that quests_to_do is not empty (after completing all quests on the list, be sure to erase it.
-    //Lag might be a problem in multi - look into making slots like menu-left navigation
+    //  Check that quests_to_do is not empty (after completing all quests on the list, be sure to erase it.
+    //  Lag might be a problem in multi - look into making slots like menu-left navigation
     if (!rerolled && quests_to_do.size() == 0){
         stream.log("No possible quests! Rerolling all quests.");
 
-        //Open quest panel and reroll all quests.
-        //This does not handle out of BP.
+        //  Open quest panel and reroll all quests.
+        //  This does not handle out of BP.
         WhiteButtonWatcher panel(COLOR_BLUE, WhiteButton::ButtonB, {0.484, 0.117, 0.022, 0.037});
         int result = run_until<ProControllerContext>(
             stream, context,
@@ -282,14 +282,14 @@ std::vector<BBQuests> process_quest_list(
 
         for (string::size_type i = 0; i < quest_list.size(); i++){
             pbf_press_button(context, BUTTON_A, 160ms, 400ms);
-            pbf_press_button(context, BUTTON_A, 160ms, 400ms); //Yes.
+            pbf_press_button(context, BUTTON_A, 160ms, 400ms); //  Yes.
             pbf_wait(context, 800ms);
             context.wait_for_all_requests();
             pbf_press_dpad(context, DPAD_DOWN, 160ms, 160ms);
             pbf_wait(context, 800ms);
             context.wait_for_all_requests();
         }
-        //Close quest panel - mash b
+        //  Close quest panel - mash b
         press_Bs_to_back_to_overworld(info, stream, context);
     }
     /*
@@ -355,7 +355,7 @@ bool process_and_do_quest(
         case BBQuests::auto_30:
             quest_auto_battle(env, console, context, BBQ_OPTIONS, current_quest);
             break;
-        //All involve taking pictures
+        //  All involve taking pictures
         case BBQuests::photo_fly:
         case BBQuests::photo_swim:
         case BBQuests::photo_canyon:
@@ -382,7 +382,7 @@ bool process_and_do_quest(
         case BBQuests::photo_fairy:
             quest_photo(env.program_info(), console, context, BBQ_OPTIONS, current_quest);
             break;
-        //All involve catching a pokemon
+        //  All involve catching a pokemon
         case BBQuests::catch_any:
         case BBQuests::catch_normal:
         case BBQuests::catch_fighting:
@@ -413,7 +413,7 @@ bool process_and_do_quest(
             break;
         }
 
-        //Validate quest was completed by checking list
+        //  Validate quest was completed by checking list
         std::vector<BBQuests> quest_list = read_quests(env.program_info(), console, context, BBQ_OPTIONS);
         if (std::find(quest_list.begin(), quest_list.end(), current_quest) != quest_list.end()){
             console.log("Current quest exists on list. Quest did not complete.");
@@ -439,7 +439,7 @@ bool process_and_do_quest(
 void quest_make_tm(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
     stream.log("Quest: Make TM");
 
-    //Mount and then dismount in case you're crouched
+    //  Mount and then dismount in case you're crouched
     pbf_press_button(context, BUTTON_PLUS, 160ms, 840ms);
     pbf_press_button(context, BUTTON_PLUS, 160ms, 840ms);
     context.wait_for_all_requests();
@@ -470,13 +470,13 @@ void quest_make_tm(const ProgramInfo& info, VideoStream& stream, ProControllerCo
         int make_tm = run_until<ProControllerContext>(
             stream, context,
             [&](ProControllerContext& context){
-                for (int i = 0; i < 229; i++){ //229 is max number of TMs
-                    //click on tm
+                for (int i = 0; i < 229; i++){ //  229 is max number of TMs
+                    //  click on tm
                     pbf_press_button(context, BUTTON_A, 160ms, 400ms);
                     pbf_wait(context, 800ms);
                     context.wait_for_all_requests();
 
-                    //not craftable, close and move on to next
+                    //  not craftable, close and move on to next
                     pbf_press_button(context, BUTTON_A, 160ms, 400ms);
                     pbf_press_dpad(context, DPAD_RIGHT, 160ms, 160ms);
                     pbf_wait(context, 800ms);
@@ -520,7 +520,7 @@ void quest_make_tm(const ProgramInfo& info, VideoStream& stream, ProControllerCo
 void quest_travel_500(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
     stream.log("Quest: Travel 500 meters.");
 
-    //Mount and then dismount in case you're crouched
+    //  Mount and then dismount in case you're crouched
     pbf_press_button(context, BUTTON_PLUS, 160ms, 840ms);
     pbf_press_button(context, BUTTON_PLUS, 160ms, 840ms);
     context.wait_for_all_requests();
@@ -531,7 +531,7 @@ void quest_travel_500(const ProgramInfo& info, VideoStream& stream, ProControlle
 
     pbf_press_button(context, BUTTON_L | BUTTON_PLUS, 160ms, 840ms);
 
-    for (int j = 0; j < 60; j++){ //One min just to be safe.
+    for (int j = 0; j < 60; j++){ //  One min just to be safe.
         pbf_controller_state(
             context, BUTTON_LCLICK, DPAD_NONE,
             {0, +1}, {+1, 0}, 1000ms
@@ -551,7 +551,7 @@ TeraEncounterAction tera_encounter_action(
     if (shiny){
         return TeraEncounterAction::StopForShiny;
     }
-    //Callback 1 is the audio side of the encounter watcher. It does not see the battle menu.
+    //  Callback 1 is the audio side of the encounter watcher. It does not see the battle menu.
     if (encounter_watcher_result == 0 || battle_menu_detected){
         return TeraEncounterAction::Battle;
     }
@@ -566,7 +566,7 @@ void quest_tera_self_defeat(
     EncounterWatcher encounter_watcher(console, COLOR_RED);
     bool battle_menu_detected = false;
     console.log("Quest: Tera-self and defeat any wild.");
-    //Navigate to target and start battle
+    //  Navigate to target and start battle
     int ret = run_until<ProControllerContext>(
         console, context,
         [&](ProControllerContext& context){
@@ -578,7 +578,7 @@ void quest_tera_self_defeat(
             //Drop on top of Kleavor (plenty of Scyther in the area as well)
             if (console.state().console_type() == ConsoleType::Switch1){
                 jump_glide_fly(console, context, BBQ_OPTIONS.INVERTED_FLIGHT, 8000ms, 13200ms, 2400ms);
-            }else{ //All switch 2s
+            }else{ //  All switch 2s
                 jump_glide_fly(console, context, BBQ_OPTIONS.INVERTED_FLIGHT, 8000ms, 12800ms, 2400ms);
             }
 
@@ -625,14 +625,14 @@ void quest_tera_self_defeat(
     pbf_press_button(context, BUTTON_PLUS, 160ms, 840ms);
     return_to_plaza(info, console, context);
 
-    //Day skip and attempt to respawn fixed encounters
+    //  Day skip and attempt to respawn fixed encounters
     pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY1);
     home_to_date_time(console, context, true);
     roll_date_forward_1(console, context, true);
     pbf_press_button(context, BUTTON_HOME, 160ms, ConsoleSettings::instance().SETTINGS_TO_HOME_DELAY0);
     resume_game_from_home(console, context);
 
-    //Heal up and then reset position again.
+    //  Heal up and then reset position again.
     OverworldWatcher done_healing(console.logger(), COLOR_BLUE);
     pbf_move_left_joystick(context, {0, +1}, 800ms, 160ms);
 
@@ -661,11 +661,11 @@ void quest_sneak_up(
 ){
     EncounterWatcher encounter_watcher(console, COLOR_RED);
     console.log("Quest: Sneak up.");
-    //Navigate to target and start battle
+    //  Navigate to target and start battle
     int ret = run_until<ProControllerContext>(
         console, context,
         [&](ProControllerContext& context){
-            //Savanna Plaza - Pride Rock
+            //  Savanna Plaza - Pride Rock
             central_to_savanna_plaza(info, console, context);
 
             pbf_move_left_joystick(context, {+0.724, -1}, 80ms, 160ms);
@@ -679,7 +679,7 @@ void quest_sneak_up(
             pbf_press_button(context, BUTTON_L, 160ms, 400ms);
             pbf_move_left_joystick(context, {0, +1}, 800ms, 400ms);
 
-            //Turn slightly for switch 1
+            //  Turn slightly for switch 1
             if (console.state().console_type() == ConsoleType::Switch1){
                 pbf_move_left_joystick(context, {-1, +1}, 160ms, 400ms);
                 pbf_press_button(context, BUTTON_L, 160ms, 400ms);
@@ -724,7 +724,7 @@ void quest_sneak_up(
                 console, context,
                 [&](ProControllerContext& context){
                     while (true){
-                        //Flee immediately. Keep trying to flee.
+                        //  Flee immediately. Keep trying to flee.
                         NormalBattleMenuWatcher battle_menu(COLOR_YELLOW);
                         int ret2 = wait_until(
                             console, context,
@@ -765,7 +765,7 @@ void quest_sneak_up(
     }
     return_to_plaza(info, console, context);
 
-    //Day skip and attempt to respawn fixed encounters - in case quest failed
+    //  Day skip and attempt to respawn fixed encounters - in case quest failed
     pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY1);
     home_to_date_time(console, context, true);
     roll_date_forward_1(console, context, true);
@@ -782,11 +782,11 @@ void quest_wild_tera(
     EncounterWatcher encounter_watcher(console, COLOR_RED);
     bool battle_menu_detected = false;
     console.log("Quest: Defeat a wild tera.");
-    //Navigate to target and start battle
+    //  Navigate to target and start battle
     int ret = run_until<ProControllerContext>(
         console, context,
         [&](ProControllerContext& context){
-            //Canyon Rest Area
+            //  Canyon Rest Area
             central_to_canyon_rest(info, console, context);
 
             pbf_move_left_joystick(context, {+1, -0.409}, 160ms, 840ms);
@@ -794,14 +794,14 @@ void quest_wild_tera(
 
             jump_glide_fly(console, context, BBQ_OPTIONS.INVERTED_FLIGHT, 4000ms, 10400ms, 1200ms);
 
-            //Skarmory is likely to attack but sometimes there is a different pokemon
+            //  Skarmory is likely to attack but sometimes there is a different pokemon
             pbf_press_button(context, BUTTON_PLUS, 160ms, 840ms);
 
             if (console.state().console_type() == ConsoleType::Switch1){
                 pbf_move_left_joystick(context, {-0.609, +1}, 160ms, 840ms);
                 pbf_press_button(context, BUTTON_L, 160ms, 400ms);
                 pbf_move_left_joystick(context, {0, +1}, 800ms, 400ms);
-            }else{ //Switch 2
+            }else{ //  Switch 2
                 pbf_move_left_joystick(context, {-0.844, +1}, 160ms, 840ms);
                 pbf_press_button(context, BUTTON_L, 160ms, 400ms);
             }
@@ -848,14 +848,14 @@ void quest_wild_tera(
     }
     return_to_plaza(info, console, context);
 
-    //Day skip and attempt to respawn fixed encounters
+    //  Day skip and attempt to respawn fixed encounters
     pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY1);
     home_to_date_time(console, context, true);
     roll_date_forward_1(console, context, true);
     pbf_press_button(context, BUTTON_HOME, 160ms, ConsoleSettings::instance().SETTINGS_TO_HOME_DELAY0);
     resume_game_from_home(console, context);
 
-    //Heal up and then reset position again.
+    //  Heal up and then reset position again.
     OverworldWatcher done_healing(console.logger(), COLOR_BLUE);
     pbf_move_left_joystick(context, {0, +1}, 800ms, 160ms);
 
@@ -880,10 +880,10 @@ void quest_wild_tera(
 void quest_wash_pokemon(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
     stream.log("Quest: Give your pokemon a bath!");
 
-    //Fly to savanna plaza
+    //  Fly to savanna plaza
     central_to_savanna_plaza(info, stream, context);
 
-    //Turn around, open picnic
+    //  Turn around, open picnic
     pbf_move_left_joystick(context, {0, -1}, 160ms, 400ms);
     pbf_press_button(context, BUTTON_L, 400ms, 320ms);
 
@@ -919,7 +919,7 @@ void quest_wash_pokemon(const ProgramInfo& info, VideoStream& stream, ProControl
             stream.log("Rinse button found. Switching to rinse.");
             pbf_press_button(context, BUTTON_Y, 320ms, 400ms);
             rinsed_once = true;
-            //Move slightly right, as the showerhead is at an angle
+            //  Move slightly right, as the showerhead is at an angle
             pbf_move_left_joystick(context, {+1, +1}, 240ms, 240ms);
             context.wait_for_all_requests();
             break;
@@ -986,7 +986,7 @@ void quest_hatch_egg(
 ){
     console.log("Quest: Hatch an Egg");
 
-    //Fix time before hatching
+    //  Fix time before hatching
     if (BBQ_OPTIONS.FIX_TIME_FOR_HATCH){
         go_home(console, context);
         home_to_date_time(console, context, false);
@@ -996,7 +996,7 @@ void quest_hatch_egg(
         resume_game_from_home(console, context);
     }
 
-    //Fly to Savanna Plaza and navigate to the battle court
+    //  Fly to Savanna Plaza and navigate to the battle court
     central_to_savanna_plaza(env.program_info(), console, context);
 
     pbf_press_button(context, BUTTON_L | BUTTON_PLUS, 160ms, 840ms);
@@ -1005,8 +1005,8 @@ void quest_hatch_egg(
     pbf_move_left_joystick(context, {-1, 0}, 160ms, 400ms);
     pbf_press_button(context, BUTTON_L, 160ms, 400ms);
 
-    //Do this after navigating to prevent egg from hatching enroute
-    //Enter box system, navigate to left box, find the first egg, swap it with first pokemon in party
+    //  Do this after navigating to prevent egg from hatching enroute
+    //  Enter box system, navigate to left box, find the first egg, swap it with first pokemon in party
     enter_box_system_from_overworld(env.program_info(), console, context);
     context.wait_for(std::chrono::milliseconds(400));
     
@@ -1068,7 +1068,7 @@ void quest_sandwich(
 ){
     stream.log("Quest: Make a singleplayer sandwich");
 
-    //Polar Plaza - egg basket gets stuck under table in Savanna/Canyon Plaza
+    //  Polar Plaza - egg basket gets stuck under table in Savanna/Canyon Plaza
     central_to_polar_plaza(env.program_info(), stream, context);
 
     picnic_from_overworld(env.program_info(), stream, context);
@@ -1082,35 +1082,35 @@ void quest_sandwich(
     std::map<std::string, uint8_t> fillings;
     std::map<std::string, uint8_t> condiments;
 
-    //Avoiding Encounter Power
+    //  Avoiding Encounter Power
     switch (current_quest){
     case BBQuests::sour_sandwich:
-        //Apple, Marmalade: Catch Flying 1, Item Drop Ice 1, Egg 1
+        //  Apple, Marmalade: Catch Flying 1, Item Drop Ice 1, Egg 1
         fillings = {{"apple", (uint8_t)1}};
         condiments = {{"marmalade", (uint8_t)1}};
         break;
     case BBQuests::sweet_sandwich:
-        //Apple, Butter: Egg 1, Item Drop Ice 1, Raid Steel 1
+        //  Apple, Butter: Egg 1, Item Drop Ice 1, Raid Steel 1
         fillings = {{"apple", (uint8_t)1}};
         condiments = {{"butter", (uint8_t)1}};
         break;
     case BBQuests::spicy_sandwich:
-        //Apple, Curry Powder: Raid Steel 1, Item Drop Ice 1, Teensy Flying 1
+        //  Apple, Curry Powder: Raid Steel 1, Item Drop Ice 1, Teensy Flying 1
         fillings = {{"apple", (uint8_t)1}};
         condiments = {{"curry-powder", (uint8_t)1}};
         break;
     case BBQuests::salty_sandwich:
-        //Cheese, Salt: Exp Point Electric 1, Raid Normal 1, Catching Psychic 1
+        //  Cheese, Salt: Exp Point Electric 1, Raid Normal 1, Catching Psychic 1
         fillings = {{"cheese", (uint8_t)1}};
         condiments = {{"salt", (uint8_t)1}};
         break;
     case BBQuests::bitter_sandwich:
-        //Watercress, Pepper: Item Drop Normal 1, Raid Power Flying 1, Exp Point Fighting 1
+        //  Watercress, Pepper: Item Drop Normal 1, Raid Power Flying 1, Exp Point Fighting 1
         fillings = {{"watercress", (uint8_t)1}};
         condiments = {{"pepper", (uint8_t)1}};
         break;
     case BBQuests::sandwich_three:
-        //Fried Fillet, Noodles, Rice, Chili Sauce: Huge Water 1, Raid Flying 1, Catching Normal 1
+        //  Fried Fillet, Noodles, Rice, Chili Sauce: Huge Water 1, Raid Flying 1, Catching Normal 1
         fillings = { {"fried-fillet", (uint8_t)1}, {"noodles", (uint8_t)1}, {"rice", (uint8_t)1} };
         condiments = {{"chili-sauce", (uint8_t)1}};
         break;
@@ -1145,7 +1145,7 @@ void quest_tera_raid(
         int ret = run_until<ProControllerContext>(
             console, context,
             [&](ProControllerContext& context){
-                //Target is a tera raid crystal near the canyon plaza
+                //  Target is a tera raid crystal near the canyon plaza
                 console.log("Navigating to tera crystal.");
 
                 central_to_canyon_plaza(env.program_info(), console, context);
@@ -1155,7 +1155,7 @@ void quest_tera_raid(
                 pbf_move_left_joystick(context, {-1, 0}, 720ms, 160ms);
                 pbf_press_button(context, BUTTON_L, 80ms, 400ms);
 
-                //Keep rolling until we get a raid
+                //  Keep rolling until we get a raid
                 uint64_t rerolls = 0;
                 while (!open_raid(console, context) && rerolls < 150){
                     env.log("No Tera raid found.", COLOR_ORANGE);
@@ -1200,7 +1200,7 @@ void quest_tera_raid(
         }
     }
 
-    //Swap to the second pokemon in your party
+    //  Swap to the second pokemon in your party
     pbf_press_dpad(context, DPAD_DOWN, 80ms, 80ms);
     pbf_press_dpad(context, DPAD_DOWN, 80ms, 80ms);
     pbf_press_button(context, BUTTON_A, 160ms, 840ms);
@@ -1272,11 +1272,11 @@ void quest_auto_battle(
 
         central_to_chargestone(env.program_info(), stream, context);
 
-        //Wait for spawns
+        //  Wait for spawns
         pbf_wait(context, 3000ms);
         context.wait_for_all_requests();
 
-        //Forward and right, stay in the battle court - safe zone
+        //  Forward and right, stay in the battle court - safe zone
         pbf_press_button(context, BUTTON_L, 160ms, 400ms);
         pbf_move_left_joystick(context, {0, +1}, 2000ms, 400ms);
         pbf_move_left_joystick(context, {+1, 0}, 1440ms, 400ms);

@@ -174,7 +174,7 @@ void TeraRoller::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         }
 
 
-        // Enter tera raid battle alone
+        //  Enter tera raid battle alone
         pbf_press_dpad(context, DPAD_DOWN, 80ms, 80ms);
         pbf_mash_button(context, BUTTON_A, 2000ms);
         context.wait_for_all_requests();
@@ -182,7 +182,7 @@ void TeraRoller::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         env.console.log("Entering tera raid...");
         env.console.overlay().add_log("Entering tera raid...", COLOR_WHITE);
 
-        // Run away from the tera raid battle
+        //  Run away from the tera raid battle
         run_from_tera_battle(env, env.console, context, &stats.m_errors);
         context.wait_for_all_requests();
 
@@ -192,7 +192,7 @@ void TeraRoller::program(SingleSwitchProgramEnvironment& env, ProControllerConte
         open_recently_battled_from_pokedex(env.program_info(), env.console, context);
 
         // Since encountering the same species within 5 encounters is possible,
-        // loop through all 5 candidates of recently battled pokemon for shinies
+        //  loop through all 5 candidates of recently battled pokemon for shinies
         for (int i = 0; i < 5; i++){
             BoxShinyWatcher shiny_detector(COLOR_YELLOW, {0.187, 0.196, 0.028, 0.046});
             context.wait_for_all_requests();
@@ -208,7 +208,7 @@ void TeraRoller::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 env.console.overlay().add_log("Shiny!", COLOR_GREEN);
                 stats.m_shinies += 1;
 
-                pbf_wait(context, 4000ms); // Wait enough time for the Pokemon sprite to load
+                pbf_wait(context, 4000ms); //  Wait enough time for the Pokemon sprite to load
                 context.wait_for_all_requests();
                 send_encounter_notification(
                     env,
@@ -224,9 +224,9 @@ void TeraRoller::program(SingleSwitchProgramEnvironment& env, ProControllerConte
                 throw ProgramFinishedException();
             }
 
-            if (CHECK_ONLY_FIRST){ // Check only the first Pokédex page
+            if (CHECK_ONLY_FIRST){ //  Check only the first Pokédex page
                 break;
-            }else if (i < 4){ // Check the remaining four Pokédex pages
+            }else if (i < 4){ //  Check the remaining four Pokédex pages
                 pbf_press_dpad(context, DPAD_RIGHT, 80ms, 160ms);
             }
         }

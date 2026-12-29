@@ -35,7 +35,7 @@ void MapFlyMenuDetector::make_overlays(VideoOverlaySet& items) const{
 
 bool MapFlyMenuDetector::detect(const ImageViewRGB32& screen){
     const ImageStats stats0 = image_stats(extract_box_reference(screen, m_middle_box));
-    // The white menu background is actually a bit translucent. So we have to relax the `is_white()` condition.
+    //  The white menu background is actually a bit translucent. So we have to relax the `is_white()` condition.
     const double min_rgb_sum = 500.0;
     const double min_stddev_sum = 25.0;
     if (!is_white(stats0, min_rgb_sum, min_stddev_sum)){
@@ -75,7 +75,7 @@ void MapDestinationMenuDetector::make_overlays(VideoOverlaySet& items) const{
 
 bool MapDestinationMenuDetector::detect(const ImageViewRGB32& screen){
     const ImageStats stats0 = image_stats(extract_box_reference(screen, m_bottom_box));
-    // The white menu background is actually a bit translucent. So we have to relax the `is_white()` condition.
+    //  The white menu background is actually a bit translucent. So we have to relax the `is_white()` condition.
     const double min_rgb_sum = 500.0;
     const double min_stddev_sum = 25.0;
     if (!is_white(stats0, min_rgb_sum, min_stddev_sum)){

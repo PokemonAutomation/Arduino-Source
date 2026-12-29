@@ -44,7 +44,7 @@ bool StationaryOverworldWatcher::process_frame(const VideoSnapshot& frame){
         return false;
     }
 
-    // Check if radar map stays still for `m_map_hold_duration`
+    //  Check if radar map stays still for `m_map_hold_duration`
 
     //  Mismatching image sizes.
     ImageViewRGB32 start = extract_box_reference(m_snapshot_start, m_box);

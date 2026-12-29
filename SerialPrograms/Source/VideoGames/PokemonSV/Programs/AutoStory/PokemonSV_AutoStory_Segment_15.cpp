@@ -95,7 +95,7 @@ void checkpoint_32(
     
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){         
-        // empty checkpoint, to preserve ordering
+        //  empty checkpoint, to preserve ordering
        
     }, false);
 
@@ -120,13 +120,13 @@ void checkpoint_33(
             move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::KEEP_ZOOM, +0.409, +1, 680ms});
         }
 
-        // section 1
+        //  section 1
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -0.609, +1, 200ms);
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 20, 10, false);           
 
-        // section 2
+        //  section 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, +1, 640ms},
@@ -136,7 +136,7 @@ void checkpoint_33(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 20, 10, false);        
 
-        // section 3
+        //  section 3
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, +1, 480ms},
@@ -146,7 +146,7 @@ void checkpoint_33(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 20, 10, false); 
 
-        // section 4
+        //  section 4
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, 0, -1, 320ms},
@@ -158,20 +158,20 @@ void checkpoint_33(
 
         mash_button_till_overworld(env.console, context, BUTTON_A, 360);
 
-        // section 5
+        //  section 5
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, -1, 400ms);
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_DIALOG, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 30, 30, false);       
 
-        // battle team star grunts
+        //  battle team star grunts
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::PROMPT_DIALOG, CallbackEnum::DIALOG_ARROW});
         env.console.log("Battle Team star grunt.");
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
         clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD, CallbackEnum::BLACK_DIALOG_BOX});
 
 
-        // enter the base
+        //  enter the base
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, -1, 400ms);
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_DIALOG, NavigationMovementMode::DIRECTIONAL_SPAM_A, 
@@ -294,8 +294,8 @@ void checkpoint_34(
     [&](size_t attempt_number){         
         context.wait_for_all_requests();
 
-        // the landmark Pokecenter is far enough away from current location, that the map Pokemon don't cover it.
-        // section 1
+        //  the landmark Pokecenter is far enough away from current location, that the map Pokemon don't cover it.
+        //  section 1
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, 0, 320ms},
@@ -305,7 +305,7 @@ void checkpoint_34(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 40, 10, false);   
         
-        // section 2
+        //  section 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, +1, +0.219, 240ms},
@@ -315,7 +315,7 @@ void checkpoint_34(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 20, 10, false);        
 
-        // section 3. set marker to pokecenter
+        //  section 3. set marker to pokecenter
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 0ms},
@@ -325,7 +325,7 @@ void checkpoint_34(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 20, 10, false);    
 
-        // section 4. set marker past pokecenter
+        //  section 4. set marker past pokecenter
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, +0.688, 800ms);
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 

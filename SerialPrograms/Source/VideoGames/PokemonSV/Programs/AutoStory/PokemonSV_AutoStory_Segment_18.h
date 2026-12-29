@@ -44,8 +44,8 @@ public:
 
 
 
-// start: Defeated Cascarrafa Gym (Water). At Porto Marinada Pokecenter.
-// end: Defeated Great Tusk/Iron Treads. 
+//  start: Defeated Cascarrafa Gym (Water). At Porto Marinada Pokecenter.
+//  end: Defeated Great Tusk/Iron Treads. 
 void checkpoint_39(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -55,8 +55,8 @@ void checkpoint_39(
     const std::string& checkpoint_text
 );
 
-// start: Defeated Great Tusk/Iron Treads. 
-// end: At South Province (Area Three) Pokecenter.
+//  start: Defeated Great Tusk/Iron Treads. 
+//  end: At South Province (Area Three) Pokecenter.
 void checkpoint_40(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

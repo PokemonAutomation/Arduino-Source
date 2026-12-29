@@ -24,8 +24,8 @@ namespace NintendoSwitch{
 namespace PokemonSV{
 
 
-// Detect whether the "Fly here" menu is opened on map
-// Note: it detects the white background of the menu. So if the underlying map is pure white, it will have false positives.
+//  Detect whether the "Fly here" menu is opened on map
+//  Note: it detects the white background of the menu. So if the underlying map is pure white, it will have false positives.
 class MapFlyMenuDetector : public StaticScreenDetector{
 public:
     MapFlyMenuDetector(Color color);
@@ -40,7 +40,7 @@ protected:
 };
 
 
-// Watch for the "Fly here" menu to open on map
+//  Watch for the "Fly here" menu to open on map
 class MapFlyMenuWatcher : public VisualInferenceCallback{
 public:
     MapFlyMenuWatcher(Color color);
@@ -54,9 +54,9 @@ protected:
 };
 
 
-// Detect whether the "Set as destination" menu is opened on map.
-// This menu has no "Fly here" menuitem.
-// Note: it detects the white background of the menu. So if the underlying map is pure white, it will have false positives.
+//  Detect whether the "Set as destination" menu is opened on map.
+//  This menu has no "Fly here" menuitem.
+//  Note: it detects the white background of the menu. So if the underlying map is pure white, it will have false positives.
 class MapDestinationMenuDetector : public StaticScreenDetector{
 public:
     MapDestinationMenuDetector(Color color);
@@ -71,8 +71,8 @@ protected:
 };
 
 
-// Watch for the "Set as destination" menu to open on map.
-// This menu has no "Fly here" menuitem.
+//  Watch for the "Set as destination" menu to open on map.
+//  This menu has no "Fly here" menuitem.
 class MapDestinationMenuWatcher : public VisualInferenceCallback{
 public:
     ~MapDestinationMenuWatcher();

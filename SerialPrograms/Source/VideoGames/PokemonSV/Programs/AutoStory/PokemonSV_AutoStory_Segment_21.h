@@ -52,8 +52,8 @@ public:
 
 
 
-// start: At East Province (Area One) Pokecenter.
-// end: At East Province (Area One) Pokecenter.
+//  start: At East Province (Area One) Pokecenter.
+//  end: At East Province (Area One) Pokecenter.
 void checkpoint_47(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -63,7 +63,7 @@ void checkpoint_47(
     const std::string& checkpoint_text
 );
 
-// start: At East Province (Area One) Pokecenter.
+//  start: At East Province (Area One) Pokecenter.
 // end: Beat Team Star (Fire)
 void checkpoint_48(
     SingleSwitchProgramEnvironment& env,
@@ -75,7 +75,7 @@ void checkpoint_48(
 );
 
 // start: Beat Team Star (Fire)
-// end: At East Province (Area Two) Pokecenter.
+//  end: At East Province (Area Two) Pokecenter.
 void checkpoint_49(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

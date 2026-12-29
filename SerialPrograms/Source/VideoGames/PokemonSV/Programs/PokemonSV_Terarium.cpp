@@ -54,20 +54,20 @@ void return_to_plaza(const ProgramInfo& info, VideoStream& stream, ProController
                     jump_off_wall_until_map_open(info, stream, context);
                 }
 
-                //Move cursor to top left corner - even works when at Entrance fly point
+                //  Move cursor to top left corner - even works when at Entrance fly point
                 pbf_press_button(context, BUTTON_ZL, 320ms, 800ms);
                 pbf_move_left_joystick(context, {-1, +1}, 4000ms, 320ms);
 
-                //Now move toward center
+                //  Now move toward center
                 if (laggy){
-                    pbf_move_left_joystick(context, {+1, -1}, 2400ms, 320ms); //overshoot by a bit (still works even if not laggy)
+                    pbf_move_left_joystick(context, {+1, -1}, 2400ms, 320ms); //  overshoot by a bit (still works even if not laggy)
                 }else{
-                    pbf_move_left_joystick(context, {+1, -1}, 2000ms, 320ms); //250 is more accurate but 300 helps with lag
+                    pbf_move_left_joystick(context, {+1, -1}, 2000ms, 320ms); //  250 is more accurate but 300 helps with lag
                 }
                 pbf_press_button(context, BUTTON_ZR, 320ms, 800ms);
 
                 try{
-                    //The only pokecenter on the map is Central Plaza
+                    //  The only pokecenter on the map is Central Plaza
                     fly_to_closest_pokecenter_on_map(info, stream, context);
                     context.wait_for_all_requests();
                     returned_to_pokecenter = true;
@@ -94,7 +94,7 @@ void return_to_plaza(const ProgramInfo& info, VideoStream& stream, ProController
             }else{
                 stream.log("Detected battle. Running from battle.");
                 try{
-                    //Smoke Ball or Flying type required due to Arena Trap
+                    //  Smoke Ball or Flying type required due to Arena Trap
                     NormalBattleMenuWatcher battle_menu(COLOR_YELLOW);
                     battle_menu.move_to_slot(stream, context, 3);
                     pbf_press_button(context, BUTTON_A, 80ms, 400ms);

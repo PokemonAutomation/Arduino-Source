@@ -108,7 +108,7 @@ void checkpoint_09(
         context.wait_for_all_requests();
         env.console.log("Found Arven");
         env.console.overlay().add_log("Found Arven", COLOR_WHITE);
-        // can lose battle, and story will still continue
+        //  can lose battle, and story will still continue
         mash_button_till_overworld(env.console, context, BUTTON_A);
         context.wait_for_all_requests();
         env.console.log("Receive legendary ball");

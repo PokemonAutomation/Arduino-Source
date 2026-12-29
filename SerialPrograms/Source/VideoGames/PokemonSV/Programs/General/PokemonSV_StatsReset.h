@@ -34,7 +34,7 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 private:
-    //Can expand targets assuming there's anything else not locked in the DLC
+    //  Can expand targets assuming there's anything else not locked in the DLC
     enum class Target{
         TreasuresOfRuin,
         LoyalThree,

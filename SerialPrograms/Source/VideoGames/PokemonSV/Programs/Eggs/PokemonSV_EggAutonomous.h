@@ -39,7 +39,7 @@ public:
 
 
 
-// Automatically hatch eggs to farm shiny
+//  Automatically hatch eggs to farm shiny
 class EggAutonomous : public SingleSwitchProgramInstance{
 public:
     using Descriptor = EggAutonomous_Descriptor;
@@ -72,7 +72,7 @@ private:
     // void call_with_debug_dump(SingleSwitchProgramEnvironment& env, ProControllerContext& context, std::function<void())
 
 private:
-    // Will need this to preserve raid den
+    //  Will need this to preserve raid den
     // TouchDateIntervalOption TOUCH_DATE_INTERVAL;
     
     DeferredStopButtonOption STOP_AFTER_CURRENT;
@@ -115,20 +115,20 @@ private:
     EventNotificationOption m_notification_noop;
     EventNotificationsOption NOTIFICATIONS;
 
-    // How many pokemon have been kept so far
+    //  How many pokemon have been kept so far
     uint8_t m_num_kept = 0;
-    // How many sandwich spent so far
+    //  How many sandwich spent so far
     size_t m_num_sandwich_spent = 0;
-    // The program first fetches some eggs, then hatches them.
-    // If user selects AUTO_SAVING to be on, then during hatching, when a recoverable error happens, we reset game.
-    // If we have saved the game after fetching phase, then when reloading the game, we may still have eggs in boxes
-    // that need hatching.
-    // If we haven't saved after fetching, then when reloading the game, there is no eggs in boxes. We can directly
-    // go to the next egg fetching phase.
-    // To tell apart the two cases, we need this bool var:
+    //  The program first fetches some eggs, then hatches them.
+    //  If user selects AUTO_SAVING to be on, then during hatching, when a recoverable error happens, we reset game.
+    //  If we have saved the game after fetching phase, then when reloading the game, we may still have eggs in boxes
+    //  that need hatching.
+    //  If we haven't saved after fetching, then when reloading the game, there is no eggs in boxes. We can directly
+    //  go to the next egg fetching phase.
+    //  To tell apart the two cases, we need this bool var:
     bool m_saved_after_fetched_eggs = false;
-    // When we find a pokemon to keep, we don't want the game to be reset if we haven't placed a save to protect the
-    // kept the pokemon. This flag is used to signal when we are in this "don't reset" stage.
+    //  When we find a pokemon to keep, we don't want the game to be reset if we haven't placed a save to protect the
+    //  kept the pokemon. This flag is used to signal when we are in this "don't reset" stage.
     bool m_in_critical_to_save_stage = false;
 };
 

@@ -52,8 +52,8 @@ public:
 
 
 
-// start: Defeated Levincia Gym (Electric). At Levincia (North) Pokecenter.
-// end: Beat Orthworm phase 1 and 2
+//  start: Defeated Levincia Gym (Electric). At Levincia (North) Pokecenter.
+//  end: Beat Orthworm phase 1 and 2
 void checkpoint_55(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -63,8 +63,8 @@ void checkpoint_55(
     const std::string& checkpoint_text
 );
 
-// start: Beat Orthworm phase 1 and 2
-// end: At East Province (Area Three) Pokecenter.
+//  start: Beat Orthworm phase 1 and 2
+//  end: At East Province (Area Three) Pokecenter.
 void checkpoint_56(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,
@@ -74,8 +74,8 @@ void checkpoint_56(
     const std::string& checkpoint_text
 );
 
-// start: At East Province (Area Three) Pokecenter.
-// end: At East Province (Area Three) Pokecenter.
+//  start: At East Province (Area Three) Pokecenter.
+//  end: At East Province (Area Three) Pokecenter.
 void checkpoint_57(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

@@ -180,7 +180,7 @@ void release_box(
     stream.overlay().add_log("Release box", COLOR_WHITE);
     for (uint8_t row = start_row; row < 5; row++){
         for (uint8_t j_col = 0; j_col < 6; j_col++){
-            // Go through slots in a Z-shape pattern
+            //  Go through slots in a Z-shape pattern
             uint8_t col = (row % 2 == 0 ? j_col : 5 - j_col);
             move_box_cursor(info, stream, context, BoxCursorLocation::SLOTS, row, col);
             release_one_pokemon(info, stream, context, errors);

@@ -72,14 +72,14 @@ void MaterialFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerC
     //  Connect the controller.
     require_player(env.console, context, BUTTON_L);
 
-    // Throw user setup errors early in program
-    // - Ensure language is set
+    //  Throw user setup errors early in program
+    //  - Ensure language is set
     const Language language = MATERIAL_FARMER_OPTIONS.LANGUAGE;
     if (language == Language::None){
         throw UserSetupError(env.console.logger(), "Must set game language option to read ingredient lists.");
     }
 
-    // - Ensure audio input is enabled
+    //    - Ensure audio input is enabled
     LetsGoKillSoundDetector audio_detector(env.console, [](float){ return true; });
     wait_until(
         env.console, context,
@@ -88,7 +88,7 @@ void MaterialFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerC
     );
     audio_detector.throw_if_no_sound(std::chrono::milliseconds(1000));
 
-    // start by warping to pokecenter for positioning reasons
+    //  start by warping to pokecenter for positioning reasons
     if (!MATERIAL_FARMER_OPTIONS.SKIP_WARP_TO_POKECENTER){
         reset_to_pokecenter(env.program_info(), env.console, context);
     }

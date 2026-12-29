@@ -87,7 +87,7 @@ void AutoStory_Checkpoint_92::run_checkpoint(SingleSwitchProgramEnvironment& env
 void checkpoint_90(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // Fly to Academy
+        //  Fly to Academy
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::KEEP_ZOOM, +1, -0.803, 640ms}, FlyPoint::FAST_TRAVEL);
 
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, 0, -1, 800ms);
@@ -117,9 +117,9 @@ void checkpoint_91(SingleSwitchProgramEnvironment& env, ProControllerContext& co
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
         
-        // walk down
+        //  walk down
         pbf_move_left_joystick(context, {0, -1}, 800ms, 800ms);
-        // walk right towards door
+        //  walk right towards door
         pbf_move_left_joystick(context, {+1, 0}, 1600ms, 800ms);
 
         wait_for_gradient_arrow(env.program_info(), env.console, context, {0.031, 0.193, 0.047, 0.078}, 10);
@@ -135,11 +135,11 @@ void checkpoint_91(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         // pbf_mash_button(context, BUTTON_A, 1000ms);
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::BATTLE, CallbackEnum::DIALOG_ARROW, CallbackEnum::PROMPT_DIALOG});
         env.console.log("Battle Penny.");
-        SinglesMoveEntry move1{SinglesMoveType::Move1, true};  // Moonblast
+        SinglesMoveEntry move1{SinglesMoveType::Move1, true};   //  Moonblast
         std::vector<SinglesMoveEntry> move_table1 = {move1};
         bool terastallized = false;
         bool is_won = run_pokemon(env.console, context, move_table1, true, terastallized);
-        if (!is_won){// throw exception if we lose
+        if (!is_won){ //  throw exception if we lose
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
                 "Failed to beat the Penny. Reset.",
@@ -149,9 +149,9 @@ void checkpoint_91(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // now back in dorm room.
+        //  now back in dorm room.
 
-        // walk right towards door
+        //  walk right towards door
         pbf_move_left_joystick(context, {+1, 0}, 1600ms, 800ms);
 
         wait_for_gradient_arrow(env.program_info(), env.console, context, {0.031, 0.193, 0.047, 0.078}, 10);
@@ -169,19 +169,19 @@ void checkpoint_91(SingleSwitchProgramEnvironment& env, ProControllerContext& co
 
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-         // walk right towards door
+         //  walk right towards door
         pbf_move_left_joystick(context, {+1, 0}, 1600ms, 800ms);
 
         wait_for_gradient_arrow(env.program_info(), env.console, context, {0.031, 0.193, 0.047, 0.078}, 10);
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
-        // now in school lobby
+        //  now in school lobby
 
         context.wait_for_all_requests();
         context.wait_for(1000ms);
 
         pbf_move_left_joystick(context, {0, -1}, 8000ms, 800ms);
-        // wait for dialog when leaving school lobby
+        //  wait for dialog when leaving school lobby
         pbf_wait(context, 3000ms);
         
         mash_button_till_overworld(env.console, context, BUTTON_A);
@@ -218,13 +218,13 @@ void checkpoint_92(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         mash_button_till_overworld(env.console, context, BUTTON_A);
         // clear_dialog(env.console, context, ClearDialogMode::STOP_OVERWORLD, 60, {CallbackEnum::OVERWORLD, CallbackEnum::PROMPT_DIALOG});
 
-        // leave the inside of the lighthouse and go outside
+        //  leave the inside of the lighthouse and go outside
         pbf_move_left_joystick(context, {0, -1}, 800ms, 400ms);
         pbf_move_left_joystick(context, {-1, 0}, 2400ms, 400ms);
         pbf_move_left_joystick(context, {+1, -1}, 800ms, 400ms);
 
         pbf_wait(context, 3000ms);
-        // wait for overworld after building
+        //  wait for overworld after building
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, -0.488, 400ms);

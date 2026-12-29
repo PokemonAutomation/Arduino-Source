@@ -44,8 +44,8 @@ public:
 // };
 
 
-// start: Entered Zero Lab. Spoke to AI Professor.
-// end: Battled the AI Professor. Completed the game.
+//  start: Entered Zero Lab. Spoke to AI Professor.
+//  end: Battled the AI Professor. Completed the game.
 void checkpoint_104(SingleSwitchProgramEnvironment& env, ProControllerContext& context, EventNotificationOption& notif_status_update, EventNotificationOption& notif_error_recoverable, AutoStoryStats& stats, const std::string& checkpoint_text);
 
 // // start: 

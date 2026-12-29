@@ -92,8 +92,8 @@ std::pair<double, double> OverworldDetector::locate_ball(const ImageViewRGB32& s
         {0xfff8f800, 0xffffff7f},
     };
 
-    // yellow arrow has area of 70-80. the yellow ball, when only partially filled (i.e. only the outer ring is waterfilled), has an area of 200. 
-    // when the ball is fully filled in, it has an area of 550
+    //  yellow arrow has area of 70-80. the yellow ball, when only partially filled (i.e. only the outer ring is waterfilled), has an area of 200. 
+    //  when the ball is fully filled in, it has an area of 550
     const double min_object_size = strict_requirements ? 150.0 : 50;
     const double rmsd_threshold = strict_requirements ? 35.0 : 50.0;
 
@@ -156,8 +156,8 @@ bool OverworldWatcher::process_frame(const VideoSnapshot& frame){
     //  The map is not static when there is an event raid in it as it will
     //  sparkle. So instead, we revert to the ball being held for 5 seconds.
 
-    // Using Ball detection alone can false positive on the slow moving lights after a tera raid.
-    // To reduce false positives, we also require: either the map staying still for 1 second, or detecting the N symbol.
+    //  Using Ball detection alone can false positive on the slow moving lights after a tera raid.
+    //  To reduce false positives, we also require: either the map staying still for 1 second, or detecting the N symbol.
 
     //  No detection.
     if (!detect(frame)){
@@ -181,11 +181,11 @@ bool OverworldWatcher::process_frame(const VideoSnapshot& frame){
     }
 
 
-    // check for North symbol
+    //  check for North symbol
     if (!m_direction_detector.detect_north(m_logger, frame)){ 
-        m_last_north = WallClock::min(); // not detecting north
+        m_last_north = WallClock::min(); //  not detecting north
     }else{
-        if (m_last_north == WallClock::min()){ // first detection of north
+        if (m_last_north == WallClock::min()){ //  first detection of north
             m_last_north = frame.timestamp;  
         }
         if (frame.timestamp - m_last_north >= m_north_hold_duration){
@@ -194,7 +194,7 @@ bool OverworldWatcher::process_frame(const VideoSnapshot& frame){
     }
 
 
-    // Check if radar map stays still for 1 second.
+    //  Check if radar map stays still for 1 second.
 
     //  Mismatching image sizes.
     ImageViewRGB32 start = extract_box_reference(m_start_of_detection, m_radar_inside);

@@ -27,7 +27,7 @@ void TutorialDetector::make_overlays(VideoOverlaySet& items) const{
     items.add(m_color, m_left);
 }
 
-// detect solid beige color along the side and bottom of the tutorial
+//  detect solid beige color along the side and bottom of the tutorial
 bool TutorialDetector::detect(const ImageViewRGB32& screen){
     ImageStats bottom = image_stats(extract_box_reference(screen, m_bottom));
     ImageStats left = image_stats(extract_box_reference(screen, m_left));

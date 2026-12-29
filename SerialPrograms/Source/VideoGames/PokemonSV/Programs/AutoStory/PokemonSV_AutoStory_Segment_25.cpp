@@ -97,7 +97,7 @@ void checkpoint_58(
 ){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // empty checkpoint, to preserve ordering
+        //  empty checkpoint, to preserve ordering
 
     }, false);    
 
@@ -160,7 +160,7 @@ void checkpoint_59(
             }
         );
 
-        // speak to Clive
+        //  speak to Clive
         mash_button_till_overworld(env.console, context, BUTTON_A);
 
         // marker 3   {0.685417, 0.571296}
@@ -182,7 +182,7 @@ void checkpoint_59(
             }
         );
 
-        // battle Team Star Grunt
+        //  battle Team Star Grunt
         clear_dialog(env.console, context, ClearDialogMode::STOP_BATTLE, 60, {CallbackEnum::PROMPT_DIALOG, CallbackEnum::DIALOG_ARROW, CallbackEnum::BATTLE});
         env.console.log("Battle team star grunt.");
         run_trainer_battle_press_A(env.console, context, BattleStopCondition::STOP_DIALOG);
@@ -260,7 +260,7 @@ void checkpoint_59(
                 pbf_wait(context, wait);
 
 
-                // wait 30 seconds to let the trainers cooldown
+                //  wait 30 seconds to let the trainers cooldown
                 pbf_wait(context, 30000ms);
 
                 direction.change_direction(env.program_info(), env.console, context, 1.310148);
@@ -326,8 +326,8 @@ void checkpoint_60(
 ){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // fly back to Porto Marinada Pokecenter from Team Star Poison
-        // this clears Pokemon in minimap
+        //  fly back to Porto Marinada Pokecenter from Team Star Poison
+        //  this clears Pokemon in minimap
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::ZOOM_OUT, -1, 0, 4800ms}, FlyPoint::POKECENTER);
 
 
@@ -339,7 +339,7 @@ void checkpoint_60(
 void move_from_porto_marinada_to_medali(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     context.wait_for_all_requests();
 
-    // marker 1
+    //  marker 1
     realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +1, +0.141, 600ms);
 
     handle_when_stationary_in_overworld(env.program_info(), env.console, context, 
@@ -354,7 +354,7 @@ void move_from_porto_marinada_to_medali(SingleSwitchProgramEnvironment& env, Pro
         }
     );          
 
-    // marker 2.   x=0.3875, y=0.60463
+    //  marker 2.   x=0.3875, y=0.60463
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_OUT, -1, +1, 0ms},
         FlyPoint::POKECENTER, 
@@ -373,7 +373,7 @@ void move_from_porto_marinada_to_medali(SingleSwitchProgramEnvironment& env, Pro
     ); 
 
     
-    // marker 3.  : x=0.316146, y=0.623148
+    //  marker 3.  : x=0.316146, y=0.623148
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_OUT, -1, +1, 0ms},
         FlyPoint::POKECENTER, 
@@ -393,7 +393,7 @@ void move_from_porto_marinada_to_medali(SingleSwitchProgramEnvironment& env, Pro
 
     get_on_ride(env.program_info(), env.console, context);
 
-    // marker 4. cross bridge 1  x=0.310417, y=0.712963. 
+    //  marker 4. cross bridge 1  x=0.310417, y=0.712963. 
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_OUT, -1, +1, 0ms},
         FlyPoint::POKECENTER, 
@@ -416,7 +416,7 @@ void move_from_porto_marinada_to_medali(SingleSwitchProgramEnvironment& env, Pro
     get_off_ride(env.program_info(), env.console, context);
 
 
-    // marker 5.  : x=0.582292, y=0.692593
+    //  marker 5.  : x=0.582292, y=0.692593
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_OUT, -1, +1, 0ms},
         FlyPoint::POKECENTER, 
@@ -436,7 +436,7 @@ void move_from_porto_marinada_to_medali(SingleSwitchProgramEnvironment& env, Pro
 
     get_on_ride(env.program_info(), env.console, context);
 
-    // marker 6. cross bridge 2 :   x=0.555208, y=0.627778
+    //  marker 6. cross bridge 2 :   x=0.555208, y=0.627778
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_OUT, -1, +1, 0ms},
         FlyPoint::POKECENTER, 
@@ -458,7 +458,7 @@ void move_from_porto_marinada_to_medali(SingleSwitchProgramEnvironment& env, Pro
 
     get_off_ride(env.program_info(), env.console, context);
 
-    // marker 7.  :  x=0.678646, y=0.669444
+    //  marker 7.  :  x=0.678646, y=0.669444
     place_marker_offset_from_flypoint(env.program_info(), env.console, context,
         {ZoomChange::KEEP_ZOOM, +1, -1, 240ms},
         FlyPoint::POKECENTER, 
@@ -476,7 +476,7 @@ void move_from_porto_marinada_to_medali(SingleSwitchProgramEnvironment& env, Pro
         }
     );
 
-    // marker 8.  :  x=0.533333, y=0.640741
+    //  marker 8.  :  x=0.533333, y=0.640741
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, +1, -1, 400ms},
         FlyPoint::POKECENTER, 
@@ -495,7 +495,7 @@ void move_from_porto_marinada_to_medali(SingleSwitchProgramEnvironment& env, Pro
     );
 
 
-    // marker 9. set marker to pokecenter
+    //  marker 9. set marker to pokecenter
     realign_player_from_landmark(
         env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_IN, 0, -1, 400ms},
@@ -513,14 +513,14 @@ void move_from_porto_marinada_to_medali(SingleSwitchProgramEnvironment& env, Pro
         }
     ); 
 
-    // marker 10. set marker past pokecenter
+    //  marker 10. set marker past pokecenter
     handle_unexpected_battles(env.program_info(), env.console, context,
     [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, +0.409, -1, 400ms);
     });      
     overworld_navigation(env.program_info(), env.console, context, 
         NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
-        0, +0.883, 12, 12, false);           // can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
+        0, +0.883, 12, 12, false);          //  can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
         
 
     fly_to_overlapping_flypoint(env.program_info(), env.console, context); 

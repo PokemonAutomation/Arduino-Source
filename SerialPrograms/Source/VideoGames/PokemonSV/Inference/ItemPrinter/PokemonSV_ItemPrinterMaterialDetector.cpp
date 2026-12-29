@@ -33,8 +33,8 @@ MaterialNameReader& MaterialNameReader::instance(){
 }
 
 // MaterialNameReader has a very limited dictionary,
-// so it can only reliably read the material names with 68% value
-// (i.e. Ditto Goo, Happiny Dust, Magby Hair, Beldum Claw)
+//  so it can only reliably read the material names with 68% value
+//  (i.e. Ditto Goo, Happiny Dust, Magby Hair, Beldum Claw)
 MaterialNameReader::MaterialNameReader()
     : SmallDictionaryMatcher("PokemonSV/ItemPrinterMaterialOCR.json")
 {}
@@ -157,8 +157,8 @@ int16_t ItemPrinterMaterialDetector::read_number(
 
 
 // return row number where Happiny dust is located on screen
-// keep pressing DPAD_RIGHT until Happiny dust is on screen
-// check each row on the screen for Happiny Dust
+//  keep pressing DPAD_RIGHT until Happiny dust is on screen
+//  check each row on the screen for Happiny Dust
 int8_t ItemPrinterMaterialDetector::find_happiny_dust_row_index(
     VideoStream& stream, ProControllerContext& context
 ) const{
@@ -181,12 +181,12 @@ int8_t ItemPrinterMaterialDetector::find_happiny_dust_row_index(
         );
 
         if (happiny_dust_row_index != -1){
-            // found screen and row number with Happiny dust.
+            //  found screen and row number with Happiny dust.
             // std::cout << "Happiny dust found. Row number: " << std::to_string(value_68_row_index) << std::endl;
             return happiny_dust_row_index;
         }
 
-        // keep searching for Happiny dust
+        //  keep searching for Happiny dust
         pbf_press_dpad(context, DPAD_RIGHT, 160ms, 240ms);
     }
 
@@ -218,7 +218,7 @@ int16_t ItemPrinterMaterialDetector::find_highest_quantity_of_value_68(VideoStre
             }
         }
 
-        // keep searching for highest quantity of value 68.
+        //  keep searching for highest quantity of value 68.
         pbf_press_dpad(context, DPAD_RIGHT, 160ms, 240ms);
     }
 

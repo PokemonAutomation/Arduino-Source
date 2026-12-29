@@ -102,7 +102,7 @@ void checkpoint_64(SingleSwitchProgramEnvironment& env, ProControllerContext& co
     [&](size_t attempt_number){
         context.wait_for_all_requests();
 
-        // empty checkpoint
+        //  empty checkpoint
 
     });         
 }
@@ -138,8 +138,8 @@ void checkpoint_67(SingleSwitchProgramEnvironment& env, ProControllerContext& co
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
         context.wait_for_all_requests();
-        // fly to Glaseado Mountain Pokecenter from Dondozo
-        // this clears Pokemon in minimap
+        //  fly to Glaseado Mountain Pokecenter from Dondozo
+        //  this clears Pokemon in minimap
 
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::ZOOM_OUT, -1, +1, 0ms}, FlyPoint::POKECENTER);
         move_from_glaseado_mountain_to_north_province_area_three(env, context);
@@ -167,7 +167,7 @@ void move_from_glaseado_mountain_to_casseroya_watchtower3(SingleSwitchProgramEnv
     pbf_move_left_joystick(context, {0, +1}, 1600ms, 400ms);
 
 
-    // marker 1   x=0.548438, y=0.273148
+    //  marker 1   x=0.548438, y=0.273148
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_OUT, -1, +1, 0ms}, 
         FlyPoint::POKECENTER, 
@@ -188,7 +188,7 @@ void move_from_glaseado_mountain_to_casseroya_watchtower3(SingleSwitchProgramEnv
         }
     );
 
-    // marker 2.    :  x=0.693229, y=0.459259
+    //  marker 2.    :  x=0.693229, y=0.459259
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, 
         FlyPoint::POKECENTER, 
@@ -215,7 +215,7 @@ void move_from_casseroya_watchtower3_to_dondozo_titan(SingleSwitchProgramEnviron
     context.wait_for_all_requests();
     fly_to_overlapping_flypoint(env.program_info(), env.console, context); 
     
-    // marker 1     x=0.779167, y=0.274074
+    //  marker 1     x=0.779167, y=0.274074
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, 
         FlyPoint::POKECENTER, 
@@ -230,13 +230,13 @@ void move_from_casseroya_watchtower3_to_dondozo_titan(SingleSwitchProgramEnviron
 
     mash_button_till_overworld(env.console, context, BUTTON_A);
 
-    // resume marker 1
+    //  resume marker 1
     realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_OLD_MARKER);
     overworld_navigation(env.program_info(), env.console, context, 
         NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
         0, +1, 20, 10, false);    
 
-    // marker 2.    :   x=0.76875, y=0.298148
+    //  marker 2.    :   x=0.76875, y=0.298148
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, 
         FlyPoint::FAST_TRAVEL, 
@@ -247,7 +247,7 @@ void move_from_casseroya_watchtower3_to_dondozo_titan(SingleSwitchProgramEnviron
         0, +1, 30, 10, false);
 
 
-    // marker 3.    :   x=0.752604, y=0.401852
+    //  marker 3.    :   x=0.752604, y=0.401852
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, 
         FlyPoint::FAST_TRAVEL, 
@@ -270,7 +270,7 @@ void move_from_casseroya_watchtower3_to_dondozo_titan(SingleSwitchProgramEnviron
 void move_from_dondozo_titan_phase1_to_phase2(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     context.wait_for_all_requests();
     
-    // marker 1      x=0.832292, y=0.54537
+    //  marker 1      x=0.832292, y=0.54537
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, -1, +1, 0ms}, 
         FlyPoint::FAST_TRAVEL, 
@@ -283,7 +283,7 @@ void move_from_dondozo_titan_phase1_to_phase2(SingleSwitchProgramEnvironment& en
         NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
         0, +1, 40, 10, false);
 
-    // marker 2       x=0.393229, y=0.748148
+    //  marker 2       x=0.393229, y=0.748148
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::ZOOM_IN, -1, +1, 0ms}, 
         FlyPoint::FAST_TRAVEL, 
@@ -294,7 +294,7 @@ void move_from_dondozo_titan_phase1_to_phase2(SingleSwitchProgramEnvironment& en
         0, +1, 20, 10, false);
 
 
-    // marker 3. go to Dondozo/Tatsugiri part 2       x=0.55625, y=0.324074
+    //  marker 3. go to Dondozo/Tatsugiri part 2       x=0.55625, y=0.324074
     place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, 0, -1, 320ms},
         FlyPoint::FAST_TRAVEL, 
@@ -323,7 +323,7 @@ void move_from_glaseado_mountain_to_north_province_area_three(SingleSwitchProgra
     
     context.wait_for_all_requests();
 
-    // marker 1. set marker to pokecenter
+    //  marker 1. set marker to pokecenter
     realign_player_from_landmark(
         env.program_info(), env.console, context, 
         {ZoomChange::KEEP_ZOOM, 0, +1, 400ms},
@@ -342,14 +342,14 @@ void move_from_glaseado_mountain_to_north_province_area_three(SingleSwitchProgra
     ); 
 
 
-    // marker 2. set marker past pokecenter
+    //  marker 2. set marker past pokecenter
     handle_unexpected_battles(env.program_info(), env.console, context,
     [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, 0, +1, 400ms);
     });      
     overworld_navigation(env.program_info(), env.console, context, 
         NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 
-        0, +0.883, 12, 12, false);           // can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
+        0, +0.883, 12, 12, false);          //  can't wrap in handle_when_stationary_in_overworld(), since we expect to be stationary when walking into the pokecenter
         
 
     fly_to_overlapping_flypoint(env.program_info(), env.console, context); 

@@ -49,21 +49,21 @@ void SandwichRecipeNumberDetector::make_overlays(VideoOverlaySet& items) const{
 }
 
 void SandwichRecipeNumberDetector::detect_recipes(const ImageViewRGB32& screen, size_t recipe_IDs[6]) const{
-    // Detect the IDs of all 6 on-screen recipe cards.
-    // The recipe IDs are white digits. If player has enough ingredients for a recipe, its ID has opaque white
-    // digits. Otherwise, the entire recipe card along with the IDs are semi-transparent.
-    // For those semi-transparent IDs, we should read as 0 to indicate the recipe is not available.
+    //  Detect the IDs of all 6 on-screen recipe cards.
+    //  The recipe IDs are white digits. If player has enough ingredients for a recipe, its ID has opaque white
+    //  digits. Otherwise, the entire recipe card along with the IDs are semi-transparent.
+    //  For those semi-transparent IDs, we should read as 0 to indicate the recipe is not available.
 
-    // This threshold is used to find the full shapes of all digits for OCR.
-    // It may also capture some semi-transparent digits.
+    //  This threshold is used to find the full shapes of all digits for OCR.
+    //  It may also capture some semi-transparent digits.
     const uint8_t DIGIT_FULL_SHAPE_MIN_BRIGHTNESS = 160;
 
-    // Find fully opaque pixels on any digit, to reject semi-transparent recipes.
-    // How bright a semi-transparent digit looks depends on the capture card, so we compare digits with the
-    // background of the recipe panel on the same screen, which is always opaque and nearly white.
-    // A digit pixel is opaque if each of its RGB channels is at least this ratio of the panel background's.
-    // On the test images, the brightest 1% of an ID box has a ratio of at most 0.87 for semi-transparent digits
-    // and at least 0.99 for opaque ones.
+    //  Find fully opaque pixels on any digit, to reject semi-transparent recipes.
+    //  How bright a semi-transparent digit looks depends on the capture card, so we compare digits with the
+    //  background of the recipe panel on the same screen, which is always opaque and nearly white.
+    //  A digit pixel is opaque if each of its RGB channels is at least this ratio of the panel background's.
+    //  On the test images, the brightest 1% of an ID box has a ratio of at most 0.87 for semi-transparent digits
+    //  and at least 0.99 for opaque ones.
     const double OPAQUE_DIGIT_PIXEL_MIN_RATIO = 0.93;
     const FloatPixel panel_background = image_average(extract_box_reference(screen, m_panel_background_box));
     const uint32_t opaque_digit_pixel_min_color = combine_rgb(
@@ -146,7 +146,7 @@ void SandwichRecipeNumberDetector::detect_recipes(const ImageViewRGB32& screen, 
         }
     }
 
-    // Fix any broken OCR reads:
+    //  Fix any broken OCR reads:
     for (int i = 1; i < 5; i++){
         if (recipe_IDs[i+1] > 0 && recipe_IDs[i-1] > 0 && recipe_IDs[i-1] + 2 == recipe_IDs[i+1]){
             if (recipe_IDs[i] != recipe_IDs[i-1] + 1){
@@ -227,13 +227,13 @@ public:
         Logger& logger, CancellableScope& scope,
         const std::vector<ImageRGB32>& images
     ) const override{
-        // seven words: the sandwich recipe IDs on the screen. Order:
+        //  seven words: the sandwich recipe IDs on the screen. Order:
         // --------------------------------------
-        // recipe_IDs[0]  |   recipe_IDs[1]
-        // recipe_IDs[2]  |   recipe_IDs[3]
-        // recipe_IDs[4]  |   recipe_IDs[5]
+        //  recipe_IDs[0]  |   recipe_IDs[1]
+        //  recipe_IDs[2]  |   recipe_IDs[3]
+        //  recipe_IDs[4]  |   recipe_IDs[5]
         // --------------------------------------
-        // plus the current selected cell ID (range [0, 5]).
+        //  plus the current selected cell ID (range [0, 5]).
         if (m_words.size() < 7){
             std::stringstream ss;
             ss << "Error: not enough number of words in the filename. Found only " << m_words.size() << "." << std::endl;

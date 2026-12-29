@@ -25,8 +25,8 @@ namespace PokemonSV{
 //  Detect the selection arrow in the sandwich ingredient list (the list of fillings, condiments and picks).
 class SandwichIngredientArrowDetector : public StaticScreenDetector{
 public:
-    // menu_index: which row of the selection arrow should be on. Range: [0, 9]:
-    // there are at most 10 rows on screen.
+    //  menu_index: which row of the selection arrow should be on. Range: [0, 9]:
+    //  there are at most 10 rows on screen.
     SandwichIngredientArrowDetector(size_t menu_index, Color color = COLOR_RED);
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
@@ -54,9 +54,9 @@ enum class SandwichIngredientType{
 //  The detector detects this yellow box.
 class DeterminedSandwichIngredientDetector : public StaticScreenDetector{
 public:
-    // index: the `index`-th ingredient to detect.
-    // For single player, there are at most 6 fillings, so if `ingredient_type` == FILLING, `index` range is [0, 5].
-    // For single player, there are at most 4 condiments, so if `ingredient_type` == CONDIMENT, `index` range is [0, 3].
+    //  index: the `index`-th ingredient to detect.
+    //  For single player, there are at most 6 fillings, so if `ingredient_type` == FILLING, `index` range is [0, 5].
+    //  For single player, there are at most 4 condiments, so if `ingredient_type` == CONDIMENT, `index` range is [0, 3].
     DeterminedSandwichIngredientDetector(SandwichIngredientType ingredient_type, size_t index, Color color = COLOR_RED);
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
@@ -74,7 +74,7 @@ public:
     {}
 };
 
-// Detect the white condiments page at upper left corner of the screen, during custom sandwich mode.
+//  Detect the white condiments page at upper left corner of the screen, during custom sandwich mode.
 class SandwichCondimentsPageDetector : public StaticScreenDetector{
 public:
     SandwichCondimentsPageDetector(Color color = COLOR_RED);
@@ -93,7 +93,7 @@ public:
     {}
 };
 
-// Detect the white picks page at upper left corner of the screen, during custom sandwich mode.
+//  Detect the white picks page at upper left corner of the screen, during custom sandwich mode.
 class SandwichPicksPageDetector : public StaticScreenDetector{
 public:
     SandwichPicksPageDetector(Color color = COLOR_RED);
@@ -191,7 +191,7 @@ public:
 
     ImageMatch::ImageMatchResult read_confirmed_list_with_icon_matcher(const ImageViewRGB32& screen, size_t index) const;
 
-    // The icon matcher only works on the selected item, because we want to remove the yellow / orange background
+    //  The icon matcher only works on the selected item, because we want to remove the yellow / orange background
     ImageMatch::ImageMatchResult read_with_icon_matcher(const ImageViewRGB32& screen, const ImageFloatBox icon_box) const;
 
     OCR::StringMatchResult read_ingredient_page_with_ocr(
@@ -201,7 +201,7 @@ public:
         size_t index
     ) const;
 
-    // The OCR works on any ingredient, selected or not
+    //  The OCR works on any ingredient, selected or not
     OCR::StringMatchResult read_with_ocr(
         const ImageViewRGB32& screen, 
         Logger& logger, 

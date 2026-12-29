@@ -253,7 +253,7 @@ bool ShinyHuntAreaZeroPlatform::run_traversal(ProControllerContext& context){
         "\n    Encounters: " + std::to_string(encounters)
     );
 
-    // Check we want to do a platform reset first:
+    //  Check we want to do a platform reset first:
     do{
         if (!PLATFORM_RESET.enabled()){
             stream.log("Platform Reset: Disabled", COLOR_ORANGE);
@@ -278,8 +278,8 @@ bool ShinyHuntAreaZeroPlatform::run_traversal(ProControllerContext& context){
         return false;
     }while (false);
 
-    // Send Let's Go pokemon to beat wild pokemon while moving on the platform following one path.
-    // It tracks the kill chain by sound detection from `m_encounter_tracker`.
+    //  Send Let's Go pokemon to beat wild pokemon while moving on the platform following one path.
+    //  It tracks the kill chain by sound detection from `m_encounter_tracker`.
     try{
         switch (PATH0){
         case Path::PATH0:

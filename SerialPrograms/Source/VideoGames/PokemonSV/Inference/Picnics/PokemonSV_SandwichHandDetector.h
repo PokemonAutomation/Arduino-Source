@@ -23,10 +23,10 @@ enum class SandwichHandType{
     GRABBING,
 };
 
-// Type enum to string
+//  Type enum to string
 std::string SANDWICH_HAND_TYPE_NAMES(SandwichHandType type);
 
-// Detect the hand used to make sandwich in the sandwich minigame.
+//  Detect the hand used to make sandwich in the sandwich minigame.
 class SandwichHandLocator{
 public:
     using HandType = SandwichHandType;
@@ -35,16 +35,16 @@ public:
 
     void make_overlays(VideoOverlaySet& items) const;
     
-    // - return detected hand center location on screen, (x, y) where
-    // x: [0, 1), 0 left-most, 1 right-most, y: [0, 1), 0 top-most 1 bottom-most
-    // - first search m_box, then search the entire screen
-    // - If hand not detected, return (-1, -1).
+    //    - return detected hand center location on screen, (x, y) where
+    //  x: [0, 1), 0 left-most, 1 right-most, y: [0, 1), 0 top-most 1 bottom-most
+    //    - first search m_box, then search the entire screen
+    //    - If hand not detected, return (-1, -1).
     std::pair<double, double> detect(const ImageViewRGB32& screen) const;
 
     void change_box(const ImageFloatBox& new_box){ m_box = new_box; }
 
     // return the coordinates of the sandwich hand.
-    // search within the confines of the box area_to_search.
+    //  search within the confines of the box area_to_search.
     std::pair<double, double> locate_sandwich_hand(const ImageViewRGB32& frame, ImageFloatBox area_to_search) const;
 
 private:
@@ -68,9 +68,9 @@ public:
 
     void change_box(const ImageFloatBox& new_box){ m_locator.change_box(new_box); }
 
-    // - searches the whole screen for the sandwich hand,
-    // - then updates its location
-    // - return true if hand successfully found
+    //    - searches the whole screen for the sandwich hand,
+    //    - then updates its location
+    //    - return true if hand successfully found
     bool recover_sandwich_hand_position(const ImageViewRGB32& frame);
 
 

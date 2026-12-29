@@ -59,14 +59,14 @@ ImageMatch::ImageMatchResult TeraTypeReader::read(const ImageViewRGB32& screen) 
 //    static int c = 0;
     for (uint32_t threshold : BRIGHTNESS_THRESHOLDS){
 
-        // Get a loose crop of the tera type icon
+        //  Get a loose crop of the tera type icon
         ImageViewRGB32 cropped_image = extract_box_reference(screen, m_box);
         //cropped_image.save("cropped_image.png");
 
-        // Get a tight crop
+        //  Get a tight crop
         const ImagePixelBox tight_box = ImageMatch::enclosing_rectangle_with_pixel_filter(
             cropped_image,
-            // The filter is a lambda function that returns true on black tera type pixels.
+            //  The filter is a lambda function that returns true on black tera type pixels.
             [=](Color pixel){
                 return (uint32_t)pixel.red() + pixel.green() + pixel.blue() <= threshold;
             }

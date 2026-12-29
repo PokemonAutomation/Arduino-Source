@@ -84,7 +84,7 @@ void checkpoint_29(
             move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::KEEP_ZOOM, -1, +1, 0ms});
         }
 
-        // align for long stretch 1, part 1
+        //  align for long stretch 1, part 1
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -0.453, +1, 480ms);
 
 
@@ -100,7 +100,7 @@ void checkpoint_29(
             }
         );            
 
-        // align for long stretch 1, part 2
+        //  align for long stretch 1, part 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, 0, -1, 320ms},
@@ -119,7 +119,7 @@ void checkpoint_29(
             }
         );         
 
-        // align for long stretch 1, part 3
+        //  align for long stretch 1, part 3
  
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
@@ -139,7 +139,7 @@ void checkpoint_29(
             }
         );  
 
-        // align for long stretch 2
+        //  align for long stretch 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, 0, -1, 800ms},
@@ -158,7 +158,7 @@ void checkpoint_29(
             }
         );  
 
-        // align for long stretch 3, part 1
+        //  align for long stretch 3, part 1
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, 0, 520ms},
@@ -178,7 +178,7 @@ void checkpoint_29(
             }
         );  
 
-        // align for long stretch 3, part 2
+        //  align for long stretch 3, part 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, +1, -0.252, 520ms},
@@ -198,7 +198,7 @@ void checkpoint_29(
             }
         );            
 
-        // align for long stretch 3, part 3
+        //  align for long stretch 3, part 3
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, -1, +0.531, 880ms},
@@ -260,7 +260,7 @@ void checkpoint_29(
         );
 
 
-        // attempt to cross bridge. If fall into water, go back to start position (just before bridge) and try again
+        //  attempt to cross bridge. If fall into water, go back to start position (just before bridge) and try again
         WallClock start_to_cross_bridge = current_time();
         while (true){
             if (current_time() - start_to_cross_bridge > std::chrono::minutes(6)){
@@ -278,7 +278,7 @@ void checkpoint_29(
 
                 break;
 
-            }catch (OperationFailedException&){ // try again if fall into water
+            }catch (OperationFailedException&){ //  try again if fall into water
                 pbf_mash_button(context, BUTTON_A, 2000ms);
 
                 // // walk back to start position before bridge
@@ -288,7 +288,7 @@ void checkpoint_29(
                 //     {ZoomChange::KEEP_ZOOM, 33, 0, 175}
                 // );
 
-                // walk back to start position before bridge
+                //  walk back to start position before bridge
                 //  {0.310937, 0.580556}      {0.310937, 0.589815}      {0.310937, 0.584259}
                 place_marker_offset_from_flypoint(env.program_info(), env.console, context, 
                     {ZoomChange::KEEP_ZOOM, -1, +1, 0ms},
@@ -328,11 +328,11 @@ void checkpoint_29(
 
         env.console.log("Successfully crossed the bridge.");
         
-        // align for post-bridge section 1
+        //  align for post-bridge section 1
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, -1, -0.173, 480ms},
-            {ZoomChange::KEEP_ZOOM, +1, +0.531, 400ms} // {ZoomChange::KEEP_ZOOM, 255, 60, 50}
+            {ZoomChange::KEEP_ZOOM, +1, +0.531, 400ms} //  {ZoomChange::KEEP_ZOOM, 255, 60, 50}
         );
 
 
@@ -349,7 +349,7 @@ void checkpoint_29(
         );
  
 
-        // align for post-bridge section 2
+        //  align for post-bridge section 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, -1, -0.173, 480ms},
@@ -369,7 +369,7 @@ void checkpoint_29(
             }
         );       
 
-        // align for post-bridge section 3. move up towards tree
+        //  align for post-bridge section 3. move up towards tree
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, -1, 0, 400ms},
@@ -389,7 +389,7 @@ void checkpoint_29(
             }
         );       
 
-        // align for post-bridge section 4
+        //  align for post-bridge section 4
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, -1, 0, 400ms},
@@ -411,7 +411,7 @@ void checkpoint_29(
 
 
 
-        // align for post-bridge section 5. set marker to pokecenter.
+        //  align for post-bridge section 5. set marker to pokecenter.
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::ZOOM_IN, -1, 0, 400ms},
@@ -432,7 +432,7 @@ void checkpoint_29(
         );   
 
 
-        // align for post-bridge section 6. set marker past pokecenter
+        //  align for post-bridge section 6. set marker past pokecenter
         handle_unexpected_battles(env.program_info(), env.console, context,
         [&](const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
             realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, -0.567, 240ms);

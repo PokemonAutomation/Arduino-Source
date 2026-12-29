@@ -36,8 +36,8 @@ public:
 
 
 
-// start: Defeated Levincia Gym (Electric). At Levincia (North) Pokecenter.
-// end: Defeated Levincia Gym (Electric). At Levincia (North) Pokecenter.
+//  start: Defeated Levincia Gym (Electric). At Levincia (North) Pokecenter.
+//  end: Defeated Levincia Gym (Electric). At Levincia (North) Pokecenter.
 void checkpoint_54(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

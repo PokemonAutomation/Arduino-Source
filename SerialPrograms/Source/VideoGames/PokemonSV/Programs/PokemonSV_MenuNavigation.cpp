@@ -142,7 +142,7 @@ void press_Bs_to_back_to_overworld(const ProgramInfo& info, VideoStream& stream,
     int ret = run_until<ProControllerContext>(
         stream, context,
         [seconds_between_b_presses](ProControllerContext& context){
-            pbf_wait(context, Seconds(seconds_between_b_presses)); // avoiding pressing B if already in overworld
+            pbf_wait(context, Seconds(seconds_between_b_presses)); //  avoiding pressing B if already in overworld
             for (size_t c = 0; c < 10; c++){
                 pbf_press_button(context, BUTTON_B, 20*8ms, Seconds(seconds_between_b_presses));
             }
@@ -183,7 +183,7 @@ void open_map_from_overworld(
 
         if (ret == 0){
             stream.log("Detected overworld.");
-            pbf_press_button(context, BUTTON_Y, 160ms, 840ms); // open map
+            pbf_press_button(context, BUTTON_Y, 160ms, 840ms); //  open map
         }else if (ret == 1){
             throw_and_log<UnexpectedBattleException>(
                 stream.logger(), ErrorReportMode::NO_ERROR_REPORT,
@@ -226,7 +226,7 @@ void open_map_from_overworld(
         switch (ret){
         case 0:
             stream.log("Detected overworld.");
-            pbf_press_button(context, BUTTON_Y, 160ms, 840ms); // open map
+            pbf_press_button(context, BUTTON_Y, 160ms, 840ms); //  open map
             continue;
         case 1:
             stream.log("Detected dialog. Did you fall down?", COLOR_RED);
@@ -241,7 +241,7 @@ void open_map_from_overworld(
             stream.overlay().add_log("Map opened", COLOR_WHITE);
             if (map.map_in_fixed_view()){
                 return;
-            }else{ // click R joystick to change to fixed view
+            }else{ //  click R joystick to change to fixed view
                 if (clear_tutorial){
                     pbf_press_button(context, BUTTON_A, 160ms, 840ms);
                 }
@@ -299,7 +299,7 @@ void enter_box_system_from_overworld(
         switch (ret){
         case 0:
             stream.log("Detected overworld.");
-            pbf_press_button(context, BUTTON_X, 160ms, 840ms); // open menu
+            pbf_press_button(context, BUTTON_X, 160ms, 840ms); //  open menu
             continue;
         case 1:
             stream.log("Detected main menu.");
@@ -360,7 +360,7 @@ void open_pokedex_from_overworld(const ProgramInfo& info, VideoStream& stream, P
         context.wait_for(std::chrono::milliseconds(100));
         switch (ret){
         case 0:
-            // Try opening the Pokédex if overworld is detected
+            //  Try opening the Pokédex if overworld is detected
             pbf_press_button(context, BUTTON_MINUS, 160ms, 800ms);
             continue;
         case 1:
@@ -574,7 +574,7 @@ void enter_menu_from_box_system(const ProgramInfo& info, VideoStream& stream, Pr
         int ret = run_until<ProControllerContext>(
             stream, context,
             [](ProControllerContext& context){
-                // repeatedly pressing B and waiting for three seconds
+                //  repeatedly pressing B and waiting for three seconds
                 for (int i = 0; i < 10; i++){
                     pbf_press_button(context, BUTTON_B, 200ms, 3s);
                 }
@@ -633,7 +633,7 @@ void enter_menu_from_bag(const ProgramInfo& info, VideoStream& stream, ProContro
         int ret = run_until<ProControllerContext>(
             stream, context,
             [](ProControllerContext& context){
-                // repeatedly pressing B and waiting for three seconds
+                //  repeatedly pressing B and waiting for three seconds
                 for (int i = 0; i < 10; i++){
                     pbf_press_button(context, BUTTON_B, 200ms, 3s);
                 }
@@ -737,7 +737,7 @@ void press_button_until_gradient_arrow(
     int ret = run_until<ProControllerContext>(
         stream, context,
         [button](ProControllerContext& context){
-            pbf_wait(context, 3000ms); // avoid pressing button if arrow already detected
+            pbf_wait(context, 3000ms); //  avoid pressing button if arrow already detected
             for (size_t c = 0; c < 10; c++){
                 pbf_press_button(context, button, 160ms, 3000ms);
             }

@@ -19,8 +19,8 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonSV{
 
-// Detect if the currently selected pokemon is an egg or not, assuming the current
-// selected slot is not empty and the box view is stats or judge mode.
+//  Detect if the currently selected pokemon is an egg or not, assuming the current
+//  selected slot is not empty and the box view is stats or judge mode.
 class BoxCurrentEggDetector : public StaticScreenDetector{
 public:
     BoxCurrentEggDetector(Color color = COLOR_BLUE);
@@ -34,7 +34,7 @@ private:
 };
 
 
-// Detect if a slot in the box system is an egg.
+//  Detect if a slot in the box system is an egg.
 class BoxEggDetector : public StaticScreenDetector{
 public:
     BoxEggDetector(
@@ -63,15 +63,15 @@ public:
     {}
 };
 
-// Detect eggs in a party column (five slots after the party lead). Used for egg hatching.
-// It also detects empty spaces and non-empty spaces, so that we know whether we have non-egg pokemon in the party.
+//  Detect eggs in a party column (five slots after the party lead). Used for egg hatching.
+//  It also detects empty spaces and non-empty spaces, so that we know whether we have non-egg pokemon in the party.
 class BoxEggPartyColumnWatcher : public VisualInferenceCallback{
 public:
     BoxEggPartyColumnWatcher(Color color = COLOR_YELLOW);
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
     
-    // Return true when the watcher is sure that each of the five slots is either egg, non-egg pokemon or empty.
+    //  Return true when the watcher is sure that each of the five slots is either egg, non-egg pokemon or empty.
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 
     uint8_t num_eggs_found() const;

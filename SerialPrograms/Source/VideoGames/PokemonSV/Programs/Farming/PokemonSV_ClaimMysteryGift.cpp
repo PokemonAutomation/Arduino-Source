@@ -256,7 +256,7 @@ void ClaimMysteryGift::claim_internet_mystery_gift(SingleSwitchProgramEnvironmen
         // y_position_seen.emplace_back(current_y_pos);
 
         pbf_press_button(context, BUTTON_A, 30ms, 30ms);
-        pbf_press_button(context, BUTTON_A, 160ms, 160ms);  // second button press in case first one drops
+        pbf_press_button(context, BUTTON_A, 160ms, 160ms);  //  second button press in case first one drops
         context.wait_for_all_requests();
 
         BlackScreenWatcher detector(COLOR_RED, {0.286199, 0.221328, 0.453620, 0.205231});
@@ -271,7 +271,7 @@ void ClaimMysteryGift::claim_internet_mystery_gift(SingleSwitchProgramEnvironmen
         }
         
         // if Black screen not detected, it's likely an unclaimed gift.
-        // collect the mystery gift. Press A until you see the Gradient arrow again.
+        //  collect the mystery gift. Press A until you see the Gradient arrow again.
         ret = run_until<ProControllerContext>(
             env.console, context,
             [&](ProControllerContext& context){
@@ -315,9 +315,9 @@ void ClaimMysteryGift::enter_mystery_gift_code_window(SingleSwitchProgramEnviron
 
         context.wait_for_all_requests();
         context.wait_for(Milliseconds(300));
-        // we expect to be within Mystery Gift window, with the keyboard visible and "1" being highlighted
+        //  we expect to be within Mystery Gift window, with the keyboard visible and "1" being highlighted
         
-        // check whether this is Switch 1 or 2.
+        //  check whether this is Switch 1 or 2.
         ConsoleType console_type = env.console.state().console_type();
         if (console_type == ConsoleType::Unknown){
             env.console.log("Unknown Switch type. Try to detect.");
@@ -352,7 +352,7 @@ void ClaimMysteryGift::enter_mystery_gift_code_window(SingleSwitchProgramEnviron
             Milliseconds(5000),
             {key1_selected}
         );
-        if (ret < 0){  // failed to detect Key 1 being highlighted. Reset game and re-try
+        if (ret < 0){   //  failed to detect Key 1 being highlighted. Reset game and re-try
             env.console.log("enter_mystery_gift_code_window: Failed to detect the Mystery Gift code window. Reset game and re-try.", COLOR_YELLOW);
             reset_game(env.program_info(), env.console, context);
             continue;
@@ -376,7 +376,7 @@ void ClaimMysteryGift::run_autostory_until_pokeportal_unlocked(SingleSwitchProgr
         NOTIFICATION_STATUS_UPDATE,
         NOTIFICATION_ERROR_RECOVERABLE
     };    
-    AutoStoryStats stats;  // unused
+    AutoStoryStats stats;   //  unused
     for (size_t segment_index = 0; segment_index <= 6; segment_index++){
         ALL_AUTO_STORY_SEGMENT_LIST()[segment_index]->run_segment(env, context, options, stats);
     }
@@ -390,7 +390,7 @@ void ClaimMysteryGift::program(SingleSwitchProgramEnvironment& env, ProControlle
     // ClaimMysteryGiftStats& stats = env.current_stats<ClaimMysteryGiftStats>();
 
 
-    // Connect controller
+    //  Connect controller
     pbf_press_button(context, BUTTON_L, 160ms, 160ms);
 
 
@@ -410,7 +410,7 @@ void ClaimMysteryGift::program(SingleSwitchProgramEnvironment& env, ProControlle
         }
 
     }else if(STARTING_POINT == StartingPoint::IN_MYSTERY_GIFT_CODE_WINDOW){
-        // only claim the mystery gift via code. not via internet
+        //  only claim the mystery gift via code. not via internet
         enter_mystery_gift_code(env, context);
 
     // }else if (STARTING_POINT == StartingPoint::DONE_TUTORIAL){

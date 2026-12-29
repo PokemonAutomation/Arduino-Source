@@ -72,7 +72,7 @@ void checkpoint_54(
 ){
     checkpoint_reattempt_loop(env, context, notif_status_update, notif_error_recoverable, stats, checkpoint_text,
     [&](size_t attempt_number){
-        // empty checkpoint
+        //  empty checkpoint
 
 
     });

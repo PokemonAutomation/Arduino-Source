@@ -60,7 +60,7 @@ void AutoStory_Checkpoint_00::run_checkpoint(SingleSwitchProgramEnvironment& env
 void checkpoint_00(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
 
 
-    // Mash A through intro cutscene, until the L stick button is detected
+    //  Mash A through intro cutscene, until the L stick button is detected
     WhiteButtonWatcher leftstick(COLOR_GREEN, WhiteButton::ButtonLStick, {0.435, 0.912, 0.046, 0.047});
     context.wait_for_all_requests();
     run_until<ProControllerContext>(
@@ -71,7 +71,7 @@ void checkpoint_00(SingleSwitchProgramEnvironment& env, ProControllerContext& co
         {leftstick}
     );
     
-    // Stand up from chair and walk to left side of room
+    //  Stand up from chair and walk to left side of room
     pbf_move_left_joystick(context, {0, -1}, 3000ms, 5000ms);
     pbf_move_left_joystick(context, {-1, 0}, 6000ms, 1000ms);
 

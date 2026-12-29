@@ -127,20 +127,20 @@ void EggHatcher::hatch_one_box(SingleSwitchProgramEnvironment& env, ProControlle
         }
 
         load_one_column_to_party(env, env.console, context, NOTIFICATION_ERROR_RECOVERABLE, column_index, HAS_CLONE_RIDE_POKEMON);
-        // Move cursor to party lead so that we can examine rest of party to detect eggs.
+        //  Move cursor to party lead so that we can examine rest of party to detect eggs.
         move_box_cursor(env.program_info(), env.console, context, BoxCursorLocation::PARTY, 0, 0);
 
         std::tie(num_eggs, num_non_egg_pokemon) = check_egg_party_column(env.program_info(), env.console, context);
         if (num_eggs == 0){
             if (num_non_egg_pokemon == 0){
-                // nothing in this column
+                //  nothing in this column
                 env.log("Nothing in column " + std::to_string(column_index+1) + ".");
                 env.console.overlay().add_log("Empty column");
                 continue;
             }
 
-            // we have only non-egg pokemon in the column
-            // Move them back
+            //  we have only non-egg pokemon in the column
+            //  Move them back
             env.log("Only non-egg pokemon in column, move them back.");
             env.console.overlay().add_log("No egg in column");
             unload_one_column_from_party(env, env.console, context, NOTIFICATION_ERROR_RECOVERABLE, column_index, HAS_CLONE_RIDE_POKEMON);
@@ -171,7 +171,7 @@ void EggHatcher::hatch_one_box(SingleSwitchProgramEnvironment& env, ProControlle
             reset_position_at_zero_gate(env.program_info(), env.console, context);
             break;
         case StartLocation::AnywhereOnRide:
-        case StartLocation::AnywhereOffRide: // the program already pressed + to get on ride at start
+        case StartLocation::AnywhereOffRide: //  the program already pressed + to get on ride at start
         {
             const bool on_ride = true;
             hatch_eggs_anywhere(env, env.console, context, on_ride, num_eggs, hatched_callback);
@@ -207,7 +207,7 @@ void EggHatcher::program(SingleSwitchProgramEnvironment& env, ProControllerConte
     require_player(env.console, context, BUTTON_L);
 
     if (START_LOCATION == StartLocation::AnywhereOffRide){
-        // Get on ride:
+        //  Get on ride:
         pbf_press_button(context, BUTTON_PLUS, 400ms, 800ms);
         context.wait_for_all_requests();
     }

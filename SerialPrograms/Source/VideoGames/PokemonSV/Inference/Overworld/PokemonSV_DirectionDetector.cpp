@@ -77,7 +77,7 @@ std::pair<double, double> DirectionDetector::locate_north(Logger& logger, const 
 
     std::pair<double, double> north_location(0, 0);
     OverworldDetector detector;
-    std::pair<double, double> zero_coord = detector.locate_ball(screen, true); // 0.9061, 0.8328
+    std::pair<double, double> zero_coord = detector.locate_ball(screen, true); //  0.9061, 0.8328
     if (zero_coord.first > 0.91 || zero_coord.first < 0.90 || 
         zero_coord.second > 0.84 || zero_coord.second < 0.82)
     {
@@ -97,13 +97,13 @@ std::pair<double, double> DirectionDetector::locate_north(Logger& logger, const 
         rmsd_threshold,
         [&](Kernels::Waterfill::WaterfillObject& object) -> bool {
             
-            // relative coord wrt upper left corner
+            //  relative coord wrt upper left corner
             double x1 = (object.center_of_gravity_x() + pixel_search_area.min_x) / (double)screen.width();
             double y1 = (object.center_of_gravity_y() + pixel_search_area.min_y) / (double)screen.height();
-            // relative coord wrt minimap radar
+            //  relative coord wrt minimap radar
             double x2 = x1 - zero_coord.first;
-            double y2 = zero_coord.second - y1; // subtract y from zero_coord since I want north to be positive
-            // absolute coord wrt minimap radar, scaled to screen size
+            double y2 = zero_coord.second - y1; //  subtract y from zero_coord since I want north to be positive
+            //  absolute coord wrt minimap radar, scaled to screen size
             double x3 = x2 * (double)screen.width() / screen_rel_size;
             double y3 = y2 * (double)screen.height() / screen_rel_size;
 
@@ -125,12 +125,12 @@ std::pair<double, double> DirectionDetector::locate_north(Logger& logger, const 
 
 double DirectionDetector::get_current_direction(VideoStream& stream, const ImageViewRGB32& screen) const{
     std::pair<double, double> north_location = locate_north(stream.logger(), screen);
-    if (north_location.first == 0 && north_location.second == 0){ // unable to locate north
+    if (north_location.first == 0 && north_location.second == 0){ //  unable to locate north
         return -1;
     }
-    double direction = std::atan2(north_location.first, north_location.second);  // swap x and y to use north-clockwise convention
+    double direction = std::atan2(north_location.first, north_location.second); //  swap x and y to use north-clockwise convention
     // std::cout << std::to_string(direction) << std::endl;
-    direction = (direction < 0) ? (direction + 2 * PI) : direction; // change (-pi, pi] to [0, 2pi)
+    direction = (direction < 0) ? (direction + 2 * PI) : direction; //  change (-pi, pi] to [0, 2pi)
     // std::cout << "current_direction: " << std::to_string(direction) << std::endl;
     return direction;
 }
@@ -146,7 +146,7 @@ bool DirectionDetector::is_minimap_possibly_locked(double current_direction) con
     return is_pointing_north(current_direction);
 }
 
-// - push the joystick to change its position. if still pointing North, then we know it's locked.
+//    - push the joystick to change its position. if still pointing North, then we know it's locked.
 bool DirectionDetector::is_minimap_definitely_locked(VideoStream& stream, ProControllerContext& context, double current_direction) const {
     bool pointing_north = is_pointing_north(current_direction);
     if (!pointing_north){
@@ -171,7 +171,7 @@ void DirectionDetector::change_direction(
     bool is_minimap_definitely_unlocked = false;
     double scale_factor = 640;
     double push_magnitude_scale_factor = 1;
-    while (i < MAX_ATTEMPTS){ // 10 attempts to move the direction to the target
+    while (i < MAX_ATTEMPTS){ //  10 attempts to move the direction to the target
         context.wait_for_all_requests();
         VideoSnapshot screen = stream.video().snapshot();
         double current = get_current_direction(stream, screen);
@@ -214,7 +214,7 @@ void DirectionDetector::change_direction(
             }
             
             is_minimap_definitely_unlocked = true;
-            i = 0; // even if not locked, we reset the attempt counter since the first attempt is most impactful in terms of cursor movement
+            i = 0; //  even if not locked, we reset the attempt counter since the first attempt is most impactful in terms of cursor movement
             continue;            
         }
         is_minimap_definitely_unlocked = true;
@@ -238,7 +238,7 @@ void DirectionDetector::change_direction(
             64ms
         );
         int16_t push_direction = (diff > 0) ? -1 : 1;
-        double push_magnitude = std::max(push_magnitude_scale_factor / (i + 1), 0.117); // push less with each iteration/attempt
+        double push_magnitude = std::max(push_magnitude_scale_factor / (i + 1), 0.117); //  push less with each iteration/attempt
         double push_x_float = std::max(std::min(push_direction * push_magnitude, +1.0), -1.0);
         stream.log(
             "push magnitude: " + std::to_string(push_x_float) +

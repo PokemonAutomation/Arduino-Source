@@ -68,7 +68,7 @@ public:
 };
 
 
-} // anonymous namespace
+} //  anonymous namespace
 
 
 SandwichIngredientArrowDetector::SandwichIngredientArrowDetector(size_t menu_index, Color color)
@@ -232,8 +232,8 @@ SandwichCondimentMatcher::SandwichCondimentMatcher(const std::vector<double>& mi
     for (const auto& item : SANDWICH_CONDIMENTS_DATABASE()){
         add(
             item.first,
-            // Remove dark borders on the templates. Those borders are noisy and won't
-            // match well on the borders of the candidate images.
+            //  Remove dark borders on the templates. Those borders are noisy and won't
+            //  match well on the borders of the candidate images.
             filter_rgb32_range(
                 ImageMatch::trim_image_alpha(item.second.sprite),
                 combine_argb(0, 0, 0, 0), combine_argb(255, 60, 60, 60),
@@ -376,7 +376,7 @@ ImageMatch::ImageMatchResult SandwichIngredientReader::read_confirmed_list_with_
 }
 
 ImageMatch::ImageMatchResult SandwichIngredientReader::read_with_icon_matcher(const ImageViewRGB32& screen, const ImageFloatBox icon_box) const{
-    // Get a crop of the sandwich ingredient icon
+    //  Get a crop of the sandwich ingredient icon
     ImageViewRGB32 image = extract_box_reference(screen, icon_box);
 //    image.save("image" + std::to_string(icon_box.x) + ".png");
 
@@ -416,7 +416,7 @@ OCR::StringMatchResult SandwichIngredientReader::read_with_ocr(
     const ImageFloatBox icon_box
 ) const{
 
-    // Get a crop of the sandwich ingredient text
+    //  Get a crop of the sandwich ingredient text
     ImageViewRGB32 image = extract_box_reference(screen, icon_box);
     //image.save("image.png");
 

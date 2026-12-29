@@ -125,8 +125,8 @@ static void add_tests_TeraEncounterAction(UnitTestDatabase& database){
 void add_tests_BBQ(UnitTestDatabase& database){
     database.add<Test_BBQuestsSlugs>();
 
-    // Full-frame references, in the CommandLineTests repo: they exercise the production
-    // crop, filter and OCR together.
+    //  Full-frame references, in the CommandLineTests repo: they exercise the production
+    //  crop, filter and OCR together.
     database.add<Test_BlueberryPoints>("PokemonSV/BlueberryPoints/6750.png", 6750, 1920, 1080);
     database.add<Test_BlueberryPoints>("PokemonSV/BlueberryPoints/6750.png", 6750, 1280, 720);
 

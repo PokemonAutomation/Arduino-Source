@@ -806,7 +806,7 @@ void run_from_tera_battle(
 
     WallClock start = current_time();
     while (true){
-        // Having a lot of Abilities activating can take a while, setting 3 minutes to be safe
+        //  Having a lot of Abilities activating can take a while, setting 3 minutes to be safe
         if (current_time() - start > std::chrono::minutes(3)){
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,

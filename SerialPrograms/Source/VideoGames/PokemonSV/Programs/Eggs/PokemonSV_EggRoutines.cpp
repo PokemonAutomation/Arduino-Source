@@ -81,9 +81,9 @@ void clear_mons_in_front(
 
 
 
-// Call this function when an egg hatching dialog is detected.
-// This function presses A to finish the egg hatching dialogs and updates logs and calls callback functions.
-// egg_idx: currently which egg in the party is hatching. 0-indexed.
+//  Call this function when an egg hatching dialog is detected.
+//  This function presses A to finish the egg hatching dialogs and updates logs and calls callback functions.
+//  egg_idx: currently which egg in the party is hatching. 0-indexed.
 void handle_egg_hatching(
     const ProgramInfo& info,
     VideoStream& stream, ProControllerContext& context,
@@ -118,9 +118,9 @@ void handle_egg_hatching(
 }
 
 // Assuming on your legendary ride and camera facing the same direction as the player character,
-// Turning right to do circular motion to hatch eggs.
-// Function returns when a dialog is detected, meaning an egg is hatching.
-// Throw exception when no egg hatching detected after 10 minutes.
+//  Turning right to do circular motion to hatch eggs.
+//  Function returns when a dialog is detected, meaning an egg is hatching.
+//  Throw exception when no egg hatching detected after 10 minutes.
 bool do_egg_cycle_motion(
     ProgramEnvironment& env,
     VideoStream& stream, ProControllerContext& context,
@@ -133,9 +133,9 @@ bool do_egg_cycle_motion(
     int ret = run_until<ProControllerContext>(
         stream, context,
         [&](ProControllerContext& context){
-            // hatch circle:
-            // Left joystick forward, right joystick right
-            // click left joystick
+            //  hatch circle:
+            //  Left joystick forward, right joystick right
+            //  click left joystick
             ssf_press_left_joystick(context, {0, +1}, 0ms, std::chrono::minutes(10));
             ssf_press_right_joystick(context, {+1, 0}, 0ms, std::chrono::minutes(10));
             pbf_press_button(context, BUTTON_LCLICK, std::chrono::minutes(10), 0ms);
@@ -181,15 +181,15 @@ bool do_egg_cycle_motion(
     return false;
 }
 
-} // anonymous namespace
+} //  anonymous namespace
 
 void order_compote_du_fils(
     const ProgramInfo& info,
     VideoStream& stream, ProControllerContext& context
 ){
-    // We start this function when we enter the restaurant without pressing any button.
+    //  We start this function when we enter the restaurant without pressing any button.
 
-    // Se we first press A to clear a dialog:
+    //  Se we first press A to clear a dialog:
     pbf_press_button(context, BUTTON_A, 240ms, 800ms);
 
     bool paid = false;
@@ -212,8 +212,8 @@ void order_compote_du_fils(
         case 0:
             stream.log("Detected dialog advance.");
             if (paid){
-                // This is a dialog box after we have paid the food.
-                // Mash A to clear any remaining dialog before a very long eating animation.
+                //  This is a dialog box after we have paid the food.
+                //  Mash A to clear any remaining dialog before a very long eating animation.
                 pbf_mash_button(context, BUTTON_A, 2400ms);
                 context.wait_for_all_requests();
                 eating = true;
@@ -242,9 +242,9 @@ void order_compote_du_fils(
                 "order_compote_du_fils(): No recognized state in restaurant menu after 60 seconds."
             );
         }
-    } // end state machine for restaurant menu
+    } //  end state machine for restaurant menu
 
-    { // Now wait for eating animation to finish.
+    { //  Now wait for eating animation to finish.
         AdvanceDialogWatcher dialog_watcher(COLOR_RED, DialogType::DIALOG_ALL, std::chrono::milliseconds(100));
         int ret = run_until<ProControllerContext>(
             stream, context,
@@ -263,7 +263,7 @@ void order_compote_du_fils(
         }
     }
 
-    // Now leaving the restaurant
+    //  Now leaving the restaurant
     pbf_mash_button(context, BUTTON_B, 720ms);
     pbf_wait(context, 800ms);
     while(true){
@@ -280,7 +280,7 @@ void order_compote_du_fils(
             pbf_press_button(context, BUTTON_A, 240ms, 800ms);
             continue;
         }else if (ret == 1){
-            return; // outside restaurant
+            return; //  outside restaurant
         }else{
             dump_image_and_throw_recoverable_exception(
                 info, stream, "EndLeavingRestaurantNotDetected",
@@ -294,16 +294,16 @@ void picnic_at_zero_gate(
     const ProgramInfo& info,
     VideoStream& stream, ProControllerContext& context
 ){
-    // Orient camera to look at same direction as player character
-    // This is needed because when save-load the game, the camera is reset
-    // to this location.
+    //  Orient camera to look at same direction as player character
+    //  This is needed because when save-load the game, the camera is reset
+    //  to this location.
     pbf_press_button(context, BUTTON_L, 400ms, 320ms);
 
-    // Move right to make player character facing away from Aera Zero observation station
+    //  Move right to make player character facing away from Aera Zero observation station
     pbf_move_left_joystick(context, {+1, +0.75}, 400ms, 400ms);
-    // Press L to move camera to face the same direction as the player character
+    //  Press L to move camera to face the same direction as the player character
     pbf_press_button(context, BUTTON_L, 400ms, 320ms);
-    // Move forward
+    //  Move forward
     pbf_move_left_joystick(context, {0, +1}, 1000ms, 0ms);
 
     picnic_from_overworld(info, stream, context);
@@ -315,7 +315,7 @@ bool eat_egg_sandwich_at_picnic(
     EggSandwichType sandwich_type,
     Language language
 ){
-    // Move forward to table to make sandwich
+    //  Move forward to table to make sandwich
     pbf_move_left_joystick(context, {0, +1}, 240ms, 320ms);
     context.wait_for_all_requests();
 
@@ -327,7 +327,7 @@ bool eat_egg_sandwich_at_picnic(
     case EggSandwichType::GREAT_PEANUT_BUTTER:
     {
         if (select_sandwich_recipe(env.program_info(), stream, context, 17) == false){
-            // cannot find the sandwich recipe, either user has not unlocked it or does not have enough ingredients:
+            //  cannot find the sandwich recipe, either user has not unlocked it or does not have enough ingredients:
             return false;
         }
         std::map<std::string, uint8_t> fillings = { {"banana", (uint8_t)1} };
@@ -375,8 +375,8 @@ void collect_eggs_after_sandwich(
     pbf_press_button(context, BUTTON_PLUS, 160ms, 840ms);
 
 #if 0
-    // this sequence will purposefully fail if Camera support is off. 
-    // If we fail to reach the egg basket, we can then check that Camera support is on.
+    //  this sequence will purposefully fail if Camera support is off. 
+    //  If we fail to reach the egg basket, we can then check that Camera support is on.
 
     //  Move forward to table
     pbf_move_left_joystick(context, {0, +1}, 640ms, 320ms);
@@ -399,7 +399,7 @@ void collect_eggs_after_sandwich(
 #endif
 
 #if 1
-    // this sequence will work with both Camera Support being Off and On
+    //  this sequence will work with both Camera Support being Off and On
 
     //  Move forward to table
     pbf_move_left_joystick(context, {0, +1}, 320ms, 480ms);
@@ -436,7 +436,7 @@ void collect_eggs_after_sandwich(
     //  Move left
     pbf_move_left_joystick(context, {-1, 0}, 320ms, 320ms);
     //  Move forward to pass table
-    pbf_move_left_joystick(context, {0, +1}, 640ms, 320ms); // old value: 80
+    pbf_move_left_joystick(context, {0, +1}, 640ms, 320ms); //  old value: 80
     //  Move right
     pbf_move_left_joystick(context, {+1, 0}, 400ms, 320ms);
     //  Move back to face basket
@@ -485,12 +485,12 @@ void collect_eggs_after_sandwich(
 
         size_t wait_seconds = basket_wait_seconds;
         if (remaining_eggs < average_eggs_per_check){
-            // If we have few remaining eggs to hatch, adjust wait time accordingly.
+            //  If we have few remaining eggs to hatch, adjust wait time accordingly.
             wait_seconds = size_t(remaining_eggs * default_collection_interval_seconds / average_eggs_per_check);
             stream.log("Last remaining eggs: " + std::to_string(remaining_eggs) + ", avg eggs per check: " +
                 std::to_string(average_eggs_per_check) + ", wait secs: " + std::to_string(wait_seconds) + ".");
             if (wait_seconds < 30){
-                // Minimum wait period is 30 sec.
+                //  Minimum wait period is 30 sec.
                 stream.log("Clamp wait time to 30 secs.");
                 wait_seconds = 30;
             }
@@ -662,34 +662,34 @@ void hatch_eggs_at_zero_gate(
         stream.log("Hatching egg " + std::to_string(egg_idx+1) + "/" + std::to_string(num_eggs_in_party) + ".");
         stream.overlay().add_log("Hatching egg " + std::to_string(egg_idx+1) + "/" + std::to_string(num_eggs_in_party), COLOR_BLUE);
 
-        // Orient camera to look at same direction as player character
-        // This is needed because when save-load the game, the camera is reset
-        // to this location.
+        //  Orient camera to look at same direction as player character
+        //  This is needed because when save-load the game, the camera is reset
+        //  to this location.
         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
 
         context.wait_for_all_requests();
 
         if (got_off_ramp == false){
             AdvanceDialogWatcher dialog(COLOR_RED);
-            // first, get off ramp to the empty field for circling motions
+            //  first, get off ramp to the empty field for circling motions
             int ret = run_until<ProControllerContext>(
                 stream, context,
                 [&](ProControllerContext& context){
                     if (egg_idx == 0){
-                        // At beginning, ride on Koraidon/Miradon and go off ramp:
+                        //  At beginning, ride on Koraidon/Miradon and go off ramp:
                         pbf_press_button(context, BUTTON_PLUS, 400ms, 800ms);
-                        // Move right to make player character facing away from Aera Zero observation station
+                        //  Move right to make player character facing away from Aera Zero observation station
                         pbf_move_left_joystick(context, {+1, +1}, 400ms, 400ms);
-                        // Press L to move camera to face the same direction as the player character
+                        //  Press L to move camera to face the same direction as the player character
                         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
-                        // Move forward
+                        //  Move forward
                         pbf_move_left_joystick(context, {0, +1}, 1600ms, 0ms);
                     }
                 },
                 {dialog}
             );
             if (ret == 0){
-                // egg hatching when going off ramp:
+                //  egg hatching when going off ramp:
                 handle_egg_hatching(
                     env.program_info(),
                     stream,
@@ -706,7 +706,7 @@ void hatch_eggs_at_zero_gate(
             stream.log("Got off ramp");
         }
 
-        // Circular motions:
+        //  Circular motions:
         while (do_egg_cycle_motion(
             env,
             stream,
@@ -726,7 +726,7 @@ void hatch_eggs_at_zero_gate(
             egg_idx,
             egg_hatched_callback
         );
-    } // end hatching each egg
+    } //  end hatching each egg
 }
 
 void hatch_eggs_at_area_three_lighthouse(
@@ -743,28 +743,28 @@ void hatch_eggs_at_area_three_lighthouse(
         stream.log("Hatching egg " + std::to_string(egg_idx+1) + "/" + std::to_string(num_eggs_in_party) + ".");
         stream.overlay().add_log("Hatching egg " + std::to_string(egg_idx+1) + "/" + std::to_string(num_eggs_in_party), COLOR_BLUE);
 
-        // Orient camera to look at same direction as player character
-        // This is needed because when save-load the game, the camera is reset
-        // to this location.
+        //  Orient camera to look at same direction as player character
+        //  This is needed because when save-load the game, the camera is reset
+        //  to this location.
         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
 
         context.wait_for_all_requests();
 
         if (got_off_ramp == false){
             AdvanceDialogWatcher dialog(COLOR_RED);
-            // first, navigate to a clear area in the team star base for circling motions
+            //  first, navigate to a clear area in the team star base for circling motions
             int ret = run_until<ProControllerContext>(
                 stream, context,
                 [&](ProControllerContext& context){
                     if (egg_idx == 0){
-                        //Run forward a bit
+                        //  Run forward a bit
                         pbf_move_left_joystick(context, {0, +1}, 1200ms, 160ms);
-                        //Face at an angle, to avoid the tent to the left
+                        //  Face at an angle, to avoid the tent to the left
                         pbf_move_left_joystick(context, {-1, +1}, 400ms, 400ms);
-                        //Get on your mount
+                        //  Get on your mount
                         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
                         pbf_press_button(context, BUTTON_PLUS, 400ms, 800ms);
-                        //Go in deep, spawns outside the fence like to come in otherwise
+                        //  Go in deep, spawns outside the fence like to come in otherwise
                         pbf_move_left_joystick(context, {0, +1}, 6000ms, 0ms);
                         pbf_move_left_joystick(context, {-1, +1}, 400ms, 400ms);
                         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
@@ -774,7 +774,7 @@ void hatch_eggs_at_area_three_lighthouse(
                 {dialog}
             );
             if (ret == 0){
-                // egg hatching when going off ramp:
+                //  egg hatching when going off ramp:
                 handle_egg_hatching(
                     env.program_info(),
                     stream,
@@ -785,7 +785,7 @@ void hatch_eggs_at_area_three_lighthouse(
                 );
 
                 stream.log("Reset location by flying back to lighthouse.");
-                // Use map to fly back to the flying spot
+                //  Use map to fly back to the flying spot
                 open_map_from_overworld(env.program_info(), stream, context);
                 pbf_move_left_joystick(context, {+0.567, +1}, 160ms, 400ms);
                 fly_to_overworld_from_map(env.program_info(), stream, context);
@@ -796,7 +796,7 @@ void hatch_eggs_at_area_three_lighthouse(
             stream.log("Got off ramp");
         }
 
-        // Circular motions:
+        //  Circular motions:
         while (do_egg_cycle_motion(
             env,
             stream,
@@ -818,7 +818,7 @@ void hatch_eggs_at_area_three_lighthouse(
             egg_idx,
             egg_hatched_callback
         );
-    } // end hatching each egg
+    } //  end hatching each egg
 }
 
 void hatch_eggs_anywhere(
@@ -829,7 +829,7 @@ void hatch_eggs_anywhere(
     std::function<void(uint8_t)> egg_hatched_callback
 ){
     if (!already_on_ride){
-        // At beginning, ride on Koraidon/Miradon and go off ramp:
+        //  At beginning, ride on Koraidon/Miradon and go off ramp:
         pbf_press_button(context, BUTTON_PLUS, 400ms, 800ms);
         context.wait_for_all_requests();
     }
@@ -838,18 +838,18 @@ void hatch_eggs_anywhere(
         stream.log("Hatching egg " + std::to_string(egg_idx+1) + "/" + std::to_string(num_eggs_in_party) + ".");
         stream.overlay().add_log("Hatching egg " + std::to_string(egg_idx+1) + "/" + std::to_string(num_eggs_in_party), COLOR_BLUE);
 
-        // Orient camera to look at same direction as player character
-        // This is needed because when save-load the game, the camera is reset
-        // to this location.
+        //  Orient camera to look at same direction as player character
+        //  This is needed because when save-load the game, the camera is reset
+        //  to this location.
         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
 
         context.wait_for_all_requests();
 
-        // Circular motions:
+        //  Circular motions:
         do_egg_cycle_motion(env, stream, context, nullptr, nullptr, nullptr);
 
         handle_egg_hatching(env.program_info(), stream, context, num_eggs_in_party, egg_idx, egg_hatched_callback);
-    } // end hatching each egg
+    } //  end hatching each egg
 }
 
 
@@ -858,7 +858,7 @@ void reset_position_at_zero_gate(
     VideoStream& stream, ProControllerContext& context
 ){
     stream.log("Open map and reset location to Zero Gate.");
-    // Use map to fly back to the flying spot
+    //  Use map to fly back to the flying spot
     open_map_from_overworld(info, stream, context);
 
     pbf_move_left_joystick(context, {0, -0.252}, 160ms, 400ms);

@@ -248,17 +248,17 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
             m_saved_after_fetched_eggs = false;
             m_in_critical_to_save_stage = false;
 
-            // Do one iteration of the outmost loop of egg auto:
-            // - Start at Aera Zero flying spot
-            // - Go to front area of the observation station to start picnic
-            // - Make sandwich to gain egg power
-            // - Go to picnic basket to fetch eggs
-            // - Go on ride to hatch eggs
+            //  Do one iteration of the outmost loop of egg auto:
+            //    - Start at Aera Zero flying spot
+            //    - Go to front area of the observation station to start picnic
+            //    - Make sandwich to gain egg power
+            //    - Go to picnic basket to fetch eggs
+            //    - Go on ride to hatch eggs
 
             env.update_stats();
             send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE);
 
-            // Recoverable loop to fetch eggs:
+            //  Recoverable loop to fetch eggs:
             int num_party_eggs = -1;
             while (true){
                 try{
@@ -273,10 +273,10 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
                     )){
                         throw;
                     }
-                } // end try catch
-            } // end recoverable loop to fetch eggs:
+                } //  end try catch
+            } //  end recoverable loop to fetch eggs:
 
-            // Recoverable loop to hatch eggs
+            //  Recoverable loop to hatch eggs
             bool game_already_resetted = false;
             while (true){
                 try{
@@ -291,34 +291,34 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
                     )){
                         throw;
                     }
-                    // After resetting the game, we don't know how many eggs in party
+                    //  After resetting the game, we don't know how many eggs in party
                     num_party_eggs = -1;
 
-                    // If there is no save during egg hatching, then the game is reset to before fetching eggs
-                    // So we need to break out of the recoverable hatch egg routine loop
+                    //  If there is no save during egg hatching, then the game is reset to before fetching eggs
+                    //  So we need to break out of the recoverable hatch egg routine loop
                     if (m_saved_after_fetched_eggs == false){
                         env.log("No save during egg hatching routine. After this reset, we should start the egg fetching routine now.");
                         game_already_resetted = true;
                         break;
                     }
-                } // end try catch
-            } // end recoverable loop to hatch eggs
+                } //  end try catch
+            } //  end recoverable loop to hatch eggs
 
-            // If the program can't save-reload, then we cannot reload spent sandwich ingredients
+            //  If the program can't save-reload, then we cannot reload spent sandwich ingredients
             if (AUTO_SAVING == AutoSave::NoAutoSave){
                 m_num_sandwich_spent++;
             }else if (m_saved_after_fetched_eggs){
                 env.log("Game already saved during egg hatching routine, so we cannot reset game to reset sandwich.");
-                // If we save after fetching eggs, then the save solidifies spent sandwich ingredients.
+                //  If we save after fetching eggs, then the save solidifies spent sandwich ingredients.
                 m_num_sandwich_spent++;
 
                 env.log("Saving game here so that we can reset sandwich later");
                 save_game(env, context, true);
             }else if (game_already_resetted == false){
-                // Nothing found in this iteration
+                //  Nothing found in this iteration
                 env.log("Resetting game since nothing found, saving sandwich ingredients.");
                 reset_game(env.program_info(), env.console, context);
-            }else{ // game_already_resetted == true
+            }else{ //  game_already_resetted == true
                 env.log("Game reset back to egg fetching routine.");
             }
 
@@ -333,11 +333,11 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
                 env.console.overlay().add_log("Round complete", COLOR_WHITE);
                 throw ProgramFinishedException();
             }
-            // end of one full picnic->hatch iteration
-        } // end the full egg autonomous loop
+            //  end of one full picnic->hatch iteration
+        } //  end the full egg autonomous loop
     }catch (ProgramFinishedException&){
-        // Stopped early (stop button, stop after current egg box, no box space, or max keepers).
-        // Fall through to the shared end-of-program handling below.
+        //  Stopped early (stop button, stop after current egg box, no box space, or max keepers).
+        //  Fall through to the shared end-of-program handling below.
     }
 
     env.update_stats();
@@ -345,7 +345,7 @@ void EggAutonomous::program(SingleSwitchProgramEnvironment& env, ProControllerCo
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);
 }
 
-// start at Area Zero flying spot, start picnic, make sandwich, then fetch eggs at basket.
+//  start at Area Zero flying spot, start picnic, make sandwich, then fetch eggs at basket.
 int EggAutonomous::fetch_eggs_full_routine(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     auto& stats = env.current_stats<EggAutonomous_Descriptor::Stats>();
 
@@ -355,7 +355,7 @@ int EggAutonomous::fetch_eggs_full_routine(SingleSwitchProgramEnvironment& env, 
         pbf_press_button(context, BUTTON_L, 400ms, 320ms);
         picnic_from_overworld(env.program_info(), env.console, context);
     }
-    // Now we are at picnic. We are at one end of picnic table while the egg basket is at the other end
+    //  Now we are at picnic. We are at one end of picnic table while the egg basket is at the other end
     bool can_make_sandwich = eat_egg_sandwich_at_picnic(env, env.console, context,
         EGG_SANDWICH.EGG_SANDWICH_TYPE, LANGUAGE);
     if (can_make_sandwich == false){
@@ -364,7 +364,7 @@ int EggAutonomous::fetch_eggs_full_routine(SingleSwitchProgramEnvironment& env, 
     env.current_stats<EggAutonomous_Descriptor::Stats>().m_sandwiches++;
     env.update_stats();
 
-    // move past the table and collect eggs
+    //  move past the table and collect eggs
     auto basket_check_callback = [&](size_t new_eggs){
         stats.m_fetch_attempts++;
         stats.m_eggs += new_eggs;
@@ -379,11 +379,11 @@ int EggAutonomous::fetch_eggs_full_routine(SingleSwitchProgramEnvironment& env, 
 
     leave_picnic(env.program_info(), env.console, context);
 
-    // Reset position to flying spot:
+    //  Reset position to flying spot:
     if (LOCATION == EggAutoLocation::ZeroGate){
         reset_position_to_flying_spot(env, context);
     }else{
-        //Lighthouse: We haven't moved much so just fly.
+        //  Lighthouse: We haven't moved much so just fly.
         open_map_from_overworld(env.program_info(), env.console, context);
         fly_to_overworld_from_map(env.program_info(), env.console, context);
     }
@@ -391,33 +391,33 @@ int EggAutonomous::fetch_eggs_full_routine(SingleSwitchProgramEnvironment& env, 
     return picnic_party_to_hatch_party(env, context);
 }
 
-// The routine to hatch a box of eggs after fetching.
-// When there is an error during hatching, it will throw an OperationFailedException.
-// The outmost program loop should catch this exception and recall this function to achieve error recovery, if needed.
-// When immediately called after fetching routine finishes, assumes the party is already loaded with the first column of
-// eggs and the number of eggs is provided by `num_eggs_in_party`.
-// When called after an error recovery, assumes the party is loaded with some unknown number of eggs, and `num_eggs_in_party` is -1.
+//  The routine to hatch a box of eggs after fetching.
+//  When there is an error during hatching, it will throw an OperationFailedException.
+//  The outmost program loop should catch this exception and recall this function to achieve error recovery, if needed.
+//  When immediately called after fetching routine finishes, assumes the party is already loaded with the first column of
+//  eggs and the number of eggs is provided by `num_eggs_in_party`.
+//  When called after an error recovery, assumes the party is loaded with some unknown number of eggs, and `num_eggs_in_party` is -1.
 void EggAutonomous::hatch_eggs_full_routine(SingleSwitchProgramEnvironment& env, ProControllerContext& context, int num_eggs_in_party){
     auto& stats = env.current_stats<EggAutonomous_Descriptor::Stats>();
 
-    // index of the egg column in box to be loaded next, 0-indexed
-    // starting at 1 because when hatch_eggs_full_routine() is called, the first column is already loaded to the party
+    //  index of the egg column in box to be loaded next, 0-indexed
+    //  starting at 1 because when hatch_eggs_full_routine() is called, the first column is already loaded to the party
     uint8_t next_egg_column = 1;
 
-    // Find the next egg column in the current box.
-    // Note: the box columns can be:
-    // - empty. This is due to the column loaded to party, or released in the case of AutoSaving != AfterStartAndKeep.
-    // - egg column.
-    // - hatched pokemon. This only happens in the case of AutoSaving == AfterStartAndKeep.
-    // To handle all AutoSaving cases, we cannot only use `SomethingInBoxSlotDetector` to find the column, but also need
-    // `BoxCurrentEggDetector`. 
-    // This function is called in two cases:
-    // 1. When we recover from error and don't know which column is the next egg column.
-    //    In this case, `change_view_to_stats_or_judge()` is called as part of the error recovery code before this function,
-    //    so that `BoxCurrentEggDetector` in this function can function correctly to find that the egg column.
-    // 2. When we finish processing one hatched party and want to load the next egg column.
-    //    In this case, `next_egg_column` already point to the next possible column, that cannot be hatched pokemon.
-    //    So we don't need to call egg detector and don't need to worry about setting box views.
+    //  Find the next egg column in the current box.
+    //  Note: the box columns can be:
+    //    - empty. This is due to the column loaded to party, or released in the case of AutoSaving != AfterStartAndKeep.
+    //    - egg column.
+    //    - hatched pokemon. This only happens in the case of AutoSaving == AfterStartAndKeep.
+    //  To handle all AutoSaving cases, we cannot only use `SomethingInBoxSlotDetector` to find the column, but also need
+    //  `BoxCurrentEggDetector`. 
+    //  This function is called in two cases:
+    //   1. When we recover from error and don't know which column is the next egg column.
+    //      In this case, `change_view_to_stats_or_judge()` is called as part of the error recovery code before this function,
+    //      so that `BoxCurrentEggDetector` in this function can function correctly to find that the egg column.
+    //   2. When we finish processing one hatched party and want to load the next egg column.
+    //      In this case, `next_egg_column` already point to the next possible column, that cannot be hatched pokemon.
+    //      So we don't need to call egg detector and don't need to worry about setting box views.
     auto go_to_next_egg_column = [&](bool check_eggs = false){
         SomethingInBoxSlotDetector sth_in_box_detector(COLOR_RED);
         BoxCurrentEggDetector egg_detector;
@@ -425,7 +425,7 @@ void EggAutonomous::hatch_eggs_full_routine(SingleSwitchProgramEnvironment& env,
             move_box_cursor(env.program_info(), env.console, context, BoxCursorLocation::SLOTS, HAS_CLONE_RIDE_POKEMON ? 1 : 0, next_egg_column);
             context.wait_for_all_requests();
             auto snapshot = env.console.video().snapshot();
-            // If there is an egg in slot row 0 (or 1 if using clone ride pokemon), col `col`,
+            //  If there is an egg in slot row 0 (or 1 if using clone ride pokemon), col `col`,
             if (sth_in_box_detector.detect(snapshot) && (!check_eggs || egg_detector.detect(snapshot))){
                 env.log("Found next column of eggs at col " + std::to_string(next_egg_column) + ".");
                 break;
@@ -434,16 +434,16 @@ void EggAutonomous::hatch_eggs_full_routine(SingleSwitchProgramEnvironment& env,
     };
 
     if (num_eggs_in_party < 0){
-        // detect how many eggs in party
+        //  detect how many eggs in party
         enter_box_system_from_overworld(env.program_info(), env.console, context);
 
-        context.wait_for(std::chrono::milliseconds(400)); // wait until box UI is loaded
+        context.wait_for(std::chrono::milliseconds(400)); //  wait until box UI is loaded
 
-        // Move box cursor to party lead
+        //  Move box cursor to party lead
         move_box_cursor(env.program_info(), env.console, context, BoxCursorLocation::PARTY, 0, 0);
 
-        // Change box view to stats or judge, so that `BoxCurrentEggDetector` in `go_to_next_egg_column()`
-        // works. Either view is fine here since no IVs are read, and the judge may not be unlocked in game.
+        //  Change box view to stats or judge, so that `BoxCurrentEggDetector` in `go_to_next_egg_column()`
+        //  works. Either view is fine here since no IVs are read, and the judge may not be unlocked in game.
         change_view_to_stats_or_judge(env.console, context);
 
         const uint8_t expected_non_eggs_count_in_party = HAS_CLONE_RIDE_POKEMON ? 1 : 0;
@@ -451,8 +451,8 @@ void EggAutonomous::hatch_eggs_full_routine(SingleSwitchProgramEnvironment& env,
         env.log("Read " + std::to_string(num_eggs_in_party) + " eggs.");
         env.console.overlay().add_log("Party eggs: " + std::to_string(num_eggs_in_party), COLOR_WHITE);
 
-        // Also detect what's the next egg column
-        context.wait_for(std::chrono::seconds(2)); // wait until box UI is definitely loaded
+        //  Also detect what's the next egg column
+        context.wait_for(std::chrono::seconds(2)); //  wait until box UI is definitely loaded
         env.log("Checking next egg column.");
         go_to_next_egg_column(true);
 
@@ -470,9 +470,9 @@ void EggAutonomous::hatch_eggs_full_routine(SingleSwitchProgramEnvironment& env,
         }
     };
 
-    // The loop to hatch batches of eggs.
-    // Each batch consists of at most five eggs.
-    // There are at most six batches of eggs in a box.
+    //  The loop to hatch batches of eggs.
+    //  Each batch consists of at most five eggs.
+    //  There are at most six batches of eggs in a box.
     while(true){
         save_game_if_needed();
 
@@ -511,48 +511,48 @@ void EggAutonomous::hatch_eggs_full_routine(SingleSwitchProgramEnvironment& env,
 
         enter_box_system_from_overworld(env.program_info(), env.console, context);
         
-        // Check each hatched baby whether they will be kept.
-        // If yes, move them to the keep box.
-        // Otherwise, release them or move them into box in case we will reset game later.
+        //  Check each hatched baby whether they will be kept.
+        //  If yes, move them to the keep box.
+        //  Otherwise, release them or move them into box in case we will reset game later.
         for (uint8_t i = 0; i < num_eggs_in_party; i++){
             process_one_baby(env, context, i, (uint8_t)num_eggs_in_party);
         }
 
         // If the auto save mode is AfterStartAndKeep, which allows resetting the game in case no eggs in the box are kept,
-        // then we can save the time of releasing hatched pokemon in case we will reset the game later.
-        // So here we place the hatched pokemon back to the box
+        //  then we can save the time of releasing hatched pokemon in case we will reset the game later.
+        //  So here we place the hatched pokemon back to the box
         if (AUTO_SAVING == AutoSave::AfterStartAndKeep){
-            // move party back into the box
+            //  move party back into the box
             env.log("Unload party in case we will reset game later to save releasing time.");
             unload_one_column_from_party(env, env.console, context, NOTIFICATION_ERROR_RECOVERABLE, next_egg_column-1, HAS_CLONE_RIDE_POKEMON);
         }
 
-        // Get the next egg column
+        //  Get the next egg column
         go_to_next_egg_column();
 
         if (next_egg_column < 6){
             load_one_column_to_party(env, env.console, context, NOTIFICATION_ERROR_RECOVERABLE, next_egg_column, HAS_CLONE_RIDE_POKEMON);
-            // Move cursor to party lead so that we can examine rest of party to detect eggs.
+            //  Move cursor to party lead so that we can examine rest of party to detect eggs.
             move_box_cursor(env.program_info(), env.console, context, BoxCursorLocation::PARTY, 0, 0);
 
             uint8_t expected_non_eggs_count_in_party = HAS_CLONE_RIDE_POKEMON ? 1 : 0;
             num_eggs_in_party = check_non_eggs_count_in_party(env.program_info(), env.console, context, expected_non_eggs_count_in_party);
         }else{
-            // no more eggs to hatch in box
+            //  no more eggs to hatch in box
 
             if (AUTO_SAVING == AutoSave::AfterStartAndKeep){
-                // Check if we will reset game:
-                // We reset game if the auto save mode is AfterStartAndKeep and we have no pokemon kept during hatching this box
-                // m_in_critical_to_save_stage: whether we need to save the game for the current batch of eggs
-                // m_saved_after_fetched_eggs: whether we have saved the game already for a past batch of eggs in this box
+                //  Check if we will reset game:
+                //  We reset game if the auto save mode is AfterStartAndKeep and we have no pokemon kept during hatching this box
+                //  m_in_critical_to_save_stage: whether we need to save the game for the current batch of eggs
+                //  m_saved_after_fetched_eggs: whether we have saved the game already for a past batch of eggs in this box
                 if (m_in_critical_to_save_stage == false && m_saved_after_fetched_eggs == false){
-                    // Yes, we will reset game
-                    // So exit this loop early here
+                    //  Yes, we will reset game
+                    //  So exit this loop early here
                     env.log("Early exit of egg hatching routine to reset game.");
                     return;
                 }
 
-                // release the hatched pokemon in box
+                //  release the hatched pokemon in box
                 size_t local_errors = 0;
                 release_box(
                     env.program_info(), env.console, context, local_errors,
@@ -560,42 +560,42 @@ void EggAutonomous::hatch_eggs_full_routine(SingleSwitchProgramEnvironment& env,
                 );
             }
 
-            // change to fetching mode:
+            //  change to fetching mode:
             env.log("Replace party with picnic team");
             env.console.overlay().add_log("Change to picnic pokemon", COLOR_WHITE);
 
-            // Move to left box
+            //  Move to left box
             move_to_left_box(context);
 
-            // Swap the party lead, the flame body pokemon with the stored first fetching pokemon
+            //  Swap the party lead, the flame body pokemon with the stored first fetching pokemon
             swap_two_box_slots(env.program_info(), env.console, context,
                 BoxCursorLocation::PARTY, 0, 0,
                 BoxCursorLocation::SLOTS, 0, 0);
 
-            // Load rest of the fetching pokemon to party
+            //  Load rest of the fetching pokemon to party
             load_one_column_to_party(env, env.console, context, NOTIFICATION_ERROR_RECOVERABLE, 1, HAS_CLONE_RIDE_POKEMON);
 
-            // Move back to middle box
+            //  Move back to middle box
             move_to_right_box(context);
         }
 
         leave_box_system_to_overworld(env.program_info(), env.console, context);
 
-        if (next_egg_column == 6){ // no more eggs to hatch
-            break; // break egg batch loop. This is the only place to break out of the loop
+        if (next_egg_column == 6){ //  no more eggs to hatch
+            break; //  break egg batch loop. This is the only place to break out of the loop
         }
         next_egg_column++;
-    } // end egg batch loop
+    } //  end egg batch loop
 
     save_game_if_needed();
 }
 
-// While in box system and the current box is egg box, process one baby pokemon in party
-// Return true if the program finds a pokemon to keep
+//  While in box system and the current box is egg box, process one baby pokemon in party
+//  Return true if the program finds a pokemon to keep
 void EggAutonomous::process_one_baby(SingleSwitchProgramEnvironment& env, ProControllerContext& context, uint8_t egg_index, uint8_t num_eggs_in_party){
     auto& stats = env.current_stats<EggAutonomous_Descriptor::Stats>();
 
-    // Check each pokemon from bottom to top. In this way we can reliably detect end of releasing the pokemon.
+    //  Check each pokemon from bottom to top. In this way we can reliably detect end of releasing the pokemon.
     uint8_t party_row = num_eggs_in_party - egg_index + (HAS_CLONE_RIDE_POKEMON ? 1 : 0);
     context.wait_for_all_requests();
     move_box_cursor(env.program_info(), env.console, context, BoxCursorLocation::PARTY, party_row, 0);
@@ -664,18 +664,18 @@ void EggAutonomous::process_one_baby(SingleSwitchProgramEnvironment& env, ProCon
     case StatsHuntAction::Discard:
         default:
             // If the auto save mode is AfterStartAndKeep, which allows resetting the game in case no eggs in the box are kept,
-            // then we can save the time of releasing hatched pokemon in case we will reset the game later.
-            // Otherwise, release the pokemon now.
+            //  then we can save the time of releasing hatched pokemon in case we will reset the game later.
+            //  Otherwise, release the pokemon now.
             if (AUTO_SAVING != AutoSave::AfterStartAndKeep){
                 size_t local_errors = 0;
                 release_one_pokemon(env.program_info(), env.console, context, local_errors);
             }
             break;
-    } // end switch EggHatchAction
+    } //  end switch EggHatchAction
 }
 
-// From the egg box, move to the kept box, drop the pokemon to an empty spot in the box, move back to the egg box.
-// Return false if it does not find an empty spot.
+//  From the egg box, move to the kept box, drop the pokemon to an empty spot in the box, move back to the egg box.
+//  Return false if it does not find an empty spot.
 bool EggAutonomous::move_pokemon_to_keep(SingleSwitchProgramEnvironment& env, ProControllerContext& context, uint8_t pokemon_row_in_party){
     SomethingInBoxSlotDetector sth_in_box_detector(COLOR_RED);
     const size_t keep_box_location = KEEP_BOX_LOCATION.current_value();
@@ -692,15 +692,15 @@ bool EggAutonomous::move_pokemon_to_keep(SingleSwitchProgramEnvironment& env, Pr
         for (uint8_t col = col_start; col < 6; col++){
             move_box_cursor(env.program_info(), env.console, context, BoxCursorLocation::SLOTS, row, col);
             context.wait_for_all_requests();
-            // If no pokemon in the slot:
+            //  If no pokemon in the slot:
             if (!sth_in_box_detector.detect(env.console.video().snapshot())){
 
-                // Move the to-keep pokemon in party to the empty slot.
+                //  Move the to-keep pokemon in party to the empty slot.
                 swap_two_box_slots(env.program_info(), env.console, context,
                     BoxCursorLocation::PARTY, pokemon_row_in_party, 0,
                     BoxCursorLocation::SLOTS, row, col);
 
-                // Move back to middle box
+                //  Move back to middle box
                 if (keep_box_location == 0){
                     move_to_right_box(context);
                 }else{
@@ -715,43 +715,43 @@ bool EggAutonomous::move_pokemon_to_keep(SingleSwitchProgramEnvironment& env, Pr
 }
 
 void EggAutonomous::reset_position_to_flying_spot(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    // Use map to fly back to the flying spot
+    //  Use map to fly back to the flying spot
     open_map_from_overworld(env.program_info(), env.console, context);
     if (LOCATION == EggAutoLocation::ZeroGate){
         pbf_move_left_joystick(context, {0, -0.252}, 160ms, 400ms);
-    }else{ //lighthouse
+    }else{ //  lighthouse
         pbf_move_left_joystick(context, {+0.016, +1}, 150ms, 50ms);
         pbf_press_button(context, BUTTON_ZL, 320ms, 800ms);
     }
     fly_to_overworld_from_map(env.program_info(), env.console, context);
 }
 
-// From overworld, change pokemon party from the one used for getting eggs, to the one used for hatching
-// The new party will be one flame body pokemon as lead, and some eggs.
-// Function returns how many eggs are in the party
+//  From overworld, change pokemon party from the one used for getting eggs, to the one used for hatching
+//  The new party will be one flame body pokemon as lead, and some eggs.
+//  Function returns how many eggs are in the party
 int EggAutonomous::picnic_party_to_hatch_party(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     env.console.overlay().add_log("Change to hatching", COLOR_WHITE);
-    // change pokemon party from used for fetching eggs in picnic, to hatching on your ride.
+    //  change pokemon party from used for fetching eggs in picnic, to hatching on your ride.
 
     enter_box_system_from_overworld(env.program_info(), env.console, context);
 
-    // Move to left box
+    //  Move to left box
     move_to_left_box(context);
 
-    // Swap the stored the flame body pokemon with the stored first fetching pokemon
+    //  Swap the stored the flame body pokemon with the stored first fetching pokemon
     swap_two_box_slots(env.program_info(), env.console, context,
         BoxCursorLocation::SLOTS, 0, 0,
         BoxCursorLocation::PARTY, 0, 0);
 
-    // Unload rest of party to the 2nd column (col 1) in box
+    //  Unload rest of party to the 2nd column (col 1) in box
     unload_one_column_from_party(env, env.console, context, NOTIFICATION_ERROR_RECOVERABLE, 1, HAS_CLONE_RIDE_POKEMON);
 
-    // Move to middle box
+    //  Move to middle box
     move_to_right_box(context);
 
-    // Load first egg column to party
+    //  Load first egg column to party
     load_one_column_to_party(env, env.console, context, NOTIFICATION_ERROR_RECOVERABLE, 0, HAS_CLONE_RIDE_POKEMON);
-    // Move cursor to party lead so that we can examine rest of party to detect eggs.
+    //  Move cursor to party lead so that we can examine rest of party to detect eggs.
     move_box_cursor(env.program_info(), env.console, context, BoxCursorLocation::PARTY, 0, 0);
 
     uint8_t expected_non_eggs_count_in_party = HAS_CLONE_RIDE_POKEMON ? 1 : 0;
@@ -772,7 +772,7 @@ void EggAutonomous::save_game(SingleSwitchProgramEnvironment& env, ProController
         }
     }catch (OperationFailedExceptionWithScreenshot& e){
         // To be safe: avoid interrupting or corrupting game saving,
-        // make game saving non error recoverable
+        //  make game saving non error recoverable
         throw FatalProgramException(e.error_report_mode(), e.message(), e.video_stream(), e.screenshot());
     }
 }
@@ -809,7 +809,7 @@ bool EggAutonomous::handle_recoverable_error(
     env.update_stats();
 
     if (SAVE_DEBUG_VIDEO){
-        // Take a video to give more context for debugging
+        //  Take a video to give more context for debugging
         pbf_press_button(context, BUTTON_CAPTURE, 2000ms, 2000ms);
         context.wait_for_all_requests();
     }
@@ -819,10 +819,10 @@ bool EggAutonomous::handle_recoverable_error(
     }
 
     if (AUTO_SAVING == AutoSave::AfterStartAndKeep && m_in_critical_to_save_stage){
-        // We have found a pokemon to keep, but before we can save the game to protect the pokemon, an error occurred.
-        // To not lose the pokemon, don't reset.
-        // Note: if AUTO_SAVING == AutoSave::EveryBatch, then we don't need to care about this critical stage, because
-        // in this auto saving mode, every batch of eggs have been saved beforehand.
+        //  We have found a pokemon to keep, but before we can save the game to protect the pokemon, an error occurred.
+        //  To not lose the pokemon, don't reset.
+        //  Note: if AUTO_SAVING == AutoSave::EveryBatch, then we don't need to care about this critical stage, because
+        //  in this auto saving mode, every batch of eggs have been saved beforehand.
         env.log("Found an error before we can save the game to protect the newly kept pokemon.", COLOR_RED);
         env.log("Don't reset game to protect it.", COLOR_RED);
         return true;

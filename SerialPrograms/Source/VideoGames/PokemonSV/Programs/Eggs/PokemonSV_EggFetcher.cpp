@@ -100,7 +100,7 @@ void EggFetcher::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE);
 
             picnic_at_zero_gate(env.program_info(), env.console, context);
-            // Now we are at picnic. We are at one end of picnic table while the egg basket is at the other end
+            //  Now we are at picnic. We are at one end of picnic table while the egg basket is at the other end
 
 #if 1
             bool can_make_sandwich = eat_egg_sandwich_at_picnic(env, env.console, context,
@@ -112,7 +112,7 @@ void EggFetcher::program(SingleSwitchProgramEnvironment& env, ProControllerConte
             stats.m_sandwiches++;
             env.update_stats();
 
-            // move past the table and collect eggs
+            //  move past the table and collect eggs
             auto basket_check_callback = [&](size_t new_eggs){
                 stats.m_attempts++;
                 stats.m_eggs += new_eggs;
@@ -131,7 +131,7 @@ void EggFetcher::program(SingleSwitchProgramEnvironment& env, ProControllerConte
 
             leave_picnic(env.program_info(), env.console, context);
             
-            // Reset position to flying spot:
+            //  Reset position to flying spot:
             reset_position_at_zero_gate(env.program_info(), env.console, context);
 
             if (num_eggs_collected >= EGGS_TO_FETCH){

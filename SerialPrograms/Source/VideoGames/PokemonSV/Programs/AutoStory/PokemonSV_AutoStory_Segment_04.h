@@ -34,8 +34,8 @@ public:
     virtual void run_checkpoint(SingleSwitchProgramEnvironment& env, ProControllerContext& context, AutoStoryOptions options, AutoStoryStats& stats) const override;
 };
 
-// start: Moved to cliff. Heard mystery cry. Standing in front of Nemona near the cliff.
-// end: Rescued Koraidon/Miraidon and escaped from the Houndoom Cave. Standing next to Koraidon/Miraidon just outside the cave exit.
+//  start: Moved to cliff. Heard mystery cry. Standing in front of Nemona near the cliff.
+//  end: Rescued Koraidon/Miraidon and escaped from the Houndoom Cave. Standing next to Koraidon/Miraidon just outside the cave exit.
 void checkpoint_08(
     SingleSwitchProgramEnvironment& env,
     ProControllerContext& context,

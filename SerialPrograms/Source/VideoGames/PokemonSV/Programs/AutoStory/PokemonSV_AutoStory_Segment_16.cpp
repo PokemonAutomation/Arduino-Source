@@ -105,12 +105,12 @@ void checkpoint_35(
 
         direction.change_direction(env.program_info(), env.console, context, 3.771252);
         get_on_ride(env.program_info(), env.console, context);
-        // walk towards elevator
+        //  walk towards elevator
         pbf_move_left_joystick(context, {0, +1}, 5600ms, 800ms);
-        // jump to ensure you get on elevator
+        //  jump to ensure you get on elevator
         pbf_controller_state(context, BUTTON_B, DPAD_NONE, {0, +1}, {0, 0}, 1600ms);
         pbf_wait(context, 3000ms);
-        // wait for overworld to reappear after stepping off elevator
+        //  wait for overworld to reappear after stepping off elevator
         wait_for_overworld(env.program_info(), env.console, context, 30);
 
         pbf_move_left_joystick(context, {0, +1}, 960ms, 800ms);
@@ -135,22 +135,22 @@ void checkpoint_36(
     [&](size_t attempt_number){         
         context.wait_for_all_requests();
 
-        // At this startpoint, no Pokemon show up on minimap/map
+        //  At this startpoint, no Pokemon show up on minimap/map
 
-        // fly from Cascarrafa Gym to Cascarrafa North Pokecenter
+        //  fly from Cascarrafa Gym to Cascarrafa North Pokecenter
         move_cursor_towards_flypoint_and_go_there(env.program_info(), env.console, context, {ZoomChange::ZOOM_IN, -0.219, +1, 640ms});
 
-        // section 1
-        // warning: can't reliably set the marker when in Cascarrafa, possibly due to too many NPCs. worse when sandstorm is up.
-        // what happens is that the program doesn't reliably push the cursor as much as it should
+        //  section 1
+        //  warning: can't reliably set the marker when in Cascarrafa, possibly due to too many NPCs. worse when sandstorm is up.
+        //  what happens is that the program doesn't reliably push the cursor as much as it should
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, -0.055, 3280ms);
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_DIALOG, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 60, 20, false);
-        // talk to Arven over phone
+        //  talk to Arven over phone
         mash_button_till_overworld(env.console, context, BUTTON_A, 360);
 
-        // section 2
+        //  section 2
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 640ms},
@@ -160,7 +160,7 @@ void checkpoint_36(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 60, 20, false);
 
-        // section 3
+        //  section 3
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 320ms},
@@ -170,10 +170,10 @@ void checkpoint_36(
             NavigationStopCondition::STOP_DIALOG, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 30, 10, false);
         
-        // cutscene with Kofu looking at flowers
+        //  cutscene with Kofu looking at flowers
         mash_button_till_overworld(env.console, context, BUTTON_A, 360);            
 
-        // section 4. set marker to pokecenter
+        //  section 4. set marker to pokecenter
         realign_player_from_landmark(
             env.program_info(), env.console, context, 
             {ZoomChange::KEEP_ZOOM, -1, +1, 0ms},
@@ -183,7 +183,7 @@ void checkpoint_36(
             NavigationStopCondition::STOP_MARKER, NavigationMovementMode::DIRECTIONAL_ONLY, 
             0, +1, 20, 10, false);   
 
-        // section 5. set marker past pokecenter
+        //  section 5. set marker past pokecenter
         realign_player(env.program_info(), env.console, context, PlayerRealignMode::REALIGN_NEW_MARKER, -1, +0.219, 240ms);
         overworld_navigation(env.program_info(), env.console, context, 
             NavigationStopCondition::STOP_TIME, NavigationMovementMode::DIRECTIONAL_ONLY, 

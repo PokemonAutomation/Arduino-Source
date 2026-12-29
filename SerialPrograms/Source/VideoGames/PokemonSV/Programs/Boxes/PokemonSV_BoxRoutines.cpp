@@ -133,7 +133,7 @@ void change_view_to_judge(
 
 
 // Moving to left/right box is blind sequence. To prevent game dropping button inputs,
-// press the button longer.
+//  press the button longer.
 void move_to_left_box(ProControllerContext& context){
     pbf_press_button(context, BUTTON_L, 480ms, 800ms);
 }
@@ -143,18 +143,18 @@ void move_to_right_box(ProControllerContext& context){
 
 namespace{
 
-// In box system, when using button Minus or button Y, it will enter a mode for box selection and holding pokemon.
-// The function detects the existence of button symbol in the bottom row of the screen to make
-// sure the mode is entered or left.
-// If `enter_mode` is true, the program will assume it is not in the mode, and enter the mode by calling
-// `button_operation()` repeatedly until the mode is observed.
-// If `enter_mode` is false, the program will assume it is in the mode, and leave the mode by calling
-// `button_operation()` repeatedly until it confirms to have left the mode.
+//  In box system, when using button Minus or button Y, it will enter a mode for box selection and holding pokemon.
+//  The function detects the existence of button symbol in the bottom row of the screen to make
+//  sure the mode is entered or left.
+//  If `enter_mode` is true, the program will assume it is not in the mode, and enter the mode by calling
+//  `button_operation()` repeatedly until the mode is observed.
+//  If `enter_mode` is false, the program will assume it is in the mode, and leave the mode by calling
+//  `button_operation()` repeatedly until it confirms to have left the mode.
 void change_held_mode(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context,
     std::function<void()> button_operation, bool enter_mode,
     const char* time_out_error_name, const char* time_out_error_message)
 {
-    // First attempt to change mode
+    //  First attempt to change mode
     button_operation();
 
     WallClock start = current_time();
@@ -174,22 +174,22 @@ void change_held_mode(const ProgramInfo& info, VideoStream& stream, ProControlle
             button_operation();
             continue;
         }
-        // Cannot detect box selection mode after 10 secs
+        //  Cannot detect box selection mode after 10 secs
         dump_image_and_throw_recoverable_exception(
             info, stream, "NoStateBoxSelectionMode", "Cannot determine box selection mode for 10 seconds."
         );
     }
 }
 
-} // anonymous namespace
+} //  anonymous namespace
 
-// Use box selection mode to hold one column of pokemon.
-// Use visual feedback to ensure button Minus is pressed to turn on box selection mode/
-// But no feedback on the button A press to make sure the selection is complete.
+//  Use box selection mode to hold one column of pokemon.
+//  Use visual feedback to ensure button Minus is pressed to turn on box selection mode/
+//  But no feedback on the button A press to make sure the selection is complete.
 void hold_one_column(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
     context.wait_for_all_requests();
     stream.log("Holding one column.");
-    // Press Minus to draw selection box
+    //  Press Minus to draw selection box
     const bool to_enter_selection = true;
     change_held_mode(
         info, stream, context,
@@ -198,21 +198,21 @@ void hold_one_column(const ProgramInfo& info, VideoStream& stream, ProController
         "TimeoutHoldingColumn", "Failed to enter box selection mode after 1 minute of Button Minus pressing."
     );
 
-    // Select rest of the party
-    // Press down multiple times to make sure we select full party in case the game drops some presses
+    //  Select rest of the party
+    //  Press down multiple times to make sure we select full party in case the game drops some presses
     for (int i = 0; i < 15; i++){
         ssf_press_dpad(context, DPAD_DOWN, 32ms);
         ssf_press_left_joystick(context, {0, -1}, 32ms, 40ms, 24ms);
     }
-    // Hold rest of the party
+    //  Hold rest of the party
     pbf_wait(context, 480ms);
-    // We cannot detect whether this Button A will be dropped or not.
-    // So we have to go blind here.
+    //  We cannot detect whether this Button A will be dropped or not.
+    //  So we have to go blind here.
     pbf_press_button(context, BUTTON_A, 400ms, 320ms);
     context.wait_for_all_requests();
 }
 
-// Assuming already holding one or more pokemon, press A to drop them.
+//  Assuming already holding one or more pokemon, press A to drop them.
 void drop_held_pokemon(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
     context.wait_for_all_requests();
     stream.log("Drop held pokemon.");
@@ -225,7 +225,7 @@ void drop_held_pokemon(const ProgramInfo& info, VideoStream& stream, ProControll
     );
 }
 
-// Assuming already holding one or more pokemon, press B to cancel the holding.
+//  Assuming already holding one or more pokemon, press B to cancel the holding.
 void cancel_held_pokemon(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
     context.wait_for_all_requests();
     stream.log("Cancel pokemon holding.");
@@ -238,7 +238,7 @@ void cancel_held_pokemon(const ProgramInfo& info, VideoStream& stream, ProContro
     );
 }
 
-// Assuming the current slot is not empty, press button Y to hold the current pokemon
+//  Assuming the current slot is not empty, press button Y to hold the current pokemon
 void press_y_to_hold_pokemon(const ProgramInfo& info, VideoStream& stream, ProControllerContext& context){
     context.wait_for_all_requests();
     stream.log("Press button Y to hold pokemon for swapping.");
@@ -281,11 +281,11 @@ void load_one_column_to_party(
 
     size_t fail_count = 0;
     while (true){
-        // Move cursor to the target column
+        //  Move cursor to the target column
         move_box_cursor(env.program_info(), stream, context, BoxCursorLocation::SLOTS, has_clone_ride_pokemon ? 1 : 0, column_index);
         hold_one_column(env.program_info(), stream, context);
         try{
-            // Move the held column to party
+            //  Move the held column to party
             move_box_cursor(env.program_info(), stream, context, BoxCursorLocation::PARTY, has_clone_ride_pokemon ? 2 : 1, 0);
         }catch (OperationFailedExceptionWithScreenshot& e){
             e.send_recoverable_error_notif_and_telemetry_report(env, notification);
@@ -297,16 +297,16 @@ void load_one_column_to_party(
                 );
             }
             stream.log("Failed to move column around. Cancelling box selection and try again.");
-            // Cannot move column to party. It could be that the game dropped the button A press that is expected to finish
-            // the column selection.
-            // We can press B to back out and try again.
+            //  Cannot move column to party. It could be that the game dropped the button A press that is expected to finish
+            //  the column selection.
+            //  We can press B to back out and try again.
             cancel_held_pokemon(env.program_info(), stream, context);
             continue;
         }
         break;
     }
 
-    // Drop the column to party
+    //  Drop the column to party
     drop_held_pokemon(env.program_info(), stream, context);
 
     context.wait_for_all_requests();
@@ -324,12 +324,12 @@ void unload_one_column_from_party(
 
     size_t fail_count = 0;
     while (true){
-        // Move cursor to party column
+        //  Move cursor to party column
         move_box_cursor(env.program_info(), stream, context, BoxCursorLocation::PARTY, has_clone_ride_pokemon ? 2 : 1, 0);
         hold_one_column(env.program_info(), stream, context);
 
         try{
-            // Move the held column to target
+            //  Move the held column to target
             move_box_cursor(env.program_info(), stream, context, BoxCursorLocation::SLOTS, has_clone_ride_pokemon ? 1 : 0, column_index);
         }catch (OperationFailedExceptionWithScreenshot& e){
             e.send_recoverable_error_notif_and_telemetry_report(env, notification);
@@ -341,15 +341,15 @@ void unload_one_column_from_party(
                 );
             }
             stream.log("Failed to move column around. Cancelling box selection and try again.");
-            // Cannot move column to party. It could be that the game dropped the button A press that is expected to finish
-            // the column selection.
-            // We can press B to back out and try again.
+            //  Cannot move column to party. It could be that the game dropped the button A press that is expected to finish
+            //  the column selection.
+            //  We can press B to back out and try again.
             cancel_held_pokemon(env.program_info(), stream, context);
             continue;
         }
         break;
     }
-    // Drop the column
+    //  Drop the column
     drop_held_pokemon(env.program_info(), stream, context);
 
     context.wait_for_all_requests();

@@ -67,9 +67,9 @@ private:
     EventNotificationsOption NOTIFICATIONS;
 };
 
-//Detect emotion and press the right button
-//151 emotions + pauses but the game is inconsistent and sometimes displays an emotion during the transitions
-//Note: can hit the wrong emotion and then the right one right after, as long as its before the timer
+//  Detect emotion and press the right button
+//  151 emotions + pauses but the game is inconsistent and sometimes displays an emotion during the transitions
+//  Note: can hit the wrong emotion and then the right one right after, as long as its before the timer
 void run_esp_training(SingleSwitchProgramEnvironment& env, ProControllerContext& context, ESPTrainingStats& stats);
 
 }

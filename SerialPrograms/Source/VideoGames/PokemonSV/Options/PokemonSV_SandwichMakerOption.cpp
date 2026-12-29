@@ -467,17 +467,17 @@ void SandwichMakerOption::on_config_value_changed(void* object){
         HERBA_ONE.set_visibility(ConfigOptionState::HIDDEN);
         HERBA_TWO.set_visibility(ConfigOptionState::HIDDEN);
         HERB_INCOMPATIBILITY_WARNING.set_visibility(ConfigOptionState::HIDDEN);
-        TYPE.set_visibility(ConfigOptionState::HIDDEN); //to prevent the options moving around
+        TYPE.set_visibility(ConfigOptionState::HIDDEN); //  to prevent the options moving around
         PARADOX.set_visibility(ConfigOptionState::HIDDEN);
         SANDWICH_INGREDIENTS.set_visibility(ConfigOptionState::ENABLED);
     }else if (BASE_RECIPE == BaseRecipe::non_shiny){
         HERBA_ONE.set_visibility(ConfigOptionState::HIDDEN);
         HERBA_TWO.set_visibility(ConfigOptionState::HIDDEN);
         HERB_INCOMPATIBILITY_WARNING.set_visibility(ConfigOptionState::HIDDEN);
-        TYPE.set_visibility(ConfigOptionState::HIDDEN); //to prevent the options moving around
+        TYPE.set_visibility(ConfigOptionState::HIDDEN); //  to prevent the options moving around
         PARADOX.set_visibility(ConfigOptionState::HIDDEN);
         SANDWICH_INGREDIENTS.set_visibility(ConfigOptionState::HIDDEN);
-    }else if (two_herba_required(BASE_RECIPE)){ //shiny, huge, tiny
+    }else if (two_herba_required(BASE_RECIPE)){ //  shiny, huge, tiny
         HERBA_ONE.set_visibility(ConfigOptionState::ENABLED);
         HERBA_TWO.set_visibility(ConfigOptionState::ENABLED);
         SANDWICH_INGREDIENTS.set_visibility(ConfigOptionState::HIDDEN);
@@ -498,7 +498,7 @@ void SandwichMakerOption::on_config_value_changed(void* object){
         }
         TYPE.set_visibility(ConfigOptionState::ENABLED);
         PARADOX.set_visibility(ConfigOptionState::HIDDEN);
-    }else{ //other
+    }else{ //  other
         HERBA_ONE.set_visibility(ConfigOptionState::HIDDEN);
         HERBA_TWO.set_visibility(ConfigOptionState::HIDDEN);
         TYPE.set_visibility(ConfigOptionState::HIDDEN);

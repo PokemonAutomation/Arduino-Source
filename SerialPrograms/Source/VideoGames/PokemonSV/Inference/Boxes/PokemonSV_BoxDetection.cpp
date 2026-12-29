@@ -300,7 +300,7 @@ void BoxDetector::move_cursor(
                     for (uint8_t r = row; r < current.second.row; r++){
                         pbf_press_dpad(context, DPAD_UP, 160ms, 240ms);
                     }
-                }else{ // row >= current.second.row
+                }else{ //  row >= current.second.row
                     for (uint8_t r = current.second.row; r < row; r++){
                         pbf_press_dpad(context, DPAD_DOWN, 160ms, 240ms);
                     }
@@ -379,7 +379,7 @@ void BoxEmptyPartyWatcher::make_overlays(VideoOverlaySet& items) const{
 bool BoxEmptyPartyWatcher::process_frame(const ImageViewRGB32& frame, WallClock timestamp){
     bool all_certain = true;
     for (int i = 0; i < 5; i++){
-        // Return true if it is sure that the slot is empty or not
+        //  Return true if it is sure that the slot is empty or not
         const bool empty_certain = m_empty_watchers[i].process_frame(frame, timestamp);
 
         if (!empty_certain){
@@ -401,7 +401,7 @@ uint8_t BoxEmptyPartyWatcher::num_empty_slots_found() const{
 
 namespace{
     ImageFloatBox BOTTOM_BUTTON_Y_BOX{0.391, 0.939, 0.400, 0.047};
-} // anonymous namespace
+} //  anonymous namespace
 
 BoxBottomButtonYDetector::BoxBottomButtonYDetector(Color color)
     : WhiteButtonDetector(color, WhiteButton::ButtonY, BOTTOM_BUTTON_Y_BOX)
@@ -425,7 +425,7 @@ bool BoxSelectionBoxModeWatcher::process_frame(const ImageViewRGB32& frame, Wall
 }
 
 bool BoxSelectionBoxModeWatcher::in_box_selection_mode() const{
-    // If we have button Y detected, then we are NOT in box selection mode
+    //  If we have button Y detected, then we are NOT in box selection mode
     return !button_y_watcher.consistent_result();
 }
 
