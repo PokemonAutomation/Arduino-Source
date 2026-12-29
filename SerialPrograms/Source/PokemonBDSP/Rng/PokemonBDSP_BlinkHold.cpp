@@ -132,7 +132,11 @@ static ReanchorResult reanchor_absolute(
 
     std::string note = "Re-anchored at advance " + std::to_string(clock.anchor_advance)
         + ", " + tostr_fixed(drift_seconds, 3) + "s off the previous estimate.";
-    logger.log(note, std::abs(drift_seconds) >= 0.1 ? COLOR_ORANGE : COLOR_BLUE);
+    if (std::abs(drift_seconds) >= 0.1){
+        logger.warning(note);
+    }else{
+        logger.info(note, COLOR_BLUE);
+    }
     return ReanchorResult::Anchored;
 }
 
@@ -270,7 +274,7 @@ HoldResult hold_and_reanchor(
                 break;
             case ReanchorResult::Mismatch:
                 if (!mismatched){
-                    env.log("The newest blinks don't fit the clock. Checking whether the state moved.", COLOR_ORANGE);
+                    env.log_warning("The newest blinks don't fit the clock. Checking whether the state moved.");
                 }
                 mismatched = true;
                 break;
@@ -281,8 +285,7 @@ HoldResult hold_and_reanchor(
                 if (!find_moved_state(recovery, streams, origin, config, found) || found.shift == 0){
                     have_pending = false;
                 }else if (!have_pending || found.shift != pending.shift){
-                    env.log("The state may have moved by " + std::to_string(found.shift) + " advance(s).",
-                        COLOR_ORANGE);
+                    env.log_warning("The state may have moved by " + std::to_string(found.shift) + " advance(s).");
                     have_pending = true;
                     pending = found;
                 }else if (found.newest - pending.newest > 500ms){
@@ -290,7 +293,7 @@ HoldResult hold_and_reanchor(
                     HoldResult result;
                     result.outcome = HoldOutcome::StateMoved;
                     result.new_base = apply_moved_state(recovery, found);
-                    env.log("The state moved by " + std::to_string(found.shift) + " advance(s).", COLOR_ORANGE);
+                    env.log_warning("The state moved by " + std::to_string(found.shift) + " advance(s).");
                     return result;
                 }
             }
@@ -311,7 +314,7 @@ HoldResult hold_and_reanchor(
 
         HoldResult result;
         if (mismatched){
-            env.log("The newest blinks still don't fit the clock. Using the last good re-anchor.", COLOR_ORANGE);
+            env.log_warning("The newest blinks still don't fit the clock. Using the last good re-anchor.");
             result.outcome = HoldOutcome::ReadyUnconfirmed;
         }
         return result;

@@ -111,7 +111,7 @@ BdspGender SummaryReader::read_gender(Logger& logger, const ImageViewRGB32& fram
             }
         }
     }
-    logger.log("Gender symbol: " + std::to_string(blue_pixels) + " blue pixels, "
+    logger.debug("Gender symbol: " + std::to_string(blue_pixels) + " blue pixels, "
         + std::to_string(red_pixels) + " red.");
     if (blue_pixels == 0 && red_pixels == 0){
         return BdspGender::Genderless;
@@ -192,10 +192,10 @@ int16_t SummaryReader::read_hp_total(Logger& logger, const ImageViewRGB32& frame
     }
     int total = hp_total_from_digits(digits);
     if (total < 0){
-        logger.log("HP read as \"" + digits + "\", which could be more than one total.");
+        logger.warning("HP read as \"" + digits + "\", which could be more than one total.");
         return -1;
     }
-    logger.log("HP read as \"" + digits + "\", taking " + std::to_string(total)
+    logger.debug("HP read as \"" + digits + "\", taking " + std::to_string(total)
         + " as the total.");
     //  The lowest HP can be is 11, at level 1.
     if (total < 11 || total > 999){
@@ -241,7 +241,7 @@ bool SummaryReader::read_shiny(Logger& logger, const ImageViewRGB32& frame, bool
     }
     double red_share = (double)red_pixels / total;
     double white_share = (double)white_pixels / total;
-    logger.log("Shiny sparkle: " + std::to_string(red_pixels) + " red pixels and "
+    logger.debug("Shiny sparkle: " + std::to_string(red_pixels) + " red pixels and "
         + std::to_string(white_pixels) + " white, of " + std::to_string(total) + ".");
 
     //  The sparkle sits on a white row, and moves right if there is no origin mark next to it.

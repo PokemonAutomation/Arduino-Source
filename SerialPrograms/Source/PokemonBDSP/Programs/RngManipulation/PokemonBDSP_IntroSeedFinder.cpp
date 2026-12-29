@@ -92,13 +92,12 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
 
     double fps = env.console.video().fps_source();
     if (0 < fps && fps < 25){
-        env.log("Capture is at " + tostr_default(fps) + " fps, which may be too slow to time the blinks.",
-            COLOR_ORANGE);
+        env.log_warning("Capture is at " + tostr_default(fps) + " fps, which may be too slow to time the blinks.");
     }
 
     BdspEyeTemplate munchlax = MUNCHLAX_EYE;
 
-    env.log("Recording Munchlax's open eye.");
+    env.log_info("Recording Munchlax's open eye.");
     EyeCaptureResult captured = record_eye_templates(
         env.logger(), env.console.video(), static_cast<CancellableScope&>(context), {munchlax}
     );
@@ -119,7 +118,7 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
     InferenceSession session(subcontext, env.console, callbacks);
 
     size_t expected = recommended_pokemon_blink_count(TOLERANCE_SECONDS);
-    env.log("Watching Munchlax blink.");
+    env.log_info("Watching Munchlax blink.");
 
     //  how many blinks are needed comes down to luck
     WallClock deadline = current_time() + 1500s;
@@ -159,7 +158,7 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
                 COLLECTION_DISPLAY.set_note("Determining blink threshold...");
                 continue;
             }
-            env.log("Blink threshold: " + tostr_fixed(threshold, 3) + ".");
+            env.log_debug("Blink threshold: " + tostr_fixed(threshold, 3) + ".");
         }
         std::vector<Blink> blinks = extract_blinks(samples, threshold);
         //  No need to go further until another blink is recorded
@@ -172,7 +171,7 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
         size_t usable = count_usable(intervals, TOLERANCE_SECONDS);
 
         COLLECTION_DISPLAY.set_progress(blinks.size(), expected);
-        env.log(std::to_string(blinks.size()) + " blinks, " + std::to_string(usable) + " usable.");
+        env.log_debug(std::to_string(blinks.size()) + " blinks, " + std::to_string(usable) + " usable.");
 
         //  Each usable gap pins four bits, so 128 bits needs 32 of them.
         if (usable < 32){
@@ -198,9 +197,9 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
         }
         if (have_candidate){
             //  Two different answers means at least one came from a bad reading
-            env.log("The provisional state changed. Confirming again.", COLOR_ORANGE);
+            env.log_warning("The provisional state changed. Confirming again.");
         }else{
-            env.log("Provisional state " + result.state.to_string() + ". Confirming.");
+            env.log_info("Provisional state " + result.state.to_string() + ". Confirming.");
         }
         have_candidate = true;
         candidate = result.state;
@@ -211,7 +210,7 @@ void IntroSeedFinder::program(SingleSwitchProgramEnvironment& env, ProController
     uint64_t seed1 = 0;
     xorshift128_state_to_seed_pair(confirmed.state, seed0, seed1);
 
-    env.log("Seed confirmed. State: " + confirmed.state.to_string() + " (PokeFinder seeds "
+    env.log_info("Seed confirmed. State: " + confirmed.state.to_string() + " (PokeFinder seeds "
         + tostr_hex_padded(16, seed0) + " " + tostr_hex_padded(16, seed1) + ").", COLOR_BLUE);
 
     STATE_DISPLAY.set_state(confirmed.state, confirmed_blinks);

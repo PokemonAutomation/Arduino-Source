@@ -92,7 +92,7 @@ bool wait_for_drawn_box(
     BoxConfirmButton& button,
     Seconds timeout
 ){
-    logger.log(
+    logger.info(
         "Waiting for the eye box: drag a box around the player's eye on the video, then "
         "press \"" + button.text() + "\". Going on with the box as it is in "
         + std::to_string(timeout.count() / 60) + " minutes.",
@@ -116,7 +116,7 @@ bool wait_for_drawn_box(
     button.idle();
 
     ImageFloatBox drawn = box;
-    logger.log(
+    logger.info(
         std::string(pressed ? "Using" : "No answer, so using") + " the eye box "
         + std::to_string(drawn.x) + ", " + std::to_string(drawn.y) + ", "
         + std::to_string(drawn.width) + ", " + std::to_string(drawn.height) + ".",

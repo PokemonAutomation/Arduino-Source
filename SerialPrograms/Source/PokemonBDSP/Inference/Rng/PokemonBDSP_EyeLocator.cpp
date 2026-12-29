@@ -424,9 +424,8 @@ std::vector<EyeLocateResult> locate_eyes(
         active[e] = false;
         results[e].seconds = seconds_since(start);
         results[e].failure_reason = std::move(reason);
-        logger.log(
-            "Could not locate " + eyes[e].label + "'s eye: " + results[e].failure_reason,
-            COLOR_RED
+        logger.warning(
+            "Could not locate " + eyes[e].label + "'s eye: " + results[e].failure_reason
         );
     };
 
@@ -479,7 +478,7 @@ std::vector<EyeLocateResult> locate_eyes(
         return false;
     };
     if (any_active()){
-        logger.log("Watching for " + watching + " to blink twice, to find each eye inside its box.");
+        logger.info("Watching for " + watching + " to blink twice, to find each eye inside its box.");
     }
     WallClock deadline = current_time() + config.timeout;
     while (any_active() && current_time() < deadline){
@@ -534,7 +533,7 @@ std::vector<EyeLocateResult> locate_eyes(
         result.blinks = locator.best_place_blinks();
         result.success = true;
 
-        logger.log(
+        logger.info(
             "Located " + eyes[e].label + "'s eye: blinks over " + std::to_string(blink.width)
             + "x" + std::to_string(blink.height) + " px, template " + std::to_string(eye.width)
             + "x" + std::to_string(eye.height) + " px at 1080p, box {"

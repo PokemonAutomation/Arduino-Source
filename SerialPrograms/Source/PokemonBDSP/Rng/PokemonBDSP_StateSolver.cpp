@@ -200,7 +200,7 @@ BlinkSolveResult solve_state_from_samples(const std::vector<BlinkSample>& sample
     }
     result.success = true;
     if (logger != nullptr){
-        logger->log(
+        logger->info(
             "Recovered RNG state " + result.state.to_string()
             + " from " + std::to_string(blinks)
             + " blinks over " + std::to_string(samples.size())
@@ -451,7 +451,7 @@ PokemonBlinkSolveResult solve_state_from_pokemon_blinks(
     }
 
     if (logger != nullptr){
-        logger->log(
+        logger->info(
             "Recovered RNG state " + result.state.to_string()
             + " from " + std::to_string(result.observations_used)
             + " of " + std::to_string(request.intervals.size())
