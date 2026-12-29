@@ -310,9 +310,12 @@ BdspPokemonResult bdsp_generate_roamer(
     //  Neither roamer can have a hidden ability
     result.ability = (uint8_t)roamer.next_uint(2);
 
-    result.nature = synchronize_nature != BDSP_NO_SYNCHRONIZE
-        ? synchronize_nature
-        : (uint8_t)roamer.next_uint(25);
+    //  Synchronize only changes the nature once the roamer is encountered.
+    //  The nature is always rolled, so the height and weight don't depend on it.
+    result.nature = (uint8_t)roamer.next_uint(25);
+    if (synchronize_nature != BDSP_NO_SYNCHRONIZE){
+        result.nature = synchronize_nature;
+    }
 
     result.height = (uint8_t)roamer.next_uint(129);
     result.height += (uint8_t)roamer.next_uint(128);
