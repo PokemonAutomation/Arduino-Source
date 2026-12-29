@@ -85,7 +85,7 @@ IngoMoveGrinder::IngoMoveGrinder()
 
 
 bool IngoMoveGrinder::start_dialog(VideoStream& stream, ProControllerContext& context){
-    // First press A to start talking with Ingo.
+    //  First press A to start talking with Ingo.
     pbf_press_button(context, BUTTON_A, 160ms, 1200ms);
     context.wait_for_all_requests();
 
@@ -182,8 +182,8 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
     cur_pokemon = 0;
     cur_move = 0;
 
-    // Talk to Ingo to start conversation and select regular battles:
-    // The dialogues are different between version 10 (the vanilla version) and later versions.
+    //  Talk to Ingo to start conversation and select regular battles:
+    //  The dialogues are different between version 10 (the vanilla version) and later versions.
     bool version_10 = start_dialog(env.console, context);
     env.log_info(std::string("Detected current version: ") + (version_10 ? "1.0" : "1.2"));
 
@@ -191,7 +191,7 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
         ? INGO_OPPONENT_MENU_LOCATIONS_V10[OPPONENT.current_value()]
         : INGO_OPPONENT_MENU_LOCATIONS_V12[OPPONENT.current_value()];
 
-    // Choose which opponent
+    //  Choose which opponent
     if (menu_location.page < 0){
         throw UserSetupError(env.console, "Opponent doesn't exist in this version of the game.");
     }
@@ -208,7 +208,7 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
         pbf_press_dpad(context, DPAD_DOWN, 80ms, 480ms);
     }
 
-    // Press the button to select the opponent
+    //  Press the button to select the opponent
     pbf_press_button(context, BUTTON_A, 80ms, 920ms);
     pbf_wait(context, 1000ms);
     context.wait_for_all_requests();
@@ -218,10 +218,10 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
     while(true){
         const bool stop_on_detected = true;
         BattleMenuDetector battle_menu_detector(env.console, env.console, stop_on_detected);
-        // dialogue ellipse appears on a semi-transparent dialog box if you win the fight.
+        //  dialogue ellipse appears on a semi-transparent dialog box if you win the fight.
         DialogueEllipseDetector dialogue_ellipse_detector(env.console, env.console, std::chrono::milliseconds(200), stop_on_detected);
         BattlePokemonSwitchDetector pokemon_switch_detector(env.console, env.console, stop_on_detected);
-        // normal dialogue appears if you lose the fight.
+        //  normal dialogue appears if you lose the fight.
         NormalDialogDetector normal_dialogue_detector(env.console, env.console, stop_on_detected);
         ArcPhoneDetector arc_phone_detector(env.console, env.console, std::chrono::milliseconds(200), stop_on_detected);
         int ret = wait_until(
@@ -250,7 +250,7 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
 
             Move move = POKEMON_ACTIONS.get_move(cur_pokemon, cur_move);
             if (move_issued[cur_pokemon][cur_move] < move.attempts){
-                // Press A to select moves
+                //  Press A to select moves
                 pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
                 context.wait_for_all_requests();
                 const bool check_move_success = true;
@@ -267,7 +267,7 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
                     pbf_press_button(context, BUTTON_B, 160ms, 2000ms);
                     env.console.log_info("No PP left for pokemon " + std::to_string(cur_pokemon) + " and move " + std::to_string(cur_move));
                     if (get_next_move_to_switch_to() == 4){
-                        // Press down to select pokemons
+                        //  Press down to select pokemons
                         pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
                         go_to_next_pokemon(env, context);
 
@@ -279,7 +279,7 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
             }else{
                 env.console.log_info("Done grinding for pokemon " + std::to_string(cur_pokemon) + " and move " + std::to_string(cur_move));
                 if (get_next_move_to_switch_to() == 4){
-                    // Press down to select pokemons
+                    //  Press down to select pokemons
                     pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
                     go_to_next_pokemon(env, context);
 
@@ -305,7 +305,7 @@ bool IngoMoveGrinder::run_iteration(SingleSwitchProgramEnvironment& env, ProCont
             env.update_stats();
 
             go_to_next_pokemon(env, context);
-        }else{ // ret is 4
+        }else{ //  ret is 4
             env.console.log_info("Battle finished.");
             break;
         }
@@ -403,7 +403,7 @@ size_t IngoMoveGrinder::get_next_move_to_switch_to() const
             return i;
         }
     }
-    // Means switch to next pokemon
+    //  Means switch to next pokemon
     return 4;
 }
 
@@ -419,7 +419,7 @@ size_t IngoMoveGrinder::get_next_pokemon_to_switch_to() const
             }
         }
     }
-    // Means switch to arceus and spam moves to end the battle
+    //  Means switch to arceus and spam moves to end the battle
     return 4;
 }
 

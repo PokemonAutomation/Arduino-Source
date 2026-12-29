@@ -228,7 +228,7 @@ MoveGrinderActionTable::MoveGrinderActionTable()
     )
 {}
 Move MoveGrinderActionTable::get_move(size_t pokemon, size_t move) const{
-    // Pokemon index 4 is gonna be Arceus with powerful moves, just use them with normal style and hope you'll win the battle
+    //  Pokemon index 4 is gonna be Arceus with powerful moves, just use them with normal style and hope you'll win the battle
     if (pokemon == 4){
         return {MoveStyle::NoStyle, std::numeric_limits<decltype(Move::attempts)>::max()};
 

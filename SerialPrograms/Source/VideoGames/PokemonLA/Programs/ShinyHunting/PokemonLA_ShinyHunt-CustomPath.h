@@ -37,7 +37,7 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 private:
-    // Run the custom path on overworld.
+    //  Run the custom path on overworld.
     void run_path(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
     // Do one action (while ignoring listen-related actions)

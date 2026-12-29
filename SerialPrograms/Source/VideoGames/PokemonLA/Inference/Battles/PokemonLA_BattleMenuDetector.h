@@ -35,8 +35,8 @@ public:
 private:
     bool m_stop_on_detected;
     std::atomic<bool> m_detected;
-    // m_pokemon_stroke_bg_*: match the deep sky blue background of the player's pokemon stats
-    // in the lower left part of the screen.
+    //  m_pokemon_stroke_bg_*: match the deep sky blue background of the player's pokemon stats
+    //  in the lower left part of the screen.
     ImageFloatBox m_pokemon_stroke_bg_left;
     ImageFloatBox m_pokemon_stroke_bg_right;
 

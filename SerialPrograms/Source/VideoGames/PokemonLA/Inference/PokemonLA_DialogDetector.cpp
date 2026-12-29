@@ -129,7 +129,7 @@ bool NormalDialogDetector::process_frame(const ImageViewRGB32& frame, WallClock 
     const ImageStats title_bottom = image_stats(extract_box_reference(frame, m_title_bottom));
     const ImageStats title_left = image_stats(extract_box_reference(frame, m_title_left));
     const ImageStats title_right = image_stats(extract_box_reference(frame, m_title_right));
-    // If three of the four passes, then we are good for title check
+    //  If three of the four passes, then we are good for title check
     if (is_LA_dark_blue(title_top) + is_LA_dark_blue(title_bottom) + is_LA_dark_blue(title_left) + is_LA_dark_blue(title_right) >= 3){
         hits++;
     }

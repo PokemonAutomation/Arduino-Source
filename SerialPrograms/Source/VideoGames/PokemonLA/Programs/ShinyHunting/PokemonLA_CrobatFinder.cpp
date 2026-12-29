@@ -92,13 +92,13 @@ CrobatFinder::CrobatFinder()
 
 
 void CrobatFinder::run_iteration(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    // NOTE: there's no "stunned by alpha" detection in case any of the close ones are alphas!
+    //  NOTE: there's no "stunned by alpha" detection in case any of the close ones are alphas!
     CrobatFinder_Descriptor::Stats& stats = env.current_stats<CrobatFinder_Descriptor::Stats>();
 
     stats.attempts++;
 
-    // program should be started right in front of the entrance
-    // so enter the sub region
+    //  program should be started right in front of the entrance
+    //  so enter the sub region
     env.console.log_info("Entering Wayward Cave...");
     mash_A_to_enter_sub_area(env, env.console, context);
 
@@ -130,7 +130,7 @@ void CrobatFinder::run_iteration(SingleSwitchProgramEnvironment& env, ProControl
     }
 
     env.console.log_info("Beginning Shiny Detection...");
-    // start the shiny detection, there's nothing initially
+    //  start the shiny detection, there's nothing initially
     {
         float shiny_coefficient = 1.0;
         std::atomic<OverworldShinyDetectedActionOption*> shiny_action(&SHINY_DETECTED_ENROUTE);
@@ -148,26 +148,26 @@ void CrobatFinder::run_iteration(SingleSwitchProgramEnvironment& env, ProControl
             env.console, context,
             [&](ProControllerContext& context){
 
-                // FORWARD PORTION OF CAVE UNTIL LEDGE
-                pbf_press_button(context, BUTTON_B, 2200ms, 640ms); // wyrdeer sprint
-                pbf_move_left_joystick(context, {-1, 0},  80ms, 160ms); // turn left
-                pbf_press_button(context, BUTTON_ZL, 160ms, 400ms); // align camera
+                //  FORWARD PORTION OF CAVE UNTIL LEDGE
+                pbf_press_button(context, BUTTON_B, 2200ms, 640ms); //  wyrdeer sprint
+                pbf_move_left_joystick(context, {-1, 0},  80ms, 160ms); //  turn left
+                pbf_press_button(context, BUTTON_ZL, 160ms, 400ms); //  align camera
 
-                // ASCEND THE LEDGE WITH BRAVIARY
-                pbf_press_dpad(context, DPAD_RIGHT, 160ms, 400ms); // swap to braviary
-                pbf_wait(context, 600ms); // wait for the ascent
-                pbf_press_button(context, BUTTON_Y, 2400ms, 160ms); // descend to swap to Wyrdeer automatically
+                //  ASCEND THE LEDGE WITH BRAVIARY
+                pbf_press_dpad(context, DPAD_RIGHT, 160ms, 400ms); //  swap to braviary
+                pbf_wait(context, 600ms); //  wait for the ascent
+                pbf_press_button(context, BUTTON_Y, 2400ms, 160ms); //  descend to swap to Wyrdeer automatically
 
-                // TO CROBAT PORTION
-                pbf_press_button(context, BUTTON_B, 1050ms, 640ms); // sprint forward for a split second
-                pbf_move_left_joystick(context, {+1, -0.173}, 80ms, 160ms); // rotate slightly right
-                pbf_press_button(context, BUTTON_ZL, 160ms, 560ms); // align camera
+                //  TO CROBAT PORTION
+                pbf_press_button(context, BUTTON_B, 1050ms, 640ms); //  sprint forward for a split second
+                pbf_move_left_joystick(context, {+1, -0.173}, 80ms, 160ms); //  rotate slightly right
+                pbf_press_button(context, BUTTON_ZL, 160ms, 560ms); //  align camera
 
                 context.wait_for_all_requests();
                 destination_time = current_time();
                 shiny_action.store(&SHINY_DETECTED_DESTINATION, std::memory_order_release);
 
-                pbf_move_left_joystick(context, {0, +1}, 3800ms, 0ms); // forward to crobat check
+                pbf_move_left_joystick(context, {0, +1}, 3800ms, 0ms); //  forward to crobat check
 
             },
             {{shiny_detector}}
@@ -179,7 +179,7 @@ void CrobatFinder::run_iteration(SingleSwitchProgramEnvironment& env, ProControl
         }
     };
 
-    // then reset since no shiny was found
+    //  then reset since no shiny was found
     env.console.log_info("No shiny detected, restarting the game!");
 
     pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY0);

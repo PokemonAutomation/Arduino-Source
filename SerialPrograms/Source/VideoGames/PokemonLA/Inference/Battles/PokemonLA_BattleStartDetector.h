@@ -27,10 +27,10 @@ public:
 
 private:
     Logger& m_logger;
-    // The upper and lower black area boundary
+    //  The upper and lower black area boundary
     ImageFloatBox m_upper_boundary;
     ImageFloatBox m_lower_boundary;
-    // Record whether a battle start has been detected. This is used for logging.
+    //  Record whether a battle start has been detected. This is used for logging.
     bool m_started = false;
 };
 

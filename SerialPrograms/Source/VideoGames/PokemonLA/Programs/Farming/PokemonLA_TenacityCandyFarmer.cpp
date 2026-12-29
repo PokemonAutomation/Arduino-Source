@@ -101,19 +101,19 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
 
     env.console.log_info("Starting battle...");
 
-    // Talk to Ingo to start conversation and select Path of Tenacity:
-    // Press A to start talking
+    //  Talk to Ingo to start conversation and select Path of Tenacity:
+    //  Press A to start talking
     pbf_press_button(context, BUTTON_A, 160ms, 800ms);
-    // Press A to show battle type selection menu box
+    //  Press A to show battle type selection menu box
     pbf_press_button(context, BUTTON_A, 160ms, 400ms);
-    // Move down the menu box to select Path of Tenacity
+    //  Move down the menu box to select Path of Tenacity
     pbf_press_dpad(context, DPAD_DOWN, 80ms, 400ms);
-    // Press A to select Path of Tenacity
+    //  Press A to select Path of Tenacity
     pbf_press_button(context, BUTTON_A, 160ms, 1600ms);
 
-    // Press A repeatedly to show the opponent team selection menu box.
-    // Note: in different languages, there are different number of dialogue boxes to clear to show the team selection menu.
-    // So we have to use a ButtonDetector to visually check when the team selection menu appears.
+    //  Press A repeatedly to show the opponent team selection menu box.
+    //  Note: in different languages, there are different number of dialogue boxes to clear to show the team selection menu.
+    //  So we have to use a ButtonDetector to visually check when the team selection menu appears.
     {
         context.wait_for_all_requests();
         ButtonDetector button(env.console, env.console, ButtonType::ButtonA, {0.56, 0.46, 0.33, 0.27}, std::chrono::milliseconds(100), true);
@@ -136,57 +136,57 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
             );
         }
     }
-    // Move down the menu box to select Pearl Clan
+    //  Move down the menu box to select Pearl Clan
     pbf_press_dpad(context, DPAD_DOWN, 80ms, 400ms);
     pbf_press_dpad(context, DPAD_DOWN, 80ms, 400ms);
-    // Select Pearl Plan to start Path of Tenacity
+    //  Select Pearl Plan to start Path of Tenacity
     pbf_mash_button(context, BUTTON_A, 1600ms);
     context.wait_for_all_requests();
 
-    // First opponent, Lian:
-    // - Goodra: to be KOed or largely weakened by Judgement
-    // - Mamoswine: to be KOed by Energy Ball
-    // - Wiscash: to be KOed by Energy Ball
-    // Note: Wiscash knows Mud Bomb to decrease accuracy, so the battle may take longer than three turns.
-    // Second opponent, Gaeric:
-    // - Glalie: to be KOed by Judgement
-    // - Avalugg: to be KOed by Flash Cannon
-    // - Froslass: to be KOed by Flash Cannon
-    // Note: Froslass knows Thunderbolt to inflict paralysis, so the battle may take longer than three turns.
-    // Third opponent, Irida:
-    // - Glaceon: to be KOed by Judgement
-    // - Espeon: to be KOed by Judgement
-    // - Flareon: to be KOed by Judgement
+    //  First opponent, Lian:
+    //    - Goodra: to be KOed or largely weakened by Judgement
+    //    - Mamoswine: to be KOed by Energy Ball
+    //    - Wiscash: to be KOed by Energy Ball
+    //  Note: Wiscash knows Mud Bomb to decrease accuracy, so the battle may take longer than three turns.
+    //  Second opponent, Gaeric:
+    //    - Glalie: to be KOed by Judgement
+    //    - Avalugg: to be KOed by Flash Cannon
+    //    - Froslass: to be KOed by Flash Cannon
+    //  Note: Froslass knows Thunderbolt to inflict paralysis, so the battle may take longer than three turns.
+    //  Third opponent, Irida:
+    //    - Glaceon: to be KOed by Judgement
+    //    - Espeon: to be KOed by Judgement
+    //    - Flareon: to be KOed by Judgement
 
-    // Assume player's Arceus has move:
-    // 0: Judgement
-    // 1: Energy Ball
-    // 2: Flash Cannon
+    //  Assume player's Arceus has move:
+    //  0: Judgement
+    //  1: Energy Ball
+    //  2: Flash Cannon
     const size_t target_battle_moves[3][3] = {
         {0, 1, 1},
         {0, 2, 2},
         {0, 0, 0},
     };
 
-    // Which move (0, 1, 2 or 3) the game currently selects
+    //  Which move (0, 1, 2 or 3) the game currently selects
     size_t cur_move = 0;
-    // The battle-order index of the current pokemon on the battle field.
+    //  The battle-order index of the current pokemon on the battle field.
     size_t cur_pokemon = 0;
-    // How many turns have passed for the current pokemon in this battle.
+    //  How many turns have passed for the current pokemon in this battle.
     int num_turns = 0;
-    // Used to skip fainted pokemon in the party when switching a pokemon
-    // This is the party-order index of the pokemon to switch to.
-    // The index is the index in the pokemon party list.
+    //  Used to skip fainted pokemon in the party when switching a pokemon
+    //  This is the party-order index of the pokemon to switch to.
+    //  The index is the index in the pokemon party list.
     size_t next_pokemon_to_switch_to = 0;
 
     // which battle is currently on (vs Lian, Gaeric or Irida)
     size_t cur_battle = 0;
-    // Whether we are in a state to clear multiple dialogue boxes.
+    //  Whether we are in a state to clear multiple dialogue boxes.
     bool clearing_dialogues = true;
 
     auto clear_dialogue_box = [&](){
         if (clearing_dialogues == false){
-            // We just ended one battle:
+            //  We just ended one battle:
             cur_battle++;
             cur_move = 0;
             cur_pokemon = 0;
@@ -198,7 +198,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
 
         if (cur_battle >= 3){
             env.log_info("All three battles finished. Mashing B to clear dialogues.");
-            // All three battles are now finished, wait for ArcPhoneDetector
+            //  All three battles are now finished, wait for ArcPhoneDetector
             const bool stop_on_detected = true;
             ArcPhoneDetector arc_phone_detector(env.console, env.console, std::chrono::milliseconds(200), stop_on_detected);
             int ret = run_until<ProControllerContext>(
@@ -225,7 +225,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
         const bool stop_on_detected = true;
         BattleMenuDetector battle_menu_detector(env.console, env.console, stop_on_detected);
         BattlePokemonSwitchDetector pokemon_switch_detector(env.console, env.console, stop_on_detected);
-        // normal dialogue appears if you lose the fight.
+        //  normal dialogue appears if you lose the fight.
         NormalDialogDetector normal_dialogue_detector(env.console, env.console, stop_on_detected);
         DialogSurpriseDetector surprise_dialogue_detector(env.console, env.console, stop_on_detected);
         ArcPhoneDetector arc_phone_detector(env.console, env.console, std::chrono::milliseconds(200), stop_on_detected);
@@ -254,18 +254,18 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
             clearing_dialogues = false;
 
             if (cur_battle == 1 && num_turns == 1){
-                // Change opponent to Froslass as Froslass is fast and Avalugg is slow.
-                // So better to finish Froslass first so that we may move immediately to finish Avalugg
-                // without taking damage.
+                //  Change opponent to Froslass as Froslass is fast and Avalugg is slow.
+                //  So better to finish Froslass first so that we may move immediately to finish Avalugg
+                //  without taking damage.
                 pbf_press_button(context, BUTTON_ZL, 80ms, 800ms);
             }
 
-            // Press A to select moves
+            //  Press A to select moves
             pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
             context.wait_for_all_requests();
 
-            // Choose move to use!
-            if (cur_pokemon == 0){ // Arceus is still alive
+            //  Choose move to use!
+            if (cur_pokemon == 0){ //  Arceus is still alive
                 size_t target_move = target_battle_moves[cur_battle][std::min(num_turns, 2)];
 
                 if (FOURTH_MOVE_ON == FourthMoveOn::Mamoswine && cur_battle == 0 && num_turns == 1){
@@ -274,7 +274,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
                     stats.fourth_moves++;
                     env.update_stats();
                 }else if (FOURTH_MOVE_ON == FourthMoveOn::Avalugg && cur_battle == 1 && num_turns >= 1){
-                    // Use Flash Cannon to finish Froslass first, then use fourth move, Rock Smash to grind Avalugg.
+                    //  Use Flash Cannon to finish Froslass first, then use fourth move, Rock Smash to grind Avalugg.
                     target_move = (num_turns == 1 ? 2 : 3);
                     if (num_turns == 2){
                         env.console.log_info("Target fourth move on Avalugg");
@@ -284,12 +284,12 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
                 }
 
                 if (cur_move < target_move){
-                    // Move move selection down
+                    //  Move move selection down
                     for (size_t i = 0; i < target_move - cur_move; i++){
                         pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
                     }
                 }else if (cur_move > target_move){
-                    // Move move selection up
+                    //  Move move selection up
                     for (size_t i = 0; i < cur_move - target_move; i++){
                         pbf_press_dpad(context, DPAD_UP, 160ms, 800ms);
                     }
@@ -300,8 +300,8 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
             const MoveStyle no_style = MoveStyle::NoStyle;
             const bool check_move_success = true;
             while (use_move(env.console, context, cur_pokemon, cur_move, no_style, check_move_success) == false){
-                // We are still on the move selection screen. No PP.
-                // Go to the next move.
+                //  We are still on the move selection screen. No PP.
+                //  Go to the next move.
                 pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
                 // env.console.context().wait_for_all_requests();
                 cur_move = (cur_move + 1) % 4;
@@ -330,7 +330,7 @@ bool TenacityCandyFarmer::run_iteration(SingleSwitchProgramEnvironment& env, Pro
             next_pokemon_to_switch_to++;
             next_pokemon_to_switch_to = switch_pokemon(env.console, context, next_pokemon_to_switch_to);
             cur_pokemon++;
-        }else{ // ret is 4
+        }else{ //  ret is 4
             env.console.log_info("Battle finished.");
             break;
         }

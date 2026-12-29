@@ -23,7 +23,7 @@ class Logger;
 namespace NintendoSwitch{
 namespace PokemonLA{
 
-// Max number of wild pokemon that can enter a multi battle against player
+//  Max number of wild pokemon that can enter a multi battle against player
 extern const size_t MAX_WILD_POKEMON_IN_MULTI_BATTLE;
 
 class BattleSpriteWatcher : public VisualInferenceCallback{
@@ -32,26 +32,26 @@ public:
 
     virtual void make_overlays(VideoOverlaySet& items) const override;
 
-    // As a watcher, this function always returns false.
-    // If it detects a sprite appears, it sets the corresponding bool in `m_sprite_appeared` to true.
-    // After inference session ends, call `sprites_appeared() to access it.
+    //  As a watcher, this function always returns false.
+    //  If it detects a sprite appears, it sets the corresponding bool in `m_sprite_appeared` to true.
+    //  After inference session ends, call `sprites_appeared() to access it.
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 
-    // Read whether a sprite appeared during an inference session, where BattleSpriteWatcher::process_frame() is called.
-    // Return a vector of `MAX_WILD_POKEMON_IN_MULTI_BATTLE` bools.
-    // The sprites are indexed from right to left, with the rightmost sprite with index 0.
+    //  Read whether a sprite appeared during an inference session, where BattleSpriteWatcher::process_frame() is called.
+    //  Return a vector of `MAX_WILD_POKEMON_IN_MULTI_BATTLE` bools.
+    //  The sprites are indexed from right to left, with the rightmost sprite with index 0.
     const std::vector<bool>& sprites_appeared() const { return m_sprite_appeared; }
 
-    // Detect whether a sprite is present on the input frame.
-    // Does not modify any internal data of `BattleSpriteWatcher`.
-    // Return a vector of `MAX_WILD_POKEMON_IN_MULTI_BATTLE` bools.
-    // The sprites are indexed from right to left, with the rightmost sprite with index 0.
+    //  Detect whether a sprite is present on the input frame.
+    //  Does not modify any internal data of `BattleSpriteWatcher`.
+    //  Return a vector of `MAX_WILD_POKEMON_IN_MULTI_BATTLE` bools.
+    //  The sprites are indexed from right to left, with the rightmost sprite with index 0.
     std::vector<bool> detect_sprites(const ImageViewRGB32& frame) const;
 
 private:
 
-    // Set the bool value of the detected sprites in `sprites` to true
-    // Return true if at least one sprite is newly detected
+    //  Set the bool value of the detected sprites in `sprites` to true
+    //  Return true if at least one sprite is newly detected
     bool set_detected_sprites(const ImageViewRGB32& frame, std::vector<bool>& sprites) const;
 
     Logger& m_logger;

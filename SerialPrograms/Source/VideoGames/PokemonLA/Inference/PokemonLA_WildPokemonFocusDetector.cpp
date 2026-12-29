@@ -107,9 +107,9 @@ PokemonDetails read_focused_wild_pokemon_info(
         ret.name_candidates.insert(std::move(item.second.token));
     }
 
-    // Replacing white color of the gender symbol with zero-alpha color so that they won't be counted in
-    // the following image_stats().
-    // The white color is defined as the color between (160, 160, 160) and (255, 255, 255).
+    //  Replacing white color of the gender symbol with zero-alpha color so that they won't be counted in
+    //  the following image_stats().
+    //  The white color is defined as the color between (160, 160, 160) and (255, 255, 255).
     bool replace_color_range = true;
     const ImageStats gender_stats = image_stats(filter_rgb32_range(
         extract_box_reference(frame, gender_box),
@@ -127,9 +127,9 @@ PokemonDetails read_focused_wild_pokemon_info(
         logger.debug("Gender Genderless, color " + gender_avg.to_string());
     }
 
-    // Replace non-red color with zero-alpha color so that they won't be counted in
-    // the following image_stats().
-    // The red color is defined as ranging from (200, 0, 0) to (255, 100, 100).
+    //  Replace non-red color with zero-alpha color so that they won't be counted in
+    //  the following image_stats().
+    //  The red color is defined as ranging from (200, 0, 0) to (255, 100, 100).
     replace_color_range = false;
     const ImageStats alpha_stats = image_stats(filter_rgb32_range(
         extract_box_reference(frame, alpha_box),
@@ -186,7 +186,7 @@ public:
     ) const override{
         std::stringstream ss;
 
-        // two keywords: <True/False> <True/False>
+        //  two keywords: <True/False> <True/False>
         if (m_keywords.size() < 2){
             ss << "Error: not enough number of keywords in the filename. Found only " << m_keywords.size() << "." << std::endl;
             return ss.str();
@@ -221,8 +221,8 @@ public:
             return true;
         }
 
-        // Or seven keywords:
-        // the last seven keywords should be: <True/False> <True/False> <language> <pokemon name slug> <Shiny/NotShiny> <Alpha/NotAlpha> <Male/Female/Genderless>
+        //  Or seven keywords:
+        //  the last seven keywords should be: <True/False> <True/False> <language> <pokemon name slug> <Shiny/NotShiny> <Alpha/NotAlpha> <Male/Female/Genderless>
         if (m_keywords.size() < 7){
             ss << "Error: not enough number of keywords in the filename. Found only " << m_keywords.size() << "." << std::endl;
             return ss.str();

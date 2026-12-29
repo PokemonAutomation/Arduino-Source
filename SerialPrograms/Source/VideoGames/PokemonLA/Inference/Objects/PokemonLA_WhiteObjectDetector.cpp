@@ -19,13 +19,13 @@ using namespace Kernels::Waterfill;
 
 
 
-// hardcode white object found in waterfill to have min area threshold of 50
+//  hardcode white object found in waterfill to have min area threshold of 50
 void find_overworld_white_objects(
     Resolution input_resolution,
     const std::vector<std::pair<WhiteObjectDetector&, bool>>& detectors,
     const ImageViewRGB32& image
 ){
-    // collect color filters from all white object detectors
+    //  collect color filters from all white object detectors
     std::set<Color> threshold_set;
     for (const auto& item : detectors){
         const std::set<Color>& thresholds = item.first.thresholds();

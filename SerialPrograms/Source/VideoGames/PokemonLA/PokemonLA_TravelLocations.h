@@ -27,13 +27,13 @@ struct TravelLocation{
     const char* display;
 
     MapRegion region;
-    // which menu slot to warp from the full-Hisui map when leaving the village.
+    //  which menu slot to warp from the full-Hisui map when leaving the village.
     uint8_t warp_slot;
-    // which menu slot to warp across the region map, if the location is a settlement
-    // or arena that requires an in-region warp.
+    //  which menu slot to warp across the region map, if the location is a settlement
+    //  or arena that requires an in-region warp.
     uint8_t warp_sub_slot; 
-    // whether it is faster to go upwards in the in-region warp map to reach the
-    // destination slot.
+    //  whether it is faster to go upwards in the in-region warp map to reach the
+    //  destination slot.
     bool reverse_sub_menu_direction; 
 
     std::function<void(VideoStream& stream, ProControllerContext& context)> post_arrival_maneuver;
@@ -48,9 +48,9 @@ struct TravelLocation{
 };
 
 
-// Singleton to return all travel locations from the Jubilife Village Gate
-// To create a program option to select travel location, use:
-// SerialPrograms/Source/PokemonLA/Options/PokemonLA_TravelLocation.h:TravelLocationOption
+//  Singleton to return all travel locations from the Jubilife Village Gate
+//  To create a program option to select travel location, use:
+//  SerialPrograms/Source/PokemonLA/Options/PokemonLA_TravelLocation.h:TravelLocationOption
 class TravelLocations{
 public:
     static const TravelLocations& instance();

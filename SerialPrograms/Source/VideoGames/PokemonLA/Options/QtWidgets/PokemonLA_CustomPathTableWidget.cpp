@@ -26,9 +26,9 @@ CustomPathTableWidget::CustomPathTableWidget(QWidget& parent, CustomPathTableFro
     : QWidget(&parent)
     , ConfigWidget(value, *this)
 {
-    // m_table_widget is class EditableTableWidget : public EditableTableBaseWidget, public ConfigWidget
-    // EditableTableBaseWidget inherits QWidget.
-    // Since it's a QWidget, we don't need to care about its memory ownership after its parent is set (as `this`).
+    //  m_table_widget is class EditableTableWidget : public EditableTableBaseWidget, public ConfigWidget
+    //  EditableTableBaseWidget inherits QWidget.
+    //  Since it's a QWidget, we don't need to care about its memory ownership after its parent is set (as `this`).
 
     m_travel_location = ConfigWidget::make_from_option(value.TRAVEL_LOCATION, this);
     m_table_widget = ConfigWidget::make_from_option(value.PATH, this);

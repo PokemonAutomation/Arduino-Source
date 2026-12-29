@@ -137,7 +137,7 @@ public:
     std::atomic<uint64_t>& outbreaks;
     std::atomic<uint64_t>& mmos;
     std::atomic<uint64_t>& mmo_pokemon;
-    std::atomic<uint64_t>& stars; // MMO star symbols
+    std::atomic<uint64_t>& stars; //  MMO star symbols
     std::atomic<uint64_t>& matches;
 };
 std::unique_ptr<StatsTracker> OutbreakFinder_Descriptor::make_stats() const{
@@ -231,10 +231,10 @@ std::set<std::string> OutbreakFinder::read_travel_map_outbreaks(
     std::array<bool, 5> mmo_appears = question_mark_detector.detect_MMO_on_hisui_map(env.console.video().snapshot());
     add_hisui_MMO_detection_to_overlay(mmo_appears, overlays);
 
-    // If the current region is a wild area, the yellow cursor may overlap with the MMO question marker, causing
-    // wrong detection. So we have to check it's location again by moving the cursor to the next location
+    //  If the current region is a wild area, the yellow cursor may overlap with the MMO question marker, causing
+    //  wrong detection. So we have to check it's location again by moving the cursor to the next location
     if (current_region != MapRegion::JUBILIFE && current_region != MapRegion::RETREAT){
-        // MapRegion starts with None and JUBILIFE. Skip those two, so -2.
+        //  MapRegion starts with None and JUBILIFE. Skip those two, so -2.
         size_t current_wild_area_index = (int)current_region - 2;
         pbf_press_dpad(context, DPAD_RIGHT, 160ms, 320ms);
         context.wait_for_all_requests();
@@ -243,15 +243,15 @@ std::set<std::string> OutbreakFinder::read_travel_map_outbreaks(
         if (new_mmo_read[current_wild_area_index]){
             add_hisui_MMO_detection_to_overlay(mmo_appears, overlays);
         }
-        // now mmo_appears should contain correct detection of MMO question marks.
+        //  now mmo_appears should contain correct detection of MMO question marks.
     }
 
-    // reset current_region to start the looping of checking each wild area's outbreak pokemon name:
+    //  reset current_region to start the looping of checking each wild area's outbreak pokemon name:
     current_region = MapRegion::NONE;
 
     std::set<std::string> found;
 
-    // First, check whether we match MMOs:
+    //  First, check whether we match MMOs:
     const auto& mmo_names = MMO_NAMES();
     for (int i = 0; i < 5; i++){
         if (mmo_appears[i]){
@@ -265,7 +265,7 @@ std::set<std::string> OutbreakFinder::read_travel_map_outbreaks(
     }
     env.update_stats();
     
-    // Next, go to each region, read the outbreak names:
+    //  Next, go to each region, read the outbreak names:
     while (true){
         current_region = detect_selected_region(env.console, context);
         if (current_region == MapRegion::NONE){
@@ -275,12 +275,12 @@ std::set<std::string> OutbreakFinder::read_travel_map_outbreaks(
         if (start_region == MapRegion::NONE){
             start_region = current_region;
         }else if (start_region == current_region){
-            // We've visited all the regions. Exit the loop.
+            //  We've visited all the regions. Exit the loop.
             break;
         }
 
         if (current_region != MapRegion::JUBILIFE && current_region != MapRegion::RETREAT){
-            // MapRegion starts with None and JUBILIFE. Skip those two, so -2.
+            //  MapRegion starts with None and JUBILIFE. Skip those two, so -2.
             const int wild_region_index = (int)current_region - 2;
             if (mmo_appears[wild_region_index]){
                 env.log_info(std::string(MAP_REGION_NAMES[(int)current_region]) + " have MMO.", COLOR_ORANGE);
@@ -319,7 +319,7 @@ void OutbreakFinder::goto_region_and_return(
     OutbreakFinder_Descriptor::Stats& stats = env.current_stats<OutbreakFinder_Descriptor::Stats>();
 
     if (inside_travel_map == false){
-        // Move to guard to open map
+        //  Move to guard to open map
         open_travel_map_from_jubilife(env, env.console, context, fresh_from_reset);
         context.wait_for(std::chrono::milliseconds(500));
     }
@@ -332,13 +332,13 @@ void OutbreakFinder::goto_region_and_return(
         }
 
         if (current_region == MapRegion::JUBILIFE){
-            // Move to fieldlands
+            //  Move to fieldlands
             pbf_press_dpad(context, DPAD_RIGHT, 160ms, 320ms);
         }else if (current_region == MapRegion::RETREAT){
-            // Move to icelands
+            //  Move to icelands
             pbf_press_dpad(context, DPAD_LEFT, 160ms, 320ms);
         }else{
-            // Cannot read current region. Try move to another region
+            //  Cannot read current region. Try move to another region
             pbf_press_dpad(context, DPAD_RIGHT, 160ms, 320ms);
         }
         context.wait_for_all_requests();
@@ -425,7 +425,7 @@ std::vector<std::string> OutbreakFinder::run_iteration(
     }
     context.wait_for(std::chrono::milliseconds(500));
 
-    // found_hisui_map_events: desired pokemon names or MMO names
+    //  found_hisui_map_events: desired pokemon names or MMO names
     std::set<std::string> found_hisui_map_events;
     found_hisui_map_events = read_travel_map_outbreaks(env, context, desired_hisui_map_events);
 
@@ -455,16 +455,16 @@ std::vector<std::string> OutbreakFinder::run_iteration(
             env.log_info("No desired outbreak.");
         }
 
-        // What we found is MMO symbols for MMO pokemon.
-        // Go into those regions to check MMO details.
+        //  What we found is MMO symbols for MMO pokemon.
+        //  Go into those regions to check MMO details.
 
-        // Cancel map view
+        //  Cancel map view
         inside_travel_map = false;
         pbf_press_button(context, BUTTON_B, 400ms, 400ms);
-        // Leave the guard.
+        //  Leave the guard.
         pbf_move_left_joystick(context, {0, +1}, 800ms, 400ms);
-        // Checking MMO costs Aguav Berries.
-        // To not waste them, save here so that we can reset to get berries back.
+        //  Checking MMO costs Aguav Berries.
+        //  To not waste them, save here so that we can reset to get berries back.
         save_game_from_overworld(env, env.console, context);
 
         for (const auto& mmo_name: found_hisui_map_events){
@@ -527,8 +527,8 @@ void OutbreakFinder::program(SingleSwitchProgramEnvironment& env, ProControllerC
 
     bool fresh_from_reset = false;
     if (RESET_GAME_AND_CONTINUE_SEARCHING){
-        // the outbreak found by the last program run did not yield what the user wants.
-        // so we reset the game now and skip the ongoing outbreaks
+        //  the outbreak found by the last program run did not yield what the user wants.
+        //  so we reset the game now and skip the ongoing outbreaks
         env.log_info("Reset game and skip ongoing outbreaks");
         pbf_press_button(context, BUTTON_HOME, 160ms, GameSettings::instance().GAME_TO_HOME_DELAY0);
         fresh_from_reset = reset_game_from_home(env, env.console, context);
@@ -556,17 +556,17 @@ void OutbreakFinder::program(SingleSwitchProgramEnvironment& env, ProControllerC
         env.log_info(os.str());
     }
 
-    // desired_hisui_map_events: the slugs of travel map event. This includes
-    // - Massive Outbreak pokemon
-    // - Question mark MMO event at any region
+    //  desired_hisui_map_events: the slugs of travel map event. This includes
+    //    - Massive Outbreak pokemon
+    //    - Question mark MMO event at any region
     std::set<std::string> desired_hisui_map_events = desired_outbreaks;
 
-    // If the user sets MMO pokemon, then we should add the MMO map events that may spawn those MMO pokemon to
-    // `desired_hisui_map_events`.
+    //  If the user sets MMO pokemon, then we should add the MMO map events that may spawn those MMO pokemon to
+    //  `desired_hisui_map_events`.
 
-    // MMO_targets: MMO map event slug (e.g. "fieldlands-mmo") -> how many desired MMO pokemon can spawn on this map
+    //  MMO_targets: MMO map event slug (e.g. "fieldlands-mmo") -> how many desired MMO pokemon can spawn on this map
     std::map<std::string, int> MMO_targets;
-    // Check if each MMO map event may spawn desired MMO pokemon:
+    //  Check if each MMO map event may spawn desired MMO pokemon:
     for (size_t i = 0; i < 5; i++){
         for (const std::string& sprite_slug: MMO_FIRST_WAVE_REGION_SPRITE_SLUGS()[i]){
             if (desired_MMO_pokemon.find(sprite_slug) != desired_MMO_pokemon.end()
@@ -584,8 +584,8 @@ void OutbreakFinder::program(SingleSwitchProgramEnvironment& env, ProControllerC
     }
     env.log_info(os.str());
 
-    // Add MMO map event targets (e.g. "fieldlands-mmo") derived from user selected MMO pokemon to 
-    // `desired_hisui_map_events`.
+    //  Add MMO map event targets (e.g. "fieldlands-mmo") derived from user selected MMO pokemon to 
+    //  `desired_hisui_map_events`.
     for (const auto& p : MMO_targets){
         desired_hisui_map_events.insert(p.first);
     }
@@ -608,7 +608,7 @@ void OutbreakFinder::program(SingleSwitchProgramEnvironment& env, ProControllerC
 
     env.update_stats();
 
-    os.str("");  // clear ostringstream
+    os.str(""); //  clear ostringstream
     os << "Found ";
     for (size_t i = 0; i < found_outbreaks.size(); i++){
         os << found_outbreaks[i];

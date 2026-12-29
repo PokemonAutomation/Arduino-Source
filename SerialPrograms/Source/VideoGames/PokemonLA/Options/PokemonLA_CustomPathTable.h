@@ -107,7 +107,7 @@ private:
 
 
 
-// A program option to build a custom path to navigate the map
+//  A program option to build a custom path to navigate the map
 class CustomPathTableFromJubilife : public UiState<CustomPathTableFromJubilife, BatchOption>{
 public:
     CustomPathTableFromJubilife();

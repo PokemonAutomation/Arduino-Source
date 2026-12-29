@@ -50,7 +50,7 @@ const TravelLocation& to_travel_location(StartingLocation location){
         return locations.Icelands_Icepeak;
     }
 
-    // Should never reach here, but return default to avoid compiler warning
+    //  Should never reach here, but return default to avoid compiler warning
     throw InternalProgramError(nullptr, PA_CURRENT_FUNCTION, "Invalid StartingLocation: " + std::to_string(int(location)));
 }
 
@@ -108,19 +108,19 @@ GeneratePokemonImageTrainingData::GeneratePokemonImageTrainingData()
 }
 
 void GeneratePokemonImageTrainingData::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    // Send program starting notification
+    //  Send program starting notification
     send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE);
 
     try{
-        // Step 1: Select starting location and navigate to box NPC
+        //  Step 1: Select starting location and navigate to box NPC
         select_starting_location(env, context);
 
-        // Step 2: Talk to box NPC to access box system
+        //  Step 2: Talk to box NPC to access box system
         talk_to_box_npc(env, context);
 
-        // TODO: Implement remaining steps
+        //  TODO: Implement remaining steps
     }catch (ProgramFinishedException&){
-        // Program was stopped by user
+        //  Program was stopped by user
         send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);
         throw;
     }catch (OperationFailedExceptionWithScreenshot& e){
@@ -142,19 +142,19 @@ void GeneratePokemonImageTrainingData::select_starting_location(SingleSwitchProg
 
     StartingLocation location = STARTING_LOCATION;
     const TravelLocation& travel_loc = to_travel_location(location);
-    // fast travel to the target camp to reset player character position
+    //  fast travel to the target camp to reset player character position
     fast_travel_from_overworld(env, env.console, context, travel_loc);
         
-    // move to the npc to open box system
+    //  move to the npc to open box system
     switch(location){
     case StartingLocation::JUBILIFE_VILLAGE:
         env.log_info("Starting at Jubilife Village");
-        // at gate, face towards the gate
-        pbf_move_left_joystick(context, {0, -1}, 1920ms, 240ms); // move backwards
-        pbf_move_left_joystick(context, {+1, -0.173}, 960ms, 480ms); // move to right
-        pbf_press_button(context, BUTTON_ZL, 240ms, 1000ms); // rotate camera to point to where the character is facing
-        pbf_move_left_joystick(context, {0, +1}, 5600ms, 240ms); // move forward
-        pbf_move_left_joystick(context, {+1, +0.023}, 240ms, 480ms); // move to right
+        //  at gate, face towards the gate
+        pbf_move_left_joystick(context, {0, -1}, 1920ms, 240ms); //  move backwards
+        pbf_move_left_joystick(context, {+1, -0.173}, 960ms, 480ms); //  move to right
+        pbf_press_button(context, BUTTON_ZL, 240ms, 1000ms); //  rotate camera to point to where the character is facing
+        pbf_move_left_joystick(context, {0, +1}, 5600ms, 240ms); //  move forward
+        pbf_move_left_joystick(context, {+1, +0.023}, 240ms, 480ms); //  move to right
         break;
     case StartingLocation::FIELDLANDS_FIELDLANDS:
         env.log_info("Starting at Fieldlands - Fieldlands Camp");
@@ -203,8 +203,8 @@ void GeneratePokemonImageTrainingData::select_starting_location(SingleSwitchProg
     }
     context.wait_for_all_requests();
 
-    // For now, assume player is already at the selected location
-    // TODO: Add location-specific navigation logic if needed
+    //  For now, assume player is already at the selected location
+    //  TODO: Add location-specific navigation logic if needed
 
     env.log_info("Location selection completed.");
 }

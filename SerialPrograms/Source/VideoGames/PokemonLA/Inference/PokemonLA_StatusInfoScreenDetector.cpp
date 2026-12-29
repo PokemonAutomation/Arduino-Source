@@ -30,10 +30,10 @@ namespace PokemonLA{
 
 namespace{
 
-// Return the fraction of the pixels in `image` that have a color channel more than `max_difference` away from the
-// same channel of `color`, e.g. 0.05 if 5% of the pixels differ that much.
-// `read_status_info()` uses it with the box's average color to find a mark on a plain background: capture noise
-// moves each pixel of a plain background by only a few values, so almost no pixel differs from the average by much.
+//  Return the fraction of the pixels in `image` that have a color channel more than `max_difference` away from the
+//  same channel of `color`, e.g. 0.05 if 5% of the pixels differ that much.
+//  `read_status_info()` uses it with the box's average color to find a mark on a plain background: capture noise
+//  moves each pixel of a plain background by only a few values, so almost no pixel differs from the average by much.
 double fraction_of_pixels_off_color(const ImageViewRGB32& image, const FloatPixel& color, double max_difference){
     const auto lower = [&](double value){
         return (uint8_t)std::clamp(std::ceil(value - max_difference), 0.0, 255.0);
@@ -78,14 +78,14 @@ PokemonDetails read_status_info(
             logger.info("Detected Shiny via non-solid color!", COLOR_BLUE);
         }
         else{
-            // The shiny mark is a pale sparkle with a soft shadow on the plain cream background of the screen.
-            // A capture card with high contrast and brightness can wash the sparkle out to a few faint outlines on
-            // a white background, which barely raises the box's standard deviation. So we also count the pixels
-            // that clearly differ from the box's average color.
+            //  The shiny mark is a pale sparkle with a soft shadow on the plain cream background of the screen.
+            //  A capture card with high contrast and brightness can wash the sparkle out to a few faint outlines on
+            //  a white background, which barely raises the box's standard deviation. So we also count the pixels
+            //  that clearly differ from the box's average color.
             //
-            // In the unit tests, with color distortions applied, at least 3.5% of a shiny box's pixels differ by
-            // more than 18, and no pixel of a box without the mark does. With extra noise of standard deviation 5
-            // added to the test images, still less than 1% of the pixels of a box without the mark do.
+            //  In the unit tests, with color distortions applied, at least 3.5% of a shiny box's pixels differ by
+            //  more than 18, and no pixel of a box without the mark does. With extra noise of standard deviation 5
+            //  added to the test images, still less than 1% of the pixels of a box without the mark do.
             const double max_background_difference = 18;
             const double min_off_color_fraction = 0.02;
             const double off_color_fraction = fraction_of_pixels_off_color(
@@ -147,7 +147,7 @@ PokemonDetails read_status_info(
 
 
 std::string read_pokemon_info_from_words(const std::vector<std::string>& keywords, Language& language, PokemonDetails& details){
-    // the last five keywords should be: <language> <pokemon name slug> <Shiny/NotShiny> <Alpha/NotAlpha> <Male/Female/Genderless>
+    //  the last five keywords should be: <language> <pokemon name slug> <Shiny/NotShiny> <Alpha/NotAlpha> <Male/Female/Genderless>
 
     if (keywords.size() < 5){
         std::stringstream ss;
@@ -251,7 +251,7 @@ public:
         Logger& logger, CancellableScope& scope,
         const std::vector<ImageRGB32>& images
     ) const override{
-        // the last five keywords should be: <language> <pokemon name slug> <Shiny/NotShiny> <Alpha/NotAlpha> <Male/Female/Genderless>
+        //  the last five keywords should be: <language> <pokemon name slug> <Shiny/NotShiny> <Alpha/NotAlpha> <Male/Female/Genderless>
         Language language = Language::None;
         PokemonDetails target;
 

@@ -22,12 +22,12 @@ enum class MapRegion{
     RETREAT,
 };
 
-// Map from int(MapRegion) to its region name
+//  Map from int(MapRegion) to its region name
 extern const char* MAP_REGION_NAMES[];
 
-// from int [0, 1, 2, 3, 4] to short names of the five wild regions:
+//  from int [0, 1, 2, 3, 4] to short names of the five wild regions:
 // { "Fieldlands", "Mirelands", ... }
-// This is useful for logging purpose.
+//  This is useful for logging purpose.
 extern const char* WILD_REGION_SHORT_NAMES[];
 
 
@@ -45,10 +45,10 @@ enum class Camp{
     ICELANDS_ICEPEAK,
 };
 
-// Return true if the region is fieldlands, mirelands, coastlands, highlands or icelands.
+//  Return true if the region is fieldlands, mirelands, coastlands, highlands or icelands.
 bool is_wild_land(MapRegion region);
 
-// Get the first camp of the region, which is the default camp when warping on the region map.
+//  Get the first camp of the region, which is the default camp when warping on the region map.
 Camp map_region_default_camp(MapRegion region);
 
 

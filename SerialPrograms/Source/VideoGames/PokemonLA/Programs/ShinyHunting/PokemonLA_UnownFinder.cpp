@@ -130,7 +130,7 @@ void UnownFinder::run_iteration(
 
     change_mount(env.console, context, MountState::BRAVIARY_ON);
 
-    // Start path
+    //  Start path
     env.console.log_info("Beginning Shiny Detection...");
     {
         float shiny_coefficient = 1.0;

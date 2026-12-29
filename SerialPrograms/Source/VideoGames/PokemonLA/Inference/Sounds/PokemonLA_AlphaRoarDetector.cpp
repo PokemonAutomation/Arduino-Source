@@ -16,8 +16,8 @@ namespace PokemonLA{
 
 
 AlphaRoarDetector::AlphaRoarDetector(VideoStream& stream, DetectedCallback detected_callback)
-    // Use a purple as the detection color because the alpha symbol is red. To differentiate with the
-    // detection color of alpha music, the roar (which is loud -> heavy -> darker color) uses purple.
+    //  Use a purple as the detection color because the alpha symbol is red. To differentiate with the
+    //  detection color of alpha music, the roar (which is loud -> heavy -> darker color) uses purple.
     : AudioPerSpectrumDetectorBase(
         stream.logger(),
         "AlphaRoarDetector",
@@ -32,7 +32,7 @@ float AlphaRoarDetector::get_score_threshold() const{
 }
 
 std::unique_ptr<SpectrogramMatcher> AlphaRoarDetector::build_spectrogram_matcher(size_t sample_rate){
-    const double low_frequency_filter = 100.0; // we don't match frequencies under 100.0 Hz
+    const double low_frequency_filter = 100.0; //  we don't match frequencies under 100.0 Hz
     return std::make_unique<SpectrogramMatcher>(
         "Alpha Roar",
         AudioTemplateCache::instance().get_throw("PokemonLA/AlphaRoar", sample_rate),

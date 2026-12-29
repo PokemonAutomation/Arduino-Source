@@ -249,7 +249,7 @@ void return_to_jubilife(ProgramEnvironment& env, VideoStream& stream, ProControl
 }
 
 bool check_tree_or_ore_for_battle(VideoStream& stream, ProControllerContext& context){
-    pbf_press_button(context, BUTTON_ZR, 500ms, 160ms); //throw pokemon
+    pbf_press_button(context, BUTTON_ZR, 500ms, 160ms); //  throw pokemon
     pbf_wait(context, 4500ms);
     context.wait_for_all_requests();
 

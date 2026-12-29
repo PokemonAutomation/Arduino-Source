@@ -21,12 +21,12 @@ namespace PokemonLA{
 
 
 ItemCompatibility detect_item_compatibility(const ImageViewRGB32& screen){
-    // The Compatible/Incompatible text region of the lead pokemon on the screen.
+    //  The Compatible/Incompatible text region of the lead pokemon on the screen.
     const ImageFloatBox box(0.838, 0.1815, 0.090, 0.024);
 
-    // Replacing white background with zero-alpha color so that they won't be counted in
+    //  Replacing white background with zero-alpha color so that they won't be counted in
     // the following image_stats()
-    // The white background is defined as the color between 0xffa0a0a0 and 0xffffffff.
+    //  The white background is defined as the color between 0xffa0a0a0 and 0xffffffff.
     const bool replace_color_within_range = true;
     ImageRGB32 region = filter_rgb32_range(
         extract_box_reference(screen, box),

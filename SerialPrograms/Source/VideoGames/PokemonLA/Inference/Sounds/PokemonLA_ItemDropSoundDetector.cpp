@@ -15,7 +15,7 @@ namespace PokemonLA{
 
 
 ItemDropSoundDetector::ItemDropSoundDetector(VideoStream& stream, DetectedCallback detected_callback)
-    // Use a green as the detection color because the shiny symbol in LA is green.
+    //  Use a green as the detection color because the shiny symbol in LA is green.
     : AudioPerSpectrumDetectorBase(
         stream.logger(),
         "ItemDropSoundDetector",

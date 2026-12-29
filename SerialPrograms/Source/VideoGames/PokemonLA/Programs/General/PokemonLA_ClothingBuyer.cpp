@@ -45,27 +45,27 @@ void ClothingBuyer::program(SingleSwitchProgramEnvironment& env, ProControllerCo
     require_player(env.console, context, BUTTON_LCLICK);
 
     while (true){
-        // If this clothing is not bought:
-        // Press A to pop purchase dialogue
-        // Press A to confirm purchase
-        // Press B to not wear it
-        // Press B to clear dialogue
+        //  If this clothing is not bought:
+        //  Press A to pop purchase dialogue
+        //  Press A to confirm purchase
+        //  Press B to not wear it
+        //  Press B to clear dialogue
 
-        // If this clothing is already bought:
-        // Press A to do nothing
-        // Press A to do nothing
-        // Press B to be asked whether to leave menu
-        // Press B to not leave
+        //  If this clothing is already bought:
+        //  Press A to do nothing
+        //  Press A to do nothing
+        //  Press B to be asked whether to leave menu
+        //  Press B to not leave
 
         pbf_press_button(context, BUTTON_A, 80ms, 960ms);
         pbf_press_button(context, BUTTON_A, 80ms, 1040ms);
         pbf_press_button(context, BUTTON_B, 80ms, 960ms);
         pbf_press_button(context, BUTTON_B, 80ms, 480ms);
 
-        // Move to the next clothing in the same category
+        //  Move to the next clothing in the same category
         pbf_press_dpad(context, DPAD_DOWN, 80ms, 320ms);
 
-        // Move to the next category
+        //  Move to the next category
         if (CATEGORY_ROTATION){
             pbf_press_button(context, BUTTON_R, 80ms, 320ms);
         }

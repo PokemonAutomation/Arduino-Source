@@ -56,28 +56,28 @@ size_t switch_pokemon(
             stream
         );
     }
-    // Move past leading fainted pokemon
+    //  Move past leading fainted pokemon
     for (size_t i = 0; i < pokemon_to_switch_to; i++){
         pbf_press_dpad(context, DPAD_DOWN, 160ms, 640ms);
     }
 
     while(true){
-        // Choose the next pokemon to battle.
+        //  Choose the next pokemon to battle.
         pbf_press_button(context, BUTTON_A, 160ms, 800ms);
         pbf_press_button(context, BUTTON_A, 160ms, 1200ms);
         context.wait_for_all_requests();
 
-        // Check whether we can send this pokemon to battle:
+        //  Check whether we can send this pokemon to battle:
         const bool stop_on_detected = true;
         BattlePokemonSwitchDetector switch_detector(stream.logger(), stream.overlay(), stop_on_detected);
         VideoSnapshot screen = stream.video().snapshot();
         if (switch_detector.process_frame(screen, current_time()) == false){
-            // No longer at the switching pokemon screen
+            //  No longer at the switching pokemon screen
             break;
         }
 
-        // We are still in the switching pokemon screen. So the current selected pokemon is fainted
-        // and therefore cannot be used. Try the next pokemon:
+        //  We are still in the switching pokemon screen. So the current selected pokemon is fainted
+        //  and therefore cannot be used. Try the next pokemon:
         pokemon_to_switch_to++;
         if (pokemon_to_switch_to >= max_num_pokemon){
             OperationFailedExceptionWithScreenshot::fire(
@@ -87,9 +87,9 @@ size_t switch_pokemon(
             );
         }
 
-        // Fist hit B to clear the "cannot send pokemon" dialogue
+        //  Fist hit B to clear the "cannot send pokemon" dialogue
         pbf_press_button(context, BUTTON_B, 160ms, 800ms);
-        // Move to the next pokemon
+        //  Move to the next pokemon
         pbf_press_dpad(context, DPAD_DOWN, 160ms, 640ms);
     }
 
@@ -103,16 +103,16 @@ void use_move_blindly(
     size_t cur_pokemon,
     size_t cur_move
 ){
-    // Select move styles
+    //  Select move styles
     if (style == MoveStyle::Agile){
-        // Agile style
+        //  Agile style
         pbf_press_button(context, BUTTON_L, 80ms, 1000ms);
     }else if (style == MoveStyle::Strong){
-        // Strong style
+        //  Strong style
         pbf_press_button(context, BUTTON_R, 80ms, 1000ms);
     }
 
-    // Use the move
+    //  Use the move
     pbf_press_button(context, BUTTON_A, 80ms, 1000ms);
 
     stream.log_info(
@@ -137,9 +137,9 @@ bool use_move(
         return true;
     }
 
-    // The location of the move slots when choosing which move to use during battle.
-    // These boxes will be used to check whether the content in those boxes are changed or not
-    // after selecting one move to use. In this way we can detect whether the move is out of PP.
+    //  The location of the move slots when choosing which move to use during battle.
+    //  These boxes will be used to check whether the content in those boxes are changed or not
+    //  after selecting one move to use. In this way we can detect whether the move is out of PP.
     const ImageFloatBox move_slot_boxes[4] = {
         {0.6600, 0.6220, 0.2500, 0.0320},
         {0.6395, 0.6875, 0.2500, 0.0320},
@@ -173,10 +173,10 @@ void use_next_move_with_pp(
 ){
     const bool check_move_success = true;
     while (use_move(stream, context, cur_pokemon, cur_move, MoveStyle::NoStyle, check_move_success) == false){
-        // We are still on the move selection screen. No PP.
+        //  We are still on the move selection screen. No PP.
         if (cur_move == 3){
-            // Pokemon has zero PP on all moves. This should not happen as it will just use
-            // Struggle.
+            //  Pokemon has zero PP on all moves. This should not happen as it will just use
+            //  Struggle.
             stream.log_error("No PP on all moves. Abort program.");
             OperationFailedExceptionWithScreenshot::fire(
                 ErrorReportMode::SEND_ERROR_REPORT,
@@ -185,7 +185,7 @@ void use_next_move_with_pp(
             );
         }
         
-        // Go to the next move.
+        //  Go to the next move.
         pbf_press_dpad(context, DPAD_DOWN, 160ms, 800ms);
         // env.console.context().wait_for_all_requests();
         cur_move++;

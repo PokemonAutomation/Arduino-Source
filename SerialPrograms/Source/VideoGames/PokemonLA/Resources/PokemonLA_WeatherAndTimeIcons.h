@@ -19,11 +19,11 @@ class ImageRGB32;
 namespace NintendoSwitch{
 namespace PokemonLA{
 
-// weather icon images, in the order listed in PokemonLA_WeatherAndTime.h:Weather
+//  weather icon images, in the order listed in PokemonLA_WeatherAndTime.h:Weather
 const std::array<ImageRGB32, NUM_WEATHER>& ALL_WEATHER_ICONS();
 
-// time of day icon images, in the order listed in PokemonLA_WeatherAndTime.h:TimeOfDay
-// Note: TimeOfDay::None is not in the array.
+//  time of day icon images, in the order listed in PokemonLA_WeatherAndTime.h:TimeOfDay
+//  Note: TimeOfDay::None is not in the array.
 const std::array<ImageRGB32, NUM_TIMES_OF_DAY>& ALL_TIME_OF_DAY_ICONS();
 
 }

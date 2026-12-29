@@ -28,7 +28,7 @@ bool reset_game_to_gamemenu(
 ){
     from_home_close_and_reopen_game(console, context, true);
 
-    // Now the game has opened:
+    //  Now the game has opened:
     return openedgame_to_gamemenu(console, context, GameSettings::instance().START_GAME_WAIT1);
 }
 
