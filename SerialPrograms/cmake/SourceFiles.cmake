@@ -796,6 +796,8 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat.h
     Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat_Tests.cpp
     Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat_Tests.h
+    Source/CommonFramework/VideoPipeline/Backends/SDLCameraRegistry.cpp
+    Source/CommonFramework/VideoPipeline/Backends/SDLCameraRegistry.h
     Source/CommonFramework/VideoPipeline/Backends/Shaders/VideoShaders.qrc
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.cpp
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.h
