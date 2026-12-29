@@ -7,9 +7,12 @@
 #ifndef PokemonAutomation_PokemonBDSP_MenuCursorDetector_H
 #define PokemonAutomation_PokemonBDSP_MenuCursorDetector_H
 
+#include <chrono>
 #include <string>
 #include "Common/Cpp/Color.h"
+#include "Common/Cpp/Time.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
+#include "CommonTools/InferenceCallbacks/VisualInferenceCallback.h"
 
 namespace PokemonAutomation{
 class UnitTestDatabase;
@@ -57,6 +60,32 @@ private:
         ImageFloatBox bottom_inside;
     };
     IconBoxes m_icons[8];
+};
+//  Waits until the cursor has been on the same icon for "duration".
+class MenuCursorWatcher : public MenuCursorDetector, public VisualInferenceCallback{
+public:
+    explicit MenuCursorWatcher(
+        Color color = COLOR_RED,
+        std::chrono::milliseconds duration = std::chrono::milliseconds(200)
+    );
+
+    virtual void make_overlays(VideoOverlaySet& items) const override;
+
+    using VisualInferenceCallback::process_frame;
+    virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
+
+    //  The selected icon, once process_frame() returns true. Otherwise, UNKNOWN.
+    MenuCursorPosition last_detected() const{ return m_last_detected; }
+    //  How many icons the menu has, once process_frame() returns true. Otherwise, 0.
+    int icon_count() const{ return m_last_icon_count; }
+
+private:
+    std::chrono::milliseconds m_duration;
+    WallClock m_start = WallClock::min();
+    MenuCursorPosition m_current = MenuCursorPosition::UNKNOWN;
+    MenuCursorPosition m_last_detected = MenuCursorPosition::UNKNOWN;
+    int m_current_icon_count = 0;
+    int m_last_icon_count = 0;
 };
 
 void add_tests_MenuCursorDetector(UnitTestDatabase& database);
