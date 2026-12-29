@@ -796,6 +796,7 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat.h
     Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat_Tests.cpp
     Source/CommonFramework/VideoPipeline/Backends/SDLCameraFormat_Tests.h
+    Source/CommonFramework/VideoPipeline/Backends/Shaders/VideoShaders.qrc
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.cpp
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache.h
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameBufferCache_Tests.cpp
@@ -804,6 +805,12 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt.h
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.cpp
     Source/CommonFramework/VideoPipeline/Backends/VideoFrameQt_Tests.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiUniforms.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiUniforms.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiUniforms_Tests.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiUniforms_Tests.h
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiWidget.cpp
+    Source/CommonFramework/VideoPipeline/Backends/VideoFrameRhiWidget.h
     Source/CommonFramework/VideoPipeline/CameraInfo.cpp
     Source/CommonFramework/VideoPipeline/CameraInfo.h
     Source/CommonFramework/VideoPipeline/CopiedYUVFrame.cpp
@@ -1663,10 +1670,14 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Inference/BoxSystem/PokemonBDSP_BoxShinyDetector.h
     Source/PokemonBDSP/Inference/BoxSystem/PokemonBDSP_IvJudgeReader.cpp
     Source/PokemonBDSP/Inference/BoxSystem/PokemonBDSP_IvJudgeReader.h
+    Source/PokemonBDSP/Inference/PokemonBDSP_BagDetector.cpp
+    Source/PokemonBDSP/Inference/PokemonBDSP_BagDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_DexListDetector.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_DexListDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_DialogDetector.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h
+    Source/PokemonBDSP/Inference/PokemonBDSP_FlyPromptDetector.cpp
+    Source/PokemonBDSP/Inference/PokemonBDSP_FlyPromptDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_ItemWheelDetector.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_ItemWheelDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_MapDetector.cpp
@@ -1679,12 +1690,16 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Inference/PokemonBDSP_MenuCursorDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_PokeballSpriteMatcher.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_PokeballSpriteMatcher.h
+    Source/PokemonBDSP/Inference/PokemonBDSP_PoketchDetector.cpp
+    Source/PokemonBDSP/Inference/PokemonBDSP_PoketchDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_ReceivePokemonDetector.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_ReceivePokemonDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_SelectionArrow.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_SelectionArrow.h
     Source/PokemonBDSP/Inference/PokemonBDSP_SummaryReader.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_SummaryReader.h
+    Source/PokemonBDSP/Inference/PokemonBDSP_TownBannerDetector.cpp
+    Source/PokemonBDSP/Inference/PokemonBDSP_TownBannerDetector.h
     Source/PokemonBDSP/Inference/PokemonBDSP_VSSeekerReaction.cpp
     Source/PokemonBDSP/Inference/PokemonBDSP_VSSeekerReaction.h
     Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.cpp

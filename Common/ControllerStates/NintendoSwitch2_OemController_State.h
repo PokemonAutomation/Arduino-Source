@@ -45,9 +45,9 @@ namespace NintendoSwitch2{
 //
 //    - 0x05: 4-byte report counter at the start (struct is 59 bytes,
 //      63 on the wire)
-//  - Native reports: 1-byte counter + 1-byte power info at the start
-//  ([0] ext power, [1] charging, [2:5] battery level, [6:7] reserved)
-//  (struct is 61 bytes, 63 on the wire)
+//    - Native reports: 1-byte counter + 1-byte power info at the start
+//      ([0] ext power, [1] charging, [2:5] battery level, [6:7] reserved)
+//      (struct is 61 bytes, 63 on the wire)
 //
 //  The USB report ID byte is also added by the firmware (BLE
 //  notifications omit it; USB reports prepend it). The unknown_0xNN
@@ -92,10 +92,10 @@ extern const OemController_RumbleStateGC OemController_RumbleStateGC_NEUTRAL_STA
 
 
 struct OemController_State0x05_Optical{
-    uint16_t position_x;   //  absolute position (Joy-Con 2 only; zeros elsewhere)
+    uint16_t position_x;    //  absolute position (Joy-Con 2 only; zeros elsewhere)
     uint16_t position_y;
-    uint16_t status0;      //  low byte tracks the native coveredness/lift-off byte
-    uint16_t status1;      //  lift-off distance?; semantics open
+    uint16_t status0;       //  low byte tracks the native coveredness/lift-off byte
+    uint16_t status1;       //  lift-off distance?; semantics open
 };
 
 struct OemController_State0x05_Magnetometer{
@@ -105,12 +105,12 @@ struct OemController_State0x05_Magnetometer{
 };
 
 struct OemController_State0x05_Motion{
-    uint32_t timestamp;   //  microseconds (some controllers report it incorrectly)
-    int16_t  temperature; //  deviation from 25C (1/126.9 C/LSB)
-    int16_t  accel_x;     //  default FSR +/-8G (8.0/32767 G/LSB)
+    uint32_t timestamp;     //  microseconds (some controllers report it incorrectly)
+    int16_t  temperature;   //  deviation from 25C (1/126.9 C/LSB)
+    int16_t  accel_x;       //  default FSR +/-8G (8.0/32767 G/LSB)
     int16_t  accel_y;
     int16_t  accel_z;
-    int16_t  gyro_x;      //  default FSR +/-2000dps (2000.0/32767 dps/LSB)
+    int16_t  gyro_x;        //  default FSR +/-2000dps (2000.0/32767 dps/LSB)
     int16_t  gyro_y;
     int16_t  gyro_z;
 };
@@ -154,8 +154,8 @@ struct OemController_State0x05{
 
     OemController_State0x05_Motion motion;
 
-    uint8_t left_trigger;     //  NSO GameCube only
-    uint8_t right_trigger;    //  NSO GameCube only
+    uint8_t left_trigger;   //  NSO GameCube only
+    uint8_t right_trigger;  //  NSO GameCube only
     uint8_t reserved;
 };
 
@@ -186,13 +186,13 @@ struct OemController_State0x07_Buttons{
 };
 
 struct OemController_State0x07{
-    uint8_t buttons0;      //  MSB->LSB: Lstickclick Minus ZL L | Up Left Right Down
-    uint8_t buttons1;      //  MSB->LSB: SL SR | - - - - - | Capture
-    uint8_t unknown_0x04;  //  observed 0x07
+    uint8_t buttons0;       //  MSB->LSB: Lstickclick Minus ZL L | Up Left Right Down
+    uint8_t buttons1;       //  MSB->LSB: SL SR | - - - - - | Capture
+    uint8_t unknown_0x04;   //  observed 0x07
     uint8_t stick[3];
     uint8_t unknown_0x08;
     OemController_State0x07_Optical optical;
-    uint8_t motion_length; //  0x28 ordinary / 0x1e compact / 0x00
+    uint8_t motion_length;  //  0x28 ordinary / 0x1e compact / 0x00
     uint8_t motion_data[40];
     uint8_t reserved[8];
 };
@@ -221,13 +221,13 @@ struct OemController_State0x08_Buttons{
 };
 
 struct OemController_State0x08{
-    uint8_t buttons0;      //  MSB->LSB: Rstickclick Plus ZR R | X Y A B
-    uint8_t buttons1;      //  MSB->LSB: SL SR | C | - - - | Home
-    uint8_t unknown_0x04;  //  observed 0x07
+    uint8_t buttons0;       //  MSB->LSB: Rstickclick Plus ZR R | X Y A B
+    uint8_t buttons1;       //  MSB->LSB: SL SR | C | - - - | Home
+    uint8_t unknown_0x04;   //  observed 0x07
     uint8_t stick[3];
     uint8_t unknown_0x08;
     OemController_State0x07_Optical optical;
-    uint8_t nfc_state;     //  0x00-0x07, 0x00 = idle
+    uint8_t nfc_state;      //  0x00-0x07, 0x00 = idle
     uint8_t motion_length;
     uint8_t motion_data[40];
     uint8_t reserved[7];
@@ -260,10 +260,10 @@ struct OemController_State0x09{
     //  MSB->LSB, byte2: - - - C GL GR Capture Home
     uint8_t left_stick[3];
     uint8_t right_stick[3];
-    uint8_t unknown_0x0B;  //  0x38 if feature bit 5 is set, otherwise 0x30
-    uint8_t nfc_state;     //  0x00-0x07, 0x00 = idle
+    uint8_t unknown_0x0B;   //  0x38 if feature bit 5 is set, otherwise 0x30
+    uint8_t nfc_state;      //  0x00-0x07, 0x00 = idle
     uint8_t headset_audio_state;   //  0x07/0x0F headset, 0x05/0x0D headphones, 0x00 otherwise
-    uint8_t motion_length; //  0x28 ordinary / 0x1e compact / 0x00
+    uint8_t motion_length;  //  0x28 ordinary / 0x1e compact / 0x00
     uint8_t motion_data[40];
     uint8_t reserved[8];
 };

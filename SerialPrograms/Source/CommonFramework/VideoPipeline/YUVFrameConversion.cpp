@@ -32,14 +32,8 @@ bool can_convert_YUV_frame(FramePixelFormat pixel_format, size_t width, size_t h
 }
 
 
-ImageRGB32 convert_YUV_frame_to_ImageRGB32(const YUVFrameView& frame, bool force_full_range){
+Kernels::YUVCoefficients yuv_frame_coefficients(const YUVFrameView& frame, bool force_full_range){
     using namespace Kernels;
-
-    const size_t width = frame.width;
-    const size_t height = frame.height;
-    if (!can_convert_YUV_frame(frame.pixel_format, width, height)){
-        return ImageRGB32();
-    }
 
     YUVColorSpace color_space;
     switch (frame.color_space){
@@ -51,14 +45,27 @@ ImageRGB32 convert_YUV_frame_to_ImageRGB32(const YUVFrameView& frame, bool force
         break;
     default:
         //  Undeclared: BT.601 for SD, BT.709 for HD.
-        color_space = height > 576 ? YUVColorSpace::BT709 : YUVColorSpace::BT601;
+        color_space = frame.height > 576 ? YUVColorSpace::BT709 : YUVColorSpace::BT601;
         break;
     }
     const YUVColorRange color_range =
         force_full_range || frame.color_range == YUVColorRange::Full
             ? YUVColorRange::Full
             : YUVColorRange::Limited;
-    const YUVCoefficients coefficients = yuv_coefficients(color_space, color_range);
+    return yuv_coefficients(color_space, color_range);
+}
+
+
+ImageRGB32 convert_YUV_frame_to_ImageRGB32(const YUVFrameView& frame, bool force_full_range){
+    using namespace Kernels;
+
+    const size_t width = frame.width;
+    const size_t height = frame.height;
+    if (!can_convert_YUV_frame(frame.pixel_format, width, height)){
+        return ImageRGB32();
+    }
+
+    const YUVCoefficients coefficients = yuv_frame_coefficients(frame, force_full_range);
 
     //  Take the output buffer from the frame buffer cache, which reuses a block
     //  across frames of the same resolution instead of allocating one per frame.
