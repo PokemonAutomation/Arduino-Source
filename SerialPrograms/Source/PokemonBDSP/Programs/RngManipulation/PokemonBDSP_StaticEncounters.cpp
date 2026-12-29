@@ -170,6 +170,43 @@ const std::vector<StaticEncounter>& static_encounters(){
             .battle_gap_seconds = 0.6,
             .battle_gap_spread_seconds = 0.25,
         },
+        {
+            .target_slug = "arceus",
+            .humanoids = 1,
+            //  Arceus already blinks while the player is at the bottom of the stairs.
+            .pokemon = 1,
+            .recovery_place = StaticRecoveryPlace::Outside,
+            .outside_eye_steadiness = 0.85,
+            .azure_flute = true,
+            //  Turn to face the camera at the bottom of the stairs.
+            .walk_to_pokemon = {
+                {DPAD_DOWN, 100ms, 500ms},
+            },
+            .beside_eye_box = {0.4839, 0.4491, 0.0115, 0.0250},
+            .eye_steadiness = 0.85,
+            //  Started early enough to run up the stairs and reach the dialogue box, which takes about 25 s,
+            //  and then see several of Arceus's blinks, even if the most rolls were added on the way.
+            .interaction = StaticInteraction::RunUp,
+            .interact_ahead_seconds = 120,
+            .watch_pokemon_eye = true,
+            //  Only the lower part of the eye, since the white brow above it hides how little a blink changes.
+            .pokemon_eye = {
+                .iris = PokemonEyeLook::Iris::Red,
+                .left = 8,
+                .up = 6,
+                .width = 18,
+                .height = 17,
+                .blink_threshold = 0.15,
+            },
+            //  All of Arceus's sway, with room to spare.
+            .interacting_search_box = {0.500000, 0.037037, 0.062500, 0.101852},
+            //  About 50 were seen.
+            .interact_least_rolls = 30,
+            .interact_most_rolls = 80,
+            .start_advances = 84,
+            .battle_gap_seconds = 1.8,
+            .battle_gap_spread_seconds = 0.25,
+        },
     };
     return encounters;
 }

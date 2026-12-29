@@ -9,6 +9,7 @@
 #include <optional>
 #include <vector>
 #include "Common/Cpp/Exceptions.h"
+#include "CommonFramework/StaticGlobals.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
@@ -63,14 +64,19 @@ std::unique_ptr<StatsTracker> StaticRng_Descriptor::make_stats() const{
 
 StaticRng::StaticRng()
     : POKEMON(
-        "<b>" + STRING_POKEMON + ":</b><br>"
-        "Save the game outside the cave or Spear Pillar.",
-        std::vector<std::string>{"azelf", "uxie", "dialga", "palkia"},
+        "<b>" + STRING_POKEMON + ":</b>",
+        std::vector<std::string>{"azelf", "uxie", "dialga", "palkia", "arceus"},
         "azelf"
     )
     , USE_EYE_BOX("Eye Box Ready")
     , BALL_SELECT("master-ball")
     , ADVANCES_CORRECTION(-100, 60)
+    , KEEP_GOING_AFTER_HIT(
+        "<b>Keep Going after Hit:</b> (developer mode)<br>"
+        "Any shiny is lost on the reset.",
+        LockMode::LOCK_WHILE_RUNNING,
+        false
+    )
     , GO_HOME_WHEN_DONE(false)
     , NOTIFICATION_HIT("Static Target Hit")
     , NOTIFICATION_SHINY("Shiny found")
@@ -99,6 +105,9 @@ StaticRng::StaticRng()
     PA_ADD_OPTION(TARGET_DISPLAY);
     PA_ADD_OPTION(MAX_RESETS);
     PA_ADD_OPTION(DEX_SEARCH_ADVANCES);
+    if (STATIC_GLOBALS.DEVELOPER_MODE){
+        PA_ADD_OPTION(KEEP_GOING_AFTER_HIT);
+    }
     PA_ADD_OPTION(TAKE_VIDEO);
     PA_ADD_OPTION(GO_HOME_WHEN_DONE);
     PA_ADD_OPTION(NOTIFICATIONS);
@@ -172,7 +181,14 @@ void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContex
     loop.advancer = &m_aimer.advancer();
     bool hit = run_reset_loop(
         env, context, loop, stats.resets, stats.errors,
-        [&]{ return run_attempt(env, context); }
+        [&]{
+            BdspAttemptOutcome outcome = run_attempt(env, context);
+            if (outcome == BdspAttemptOutcome::Hit && STATIC_GLOBALS.DEVELOPER_MODE && KEEP_GOING_AFTER_HIT){
+                env.log_info("Hit. Continuing, to collect more attempts.", COLOR_BLUE);
+                return BdspAttemptOutcome::Missed;
+            }
+            return outcome;
+        }
     );
 
     env.update_stats();

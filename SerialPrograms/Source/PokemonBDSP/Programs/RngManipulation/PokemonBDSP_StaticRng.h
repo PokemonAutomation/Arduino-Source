@@ -11,6 +11,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Options/NintendoSwitch_GoHomeWhenDoneOption.h"
@@ -39,7 +40,7 @@ public:
 };
 
 
-//  RNG for a Pokemon met in the overworld: Azelf, Uxie, Dialga or Palkia.
+//  RNG for a Pokemon met in the overworld: Azelf, Uxie, Dialga, Palkia or Arceus.
 //  The timing is in PokemonBDSP_StaticEncounterAimer.
 class StaticRng : public SingleSwitchProgramInstance, public ConfigOption::Listener{
 public:
@@ -79,6 +80,7 @@ private:
 
     RngMaxResetsOption MAX_RESETS;
     RngDexSearchAdvancesOption DEX_SEARCH_ADVANCES;
+    BooleanCheckBoxOption KEEP_GOING_AFTER_HIT;     //  developer mode only
 
     RngTakeVideoOption TAKE_VIDEO;
     GoHomeWhenDoneOption GO_HOME_WHEN_DONE;

@@ -46,6 +46,10 @@ struct PokemonBlinkExtraRolls{
     double none_chance = 0;
     //  Whether the Pokemon's blink timer starts over.
     bool restarts_timer = true;
+    //  Whether the ticks after this one come later than expected, by an unknown part of a tick.
+    //  This happens when a new area loads.
+    //  The Pokemon's blink timer may then also start a little late.
+    bool shifts_ticks = false;
 
     bool settled() const{ return least == most && none_chance == 0; }
     void settle(uint32_t count){
@@ -78,6 +82,8 @@ struct PokemonBlinkModel{
     const PokemonBlinkExtraRolls* unsettled_rolls(uint64_t tick) const;
     //  Whether the Pokemon's blink timer starts over right after tick "tick".
     bool timer_restarts_after(uint64_t tick) const;
+    //  Whether the ticks after "tick" come later by an unknown part of a tick.
+    bool ticks_shift_after(uint64_t tick) const;
 };
 
 
@@ -98,6 +104,9 @@ struct PokemonBlinkGuess{
     uint64_t next_tick = 0;         //  the next tick to step through
     uint8_t pokemon = 0;
     std::array<PokemonBlinkWindow, BDSP_MAX_POKEMON> windows{};  //  sorted, first "pokemon" used
+
+    //  How many seconds later than expected the ticks from "next_tick" on come.
+    double tick_shift = 0;
 
     //  How likely this guess is, compared with the others.
     //  When a window crosses a tick, each side gets the share of the window on its side,

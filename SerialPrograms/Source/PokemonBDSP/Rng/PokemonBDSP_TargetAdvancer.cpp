@@ -12,7 +12,6 @@
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
-#include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.h"
 #include "PokemonBDSP_BlinkHold.h"
 #include "PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP_TargetAdvancer.h"
@@ -670,7 +669,7 @@ bool TargetAdvancer::find_state_with_pokemon(
 
 bool TargetAdvancer::watch_pokemon_eye(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const ImageFloatBox& search_box, WallClock began
+    const ImageFloatBox& search_box, const PokemonEyeLook& look, WallClock began
 ){
     //  The player's watcher is kept for the blinks it saw, but it stops watching.
     m_callbacks.clear();
@@ -685,7 +684,7 @@ bool TargetAdvancer::watch_pokemon_eye(
     context.wait_for(1500ms);
 
     EyeCaptureResult captured = record_swaying_eye(
-        env.logger(), env.console.video(), static_cast<CancellableScope&>(context), "the Pokemon", search_box
+        env.logger(), env.console.video(), static_cast<CancellableScope&>(context), "the Pokemon", search_box, look
     );
     if (!captured.success){
         m_failure = "could not watch the " + STRING_POKEMON + "'s eye: " + captured.failure_reason;
@@ -700,8 +699,7 @@ bool TargetAdvancer::watch_pokemon_eye(
     m_pokemon_state.pokemon_watched_from = current_time() + 300ms;
     m_pokemon_state.unwatched.emplace_back(began - 100ms, WallClock::max());
     //  There is no time to learn the threshold from its blinks.
-    //  This is above what swaying lowers the match by, and below what a blink does.
-    m_pokemon_state.thresholds.emplace_back(0.15);
+    m_pokemon_state.thresholds.emplace_back(look.blink_threshold);
     //  The ticks can't be checked against the player's blinks any more, so allow more error in them.
     m_pokemon_state.model.edge_seconds = 0.15;
     return true;
@@ -752,23 +750,35 @@ bool TargetAdvancer::watch_player_eye_again(
 }
 
 
-bool TargetAdvancer::static_interact(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    const PokemonBlinkExtraRolls& rolls, DpadPosition toward_pokemon,
-    const ImageFloatBox& interacting_eye_box, const ImageFloatBox& interacting_search_box,
-    bool watch_pokemon
+bool TargetAdvancer::follow_past_tick(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context, uint64_t tick
 ){
     if (m_watchers.size() != 1){
         m_failure = "interacting only works with the player's eye alone";
         return false;
     }
-    //  Late enough that the tick's blink has been seen.
-    WallClock start = m_pokemon_state.tick_time(rolls.after_tick) + 300ms;
+    WallClock start = m_pokemon_state.tick_time(tick) + 300ms;
     if (current_time() + 100ms > start){
-        m_failure = "tick " + std::to_string(rolls.after_tick) + " passed before the interaction";
+        m_failure = "tick " + std::to_string(tick) + " passed before the interaction";
         return false;
     }
-    if (!follow_state_with_pokemon(env, context, start)){
+    return follow_state_with_pokemon(env, context, start);
+}
+
+void TargetAdvancer::add_interaction_rolls(const PokemonBlinkExtraRolls& rolls){
+    m_pokemon_state.model.extra_rolls.push_back(rolls);
+    m_pokemon_state.interaction_index = m_pokemon_state.model.extra_rolls.size() - 1;
+    m_pokemon_state.interaction_counted = rolls;
+}
+
+
+bool TargetAdvancer::static_interact(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    const PokemonBlinkExtraRolls& rolls, DpadPosition toward_pokemon,
+    const ImageFloatBox& interacting_eye_box, const ImageFloatBox& interacting_search_box,
+    bool watch_pokemon, const PokemonEyeLook& pokemon_eye
+){
+    if (!follow_past_tick(env, context, rolls.after_tick)){
         return false;
     }
 
@@ -785,15 +795,42 @@ bool TargetAdvancer::static_interact(
     }
 
     bool watching = watch_pokemon
-        ? watch_pokemon_eye(env, context, interacting_search_box, began)
+        ? watch_pokemon_eye(env, context, interacting_search_box, pokemon_eye, began)
         : watch_player_eye_again(env, context, interacting_eye_box, interacting_search_box, began);
     if (!watching){
         return false;
     }
-    m_pokemon_state.model.extra_rolls.push_back(rolls);
-    m_pokemon_state.interaction_index = m_pokemon_state.model.extra_rolls.size() - 1;
-    m_pokemon_state.interaction_counted = rolls;
+    add_interaction_rolls(rolls);
     env.log_info("Interacted after tick " + std::to_string(rolls.after_tick) + ".", COLOR_BLUE);
+    return true;
+}
+
+
+bool TargetAdvancer::approach_pokemon(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    uint64_t leave_tick, PokemonBlinkExtraRolls rolls,
+    const std::function<bool(std::string& failure)>& approach,
+    const ImageFloatBox& pokemon_search_box, const PokemonEyeLook& pokemon_eye
+){
+    if (!follow_past_tick(env, context, leave_tick)){
+        return false;
+    }
+
+    context.wait_for_all_requests();
+    WallClock began = current_time();
+    if (!approach(m_failure)){
+        return false;
+    }
+    rolls.after_tick = std::max(leave_tick + 1, m_pokemon_state.tick_after(current_time())) - 1;
+    //  The area loads on the way.
+    rolls.shifts_ticks = true;
+
+    if (!watch_pokemon_eye(env, context, pokemon_search_box, pokemon_eye, began)){
+        return false;
+    }
+    add_interaction_rolls(rolls);
+    env.log_info("Left the blinks after tick " + std::to_string(leave_tick)
+        + ", and reached the " + STRING_POKEMON + " after tick " + std::to_string(rolls.after_tick) + ".", COLOR_BLUE);
     return true;
 }
 

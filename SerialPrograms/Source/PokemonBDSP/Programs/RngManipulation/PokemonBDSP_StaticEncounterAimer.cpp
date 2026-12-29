@@ -335,8 +335,18 @@ bool StaticEncounterAimer::waiting_to_settle(const Attempt& attempt) const{
     if (!m_encounter->watch_pokemon_eye || !attempt.interacted){
         return false;
     }
-    //  A blink next to a tick can leave the guesses one advance apart for good.
     const PokemonBlinkRecovery& pokemon_state = m_advancer.pokemon_state();
+
+    //  After running up, the guesses don't count the rolls on the way until the Pokemon's first blink is seen.
+    if (m_encounter->interaction == StaticInteraction::RunUp
+        && pokemon_state.guesses[0].next_tick <= pokemon_state.interaction_counted.after_tick
+    ){
+        //  Stop waiting when the press could be about 10 s away, if the most rolls were added.
+        double furthest = pokemon_state.advance_estimate(current_time()) + m_encounter->interact_most_rolls;
+        return (double)attempt.rolls_wanted > furthest + 12;
+    }
+
+    //  A blink next to a tick can leave the guesses one advance apart for good.
     uint64_t highest = pokemon_state.highest_next_advance();
     if (highest - pokemon_state.lowest_next_advance() <= 1){
         return false;
@@ -380,7 +390,8 @@ bool StaticEncounterAimer::aim_inside(
     while (true){
         WallClock now = current_time();
         //  Plan again every 15 s, as the guesses narrow.
-        WallClock until = now + 15s;
+        //  After interacting, plan more often, since each blink can move the press sooner.
+        WallClock until = now + (attempt.interacted ? 2s : 15s);
         WallClock expected = estimate_press_time(attempt);
 
         if (m_encounter->watch_pokemon_eye && !attempt.interacted){
@@ -479,12 +490,22 @@ bool StaticEncounterAimer::interact_with_pokemon(
 ){
     //  Interact after the next tick, so its blink is seen first.
     uint64_t tick = m_advancer.pokemon_state().tick_after(current_time() + 200ms);
-    //  The walk in ends with a step toward the Pokemon, so that direction faces it.
-    if (!m_advancer.static_interact(
-        env, context, interaction_rolls(tick), m_encounter->walk_to_pokemon.back().direction,
-        m_encounter->interacting_eye_box, m_encounter->interacting_search_box,
-        m_encounter->watch_pokemon_eye
-    )){
+    bool interacted;
+    if (m_encounter->interaction == StaticInteraction::RunUp){
+        interacted = m_advancer.approach_pokemon(
+            env, context, tick, interaction_rolls(tick),
+            [&](std::string& failure){ return run_up_to_static_pokemon(env, context, failure); },
+            m_encounter->interacting_search_box, m_encounter->pokemon_eye
+        );
+    }else{
+        //  The walk in ends with a step toward the Pokemon, so that direction faces it.
+        interacted = m_advancer.static_interact(
+            env, context, interaction_rolls(tick), m_encounter->walk_to_pokemon.back().direction,
+            m_encounter->interacting_eye_box, m_encounter->interacting_search_box,
+            m_encounter->watch_pokemon_eye, m_encounter->pokemon_eye
+        );
+    }
+    if (!interacted){
         attempt.failure = m_advancer.failure();
         return false;
     }

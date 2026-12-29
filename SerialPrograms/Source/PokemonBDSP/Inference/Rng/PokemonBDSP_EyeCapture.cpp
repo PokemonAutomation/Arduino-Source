@@ -255,9 +255,19 @@ EyeCaptureResult record_eye_templates(
 }
 
 
-//  Cut out the eye around its yellow iris.
+static bool is_iris_color(PokemonEyeLook::Iris iris, int r, int g, int b){
+    switch (iris){
+    case PokemonEyeLook::Iris::Yellow:
+        return r > 90 && std::min(r, g) - b > 50 && std::abs(r - g) < 60;
+    case PokemonEyeLook::Iris::Red:
+        return r > 120 && r - std::max(g, b) > 50;
+    }
+    return false;
+}
+
+//  Cut out the eye around its iris.
 //  Returns a null image if the iris isn't seen, such as during a blink.
-static ImageRGB32 crop_around_yellow_iris(const ImageViewRGB32& region){
+static ImageRGB32 crop_around_iris(const ImageViewRGB32& region, const PokemonEyeLook& look){
     size_t count = 0;
     size_t total_x = 0;
     size_t total_y = 0;
@@ -267,7 +277,7 @@ static ImageRGB32 crop_around_yellow_iris(const ImageViewRGB32& region){
             int r = (pixel >> 16) & 255;
             int g = (pixel >> 8) & 255;
             int b = pixel & 255;
-            if (r > 90 && std::min(r, g) - b > 50 && std::abs(r - g) < 60){
+            if (is_iris_color(look.iris, r, g, b)){
                 count++;
                 total_x += x;
                 total_y += y;
@@ -277,20 +287,17 @@ static ImageRGB32 crop_around_yellow_iris(const ImageViewRGB32& region){
     if (count < 30){
         return ImageRGB32();
     }
-    //  From the eyelid above the iris to just below it, in pixels at the reference scale.
-    const size_t left = 14;
-    const size_t up = 14;
-    const size_t width = 32;
-    const size_t height = 24;
     size_t x = total_x / count;
     size_t y = total_y / count;
-    if (x < left || y < up || x - left + width > region.width() || y - up + height > region.height()){
+    if (x < look.left || y < look.up
+        || x - look.left + look.width > region.width() || y - look.up + look.height > region.height()
+    ){
         return ImageRGB32();
     }
-    ImageRGB32 eye(width, height);
-    for (size_t r = 0; r < height; r++){
-        for (size_t c = 0; c < width; c++){
-            eye.pixel(c, r) = region.pixel(x - left + c, y - up + r);
+    ImageRGB32 eye(look.width, look.height);
+    for (size_t r = 0; r < look.height; r++){
+        for (size_t c = 0; c < look.width; c++){
+            eye.pixel(c, r) = region.pixel(x - look.left + c, y - look.up + r);
         }
     }
     return eye;
@@ -302,6 +309,7 @@ EyeCaptureResult record_swaying_eye(
     CancellableScope& scope,
     const std::string& label,
     const ImageFloatBox& search_box,
+    const PokemonEyeLook& look,
     const EyeCaptureConfig& config
 ){
     EyeCaptureResult result;
@@ -318,7 +326,7 @@ EyeCaptureResult record_swaying_eye(
         if (!region){
             continue;
         }
-        ImageRGB32 eye = crop_around_yellow_iris(region);
+        ImageRGB32 eye = crop_around_iris(region, look);
         if (eye){
             eyes.emplace_back(std::move(eye));
         }

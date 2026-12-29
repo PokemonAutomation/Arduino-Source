@@ -13,6 +13,7 @@
 #include "Common/Cpp/Time.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "NintendoSwitch/Controllers/NintendoSwitch_ControllerButtons.h"
+#include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.h"
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
 
 namespace PokemonAutomation{
@@ -49,6 +50,9 @@ enum class StaticInteraction{
     //  Turn up to the Pokemon and press A to talk to it, and that press is the timed one.
     //  It is timed from the blinks before closing the menu.
     TimedTalk,
+    //  Run up to the Pokemon from far away, which brings up its dialogue box.
+    //  The Pokemon's own blinks then show the rolls added on the way.
+    RunUp,
 };
 
 //  What Static RNG and Roaming Legendary RNG need to know about where one target is met.
@@ -70,8 +74,12 @@ struct StaticEncounter{
     double outside_eye_steadiness = 0.85;
 
     //  The color the screen fades to on entering the Pokemon's area.
-    ScreenFade entrance_fade;
-    //  From where the map changes, to where the blinks are watched near the Pokemon.
+    ScreenFade entrance_fade = ScreenFade::Black;
+    //  Set if the Pokemon is summoned with the Azure Flute instead of entering its area.
+    //  "entrance_fade" is not used then.
+    bool azure_flute = false;
+    //  From where the map changes, or the Azure Flute's cutscene ends,
+    //  to where the blinks are watched near the Pokemon.
     std::vector<StaticEncounterStep> walk_to_pokemon;
 
     //  The player's eye near the Pokemon, with the registered item's dialogue box up.
@@ -84,11 +92,13 @@ struct StaticEncounter{
     //  For TimedTalk, how long before the press to stop watching the blinks.
     double interact_ahead_seconds;
 
-    //  The next three values are for Talk only.
+    //  The next four values are for Talk and RunUp only.
 
-    //  Set if the player's eye can't be seen after interacting.
+    //  Set if the player's eye can't be seen after interacting. Always set for RunUp.
     //  The Pokemon's own eye is watched in "interacting_search_box" instead.
     bool watch_pokemon_eye = false;
+    //  What the Pokemon's own eye looks like. Only used with "watch_pokemon_eye".
+    PokemonEyeLook pokemon_eye{};
     //  The player's eye after interacting, when the camera zooms in. Not used with "watch_pokemon_eye".
     ImageFloatBox interacting_eye_box{0, 0, 0, 0};
     //  A larger box that the eye is found and followed in, since it sways more when zoomed.
@@ -96,7 +106,7 @@ struct StaticEncounter{
 
     //  The rolls the interaction adds: any count from the least to the most,
     //  or none at all with "interact_none_chance".
-    //  For Talk, later blinks settle the count.
+    //  For Talk and RunUp, later blinks settle the count.
     uint32_t interact_least_rolls = 0;
     uint32_t interact_most_rolls = 0;
     double interact_none_chance = 0;

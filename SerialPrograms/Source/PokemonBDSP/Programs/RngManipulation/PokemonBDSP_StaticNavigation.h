@@ -19,6 +19,7 @@ namespace PokemonBDSP{
 
 
 //  From the entrance, walk in and up to the Pokemon.
+//  If the encounter needs the Azure Flute, play it instead of walking in.
 bool walk_to_static_pokemon(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const StaticEncounter& encounter, std::string& failure
@@ -30,6 +31,12 @@ bool walk_to_static_pokemon(
 bool step_up_to_static_pokemon(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     WallClock deadline, std::string& failure
+);
+
+//  With the menu's last B press to come, close the menu and run up to the Pokemon.
+//  Returns once its dialogue box is up, without pressing anything more.
+bool run_up_to_static_pokemon(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context, std::string& failure
 );
 
 

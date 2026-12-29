@@ -441,6 +441,8 @@ static void settle_extra_rolls(
                 added.none_chance = 0;
             }
             found = reidentify_advances_with_pokemon(request);
+            env.log_debug("The interaction added " + std::to_string(lowest) + " to "
+                + std::to_string(highest) + " rolls" + (none_fits ? ", or none." : "."));
         }
 
         if (added.settled()){
@@ -507,7 +509,8 @@ bool follow_state_from_pokemon_blinks(
                 continue;
             }
             pokemon_state.pokemon_blinks_seen = pokemon_blinks.size();
-            env.log_debug("Pokemon blink " + std::to_string(pokemon_blinks.size()) + ".");
+            env.log_debug("Pokemon blink " + std::to_string(pokemon_blinks.size()) + ": "
+                + tostr_fixed(seconds_between(pokemon_state.tick_zero, pokemon_blinks.back()), 2) + "s after tick 0.");
         }else if (!reader.any_new_blinks()){
             continue;
         }
@@ -637,7 +640,9 @@ void save_pokemon_recovery_record(
         //  A "|0" marks that none at all was still possible.
         added += (added.empty() ? "" : ",") + std::to_string(rolls.after_tick) + ":" + std::to_string(rolls.least)
             + (rolls.most > rolls.least ? "+" + std::to_string(rolls.most - rolls.least) : "")
-            + (rolls.none_chance > 0 ? "|0" : "");
+            + (rolls.none_chance > 0 ? "|0" : "")
+            //  An "s" marks that the ticks shifted here.
+            + (rolls.shifts_ticks ? "s" : "");
     }
     if (!added.empty()){
         extra.emplace_back("extra_rolls", added);

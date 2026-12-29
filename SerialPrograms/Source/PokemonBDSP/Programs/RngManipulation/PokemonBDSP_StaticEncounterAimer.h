@@ -105,7 +105,8 @@ private:
     //  Pick the soonest target, and keep watching until it is time to press.
     //  The press is timed for the moment the most guesses about the Pokemon's blinks agree on.
     bool aim_inside(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
-    //  Close the menu and interact with the Pokemon, then keep watching the blinks with its dialogue box up.
+    //  Close the menu and interact with the Pokemon, running up to it first for RunUp.
+    //  Then keep watching the blinks with its dialogue box up.
     bool interact_with_pokemon(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
     //  Close the menu and step up to the Pokemon, leaving the blinks.
     //  Once its dialogue box is up, press A once, ready for the press that starts the battle.

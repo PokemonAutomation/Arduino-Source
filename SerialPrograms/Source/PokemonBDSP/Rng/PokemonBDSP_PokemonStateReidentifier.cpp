@@ -50,6 +50,15 @@ bool PokemonBlinkModel::timer_restarts_after(uint64_t tick) const{
     return false;
 }
 
+bool PokemonBlinkModel::ticks_shift_after(uint64_t tick) const{
+    for (const PokemonBlinkExtraRolls& extra : extra_rolls){
+        if (extra.after_tick == tick && extra.shifts_ticks){
+            return true;
+        }
+    }
+    return false;
+}
+
 
 namespace{
 
@@ -273,8 +282,9 @@ void step_tick(
     std::vector<PokemonBlinkGuess>& out
 ){
     uint64_t tick = guess.next_tick;
-    double boundary = (double)tick * model.tick_seconds;
+    double boundary = (double)tick * model.tick_seconds + guess.tick_shift;
     size_t count = guess.pokemon;
+    const bool ticks_shift = model.ticks_shift_after(tick);
 
     //  A Pokemon may blink before this tick, wait until after it, or either when its window crosses the tick.
     //  Nothing blinks before tick 0: a blink just before it is already counted in the start.
@@ -363,14 +373,33 @@ void step_tick(
                     next.windows[i].earliest = boundary;
                     next.windows[i].latest = boundary + model.tick_seconds + BDSP_POKEMON_BLINK_MAX_SECONDS
                         + BDSP_POKEMON_BLINK_OFFSET_SECONDS + model.edge_seconds + model.frame_seconds;
+                    if (ticks_shift){
+                        //  The timer can start up to about 2 s late.
+                        next.windows[i].latest += 2;
+                    }
                 }
                 next_blink_after = boundary;
             }
-            auto add = [&](const PokemonBlinkGuess& added){
+            auto add_guess = [&](const PokemonBlinkGuess& added){
                 if (next_blink_after && observations != nullptr && observations->pokemon_watch.watched){
                     add_watched_windows(added, *next_blink_after, observations->pokemon_watch, out);
                 }else{
                     out.emplace_back(added);
+                }
+            };
+            auto add = [&](const PokemonBlinkGuess& added){
+                if (!ticks_shift){
+                    add_guess(added);
+                    return;
+                }
+                //  Try shifts spread over a whole tick, each as likely.
+                //  They are closer together than "edge_seconds", so none is missed.
+                const int SHIFTS = 8;
+                for (int s = 0; s < SHIFTS; s++){
+                    PokemonBlinkGuess shifted = added;
+                    shifted.tick_shift += model.tick_seconds * s / SHIFTS;
+                    shifted.weight /= SHIFTS;
+                    add_guess(shifted);
                 }
             };
             std::sort(next.windows.begin(), next.windows.begin() + count);
@@ -401,11 +430,12 @@ void step_tick(
 //  Guesses in the same place, whatever their weights.
 bool guess_same(const PokemonBlinkGuess& a, const PokemonBlinkGuess& b){
     return a.first_advance == b.first_advance && a.next_advance == b.next_advance
-        && a.next_tick == b.next_tick && a.pokemon == b.pokemon && a.windows == b.windows;
+        && a.next_tick == b.next_tick && a.pokemon == b.pokemon && a.windows == b.windows
+        && a.tick_shift == b.tick_shift;
 }
 bool guess_less(const PokemonBlinkGuess& a, const PokemonBlinkGuess& b){
-    return std::tie(a.first_advance, a.next_advance, a.next_tick, a.pokemon, a.windows)
-        < std::tie(b.first_advance, b.next_advance, b.next_tick, b.pokemon, b.windows);
+    return std::tie(a.first_advance, a.next_advance, a.next_tick, a.pokemon, a.windows, a.tick_shift)
+        < std::tie(b.first_advance, b.next_advance, b.next_tick, b.pokemon, b.windows, b.tick_shift);
 }
 
 
@@ -679,9 +709,21 @@ bool pick_pokemon_blink_moment(
     RollSource source(base_state);
     std::vector<PokemonBlinkGuess> current = guesses;
     std::vector<PokemonBlinkGuess> buffer;
+    //  The guesses before "tick" are kept too, for those whose ticks come late.
+    if (!step_until(source, model, nullptr, tick, current, buffer)){
+        return false;
+    }
+    std::vector<PokemonBlinkGuess> previous = current;
     if (!step_until(source, model, nullptr, tick + 1, current, buffer)){
         return false;
     }
+    auto sum_weights = [](const std::vector<PokemonBlinkGuess>& list){
+        double sum = 0;
+        for (const PokemonBlinkGuess& guess : list){
+            sum += guess.weight;
+        }
+        return sum;
+    };
 
     //  How many guesses agree at each moment looked at, in order.
     //  Guesses split as they are followed, so they are compared by their share of the weight.
@@ -699,15 +741,20 @@ bool pick_pokemon_blink_moment(
         double tick_end = tick_start + model.tick_seconds;
         double start = std::max(tick_start, look_from);
         double end = std::min(tick_end, look_to);
+        //  Stepping rescales the weights, so each list is compared by its share.
+        double current_sum = sum_weights(current);
+        double previous_sum = sum_weights(previous);
         for (double seconds = start; seconds < end; seconds += STEP_SECONDS){
             size_t agreeing = 0;
+            size_t considered = 0;
             double agreeing_weight = 0;
             double total_weight = 0;
             uint64_t fewest = UINT64_MAX;
-            //  A roll at a tick can come up to the tick's edge allowance either side of it.
-            bool near_tick = seconds - tick_start < MARGIN_SECONDS + model.edge_seconds
-                || tick_end - seconds < MARGIN_SECONDS + model.edge_seconds;
-            for (const PokemonBlinkGuess& guess : current){
+            auto consider = [&](const PokemonBlinkGuess& guess, double last_tick, double weight){
+                considered++;
+                //  A roll at a tick can come up to the tick's edge allowance either side of it.
+                bool near_tick = seconds - last_tick < MARGIN_SECONDS + model.edge_seconds
+                    || last_tick + model.tick_seconds - seconds < MARGIN_SECONDS + model.edge_seconds;
                 uint64_t taken = guess.next_advance;
                 bool sure = !near_tick;
                 for (size_t i = 0; i < guess.pokemon; i++){
@@ -719,12 +766,24 @@ bool pick_pokemon_blink_moment(
                     }
                 }
                 fewest = std::min(fewest, taken);
-                total_weight += guess.weight;
+                total_weight += weight;
                 if (sure && taken == rolls){
                     agreeing++;
-                    agreeing_weight += guess.weight;
+                    agreeing_weight += weight;
                 }else if (allow_unsure){
-                    agreeing_weight += guess.weight * chance_of_rolls(guess, seconds, rolls);
+                    agreeing_weight += weight * chance_of_rolls(guess, seconds, rolls);
+                }
+            };
+            for (const PokemonBlinkGuess& guess : current){
+                double last_tick = tick_start + guess.tick_shift;
+                if (seconds >= last_tick){
+                    consider(guess, last_tick, guess.weight / current_sum);
+                }
+            }
+            //  Where the ticks come late, this one may not have happened yet.
+            for (const PokemonBlinkGuess& guess : previous){
+                if (seconds < tick_start + guess.tick_shift){
+                    consider(guess, tick_start + guess.tick_shift - model.tick_seconds, guess.weight / previous_sum);
                 }
             }
             if (first_sample){
@@ -736,13 +795,14 @@ bool pick_pokemon_blink_moment(
                 }
             }
             double odds = total_weight > 0 ? agreeing_weight / total_weight : 0;
-            samples.emplace_back(Sample{seconds, agreeing, current.size(), odds});
+            samples.emplace_back(Sample{seconds, agreeing, considered, odds});
         }
 
         tick++;
         if ((double)tick * model.tick_seconds >= look_to){
             break;
         }
+        previous = current;
         if (!step_until(source, model, nullptr, tick + 1, current, buffer)){
             //  Use the moments up to here.
             break;
@@ -751,6 +811,11 @@ bool pick_pokemon_blink_moment(
         uint64_t oldest = UINT64_MAX;
         for (const PokemonBlinkGuess& guess : current){
             oldest = std::min(oldest, guess.next_advance);
+        }
+        for (const PokemonBlinkGuess& guess : previous){
+            if (guess.tick_shift > 0){
+                oldest = std::min(oldest, guess.next_advance);
+            }
         }
         if (oldest > rolls){
             break;

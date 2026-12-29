@@ -23,6 +23,7 @@
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "NintendoSwitch/Controllers/NintendoSwitch_ControllerButtons.h"
 #include "Pokemon/Pokemon_Xorshift128.h"
+#include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.h"
 #include "PokemonBDSP_BlinkRecovery.h"
 #include "PokemonBDSP_BoxDrawing.h"
 #include "PokemonBDSP_DexTrips.h"
@@ -205,13 +206,26 @@ public:
     //  once the dialogue box is up and the eye in "interacting_eye_box" holds still.
     //  "rolls" are those the interaction may add, until later blinks settle the count.
     //  If "watch_pokemon" is set, the player's eye can't be seen after interacting.
-    //  The Pokemon's own eye is found and watched in "interacting_search_box" instead,
-    //  and "interacting_eye_box" is not used.
+    //  The Pokemon's own eye, which looks like "pokemon_eye", is found and watched
+    //  in "interacting_search_box" instead, and "interacting_eye_box" is not used.
     bool static_interact(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
         const PokemonBlinkExtraRolls& rolls, DpadPosition toward_pokemon,
         const ImageFloatBox& interacting_eye_box, const ImageFloatBox& interacting_search_box,
-        bool watch_pokemon
+        bool watch_pokemon, const PokemonEyeLook& pokemon_eye
+    );
+
+    //  The same for a Pokemon that is far away, and that interacts by itself once the player gets close.
+    //  Keep watching until just after tick "leave_tick", then run "approach".
+    //  "approach" closes the menu and goes to the Pokemon, and returns once its dialogue box is up.
+    //  It returns false with a reason in "failure" if that did not work.
+    //  "rolls" are those added on the way. Its tick is set here, to the last one before the dialogue box.
+    //  Then the Pokemon's own eye is watched, as with "watch_pokemon" above.
+    bool approach_pokemon(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+        uint64_t leave_tick, PokemonBlinkExtraRolls rolls,
+        const std::function<bool(std::string& failure)>& approach,
+        const ImageFloatBox& pokemon_search_box, const PokemonEyeLook& pokemon_eye
     );
 
     //  Keep watching until "until", and narrow the guesses about the Pokemon's blinks.
@@ -251,11 +265,18 @@ private:
         BoxOption& eye_box, BoxConfirmButton& use_box
     );
 
-    //  With the interaction's A press made, watch the Pokemon's own eye, or the player's in its new place.
+    //  Keep watching until just after "tick", late enough that its blink has been seen.
+    bool follow_past_tick(
+        SingleSwitchProgramEnvironment& env, ProControllerContext& context, uint64_t tick
+    );
+    //  Count the rolls the interaction may have added.
+    void add_interaction_rolls(const PokemonBlinkExtraRolls& rolls);
+
+    //  With the interaction started, watch the Pokemon's own eye, or the player's in its new place.
     //  "began" is when the interaction started.
     bool watch_pokemon_eye(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-        const ImageFloatBox& search_box, WallClock began
+        const ImageFloatBox& search_box, const PokemonEyeLook& look, WallClock began
     );
     bool watch_player_eye_again(
         SingleSwitchProgramEnvironment& env, ProControllerContext& context,
