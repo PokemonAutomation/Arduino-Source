@@ -111,7 +111,7 @@ void add_tests_LivingDexTemplate(UnitTestDatabase& database){
     database.add<Test_LivingDexTemplate>("Empty template", "[]", "at least one entry");
     database.add<Test_LivingDexTemplate>("Non-object entry", "[7]", "entry 1");
 
-    // Missing and incorrectly typed required fields must identify the field.
+    //  Missing and incorrectly typed required fields must identify the field.
     const JsonObject& original = valid.to_array_throw()[0].to_object_throw();
     for (const char* field : {"species_slug", "form_slug", "natID", "primaryType", "slug", "has_gender_difference"}){
         JsonObject missing;

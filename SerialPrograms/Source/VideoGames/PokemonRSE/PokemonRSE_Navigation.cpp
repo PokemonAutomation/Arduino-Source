@@ -84,14 +84,14 @@ void home_black_border_check(ConsoleHandle& console, ProControllerContext& conte
 
 
 bool try_soft_reset(ConsoleHandle& console, ProControllerContext& context){
-    // A + B + Select + Start
+    //  A + B + Select + Start
     pbf_press_button(context, BUTTON_B | BUTTON_A | BUTTON_MINUS | BUTTON_PLUS, 360ms, 1440ms);
 
-    //Mash select to get to "Push Start Button" with Kyogre/Groudon/Rayquaza background
+    //  Mash select to get to "Push Start Button" with Kyogre/Groudon/Rayquaza background
     pbf_mash_button(context, BUTTON_MINUS, GameSettings::instance().SELECT_BUTTON_MASH0);
     context.wait_for_all_requests();
 
-    //Wait for save file select screen
+    //  Wait for save file select screen
     //WhiteScreenOverWatcher whitescreen(COLOR_RED);
     LoadMenuWatcher load_menu(COLOR_RED);
 
@@ -112,14 +112,14 @@ bool try_soft_reset(ConsoleHandle& console, ProControllerContext& context){
         console.log_warning("soft_reset(): Unable to enter load menu.");
         return false;
     }
-    //Let the animations finish
+    //  Let the animations finish
     pbf_wait(context, 500ms);
     context.wait_for_all_requests();
 
-    //Load game
+    //  Load game
     pbf_press_button(context, BUTTON_A, 160ms, 320ms);
 
-    //Wait for game to load in
+    //  Wait for game to load in
     BlackScreenOverWatcher detector2(COLOR_RED);
     int ret = wait_until(
         console, context,
@@ -133,7 +133,7 @@ bool try_soft_reset(ConsoleHandle& console, ProControllerContext& context){
         return false;
     }
 
-    //Random wait
+    //  Random wait
     console.log_info("Randomly waiting to avoid duplicate hits.");
     Milliseconds rng_wait2 = std::chrono::milliseconds(random_u32(0, 5000));
     pbf_wait(context, rng_wait2);
@@ -242,7 +242,7 @@ bool handle_encounter(ConsoleHandle& console, ProControllerContext& context, boo
     console.log_info("Shiny not found.");
 
     if (send_out_lead){
-        //Send out lead, no shiny detection needed.
+        //  Send out lead, no shiny detection needed.
         BattleMenuWatcher battle_menu(COLOR_RED);
         console.log_info("Sending out lead Pokemon.");
         pbf_press_button(context, BUTTON_A, 320ms, 320ms);

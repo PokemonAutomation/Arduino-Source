@@ -16,7 +16,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonPokopia{
 
-// The stamp locations actually move week to week, get the locations dynamically
+//  The stamp locations actually move week to week, get the locations dynamically
 // const ImageFloatBox STAMP1_BOX{0.057000, 0.162500, 0.167000, 0.300000};
 // const ImageFloatBox STAMP2_BOX{0.109000, 0.568000, 0.167000, 0.300000};
 // const ImageFloatBox STAMP3_BOX{0.257000, 0.291000, 0.167000, 0.300000};
@@ -24,10 +24,10 @@ namespace PokemonPokopia{
 // const ImageFloatBox STAMP5_BOX{0.496000, 0.206000, 0.167000, 0.300000};
 const ImageFloatBox TODAYS_STAMP_BOX{0.759000, 0.322000, 0.167000, 0.300000};
 
-// TODO: Add Mewtwo and legendary bird stamps
+//  TODO: Add Mewtwo and legendary bird stamps
 enum class Stamp{
     MEW,
-    OTHER // Other includes no stamp for now
+    OTHER //  Other includes no stamp for now
 };
 
 class InfoIconDetector : public StaticScreenDetector{

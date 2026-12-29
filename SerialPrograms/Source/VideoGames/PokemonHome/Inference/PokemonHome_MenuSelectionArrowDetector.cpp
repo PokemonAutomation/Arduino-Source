@@ -19,13 +19,13 @@ namespace NintendoSwitch{
 namespace PokemonHome{
 namespace{
 
-// Covers the Move and Check Summary rows across the box grid and both ends of the arrow pulse.
+//  Covers the Move and Check Summary rows across the box grid and both ends of the arrow pulse.
 const ImageFloatBox MENU_ARROW_SEARCH_BOX(0.09, 0.175, 0.44, 0.385);
 constexpr uint32_t MIN_ARROW_COLOR = 0xff41a796;
 constexpr uint32_t MAX_ARROW_COLOR = 0xff7dfff4;
 
 bool has_highlighted_item(const ImageViewRGB32& screen, const ImageFloatBox& arrow){
-    // Sample the orange selection pill between the arrow tip and the menu item text.
+    //  Sample the orange selection pill between the arrow tip and the menu item text.
     const ImageFloatBox highlight(
         arrow.x + 2 * arrow.width, arrow.y + 0.35 * arrow.height,
         0.65 * arrow.width, 0.30 * arrow.height
@@ -76,7 +76,7 @@ MenuSelectionArrowWatcher::MenuSelectionArrowWatcher(Color color, std::optional<
 bool MenuSelectionArrowWatcher::process_frame(const ImageViewRGB32& frame, WallClock timestamp){
     m_last_detected = detect(frame);
     if (m_last_detected && m_previous_arrow){
-        // Adjacent menu items are 92 pixels apart at 1080p. The arrow also pulses horizontally.
+        //  Adjacent menu items are 92 pixels apart at 1080p. The arrow also pulses horizontally.
         constexpr double ROW_SPACING = 92.0 / 1080;
         const double delta_x = m_last_detected->x - m_previous_arrow->x;
         const double delta_y = m_last_detected->y - m_previous_arrow->y;

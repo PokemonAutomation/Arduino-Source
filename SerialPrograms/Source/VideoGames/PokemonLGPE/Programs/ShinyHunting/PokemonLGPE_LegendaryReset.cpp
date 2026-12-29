@@ -203,7 +203,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, CancellableSco
         reset_game_from_game(env, env.console, context, &stats.errors, 3000ms);
         stats.resets++;
     }
-    //Shiny found, complete the battle
+    //  Shiny found, complete the battle
     WallClock start = current_time();
     BattleArrowWatcher catching_started(COLOR_RED, {0.004251, 0.638941, 0.062699, 0.115312});
     int res = run_until<JoyconContext>(

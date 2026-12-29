@@ -131,7 +131,7 @@ void add_tests_BoxViewDetector(UnitTestDatabase& database){
     database.add<Test_BoxViewDetector>("PokemonHome/BoxView/SelectionArrow_Relocate_Grid_Row4_Column4_01.png", true);
     database.add<Test_BoxViewDetector>("PokemonHome/BoxView/SelectionArrow_Relocate_Newest30_01.png", true);
     database.add<Test_BoxViewDetector>("PokemonHome/BoxView/SelectionArrow_Relocate_Newest30_02.png", true);
-    // Holding a Pokemon replaces the Quit prompt with Cancel.
+    //  Holding a Pokemon replaces the Quit prompt with Cancel.
     database.add<Test_BoxViewDetector>("PokemonHome/BoxView/SelectionArrow_Multi_BoxName_01.png", false);
     database.add<Test_BoxViewDetector>("PokemonHome/BoxView/SelectionArrow_Normal_BoxName_01.png", false);
     database.add<Test_BoxViewDetector>("PokemonHome/BoxView/SelectionArrow_Normal_BoxSpaces_01.png", false);
@@ -150,7 +150,7 @@ void add_tests_BoxViewDetector(UnitTestDatabase& database){
     database.add<Test_BoxViewDetector>("PokemonHome/BoxView/SelectionHand_Relocate_Grid_Row1_Column4_01.png", false);
     database.add<Test_BoxViewDetector>("PokemonHome/BoxView/SelectionHand_Relocate_Grid_Row2_Column4_01.png", false);
     database.add<Test_BoxViewDetector>("PokemonHome/BoxView/SelectionHand_Relocate_Grid_Row2_Column4_02.png", false);
-    // Page View also shows the Quit prompt.
+    //  Page View also shows the Quit prompt.
     database.add<Test_BoxViewDetector>("PokemonHome/PageView/Page01_Box011_Multi_Grid_R1C4_Frame01.png", false);
     database.add<Test_BoxViewDetector>("PokemonHome/PageView/Page01_Box022_Relocate_Grid_R3C3_Frame01.png", false);
     database.add<Test_BoxViewDetector>("PokemonHome/PageView/Page02_Box037_Multi_Grid_R1C0_Frame01.png", false);

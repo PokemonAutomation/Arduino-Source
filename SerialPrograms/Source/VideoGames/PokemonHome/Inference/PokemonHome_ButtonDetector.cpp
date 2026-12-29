@@ -28,9 +28,9 @@ constexpr uint32_t MAX_BUTTON_COLOR = combine_rgb(128, 128, 128);
 
 class ButtonMatcher : public ImageMatch::WaterfillTemplateMatcher{
 public:
-    // image template matcher for buttons
-    // - min_width: candidate image min width if video stream is 4k
-    // - min_height: candidate image min height if video stream is 4k
+    //  image template matcher for buttons
+    //    - min_width: candidate image min width if video stream is 4k
+    //    - min_height: candidate image min height if video stream is 4k
     ButtonMatcher(ButtonType type, size_t min_width, size_t min_height, double max_rmsd);
     
     static const ButtonMatcher& B(){

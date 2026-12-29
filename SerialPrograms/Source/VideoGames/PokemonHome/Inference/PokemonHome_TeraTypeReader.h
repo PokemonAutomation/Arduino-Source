@@ -24,7 +24,7 @@ std::multimap<double, std::pair<Pokemon::PokemonTeraType, ImagePixelBox>> find_t
     double max_area_ratio
 );
 
-// Reads the tera type of a Pokemon.
+//  Reads the tera type of a Pokemon.
 Pokemon::PokemonTeraType read_pokemon_tera_type(
     const ImageViewRGB32& original_screen,
     const ImageFloatBox& box = ImageFloatBox(0.463, 0.09, 0.04, 0.06)

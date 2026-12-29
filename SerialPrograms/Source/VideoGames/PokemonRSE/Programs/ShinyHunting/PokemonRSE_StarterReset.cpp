@@ -115,7 +115,7 @@ void StarterReset::program(SingleSwitchProgramEnvironment& env, ProControllerCon
             pbf_press_dpad(context, DPAD_LEFT, 320ms, 800ms);
             break;
         case Target::torchic:
-            //Default cursor position, do nothing.
+            //  Default cursor position, do nothing.
             break;
         case Target::mudkip:
             pbf_press_dpad(context, DPAD_RIGHT, 320ms, 800ms);
@@ -133,7 +133,7 @@ void StarterReset::program(SingleSwitchProgramEnvironment& env, ProControllerCon
 
         env.log_info("Starting battle.");
 
-        //Now mash B until the battle menu appears
+        //  Now mash B until the battle menu appears
         BattleMenuWatcher battle_menu(COLOR_RED);
         int ret = run_until<ProControllerContext>(
             env.console, context,
@@ -149,7 +149,7 @@ void StarterReset::program(SingleSwitchProgramEnvironment& env, ProControllerCon
             env.log_info("Battle menu detected.");
         }
 
-        //Open the summary and check the color of the number
+        //  Open the summary and check the color of the number
         pbf_press_dpad(context, DPAD_DOWN, 320ms, 640ms);
         pbf_press_button(context, BUTTON_A, 320ms, 640ms);
 
@@ -174,7 +174,7 @@ void StarterReset::program(SingleSwitchProgramEnvironment& env, ProControllerCon
         pbf_press_dpad(context, DPAD_DOWN, 320ms, 640ms);
         pbf_press_button(context, BUTTON_A, 320ms, 640ms);
 
-        //Check second party member - used for testing with hacked in shiny starter
+        //  Check second party member - used for testing with hacked in shiny starter
         //pbf_press_dpad(context, DPAD_DOWN, 320ms, 640ms);
 
         pbf_wait(context, 1000ms);

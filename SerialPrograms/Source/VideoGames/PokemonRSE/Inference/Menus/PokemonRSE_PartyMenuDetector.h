@@ -34,7 +34,7 @@ enum class PartySlot{
 };
 
 
-// Detect the Party Menu (Start Menu -> Pokemon).
+//  Detect the Party Menu (Start Menu -> Pokemon).
 class PartyMenuDetector : public StaticScreenDetector{
 public:
     PartyMenuDetector(Color color);
@@ -45,7 +45,7 @@ public:
 private:
     ImageFloatBox m_dialog_box;
     ImageFloatBox m_background_box_e;
-    ImageFloatBox m_top_bar_rs; //red, dark red, black bar on top
+    ImageFloatBox m_top_bar_rs; //  red, dark red, black bar on top
 };
 class PartyMenuWatcher : public DetectorToFinder<PartyMenuDetector>{
 public:
@@ -55,8 +55,8 @@ public:
 };
 
 
-//Detect the highlighted slot.
-//Looks for the red outline
+//  Detect the highlighted slot.
+//  Looks for the red outline
 class PartySlotDetector : public StaticScreenDetector{
 public:
     PartySlotDetector(

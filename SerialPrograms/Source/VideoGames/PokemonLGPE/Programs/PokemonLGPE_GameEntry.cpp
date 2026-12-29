@@ -35,7 +35,7 @@ bool reset_game_to_gamemenu(
         0, 0
     );
 
-    // Now the game has opened:
+    //  Now the game has opened:
     return openedgame_to_gamemenu(console, context, GameSettings::instance().START_GAME_WAIT1);
 }
 

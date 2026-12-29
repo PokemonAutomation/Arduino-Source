@@ -95,7 +95,7 @@ void GiftReset::program(SingleSwitchProgramEnvironment& env, CancellableScope& s
 
     bool shiny_found = false;
     while (!shiny_found){
-        //Purchase Magikarp
+        //  Purchase Magikarp
         BlackScreenOverWatcher gift_obtained(COLOR_RED);
         int ret = run_until<JoyconContext>(
             env.console, context,
@@ -128,30 +128,30 @@ void GiftReset::program(SingleSwitchProgramEnvironment& env, CancellableScope& s
             context.wait_for_all_requests();
         }
 
-        //Wait a bit.
+        //  Wait a bit.
         pbf_wait(context, 2500ms);
         context.wait_for_all_requests();
 
-        //Open menu, open party, open boxes
+        //  Open menu, open party, open boxes
         env.log_info("Opening boxes.");
         pbf_press_button(context, BUTTON_X, 200ms, 500ms);
         pbf_press_button(context, BUTTON_A, 200ms, 1500ms);
         pbf_press_button(context, BUTTON_Y, 200ms, 2000ms);
         context.wait_for_all_requests();
 
-        //Sort by order caught
+        //  Sort by order caught
         env.log_info("Sorting by order caught.");
         pbf_press_button(context, BUTTON_Y, 200ms, 1000ms);
         pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
         pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
         context.wait_for_all_requests();
 
-        //Press left to go to last (most recent) Pokemon
+        //  Press left to go to last (most recent) Pokemon
         env.log_info("Opening summary of most recent Pokemon.");
         pbf_move_joystick(context, {-1, 0}, 100ms, 100ms);
         context.wait_for_all_requests();
 
-        //View summary - it takes a moment to load
+        //  View summary - it takes a moment to load
         env.log_info("Viewing summary.");
         pbf_press_button(context, BUTTON_A, 200ms, 1000ms);
         pbf_move_joystick(context, {0, -1}, 100ms, 100ms);
@@ -162,7 +162,7 @@ void GiftReset::program(SingleSwitchProgramEnvironment& env, CancellableScope& s
         pbf_wait(context, 5000ms);
         context.wait_for_all_requests();
 
-        //Now check for shinies. Check everything that was traded.
+        //  Now check for shinies. Check everything that was traded.
         VideoSnapshot screen = env.console.video().snapshot();
         ShinySymbolDetector shiny_checker(COLOR_YELLOW);
         bool check = shiny_checker.read(env.console.logger(), screen);

@@ -23,14 +23,14 @@ constexpr double SELECTION_BORDER_BOX_WIDTH = 0.02;
 constexpr double SELECTION_BORDER_BOX_HEIGHT = 0.084;
 
 constexpr double SELECTION_SLOT_OFFSETS[] = {
-    0.0,    // slot 0
-    0.10,   // slot 1
-    0.20,   // slot 2
-    0.30,   // slot 3
-    0.40,   // slot 4
-    0.50,   // slot 5
-    0.60,   // slot 6
-    0.70,   // slot 7
+    0.0,    //  slot 0
+    0.10,   //  slot 1
+    0.20,   //  slot 2
+    0.30,   //  slot 3
+    0.40,   //  slot 4
+    0.50,   //  slot 5
+    0.60,   //  slot 6
+    0.70,   //  slot 7
 };
 
 enum class SelectionIndicator {
@@ -45,7 +45,7 @@ struct SlotCandidate {
 };
 
 
-// international Emerald, japanese Ruby/Sapphire/Emerald
+//  international Emerald, japanese Ruby/Sapphire/Emerald
 class SelectionArrowDetector : public StaticScreenDetector{
 public:
     SelectionArrowDetector(
@@ -73,7 +73,7 @@ public:
 };
 
 
-// international Ruby/Sapphire
+//  international Ruby/Sapphire
 class SelectionBorderDetector : public StaticScreenDetector {
 public:
     SelectionBorderDetector(
@@ -99,8 +99,8 @@ public:
 };
 
 
-// checks for one selection slot
-// In most cases uses at least one arrow and one border detector
+//  checks for one selection slot
+//  In most cases uses at least one arrow and one border detector
 class SelectionSlotDetector : public StaticScreenDetector {
 public: 
     SelectionSlotDetector(

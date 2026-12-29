@@ -95,13 +95,13 @@ void MineruItemDuper::program(SingleSwitchProgramEnvironment& env, ProController
     while (c < AMOUNT){
         env.log("Current Amount: " + tostr_u_commas(c));
 
-        // Open menu
+        //  Open menu
         pbf_press_button(context, BUTTON_PLUS, 160ms, 800ms);
 
-        // Hold items to dupe
+        //  Hold items to dupe
         pbf_press_button(context, BUTTON_A, 80ms, 80ms);
 
-        // Pressing "Hold Item" is only necessary for Materials
+        //  Pressing "Hold Item" is only necessary for Materials
         if (!IS_ZONAI_DEVICE){
             pbf_press_dpad(context, DPAD_DOWN, 80ms, 80ms);
         }
@@ -110,18 +110,18 @@ void MineruItemDuper::program(SingleSwitchProgramEnvironment& env, ProController
          for (uint32_t i = 0; i < ITEMS_PER_ATTEMPT && c < AMOUNT; i++){
             pbf_press_button(context, BUTTON_A, 80ms, 80ms);
 
-            // Increment counters
+            //  Increment counters
             c++;
             stats.dupe_attempts++;
         }
 
-        // Now press Y (sort) and B (exit) at the same time
+        //  Now press Y (sort) and B (exit) at the same time
         ssf_press_button(context, BUTTON_B, 0ms, 80ms);
         pbf_press_button(context, BUTTON_Y, 80ms, 320ms);
 
-        // There is no need to pick up Zonai devices 
+        //  There is no need to pick up Zonai devices 
         if (!IS_ZONAI_DEVICE){
-            // Pick up duped items plus some extra attempts for potentially missed ones
+            //  Pick up duped items plus some extra attempts for potentially missed ones
             for (uint32_t i = 0; i < ITEMS_PER_ATTEMPT + 2; i++){
                 pbf_press_button(context, BUTTON_A, 80ms, 80ms);
             }
@@ -129,7 +129,7 @@ void MineruItemDuper::program(SingleSwitchProgramEnvironment& env, ProController
             pbf_wait(context, 2000ms);
         }
 
-        // increment stats
+        //  increment stats
         env.update_stats();
         send_program_status_notification(env, NOTIFICATION_STATUS_UPDATE);
     }

@@ -21,8 +21,8 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonRSE{
 
-// Battle dialog boxes are teal
-// This is unused right now so isn't tested well
+//  Battle dialog boxes are teal
+//  This is unused right now so isn't tested well
 /*
 class BattleDialogDetector : public StaticScreenDetector{
 public:
@@ -46,10 +46,10 @@ public:
 };
 */
 
-// Battle menu is a white box on the right
-// Teal dialog box remains on the left
-// For R/S, the selection arrow is only in JPN ver, other languages use a box
-// Positions slightly different on non-JPN Emerald but all langs use an arrow
+//  Battle menu is a white box on the right
+//  Teal dialog box remains on the left
+//  For R/S, the selection arrow is only in JPN ver, other languages use a box
+//  Positions slightly different on non-JPN Emerald but all langs use an arrow
 class BattleMenuDetector : public StaticScreenDetector{
 public:
     BattleMenuDetector(Color color);
@@ -58,13 +58,13 @@ public:
     virtual bool detect(const ImageViewRGB32& screen) override;
 
 private:
-    //R/S both JPN and ENG, E for JPN
+    //  R/S both JPN and ENG, E for JPN
     ImageFloatBox m_menu_top_box;
     ImageFloatBox m_menu_bottom_box;
     ImageFloatBox m_dialog_top_box;
     ImageFloatBox m_dialog_right_box;
 
-    //Emerald for non-JPN
+    //  Emerald for non-JPN
     ImageFloatBox m_menu_top_eme_box;
     ImageFloatBox m_menu_right_eme_box;
     ImageFloatBox m_dialog_top_eme_box;
@@ -79,8 +79,8 @@ public:
 
 
 
-// Detect the red advancement arrow by filtering for red.
-// This is the same as BattleDialogDetector apart from the arrow
+//  Detect the red advancement arrow by filtering for red.
+//  This is the same as BattleDialogDetector apart from the arrow
 class AdvanceBattleDialogDetector : public StaticScreenDetector{
 public:
     AdvanceBattleDialogDetector(Color color);

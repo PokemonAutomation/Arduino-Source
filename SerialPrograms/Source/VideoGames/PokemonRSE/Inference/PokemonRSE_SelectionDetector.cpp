@@ -72,9 +72,9 @@ bool SelectionArrowDetector::detect(const ImageViewRGB32& screen){
     size_t min_area = size_t(screen_rel_size * MIN_AREA_240);
 
     const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
-        {0xff4f4f4f, 0xff777777}, // Emerald
-        {0xff2f2f2f, 0xff5c5c5c}, // Emerald
-        {0xff363636, 0xff5e5e5e} // Ruby/Sapphire
+        {0xff4f4f4f, 0xff777777}, //  Emerald
+        {0xff2f2f2f, 0xff5c5c5c}, //  Emerald
+        {0xff363636, 0xff5e5e5e} //  Ruby/Sapphire
     };
 
     auto try_match = [&](const SelectionArrowMatcher& matcher) -> bool {
@@ -115,7 +115,7 @@ bool SelectionBorderDetector::detect(const ImageViewRGB32& screen){
     double screen_rel_width = game_screen.width() / 240.0;
     double screen_rel_size = screen_rel_height * screen_rel_width;
 
-    const double MIN_AREA_240 = 5; // the left/right side of the border is 12-13 pixels high
+    const double MIN_AREA_240 = 5; //  the left/right side of the border is 12-13 pixels high
     size_t min_area = size_t(screen_rel_size * MIN_AREA_240);
 
     size_t pixels_in_range;

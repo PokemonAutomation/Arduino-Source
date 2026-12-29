@@ -176,7 +176,7 @@ void add_tests_PageViewDetector(UnitTestDatabase& database){
     database.add<Test_PageViewDetector>("PokemonHome/PageView/Page10_Box287_Normal_Grid_R2C4_Frame01.png", true);
     database.add<Test_PageViewDetector>("PokemonHome/PageView/Page10_Box293_Normal_Grid_R3C4_Frame01.png", true);
     database.add<Test_PageViewDetector>("PokemonHome/PageView/Page10_Box293_Normal_Grid_R3C4_Frame02.png", true);
-    // Holding a box replaces the Quit prompt with Cancel.
+    //  Holding a box replaces the Quit prompt with Cancel.
     database.add<Test_PageViewDetector>("PokemonHome/PageView/Page01_Box022_Relocate_Grid_R3C3_Frame01.png", false);
     database.add<Test_PageViewDetector>("PokemonHome/PageView/Page02_Box059_Relocate_Grid_R4C4_Frame01.png", false);
     database.add<Test_PageViewDetector>("PokemonHome/PageView/Page02_Box060_Relocate_Grid_R4C5_Frame01.png", false);

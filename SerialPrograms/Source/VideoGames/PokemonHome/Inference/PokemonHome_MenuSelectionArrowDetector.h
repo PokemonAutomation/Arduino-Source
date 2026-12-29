@@ -25,7 +25,7 @@ public:
     MenuSelectionArrowDetector(Color color = COLOR_RED) : m_color(color) {}
 
     void make_overlays(VideoOverlaySet& items) const;
-    // Return the normalized bounds of the arrow in a Pokémon's context menu.
+    //  Return the normalized bounds of the arrow in a Pokémon's context menu.
     std::optional<ImageFloatBox> detect(const ImageViewRGB32& screen) const;
 
 private:
@@ -34,7 +34,7 @@ private:
 
 class MenuSelectionArrowWatcher : public MenuSelectionArrowDetector, public VisualInferenceCallback{
 public:
-    // With a previous arrow, wait for the selection to move down one menu item.
+    //  With a previous arrow, wait for the selection to move down one menu item.
     MenuSelectionArrowWatcher(Color color, std::optional<ImageFloatBox> previous_arrow = std::nullopt);
 
     virtual void make_overlays(VideoOverlaySet& items) const override{

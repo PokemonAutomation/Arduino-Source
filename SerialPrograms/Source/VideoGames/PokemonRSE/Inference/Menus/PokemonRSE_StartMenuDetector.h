@@ -40,10 +40,10 @@ enum class StartMenuSlot {
     RETIRE = 8,
 };
 
-// Detect the full start menu by looking for empty white sections on the top and bottom
-// Works for all RSE, all languages.
+//  Detect the full start menu by looking for empty white sections on the top and bottom
+//  Works for all RSE, all languages.
 // No arrow detection, RS japan and all emerald languages have an arrow,
-// but RS for all non-japan languages use a red box for selection.
+//  but RS for all non-japan languages use a red box for selection.
 class StartMenuDetector : public StaticScreenDetector{
 public:
     StartMenuDetector(Color color, StartMenuState state = StartMenuState::FULL);
@@ -62,7 +62,7 @@ public:
     {}
 };
 
-// Detect whether a specified slot is selected
+//  Detect whether a specified slot is selected
 class StartMenuSlotDetector : public SelectionSlotDetector {
 public:
     StartMenuSlotDetector(Color color, StartMenuSlot slot, StartMenuState state = StartMenuState::FULL);

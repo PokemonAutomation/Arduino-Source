@@ -23,7 +23,7 @@ namespace NintendoSwitch{
 namespace PokemonHome{
 using namespace Pokemon;
 
-// Throws ParseException with the file and entry location if the template is invalid.
+//  Throws ParseException with the file and entry location if the template is invalid.
 void validate_living_dex_template(const JsonValue& json, const std::string& path);
 
 class BoxSorterLivingDex_Descriptor : public SingleSwitchProgramDescriptor{
@@ -72,29 +72,29 @@ private:
         CUSTOM,
     };
 
-    // Checks if the given pokemon is viable for the living dex entry. 
-    // Currently the checks include: 
+    //  Checks if the given pokemon is viable for the living dex entry. 
+    //  Currently the checks include: 
     // National Dex Id, Types (for regional forms), Gender (if no gender difference either is fine)
-    // Shiny (if the user has selected to only include shinies in the living dex).
+    //  Shiny (if the user has selected to only include shinies in the living dex).
     bool is_viable_for_dex(const LivingDexEntry& entry, const CollectedPokemonInfo& pokemonInfo, const std::string& normalized_ot_name);
 
     virtual void on_config_value_changed(void* object) override;
 
-    // Working boxes
+    //  Working boxes
     SimpleIntegerOption<uint16_t> LIVING_DEX_START_BOX;
     SimpleIntegerOption<uint16_t> REJECT_BOX_START;
     SimpleIntegerOption<uint16_t> REJECT_BOX_END;
 
-    // Living dex style.
+    //  Living dex style.
     EnumDropdownOption<LivingDexStyle> LIVING_DEX_STYLE;
     PathOption CUSTOM_DEX_FILE;
 
-    // Dex filters
+    //  Dex filters
     BooleanCheckBoxOption SHINY_DEX;
     OCR::LanguageOCROption OT_NAME_LANGUAGE;
     StringOption OT_NAME;
 
-    // Setup options
+    //  Setup options
     StringOption OUTPUT_FILE;
     BooleanCheckBoxOption DRY_RUN;
     BooleanCheckBoxOption VERIFY_SORT;
@@ -104,4 +104,4 @@ private:
 }
 }
 }
-#endif // PokemonAutomation_PokemonHome_BoxSorterLivingDex_H
+#endif //  PokemonAutomation_PokemonHome_BoxSorterLivingDex_H

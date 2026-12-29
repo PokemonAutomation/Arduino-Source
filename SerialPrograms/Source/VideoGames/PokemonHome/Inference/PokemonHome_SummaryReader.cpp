@@ -119,7 +119,7 @@ int read_number(
     );
 }
 
-} //namespace
+} //  namespace
 
 SummaryReader::SummaryReader(Color color)
     : m_color(color)
@@ -196,7 +196,7 @@ std::string SummaryReader::read_language_of_origin(const ImageViewRGB32& screen)
     return result.results.begin()->second.token;
 }
 
-// Due to the position of the level changing slightly depending on digits and language. The box contains the "Lv" text and the level number.
+//  Due to the position of the level changing slightly depending on digits and language. The box contains the "Lv" text and the level number.
 int SummaryReader::read_level(Logger& logger, const ImageViewRGB32& screen) const{
     try{
         std::string text = read_text(Language::English, screen, m_level_box, gray_text_filters());
@@ -353,7 +353,7 @@ private:
 };
 
 void add_tests_SummaryReader(UnitTestDatabase& database){
-    //Numbers
+    //  Numbers
     database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/annihilape_Regular.png", 979, 493124, 75);
     database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/bidoof_Regular.png", 399, 4610, 5);
     database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/bulbasaur_Regular.png", 1, 493001, 6);
@@ -519,7 +519,7 @@ void add_tests_SummaryReader(UnitTestDatabase& database){
     database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", 263, 330279, 7);
     database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", 263, 999056, 20);
     
-    //Text
+    //  Text
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/annihilape_Regular.png", "Hardy", "Inner Focus", Language::English);
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/bidoof_Regular.png", "Lonely", "Simple", Language::English);
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/bulbasaur_Regular.png", "Relaxed", "", Language::English);
@@ -685,7 +685,7 @@ void add_tests_SummaryReader(UnitTestDatabase& database){
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", "Adamant", "Pickup", Language::English);
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", "Lonely", "Gluttony", Language::English);
 
-    //OT Name
+    //  OT Name
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/annihilape_Regular.png", "da1t0n", Language::English);
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/bidoof_Regular.png", "h1karu", Language::English);
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/bulbasaur_Regular.png", "kev1n", Language::English);
@@ -851,7 +851,7 @@ void add_tests_SummaryReader(UnitTestDatabase& database){
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424967861.png", "kev1n", Language::English);
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/zigzagoon_Regular_none_1792424968351.png", "kev1n", Language::English);
     
-    // Language of Origin
+    //  Language of Origin
     database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/annihilape_Regular.png", "ENG");
     database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/bidoof_Regular.png", "ENG");
     database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/bulbasaur_Regular.png", "ENG");

@@ -59,8 +59,8 @@ void SoundListener::program(SingleSwitchProgramEnvironment& env, ProControllerCo
 
     std::shared_ptr<AudioInferenceCallback> detector;
     auto action = [&](float error_coefficient) -> bool{
-        // This lambda function will be called when the sound is detected.
-        // Its return will determine whether to stop the program:
+        //  This lambda function will be called when the sound is detected.
+        //  Its return will determine whether to stop the program:
         return STOP_ON_DETECTED_SOUND;
     };
 

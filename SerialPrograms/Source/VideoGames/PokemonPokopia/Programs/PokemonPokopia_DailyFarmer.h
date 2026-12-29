@@ -47,15 +47,15 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 private:
-    // Go from in game to the date change menu
+    //  Go from in game to the date change menu
     void go_to_date_menu(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
-    // Go to date menu and change the switch date and return to the game
-    // Either skip to the next Friday or skip to the next day depending on the DateSkipMode
+    //  Go to date menu and change the switch date and return to the game
+    //  Either skip to the next Friday or skip to the next day depending on the DateSkipMode
     void date_skip(SingleSwitchProgramEnvironment& env, ProControllerContext& context, DateSkipMode mode);
 
-    // Add today's stamp to the stamp collection
-    // Exit the PC when done
+    //  Add today's stamp to the stamp collection
+    //  Exit the PC when done
     void add_todays_stamp(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
     // // Open the shop menu from the main PC menu and buy all available recipes until the spend limit reached

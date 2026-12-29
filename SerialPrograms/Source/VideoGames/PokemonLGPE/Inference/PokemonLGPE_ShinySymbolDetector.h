@@ -14,8 +14,8 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 namespace PokemonLGPE{
 
-//Check for the red shiny star on a Pokemon's summary from the Party/Box menu.
-//This does not work for the summary that appears after a catch.
+//  Check for the red shiny star on a Pokemon's summary from the Party/Box menu.
+//  This does not work for the summary that appears after a catch.
 class ShinySymbolDetector{
 public:
     ShinySymbolDetector(Color color);

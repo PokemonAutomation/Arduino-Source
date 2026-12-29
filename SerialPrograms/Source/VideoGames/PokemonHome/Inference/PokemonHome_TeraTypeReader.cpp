@@ -329,7 +329,7 @@ private:
     PokemonTeraType m_expected;
 };
 
-//TODO: Missing multiple positive test cases for TeraTypeReader.
+//  TODO: Missing multiple positive test cases for TeraTypeReader.
 void add_tests_TeraTypeReader(UnitTestDatabase& database){
     database.add<Test_TeraTypeReader>("PokemonHome/BoxView/BoxView-1.png", PokemonTeraType::NONE);
     database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/annihilape_Regular.png", PokemonTeraType::ICE);

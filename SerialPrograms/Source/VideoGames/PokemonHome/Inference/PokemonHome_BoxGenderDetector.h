@@ -18,12 +18,12 @@ class VideoOverlaySet;
 namespace NintendoSwitch{
 namespace PokemonHome{
 
-// Detect gender symbol inside the pokemon storage box
+//  Detect gender symbol inside the pokemon storage box
 class BoxGenderDetector{
 public:
     static void make_overlays(VideoOverlaySet& items);
     
-    // Return StatsHuntGenderFilter::Male, Female or Genderless
+    //  Return StatsHuntGenderFilter::Male, Female or Genderless
     static Pokemon::StatsHuntGenderFilter detect(const ImageViewRGB32& screen);
 };
 

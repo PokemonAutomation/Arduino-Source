@@ -19,7 +19,7 @@ namespace PokemonRSE{
 
 SummaryDetector::SummaryDetector(Color color)
     : m_top_bar_box(0.639093, 0.014963, 0.014185, 0.058694)
-    , m_page_1_box(0.389085, 0.03764, 0.007979, 0.014674) //white
+    , m_page_1_box(0.389085, 0.03764, 0.007979, 0.014674) //  white
     , m_page_2_box(0.456, 0.03764, 0.007979, 0.014674)
     , m_page_3_box(0.523, 0.03764, 0.007979, 0.014674)
     , m_page_4_box(0.589, 0.03764, 0.007979, 0.014674)
@@ -41,8 +41,8 @@ bool SummaryDetector::detect(const ImageViewRGB32& screen){
     ImageViewRGB32 page_3_image = extract_box_reference(game_screen, m_page_3_box);
     ImageViewRGB32 page_4_image = extract_box_reference(game_screen, m_page_4_box);
 
-    if ((is_solid(top_bar_image, { 0.3798, 0.37674, 0.24341 }, 0.25, 20) //RS light yellow 245, 243, 157
-        ||is_solid(top_bar_image, { 0.34652, 0.3083, 0.345156889495 }, 0.25, 20)) //E light purple 254, 226, 253
+    if ((is_solid(top_bar_image, { 0.3798, 0.37674, 0.24341 }, 0.25, 20) //  RS light yellow 245, 243, 157
+        ||is_solid(top_bar_image, { 0.34652, 0.3083, 0.345156889495 }, 0.25, 20)) //  E light purple 254, 226, 253
         && is_white(page_1_image)
         && !is_white(page_2_image)
         && !is_white(page_3_image)

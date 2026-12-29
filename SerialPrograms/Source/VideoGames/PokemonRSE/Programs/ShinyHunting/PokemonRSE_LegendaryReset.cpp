@@ -54,8 +54,8 @@ LegendaryReset::LegendaryReset()
         "<b>Target:</b><br>",
         {
             {Target::press_a,       "press_a",      "Press A: Rayquaza, Regis, Latios/Latias (Southern Island), Voltorb, Electrode, Kecleon"},
-            {Target::walk_left,     "walk_left",    "Walk Left: Kyogre, Groudon"}, //if emerald is fixed, +deoxys hooh lugia
-            {Target::walk_right,    "walk_right",   "Walk Right: Kyogre, Groudon"},//tested groudon, regi, ray, kecleon
+            {Target::walk_left,     "walk_left",    "Walk Left: Kyogre, Groudon"}, //  if emerald is fixed, +deoxys hooh lugia
+            {Target::walk_right,    "walk_right",   "Walk Right: Kyogre, Groudon"}, //  tested groudon, regi, ray, kecleon
         },
         LockMode::LOCK_WHILE_RUNNING,
         Target::press_a
@@ -95,12 +95,12 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
                 switch (TARGET){
                 case Target::press_a:
                     env.log_info("Target: Press A.");
-                    //Mash A as Kecleon has a Yes/No dialog
+                    //  Mash A as Kecleon has a Yes/No dialog
                     pbf_mash_button(context, BUTTON_A, 3000ms);
                     break;
                 case Target::walk_left:
                     env.log_info("Target: Walk Left.");
-                    //Step forward to start the encounter.
+                    //  Step forward to start the encounter.
                     pbf_press_dpad(context, DPAD_LEFT, 320ms, 100ms);
                     pbf_press_dpad(context, DPAD_LEFT, 320ms, 100ms);
                     break;
@@ -112,7 +112,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
                 }
                 context.wait_for_all_requests();
 
-                //Long mash to clear dialog+wait for those long animations
+                //  Long mash to clear dialog+wait for those long animations
                 env.log_info("Mashing B through animation.");
                 pbf_mash_button(context, BUTTON_B, 120s);
                 context.wait_for_all_requests();
@@ -149,7 +149,7 @@ void LegendaryReset::program(SingleSwitchProgramEnvironment& env, ProControllerC
             break;
         }
 
-        //No shiny found
+        //  No shiny found
         env.log_info("Soft resetting.");
         send_program_status_notification(
             env, NOTIFICATION_STATUS_UPDATE,

@@ -19,7 +19,7 @@ namespace NintendoSwitch{
 namespace PokemonPokopia{
 
 
-// Detector the solid boxes on the settings screen
+//  Detector the solid boxes on the settings screen
 class SettingsScreenDetector : public StaticScreenDetector{
 public:
     SettingsScreenDetector(ImageFloatBox box);

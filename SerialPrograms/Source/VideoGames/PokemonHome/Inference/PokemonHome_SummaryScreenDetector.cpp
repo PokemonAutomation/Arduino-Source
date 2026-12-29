@@ -54,7 +54,7 @@ private:
 };
 
 void add_tests_SummaryScreenDetector(UnitTestDatabase& database){
-    // The detector checks for the B prompt. Use storage fixtures that show + Quit.
+    //  The detector checks for the B prompt. Use storage fixtures that show + Quit.
     database.add<Test_SummaryScreenDetector>("PokemonHome/BoxView/BoxView-1.png", false);
     database.add<Test_SummaryScreenDetector>("PokemonHome/BoxView/SelectionArrow_Multi_BoxSpaces_01.png", false);
     database.add<Test_SummaryScreenDetector>("PokemonHome/BoxView/SelectionArrow_Multi_Grid_Row2_Column1_01.png", false);

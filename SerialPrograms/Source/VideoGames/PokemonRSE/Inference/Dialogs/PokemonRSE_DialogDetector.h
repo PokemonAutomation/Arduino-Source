@@ -55,11 +55,11 @@ public:
 };
 
 
-// Detect the Pokenav dialog box that appears when being called on the overworld
-// This does not work for calls from the Pokenav menu itself, as the position is different
-// Emerald only, Ruby and Sapphire don't have to worry about randomly being interrupted.
-// Advance arrow appears on all but the last box of dialog. No detection for this since
-// most interaction will be to mash B to get rid of the call.
+//  Detect the Pokenav dialog box that appears when being called on the overworld
+//  This does not work for calls from the Pokenav menu itself, as the position is different
+//  Emerald only, Ruby and Sapphire don't have to worry about randomly being interrupted.
+//  Advance arrow appears on all but the last box of dialog. No detection for this since
+//  most interaction will be to mash B to get rid of the call.
 class PokenavDialogDetector : public StaticScreenDetector{
 public:
     PokenavDialogDetector(Color color);
@@ -79,8 +79,8 @@ public:
 };
 
 
-// Dialog box without advance arrow.
-// Positions are different between japan and ROW, but are the same across games.
+//  Dialog box without advance arrow.
+//  Positions are different between japan and ROW, but are the same across games.
 class DialogDetector : public StaticScreenDetector{
 public:
     DialogDetector(Color color);
@@ -89,11 +89,11 @@ public:
     virtual bool detect(const ImageViewRGB32& screen) override;
 
 private:
-    //Position for non-JPN
+    //  Position for non-JPN
     ImageFloatBox m_top_box;
     ImageFloatBox m_inner_box;
 
-    //Position for JPN
+    //  Position for JPN
     ImageFloatBox m_side_box_jpn;
     ImageFloatBox m_inner_box_jpn;
 };
@@ -106,7 +106,7 @@ public:
 
 
 
-// Dialog box, now with arrow!
+//  Dialog box, now with arrow!
 class AdvanceDialogDetector : public StaticScreenDetector{
 public:
     AdvanceDialogDetector(Color color);
@@ -115,12 +115,12 @@ public:
     virtual bool detect(const ImageViewRGB32& screen) override;
 
 private:
-    //Position for non-JPN
+    //  Position for non-JPN
     ImageFloatBox m_top_box;
     ImageFloatBox m_inner_box;
     ImageFloatBox m_dialog_box;
 
-    //Position for JPN
+    //  Position for JPN
     ImageFloatBox m_side_box_jpn;
     ImageFloatBox m_inner_box_jpn;
     ImageFloatBox m_dialog_jpn_box;
@@ -135,7 +135,7 @@ public:
 
 
 // Detection for the Yes/No prompt. (Poke Center, Move Deleter)
-// Does not work for starter selection, dialog box and prompt are different.
+//  Does not work for starter selection, dialog box and prompt are different.
 class SelectionDialogDetector : public StaticScreenDetector{
 public:
     SelectionDialogDetector(Color color);
@@ -144,11 +144,11 @@ public:
     virtual bool detect(const ImageViewRGB32& screen) override;
 
 private:
-    //Position for non-JPN
+    //  Position for non-JPN
     ImageFloatBox m_top_box;
     ImageFloatBox m_inner_box;
 
-    //Position for JPN
+    //  Position for JPN
     ImageFloatBox m_side_box_jpn;
     ImageFloatBox m_inner_box_jpn;
 
@@ -169,11 +169,11 @@ enum class ConfirmSlot {
 };
 
 enum class ConfirmPosition {
-    STANDARD, // e.g. save menu
-    SPECIAL, // e.g. clock in your room, replace move; not starter selection: ruby/sapphire is different
-    STARTER, // starter selection
-    MART, // confirm purchase
-    TOP_LEFT // e.g. player name
+    STANDARD, //  e.g. save menu
+    SPECIAL, //  e.g. clock in your room, replace move; not starter selection: ruby/sapphire is different
+    STARTER, //  starter selection
+    MART, //  confirm purchase
+    TOP_LEFT //  e.g. player name
 };
 
 class ConfirmSlotDetector : public SelectionSlotDetector {

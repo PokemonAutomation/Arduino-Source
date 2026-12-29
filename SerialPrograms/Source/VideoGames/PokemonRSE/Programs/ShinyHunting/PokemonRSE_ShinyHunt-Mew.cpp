@@ -140,33 +140,33 @@ void ShinyHuntMew::enter_mew(SingleSwitchProgramEnvironment& env, ProControllerC
         env.log_info("Entered area.");
     }
 
-    //Wait for Mew ! animation to finish
+    //  Wait for Mew ! animation to finish
     pbf_wait(context, MEW_WAIT_TIME0);
     context.wait_for_all_requests();
 
-    //DO NOT pause while running!
-    //Run up toward the extra tall grass - 3 steps
-    ssf_press_button(context, BUTTON_B, 0ms, 1220ms); //+10ms
+    //  DO NOT pause while running!
+    //  Run up toward the extra tall grass - 3 steps
+    ssf_press_button(context, BUTTON_B, 0ms, 1220ms); //  +10ms
     //ssf_press_button(context, BUTTON_B, 0ms, DOOR_TO_GRASS_TIME);
     pbf_press_dpad(context, DPAD_UP, DOOR_TO_GRASS_TIME0, 0ms);
 
-    //Turn right, take 3 steps
+    //  Turn right, take 3 steps
     //ssf_press_button(context, BUTTON_B, 0ms, RIGHT_GRASS_1_TIME);
     pbf_press_dpad(context, DPAD_RIGHT, RIGHT_GRASS_1_TIME0, 0ms);
 
-    //Turn up, take 1 step
+    //  Turn up, take 1 step
     //ssf_press_button(context, BUTTON_B, 0ms, UP_GRASS_1_TIME);
     pbf_press_dpad(context, DPAD_UP, UP_GRASS_1_TIME0, 0ms);
 
-    //Turn right, take 2 steps
+    //  Turn right, take 2 steps
     //ssf_press_button(context, BUTTON_B, 0ms, RIGHT_GRASS_2_TIME);
     pbf_press_dpad(context, DPAD_RIGHT, RIGHT_GRASS_2_TIME0, 0ms);
 
-    //Turn up.
+    //  Turn up.
     pbf_press_dpad(context, DPAD_UP, FACE_UP_TIME0, 0ms);
     context.wait_for_all_requests();
 
-    //Start battle.
+    //  Start battle.
     BlackScreenWatcher legendary_battle_start(COLOR_RED);
     int ret3 = run_until<ProControllerContext>(
         env.console, context,
@@ -270,7 +270,7 @@ void ShinyHuntMew::program(SingleSwitchProgramEnvironment& env, ProControllerCon
         env.log_info("No shiny found.");
         flee_battle(env.console, context);
 
-        //Close dialog
+        //  Close dialog
         pbf_mash_button(context, BUTTON_B, 2000ms);
         context.wait_for_all_requests();
 

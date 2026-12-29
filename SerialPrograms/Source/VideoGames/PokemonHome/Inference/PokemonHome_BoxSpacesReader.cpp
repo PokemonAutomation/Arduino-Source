@@ -26,7 +26,7 @@ const ImageFloatBox PAGE_TITLE(0.177, 0.102, 0.158, 0.042);
 constexpr size_t OCR_HEIGHT = 64;
 
 std::optional<size_t> parse_page_number(const std::string& input){
-    // Read the trailing fraction. The label before it depends on the game language.
+    //  Read the trailing fraction. The label before it depends on the game language.
     const std::string text = StringTools::strip(input);
     const size_t slash = text.rfind('/');
     if (slash == std::string::npos || slash == 0){
@@ -71,7 +71,7 @@ std::optional<size_t> BoxSpacesReader::read_page_number(const ImageViewRGB32& sc
         return parse_page_number(OCR::ocr_read(Language::English, scaled));
     }
 
-    // HOME dims the entire title while holding a Pokemon.
+    //  HOME dims the entire title while holding a Pokemon.
     const uint32_t max_red = (uint32_t)(image_average(title).r * 0.90);
     const ImageRGB32 contrasted = to_blackwhite_rgb32_range(scaled, true, 0xff000000, 0xff00ffff | (max_red << 16));
     return parse_page_number(OCR::ocr_read(Language::English, contrasted));
@@ -105,7 +105,7 @@ private:
 };
 
 void add_tests_BoxSpacesReader(UnitTestDatabase& database){
-    // A top-row highlight can cover the title. The navigator tests cover those captures.
+    //  A top-row highlight can cover the title. The navigator tests cover those captures.
     database.add<Test_BoxSpacesReader>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row0_Column0_01.png", std::nullopt, true);
     database.add<Test_BoxSpacesReader>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row2_Column5_01.png", std::nullopt, true);
     database.add<Test_BoxSpacesReader>("PokemonHome/BoxView/SelectionHand_Normal_Grid_Row3_Column0_01.png", std::nullopt, true);
@@ -164,7 +164,7 @@ void add_tests_BoxSpacesReader(UnitTestDatabase& database){
     database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page10_Box293_Normal_Grid_R3C4_Frame01.png", 10);
     database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page10_Box293_Normal_Grid_R3C4_Frame02.png", 10);
 
-    // Holding a box replaces the Quit prompt that the page-view check requires.
+    //  Holding a box replaces the Quit prompt that the page-view check requires.
     database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page01_Box022_Relocate_Grid_R3C3_Frame01.png", std::nullopt);
     database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page02_Box059_Relocate_Grid_R4C4_Frame01.png", std::nullopt);
     database.add<Test_BoxSpacesReader>("PokemonHome/PageView/Page02_Box060_Relocate_Grid_R4C5_Frame01.png", std::nullopt);

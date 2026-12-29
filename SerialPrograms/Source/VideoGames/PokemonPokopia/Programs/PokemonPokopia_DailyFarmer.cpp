@@ -182,7 +182,7 @@ void DailyFarmer::date_skip(SingleSwitchProgramEnvironment& env, ProControllerCo
 
 void DailyFarmer::add_todays_stamp(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     DailyFarmer_Descriptor::Stats& stats = env.current_stats<DailyFarmer_Descriptor::Stats>();
-    // Technically this replacement shouldn't ever happen since the program should skip to Friday and redeem after 5 stamps
+    //  Technically this replacement shouldn't ever happen since the program should skip to Friday and redeem after 5 stamps
     SelectionArrowWatcher replace_stamp_selection_watcher(
         COLOR_YELLOW, &env.console.overlay(),
         SelectionArrowType::DOWN,
@@ -195,7 +195,7 @@ void DailyFarmer::add_todays_stamp(SingleSwitchProgramEnvironment& env, ProContr
         env.console.log("Added today's stamp");
     }
     else{
-        // If this is reached something went wrong but should be recoverable
+        //  If this is reached something went wrong but should be recoverable
         env.console.log("Failed to add today's stamp, exiting PC. Please report this as a bug");
     }
     exit_pc(env.console, context);
@@ -212,12 +212,12 @@ void DailyFarmer::program(SingleSwitchProgramEnvironment& env, ProControllerCont
         date_skip(env, context, DateSkipMode::NEXT_FRIDAY);
         env.console.log("Date skipped to the next Friday");
 
-        // If stamps are to be collected, check the PC Friday to Tuesday and claim the stamp
-        // Skip to next Friday after Tuesday to claim the stamp card with the full card bonus
-        // Maximizing the number of full card bonuses is more efficient than resetting for Mews
+        //  If stamps are to be collected, check the PC Friday to Tuesday and claim the stamp
+        //  Skip to next Friday after Tuesday to claim the stamp card with the full card bonus
+        //  Maximizing the number of full card bonuses is more efficient than resetting for Mews
         if (COLLECT_STAMPS){
             for (int i = 0; i < 5; i++){
-                // Account for loading or event dialogs
+                //  Account for loading or event dialogs
                 mash_until_overworld(env.console, context);
                 stats.skips++;
                 env.update_stats();

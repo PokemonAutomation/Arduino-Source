@@ -22,9 +22,9 @@ namespace PokemonPokopia{
 
 class ButtonMatcher : public ImageMatch::WaterfillTemplateMatcher{
 public:
-    // image template matcher for buttons
-    // - min_width: candidate image min width if video stream is 1080p
-    // - min_height: candidate image min height if video stream is 1080p
+    //  image template matcher for buttons
+    //    - min_width: candidate image min width if video stream is 1080p
+    //    - min_height: candidate image min height if video stream is 1080p
     ButtonMatcher(ButtonType type, size_t min_width, size_t min_height, double max_rmsd);
     static const ButtonMatcher& A(){
         static ButtonMatcher matcher(ButtonType::ButtonA, 40, 40, 100);
@@ -118,7 +118,7 @@ bool ButtonDetector::detect(const ImageViewRGB32& screen){
     size_t min_area = size_t(screen_rel_size_2 * min_area_1080p);
 
     const std::vector<std::pair<uint32_t, uint32_t>> FILTERS = {
-        {0xffc0c0c0, 0xffffffff} // RGB(192, 192, 192), RGB(255, 255, 255)
+        {0xffc0c0c0, 0xffffffff} //  RGB(192, 192, 192), RGB(255, 255, 255)
     };
 
     bool found = match_template_by_waterfill(
