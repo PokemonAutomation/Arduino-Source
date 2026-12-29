@@ -11,6 +11,7 @@
 #ifndef PokemonAutomation_ProgramTrackerInterfaces_H
 #define PokemonAutomation_ProgramTrackerInterfaces_H
 
+#include <string>
 #include "Common/Cpp/Json/JsonValue.h"
 #include "Common/Cpp/Time.h"
 #include "CommonFramework/Globals.h"
@@ -47,8 +48,9 @@ public:
     virtual ProgramState current_state() const = 0;
     virtual std::string current_stats() const = 0;
 
-    virtual void async_start() = 0;
-    virtual void async_stop() = 0;
+    //  Returns empty string on success. Otherwise returns error string.
+    virtual std::string async_start() = 0;
+    virtual std::string async_stop() = 0;
 };
 
 
