@@ -101,8 +101,8 @@ option(PA_CORE_ONLY "Build only the GUI-free core (basic microcontroller functio
 # listing, so every file would be recompiled on every run.
 option(PA_ASSEMBLY_LISTINGS "Write an assembly listing of every source file to Assembly/ (MSVC and clang-cl only)" ON)
 
-# Enable SDL by giving -DPA_SDL=ON on the CMake command line
-option(PA_SDL "Enable SDL library" OFF)
+# SDL is enabled by default. Disable it with -DPA_SDL=OFF on the CMake command line.
+option(PA_SDL "Enable SDL library" ON)
 
 if(PA_CORE_ONLY)
     message(STATUS "PA_CORE_ONLY: building only the GUI-free core")
