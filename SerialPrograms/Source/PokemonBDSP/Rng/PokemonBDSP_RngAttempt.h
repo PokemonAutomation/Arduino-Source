@@ -18,6 +18,7 @@
 #include <vector>
 #include "Common/Cpp/Time.h"
 #include "CommonFramework/Language.h"
+#include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
 #include "Pokemon/Pokemon_BdspRng.h"
 #include "PokemonBDSP/PokemonBDSP_SummaryNavigation.h"
@@ -33,6 +34,18 @@ namespace PokemonAutomation{
     class Logger;
 namespace NintendoSwitch{
 namespace PokemonBDSP{
+
+
+//  The stats every RNG program shows.
+struct BdspRngStats : public StatsTracker{
+    BdspRngStats();
+
+    std::atomic<uint64_t>& resets;
+    std::atomic<uint64_t>& missed;
+    std::atomic<uint64_t>& hits;
+    std::atomic<uint64_t>& shinies;
+    std::atomic<uint64_t>& errors;
+};
 
 
 enum class BdspAttemptOutcome{
@@ -152,12 +165,12 @@ bool press_on_time(
 );
 
 
-//  If "shiny" is set, count it in "shinies", and in "hits" if "target" was shiny too,
+//  If "shiny" is set, count a shiny, and a hit if "target" was shiny too,
 //  and log that the program stops.
 //  Returns "shiny".
 bool record_shiny(
     Logger& logger, bool shiny, const Pokemon::BdspPokemonResult& target,
-    std::atomic<uint64_t>& shinies, std::atomic<uint64_t>& hits
+    BdspRngStats& stats
 );
 
 //  At the start of a wild battle, check whether the Pokemon is shiny.
@@ -165,7 +178,7 @@ bool record_shiny(
 //  Otherwise, catch the Pokemon and read its summary into "observed",
 //  leaving base_stats and level for the caller.
 //  Returns the outcome if the attempt ends here: Hit for a shiny,
-//  or Unverifiable, counted in "errors", if the summary could not be read.
+//  or Unverifiable, counted as an error, if the summary could not be read.
 std::optional<BdspAttemptOutcome> check_wild_battle(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     Language language, const std::string& ball_slug,
@@ -174,7 +187,7 @@ std::optional<BdspAttemptOutcome> check_wild_battle(
     const std::string& title, const RngStateDisplay& state,
     uint64_t target_advance, const BdspPokemonDetails& target,
     bool take_video,
-    std::atomic<uint64_t>& shinies, std::atomic<uint64_t>& hits, std::atomic<uint64_t>& errors,
+    BdspRngStats& stats,
     BdspObservedPokemon& observed
 );
 
@@ -192,13 +205,13 @@ void update_correction(
 //  If that could not be told, it is a hit when what was read fits the target.
 //  A miss still stops the program
 //  if "actual_wanted" says the Pokemon made on the actual advance passes the filters.
-//  Logs which, counts it in "hits" or "missed",
+//  Logs which, counts the hit or miss,
 //  and sends "notification" when the program stops, with the seeds and advance from "state".
 BdspAttemptOutcome judge_attempt(
     SingleSwitchProgramEnvironment& env,
     EventNotificationOption& notification, const std::string& title,
     const RngStateDisplay& state,
-    std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
+    BdspRngStats& stats,
     const BdspActualAdvance& actual, const BdspObservedPokemon& observed,
     uint64_t target_advance, const BdspPokemonDetails& target,
     const std::function<bool(uint64_t advance, BdspPokemonDetails& made)>& actual_wanted
@@ -229,7 +242,7 @@ BdspAttemptOutcome judge_static_attempt(
     SingleSwitchProgramEnvironment& env,
     EventNotificationOption& notification, const std::string& title,
     const RngStateDisplay& state,
-    std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
+    BdspRngStats& stats,
     AdvancesCorrection& correction, RngAdvancesCorrectionOption& correction_option, bool auto_correct,
     const BdspRngFilterSnapshot& filters,
     const StaticAttempt& attempt, BdspObservedPokemon observed

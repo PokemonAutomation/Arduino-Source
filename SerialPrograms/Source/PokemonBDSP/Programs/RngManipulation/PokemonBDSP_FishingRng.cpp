@@ -6,7 +6,6 @@
 
 #include <algorithm>
 #include <optional>
-#include <atomic>
 #include <chrono>
 #include <memory>
 #include <set>
@@ -14,7 +13,6 @@
 #include "Common/Cpp/CancellableScope.h"
 #include "Common/Cpp/Exceptions.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
-#include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_Strings.h"
@@ -52,28 +50,8 @@ FishingRng_Descriptor::FishingRng_Descriptor()
     )
 {}
 
-struct FishingRng_Descriptor::Stats : public StatsTracker{
-    Stats()
-        : resets(m_stats["Resets"])
-        , missed(m_stats["Missed"])
-        , hits(m_stats["Hit"])
-        , shinies(m_stats["Shiny"])
-        , errors(m_stats["Errors"])
-    {
-        m_display_order.emplace_back("Resets");
-        m_display_order.emplace_back(Stat("Missed", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Hit", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Shiny", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Errors", HIDDEN_IF_ZERO));
-    }
-    std::atomic<uint64_t>& resets;
-    std::atomic<uint64_t>& missed;
-    std::atomic<uint64_t>& hits;
-    std::atomic<uint64_t>& shinies;
-    std::atomic<uint64_t>& errors;
-};
 std::unique_ptr<StatsTracker> FishingRng_Descriptor::make_stats() const{
-    return std::unique_ptr<StatsTracker>(new Stats());
+    return std::unique_ptr<StatsTracker>(new BdspRngStats());
 }
 
 
@@ -505,14 +483,14 @@ bool FishingRng::reel_in(
 BdspAttemptOutcome FishingRng::check_outcome(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    FishingRng_Descriptor::Stats& stats = env.current_stats<FishingRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
 
     BdspObservedPokemon observed;
     std::optional<BdspAttemptOutcome> ended = check_wild_battle(
         env, context, LANGUAGE, BALL_SELECT.slug(),
         NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny Fished " + STRING_POKEMON,
         STATE_DISPLAY, attempt.reel_target, attempt.reel_result, TAKE_VIDEO,
-        stats.shinies, stats.hits, stats.errors, observed
+        stats, observed
     );
     if (ended){
         return *ended;
@@ -616,7 +594,7 @@ BdspAttemptOutcome FishingRng::run_attempt(SingleSwitchProgramEnvironment& env, 
 
 
 void FishingRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    FishingRng_Descriptor::Stats& stats = env.current_stats<FishingRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
 
     require_player(env.console, context, BUTTON_B);
 

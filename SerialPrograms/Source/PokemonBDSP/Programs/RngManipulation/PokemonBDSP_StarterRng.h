@@ -49,7 +49,6 @@ class StarterRng_Descriptor : public SingleSwitchProgramDescriptor{
 public:
     StarterRng_Descriptor();
 
-    struct Stats;
     virtual std::unique_ptr<StatsTracker> make_stats() const override;
 };
 

@@ -5,14 +5,12 @@
  */
 
 #include <algorithm>
-#include <atomic>
 #include <chrono>
 #include <memory>
 #include <vector>
 #include "Common/Cpp/CancellableScope.h"
 #include "Common/Cpp/PrettyPrint.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
-#include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_Notification.h"
@@ -52,28 +50,8 @@ FossilRng_Descriptor::FossilRng_Descriptor()
     )
 {}
 
-struct FossilRng_Descriptor::Stats : public StatsTracker{
-    Stats()
-        : resets(m_stats["Resets"])
-        , missed(m_stats["Missed"])
-        , hits(m_stats["Hit"])
-        , shinies(m_stats["Shiny"])
-        , errors(m_stats["Errors"])
-    {
-        m_display_order.emplace_back("Resets");
-        m_display_order.emplace_back(Stat("Missed", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Hit", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Shiny", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Errors", HIDDEN_IF_ZERO));
-    }
-    std::atomic<uint64_t>& resets;
-    std::atomic<uint64_t>& missed;
-    std::atomic<uint64_t>& hits;
-    std::atomic<uint64_t>& shinies;
-    std::atomic<uint64_t>& errors;
-};
 std::unique_ptr<StatsTracker> FossilRng_Descriptor::make_stats() const{
-    return std::unique_ptr<StatsTracker>(new Stats());
+    return std::unique_ptr<StatsTracker>(new BdspRngStats());
 }
 
 
@@ -213,7 +191,7 @@ bool FossilRng::accept_fossil(
 BdspAttemptOutcome FossilRng::check_outcome(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    FossilRng_Descriptor::Stats& stats = env.current_stats<FossilRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
     uint64_t target_advance = m_advancer.target_advance();
 
     pbf_mash_button(context, BUTTON_B, 10s);
@@ -228,7 +206,7 @@ BdspAttemptOutcome FossilRng::check_outcome(
     bool shiny = false;
     VideoSnapshot page;
     bool shiny_known = read_summary_shiny(env, context, shiny, &page);
-    if (record_shiny(env.logger(), shiny_known && shiny, attempt.target.pokemon, stats.shinies, stats.hits)){
+    if (record_shiny(env.logger(), shiny_known && shiny, attempt.target.pokemon, stats)){
         send_shiny_notification(
             env, NOTIFICATION_SHINY, "Shiny Fossil",
             STATE_DISPLAY.notification_fields(target_advance), attempt.target,
@@ -257,7 +235,7 @@ BdspAttemptOutcome FossilRng::check_outcome(
     result.clock_trusted = m_advancer.clock_trusted();
     return judge_static_attempt(
         env, NOTIFICATION_HIT, "Fossil Target Hit", STATE_DISPLAY,
-        stats.hits, stats.missed, m_correction, ADVANCES_CORRECTION, AUTO_CORRECT,
+        stats, m_correction, ADVANCES_CORRECTION, AUTO_CORRECT,
         attempt.filters, result, observed
     );
 }
@@ -280,7 +258,7 @@ BdspAttemptOutcome FossilRng::run_attempt(SingleSwitchProgramEnvironment& env, P
 
 
 void FossilRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    FossilRng_Descriptor::Stats& stats = env.current_stats<FossilRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
 
     require_player(env.console, context, BUTTON_B);
 

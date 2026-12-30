@@ -29,7 +29,6 @@ class RoamerRng_Descriptor : public SingleSwitchProgramDescriptor{
 public:
     RoamerRng_Descriptor();
 
-    struct Stats;
     virtual std::unique_ptr<StatsTracker> make_stats() const override;
 };
 

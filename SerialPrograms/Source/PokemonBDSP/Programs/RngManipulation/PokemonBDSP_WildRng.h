@@ -39,7 +39,6 @@ class WildRng_Descriptor : public SingleSwitchProgramDescriptor{
 public:
     WildRng_Descriptor();
 
-    struct Stats;
     virtual std::unique_ptr<StatsTracker> make_stats() const override;
 };
 

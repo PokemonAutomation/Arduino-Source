@@ -4,14 +4,12 @@
  *
  */
 
-#include <atomic>
 #include <memory>
 #include <optional>
 #include <vector>
 #include "Common/Cpp/Exceptions.h"
 #include "CommonFramework/StaticGlobals.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
-#include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/Rng/PokemonBDSP_RngTargets.h"
@@ -37,28 +35,8 @@ StaticRng_Descriptor::StaticRng_Descriptor()
     )
 {}
 
-struct StaticRng_Descriptor::Stats : public StatsTracker{
-    Stats()
-        : resets(m_stats["Resets"])
-        , missed(m_stats["Missed"])
-        , hits(m_stats["Hit"])
-        , shinies(m_stats["Shiny"])
-        , errors(m_stats["Errors"])
-    {
-        m_display_order.emplace_back("Resets");
-        m_display_order.emplace_back(Stat("Missed", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Hit", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Shiny", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Errors", HIDDEN_IF_ZERO));
-    }
-    std::atomic<uint64_t>& resets;
-    std::atomic<uint64_t>& missed;
-    std::atomic<uint64_t>& hits;
-    std::atomic<uint64_t>& shinies;
-    std::atomic<uint64_t>& errors;
-};
 std::unique_ptr<StatsTracker> StaticRng_Descriptor::make_stats() const{
-    return std::unique_ptr<StatsTracker>(new Stats());
+    return std::unique_ptr<StatsTracker>(new BdspRngStats());
 }
 
 
@@ -127,14 +105,14 @@ void StaticRng::on_config_value_changed(void*){
 BdspAttemptOutcome StaticRng::check_outcome(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, StaticEncounterAimer::Attempt& attempt
 ){
-    StaticRng_Descriptor::Stats& stats = env.current_stats<StaticRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
 
     BdspObservedPokemon observed;
     std::optional<BdspAttemptOutcome> ended = check_wild_battle(
         env, context, LANGUAGE, BALL_SELECT.slug(),
         NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny " + STRING_POKEMON,
         STATE_DISPLAY, attempt.target, attempt.target_result, TAKE_VIDEO,
-        stats.shinies, stats.hits, stats.errors, observed
+        stats, observed
     );
     if (ended){
         return *ended;
@@ -142,7 +120,7 @@ BdspAttemptOutcome StaticRng::check_outcome(
 
     return judge_static_attempt(
         env, NOTIFICATION_HIT, "Static Target Hit", STATE_DISPLAY,
-        stats.hits, stats.missed, m_aimer.correction(), ADVANCES_CORRECTION, AUTO_CORRECT,
+        stats, m_aimer.correction(), ADVANCES_CORRECTION, AUTO_CORRECT,
         attempt.filters, m_aimer.to_judge(attempt), observed
     );
 }
@@ -162,7 +140,7 @@ BdspAttemptOutcome StaticRng::run_attempt(SingleSwitchProgramEnvironment& env, P
 
 
 void StaticRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    StaticRng_Descriptor::Stats& stats = env.current_stats<StaticRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
 
     require_player(env.console, context, BUTTON_B);
 

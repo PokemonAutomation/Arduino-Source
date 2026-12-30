@@ -12,7 +12,6 @@
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/PrettyPrint.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
-#include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
@@ -50,28 +49,8 @@ WildRng_Descriptor::WildRng_Descriptor()
     )
 {}
 
-struct WildRng_Descriptor::Stats : public StatsTracker{
-    Stats()
-        : resets(m_stats["Resets"])
-        , missed(m_stats["Missed"])
-        , hits(m_stats["Hit"])
-        , shinies(m_stats["Shiny"])
-        , errors(m_stats["Errors"])
-    {
-        m_display_order.emplace_back("Resets");
-        m_display_order.emplace_back(Stat("Missed", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Hit", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Shiny", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Errors", HIDDEN_IF_ZERO));
-    }
-    std::atomic<uint64_t>& resets;
-    std::atomic<uint64_t>& missed;
-    std::atomic<uint64_t>& hits;
-    std::atomic<uint64_t>& shinies;
-    std::atomic<uint64_t>& errors;
-};
 std::unique_ptr<StatsTracker> WildRng_Descriptor::make_stats() const{
-    return std::unique_ptr<StatsTracker>(new Stats());
+    return std::unique_ptr<StatsTracker>(new BdspRngStats());
 }
 
 
@@ -443,7 +422,7 @@ bool WildRng::use_honey(
 BdspAttemptOutcome WildRng::check_outcome(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    WildRng_Descriptor::Stats& stats = env.current_stats<WildRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
     const BdspWildResult& target = attempt.target;
 
     BdspObservedPokemon observed;
@@ -451,7 +430,7 @@ BdspAttemptOutcome WildRng::check_outcome(
         env, context, LANGUAGE, BALL_SELECT.slug(),
         NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny Wild " + STRING_POKEMON,
         STATE_DISPLAY, m_advancer.target_advance(), attempt.info(target), TAKE_VIDEO,
-        stats.shinies, stats.hits, stats.errors, observed
+        stats, observed
     );
     if (ended){
         return *ended;
@@ -473,7 +452,7 @@ BdspAttemptOutcome WildRng::check_outcome(
     }
     return judge_attempt(
         env, NOTIFICATION_HIT, "Wild Target Hit", STATE_DISPLAY,
-        stats.hits, stats.missed,
+        stats,
         actual, observed, m_advancer.target_advance(), attempt.info(target),
         [&](uint64_t advance, BdspPokemonDetails& made){
             BdspWildSearcher searcher(m_advancer.recovery().state, attempt.area, 0, attempt.lead);
@@ -509,7 +488,7 @@ BdspAttemptOutcome WildRng::run_attempt(SingleSwitchProgramEnvironment& env, Pro
 
 
 void WildRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    WildRng_Descriptor::Stats& stats = env.current_stats<WildRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
 
     require_player(env.console, context, BUTTON_B);
 

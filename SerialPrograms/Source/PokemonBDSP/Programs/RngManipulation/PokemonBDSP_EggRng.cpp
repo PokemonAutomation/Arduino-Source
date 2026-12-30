@@ -14,7 +14,6 @@
 #include "Common/Cpp/PrettyPrint.h"
 #include "CommonFramework/StaticGlobals.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
-#include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_Superscalar.h"
@@ -94,28 +93,8 @@ EggRng_Descriptor::EggRng_Descriptor()
     )
 {}
 
-struct EggRng_Descriptor::Stats : public StatsTracker{
-    Stats()
-        : resets(m_stats["Resets"])
-        , missed(m_stats["Missed"])
-        , hits(m_stats["Hit"])
-        , shinies(m_stats["Shiny"])
-        , errors(m_stats["Errors"])
-    {
-        m_display_order.emplace_back("Resets");
-        m_display_order.emplace_back(Stat("Missed", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Hit", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Shiny", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Errors", HIDDEN_IF_ZERO));
-    }
-    std::atomic<uint64_t>& resets;
-    std::atomic<uint64_t>& missed;
-    std::atomic<uint64_t>& hits;
-    std::atomic<uint64_t>& shinies;
-    std::atomic<uint64_t>& errors;
-};
 std::unique_ptr<StatsTracker> EggRng_Descriptor::make_stats() const{
-    return std::unique_ptr<StatsTracker>(new Stats());
+    return std::unique_ptr<StatsTracker>(new BdspRngStats());
 }
 
 
@@ -516,7 +495,7 @@ bool EggRng::pick_up_egg(
         }
         pbf_move_left_joystick(context, {1, -1}, 300ms, 0ms);
         if (!collect_egg(env, context)){
-            env.current_stats<EggRng_Descriptor::Stats>().missed++;
+            env.current_stats<BdspRngStats>().missed++;
             attempt.failure = "the Day Care Man never offered the egg";
             return false;
         }
@@ -595,7 +574,7 @@ bool EggRng::pick_up_egg(
     Milliseconds yes_after_b = 6500ms - Milliseconds((int64_t)(shift * 1000));
     if (!collect_egg(env, context, b_time, yes_after_b)){
         //  The egg step missed, and no egg was generated.
-        env.current_stats<EggRng_Descriptor::Stats>().missed++;
+        env.current_stats<BdspRngStats>().missed++;
         attempt.failure = "the Day Care Man never offered the egg";
         return false;
     }
@@ -607,7 +586,7 @@ bool EggRng::pick_up_egg(
 BdspAttemptOutcome EggRng::check_outcome(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    EggRng_Descriptor::Stats& stats = env.current_stats<EggRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
 
     BdspObservedPokemon observed;
     if (!navigate_to_party_summary(env, context, 0)){
@@ -720,7 +699,7 @@ BdspAttemptOutcome EggRng::check_outcome(
 BdspAttemptOutcome EggRng::shiny_hatched(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    EggRng_Descriptor::Stats& stats = env.current_stats<EggRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
     stats.shinies++;
     if (attempt.target_shiny){
         stats.hits++;
@@ -806,7 +785,7 @@ void EggRng::notify_outcome(SingleSwitchProgramEnvironment& env, const Attempt& 
 
 
 void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    EggRng_Descriptor::Stats& stats = env.current_stats<EggRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
 
     require_player(env.console, context, BUTTON_B);
 

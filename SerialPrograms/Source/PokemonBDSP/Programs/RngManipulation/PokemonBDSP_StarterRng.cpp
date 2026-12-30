@@ -15,7 +15,6 @@
 #include "Common/Cpp/Logging/AbstractLogger.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
-#include "CommonFramework/ProgramStats/StatsTracking.h"
 #include "CommonTools/Async/InferenceRoutines.h"
 #include "NintendoSwitch/Commands/NintendoSwitch_Commands_PushButtons.h"
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
@@ -61,28 +60,8 @@ StarterRng_Descriptor::StarterRng_Descriptor()
     )
 {}
 
-struct StarterRng_Descriptor::Stats : public StatsTracker{
-    Stats()
-        : resets(m_stats["Resets"])
-        , missed(m_stats["Missed"])
-        , hits(m_stats["Hit"])
-        , shinies(m_stats["Shiny"])
-        , errors(m_stats["Errors"])
-    {
-        m_display_order.emplace_back("Resets");
-        m_display_order.emplace_back(Stat("Missed", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Hit", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Shiny", HIDDEN_IF_ZERO));
-        m_display_order.emplace_back(Stat("Errors", HIDDEN_IF_ZERO));
-    }
-    std::atomic<uint64_t>& resets;
-    std::atomic<uint64_t>& missed;
-    std::atomic<uint64_t>& hits;
-    std::atomic<uint64_t>& shinies;
-    std::atomic<uint64_t>& errors;
-};
 std::unique_ptr<StatsTracker> StarterRng_Descriptor::make_stats() const{
-    return std::unique_ptr<StatsTracker>(new Stats());
+    return std::unique_ptr<StatsTracker>(new BdspRngStats());
 }
 
 
@@ -422,7 +401,7 @@ bool StarterRng::run_timeline(
 BdspAttemptOutcome StarterRng::check_outcome(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    StarterRng_Descriptor::Stats& stats = env.current_stats<StarterRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
     const TargetSelectionResult& selection = attempt.selection;
     BdspPokemonDetails target(STARTER.slug(), selection.target);
     uint64_t target_advance = selection.target_advance;
@@ -433,7 +412,7 @@ BdspAttemptOutcome StarterRng::check_outcome(
         STATE_DISPLAY.notification_fields(target_advance), target,
         TAKE_VIDEO
     );
-    if (record_shiny(env.logger(), shiny.shiny, target.pokemon, stats.shinies, stats.hits)){
+    if (record_shiny(env.logger(), shiny.shiny, target.pokemon, stats)){
         return BdspAttemptOutcome::Hit;
     }
 
@@ -464,7 +443,7 @@ BdspAttemptOutcome StarterRng::check_outcome(
     result.clock_trusted = attempt.clock_trusted;
     return judge_static_attempt(
         env, NOTIFICATION_HIT, "Starter Target Hit", STATE_DISPLAY,
-        stats.hits, stats.missed, m_correction, ADVANCES_CORRECTION, AUTO_CORRECT,
+        stats, m_correction, ADVANCES_CORRECTION, AUTO_CORRECT,
         attempt.filters, result, observed
     );
 }
@@ -502,7 +481,7 @@ BdspAttemptOutcome StarterRng::run_attempt(
 
 
 void StarterRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
-    StarterRng_Descriptor::Stats& stats = env.current_stats<StarterRng_Descriptor::Stats>();
+    BdspRngStats& stats = env.current_stats<BdspRngStats>();
 
     require_player(env.console, context, BUTTON_B);
 

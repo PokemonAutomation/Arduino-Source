@@ -31,7 +31,6 @@ class FossilRng_Descriptor : public SingleSwitchProgramDescriptor{
 public:
     FossilRng_Descriptor();
 
-    struct Stats;
     virtual std::unique_ptr<StatsTracker> make_stats() const override;
 };
 

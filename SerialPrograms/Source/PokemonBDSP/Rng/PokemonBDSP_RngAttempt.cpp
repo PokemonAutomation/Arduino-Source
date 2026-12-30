@@ -28,6 +28,21 @@ using namespace Pokemon;
 using namespace std::chrono_literals;
 
 
+BdspRngStats::BdspRngStats()
+    : resets(m_stats["Resets"])
+    , missed(m_stats["Missed"])
+    , hits(m_stats["Hit"])
+    , shinies(m_stats["Shiny"])
+    , errors(m_stats["Errors"])
+{
+    m_display_order.emplace_back("Resets");
+    m_display_order.emplace_back(Stat("Missed", HIDDEN_IF_ZERO));
+    m_display_order.emplace_back(Stat("Hit", HIDDEN_IF_ZERO));
+    m_display_order.emplace_back(Stat("Shiny", HIDDEN_IF_ZERO));
+    m_display_order.emplace_back(Stat("Errors", HIDDEN_IF_ZERO));
+}
+
+
 bool run_reset_loop(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     const ResetLoopConfig& config,
@@ -214,14 +229,14 @@ bool press_on_time(
 
 bool record_shiny(
     Logger& logger, bool shiny, const BdspPokemonResult& target,
-    std::atomic<uint64_t>& shinies, std::atomic<uint64_t>& hits
+    BdspRngStats& stats
 ){
     if (!shiny){
         return false;
     }
-    shinies++;
+    stats.shinies++;
     if (target.shiny != BdspShiny::None){
-        hits++;
+        stats.hits++;
     }
     logger.info("The " + STRING_POKEMON + " is shiny. Stopping.", COLOR_BLUE);
     return true;
@@ -262,7 +277,7 @@ std::optional<BdspAttemptOutcome> check_wild_battle(
     const std::string& title, const RngStateDisplay& state,
     uint64_t target_advance, const BdspPokemonDetails& target,
     bool take_video,
-    std::atomic<uint64_t>& shinies, std::atomic<uint64_t>& hits, std::atomic<uint64_t>& errors,
+    BdspRngStats& stats,
     BdspObservedPokemon& observed
 ){
     BattleShinyCheck shiny = check_battle_shiny(
@@ -271,11 +286,11 @@ std::optional<BdspAttemptOutcome> check_wild_battle(
         state.notification_fields(target_advance), target,
         take_video
     );
-    if (record_shiny(env.logger(), shiny.shiny, target.pokemon, shinies, hits)){
+    if (record_shiny(env.logger(), shiny.shiny, target.pokemon, stats)){
         return BdspAttemptOutcome::Hit;
     }
     if (!catch_and_read(env, context, language, ball_slug, shiny.known, observed)){
-        errors++;
+        stats.errors++;
         return BdspAttemptOutcome::Unverifiable;
     }
     return std::nullopt;
@@ -303,7 +318,7 @@ BdspAttemptOutcome judge_attempt(
     SingleSwitchProgramEnvironment& env,
     EventNotificationOption& notification, const std::string& title,
     const RngStateDisplay& state,
-    std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
+    BdspRngStats& stats,
     const BdspActualAdvance& actual, const BdspObservedPokemon& observed,
     uint64_t target_advance, const BdspPokemonDetails& target,
     const std::function<bool(uint64_t advance, BdspPokemonDetails& made)>& actual_wanted
@@ -319,11 +334,11 @@ BdspAttemptOutcome judge_attempt(
         );
     }
     if (on_target){
-        hits++;
+        stats.hits++;
         send_hit_notification(env, notification, title, state.notification_fields(target_advance), target);
         return BdspAttemptOutcome::Hit;
     }
-    missed++;
+    stats.missed++;
 
     BdspPokemonDetails made;
     if (actual.success && actual_wanted(actual.advance, made)){
@@ -338,7 +353,7 @@ BdspAttemptOutcome judge_static_attempt(
     SingleSwitchProgramEnvironment& env,
     EventNotificationOption& notification, const std::string& title,
     const RngStateDisplay& state,
-    std::atomic<uint64_t>& hits, std::atomic<uint64_t>& missed,
+    BdspRngStats& stats,
     AdvancesCorrection& correction, RngAdvancesCorrectionOption& correction_option, bool auto_correct,
     const BdspRngFilterSnapshot& filters,
     const StaticAttempt& attempt, BdspObservedPokemon observed
@@ -359,7 +374,7 @@ BdspAttemptOutcome judge_static_attempt(
         );
     }
     return judge_attempt(
-        env, notification, title, state, hits, missed,
+        env, notification, title, state, stats,
         actual, observed, attempt.target_advance, attempt.target,
         [&](uint64_t advance, BdspPokemonDetails& made){
             BdspStaticSearcher searcher(attempt.base_state, attempt.pokemon, 0, attempt.synchronize_nature);
