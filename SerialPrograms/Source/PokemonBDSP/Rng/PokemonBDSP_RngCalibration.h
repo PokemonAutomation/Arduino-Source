@@ -97,6 +97,10 @@ bool advances_between(
 );
 
 
+//  Whether the nature or any of the stats were read.
+//  Without them, nearly every advance fits.
+bool anything_read(const BdspObservedPokemon& observed);
+
 bool consistent_with(
     const Pokemon::BdspPokemonResult& generated,
     const BdspObservedPokemon& observed

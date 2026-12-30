@@ -241,6 +241,11 @@ BdspAttemptOutcome FossilRng::check_outcome(
         return BdspAttemptOutcome::Hit;
     }
     read_open_summary(env, context, LANGUAGE, shiny, shiny_known, observed);
+    if (!anything_read(observed)){
+        env.log_warning("Could not read the new " + STRING_POKEMON + "'s summary.");
+        stats.errors++;
+        return BdspAttemptOutcome::Unverifiable;
+    }
 
     StaticAttempt result;
     result.base_state = m_advancer.recovery().state;

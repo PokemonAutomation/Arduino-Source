@@ -219,6 +219,13 @@ static bool stat_fits(int16_t observed, int16_t expected){
 }
 
 
+bool anything_read(const BdspObservedPokemon& observed){
+    const StatReads& stats = observed.stats;
+    return observed.nature != NatureCheckerValue::UnableToDetect
+        || stats.hp >= 0 || stats.attack >= 0 || stats.defense >= 0
+        || stats.spatk >= 0 || stats.spdef >= 0 || stats.speed >= 0;
+}
+
 bool consistent_with(
     const BdspPokemonResult& generated,
     const BdspObservedPokemon& observed

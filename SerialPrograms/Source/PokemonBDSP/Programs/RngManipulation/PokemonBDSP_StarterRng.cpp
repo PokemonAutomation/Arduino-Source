@@ -460,6 +460,11 @@ BdspAttemptOutcome StarterRng::check_outcome(
         return BdspAttemptOutcome::Unverifiable;
     }
     read_open_summary(env, context, LANGUAGE, false, shiny.known, observed);
+    if (!anything_read(observed)){
+        env.log_warning("Could not read the starter's summary, so this attempt says nothing about timing.");
+        stats.errors++;
+        return BdspAttemptOutcome::Unverifiable;
+    }
 
     StaticAttempt result;
     result.base_state = attempt.recovery.state;

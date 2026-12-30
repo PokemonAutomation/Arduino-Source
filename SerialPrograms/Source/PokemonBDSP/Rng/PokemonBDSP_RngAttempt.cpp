@@ -230,7 +230,7 @@ bool record_shiny(
 
 //  In a wild battle, catch the Pokemon, which must not be shiny, and read its summary.
 //  "shiny_known" is whether the shiny check could tell that.
-//  Returns false if it was not caught or its summary could not be reached.
+//  Returns false if it was not caught or its summary could not be read.
 static bool catch_and_read(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     Language language, const std::string& ball_slug, bool shiny_known,
@@ -247,6 +247,10 @@ static bool catch_and_read(
         return false;
     }
     read_open_summary(env, context, language, false, shiny_known, observed);
+    if (!anything_read(observed)){
+        env.log_warning("Could not read the caught " + STRING_POKEMON + "'s summary.");
+        return false;
+    }
     return true;
 }
 
