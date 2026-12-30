@@ -8,6 +8,8 @@
 #include <iostream>
 #include <QPaintEvent>
 #include <QPainter>
+#include <QTimer>
+#include <chrono>
 #include "CommonFramework/ImageTypes/ImageRGB32_Qt.h"
 #include "AudioDisplayWidget.h"
 
@@ -37,6 +39,34 @@ AudioDisplayWidget::~AudioDisplayWidget(){
 
 void AudioDisplayWidget::state_changed(){
 //    cout << "AudioDisplayWidget::state_changed()" << endl;
+    //  Spectra are pushed at the audio FFT rate, which can be faster than the
+    //  display refresh rate.  Repainting this widget repaints its whole
+    //  window, and repainting a QRhi-backed window blocks the GUI thread
+    //  while the window is composited and presented.  Repainting this often
+    //  starves a popped-out video display of GUI time and makes it drop
+    //  frames, so coalesce spectrum repaints to at most ~30 Hz.  The
+    //  trailing repaint always shows the newest spectrum.
+    constexpr uint64_t MIN_INTERVAL_MS = 33;
+    const uint64_t now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+    if (now_ms - m_last_spectrum_update_ms >= MIN_INTERVAL_MS){
+        m_last_spectrum_update_ms = now_ms;
+        queue_spectrum_update();
+    }else if (!m_trailing_update_scheduled.exchange(true)){
+        QTimer::singleShot(
+            (int)(MIN_INTERVAL_MS - (now_ms - m_last_spectrum_update_ms)),
+            this,
+            [this]{
+                m_trailing_update_scheduled = false;
+                m_last_spectrum_update_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                    std::chrono::steady_clock::now().time_since_epoch()).count();
+                queue_spectrum_update();
+            }
+        );
+    }
+}
+
+void AudioDisplayWidget::queue_spectrum_update(){
     QMetaObject::invokeMethod(
         this, [this]{
             auto scope_check = m_sanitizer.check_scope();

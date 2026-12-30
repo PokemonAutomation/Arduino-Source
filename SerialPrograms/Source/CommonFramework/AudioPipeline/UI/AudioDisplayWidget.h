@@ -8,6 +8,8 @@
 #define PokemonAutomation_AudioPipeline_AudioDisplayWidget_H
 
 #include <QWidget>
+#include <atomic>
+#include <cstdint>
 #include "Common/Cpp/LifetimeSanitizer.h"
 #include "Common/Cpp/ValueDebouncer.h"
 #include "CommonFramework/AudioPipeline/AudioOption.h"
@@ -44,6 +46,9 @@ private:
 private:
     void update_size();
 
+    //  Queue a repaint of the spectrum display on the GUI thread.
+    void queue_spectrum_update();
+
     void render_bars();
     void render_spectrograph();
 
@@ -54,6 +59,10 @@ private:
 
     int m_previous_height = 0;
     ValueDebouncer<int> m_debouncer;
+
+    //  Spectrum repaints are coalesced to at most ~30 Hz; see state_changed().
+    std::atomic<bool> m_trailing_update_scheduled{false};
+    uint64_t m_last_spectrum_update_ms = 0;
 
     LifetimeSanitizer m_sanitizer;
 };
