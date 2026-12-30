@@ -44,9 +44,9 @@ struct BlinkRecoveryConfig{
     double press_delay_seconds;
     std::vector<uint8_t> slots;
     bool find_other_slots = false;
-    size_t min_rolls_to_try = 44;
-    size_t confirmation_events = 6;
-    size_t window_events = 52;                              //  chosen for redundancy
+    size_t min_rolls_to_try = 32;
+    size_t confirmation_events = 3;
+    size_t window_events = 32;                              //  at least min_rolls_to_try
     size_t max_failed_windows = 3;
     Seconds liveness_timeout = std::chrono::seconds(3600);  //  in case blinks are never arriving
     Seconds threshold_timeout = std::chrono::seconds(120);
@@ -66,7 +66,7 @@ struct BlinkRecoveryConfig{
     size_t moved_blinks = 4;
     uint64_t moved_search_radius = 30;
 
-    size_t max_failed_with_candidate = 40;
+    size_t max_failed_with_candidate = 8;
     size_t max_candidate_drops = 3;
 
     //  Placing a known state (reidentify_state_from_blinks) from a few blinks per eye.
