@@ -20,6 +20,7 @@
 #include <format>
 #include <limits>
 #include <map>
+#include <memory>
 #include <stdexcept>
 #include <vector>
 #include <opencv2/core.hpp>
@@ -66,6 +67,9 @@ const std::string MCP_TOOL_INSTRUCTIONS =
     "If the user wants you to take over, ask them to stop the program in SerialPrograms.\n"
     "- start_program and stop_program start and stop the program of the open panel. "
     "Only call them when the user asks for it: a program can control the Switch by itself.\n"
+    "- To follow a running program, call wait_for_program_update again and again. Each call returns a "
+    "screenshot after timeout_seconds, or as soon as the program finishes or fails. "
+    "Wait longer between updates on long runs: every image costs tokens.\n"
     "- Menus usually need a short press (80 ms) and 300 to 800 ms to animate. "
     "Walk by tilting a stick for a duration.\n"
     "- Switch controls: A confirms, B goes back, Home opens the Home menu.\n"
@@ -132,6 +136,28 @@ const char* program_state_name(ProgramState state){
         return "stopping";
     }
     return "in an unknown state";
+}
+
+
+//  Given how a program's run ended, return it as text for agents, e.g.
+//  "finished", "was stopped" or "failed: No controller is connected."
+std::string describe_last_program_outcome(const LastProgramOutcome& program_outcome){
+    std::string description;
+    switch (program_outcome.outcome){
+    case ProgramOutcomeType::NO_OUTCOME:
+        description = "has no outcome";
+        break;
+    case ProgramOutcomeType::FINISHED:
+        description = "finished";
+        break;
+    case ProgramOutcomeType::FAILED:
+        description = "failed";
+        break;
+    case ProgramOutcomeType::STOPPED:
+        description = "was stopped";
+        break;
+    }
+    return program_outcome.message.empty() ? description : description + ": " + program_outcome.message;
 }
 
 
@@ -397,7 +423,7 @@ std::string describe_console(uint64_t console_id, uint64_t panel_id){
 
 //  Given a panel ID and its state, return a line about the panel for
 //  get_status, e.g. "Panel 2: GameConsole:VirtualConsole, no program",
-//  "Panel 4: NintendoSwitch:TurboA, program running" or
+//  "Panel 4: NintendoSwitch:TurboA, program stopped, last run finished" or
 //  "Panel 5: GameConsole:SnapshotDumper, program running, allows controller commands".
 std::string describe_panel(uint64_t panel_id, const PanelTrackingState& panel){
     std::string description = std::format("Panel {}: ", panel_id);
@@ -407,13 +433,17 @@ std::string describe_panel(uint64_t panel_id, const PanelTrackingState& panel){
         return description + ", no program";
     }
     return description + ", program " + program_state_name(panel.state)
-        + (panel.allow_commands_while_running ? ", allows controller commands" : "");
+        + (panel.allow_commands_while_running ? ", allows controller commands" : "")
+        + (panel.last_program_outcome.outcome == ProgramOutcomeType::NO_OUTCOME
+            ? ""
+            : ", last run " + describe_last_program_outcome(panel.last_program_outcome)
+        );
 }
 
 
 //  Return the get_status text: SerialPrograms' version, the open panel with
-//  its program's state and stats if it has a program, and each console's
-//  video size.
+//  its program's state, last run and stats if it has a program, and each
+//  console's video size.
 std::string describe_status(){
     const std::map<uint64_t, PanelTrackingState> panels = PanelTracker::instance().all_panels();
     const std::map<uint64_t, uint64_t> console_to_panel = panel_consoles(panels);
@@ -451,6 +481,77 @@ uint64_t get_panel_id_argument(const JsonObject& arguments){
 }
 
 
+//  Given a tool's arguments, return the ID of the panel whose program to use:
+//  the "panel_id" argument, or the only open program's panel if it is absent.
+//  Throw `std::runtime_error` if it is absent and not exactly one program is open.
+uint64_t get_program_panel_id(const JsonObject& arguments){
+    const uint64_t panel_id = get_panel_id_argument(arguments);
+    if (panel_id != PanelTracker::MAX_ID){
+        return panel_id;
+    }
+    const std::map<uint64_t, PanelTrackingState> programs = PanelTracker::instance().all_programs();
+    if (programs.empty()){
+        throw std::runtime_error("No program is open. Ask the user to open one in SerialPrograms.");
+    }
+    if (programs.size() > 1){
+        throw std::runtime_error("Several programs are open. Pass panel_id; get_status lists them.");
+    }
+    return programs.begin()->first;
+}
+
+
+//  Given a program's panel, wait until the program ends or "timeout" passes. The
+//  program wakes this thread when it ends. Return at once if it has already ended.
+//  Return a sentence that says how the program ended, or that it is still running.
+//  Throw `std::runtime_error` if the panel is closed or its program was never
+//  started. "scope" ends the wait early by throwing when the MCP server stops.
+std::string wait_for_program_end(uint64_t panel_id, Seconds timeout, CancellableScope& scope){
+    LastProgramOutcome program_outcome;
+    const std::string error = PanelTracker::instance().wait_for_program_outcome(
+        panel_id, current_time() + timeout, scope, program_outcome
+    );
+    if (!error.empty()){
+        throw std::runtime_error(error);
+    }
+    if (program_outcome.outcome == ProgramOutcomeType::NO_OUTCOME){
+        return std::format(
+            "The program is still running after {} seconds. "
+            "Call wait_for_program_update to keep following it.",
+            timeout.count()
+        );
+    }
+    return "The program " + describe_last_program_outcome(program_outcome);
+}
+
+
+//  Given a program's panel, wait like `wait_for_program_end()`, then return what
+//  that says, the status, and a screenshot of each of the panel's consoles.
+//  A console without video gets a line of text in place of its screenshot, so
+//  the agent still learns how the program ended.
+McpToolResult wait_for_program_update(uint64_t panel_id, Seconds timeout, CancellableScope& scope){
+    const std::string summary = wait_for_program_end(panel_id, timeout, scope);
+    McpToolResult update = McpToolResult::text(summary + "\n\n" + describe_status());
+
+    //  If the panel was closed during the wait, it has no consoles here.
+    for (const auto& [console_id, console_panel_id] : panel_consoles(PanelTracker::instance().all_panels())){
+        if (console_panel_id != panel_id){
+            continue;
+        }
+        try{
+            const McpContent screenshot =
+                take_screenshot(console_id, DEFAULT_MAX_SCREENSHOT_WIDTH, ScreenshotFormat::JPG);
+            update.content.emplace_back(McpContent::make_text(std::format("Console {}:", console_id)));
+            update.content.emplace_back(screenshot);
+        }catch (const std::exception& error){
+            update.content.emplace_back(McpContent::make_text(
+                std::format("No screenshot of console {}: {}", console_id, error.what())
+            ));
+        }
+    }
+    return update;
+}
+
+
 }
 
 
@@ -478,7 +579,7 @@ void register_mcp_tools(
 
     tools.add_tool(
         "get_status",
-        "Name the open program panels in SerialPrograms, give their states and stats, "
+        "Name the open program panels in SerialPrograms, give their states, stats and how their last runs ended, "
         "and list its consoles with their video sizes.",
         parse_json(no_arguments_schema),
         [](const JsonValue&){
@@ -610,16 +711,17 @@ void register_mcp_tools(
         }
     );
 
-    const std::string program_panel_schema = R"({"type": "object", "properties": {
-        "panel_id": {
-            "type": "integer", "minimum": 1,
-            "description": "The panel of the program, from get_status. Omit it when only one program is open."
-        }
-    }, "additionalProperties": false})";
+    const std::string program_panel_id_property = R"("panel_id": {
+        "type": "integer", "minimum": 1,
+        "description": "The panel of the program, from get_status. Omit it when only one program is open."
+    })";
+    const std::string program_panel_schema = R"({"type": "object", "properties": {)" + program_panel_id_property
+        + R"(}, "additionalProperties": false})";
 
     tools.add_tool(
         "start_program",
         "Start the program of the open panel, like its Start button does, and return the status. "
+        "To see its progress and how it ends, call wait_for_program_update afterwards. "
         "Only call this when the user asks for it: many programs control the Switch by themselves.",
         parse_json(program_panel_schema),
         [&tool_scope](const JsonValue& arguments_value){
@@ -633,6 +735,27 @@ void register_mcp_tools(
                 "Started the program. If it is already stopped below, call get_logs to see why.\n\n"
                 + describe_status()
             );
+        }
+    );
+
+    tools.add_tool(
+        "wait_for_program_update",
+        "Wait for the next update of a running program: a screenshot and the status after timeout_seconds, "
+        "or as soon as the program finishes, fails or is stopped. Says which of these happened. "
+        "Call it again and again to watch a program, like a person who looks at the screen now and then. "
+        "If something goes wrong on the screen, tell the user, or call stop_program if they asked you to run the program. "
+        "If the program has already ended, return at once. "
+        "If it failed, get_logs helps to find out why.",
+        parse_json(R"({"type": "object", "properties": {)" + program_panel_id_property + R"(,
+            "timeout_seconds": {
+                "type": "integer", "minimum": 1, "maximum": 86400, "default": 30,
+                "description": "How long until the update if the program keeps running. The program keeps running after it. Your MCP client may end a long call earlier: Claude Code does after 60 seconds, unless this server's timeout in its MCP settings is higher."
+            }
+        }, "additionalProperties": false})"),
+        [&tool_scope](const JsonValue& arguments_value){
+            const JsonObject& arguments = arguments_value.to_object_throw();
+            const Seconds timeout(get_integer_argument(arguments, "timeout_seconds"));
+            return wait_for_program_update(get_program_panel_id(arguments), timeout, tool_scope);
         }
     );
 

@@ -6,7 +6,11 @@
 
 #include <cstdint>
 #include <limits>
+#include <memory>
+#include "Common/Cpp/CancellableScope.h"
+#include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Logging/GlobalLogger.h"
+#include "CommonFramework/ProgramSession.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "Controllers/ControllerSession.h"
@@ -61,6 +65,48 @@ bool allow_commands_while_running(const PanelDescriptor& descriptor){
     return false;
 }
 
+//  Listens to a program while this object exists. When the program's run ends,
+//  store how it ended in "outcome", then cancel "wait_scope" to wake the thread
+//  that waits in it.
+class ProgramOutcomeListener final : public ProgramSession::Listener{
+public:
+    ProgramOutcomeListener(
+        ProgramSession& session,
+        CancellableScope& wait_scope,
+        LastProgramOutcome& outcome
+    )
+        : m_session(session)
+        , m_wait_scope(wait_scope)
+        , m_outcome(outcome)
+    {
+        m_session.add_listener(*this);
+    }
+    ~ProgramOutcomeListener(){
+        m_session.remove_listener(*this);
+    }
+
+    virtual void outcome_determined(const LastProgramOutcome& outcome) override{
+        //  Keep the first outcome, in case the program is restarted right away.
+        if (m_wait_scope.cancelled()){
+            return;
+        }
+        m_outcome = outcome;
+        m_wait_scope.cancel();
+    }
+
+    virtual void state_change(ProgramState state) override{}
+    virtual void stats_update(const StatsTracker* current_stats, const StatsTracker* historical_stats) override{}
+    virtual void error(const std::string& message) override{}
+    virtual void download_error(const std::string& message) override{}
+    virtual void download_added(std::shared_ptr<ResourceDownload> download_ptr) override{}
+    virtual void all_downloads_done() override{}
+
+private:
+    ProgramSession& m_session;
+    CancellableScope& m_wait_scope;
+    LastProgramOutcome& m_outcome;
+};
+
 }
 
 
@@ -95,9 +141,9 @@ std::map<uint64_t, PanelTrackingState> PanelTracker::all_panels(){
         if (panel.program != nullptr){
             state.has_program = true;
             state.last_state_change = panel.program->last_state_change();
-            state.state = panel.program->current_state();
             state.allow_commands_while_running = allow_commands_while_running(panel.descriptor);
             state.stats = panel.program->current_stats();
+            state.state = panel.program->state_and_last_outcome(state.last_program_outcome);
         }
     }
     return panels;
@@ -218,6 +264,55 @@ std::string PanelTracker::stop_program(uint64_t panel_id){
         return error;
     }
     return program->stop_program();
+}
+std::string PanelTracker::wait_for_program_outcome(
+    uint64_t panel_id, WallClock deadline, CancellableScope& scope,
+    LastProgramOutcome& outcome
+){
+    std::string header = make_header("wait_for_program_outcome", panel_id);
+    outcome = LastProgramOutcome{};
+    CancellableHolder<CancellableScope> wait_scope(scope);
+
+    //  The listener keeps the session alive: `~ProgramSession()` waits until it is
+    //  removed.
+    std::unique_ptr<ProgramOutcomeListener> listener;
+    ProgramSession* session;
+    {
+        //  `remove_panel()` needs this lock, so the panel can't be closed before the
+        //  listener is added. Don't hold it during the wait.
+        std::lock_guard<Mutex> lg(m_lock);
+        std::string error;
+        TrackableProgram* program = get_program(error, header, panel_id);
+        if (program == nullptr){
+            return error;
+        }
+        session = &dynamic_cast<ProgramSession&>(*program);
+        listener = std::make_unique<ProgramOutcomeListener>(*session, wait_scope, outcome);
+    }
+
+    //  Check this after adding the listener, so no end of a run is missed: either the
+    //  program is already stopped here, or the listener is called when it stops.
+    LastProgramOutcome last_outcome;
+    if (session->state_and_last_outcome(last_outcome) == ProgramState::STOPPED){
+        listener.reset();
+        if (last_outcome.outcome == ProgramOutcomeType::NO_OUTCOME){
+            return "The program has not been started. Call start_program first.";
+        }
+        outcome = std::move(last_outcome);
+        return "";
+    }
+
+    try{
+        wait_scope.wait_until(deadline);
+    }catch (OperationCancelledException&){
+        //  The listener woke this thread, or "scope" was cancelled without a reason.
+    }
+    //  After this, nothing else writes to "outcome".
+    listener.reset();
+    if (outcome.outcome == ProgramOutcomeType::NO_OUTCOME){
+        scope.throw_if_cancelled();
+    }
+    return "";
 }
 std::string PanelTracker::get_config(uint64_t panel_id, std::string& config){
     std::string header = make_header("get_config", panel_id);

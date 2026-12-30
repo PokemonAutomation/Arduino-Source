@@ -5,7 +5,7 @@
  *      ProgramSession represents the real-time state of a program.
  *
  *  It starts and stops the program, runs it on its own thread, and holds what
- *  all programs have in common, e.g. the state and the stats.
+ *  all programs have in common: the state, the stats, and how the last run ended.
  *
  *  The state changes like this:
  *      STOPPED -> RUNNING              `start_program()`
@@ -91,8 +91,14 @@ public:
         virtual void download_added(std::shared_ptr<ResourceDownload> download_ptr) = 0;
         //  Will be called when no download is left, whether they succeeded or not.
         virtual void all_downloads_done() = 0;
+        //  Will be called by the program thread when a run has ended, with how it ended.
+        //  The state is already STOPPED. Each run calls this once.
+        virtual void outcome_determined(const LastProgramOutcome& outcome){}
     };
 
+    //  You can add and remove a listener at any time, also while the program runs.
+    //  Every listener must be removed before this session can be destroyed: the
+    //  destructor waits for that.
     void add_listener(Listener& listener);
     void remove_listener(Listener& listener);
 
@@ -107,6 +113,9 @@ public:
     //  Before the child-most class begins destruction, you must first:
     //   1. Stop the program.
     //   2. Join the program thread.
+    //
+    //  This waits until all listeners are removed. A thread that waits for the
+    //  outcome of a run needs a moment to remove its listener after the run ends.
     virtual ~ProgramSession();
 
     const ProgramDescriptor& descriptor() const{ return m_descriptor; }
@@ -126,6 +135,9 @@ public:
     //  When the program was last started, or stopped with `stop_program()`.
     //  A program that ends by itself doesn't change this.
     virtual WallClock last_state_change() const final;
+    //  The state and how the last run ended, read together under the lock.
+    //  The outcome is NO_OUTCOME before the first run and during a run.
+    virtual ProgramState state_and_last_outcome(LastProgramOutcome& last_outcome) const override final;
 
 
 public:
@@ -232,9 +244,9 @@ private:
     //  The function performs following steps:
     //    1. Check the settings and load the stats.
     //    2. Download the resources that the program needs.
-    //    3. Run the program, and report any error that it ends with.
+    //    3. Run the program and find out how it ended. Report any error.
     //    4. Save the stats.
-    //    5. Set the state to STOPPED.
+    //    5. Set the state to STOPPED, and tell the listeners how the run ended.
     //  If step 1 or 2 fails, or the user stops the program before step 1 or during
     //  a download, skip to step 5.
     void run_program();
@@ -272,11 +284,14 @@ private:
 
 
     mutable Mutex m_lock;
-    //  Notified when the program's code has ended. See `wait_for_finish()`.
+    //  Notified when the program's code has ended, see `wait_for_finish()`, and when
+    //  a listener is removed, see `~ProgramSession()`.
     ConditionVariable m_cv;
 
     std::atomic<WallClock> m_last_state_change;
     std::atomic<ProgramState> m_state;
+    //  See `state_and_last_outcome()`. Guarded by `m_lock`.
+    LastProgramOutcome m_last_program_outcome;
 
     // ProgramMissingResourceTracker m_missing_resource_tracker;
 
