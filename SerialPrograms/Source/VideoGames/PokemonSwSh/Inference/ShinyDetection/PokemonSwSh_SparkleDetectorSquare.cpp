@@ -352,7 +352,7 @@ std::vector<std::pair<double, std::pair<size_t, size_t>>> get_edge_pixels(
         return edge_pixels;
     }
 
-    PackedBinaryMatrix background_matrix = background.object->submatrix(0, 0, width, height);
+    PackedBinaryMatrix background_matrix = background.mask_on_image->submatrix(0, 0, width, height);
     for (size_t r = 0; r < height; r++){
         for (size_t c = 0; c < width; c++){
             //  Not part of the object.

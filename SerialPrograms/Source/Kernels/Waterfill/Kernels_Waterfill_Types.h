@@ -38,7 +38,7 @@ public:
         area = x.area;
         sum_x = x.sum_x;
         sum_y = x.sum_y;
-        object = x.object ? x.object->clone() : nullptr;
+        mask_on_image = x.mask_on_image ? x.mask_on_image->clone() : nullptr;
     }
 
 public:
@@ -58,9 +58,9 @@ public:
         return Rectangle<size_t>(min_x, min_y, max_x, max_y);
     }
 
-    //  Note: `object` must be constructed before calling this function.
+    //  Note: `mask_on_image` must be constructed before calling this function.
     std::unique_ptr<PackedBinaryMatrix_IB> packed_matrix() const{
-        return object->submatrix(min_x, min_y, max_x - min_x, max_y - min_y);
+        return mask_on_image->submatrix(min_x, min_y, max_x - min_x, max_y - min_y);
     }
 
     void merge_assume_no_overlap(const WaterfillObject& obj){
@@ -78,8 +78,8 @@ public:
         area += obj.area;
         sum_x += obj.sum_x;
         sum_y += obj.sum_y;
-        if (object && obj.object){
-            *object |= *obj.object;
+        if (mask_on_image && obj.mask_on_image){
+            *mask_on_image |= *obj.mask_on_image;
         }
     }
 
@@ -124,7 +124,11 @@ public:
     uint64_t sum_x = 0;
     uint64_t sum_y = 0;
 
-    std::unique_ptr<SparseBinaryMatrix_IB> object;
+    //  Which pixels belong to this object, as a mask with the size and coordinates of the
+    //  image that waterfill ran on. That image can itself be a crop of the full screen.
+    //  Null unless the object was found with `keep_mask = true`.
+    //  `packed_matrix()` returns the part of this mask inside the enclosing rectangle.
+    std::unique_ptr<SparseBinaryMatrix_IB> mask_on_image;
 };
 
 

@@ -37,7 +37,7 @@ namespace ImageMatch{
 //  is defined as the minimum distance of the remaining pixels towards the original center of
 //  mass.
 //
-//  Note: `object.object` must be constructed before calling this function.
+//  Note: `object.mask_on_image` must be constructed before calling this function.
 //
 //  Example usage for analyzing the shape of the object:
 // auto std::tie(matrix, distance) = remove_center_pixels(object, (size_t)(0.85 * object.area));
@@ -105,7 +105,7 @@ void draw_matrix_on_image(
 );
 
 //  Draw waterfill object on an image. Used for debugging the waterfill object.
-//  Note: the object must have WaterfillObject.object computed.
+//  Note: the object must have WaterfillObject.mask_on_image computed.
 //  color: color of the pixels from the object to render on the image.
 //  offset_x, offset_y: the offset of the object when rendered on the image.
 void draw_object_on_image(

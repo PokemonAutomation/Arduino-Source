@@ -71,7 +71,7 @@ bool is_arrow_pointed_up(
         double border_sumsqr = 0;
         for (size_t r = region0.min_y; r < region0.max_y; r++){
             for (size_t c = region0.min_x; c < region0.max_x; c++){
-                if (!region0.object->get(c, r)){
+                if (!region0.mask_on_image->get(c, r)){
                     continue;
                 }
 
@@ -126,7 +126,7 @@ bool is_arrow_pointed_up(
 //        cout << inverted.dump() << endl;
 //        cout << inverted.dump_tiles() << endl;
 
-//        cout << region1.object.dump() << endl;
+//        cout << region1.mask_on_image.dump() << endl;
 //        cout << region1.packed_matrix().dump() << endl;
 //        cout << region1.packed_matrix().dump_tiles() << endl;
 //        cout << region1.width() << " x " << region1.height() << endl;
@@ -135,7 +135,7 @@ bool is_arrow_pointed_up(
         double border_sumsqr = 0;
         for (size_t r = region1.min_y; r < region1.max_y; r++){
             for (size_t c = region1.min_x; c < region1.max_x; c++){
-                if (!region1.object->get(c, r)){
+                if (!region1.mask_on_image->get(c, r)){
                     continue;
                 }
                 if ((c     > 0      && matrix.get(c - 1, r)) ||
@@ -202,7 +202,7 @@ bool is_arrow_pointed_corner(
         double border_sumsqr = 0;
         for (size_t r = region0.min_y; r < region0.max_y; r++){
             for (size_t c = region0.min_x; c < region0.max_x; c++){
-                if (!region0.object->get(c, r)){
+                if (!region0.mask_on_image->get(c, r)){
                     continue;
                 }
                 if ((c     > 0      && matrix.get(c - 1, r)) ||
@@ -246,7 +246,7 @@ bool is_arrow_pointed_corner(
         double border_sumsqr = 0;
         for (size_t r = region1.min_y; r < region1.max_y; r++){
             for (size_t c = region1.min_x; c < region1.max_x; c++){
-                if (!region1.object->get(c, r)){
+                if (!region1.mask_on_image->get(c, r)){
                     continue;
                 }
                 if ((c     > 0      && matrix.get(c - 1, r)) ||

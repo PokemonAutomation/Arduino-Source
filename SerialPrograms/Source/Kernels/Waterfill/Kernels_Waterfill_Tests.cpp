@@ -459,11 +459,11 @@ private:
                 merged.merge_assume_no_overlap(objects[i]);
             }
         }
-        for (size_t bit = 0; merged.object && bit < bits.size(); bit++){
+        for (size_t bit = 0; merged.mask_on_image && bit < bits.size(); bit++){
             //  The loop above set the area of each returned object to 0.
             const size_t object_id = expected.bit_to_object_id[bit];
             const bool expected_pixel = object_id != NO_OBJECT && expected.object_id_to_area[object_id] == 0;
-            if (merged.object->get(bit % width, bit / width) != expected_pixel){
+            if (merged.mask_on_image->get(bit % width, bit / width) != expected_pixel){
                 return "merged object has a wrong pixel at ("
                     + std::to_string(bit % width) + ", " + std::to_string(bit / width) + ")";
             }

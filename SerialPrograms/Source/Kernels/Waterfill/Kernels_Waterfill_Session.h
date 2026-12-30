@@ -41,9 +41,9 @@ public:
     //  Get the object at the specific bit position.
     //  The object will be removed from the input matrix.
     //  Return true if there is an object at the bit (x, y); false otherwise.
-    //  If keep_object is true, object.object is constructed.
+    //  If keep_mask is true, object.mask_on_image is constructed.
     virtual bool find_object_on_bit(
-        WaterfillObject& object, bool keep_object,
+        WaterfillObject& object, bool keep_mask,
         size_t x, size_t y
     ) = 0;
 
@@ -59,11 +59,11 @@ public:
 
     //  Find next waterfill object from a waterfill session. Objects outside of the area range
     //  given to `make_iterator()` are skipped.
-    //  Keep_object: returned WaterfillObject has member var `object` assigned that stores
-    //  the binary matrix belonging to the pixels of this object. The binary matrix has
-    //  the same size as the input image the waterfill session runs on.
+    //  keep_mask: returned WaterfillObject has member var `mask_on_image` assigned that
+    //  stores the binary matrix belonging to the pixels of this object. The binary matrix
+    //  has the same size as the input image the waterfill session runs on.
     //  Returns false when it reaches the end of iteration. `object` is unchanged in this case.
-    virtual bool find_next(WaterfillObject& object, bool keep_object) = 0;
+    virtual bool find_next(WaterfillObject& object, bool keep_mask) = 0;
 };
 
 

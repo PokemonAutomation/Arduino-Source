@@ -145,7 +145,7 @@ void WaterfillTemplateMaker::program(ConsoleProgramEnvironment& env, Cancellable
 //        extract_box_reference(filtered, *largest_object).save("image-filtered.png");
     }
 
-//    filter_by_mask(*largest_object->object., filtered, Color(0), true);
+//    filter_by_mask(*largest_object->mask_on_image., filtered, Color(0), true);
 #endif
 }
 
