@@ -4,15 +4,13 @@
  *
  */
 
-#include <set>
-#include <string_view>
+#include <vector>
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/Logging/Logger.h"
-#include "CommonTools/ImageMatch/ExactImageDictionaryMatcher.h"
-#include "CommonTools/Resources/SpriteDatabase.h"
 #include "Pokemon/Resources/Pokemon_PokemonForms.h"
 #include "Pokemon/Resources/Pokemon_PokemonNames.h"
 #include "Tests/ImageUnitTest.h"
+#include "PokemonChampions_SpriteMatcher.h"
 #include "PokemonChampions_TeamPreviewReader.h"
 
 namespace PokemonAutomation{
@@ -30,26 +28,6 @@ constexpr double SLOT_PITCH = 126. / 1080;
 //  Diff (alpha) of the matching sprite is around 0.1. The next best sprite is above 0.25.
 constexpr double MAX_ALPHA = 0.20;
 constexpr double ALPHA_SPREAD = 0.05;
-
-//  Shiny sprites are in the sprite sheet under the form slug followed by this.
-constexpr std::string_view SHINY_SUFFIX = "-shiny";
-
-class MenuSpriteMatcher : public ImageMatch::ExactImageDictionaryMatcher{
-public:
-    MenuSpriteMatcher()
-        : ExactImageDictionaryMatcher({1, 256})
-    {
-        const SpriteDatabase sprites("PokemonChampions/MenuSprites.png", "PokemonChampions/MenuSprites.json");
-        for (const auto& item : sprites){
-            add(item.first, item.second.sprite.copy());
-        }
-    }
-};
-
-const MenuSpriteMatcher& menu_sprite_matcher(){
-    static const MenuSpriteMatcher matcher;
-    return matcher;
-}
 
 }
 
@@ -69,24 +47,16 @@ std::array<std::string, TEAM_PREVIEW_SLOTS> read_opponent_team(
         return team;
     }
 
-    const MenuSpriteMatcher& matcher = menu_sprite_matcher();
+    const SpriteMatcher& matcher = SpriteMatcher::instance();
     for (size_t slot = 0; slot < TEAM_PREVIEW_SLOTS; slot++){
         ImageMatch::ImageMatchResult result = matcher.match(screen, opponent_sprite_box(slot), 1, ALPHA_SPREAD);
         logger.log("Opponent slot " + std::to_string(slot + 1) + ":");
         result.log(logger, MAX_ALPHA);
         result.clear_beyond_alpha(MAX_ALPHA);
 
-        //  The normal and shiny sprites of a form can both be close: they count as one.
-        std::set<std::string> forms;
-        for (const auto& item : result.results){
-            std::string slug = item.second;
-            if (slug.ends_with(SHINY_SUFFIX)){
-                slug.resize(slug.size() - SHINY_SUFFIX.size());
-            }
-            forms.insert(std::move(slug));
-        }
+        const std::vector<std::string> forms = matched_forms(result);
         if (forms.size() == 1){
-            team[slot] = *forms.begin();
+            team[slot] = forms[0];
         }else if (forms.size() > 1){
             std::string candidates;
             for (const std::string& form : forms){
