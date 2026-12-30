@@ -17,6 +17,7 @@
 
 #include <memory>
 #include <atomic>
+#include <array>
 #include <QRhiWidget>
 #include "Common/Cpp/LifetimeSanitizer.h"
 #include "Common/Cpp/Concurrency/Mutex.h"
@@ -115,6 +116,10 @@ private:
     uint32_t m_overwritten_reported = 0;
     WallClock m_last_overwrite_report;
     bool m_logged_swap_interval = false;
+    //  Histogram of the render() intervals in 2 ms buckets, bucket 32 being
+    //  "64 ms and up", logged with the overwritten-frame count every 2 s.
+    static constexpr int INTERVAL_BUCKETS = 33;
+    std::array<uint32_t, INTERVAL_BUCKETS> m_interval_histogram{};
 
     LifetimeSanitizer m_sanitizer;
 };

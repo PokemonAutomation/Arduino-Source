@@ -473,16 +473,27 @@ void VideoFrameRhiWidget::render(QRhiCommandBuffer* cb){
     m_stats_render.report_data(logger, (uint32_t)(t3 - t0));
     m_stats_upload.report_data(logger, (uint32_t)(t2 - t1));
     if (m_last_render_end_us != 0){
-        m_stats_interval.report_data(logger, (uint32_t)(t3 - m_last_render_end_us));
+        const uint32_t interval_us = (uint32_t)(t3 - m_last_render_end_us);
+        m_stats_interval.report_data(logger, interval_us);
+        const int bucket = (int)(interval_us / 2000);
+        ++m_interval_histogram[bucket < INTERVAL_BUCKETS ? bucket : INTERVAL_BUCKETS - 1];
     }
     m_last_render_end_us = t3;
 
     const WallClock now = current_time();
     if (m_last_overwrite_report + std::chrono::milliseconds(2000) <= now){
         const uint32_t overwritten = m_overwritten.exchange(0, std::memory_order_relaxed);
+        std::string histogram;
+        for (int b = 0; b < INTERVAL_BUCKETS; b++){
+            if (m_interval_histogram[b] != 0){
+                histogram += " [" + std::to_string(b * 2) + (b == INTERVAL_BUCKETS - 1 ? "+" : "-")
+                    + std::to_string((b + 1) * 2) + "ms):" + std::to_string(m_interval_histogram[b]);
+                m_interval_histogram[b] = 0;
+            }
+        }
         global_logger_tagged().log(
-            "VideoFrameRhiWidget: frames overwritten before rendered in the last 2 s = "
-                + std::to_string(overwritten)
+            "VideoFrameRhiWidget: last 2 s - frames overwritten before rendered = "
+                + std::to_string(overwritten) + ", render() intervals:" + histogram
         );
         m_last_overwrite_report = now;
     }

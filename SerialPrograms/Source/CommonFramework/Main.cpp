@@ -1,8 +1,10 @@
 
 #include <charconv>
+#include <chrono>
 #include <cstdlib>
 #include <iostream>
 #include <optional>
+#include <QString>
 #include <QApplication>
 #include <QSurfaceFormat>
 #include "Common/Cpp/Logging/LastLogTracker.h"
@@ -171,6 +173,31 @@ std::optional<uint16_t> parse_mcp_port(const std::string& port_text){
 
 
 
+//  Diagnostic, not for merge: a QApplication that logs every GUI-thread event
+//  whose delivery takes over 10 ms, with the receiver's class and object name
+//  and the event's type number, to find out what stalls the thread.
+class SlowEventApplication : public QApplication{
+public:
+    using QApplication::QApplication;
+
+    bool notify(QObject* receiver, QEvent* event) override{
+        const auto t0 = std::chrono::steady_clock::now();
+        const bool ret = QApplication::notify(receiver, event);
+        const auto us = std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now() - t0).count();
+        if (us > 10000 && receiver != nullptr){
+            global_logger_tagged().log(
+                "Slow GUI event: " + QString::fromUtf8(receiver->metaObject()->className()).toStdString()
+                    + " (" + receiver->objectName().toStdString() + ")"
+                    + ", type " + std::to_string((int)event->type())
+                    + ", " + std::to_string(us / 1000) + "." + std::to_string(us % 1000 / 100) + " ms"
+            );
+        }
+        return ret;
+    }
+};
+
+
 int run_program(int argc, char *argv[]){
 //    qputenv("QT_RHI_BACKEND", "opengl");
 
@@ -189,9 +216,9 @@ int run_program(int argc, char *argv[]){
 
 #if defined(__APPLE__)
     Filesystem::set_startup_profile(argc, argv);
-    QApplication application(argc, argv);
+    SlowEventApplication application(argc, argv);
 #else
-    QApplication application(argc, argv);
+    SlowEventApplication application(argc, argv);
 #endif
 
     //  Parse command line args:
