@@ -16,6 +16,8 @@
 #include "NintendoSwitch/Programs/NintendoSwitch_GameEntry.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "PokemonBDSP/PokemonBDSP_Navigation.h"
+#include "PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinyEncounterDetector.h"
+#include "PokemonBDSP/Programs/PokemonBDSP_EncounterHandler.h"
 #include "PokemonBDSP/Programs/PokemonBDSP_GameEntry.h"
 #include "PokemonBDSP_RngAttempt.h"
 #include "PokemonBDSP_RngDatabases.h"
@@ -72,6 +74,9 @@ bool run_reset_loop(
             }
         }
 
+        resets++;
+        env.update_stats();
+
         BdspAttemptOutcome outcome = BdspAttemptOutcome::Abandoned;
         if (started){
             reset = true;
@@ -89,7 +94,6 @@ bool run_reset_loop(
             stop_watching();
         }
 
-        resets++;
         env.update_stats();
 
         if (config.after_attempt){
@@ -228,7 +232,7 @@ bool press_on_time(
 
 
 bool record_shiny(
-    Logger& logger, bool shiny, const BdspPokemonResult& target,
+    SingleSwitchProgramEnvironment& env, bool shiny, const BdspPokemonResult& target,
     BdspRngStats& stats
 ){
     if (!shiny){
@@ -238,8 +242,51 @@ bool record_shiny(
     if (target.shiny != BdspShiny::None){
         stats.hits++;
     }
-    logger.info("The " + STRING_POKEMON + " is shiny. Stopping.", COLOR_BLUE);
+    env.update_stats();
+    env.log_info("The " + STRING_POKEMON + " is shiny. Stopping.", COLOR_BLUE);
     return true;
+}
+
+
+BattleShinyCheck check_battle_shiny(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    bool wild, std::chrono::seconds timeout, bool use_sound,
+    EventNotificationOption& error_notification,
+    EventNotificationOption& shiny_notification,
+    const std::string& title,
+    std::vector<std::pair<std::string, std::string>> fields,
+    const BdspPokemonDetails& target,
+    bool take_video,
+    BdspRngStats& stats
+){
+    DoublesShinyDetection wild_result;
+    ShinyDetectionResult own_result;
+    detect_shiny_battle(
+        env, env.console, context,
+        wild_result, own_result,
+        error_notification,
+        wild ? WILD_POKEMON : YOUR_POKEMON,
+        timeout,
+        use_sound
+    );
+    const ShinyDetectionResult& result = wild
+        ? static_cast<const ShinyDetectionResult&>(wild_result)
+        : own_result;
+
+    BattleShinyCheck check;
+    check.known = result.shiny_type != ShinyType::UNKNOWN;
+    check.shiny = is_likely_shiny(result.shiny_type);
+    if (!record_shiny(env, check.shiny, target.pokemon, stats)){
+        return check;
+    }
+    send_shiny_notification(
+        env, shiny_notification, title, std::move(fields), target, result.get_best_screenshot()
+    );
+    if (take_video){
+        PokemonBDSP::take_video(context);
+        context.wait_for_all_requests();
+    }
+    return check;
 }
 
 
@@ -284,9 +331,9 @@ std::optional<BdspAttemptOutcome> check_wild_battle(
         env, context, true, 60s, true,
         error_notification, shiny_notification, title,
         state.notification_fields(target_advance), target,
-        take_video
+        take_video, stats
     );
-    if (record_shiny(env.logger(), shiny.shiny, target.pokemon, stats)){
+    if (shiny.shiny){
         return BdspAttemptOutcome::Hit;
     }
     if (!catch_and_read(env, context, language, ball_slug, shiny.known, observed)){
@@ -335,10 +382,12 @@ BdspAttemptOutcome judge_attempt(
     }
     if (on_target){
         stats.hits++;
+        env.update_stats();
         send_hit_notification(env, notification, title, state.notification_fields(target_advance), target);
         return BdspAttemptOutcome::Hit;
     }
     stats.missed++;
+    env.update_stats();
 
     BdspPokemonDetails made;
     if (actual.success && actual_wanted(actual.advance, made)){

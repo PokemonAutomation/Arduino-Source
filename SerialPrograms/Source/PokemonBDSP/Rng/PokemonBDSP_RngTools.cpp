@@ -23,9 +23,7 @@
 #include "PokemonBDSP/Inference/PokemonBDSP_DialogDetector.h"
 #include "PokemonBDSP/Inference/PokemonBDSP_MenuDetector.h"
 #include "PokemonBDSP/Inference/Rng/PokemonBDSP_EyeCapture.h"
-#include "PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinyEncounterDetector.h"
 #include "PokemonBDSP/Programs/PokemonBDSP_BasicCatcher.h"
-#include "PokemonBDSP/Programs/PokemonBDSP_EncounterHandler.h"
 #include "PokemonBDSP_RngCalibration.h"
 #include "PokemonBDSP_RngTools.h"
 
@@ -291,47 +289,6 @@ void log_rng_state(Logger& logger, const BlinkRecovery& recovery){
         + std::to_string(recovery.clock.advance_at(current_time())) + ".", COLOR_BLUE);
 }
 
-
-
-BattleShinyCheck check_battle_shiny(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    bool wild, std::chrono::seconds timeout, bool use_sound,
-    EventNotificationOption& error_notification,
-    EventNotificationOption& shiny_notification,
-    const std::string& title,
-    std::vector<std::pair<std::string, std::string>> fields,
-    const BdspPokemonDetails& target,
-    bool take_video
-){
-    DoublesShinyDetection wild_result;
-    ShinyDetectionResult own_result;
-    detect_shiny_battle(
-        env, env.console, context,
-        wild_result, own_result,
-        error_notification,
-        wild ? WILD_POKEMON : YOUR_POKEMON,
-        timeout,
-        use_sound
-    );
-    const ShinyDetectionResult& result = wild
-        ? static_cast<const ShinyDetectionResult&>(wild_result)
-        : own_result;
-
-    BattleShinyCheck check;
-    check.known = result.shiny_type != ShinyType::UNKNOWN;
-    check.shiny = is_likely_shiny(result.shiny_type);
-    if (!check.shiny){
-        return check;
-    }
-    send_shiny_notification(
-        env, shiny_notification, title, std::move(fields), target, result.get_best_screenshot()
-    );
-    if (take_video){
-        PokemonBDSP::take_video(context);
-        context.wait_for_all_requests();
-    }
-    return check;
-}
 
 
 void send_shiny_notification(

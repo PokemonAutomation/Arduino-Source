@@ -410,9 +410,9 @@ BdspAttemptOutcome StarterRng::check_outcome(
         env, context, false, 30s, true,
         NOTIFICATION_ERROR_RECOVERABLE, NOTIFICATION_SHINY, "Shiny Starter",
         STATE_DISPLAY.notification_fields(target_advance), target,
-        TAKE_VIDEO
+        TAKE_VIDEO, stats
     );
-    if (record_shiny(env.logger(), shiny.shiny, target.pokemon, stats)){
+    if (shiny.shiny){
         return BdspAttemptOutcome::Hit;
     }
 

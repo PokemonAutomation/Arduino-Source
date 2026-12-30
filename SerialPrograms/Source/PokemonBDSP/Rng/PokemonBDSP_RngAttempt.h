@@ -75,7 +75,7 @@ struct ResetLoopConfig{
 //  Run "attempt" until it returns Hit, or until "after_attempt" says to stop,
 //  resetting the game in between.
 //  An attempt that throws OperationFailedException is counted in "errors", and the next one starts.
-//  Every attempt is counted in "resets".
+//  Every attempt is counted in "resets" as it starts, so its notifications include it.
 //  Returns false if the limit was reached first.
 bool run_reset_loop(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
@@ -167,9 +167,32 @@ bool press_on_time(
 
 //  If "shiny" is set, count a shiny, and a hit if "target" was shiny too,
 //  and log that the program stops.
+//  Call this before sending a notification, so the notification shows the new count.
 //  Returns "shiny".
 bool record_shiny(
-    Logger& logger, bool shiny, const Pokemon::BdspPokemonResult& target,
+    SingleSwitchProgramEnvironment& env, bool shiny, const Pokemon::BdspPokemonResult& target,
+    BdspRngStats& stats
+);
+
+struct BattleShinyCheck{
+    bool shiny = false;
+    bool known = false;     //  whether the check could tell either way
+};
+
+//  At the start of a battle, check whether the wild Pokemon ("wild" true)
+//  or the player's own is shiny.
+//  A shiny is counted as in record_shiny(),
+//  sends "shiny_notification" with "title", "fields" and "target",
+//  and records a video if "take_video" is set.
+BattleShinyCheck check_battle_shiny(
+    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
+    bool wild, std::chrono::seconds timeout, bool use_sound,
+    EventNotificationOption& error_notification,
+    EventNotificationOption& shiny_notification,
+    const std::string& title,
+    std::vector<std::pair<std::string, std::string>> fields,
+    const BdspPokemonDetails& target,
+    bool take_video,
     BdspRngStats& stats
 );
 

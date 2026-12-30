@@ -139,26 +139,6 @@ void log_rng_state(Logger& logger, const BlinkRecovery& recovery);
 
 //  Battles.
 
-struct BattleShinyCheck{
-    bool shiny = false;
-    bool known = false;     //  whether the check could tell either way
-};
-
-//  At the start of a battle, check whether the wild Pokemon ("wild" true)
-//  or the player's own is shiny.
-//  A shiny sends "shiny_notification" with "title", "fields" and "target",
-//  and records a video if "take_video" is set.
-BattleShinyCheck check_battle_shiny(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    bool wild, std::chrono::seconds timeout, bool use_sound,
-    EventNotificationOption& error_notification,
-    EventNotificationOption& shiny_notification,
-    const std::string& title,
-    std::vector<std::pair<std::string, std::string>> fields,
-    const BdspPokemonDetails& target,
-    bool take_video
-);
-
 //  Send "notification" for a shiny, and save "image" to the screenshots folder.
 //  "fields" come first, such as from RngStateDisplay::notification_fields(). Then "target" is described.
 //  If the target was not shiny, a note says that the shiny is something else.

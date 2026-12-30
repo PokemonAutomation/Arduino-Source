@@ -823,7 +823,6 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
             reset = false;
             m_state_kept = true;
         }
-        env.update_stats();
 
         if (hits >= HITS_TO_COLLECT){
             stopped = "Collected " + std::to_string(hits) + " hit(s).";

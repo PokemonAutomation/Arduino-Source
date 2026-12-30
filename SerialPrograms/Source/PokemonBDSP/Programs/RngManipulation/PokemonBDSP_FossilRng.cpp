@@ -206,7 +206,7 @@ BdspAttemptOutcome FossilRng::check_outcome(
     bool shiny = false;
     VideoSnapshot page;
     bool shiny_known = read_summary_shiny(env, context, shiny, &page);
-    if (record_shiny(env.logger(), shiny_known && shiny, attempt.target.pokemon, stats)){
+    if (record_shiny(env, shiny_known && shiny, attempt.target.pokemon, stats)){
         send_shiny_notification(
             env, NOTIFICATION_SHINY, "Shiny Fossil",
             STATE_DISPLAY.notification_fields(target_advance), attempt.target,

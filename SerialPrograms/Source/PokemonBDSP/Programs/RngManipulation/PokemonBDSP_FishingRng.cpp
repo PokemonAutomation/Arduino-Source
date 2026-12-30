@@ -538,6 +538,7 @@ BdspAttemptOutcome FishingRng::check_outcome(
         env.log_info(std::string("The rod step ") + (rod_hit ? "hit" : "missed")
             + " and the reel-in step " + (reel_hit ? "hit." : "missed."), COLOR_ORANGE);
     }
+    env.update_stats();
     bool species_wanted = attempt.species == BDSP_SPECIES_ANY || attempt.species == match.species;
     if (species_wanted && bdsp_filter_wants(attempt.filters, match.pokemon)){
         env.log_info("It passes the filter, so this one will do. Stopping.", COLOR_BLUE);
