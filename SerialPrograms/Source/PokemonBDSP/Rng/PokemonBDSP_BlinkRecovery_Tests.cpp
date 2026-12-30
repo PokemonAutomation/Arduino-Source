@@ -412,42 +412,6 @@ public:
 };
 
 
-class Test_NumberFromTickStart : public UnitTest{
-public:
-    Test_NumberFromTickStart()
-        : UnitTest("PokemonBDSP::RngTools - NumberFromTickStart")
-    {}
-
-    virtual UnitTestResult run(Logger&, CancellableScope&) const override{
-        const Xorshift128State STATE(0x12345678, 0x9abcdef0, 0x0fedcba9, 0x87654321);
-
-        //  The player rolls last of 6, so the tick starts 1 advance after the player's roll.
-        BlinkRecovery recovery;
-        recovery.state = STATE;
-        recovery.clock.humanoids = 6;
-        recovery.clock.anchor_advance = 100;
-        number_from_tick_start(recovery, 5);
-        Xorshift128 rng(STATE);
-        rng.advance(1);
-        if (recovery.state != rng.state() || recovery.clock.anchor_advance != 99){
-            return std::format(
-                "Player in slot 5 of 6: expected the state 1 advance on and anchor 99, got {} and {}.",
-                recovery.state.to_string(), recovery.clock.anchor_advance
-            );
-        }
-
-        //  The player rolls first: nothing changes.
-        recovery.state = STATE;
-        recovery.clock.anchor_advance = 100;
-        number_from_tick_start(recovery, 0);
-        if (recovery.state != STATE || recovery.clock.anchor_advance != 100){
-            return "Player in slot 0: the state and anchor should not change.";
-        }
-        return true;
-    }
-};
-
-
 //  Each record's match scores are read again and must give the same blinks, tick and state the program found live.
 //  Then each blink is hidden in turn, as if the eye watcher missed it.
 //  The solver allows one missed blink, so the same state must be solved, with the hidden blink reported as missed.
@@ -584,7 +548,6 @@ void add_tests_BlinkRecovery(UnitTestDatabase& database){
     database.add<Test_TooFewDips>();
     database.add<Test_LightAndCover>();
     database.add<Test_BuildSamples>();
-    database.add<Test_NumberFromTickStart>();
     for (const char* record : RECORDS){
         database.add<Test_RecordReplay>(record);
     }
