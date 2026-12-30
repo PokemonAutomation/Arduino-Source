@@ -104,7 +104,7 @@ migrate a file to the wrappers when you're already touching it and it's straight
 
 ## Building and testing
 
-- CMake >= 3.24, C++23. Dependencies: Qt 6.10.2 (with `qtmultimedia` + `qtserialport`),
+- CMake >= 3.24, C++23. Dependencies: Qt 6.12.1 (with `qtmultimedia` + `qtserialport`),
   OpenCV 4, ONNX Runtime, Tesseract. Linux CI builds with Ninja; Windows with MSVC.
 - Configure/build from `SerialPrograms/` with the CMake presets in
   `SerialPrograms/CMakePresets.json` (Ninja, C++23, automoc on), e.g. `cmake --preset default`
