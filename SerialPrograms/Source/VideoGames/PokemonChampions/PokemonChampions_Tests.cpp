@@ -5,6 +5,7 @@
  */
 
 #include "Inference/PokemonChampions_BattleFormatReader.h"
+#include "Inference/PokemonChampions_BattleHudReader.h"
 #include "Inference/PokemonChampions_RequiredSwitchDetector.h"
 #include "Inference/PokemonChampions_TeamPreviewReader.h"
 #include "PokemonChampions_Tests.h"
@@ -16,6 +17,7 @@ namespace PokemonChampions{
 
 void add_tests(UnitTestDatabase& database){
     add_tests_BattleFormatReader(database);
+    add_tests_BattleHudReader(database);
     add_tests_RequiredSwitchDetector(database);
     add_tests_TeamPreviewReader(database);
 }
