@@ -11,6 +11,7 @@
 #include <string.h>
 #include <chrono>
 #include <QFile>
+#include <QWindow>
 #include <rhi/qrhi.h>
 #if defined(__linux__) && QT_CONFIG(vulkan) && __has_include(<vulkan/vulkan.h>)
 #define PA_RHI_PREFER_VULKAN
@@ -176,10 +177,13 @@ void VideoFrameRhiWidget::releaseResources(){
 void VideoFrameRhiWidget::initialize(QRhiCommandBuffer*){
     if (!m_logged_swap_interval && window()){
         m_logged_swap_interval = true;
-        const QSurfaceFormat format = window()->requestedFormat();
-        global_logger_tagged().log(
-            "VideoFrameRhiWidget: the window's requested swap interval = " + std::to_string(format.swapInterval())
-        );
+        QWindow* handle = window()->windowHandle();
+        if (handle){
+            global_logger_tagged().log(
+                "VideoFrameRhiWidget: the window's requested swap interval = "
+                    + std::to_string(handle->requestedFormat().swapInterval())
+            );
+        }
     }
     if (m_rhi != rhi()){
         releaseResources();
