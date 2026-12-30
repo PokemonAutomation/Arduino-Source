@@ -13,6 +13,7 @@
 #include "CommonTools/OCR/OCR_NumberReader.h"
 #include "Tests/ImageUnitTest.h"
 #include "Pokemon/Inference/Pokemon_NameReader.h"
+#include "OCR_CharacterCloseness.h"
 #include "OCR_Routines.h"
 #include "OCR_StringNormalization.h"
 #include "OCR_TextMatcher.h"
@@ -29,6 +30,7 @@ namespace OCR{
 
 void add_tests(UnitTestDatabase& database){
     add_tests_text_matcher(database);
+    add_tests_CharacterCloseness(database);
     add_tests_raw_OCR(database);
     add_tests_number_waterfill_OCR(database);
     Pokemon::add_tests_PokemonNameReader(database);

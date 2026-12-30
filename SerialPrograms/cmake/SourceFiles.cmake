@@ -944,6 +944,10 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonTools/InferenceThrottler.h
     Source/CommonTools/MultiConsoleErrors.cpp
     Source/CommonTools/MultiConsoleErrors.h
+    Source/CommonTools/OCR/OCR_CharacterCloseness.cpp
+    Source/CommonTools/OCR/OCR_CharacterCloseness.h
+    Source/CommonTools/OCR/OCR_CharacterRenderer.cpp
+    Source/CommonTools/OCR/OCR_CharacterRenderer.h
     Source/CommonTools/OCR/OCR_DictionaryMatcher.cpp
     Source/CommonTools/OCR/OCR_DictionaryMatcher.h
     Source/CommonTools/OCR/OCR_DictionaryOCR.cpp
@@ -1004,6 +1008,8 @@ file(GLOB LIBRARY_SOURCES
     Source/ComputerPrograms/ComputerProgram.h
     Source/ComputerPrograms/ComputerPrograms_BenchmarkRunner.cpp
     Source/ComputerPrograms/ComputerPrograms_BenchmarkRunner.h
+    Source/ComputerPrograms/ComputerPrograms_CharacterClosenessGenerator.cpp
+    Source/ComputerPrograms/ComputerPrograms_CharacterClosenessGenerator.h
     Source/ComputerPrograms/ComputerPrograms_UnitTestRunner.cpp
     Source/ComputerPrograms/ComputerPrograms_UnitTestRunner.h
     Source/ComputerPrograms/Framework/ComputerProgramSession.cpp

@@ -36,6 +36,7 @@
 #include "Pokemon/Inference/Pokemon_TrainPokemonOCR.h"
 
 #include "ComputerPrograms/ComputerPrograms_BenchmarkRunner.h"
+#include "ComputerPrograms/ComputerPrograms_CharacterClosenessGenerator.h"
 #include "ComputerPrograms/ComputerPrograms_UnitTestRunner.h"
 
 #ifdef PA_OFFICIAL
@@ -91,6 +92,7 @@ std::vector<PanelEntry> PanelListFactory::make_panels() const{
         ret.emplace_back(GameConsole::make_ConsoleProgram<GameConsole::WaterfillTemplateMaker>());
         ret.emplace_back(make_ComputerProgram<Pokemon::TrainIVCheckerOCR>());
         ret.emplace_back(make_ComputerProgram<Pokemon::TrainPokemonOCR>());
+        ret.emplace_back(make_ComputerProgram<ComputerPrograms::CharacterClosenessGenerator>());
         ret.emplace_back(make_SingleSwitchProgram<TestDudunsparceFormDetector>());
         ret.emplace_back(make_ComputerProgram<ComputerPrograms::UnitTestRunner>());
         ret.emplace_back(make_ComputerProgram<ComputerPrograms::BenchmarkRunner>());
