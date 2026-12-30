@@ -8,7 +8,9 @@
 #define PokemonAutomation_AudioPipeline_AudioDisplayWidget_H
 
 #include <QWidget>
+#include <atomic>
 #include "Common/Cpp/LifetimeSanitizer.h"
+#include "Common/Cpp/Time.h"
 #include "Common/Cpp/ValueDebouncer.h"
 #include "CommonFramework/AudioPipeline/AudioOption.h"
 #include "CommonFramework/AudioPipeline/AudioSession.h"
@@ -54,6 +56,9 @@ private:
 
     int m_previous_height = 0;
     ValueDebouncer<int> m_debouncer;
+
+    //  Spectrum repaints are limited to VISUALIZATION_FPS; see state_changed().
+    std::atomic<WallClock> m_last_spectrum_update{};
 
     LifetimeSanitizer m_sanitizer;
 };

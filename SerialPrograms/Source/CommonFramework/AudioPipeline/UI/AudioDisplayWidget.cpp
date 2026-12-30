@@ -8,6 +8,9 @@
 #include <iostream>
 #include <QPaintEvent>
 #include <QPainter>
+#include "Common/Cpp/Time.h"
+#include "CommonFramework/GlobalSettingsPanel.h"
+#include "CommonFramework/AudioPipeline/AudioPipelineOptions.h"
 #include "CommonFramework/ImageTypes/ImageRGB32_Qt.h"
 #include "AudioDisplayWidget.h"
 
@@ -37,6 +40,21 @@ AudioDisplayWidget::~AudioDisplayWidget(){
 
 void AudioDisplayWidget::state_changed(){
 //    cout << "AudioDisplayWidget::state_changed()" << endl;
+    //  Spectra are pushed at the audio FFT rate: 48000 Hz / (2048-sample
+    //  window / 4 sliding step) = 93.75 Hz.  Every push used to queue a
+    //  repaint of this widget's whole window, and repainting a QRhi-backed
+    //  window blocks the GUI thread while the window is composited and
+    //  presented.  At 93.75 Hz that alone can exceed the GUI thread's
+    //  capacity, starving a popped-out video display and making it drop
+    //  frames.  Skip repaints that arrive sooner than the configured
+    //  visualization frame rate allows.
+    const uint8_t visualization_fps = GlobalSettings::instance().AUDIO_PIPELINE->VISUALIZATION_FPS;
+    const WallDuration min_interval = milliseconds_to_duration(1000 / visualization_fps);
+    const WallClock now = current_time();
+    if (now - m_last_spectrum_update.load() < min_interval){
+        return;
+    }
+    m_last_spectrum_update.store(now);
     QMetaObject::invokeMethod(
         this, [this]{
             auto scope_check = m_sanitizer.check_scope();
