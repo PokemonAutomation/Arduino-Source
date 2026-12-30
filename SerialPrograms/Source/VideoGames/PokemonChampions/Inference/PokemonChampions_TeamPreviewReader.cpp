@@ -4,9 +4,11 @@
  *
  */
 
+#include <algorithm>
 #include <vector>
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/Logging/Logger.h"
+#include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "Pokemon/Resources/Pokemon_PokemonForms.h"
 #include "Pokemon/Resources/Pokemon_PokemonNames.h"
 #include "Tests/ImageUnitTest.h"
@@ -27,6 +29,10 @@ constexpr double SLOT_PITCH = 0.11667;
 //  Diff (alpha) of the matching sprite is around 0.1. The next best sprite is above 0.25.
 constexpr double MAX_ALPHA = 0.20;
 constexpr double ALPHA_SPREAD = 0.05;
+
+//  A screen with fewer readable sprites than this isn't the team preview. Don't require all the slots:
+//  a team can have as few as 3 Pokemon in singles (4 in doubles), and a sprite can be unreadable.
+constexpr size_t MIN_READ_SPRITES = 3;
 
 }
 
@@ -74,6 +80,21 @@ std::array<std::string, TEAM_PREVIEW_SLOTS> read_opponent_team(
 }
 
 
+std::optional<TeamPreview> read_team_preview(Logger& logger, const ImageViewRGB32& screen){
+    TeamPreview preview;
+    preview.format = read_battle_format(logger, screen);
+    if (preview.format == BattleFormat::UNKNOWN){
+        return std::nullopt;
+    }
+    preview.opponent_team = read_opponent_team(logger, screen);
+    const std::array<std::string, TEAM_PREVIEW_SLOTS>& team = preview.opponent_team;
+    const size_t empty_slots = std::count(team.begin(), team.end(), "");
+    if (TEAM_PREVIEW_SLOTS - empty_slots < MIN_READ_SPRITES){
+        return std::nullopt;
+    }
+    return preview;
+}
+
 std::string champions_form_display_name(const std::string& slug){
     if (slug.empty()){
         return "(unknown)";
@@ -87,6 +108,29 @@ std::string champions_form_display_name(const std::string& slug){
         return names->display_name();
     }
     return slug;
+}
+
+
+TeamPreviewWatcher::TeamPreviewWatcher(Logger& logger)
+    : VisualInferenceCallback("TeamPreviewWatcher")
+    , m_logger(logger)
+{}
+
+void TeamPreviewWatcher::make_overlays(VideoOverlaySet& items) const{
+    for (size_t slot = 0; slot < TEAM_PREVIEW_SLOTS; slot++){
+        items.add(COLOR_RED, opponent_sprite_box(slot));
+    }
+}
+
+bool TeamPreviewWatcher::process_frame(const ImageViewRGB32& frame, WallClock){
+    std::optional<TeamPreview> preview = read_team_preview(m_logger, frame);
+    if (!preview){
+        return false;
+    }
+    //  The sprites slide in. So read them until they don't change.
+    const bool stable = preview->opponent_team == m_preview.opponent_team;
+    m_preview = std::move(*preview);
+    return stable;
 }
 
 
