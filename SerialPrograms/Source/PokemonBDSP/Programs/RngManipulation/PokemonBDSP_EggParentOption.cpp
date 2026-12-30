@@ -22,7 +22,7 @@ static IntegerEnumDropdownDatabase make_ability_database(){
     return database;
 }
 
-BdspEggParentOption::BdspEggParentOption(std::string label)
+BdspEggParentOption::BdspEggParentOption(std::string label, BdspEggParentKind default_kind)
     : GroupOption(std::move(label), LockMode::LOCK_WHILE_RUNNING)
     , KIND(
         "<b>Gender:</b>",
@@ -33,7 +33,7 @@ BdspEggParentOption::BdspEggParentOption(std::string label)
             {BdspEggParentKind::Ditto,      "ditto",      "Ditto"},
         },
         LockMode::LOCK_WHILE_RUNNING,
-        BdspEggParentKind::Male
+        default_kind
     )
     , IV_HP     ("<b>HP IV:</b>",      LockMode::LOCK_WHILE_RUNNING, 31, 0, 31)
     , IV_ATK    ("<b>Atk IV:</b>",     LockMode::LOCK_WHILE_RUNNING, 31, 0, 31)

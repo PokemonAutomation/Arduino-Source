@@ -28,7 +28,7 @@ enum class BdspEggParentItem{
 //  One parent, as it is in the party.
 class BdspEggParentOption : public GroupOption{
 public:
-    explicit BdspEggParentOption(std::string label);
+    BdspEggParentOption(std::string label, Pokemon::BdspEggParentKind default_kind);
 
     Pokemon::BdspEggParent parent() const;
 

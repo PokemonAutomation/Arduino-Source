@@ -78,6 +78,7 @@ private:
     void notify_outcome(SingleSwitchProgramEnvironment& env, const Attempt& attempt, bool hit);
 
 
+    //  Throws if the two parents cannot make an egg.
     Pokemon::BdspDaycare selected_daycare(Logger& logger) const;
     TargetAdvancerConfig advancer_config() const;
 

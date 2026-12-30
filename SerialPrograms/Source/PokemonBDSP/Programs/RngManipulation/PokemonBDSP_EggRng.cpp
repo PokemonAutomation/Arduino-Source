@@ -131,8 +131,8 @@ EggRng::EggRng()
         LockMode::LOCK_WHILE_RUNNING,
         0, 0, 65535
     )
-    , PARENT_0("Parent 1")
-    , PARENT_1("Parent 2")
+    , PARENT_0("Parent 1", BdspEggParentKind::Female)
+    , PARENT_1("Parent 2", BdspEggParentKind::Male)
     , SPECIES(
         "<b>Egg " + STRING_POKEMON + ":</b>",
         species_database(),
@@ -240,6 +240,18 @@ BdspDaycare EggRng::selected_daycare(Logger& logger) const{
     daycare.parents[0] = PARENT_0.parent();
     daycare.parents[1] = PARENT_1.parent();
 
+    //  A male and a female, or one Ditto with anything else.
+    BdspEggParentKind kind0 = daycare.parents[0].kind;
+    BdspEggParentKind kind1 = daycare.parents[1].kind;
+    bool can_breed = (kind0 == BdspEggParentKind::Ditto) != (kind1 == BdspEggParentKind::Ditto)
+        || (kind0 == BdspEggParentKind::Male && kind1 == BdspEggParentKind::Female)
+        || (kind0 == BdspEggParentKind::Female && kind1 == BdspEggParentKind::Male);
+    if (!can_breed){
+        throw UserSetupError(logger,
+            "These parents cannot make an egg. Use a male and a female, or a Ditto and any other " + STRING_POKEMON + "."
+        );
+    }
+
     //  Parent order is determined by gender, not dropoff order.
     auto rank = [](BdspEggParentKind kind) -> int{
         switch (kind){
@@ -345,10 +357,10 @@ struct EggRng::Attempt{
     //  For notifications: the egg aimed at, or the one that hatched if it is known to be another.
     BdspPokemonDetails aimed;
     bool hatched = false;
-    bool shiny_heard = false;
+    bool shiny = false;     //  from the sound while hatching, or the summary
     VideoSnapshot shiny_screenshot;
     bool target_shiny = false;
-    //  The egg step hit, but what the pickup decided cannot be checked here.
+    //  Both steps may have hit, but the height and weight cannot be checked here.
     bool hit_unchecked = false;
     std::string failure;
 };
@@ -604,7 +616,21 @@ BdspAttemptOutcome EggRng::check_outcome(
             env.logger(), TARGET_DISPLAY, "could not reach the hatched " + STRING_POKEMON + "'s summary"
         );
     }
-    read_open_summary(env, context, LANGUAGE, false, false, observed);
+    //  The sound can be missed, so check for the sparkle too.
+    bool shiny = false;
+    VideoSnapshot page;
+    bool shiny_known = read_summary_shiny(env, context, shiny, &page);
+    if (shiny_known && shiny){
+        attempt.shiny = true;
+        attempt.shiny_screenshot = page;
+        return shiny_hatched(env, context, attempt);
+    }
+    read_open_summary(env, context, LANGUAGE, false, shiny_known, observed);
+    if (!anything_read(observed)){
+        env.log_warning("Could not read the hatched " + STRING_POKEMON + "'s summary.");
+        stats.errors++;
+        return BdspAttemptOutcome::Unverifiable;
+    }
     observed.level = 1;
 
     //  Which nearby advances make an egg that fits what was read.
@@ -625,8 +651,8 @@ BdspAttemptOutcome EggRng::check_outcome(
             continue;
         }
         observed.base_stats = species->base_stats;
+        //  It is not shiny, which only rules out eggs whose shininess is decided before the pickup.
         observed.shiny_known = egg.pid_known;
-        observed.shiny = attempt.shiny_heard;
         if (consistent_with(egg.pokemon, observed)){
             fits.emplace_back(advance);
         }
@@ -671,9 +697,20 @@ BdspAttemptOutcome EggRng::check_outcome(
         return BdspAttemptOutcome::Missed;
     }
 
+    if (attempt.pickup_aimed && attempt.target_shiny){
+        if (!shiny_known){
+            env.log_warning("The egg step hit, but whether the " + STRING_POKEMON + " is shiny could not be read.");
+            stats.errors++;
+            return BdspAttemptOutcome::Unverifiable;
+        }
+        env.log_info("The egg step hit, but the pickup missed: the target was shiny.", COLOR_ORANGE);
+        stats.missed++;
+        return BdspAttemptOutcome::Missed;
+    }
+
     stats.hits++;
     if (attempt.pickup_aimed){
-        env.log_info("The egg step hit. The pickup cannot be checked here.", COLOR_BLUE);
+        env.log_info("The egg step hit. The height and weight cannot be checked here.", COLOR_BLUE);
         attempt.hit_unchecked = true;
     }
     return BdspAttemptOutcome::Hit;
@@ -707,10 +744,12 @@ BdspAttemptOutcome EggRng::shiny_hatched(
 BdspAttemptOutcome EggRng::run_attempt(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    reset_displays(COLLECTION_DISPLAY, STATE_DISPLAY, TARGET_DISPLAY);
-
-    attempt.daycare = selected_daycare(env.logger());
-    attempt.tsv = (uint16_t)(TID ^ SID);
+    COLLECTION_DISPLAY.reset();
+    TARGET_DISPLAY.reset();
+    //  Without a reset since the last egg, advances are still counted from the state shown.
+    if (!m_state_kept){
+        STATE_DISPLAY.reset();
+    }
 
     if (!prepare_egg_step(env, context, attempt)
         || !take_egg_step(env, context, attempt)
@@ -722,11 +761,11 @@ BdspAttemptOutcome EggRng::run_attempt(
         attempt.aimed = egg_info(SPECIES.slug(), attempt.target, false);
     }
     //  The egg is given up to 10 minutes to hatch.
-    attempt.shiny_heard = hatch_egg_listening_for_shiny(
+    attempt.shiny = hatch_egg_listening_for_shiny(
         env, context, BIKE_DIRECTION, 10min, attempt.shiny_screenshot
     );
     attempt.hatched = true;
-    if (attempt.shiny_heard){
+    if (attempt.shiny){
         return shiny_hatched(env, context, attempt);
     }
     return check_outcome(env, context, attempt);
@@ -748,7 +787,7 @@ void EggRng::notify_outcome(SingleSwitchProgramEnvironment& env, const Attempt& 
         }
         fields.emplace_back("Pickup Advance", std::to_string(attempt.pickup_advance));
     }
-    if (attempt.shiny_heard){
+    if (attempt.shiny){
         const VideoSnapshot& screenshot = attempt.shiny_screenshot;
         send_shiny_notification(
             env, NOTIFICATION_SHINY, "Shiny Egg Hatched",
@@ -758,7 +797,7 @@ void EggRng::notify_outcome(SingleSwitchProgramEnvironment& env, const Attempt& 
         return;
     }
     if (attempt.hit_unchecked){
-        fields.emplace_back("Note", "The egg step hit. Check the shininess by hand.");
+        fields.emplace_back("Note", "The egg step hit. The height and weight were not checked.");
     }
     send_hit_notification(
         env, NOTIFICATION_HIT, "Egg Target Hatched", std::move(fields), attempt.aimed
@@ -771,8 +810,7 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
 
     require_player(env.console, context, BUTTON_B);
 
-    //  Fail now rather than after the first walk.
-    selected_daycare(env.logger());
+    const BdspDaycare daycare = selected_daycare(env.logger());
 
     m_advancer.reset_run();
     m_state_kept = false;
@@ -825,6 +863,8 @@ void EggRng::program(SingleSwitchProgramEnvironment& env, ProControllerContext& 
         env, context, loop, attempts, stats.errors,
         [&]{
             attempt.reset(new Attempt(FILTERS.make_snapshot()));
+            attempt->daycare = daycare;
+            attempt->tsv = (uint16_t)(TID ^ SID);
             return run_attempt(env, context, *attempt);
         }
     );
