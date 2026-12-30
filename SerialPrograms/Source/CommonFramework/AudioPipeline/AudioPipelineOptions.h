@@ -57,6 +57,13 @@ public:
             LockMode::UNLOCK_WHILE_RUNNING,
             5
         )
+        , VISUALIZATION_FPS(
+            "<b>Visualization FPS Limit:</b><br>"
+            "Limit the frame rate of the audio visualization to reduce GUI thread contention.",
+            LockMode::UNLOCK_WHILE_RUNNING,
+            60,
+            1, 240
+        )
     {
         PA_ADD_OPTION(FILE_VOLUME_SCALE);
         PA_ADD_OPTION(DEVICE_VOLUME_SCALE);
@@ -65,6 +72,7 @@ public:
             PA_ADD_OPTION(SHOW_RECORD_FREQUENCIES);
         }
         PA_ADD_OPTION(AUTO_RESET_SECONDS);
+        PA_ADD_OPTION(VISUALIZATION_FPS);
     }
 
 public:
@@ -73,6 +81,7 @@ public:
     BooleanCheckBoxOption USE_KAISER_WINDOW;
     BooleanCheckBoxOption SHOW_RECORD_FREQUENCIES;
     SimpleIntegerOption<uint8_t> AUTO_RESET_SECONDS;
+    SimpleIntegerOption<uint8_t> VISUALIZATION_FPS;
 };
 
 
