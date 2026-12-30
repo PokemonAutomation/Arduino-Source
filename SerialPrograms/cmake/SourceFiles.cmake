@@ -1862,6 +1862,8 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleFormatReader.h
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_TeamPreviewReader.cpp
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_TeamPreviewReader.h
+    Source/VideoGames/PokemonChampions/Options/PokemonChampions_OpponentTeamLink.cpp
+    Source/VideoGames/PokemonChampions/Options/PokemonChampions_OpponentTeamLink.h
     Source/VideoGames/PokemonChampions/PokemonChampions_Panels.cpp
     Source/VideoGames/PokemonChampions/PokemonChampions_Panels.h
     Source/VideoGames/PokemonChampions/PokemonChampions_Tests.cpp

@@ -7,9 +7,9 @@
 #ifndef PokemonAutomation_PokemonChampions_OpponentTeamReader_H
 #define PokemonAutomation_PokemonChampions_OpponentTeamReader_H
 
-#include "Common/Cpp/Options/StaticTextOption.h"
 #include "CommonFramework/Notifications/EventNotificationsTable.h"
 #include "NintendoSwitch/NintendoSwitch_SingleSwitchProgram.h"
+#include "VideoGames/PokemonChampions/Options/PokemonChampions_OpponentTeamLink.h"
 
 namespace PokemonAutomation{
 
@@ -37,7 +37,7 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 private:
-    StaticTextOption ROTOMLABS_LINK;
+    OpponentTeamLink LINK;
 
     EventNotificationOption NOTIFICATION_OPPONENT_TEAM;
     EventNotificationsOption NOTIFICATIONS;
