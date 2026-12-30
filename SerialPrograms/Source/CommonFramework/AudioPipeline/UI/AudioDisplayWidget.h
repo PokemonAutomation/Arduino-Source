@@ -9,8 +9,8 @@
 
 #include <QWidget>
 #include <atomic>
-#include <cstdint>
 #include "Common/Cpp/LifetimeSanitizer.h"
+#include "Common/Cpp/Time.h"
 #include "Common/Cpp/ValueDebouncer.h"
 #include "CommonFramework/AudioPipeline/AudioOption.h"
 #include "CommonFramework/AudioPipeline/AudioSession.h"
@@ -58,7 +58,7 @@ private:
     ValueDebouncer<int> m_debouncer;
 
     //  Spectrum repaints are limited to VISUALIZATION_FPS; see state_changed().
-    std::atomic<uint64_t> m_last_spectrum_update_ms{0};
+    std::atomic<WallClock> m_last_spectrum_update{};
 
     LifetimeSanitizer m_sanitizer;
 };

@@ -8,7 +8,7 @@
 #include <iostream>
 #include <QPaintEvent>
 #include <QPainter>
-#include <chrono>
+#include "Common/Cpp/Time.h"
 #include "CommonFramework/GlobalSettingsPanel.h"
 #include "CommonFramework/AudioPipeline/AudioPipelineOptions.h"
 #include "CommonFramework/ImageTypes/ImageRGB32_Qt.h"
@@ -48,16 +48,13 @@ void AudioDisplayWidget::state_changed(){
     //  capacity, starving a popped-out video display and making it drop
     //  frames.  Skip repaints that arrive sooner than the configured
     //  visualization frame rate allows.
-    const uint64_t now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::steady_clock::now().time_since_epoch()).count();
     const uint8_t visualization_fps = GlobalSettings::instance().AUDIO_PIPELINE->VISUALIZATION_FPS;
-    const uint64_t min_interval_ms = visualization_fps > 0
-        ? 1000 / visualization_fps
-        : 0;
-    if (now_ms - m_last_spectrum_update_ms.load() < min_interval_ms){
+    const WallDuration min_interval = milliseconds_to_duration(1000 / visualization_fps);
+    const WallClock now = current_time();
+    if (now - m_last_spectrum_update.load() < min_interval){
         return;
     }
-    m_last_spectrum_update_ms.store(now_ms);
+    m_last_spectrum_update.store(now);
     QMetaObject::invokeMethod(
         this, [this]{
             auto scope_check = m_sanitizer.check_scope();
