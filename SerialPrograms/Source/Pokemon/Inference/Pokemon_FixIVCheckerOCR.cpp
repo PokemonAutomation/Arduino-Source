@@ -1,4 +1,4 @@
-/*  Train IV Checker OCR Data
+/*  Fix IV Checker OCR
  *
  *  From: https://github.com/PokemonAutomation/
  *
@@ -6,31 +6,32 @@
 
 #include <thread>
 #include "CommonFramework/Tools/ProgramEnvironment.h"
-#include "CommonTools/OCR/OCR_TrainingTools.h"
+#include "CommonTools/OCR/OCR_FixSession.h"
 #include "Pokemon/Pokemon_Strings.h"
 #include "Pokemon_IvJudgeReader.h"
-#include "Pokemon_TrainIVCheckerOCR.h"
+#include "Pokemon_FixIVCheckerOCR.h"
 
 namespace PokemonAutomation{
 namespace Pokemon{
 
 
-TrainIVCheckerOCR_Descriptor::TrainIVCheckerOCR_Descriptor()
+FixIVCheckerOCR_Descriptor::FixIVCheckerOCR_Descriptor()
     : ComputerProgramDescriptor(
-        "PokemonSwSh:TrainIVCheckerOCR",
-        STRING_POKEMON, "Train IV Checker OCR",
+        "PokemonSwSh:FixIVCheckerOCR",
+        STRING_POKEMON, "Fix IV Checker OCR",
         "",
-        "Train IV Checker OCR",
+        "Run OCR on labeled screenshots of the IV Checker and save a dictionary "
+        "with the misread text added as extra spellings.",
         PanelQualityStanding::DEVELOPER
     )
 {}
 
 
 
-TrainIVCheckerOCR::TrainIVCheckerOCR()
+FixIVCheckerOCR::FixIVCheckerOCR()
     : DIRECTORY(
         false,
-        "<b>Training Data Directory:</b> (Relative to \"TrainingData/\")",
+        "<b>Labeled Screenshot Directory:</b> (Relative to \"TrainingData/\")",
         LockMode::LOCK_WHILE_RUNNING,
         "IVCheckerOCR/",
         "IVCheckerOCR/"
@@ -48,12 +49,12 @@ TrainIVCheckerOCR::TrainIVCheckerOCR()
 
 
 
-void TrainIVCheckerOCR::program(ProgramEnvironment& env, CancellableScope& scope){
-    OCR::TrainingSession session(env.logger(), scope, DIRECTORY);
+void FixIVCheckerOCR::program(ProgramEnvironment& env, CancellableScope& scope){
+    OCR::OCRFixSession session(env.logger(), scope, DIRECTORY);
     session.generate_small_dictionary(
         "Pokemon/IVCheckerOCR.json",
         "IVCheckerOCR.json",
-        MODE == TrainOCRMode::INCREMENTAL, THREADS,
+        MODE == FixOCRMode::INCREMENTAL, THREADS,
         OCR::BLACK_TEXT_FILTERS(),
         IvJudgeReader::MAX_LOG10P,
         IvJudgeReader::MAX_LOG10P_SPREAD

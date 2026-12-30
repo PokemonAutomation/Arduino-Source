@@ -1,38 +1,38 @@
-/*  Train IV Checker OCR Data
+/*  Fix IV Checker OCR
  *
  *  From: https://github.com/PokemonAutomation/
  *
  */
 
-#ifndef PokemonAutomation_PokemonSwSh_TrainIVCheckerOCR_H
-#define PokemonAutomation_PokemonSwSh_TrainIVCheckerOCR_H
+#ifndef PokemonAutomation_Pokemon_FixIVCheckerOCR_H
+#define PokemonAutomation_Pokemon_FixIVCheckerOCR_H
 
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "Common/Cpp/Options/StringOption.h"
-#include "CommonTools/Options/TrainOCRModeOption.h"
+#include "CommonTools/Options/FixOCRModeOption.h"
 #include "ComputerPrograms/ComputerProgram.h"
 
 namespace PokemonAutomation{
 namespace Pokemon{
 
 
-class TrainIVCheckerOCR_Descriptor : public ComputerProgramDescriptor{
+class FixIVCheckerOCR_Descriptor : public ComputerProgramDescriptor{
 public:
-    TrainIVCheckerOCR_Descriptor();
+    FixIVCheckerOCR_Descriptor();
 };
 
 
 
-class TrainIVCheckerOCR : public ComputerProgramInstance{
+class FixIVCheckerOCR : public ComputerProgramInstance{
 public:
-    using Descriptor = TrainIVCheckerOCR_Descriptor;
-    TrainIVCheckerOCR();
+    using Descriptor = FixIVCheckerOCR_Descriptor;
+    FixIVCheckerOCR();
 
     virtual void program(ProgramEnvironment& env, CancellableScope& scope) override;
 
 private:
     StringOption DIRECTORY;
-    TrainOCRModeOption MODE;
+    FixOCRModeOption MODE;
     SimpleIntegerOption<uint32_t> THREADS;  //  Can't use "size_t" due to integer type ambiguity.
 
 };

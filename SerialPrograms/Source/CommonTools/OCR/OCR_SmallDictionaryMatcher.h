@@ -20,7 +20,7 @@ class SmallDictionaryMatcher : public DictionaryMatcher{
 public:
     //  Load the JSON file to build the dictionary for all languages stored in the JSON.
     //  first_only: whether to use only the first value for each slug.
-    //  This parameter is only useful for training the OCR.
+    //  This parameter is only useful for fixing the OCR dictionaries.
     //  During inference, we set `first_only` to false so that each slug corresponds to
     //  all the values in that dictionary entry.
     //  e.g. if `first_only` is false, when loading Pokemon Abomasnow for traditional Chinese,

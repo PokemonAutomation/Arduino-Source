@@ -1,38 +1,38 @@
-/*  Train Pokemon Name OCR
+/*  Fix Pokemon Name OCR
  *
  *  From: https://github.com/PokemonAutomation/
  *
  */
 
-#ifndef PokemonAutomation_Pokemon_TrainPokemonOCR_H
-#define PokemonAutomation_Pokemon_TrainPokemonOCR_H
+#ifndef PokemonAutomation_Pokemon_FixPokemonNameOCR_H
+#define PokemonAutomation_Pokemon_FixPokemonNameOCR_H
 
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "Common/Cpp/Options/StringOption.h"
-#include "CommonTools/Options/TrainOCRModeOption.h"
+#include "CommonTools/Options/FixOCRModeOption.h"
 #include "ComputerPrograms/ComputerProgram.h"
 
 namespace PokemonAutomation{
 namespace Pokemon{
 
 
-class TrainPokemonOCR_Descriptor : public ComputerProgramDescriptor{
+class FixPokemonNameOCR_Descriptor : public ComputerProgramDescriptor{
 public:
-    TrainPokemonOCR_Descriptor();
+    FixPokemonNameOCR_Descriptor();
 };
 
 
 
-class TrainPokemonOCR : public ComputerProgramInstance{
+class FixPokemonNameOCR : public ComputerProgramInstance{
 public:
-    using Descriptor = TrainPokemonOCR_Descriptor;
-    TrainPokemonOCR();
+    using Descriptor = FixPokemonNameOCR_Descriptor;
+    FixPokemonNameOCR();
 
     virtual void program(ProgramEnvironment& env, CancellableScope& scope) override;
 
 private:
     StringOption DIRECTORY;
-    TrainOCRModeOption MODE;
+    FixOCRModeOption MODE;
     SimpleIntegerOption<uint32_t> THREADS;  //  Can't use "size_t" due to integer type ambiguity.
 
 };

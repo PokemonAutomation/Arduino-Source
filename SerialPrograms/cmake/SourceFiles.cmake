@@ -948,6 +948,8 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonTools/OCR/OCR_DictionaryMatcher.h
     Source/CommonTools/OCR/OCR_DictionaryOCR.cpp
     Source/CommonTools/OCR/OCR_DictionaryOCR.h
+    Source/CommonTools/OCR/OCR_FixSession.cpp
+    Source/CommonTools/OCR/OCR_FixSession.h
     Source/CommonTools/OCR/OCR_LargeDictionaryMatcher.cpp
     Source/CommonTools/OCR/OCR_LargeDictionaryMatcher.h
     Source/CommonTools/OCR/OCR_NumberReader.cpp
@@ -968,8 +970,7 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonTools/OCR/OCR_Tests.h
     Source/CommonTools/OCR/OCR_TextMatcher.cpp
     Source/CommonTools/OCR/OCR_TextMatcher.h
-    Source/CommonTools/OCR/OCR_TrainingTools.cpp
-    Source/CommonTools/OCR/OCR_TrainingTools.h
+    Source/CommonTools/Options/FixOCRModeOption.h
     Source/CommonTools/Options/LanguageOCROption.cpp
     Source/CommonTools/Options/LanguageOCROption.h
     Source/CommonTools/Options/QtWidgets/LanguageOCRWidget.cpp
@@ -981,7 +982,6 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonTools/Options/ScreenWatchOption.cpp
     Source/CommonTools/Options/ScreenWatchOption.h
     Source/CommonTools/Options/StringSelectTableOption.h
-    Source/CommonTools/Options/TrainOCRModeOption.h
     Source/CommonTools/Resources/SpriteDatabase.cpp
     Source/CommonTools/Resources/SpriteDatabase.h
     Source/CommonTools/StartupChecks/StartProgramChecks.cpp
@@ -1559,6 +1559,10 @@ file(GLOB LIBRARY_SOURCES
     Source/Pokemon/Inference/Pokemon_BerryNameReader.h
     Source/Pokemon/Inference/Pokemon_BoxGenderDetector.cpp
     Source/Pokemon/Inference/Pokemon_BoxGenderDetector.h
+    Source/Pokemon/Inference/Pokemon_FixIVCheckerOCR.cpp
+    Source/Pokemon/Inference/Pokemon_FixIVCheckerOCR.h
+    Source/Pokemon/Inference/Pokemon_FixPokemonNameOCR.cpp
+    Source/Pokemon/Inference/Pokemon_FixPokemonNameOCR.h
     Source/Pokemon/Inference/Pokemon_IvJudgeReader.cpp
     Source/Pokemon/Inference/Pokemon_IvJudgeReader.h
     Source/Pokemon/Inference/Pokemon_NameReader.cpp
@@ -1569,10 +1573,6 @@ file(GLOB LIBRARY_SOURCES
     Source/Pokemon/Inference/Pokemon_PokeballNameReader.h
     Source/Pokemon/Inference/Pokemon_ReadHpBar.cpp
     Source/Pokemon/Inference/Pokemon_ReadHpBar.h
-    Source/Pokemon/Inference/Pokemon_TrainIVCheckerOCR.cpp
-    Source/Pokemon/Inference/Pokemon_TrainIVCheckerOCR.h
-    Source/Pokemon/Inference/Pokemon_TrainPokemonOCR.cpp
-    Source/Pokemon/Inference/Pokemon_TrainPokemonOCR.h
     Source/Pokemon/Inference/Pokemon_TypeReader.cpp
     Source/Pokemon/Inference/Pokemon_TypeReader.h
     Source/Pokemon/Options/Pokemon_BoxSortingTable.cpp
