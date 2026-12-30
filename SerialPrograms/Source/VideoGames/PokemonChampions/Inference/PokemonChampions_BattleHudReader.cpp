@@ -188,29 +188,14 @@ std::optional<int> read_hp_number(
         return std::nullopt;
     }
 
-    const Kernels::Waterfill::WaterfillObject& first = characters.begin()->second;
-    size_t min_x = first.min_x;
-    size_t max_x = first.max_x;
-    size_t min_y = first.min_y;
-    size_t max_y = first.max_y;
+    Kernels::Waterfill::WaterfillObject merged;
     for (const auto& item : characters){
-        const Kernels::Waterfill::WaterfillObject& object = item.second;
-        min_x = std::min(min_x, object.min_x);
-        max_x = std::max(max_x, object.max_x);
-        min_y = std::min(min_y, object.min_y);
-        max_y = std::max(max_y, object.max_y);
+        merged.merge_assume_no_overlap(item.second);
     }
 
-    ImageRGB32 text(max_x - min_x + 2 * padding, max_y - min_y + 2 * padding);
+    ImageRGB32 text(merged.width() + 2 * padding, merged.height() + 2 * padding);
     text.fill(0xffffffff);
-    for (const auto& item : characters){
-        const Kernels::Waterfill::WaterfillObject& object = item.second;
-        filter_by_mask(
-            object.packed_matrix(),
-            text, object.min_x - min_x + padding, object.min_y - min_y + padding,
-            COLOR_BLACK, false
-        );
-    }
+    filter_by_mask(merged.packed_matrix(), text, padding, padding, COLOR_BLACK, false);
     const int number = OCR::read_number(logger, text);
     if (number < 0){
         return std::nullopt;
