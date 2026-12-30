@@ -1860,6 +1860,8 @@ file(GLOB LIBRARY_SOURCES
     Source/PokemonBDSP/Rng/PokemonBDSP_StateSolver.h
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleFormatReader.cpp
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleFormatReader.h
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_SpriteMatcher.cpp
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_SpriteMatcher.h
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_TeamPreviewReader.cpp
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_TeamPreviewReader.h
     Source/VideoGames/PokemonChampions/Options/PokemonChampions_OpponentTeamLink.cpp
