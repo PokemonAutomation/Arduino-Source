@@ -6,6 +6,7 @@
 
 #ifdef PA_SDL
 
+#include <map>
 #include "SDLCameraFormat.h"
 
 namespace PokemonAutomation{
@@ -74,6 +75,29 @@ YUVFrameView make_SDL_camera_view(
         break;
     }
     return view;
+}
+
+
+std::vector<std::string> make_device_names(const std::vector<std::string>& sdl_names){
+    std::map<std::string, size_t> counts;
+    std::vector<std::string> ret;
+    for (const std::string& name : sdl_names){
+        ret.emplace_back(name + "#" + std::to_string(counts[name]++));
+    }
+    return ret;
+}
+
+std::optional<size_t> find_camera_to_reopen(
+    const std::vector<std::string>& sdl_names,
+    const std::vector<bool>& taken,
+    const std::string& sdl_name
+){
+    for (size_t c = 0; c < sdl_names.size(); c++){
+        if (sdl_names[c] == sdl_name && !(c < taken.size() && taken[c])){
+            return c;
+        }
+    }
+    return std::nullopt;
 }
 
 

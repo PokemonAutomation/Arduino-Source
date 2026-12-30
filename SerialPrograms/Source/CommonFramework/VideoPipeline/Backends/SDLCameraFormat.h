@@ -3,7 +3,7 @@
  *  From: https://github.com/PokemonAutomation/
  *
  *  Map the pixel formats and color spaces of SDL camera frames to the YUV frame
- *  description the converters take.
+ *  description the converters take, and name SDL cameras.
  *
  */
 
@@ -13,6 +13,8 @@
 #ifdef PA_SDL
 
 #include <optional>
+#include <string>
+#include <vector>
 #include <SDL3/SDL_pixels.h>
 #include "CommonFramework/VideoPipeline/YUVFrameConversion.h"
 
@@ -38,6 +40,19 @@ YUVFrameView make_SDL_camera_view(
     const SDLCameraFormat& format,
     size_t width, size_t height,
     const void* pixels, size_t pitch
+);
+
+
+//  SDL's camera IDs are new for every run. Name each camera by its SDL name and
+//  its place among the cameras with that name, like "Webcam#1".
+std::vector<std::string> make_device_names(const std::vector<std::string>& sdl_names);
+
+//  The camera for a source to open again after it lost its own: the first in "sdl_names"
+//  with the name "sdl_name" that is not "taken". Ordinals shift, so they can't be used.
+std::optional<size_t> find_camera_to_reopen(
+    const std::vector<std::string>& sdl_names,
+    const std::vector<bool>& taken,
+    const std::string& sdl_name
 );
 
 
