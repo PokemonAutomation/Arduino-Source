@@ -529,19 +529,29 @@ BdspAttemptOutcome FishingRng::check_outcome(
         attempt.lead.synchronize_nature
     );
 
-    //  Sorted by advance. Different levels at the same advance are fine.
-    if (matches.empty() || matches.front().advance != matches.back().advance){
-        env.log_info("Could not tell which reel-in advance that was.", COLOR_ORANGE);
-        stats.missed++;
-        return BdspAttemptOutcome::Missed;
-    }
-    const FishingStatsMatch& match = matches[0];
     std::string expected = attempt.rolled_species(attempt.rod_roll);
+    //  Sorted by advance. Different levels at the same advance are fine.
+    bool one_advance = !matches.empty() && matches.front().advance == matches.back().advance;
+    //  If the target fits, it counts as a hit, even if other advances fit too.
+    auto on_target = std::find_if(matches.begin(), matches.end(), [&](const FishingStatsMatch& match){
+        return attempt.reel_aimed && match.advance == attempt.reel_target && match.species == expected;
+    });
+    if (!one_advance){
+        env.log_info("Could not tell which reel-in advance that was.", COLOR_ORANGE);
+        if (on_target == matches.end()){
+            stats.missed++;
+            return BdspAttemptOutcome::Missed;
+        }
+        env.log_info("What was read matches the target. Counting it as a hit.", COLOR_BLUE);
+    }
+    const FishingStatsMatch& match = on_target != matches.end() ? *on_target : matches[0];
     BdspPokemonDetails caught(match.species, match.pokemon);
     caught.level = match.level;
     env.log_info("Caught (expected " + expected + "): " + caught.to_string() + ".",
         COLOR_BLUE);
-    log_advance_offset(env.logger(), attempt.reel_target, match.advance);
+    if (one_advance){
+        log_advance_offset(env.logger(), attempt.reel_target, match.advance);
+    }
     bool reel_hit = attempt.reel_aimed && match.advance == attempt.reel_target;
     //  Only the species counts, since the level is not predicted.
     bool rod_hit = match.species == expected;
