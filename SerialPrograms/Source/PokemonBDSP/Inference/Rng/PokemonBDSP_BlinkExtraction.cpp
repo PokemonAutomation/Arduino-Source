@@ -89,8 +89,28 @@ static std::vector<double> local_resting_levels(const std::vector<BlinkMatchSamp
     return levels;
 }
 
+//  The resting level, found separately on each side of a long gap in the samples.
+//  The eye may be watched again in a new box after a gap, such as after interacting with a Pokemon,
+//  and its match level there can differ from before.
+static std::vector<double> resting_levels_by_stretch(const std::vector<BlinkMatchSample>& samples){
+    const WallDuration longest_gap = std::chrono::seconds(3);
+    std::vector<double> levels;
+    levels.reserve(samples.size());
+    size_t start = 0;
+    for (size_t i = 1; i <= samples.size(); i++){
+        if (i < samples.size() && samples[i].timestamp - samples[i - 1].timestamp <= longest_gap){
+            continue;
+        }
+        std::vector<BlinkMatchSample> stretch(samples.begin() + (ptrdiff_t)start, samples.begin() + (ptrdiff_t)i);
+        std::vector<double> stretch_levels = local_resting_levels(stretch);
+        levels.insert(levels.end(), stretch_levels.begin(), stretch_levels.end());
+        start = i;
+    }
+    return levels;
+}
+
 static std::vector<double> blink_depths(const std::vector<BlinkMatchSample>& samples){
-    std::vector<double> resting = local_resting_levels(samples);
+    std::vector<double> resting = resting_levels_by_stretch(samples);
 
     std::vector<double> depths;
     depths.reserve(samples.size());

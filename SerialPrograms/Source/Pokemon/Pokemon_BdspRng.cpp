@@ -372,7 +372,7 @@ BdspPokemonResult BdspStaticSearcher::generate(uint64_t advances) const{
 std::vector<BdspRngHit> BdspStaticSearcher::scan(
     uint64_t min_advances, uint64_t max_advances,
     const std::function<bool(const BdspPokemonResult&)>& accept,
-    bool stop_at_first,
+    size_t max_hits,
     Cancellable* cancellable
 ) const{
     std::vector<BdspRngHit> hits;
@@ -395,7 +395,7 @@ std::vector<BdspRngHit> BdspStaticSearcher::scan(
             );
             if (accept(result)){
                 hits.emplace_back(BdspRngHit{advances, rng.state(), result});
-                if (stop_at_first){
+                if (max_hits != 0 && hits.size() >= max_hits){
                     return hits;
                 }
             }
@@ -414,7 +414,7 @@ std::vector<BdspRngHit> BdspStaticSearcher::scan(
         );
         if (accept(result)){
             hits.emplace_back(BdspRngHit{advances, rng.state(), result});
-            if (stop_at_first){
+            if (max_hits != 0 && hits.size() >= max_hits){
                 return hits;
             }
         }
@@ -554,7 +554,7 @@ BdspWildResult BdspWildSearcher::generate(uint64_t advances) const{
 std::vector<BdspWildHit> BdspWildSearcher::scan(
     uint64_t min_advances, uint64_t max_advances,
     const std::function<bool(const BdspWildResult&)>& accept,
-    bool stop_at_first,
+    size_t max_hits,
     Cancellable* cancellable
 ) const{
     std::vector<BdspWildHit> hits;
@@ -575,7 +575,7 @@ std::vector<BdspWildHit> BdspWildSearcher::scan(
         );
         if (accept(result)){
             hits.emplace_back(BdspWildHit{advances, rng.state(), result});
-            if (stop_at_first){
+            if (max_hits != 0 && hits.size() >= max_hits){
                 return hits;
             }
         }

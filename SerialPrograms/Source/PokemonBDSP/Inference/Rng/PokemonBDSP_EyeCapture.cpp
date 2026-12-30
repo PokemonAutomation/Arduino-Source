@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <utility>
 #include <opencv2/imgproc.hpp>
 #include "Common/Cpp/CancellableScope.h"
@@ -249,6 +250,119 @@ EyeCaptureResult record_eye_templates(
             + "). The character was probably moving, or is not where the box expects.";
         return result;
     }
+    result.success = true;
+    return result;
+}
+
+
+static bool is_iris_color(PokemonEyeLook::Iris iris, int r, int g, int b){
+    switch (iris){
+    case PokemonEyeLook::Iris::Yellow:
+        return r > 90 && std::min(r, g) - b > 50 && std::abs(r - g) < 60;
+    case PokemonEyeLook::Iris::Red:
+        return r > 120 && r - std::max(g, b) > 50;
+    }
+    return false;
+}
+
+//  Cut out the eye around its iris.
+//  Returns a null image if the iris isn't seen, such as during a blink.
+static ImageRGB32 crop_around_iris(const ImageViewRGB32& region, const PokemonEyeLook& look){
+    size_t count = 0;
+    size_t total_x = 0;
+    size_t total_y = 0;
+    for (size_t y = 0; y < region.height(); y++){
+        for (size_t x = 0; x < region.width(); x++){
+            uint32_t pixel = region.pixel(x, y);
+            int r = (pixel >> 16) & 255;
+            int g = (pixel >> 8) & 255;
+            int b = pixel & 255;
+            if (is_iris_color(look.iris, r, g, b)){
+                count++;
+                total_x += x;
+                total_y += y;
+            }
+        }
+    }
+    if (count < 30){
+        return ImageRGB32();
+    }
+    size_t x = total_x / count;
+    size_t y = total_y / count;
+    if (x < look.left || y < look.up
+        || x - look.left + look.width > region.width() || y - look.up + look.height > region.height()
+    ){
+        return ImageRGB32();
+    }
+    ImageRGB32 eye(look.width, look.height);
+    for (size_t r = 0; r < look.height; r++){
+        for (size_t c = 0; c < look.width; c++){
+            eye.pixel(c, r) = region.pixel(x - look.left + c, y - look.up + r);
+        }
+    }
+    return eye;
+}
+
+EyeCaptureResult record_swaying_eye(
+    Logger& logger,
+    VideoFeed& video,
+    CancellableScope& scope,
+    const std::string& label,
+    const ImageFloatBox& search_box,
+    const PokemonEyeLook& look,
+    const EyeCaptureConfig& config
+){
+    EyeCaptureResult result;
+
+    std::vector<ImageRGB32> regions;
+    std::vector<ImageRGB32> eyes;
+    for (size_t c = 0; c < config.frames; c++){
+        scope.wait_for(config.frame_period);
+        VideoSnapshot shot = video.snapshot();
+        if (!shot){
+            continue;
+        }
+        ImageRGB32 region = crop_at_reference_scale(shot, search_box);
+        if (!region){
+            continue;
+        }
+        ImageRGB32 eye = crop_around_iris(region, look);
+        if (eye){
+            eyes.emplace_back(std::move(eye));
+        }
+        regions.emplace_back(std::move(region));
+    }
+
+    double best_consistency = -1;
+    size_t best = 0;
+    for (size_t e = 0; e < eyes.size(); e++){
+        std::vector<double> scores;
+        scores.reserve(regions.size());
+        for (const ImageRGB32& region : regions){
+            scores.emplace_back(eye_crop_best_match(region, eyes[e]));
+        }
+        double consistency = median_of(std::move(scores));
+        if (consistency > best_consistency){
+            best_consistency = consistency;
+            best = e;
+        }
+    }
+
+    bool found = eyes.size() >= 5 && best_consistency >= config.minimum_consistency;
+    std::string message = "Found the eye of " + label + " in " + std::to_string(eyes.size()) + " of "
+        + std::to_string(regions.size()) + " frames (consistency "
+        + tostr_default(best_consistency) + ").";
+    if (found){
+        logger.info(message, COLOR_BLUE);
+    }else{
+        logger.warning(message);
+    }
+    if (!found){
+        result.failure_reason = "could not find a steady open eye for " + label;
+        return result;
+    }
+    result.eyes.emplace_back(std::move(eyes[best]));
+    result.consistency.emplace_back(best_consistency);
     result.success = true;
     return result;
 }

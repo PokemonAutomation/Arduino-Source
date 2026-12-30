@@ -43,13 +43,13 @@ static bool blink_scene_ready(
     const BlinkSceneConfig& config,
     bool& filter_seen
 ){
+    context.wait_for_all_requests();
     WallClock deadline = current_time() + config.attempt_timeout;
     std::vector<ImageRGB32> previous(setups.size());
     size_t streak = 0;
     double best_seen = -1;
     while (current_time() < deadline){
-        pbf_wait(context, 250ms);
-        context.wait_for_all_requests();
+        context.wait_for(250ms);
 
         VideoSnapshot frame = env.console.video().snapshot();
         if (!frame || (config.frame_filter && !config.frame_filter(frame))){
@@ -270,9 +270,7 @@ std::vector<std::vector<BlinkEvent>> build_blink_streams(
     return streams;
 }
 
-//  If enough samples have been collected,
-//  drop old ones in case a misread is preventing a solution.
-static void trim_to_window(
+void trim_to_window(
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     const std::vector<std::vector<BlinkEvent>>& streams,
     WallClock origin,
@@ -319,8 +317,7 @@ static bool set_thresholds(
     return all_set;
 }
 
-//  Each watcher's threshold, for the log.
-static std::string threshold_report(
+std::string threshold_report(
     const std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     const std::vector<double>& thresholds
 ){
@@ -344,8 +341,7 @@ static bool too_noisy(
     return false;
 }
 
-//  Total blinks held, and which stream holds the most of them.
-static size_t summarize_streams(const std::vector<std::vector<BlinkEvent>>& streams, size_t& longest){
+size_t summarize_streams(const std::vector<std::vector<BlinkEvent>>& streams, size_t& longest){
     longest = 0;
     size_t events = 0;
     for (size_t c = 0; c < streams.size(); c++){
@@ -362,13 +358,15 @@ BlinkReader::BlinkReader(
     std::vector<std::unique_ptr<EyeBlinkWatcher>>& watchers,
     std::vector<PeriodicInferenceCallback>& callbacks,
     const BlinkRecoveryConfig& config,
-    std::vector<double> thresholds
+    std::vector<double> thresholds,
+    WallClock* next_nudge
 )
     : m_env(env)
     , m_context(context)
     , m_watchers(watchers)
     , m_config(config)
-    , m_next_nudge(current_time() + config.keep_awake_interval)
+    , m_own_nudge(WallClock::min())
+    , m_next_nudge(next_nudge ? *next_nudge : m_own_nudge)
     , m_thresholds(std::move(thresholds))
     , m_threshold_stats(watchers.size())
     , m_newest_blink(watchers.size(), WallClock::min())
@@ -379,6 +377,9 @@ BlinkReader::BlinkReader(
 {
     if (m_thresholds.size() != watchers.size()){
         m_thresholds.assign(watchers.size(), -1);
+    }
+    if (m_next_nudge == WallClock::min()){
+        m_next_nudge = current_time() + config.keep_awake_interval;
     }
 }
 
@@ -443,12 +444,13 @@ void BlinkReader::log_new_blinks(){
 }
 
 
-//  prevent the screen from dimming with the right joystick
+//  Prevent the screen from dimming with the right joystick.
+//  Up is used because left and right zoom the camera in the secret base.
 void keep_awake_if_due(ProControllerContext& context, WallClock& next, Seconds interval){
     if (current_time() < next){
         return;
     }
-    pbf_move_right_joystick(context, {1.0, 0.0}, 80ms, 0ms);
+    pbf_move_right_joystick(context, {0.0, 1.0}, 80ms, 0ms);
     context.wait_for_all_requests();
     next = current_time() + interval;
 }

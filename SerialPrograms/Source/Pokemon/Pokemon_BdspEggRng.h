@@ -113,7 +113,7 @@ public:
     std::vector<BdspEggHit> scan(
         uint64_t min_advances, uint64_t max_advances,
         const std::function<bool(const BdspEggResult&)>& accept,
-        bool stop_at_first = false,
+        size_t max_hits = 0,    //  stop after this many, 0 for no limit
         Cancellable* cancellable = nullptr
     ) const;
 
@@ -139,7 +139,7 @@ public:
     std::vector<BdspEggPickupHit> scan(
         uint64_t min_advances, uint64_t max_advances,
         const std::function<bool(const BdspEggPickupResult&)>& accept,
-        bool stop_at_first = false,
+        size_t max_hits = 0,    //  stop after this many, 0 for no limit
         Cancellable* cancellable = nullptr
     ) const;
 

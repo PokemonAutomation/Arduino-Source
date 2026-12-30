@@ -92,6 +92,40 @@ EyeCaptureResult record_eye_templates(
     const EyeCaptureConfig& config = EyeCaptureConfig()
 );
 
+//  How to find a Pokemon's own eye and see it blink.
+//  The defaults are for Mesprit.
+struct PokemonEyeLook{
+    enum class Iris{
+        Yellow,
+        Red,
+    };
+    Iris iris = Iris::Yellow;
+
+    //  The part of the eye to match, in pixels at BDSP_TEMPLATE_REFERENCE_HEIGHT.
+    //  "left" and "up" are how far its corner is from the middle of the iris.
+    size_t left = 14;
+    size_t up = 14;
+    size_t width = 32;
+    size_t height = 24;
+
+    //  How far the match has to fall to count as a blink.
+    //  This must be more than swaying lowers it by, and less than a blink does.
+    double blink_threshold = 0.15;
+};
+
+//  The same for a Pokemon that sways too far for a fixed eye box, such as Mesprit.
+//  The eye is found in each frame by the color of its iris, which must be the only one in "search_box".
+//  Of the frames, the eye that looks the most like the others is kept.
+EyeCaptureResult record_swaying_eye(
+    Logger& logger,
+    VideoFeed& video,
+    CancellableScope& scope,
+    const std::string& label,
+    const ImageFloatBox& search_box,
+    const PokemonEyeLook& look,
+    const EyeCaptureConfig& config = EyeCaptureConfig()
+);
+
 
 }
 }
