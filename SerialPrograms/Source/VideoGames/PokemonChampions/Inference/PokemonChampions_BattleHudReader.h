@@ -49,14 +49,18 @@ bool is_slot_used(BattleSlot slot, BattleFormat format);
 const std::string& battle_slot_name(BattleSlot slot);
 
 
+struct BattleHp{
+    int current = 0;
+    int max = 0;
+};
+
 struct BattlePokemon{
     //  How much HP is left, from 0 to 1.
     double hp_ratio = 0;
 
-    //  The numbers under the HP bar. -1 if they can't be read.
-    //  The game only shows a percentage for the opponent. So `max_hp` is always 100 for them.
-    int hp = -1;
-    int max_hp = -1;
+    //  The numbers under the HP bar. Empty if they can't be read.
+    //  The game only shows a percentage for the opponent. So `max` is always 100 for them.
+    std::optional<BattleHp> hp;
 
     //  You are choosing what this Pokemon does.
     bool selecting = false;

@@ -42,8 +42,6 @@ constexpr double HP_BAR_TOP = 0.6012;
 constexpr double HP_BAR_BOTTOM = 0.6369;
 constexpr double HP_BAR_LEFT = 0.3626;  //  Where the bar ends at 0%, on the row `HP_BAR_TOP`.
 constexpr double HP_BAR_WIDTH = 0.5;
-//  The left edge isn't always exactly there. It can be this much further right.
-constexpr double HP_BAR_LEFT_MARGIN = 0.009;
 //  The bar is slanted: each row is this many pixels more to the left than the one above it.
 constexpr double HP_BAR_SLANT = 0.4;
 
@@ -51,8 +49,9 @@ constexpr double HP_BAR_SLANT = 0.4;
 //  capture card. Anything darker than this is too dark to tell its color.
 constexpr double MIN_PLATE_BRIGHTNESS = 60;
 
-//  How far the HP bar can be from the number below it.
-constexpr double MAX_HP_DIFFERENCE = 0.06;
+//  The number is only used if it agrees with the HP bar: "85/164" is 0.518, so the bar has to be between
+//  0.498 and 0.538. Otherwise a digit was misread. The test images differ by 0.0135 at most.
+constexpr double MAX_HP_DIFFERENCE = 0.02;
 
 //  The white pixels of the HP number are at least this bright. The game darkens the plates behind a
 //  dialog, so try the second one if the first one doesn't work.
@@ -163,7 +162,6 @@ double read_hp_ratio(const ImageViewRGB32& plate){
     const size_t top = (size_t)std::lround(HP_BAR_TOP * plate.height());
     const size_t bottom = (size_t)std::lround(HP_BAR_BOTTOM * plate.height());
     const size_t width = (size_t)std::lround(HP_BAR_WIDTH * plate.width());
-    const size_t left_margin = (size_t)std::lround(HP_BAR_LEFT_MARGIN * plate.width());
 
     std::vector<double> ends;
     for (size_t row = top; row < bottom; row++){
@@ -171,13 +169,6 @@ double read_hp_ratio(const ImageViewRGB32& plate){
         const size_t begin = (size_t)std::lround(HP_BAR_LEFT * plate.width() - shift);
         const size_t end = begin + width;
         size_t x = begin;
-        while (x < begin + left_margin && !is_hp_bar_color(Color(plate.pixel(x, row)))){
-            x++;
-        }
-        if (x == begin + left_margin){
-            ends.emplace_back(0);
-            continue;
-        }
         while (x < end && is_hp_bar_color(Color(plate.pixel(x, row)))){
             x++;
         }
@@ -189,12 +180,12 @@ double read_hp_ratio(const ImageViewRGB32& plate){
 
 
 //  Read a number that is made of these characters. `padding`: the space to leave around them for the OCR.
-int read_hp_number(
+std::optional<int> read_hp_number(
     Logger& logger, size_t padding,
     const std::map<size_t, Kernels::Waterfill::WaterfillObject>& characters
 ){
     if (characters.empty()){
-        return -1;
+        return std::nullopt;
     }
 
     const Kernels::Waterfill::WaterfillObject& first = characters.begin()->second;
@@ -214,22 +205,22 @@ int read_hp_number(
     text.fill(0xffffffff);
     for (const auto& item : characters){
         const Kernels::Waterfill::WaterfillObject& object = item.second;
-        const PackedBinaryMatrix matrix(object.packed_matrix());
-        for (size_t y = 0; y < matrix.height(); y++){
-            for (size_t x = 0; x < matrix.width(); x++){
-                if (matrix.get(x, y)){
-                    text.pixel(object.min_x - min_x + x + padding, object.min_y - min_y + y + padding) = 0xff000000;
-                }
-            }
-        }
+        filter_by_mask(
+            object.packed_matrix(),
+            text, object.min_x - min_x + padding, object.min_y - min_y + padding,
+            COLOR_BLACK, false
+        );
     }
-    return OCR::read_number(logger, text);
+    const int number = OCR::read_number(logger, text);
+    if (number < 0){
+        return std::nullopt;
+    }
+    return number;
 }
 
 //  Read the text under the HP bar: "120/183" for you, "66%" for the opponent.
-void read_hp_text(
-    Logger& logger, const ImageViewRGB32& plate, bool own, uint32_t min_color,
-    int& hp, int& max_hp
+std::optional<BattleHp> read_hp_text(
+    Logger& logger, const ImageViewRGB32& plate, bool own, uint32_t min_color
 ){
     using namespace Kernels::Waterfill;
 
@@ -257,12 +248,12 @@ void read_hp_text(
     }
 
     const size_t padding = (size_t)std::lround(0.23 * image.height());
-    hp = read_hp_number(logger, padding, big_digits);
-    if (!own){
-        max_hp = 100;
-        return;
+    const std::optional<int> current = read_hp_number(logger, padding, big_digits);
+    const std::optional<int> max = own ? read_hp_number(logger, padding, small_digits) : 100;
+    if (!current || !max || *max == 0 || *current > *max){
+        return std::nullopt;
     }
-    max_hp = read_hp_number(logger, padding, small_digits);
+    return BattleHp{*current, *max};
 }
 
 }
@@ -285,8 +276,8 @@ const std::string& battle_slot_name(BattleSlot slot){
 
 std::string BattlePokemon::to_str() const{
     std::string str;
-    if (hp >= 0){
-        str += std::format("{}/{} ", hp, max_hp);
+    if (hp){
+        str += std::format("{}/{} ", hp->current, hp->max);
     }
     str += std::format("({:.0f}%)", hp_ratio * 100);
     if (selecting){
@@ -351,25 +342,24 @@ std::optional<BattlePokemon> read_battle_pokemon(
 
     //  The number is exact, but it can be misread. So it has to agree with the bar.
     pokemon.hp_ratio = read_hp_ratio(plate);
-    int hp = -1;
-    int max_hp = -1;
     for (uint32_t min_color : MIN_HP_TEXT_COLORS){
-        read_hp_text(logger, plate, own, min_color, hp, max_hp);
-        if (hp >= 0 && max_hp > 0 && hp <= max_hp){
-            const double ratio = (double)hp / max_hp;
-            if (std::abs(ratio - pokemon.hp_ratio) <= MAX_HP_DIFFERENCE){
-                pokemon.hp = hp;
-                pokemon.max_hp = max_hp;
-                pokemon.hp_ratio = ratio;
-                break;
-            }
+        const std::optional<BattleHp> hp = read_hp_text(logger, plate, own, min_color);
+        if (!hp){
+            continue;
         }
-    }
-    if (pokemon.hp < 0){
+        const double ratio = (double)hp->current / hp->max;
+        if (std::abs(ratio - pokemon.hp_ratio) <= MAX_HP_DIFFERENCE){
+            pokemon.hp = hp;
+            pokemon.hp_ratio = ratio;
+            break;
+        }
         logger.log(
-            std::format("The HP number ({}/{}) doesn't agree with the HP bar ({:.2f}).", hp, max_hp, pokemon.hp_ratio),
+            std::format("The HP number ({}/{}) doesn't agree with the HP bar ({:.3f}).", hp->current, hp->max, pokemon.hp_ratio),
             LogLevel::Warning
         );
+    }
+    if (!pokemon.hp){
+        logger.log("Unable to read the HP number.", LogLevel::Warning);
     }
 
     logger.log(battle_slot_name(slot) + ": " + pokemon.to_str());
