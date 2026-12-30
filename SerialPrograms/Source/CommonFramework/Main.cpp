@@ -4,6 +4,7 @@
 #include <iostream>
 #include <optional>
 #include <QApplication>
+#include <QSurfaceFormat>
 #include "Common/Cpp/Logging/LastLogTracker.h"
 #include "Common/Cpp/Logging/FileLogger.h"
 #include "Common/Cpp/Logging/GlobalLogger.h"
@@ -172,6 +173,19 @@ std::optional<uint16_t> parse_mcp_port(const std::string& port_text){
 
 int run_program(int argc, char *argv[]){
 //    qputenv("QT_RHI_BACKEND", "opengl");
+
+    //  TEST BRANCH, not for merge: turn vsync off for every window, so the QRhi
+    //  backing store presents without waiting for a refresh. QBackingStoreRhiSupport
+    //  reads QWindow::requestedFormat().swapInterval() when it creates a window's
+    //  swapchain (verified in Qt 6.10's libQtGui), and a QWidget top-level window's
+    //  requested format starts as QSurfaceFormat::defaultFormat(), so this has to
+    //  run before the QApplication is constructed. If the popped-out video returns
+    //  to its full frame rate with this, the drop is vsync pacing, not work.
+    {
+        QSurfaceFormat format = QSurfaceFormat::defaultFormat();
+        format.setSwapInterval(0);
+        QSurfaceFormat::setDefaultFormat(format);
+    }
 
 #if defined(__APPLE__)
     Filesystem::set_startup_profile(argc, argv);
