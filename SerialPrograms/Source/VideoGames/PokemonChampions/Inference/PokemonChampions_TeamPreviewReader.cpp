@@ -31,6 +31,10 @@ constexpr double SLOT_PITCH = 126. / 1080;
 constexpr double MAX_ALPHA = 0.20;
 constexpr double ALPHA_SPREAD = 0.05;
 
+//  A screen with fewer readable sprites than this isn't the team preview. Don't require all the slots:
+//  a team can have as few as 3 Pokemon in singles (4 in doubles), and a sprite can be unreadable.
+constexpr size_t MIN_READ_SPRITES = 3;
+
 }
 
 
@@ -85,7 +89,8 @@ std::optional<TeamPreview> read_team_preview(Logger& logger, const ImageViewRGB3
     }
     preview.opponent_team = read_opponent_team(logger, screen);
     const std::array<std::string, TEAM_PREVIEW_SLOTS>& team = preview.opponent_team;
-    if (std::count(team.begin(), team.end(), "") > (std::ptrdiff_t)TEAM_PREVIEW_SLOTS / 2){
+    const size_t empty_slots = std::count(team.begin(), team.end(), "");
+    if (TEAM_PREVIEW_SLOTS - empty_slots < MIN_READ_SPRITES){
         return std::nullopt;
     }
     return preview;
