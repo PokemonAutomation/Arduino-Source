@@ -400,7 +400,7 @@ bool WildRng::reach_target(
             [&](const BdspWildResult& result){
                 return wanted(attempt.filters, attempt.area, attempt.species, result);
             },
-            false, &context
+            MAX_TARGET_MATCHES, &context
         );
         return hit_advances(hits);
     };

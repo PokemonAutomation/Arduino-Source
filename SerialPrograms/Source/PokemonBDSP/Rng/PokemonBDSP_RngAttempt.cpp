@@ -120,7 +120,7 @@ TargetSearch static_target_search(
         std::vector<BdspRngHit> hits = searcher.scan(
             from, to,
             [&](const BdspPokemonResult& result){ return bdsp_filter_wants(filters, result); },
-            false, &scope
+            MAX_TARGET_MATCHES, &scope
         );
         return hit_advances(hits);
     };

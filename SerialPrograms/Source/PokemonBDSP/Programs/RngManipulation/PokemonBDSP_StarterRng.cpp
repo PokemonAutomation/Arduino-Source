@@ -203,7 +203,7 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
     std::vector<BdspRngHit> hits = searcher.scan(
         soonest, furthest,
         [&filters](const BdspPokemonResult& result){ return bdsp_filter_wants(filters, result); },
-        true, &context
+        1, &context
     );
     if (hits.empty()){
         skip.failure_reason = "no target within " + tostr_fixed(max_skip_minutes, 1)

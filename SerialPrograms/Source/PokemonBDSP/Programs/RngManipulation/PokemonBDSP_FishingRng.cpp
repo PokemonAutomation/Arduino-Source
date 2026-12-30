@@ -318,36 +318,33 @@ bool FishingRng::reach_rod_target(
             state, fishing_reel_template(bdsp_rng_stats(), attempt.reel_species), 0,
             attempt.lead.synchronize_nature
         );
-        std::vector<BdspRngHit> reel_hits = reel.scan(
-            from + window.low, to + window.high, reel_wanted, false, &context
-        );
-        if (reel_hits.empty()){
-            return ret;
-        }
+        //  Search in sections, so only one section's reel-in advances are kept at a time.
+        for (uint64_t start = from; start <= to; start += 1000000){
+            uint64_t end = std::min<uint64_t>(start + 999999, to);
+            std::vector<BdspRngHit> reel_hits = reel.scan(
+                start + window.low, end + window.high, reel_wanted, 0, &context
+            );
 
-        Xorshift128 rng(state);
-        rng.advance(from);
-        size_t index = 0;
-        for (uint64_t advance = from; advance <= to; advance++, rng.next()){
-            if ((advance - from) % 65536 == 0){
-                context.throw_if_cancelled();
-            }
-            while (index < reel_hits.size() && reel_hits[index].advances < advance + window.low){
-                index++;
-            }
-            if (index >= reel_hits.size()){
-                break;
-            }
-            if (reel_hits[index].advances > advance + window.high){
-                continue;
-            }
-            if (!rod_wanted(bdsp_roll_fishing_rod(rng, attempt.area.type))){
-                continue;
-            }
-            ret.emplace_back(advance);
-            //  Plenty to choose from.
-            if (ret.size() >= 100000){
-                break;
+            Xorshift128 rng(state);
+            rng.advance(start);
+            size_t index = 0;
+            for (uint64_t advance = start; advance <= end; advance++, rng.next()){
+                while (index < reel_hits.size() && reel_hits[index].advances < advance + window.low){
+                    index++;
+                }
+                if (index >= reel_hits.size()){
+                    break;
+                }
+                if (reel_hits[index].advances > advance + window.high){
+                    continue;
+                }
+                if (!rod_wanted(bdsp_roll_fishing_rod(rng, attempt.area.type))){
+                    continue;
+                }
+                ret.emplace_back(advance);
+                if (ret.size() >= MAX_TARGET_MATCHES){
+                    return ret;
+                }
             }
         }
         return ret;
@@ -365,7 +362,7 @@ bool FishingRng::reach_rod_target(
             attempt.lead.synchronize_nature
         );
         std::vector<BdspRngHit> hits = reel.scan(
-            target_advance + window.low, target_advance + window.high, reel_wanted, true
+            target_advance + window.low, target_advance + window.high, reel_wanted, 1
         );
         if (hits.empty()){
             TARGET_DISPLAY.set_note("No reel-in target after this rod target.");

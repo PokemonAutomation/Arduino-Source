@@ -202,7 +202,7 @@ bool BdspEggSearcher::generate(uint64_t advances, BdspEggResult& egg) const{
 std::vector<BdspEggHit> BdspEggSearcher::scan(
     uint64_t min_advances, uint64_t max_advances,
     const std::function<bool(const BdspEggResult&)>& accept,
-    bool stop_at_first,
+    size_t max_hits,
     Cancellable* cancellable
 ) const{
     std::vector<BdspEggHit> hits;
@@ -222,7 +222,7 @@ std::vector<BdspEggHit> BdspEggSearcher::scan(
             continue;
         }
         hits.emplace_back(BdspEggHit{advances, rng.state(), egg});
-        if (stop_at_first){
+        if (max_hits != 0 && hits.size() >= max_hits){
             return hits;
         }
     }
@@ -246,7 +246,7 @@ BdspEggPickupResult BdspEggPickupSearcher::generate(uint64_t advances) const{
 std::vector<BdspEggPickupHit> BdspEggPickupSearcher::scan(
     uint64_t min_advances, uint64_t max_advances,
     const std::function<bool(const BdspEggPickupResult&)>& accept,
-    bool stop_at_first,
+    size_t max_hits,
     Cancellable* cancellable
 ) const{
     std::vector<BdspEggPickupHit> hits;
@@ -266,7 +266,7 @@ std::vector<BdspEggPickupHit> BdspEggPickupSearcher::scan(
             continue;
         }
         hits.emplace_back(BdspEggPickupHit{advances, rng.state(), result});
-        if (stop_at_first){
+        if (max_hits != 0 && hits.size() >= max_hits){
             return hits;
         }
     }

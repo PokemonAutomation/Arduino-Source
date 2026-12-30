@@ -63,6 +63,11 @@ using TargetSearch = std::function<std::vector<uint64_t>(
     const Pokemon::Xorshift128State& state, uint64_t from, uint64_t to
 )>;
 
+//  A search can stop after this many matches.
+//  The soonest one a press can reach is well within them.
+//  Without a limit, a filter that nearly everything passes can use gigabytes of memory.
+const size_t MAX_TARGET_MATCHES = 100000;
+
 
 class TargetAdvancer{
 public:

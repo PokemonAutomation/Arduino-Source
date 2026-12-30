@@ -465,7 +465,7 @@ bool EggRng::take_egg_step(
         std::vector<BdspEggHit> hits = searcher.scan(
             from, to,
             [&](const BdspEggResult& egg){ return possible_target_match(attempt.filters, egg); },
-            false, &context
+            MAX_TARGET_MATCHES, &context
         );
         return hit_advances(hits);
     };
@@ -554,7 +554,7 @@ bool EggRng::pick_up_egg(
                 bdsp_apply_egg_pickup(egg, pickup);
                 return bdsp_filter_wants(attempt.filters, egg.pokemon);
             },
-            false, &context
+            MAX_TARGET_MATCHES, &context
         );
         return hit_advances(hits);
     };
