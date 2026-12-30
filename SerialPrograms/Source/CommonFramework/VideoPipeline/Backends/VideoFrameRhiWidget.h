@@ -109,6 +109,12 @@ private:
     //  When the capture thread last handed a frame over, in steady microseconds.
     std::atomic<uint64_t> m_handed_off_us{0};
     uint64_t m_last_render_end_us = 0;
+    //  Frames that arrived while another frame had not been rendered yet, and
+    //  were therefore overwritten. Every one of these is a dropped display frame.
+    std::atomic<uint32_t> m_overwritten{0};
+    uint32_t m_overwritten_reported = 0;
+    WallClock m_last_overwrite_report;
+    bool m_logged_swap_interval = false;
 
     LifetimeSanitizer m_sanitizer;
 };

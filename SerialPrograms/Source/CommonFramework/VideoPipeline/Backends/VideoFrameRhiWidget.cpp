@@ -141,6 +141,9 @@ void VideoFrameRhiWidget::set_frame(std::shared_ptr<const VideoFrame> frame){
     auto scope_check = m_sanitizer.check_scope();
     {
         std::lock_guard<Mutex> lg(m_lock);
+        if (m_pending){
+            m_overwritten.fetch_add(1, std::memory_order_relaxed);
+        }
         m_pending = std::move(frame);
     }
     m_handed_off_us.store(now_us(), std::memory_order_release);
@@ -171,6 +174,13 @@ void VideoFrameRhiWidget::releaseResources(){
 }
 
 void VideoFrameRhiWidget::initialize(QRhiCommandBuffer*){
+    if (!m_logged_swap_interval && window()){
+        m_logged_swap_interval = true;
+        const QSurfaceFormat format = window()->requestedFormat();
+        global_logger_tagged().log(
+            "VideoFrameRhiWidget: the window's requested swap interval = " + std::to_string(format.swapInterval())
+        );
+    }
     if (m_rhi != rhi()){
         releaseResources();
         m_rhi = rhi();
@@ -462,6 +472,16 @@ void VideoFrameRhiWidget::render(QRhiCommandBuffer* cb){
         m_stats_interval.report_data(logger, (uint32_t)(t3 - m_last_render_end_us));
     }
     m_last_render_end_us = t3;
+
+    const WallClock now = current_time();
+    if (m_last_overwrite_report + std::chrono::milliseconds(2000) <= now){
+        const uint32_t overwritten = m_overwritten.exchange(0, std::memory_order_relaxed);
+        global_logger_tagged().log(
+            "VideoFrameRhiWidget: frames overwritten before rendered in the last 2 s = "
+                + std::to_string(overwritten)
+        );
+        m_last_overwrite_report = now;
+    }
 }
 
 
