@@ -9,6 +9,7 @@
 #if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
 
 #include <string.h>
+#include <chrono>
 #include <QFile>
 #include <rhi/qrhi.h>
 #if defined(__linux__) && QT_CONFIG(vulkan) && __has_include(<vulkan/vulkan.h>)
@@ -72,6 +73,13 @@ bool use_vulkan(){
 }
 #endif
 
+//  Monotonic microseconds, for the diagnostics only.
+uint64_t now_us(){
+    return (uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()
+    ).count();
+}
+
 QShader load_shader(const char* path){
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)){
@@ -112,6 +120,10 @@ VideoFrameRhiWidget::~VideoFrameRhiWidget() = default;
 VideoFrameRhiWidget::VideoFrameRhiWidget(QWidget* parent)
     : QRhiWidget(parent)
     , m_update_queued(false)
+    , m_stats_render("VideoFrameRhiWidget::render()", "ms", 1000, std::chrono::milliseconds(2000))
+    , m_stats_upload("VideoFrameRhiWidget::upload_frame()", "ms", 1000, std::chrono::milliseconds(2000))
+    , m_stats_latency("VideoFrameRhiWidget: capture to display", "ms", 1000, std::chrono::milliseconds(2000))
+    , m_stats_interval("VideoFrameRhiWidget::render() interval", "ms", 1000, std::chrono::milliseconds(2000))
     , m_sanitizer("VideoFrameRhiWidget")
 {
     this->setMinimumSize(80, 45);
@@ -131,6 +143,7 @@ void VideoFrameRhiWidget::set_frame(std::shared_ptr<const VideoFrame> frame){
         std::lock_guard<Mutex> lg(m_lock);
         m_pending = std::move(frame);
     }
+    m_handed_off_us.store(now_us(), std::memory_order_release);
     if (m_update_queued.exchange(true, std::memory_order_acq_rel)){
         return;
     }
@@ -399,6 +412,7 @@ bool VideoFrameRhiWidget::upload_plane(
 }
 
 void VideoFrameRhiWidget::render(QRhiCommandBuffer* cb){
+    const uint64_t t0 = now_us();
     if (!m_pipeline){
         return;
     }
@@ -408,7 +422,9 @@ void VideoFrameRhiWidget::render(QRhiCommandBuffer* cb){
         updates->uploadStaticBuffer(m_vertices.get(), VERTICES);
         m_vertices_uploaded = true;
     }
+    const uint64_t t1 = now_us();
     const bool new_frame = upload_frame(updates);
+    const uint64_t t2 = now_us();
 
     Uniforms uniforms{};
     memcpy(uniforms.mvp, m_rhi->clipSpaceCorrMatrix().constData(), sizeof(uniforms.mvp));
@@ -431,9 +447,21 @@ void VideoFrameRhiWidget::render(QRhiCommandBuffer* cb){
     }
     cb->endPass();
 
+    const uint64_t t3 = now_us();
+    Logger& logger = global_logger_tagged();
     if (new_frame){
+        const uint64_t handed = m_handed_off_us.load(std::memory_order_acquire);
+        if (handed != 0){
+            m_stats_latency.report_data(logger, (uint32_t)(t3 - handed));
+        }
         on_frame_rendered();
     }
+    m_stats_render.report_data(logger, (uint32_t)(t3 - t0));
+    m_stats_upload.report_data(logger, (uint32_t)(t2 - t1));
+    if (m_last_render_end_us != 0){
+        m_stats_interval.report_data(logger, (uint32_t)(t3 - m_last_render_end_us));
+    }
+    m_last_render_end_us = t3;
 }
 
 

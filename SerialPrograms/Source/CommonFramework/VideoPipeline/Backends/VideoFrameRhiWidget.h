@@ -20,6 +20,7 @@
 #include <QRhiWidget>
 #include "Common/Cpp/LifetimeSanitizer.h"
 #include "Common/Cpp/Concurrency/Mutex.h"
+#include "CommonFramework/Tools/StatAccumulator.h"
 #include "CommonFramework/VideoPipeline/VideoFrame.h"
 #include "VideoFrameRhiUniforms.h"
 
@@ -97,6 +98,17 @@ private:
 
     bool m_logged_fallback = false;
     bool m_logged_pipeline_failure = false;
+
+    //  Diagnostics: where the GUI thread's per-frame time goes, so a display
+    //  FPS drop can be told apart from a render() that is simply slow. The
+    //  interval is between render() calls, however they are triggered.
+    PeriodicStatsReporterI32 m_stats_render;
+    PeriodicStatsReporterI32 m_stats_upload;
+    PeriodicStatsReporterI32 m_stats_latency;
+    PeriodicStatsReporterI32 m_stats_interval;
+    //  When the capture thread last handed a frame over, in steady microseconds.
+    std::atomic<uint64_t> m_handed_off_us{0};
+    uint64_t m_last_render_end_us = 0;
 
     LifetimeSanitizer m_sanitizer;
 };
