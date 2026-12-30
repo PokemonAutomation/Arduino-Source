@@ -12,12 +12,14 @@
 #define PokemonAutomation_PokemonChampions_BattleHudReader_H
 
 #include <array>
+#include <optional>
 #include <string>
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "PokemonChampions_BattleFormatReader.h"
 
 namespace PokemonAutomation{
 
+class Logger;
 class ImageViewRGB32;
 class UnitTestDatabase;
 class VideoOverlaySet;
@@ -47,6 +49,23 @@ bool is_slot_used(BattleSlot slot, BattleFormat format);
 const std::string& battle_slot_name(BattleSlot slot);
 
 
+struct BattlePokemon{
+    //  How much HP is left, from 0 to 1.
+    double hp_ratio = 0;
+
+    //  The numbers under the HP bar. -1 if they can't be read.
+    //  The game only shows a percentage for the opponent. So `max_hp` is always 100 for them.
+    int hp = -1;
+    int max_hp = -1;
+
+    //  You are choosing what this Pokemon does.
+    bool selecting = false;
+
+    //  One line for the logs, e.g. "120/183 (66%), selecting".
+    std::string to_str() const;
+};
+
+
 ImageFloatBox battle_plate_box(BattleSlot slot);
 
 //  Is the plate of this Pokemon on the screen?
@@ -55,6 +74,16 @@ bool detect_battle_plate(const ImageViewRGB32& screen, BattleSlot slot);
 //  Is it your turn to choose what a Pokemon does? This looks for the lime ring on its plate, which is there
 //  even while the menu is still moving in.
 bool detect_battle_menu(const ImageViewRGB32& screen);
+
+//  Returns nothing if the plate isn't on the screen.
+std::optional<BattlePokemon> read_battle_pokemon(
+    Logger& logger,
+    const ImageViewRGB32& screen, BattleSlot slot
+);
+
+//  Only read how much of the HP bar is left, from 0 to 1. This is fast enough for every frame.
+//  Returns nothing if the plate isn't on the screen.
+std::optional<double> read_battle_hp_ratio(const ImageViewRGB32& screen, BattleSlot slot);
 
 void make_battle_hud_overlays(VideoOverlaySet& items, BattleFormat format = BattleFormat::UNKNOWN);
 

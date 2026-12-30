@@ -4,12 +4,24 @@
  *
  */
 
+#include <algorithm>
+#include <cmath>
+#include <format>
+#include <map>
+#include <memory>
+#include <utility>
+#include <vector>
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/ImageTools/ImageStats.h"
+#include "CommonFramework/ImageTypes/BinaryImage.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
+#include "CommonFramework/Logging/Logger.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
+#include "CommonTools/Images/BinaryImage_FilterRgb32.h"
 #include "CommonTools/Images/SolidColorTest.h"
+#include "CommonTools/OCR/OCR_NumberReader.h"
+#include "Kernels/Waterfill/Kernels_Waterfill_Session.h"
 #include "Tests/ImageUnitTest.h"
 #include "PokemonChampions_BattleHudReader.h"
 
@@ -19,9 +31,32 @@ namespace PokemonChampions{
 
 namespace{
 
+//  All the plates have the same layout. These boxes are relative to the plate.
+const ImageFloatBox HP_NUMBER_BOX(0.4392, 0.5952, 0.4617, 0.3095);
+
+//  Where the digits after the "/" start in `HP_NUMBER_BOX`.
+constexpr double MAX_HP_START = 0.612;
+
+//  The top edge of the HP bar, above the number. It is relative to the plate too.
+constexpr double HP_BAR_TOP = 0.6012;
+constexpr double HP_BAR_BOTTOM = 0.6369;
+constexpr double HP_BAR_LEFT = 0.3626;  //  Where the bar ends at 0%, on the row `HP_BAR_TOP`.
+constexpr double HP_BAR_WIDTH = 0.5;
+//  The left edge isn't always exactly there. It can be this much further right.
+constexpr double HP_BAR_LEFT_MARGIN = 0.009;
+//  The bar is slanted: each row is this many pixels more to the left than the one above it.
+constexpr double HP_BAR_SLANT = 0.4;
+
 //  The sum of red, green and blue of a plate is at least around 120, even behind a dialog on a dark
 //  capture card. Anything darker than this is too dark to tell its color.
 constexpr double MIN_PLATE_BRIGHTNESS = 60;
+
+//  How far the HP bar can be from the number below it.
+constexpr double MAX_HP_DIFFERENCE = 0.06;
+
+//  The white pixels of the HP number are at least this bright. The game darkens the plates behind a
+//  dialog, so try the second one if the first one doesn't work.
+constexpr uint32_t MIN_HP_TEXT_COLORS[] = {0xffa0a0a0, 0xff5a5a5a};
 
 
 ImageViewRGB32 extract_plate(const ImageViewRGB32& screen, BattleSlot slot){
@@ -116,6 +151,120 @@ PlateState detect_plate(const ImageViewRGB32& plate, bool own){
     return PlateState::NOT_FOUND;
 }
 
+
+bool is_hp_bar_color(Color color){
+    const int max = std::max({color.red(), color.green(), color.blue()});
+    const int min = std::min({color.red(), color.green(), color.blue()});
+    //  The bar is green, orange or red. What is left is dark gray.
+    return max > 90 && (max - min) * 20 > max * 9;
+}
+
+double read_hp_ratio(const ImageViewRGB32& plate){
+    const size_t top = (size_t)std::lround(HP_BAR_TOP * plate.height());
+    const size_t bottom = (size_t)std::lround(HP_BAR_BOTTOM * plate.height());
+    const size_t width = (size_t)std::lround(HP_BAR_WIDTH * plate.width());
+    const size_t left_margin = (size_t)std::lround(HP_BAR_LEFT_MARGIN * plate.width());
+
+    std::vector<double> ends;
+    for (size_t row = top; row < bottom; row++){
+        const double shift = HP_BAR_SLANT * (row - top);
+        const size_t begin = (size_t)std::lround(HP_BAR_LEFT * plate.width() - shift);
+        const size_t end = begin + width;
+        size_t x = begin;
+        while (x < begin + left_margin && !is_hp_bar_color(Color(plate.pixel(x, row)))){
+            x++;
+        }
+        if (x == begin + left_margin){
+            ends.emplace_back(0);
+            continue;
+        }
+        while (x < end && is_hp_bar_color(Color(plate.pixel(x, row)))){
+            x++;
+        }
+        ends.emplace_back((double)(x - begin) / width);
+    }
+    std::sort(ends.begin(), ends.end());
+    return std::min(ends[ends.size() / 2], 1.0);
+}
+
+
+//  Read a number that is made of these characters. `padding`: the space to leave around them for the OCR.
+int read_hp_number(
+    Logger& logger, size_t padding,
+    const std::map<size_t, Kernels::Waterfill::WaterfillObject>& characters
+){
+    if (characters.empty()){
+        return -1;
+    }
+
+    const Kernels::Waterfill::WaterfillObject& first = characters.begin()->second;
+    size_t min_x = first.min_x;
+    size_t max_x = first.max_x;
+    size_t min_y = first.min_y;
+    size_t max_y = first.max_y;
+    for (const auto& item : characters){
+        const Kernels::Waterfill::WaterfillObject& object = item.second;
+        min_x = std::min(min_x, object.min_x);
+        max_x = std::max(max_x, object.max_x);
+        min_y = std::min(min_y, object.min_y);
+        max_y = std::max(max_y, object.max_y);
+    }
+
+    ImageRGB32 text(max_x - min_x + 2 * padding, max_y - min_y + 2 * padding);
+    text.fill(0xffffffff);
+    for (const auto& item : characters){
+        const Kernels::Waterfill::WaterfillObject& object = item.second;
+        const PackedBinaryMatrix matrix(object.packed_matrix());
+        for (size_t y = 0; y < matrix.height(); y++){
+            for (size_t x = 0; x < matrix.width(); x++){
+                if (matrix.get(x, y)){
+                    text.pixel(object.min_x - min_x + x + padding, object.min_y - min_y + y + padding) = 0xff000000;
+                }
+            }
+        }
+    }
+    return OCR::read_number(logger, text);
+}
+
+//  Read the text under the HP bar: "120/183" for you, "66%" for the opponent.
+void read_hp_text(
+    Logger& logger, const ImageViewRGB32& plate, bool own, uint32_t min_color,
+    int& hp, int& max_hp
+){
+    using namespace Kernels::Waterfill;
+
+    const ImageViewRGB32 image = extract_box_reference(plate, HP_NUMBER_BOX);
+    PackedBinaryMatrix matrix = compress_rgb32_to_binary_range(image, min_color, 0xffffffff);
+
+    //  The current HP is in big digits. The rest is in small ones, lower than the big ones. There can
+    //  be bright things around the text.
+    std::map<size_t, WaterfillObject> big_digits;
+    std::map<size_t, WaterfillObject> small_digits;
+    {
+        std::unique_ptr<WaterfillSession> session = make_WaterfillSession(matrix);
+        auto iter = session->make_iterator((size_t)(0.00282 * image.width() * image.height()));
+        WaterfillObject object;
+        while (iter->find_next(object, true)){
+            const double height = (double)object.height() / image.height();
+            const double top = (double)object.min_y / image.height();
+            const double left = (double)object.min_x / image.width();
+            if (height > 0.490 && height < 0.663 && top > 0.202 && top < 0.394){
+                big_digits.emplace(object.min_x, std::move(object));
+            }else if (height > 0.279 && height < 0.433 && top > 0.452 && top < 0.625 && left > MAX_HP_START){
+                small_digits.emplace(object.min_x, std::move(object));
+            }
+        }
+    }
+
+    const size_t padding = (size_t)std::lround(0.23 * image.height());
+    hp = read_hp_number(logger, padding, big_digits);
+    if (!own){
+        max_hp = 100;
+        return;
+    }
+    max_hp = read_hp_number(logger, padding, small_digits);
+}
+
 }
 
 
@@ -131,6 +280,19 @@ const std::string& battle_slot_name(BattleSlot slot){
         "Opponent's right Pokemon",
     };
     return NAMES[(size_t)slot];
+}
+
+
+std::string BattlePokemon::to_str() const{
+    std::string str;
+    if (hp >= 0){
+        str += std::format("{}/{} ", hp, max_hp);
+    }
+    str += std::format("({:.0f}%)", hp_ratio * 100);
+    if (selecting){
+        str += ", selecting";
+    }
+    return str;
 }
 
 
@@ -157,6 +319,61 @@ bool detect_battle_menu(const ImageViewRGB32& screen){
     }
     return detect_plate(extract_plate(screen, BattleSlot::OWN_LEFT), true) == PlateState::SELECTING ||
         detect_plate(extract_plate(screen, BattleSlot::OWN_RIGHT), true) == PlateState::SELECTING;
+}
+
+std::optional<double> read_battle_hp_ratio(const ImageViewRGB32& screen, BattleSlot slot){
+    if (!screen){
+        return std::nullopt;
+    }
+    const ImageViewRGB32 plate = extract_plate(screen, slot);
+    if (detect_plate(plate, is_own_slot(slot)) == PlateState::NOT_FOUND){
+        return std::nullopt;
+    }
+    return read_hp_ratio(plate);
+}
+
+std::optional<BattlePokemon> read_battle_pokemon(
+    Logger& logger,
+    const ImageViewRGB32& screen, BattleSlot slot
+){
+    if (!screen){
+        return std::nullopt;
+    }
+    const bool own = is_own_slot(slot);
+    const ImageViewRGB32 plate = extract_plate(screen, slot);
+    const PlateState state = detect_plate(plate, own);
+    if (state == PlateState::NOT_FOUND){
+        return std::nullopt;
+    }
+
+    BattlePokemon pokemon;
+    pokemon.selecting = state == PlateState::SELECTING;
+
+    //  The number is exact, but it can be misread. So it has to agree with the bar.
+    pokemon.hp_ratio = read_hp_ratio(plate);
+    int hp = -1;
+    int max_hp = -1;
+    for (uint32_t min_color : MIN_HP_TEXT_COLORS){
+        read_hp_text(logger, plate, own, min_color, hp, max_hp);
+        if (hp >= 0 && max_hp > 0 && hp <= max_hp){
+            const double ratio = (double)hp / max_hp;
+            if (std::abs(ratio - pokemon.hp_ratio) <= MAX_HP_DIFFERENCE){
+                pokemon.hp = hp;
+                pokemon.max_hp = max_hp;
+                pokemon.hp_ratio = ratio;
+                break;
+            }
+        }
+    }
+    if (pokemon.hp < 0){
+        logger.log(
+            std::format("The HP number ({}/{}) doesn't agree with the HP bar ({:.2f}).", hp, max_hp, pokemon.hp_ratio),
+            LogLevel::Warning
+        );
+    }
+
+    logger.log(battle_slot_name(slot) + ": " + pokemon.to_str());
+    return pokemon;
 }
 
 void make_battle_hud_overlays(VideoOverlaySet& items, BattleFormat format){
@@ -199,6 +416,35 @@ private:
     const bool m_menu;
 };
 
+class Test_BattleHudReader : public ImageUnitTest{
+public:
+    //  `expected`: `BattlePokemon::to_str()` of each slot. Empty if its plate isn't on the screen.
+    Test_BattleHudReader(const std::string& image, std::array<std::string, 4> expected)
+        : ImageUnitTest("PokemonChampions::BattleHudReader - " + image, {image})
+        , m_expected(std::move(expected))
+    {
+        m_memory += PADDLE_OCR_SINGLE_LINE_MEMORY_ESTIMATE;
+    }
+
+private:
+    UnitTestResult run_on_images(
+        Logger& logger, CancellableScope&,
+        const std::vector<ImageRGB32>& images
+    ) const override{
+        for (BattleSlot slot : ALL_BATTLE_SLOTS){
+            const std::optional<BattlePokemon> pokemon = read_battle_pokemon(logger, images[0], slot);
+            const std::string received = pokemon ? pokemon->to_str() : "";
+            const std::string& expected = m_expected[(size_t)slot];
+            if (received != expected){
+                return battle_slot_name(slot) + ": expected \"" + expected + "\", received \"" + received + "\"";
+            }
+        }
+        return true;
+    }
+
+    std::array<std::string, 4> m_expected;
+};
+
 void add_tests_BattleHudReader(UnitTestDatabase& database){
     auto add = [&](const std::string& image, std::array<bool, 4> plates, bool menu){
         database.add<Test_BattlePlateDetector>("PokemonChampions/" + image, plates, menu);
@@ -231,6 +477,40 @@ void add_tests_BattleHudReader(UnitTestDatabase& database){
     add("Battle/Popup_English_2.png", {false, false, false, true}, false);
     add("TeamPreviewReader/RankedDoubles_1.png", {false, false, false, false}, false);
     add("TeamPreviewReader/RankedSingles_1.png", {false, false, false, false}, false);
+
+    auto add_hp = [&](const std::string& image, std::array<std::string, 4> expected){
+        database.add<Test_BattleHudReader>("PokemonChampions/Battle/" + image, std::move(expected));
+    };
+    add_hp("Doubles_1.png", {
+        "158/158 (100%), selecting", "197/197 (100%)",
+        "100/100 (100%)", "100/100 (100%)",
+    });
+    add_hp("Doubles_2.png", {"85/164 (52%)", "26/158 (16%)", "100/100 (100%)", "100/100 (100%)"});
+    add_hp("Doubles_3.png", {"", "0/198 (0%)", "", ""});
+    add_hp("Doubles_4.png", {
+        "164/164 (100%), selecting", "158/158 (100%)",
+        "100/100 (100%)", "100/100 (100%)",
+    });
+    add_hp("Doubles_5.png", {"", "0/197 (0%)", "", "13/100 (13%)"});
+    add_hp("Doubles_6.png", {"", "86/277 (31%)", "", ""});
+    add_hp("Doubles_7.png", {"90/227 (40%), selecting", "64/198 (32%)", "100/100 (100%)", "11/100 (11%)"});
+    add_hp("Doubles_8.png", {"158/158 (100%), selecting", "1/197 (1%)", "100/100 (100%)", "71/100 (71%)"});
+    add_hp("Doubles_10.png", {"197/197 (100%)", "113/277 (41%), selecting", "100/100 (100%)", "51/100 (51%)"});
+    add_hp("Singles_1.png", {"198/198 (100%), selecting", "", "", "100/100 (100%)"});
+    add_hp("Singles_2.png", {"36/198 (18%), selecting", "", "", "42/100 (42%)"});
+    add_hp("Singles_3.png", {"169/169 (100%), selecting", "", "", "15/100 (15%)"});
+    add_hp("Singles_4.png", {"", "", "", "0/100 (0%)"});
+    add_hp("Singles_5.png", {"131/198 (66%), selecting", "", "", "63/100 (63%)"});
+    add_hp("Singles_6.png", {"133/191 (70%), selecting", "", "", "28/100 (28%)"});
+    add_hp("Singles_7.png", {"168/182 (92%)", "", "", ""});
+    add_hp("Singles_9.png", {"", "", "", "36/100 (36%)"});
+    //  The HP is about to go down.
+    add_hp("Singles_10.png", {"", "", "", "69/100 (69%)"});
+    add_hp("Singles_11.png", {"", "", "", "15/100 (15%)"});
+    //  The plates are dark behind the dialog to forfeit.
+    add_hp("Dialog_English_1.png", {"181/181 (100%), selecting", "", "", "100/100 (100%)"});
+    add_hp("Text_English_3.png", {"0/198 (0%)", "", "", ""});
+    add_hp("Popup_English_2.png", {"", "", "", "19/100 (19%)"});
 }
 
 
