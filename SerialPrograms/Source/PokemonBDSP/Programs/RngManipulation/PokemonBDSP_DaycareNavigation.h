@@ -23,9 +23,8 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
-//  Facing the Day Care Lady at the counter, leave "count" party members (1 or 2) with her.
-//  The first party member is skipped.
-bool drop_off_parents(SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t count);
+//  Facing the Day Care Lady at the counter, leave the second party member with her.
+bool drop_off_parent(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
 //  Run left and right along the counter row until the repel runs out and its message appears.
 //  Returns false if no dialogue box appears.
@@ -37,9 +36,7 @@ bool close_repel_messages(SingleSwitchProgramEnvironment& env, ProControllerCont
 
 //  Exiting/entering the day care.
 //  These are false if the in/out transition never happened.
-bool line_up_and_exit_daycare(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t tries
-);
+bool line_up_and_exit_daycare(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 bool enter_daycare(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 bool walk_to_daycare_man(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
@@ -50,22 +47,6 @@ bool collect_egg(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     WallClock b_time = WallClock::min(), Milliseconds yes_after_b = Milliseconds(0)
 );
-
-//  Spin on the bike until the egg hatches.
-//  If the egg never hatches, returns false and sets a "failure" reason.
-bool hatch_egg(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    ShortcutDirection bike, Milliseconds timeout, std::string& failure
-);
-
-//  Go back inside after an egg hatches.
-bool return_to_daycare_counter(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context,
-    ShortcutDirection bike, std::string& failure
-);
-
-//  Pick up the second parent from the Day Care Lady.
-bool pick_up_parent(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
 //  Spin on the bike until the egg hatches, listening for the shiny sound.
 //  Returns true if it was heard, with "shiny_screenshot" set to the screen at that moment.

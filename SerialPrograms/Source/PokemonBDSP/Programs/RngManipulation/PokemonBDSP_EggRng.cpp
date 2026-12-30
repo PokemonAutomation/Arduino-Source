@@ -275,12 +275,13 @@ BdspDaycare EggRng::selected_daycare(Logger& logger) const{
     return daycare;
 }
 
-TargetAdvancerConfig EggRng::advancer_config(double lead_seconds) const{
+TargetAdvancerConfig EggRng::advancer_config() const{
     TargetAdvancerConfig config;
     config.humanoids = 0;
     //  The player and 1 or 2 NPCs inside the daycare.
     config.max_auto_humanoids = 3;
-    config.lead_seconds = lead_seconds;
+    //  From leaving the blinks to the press.
+    config.lead_seconds = 1.0;
     config.dex_scrolling = true;
     config.max_target_advances = DEX_SEARCH_ADVANCES;
     return config;
@@ -356,7 +357,7 @@ struct EggRng::Attempt{
 bool EggRng::find_state(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    if (!m_advancer.start_attempt(env, context, DAYCARE_EYE_BOX, advancer_config(1.0))){
+    if (!m_advancer.start_attempt(env, context, DAYCARE_EYE_BOX, advancer_config())){
         attempt.failure = m_advancer.failure();
         return false;
     }
@@ -393,7 +394,7 @@ bool EggRng::wait_for_press(
 bool EggRng::prepare_egg_step(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt
 ){
-    env.log_info("Using the Super Repel and leaving the parents.", COLOR_BLUE);
+    env.log_info("Using the Super Repel and leaving the second parent.", COLOR_BLUE);
     pbf_press_dpad(context, DPAD_UP, 160ms, 300ms);
     pbf_press_dpad(context, DPAD_DOWN, 160ms, 300ms);
     //  Super Repel must be at the top.
@@ -407,8 +408,8 @@ bool EggRng::prepare_egg_step(
     for (size_t c = 0; c < 21; c++){
         pbf_press_dpad(context, c % 2 == 0 ? DPAD_UP : DPAD_DOWN, 300ms, 300ms);
     }
-    if (!drop_off_parents(env, context, 1)){
-        attempt.failure = "could not leave the parents at the Day Care";
+    if (!drop_off_parent(env, context)){
+        attempt.failure = "could not leave the second parent at the Day Care";
         return false;
     }
 
@@ -446,8 +447,6 @@ bool EggRng::take_egg_step(
         return false;
     }
 
-    //  1 second from leaving the blinks to the press.
-    TargetAdvancerConfig config = advancer_config(1.0);
     //  The egg check 2 advances after the press (not based on number of NPCs present).
     TargetSearch search = [&](const Xorshift128State& state, uint64_t from, uint64_t to){
         BdspEggSearcher searcher(state, attempt.daycare, attempt.tsv);
@@ -466,7 +465,7 @@ bool EggRng::take_egg_step(
         return egg_info(SPECIES.slug(), attempt.target, false);
     };
     if (!reach_and_hold(
-        env, context, m_advancer, config, 2, search,
+        env, context, m_advancer, advancer_config(), 2, search,
         TARGET_DISPLAY, STATE_DISPLAY, "Egg target", describe_target,
         "Taking the egg step"
     )){
@@ -477,7 +476,7 @@ bool EggRng::take_egg_step(
     if (!wait_for_press(env, context, attempt)){
         return false;
     }
-    //  Hold down over the B press so a step happens right away.
+    //  Hold right over the B press so a step happens right away.
     ssf_press_dpad(context, DPAD_RIGHT, 200ms, 500ms, 0ms);
     ssf_press_button(context, BUTTON_B, 0ms, 80ms, 0ms);
     pbf_wait(context, 800ms);
@@ -499,7 +498,7 @@ bool EggRng::pick_up_egg(
     attempt.pickup_aimed = pickup_matters(attempt.filters, attempt.target);
     if (!attempt.pickup_aimed){
         env.log_info("The pickup does not change whether the egg passes. Collecting it.", COLOR_BLUE);
-        if (!line_up_and_exit_daycare(env, context, 3)){
+        if (!line_up_and_exit_daycare(env, context)){
             attempt.failure = "could not walk out to the Day Care Man";
             return false;
         }
@@ -515,7 +514,7 @@ bool EggRng::pick_up_egg(
     //  Leave and come back in to make sure the player is lined up with the door.
     env.log_info("The pickup decides whether the egg passes. Leaving and coming back in to "
         "line up with the door.", COLOR_BLUE);
-    if (!line_up_and_exit_daycare(env, context, 3) || !enter_daycare(env, context)){
+    if (!line_up_and_exit_daycare(env, context) || !enter_daycare(env, context)){
         attempt.failure = "could not leave the Day Care and come back in";
         return false;
     }
@@ -528,8 +527,6 @@ bool EggRng::pick_up_egg(
         return false;
     }
 
-    //  1 second from leaving the blinks to the press.
-    TargetAdvancerConfig config = advancer_config(1.0);
     //  One tick from the pickup's B press to the door.
     //  Each tick advances once per character: 2 advances with 1 NPC, 3 with 2 NPCs.
     uint64_t inside = m_advancer.humanoids();
@@ -558,7 +555,7 @@ bool EggRng::pick_up_egg(
         return attempt.aimed;
     };
     if (!reach_and_hold(
-        env, context, m_advancer, config, span, search,
+        env, context, m_advancer, advancer_config(), span, search,
         TARGET_DISPLAY, STATE_DISPLAY, "Pickup target", describe_target,
         "Leaving for the pickup"
     )){

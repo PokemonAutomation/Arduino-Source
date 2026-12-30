@@ -79,7 +79,7 @@ private:
 
 
     Pokemon::BdspDaycare selected_daycare(Logger& logger) const;
-    TargetAdvancerConfig advancer_config(double lead_seconds) const;
+    TargetAdvancerConfig advancer_config() const;
 
     //  Watch the eye and find the state. The player must face the camera.
     bool find_state(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
@@ -91,7 +91,7 @@ private:
     );
 
     //  With the blinks up, stop watching them
-    //  and wait until just before the pickup's B press, when down starts being held.
+    //  and wait until just before the B press, when a direction starts being held.
     //  Returns false if that moment had already passed.
     bool wait_for_press(SingleSwitchProgramEnvironment& env, ProControllerContext& context, Attempt& attempt);
 

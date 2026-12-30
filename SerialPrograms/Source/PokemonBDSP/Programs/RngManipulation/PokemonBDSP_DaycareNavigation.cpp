@@ -61,7 +61,7 @@ static bool press_a_until_arrow(
 }
 
 
-bool drop_off_parents(SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t count){
+bool drop_off_parent(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     //  Watch for Yes/No dialogue. The box menu opens afterward.
     if (!press_a_until_arrow(env, context, YES_NO_BOX, 5)){
         env.log_warning("The Day Care Lady never asked to raise a Pokemon.");
@@ -72,23 +72,19 @@ bool drop_off_parents(SingleSwitchProgramEnvironment& env, ProControllerContext&
     pbf_press_button(context, BUTTON_A, 160ms, 1500ms);
     pbf_wait(context, 1500ms);
 
-    //  Select parents for dropoff.
+    //  Select the parent for dropoff.
     pbf_press_dpad(context, DPAD_LEFT, 160ms, 500ms);
-    for (size_t c = 0; c < count; c++){
-        pbf_press_dpad(context, DPAD_DOWN, 160ms, 500ms);
-        if (!press_a_until_arrow(env, context, {0.05, 0.10, 0.90, 0.85}, 2)){
-            env.log_warning(
-                "The options for parent " + std::to_string(c + 1) + " never came up."
-            );
-            pbf_mash_button(context, BUTTON_B, 5s);
-            return false;
-        }
-        pbf_press_button(context, BUTTON_A, 160ms, 800ms);
+    pbf_press_dpad(context, DPAD_DOWN, 160ms, 500ms);
+    if (!press_a_until_arrow(env, context, {0.05, 0.10, 0.90, 0.85}, 2)){
+        env.log_warning("The options for the parent never came up.");
+        pbf_mash_button(context, BUTTON_B, 5s);
+        return false;
     }
+    pbf_press_button(context, BUTTON_A, 160ms, 800ms);
 
-    //  Pay for leaving the parents.
+    //  Pay for leaving the parent.
     if (!press_a_until_arrow(env, context, YES_NO_BOX, 8)){
-        env.log_warning("The Day Care Lady never asked to confirm leaving the parents.");
+        env.log_warning("The Day Care Lady never asked to confirm leaving the parent.");
         pbf_mash_button(context, BUTTON_B, 5s);
         return false;
     }
@@ -159,10 +155,8 @@ static bool walk_through_door(
     return true;
 }
 
-bool line_up_and_exit_daycare(
-    SingleSwitchProgramEnvironment& env, ProControllerContext& context, size_t tries
-){
-    for (size_t c = 0; c < tries; c++){
+bool line_up_and_exit_daycare(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
+    for (size_t c = 0; c < 3; c++){
         if (c > 0){
             env.log_warning("Walking back up to the counter to line up again.");
             pbf_press_dpad(context, DPAD_UP, 5000ms, 300ms);
@@ -284,7 +278,9 @@ static bool get_on_bike(
     return false;
 }
 
-bool hatch_egg(
+//  Spin on the bike until the egg starts hatching.
+//  If it never does, returns false and sets a "failure" reason.
+static bool spin_until_hatching(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     ShortcutDirection bike, Milliseconds timeout, std::string& failure
 ){
@@ -344,7 +340,8 @@ bool hatch_egg(
 }
 
 
-bool return_to_daycare_counter(
+//  Go back inside after an egg hatches.
+static bool return_to_daycare_counter(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context,
     ShortcutDirection bike, std::string& failure
 ){
@@ -381,7 +378,8 @@ bool return_to_daycare_counter(
 }
 
 
-bool pick_up_parent(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
+//  Pick up the second parent from the Day Care Lady.
+static bool pick_up_parent(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
     if (!press_a_until_arrow(env, context, YES_NO_BOX, 5)){
         env.log_warning("The Day Care Lady never asked about taking a Pokemon back.");
         pbf_mash_button(context, BUTTON_B, 5s);
@@ -427,7 +425,7 @@ bool hatch_egg_listening_for_shiny(
         CancellableHolder<CancellableScope> scope(static_cast<CancellableScope&>(context));
         InferenceSession session(scope, env.console, callbacks);
         std::string failure;
-        if (!hatch_egg(env, context, bike, timeout, failure)){
+        if (!spin_until_hatching(env, context, bike, timeout, failure)){
             //  Stop instead of resetting, so the egg and the screen can be looked at.
             throw FatalProgramException(
                 ErrorReportMode::SEND_ERROR_REPORT,
@@ -436,7 +434,7 @@ bool hatch_egg_listening_for_shiny(
             );
         }
         //  The hatch has started, so this only finishes it.
-        hatch_egg(env.console, context, timeout);
+        hatch_egg(env.console, context);
     }catch (OperationFailedException& e){
         //  Stop instead of resetting, so the egg and the screen can be looked at.
         throw FatalProgramException(
