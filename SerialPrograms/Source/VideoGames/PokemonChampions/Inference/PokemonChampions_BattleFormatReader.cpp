@@ -87,7 +87,7 @@ private:
 };
 
 void add_tests_BattleFormatReader(UnitTestDatabase& database){
-    for (int i = 1; i <= 9; i++){
+    for (int i = 1; i <= 10; i++){
         database.add<Test_BattleFormatReader>(
             std::format("PokemonChampions/TeamPreviewReader/RankedSingles_{}.png", i),
             BattleFormat::SINGLES
@@ -97,6 +97,12 @@ void add_tests_BattleFormatReader(UnitTestDatabase& database){
         "PokemonChampions/TeamPreviewReader/RankedDoubles_1.png",
         BattleFormat::DOUBLES
     );
+    for (int i = 1; i <= 2; i++){
+        database.add<Test_BattleFormatReader>(
+            std::format("PokemonChampions/TeamPreviewReader/CompetitionDoubles_{}.png", i),
+            BattleFormat::DOUBLES
+        );
+    }
 }
 
 

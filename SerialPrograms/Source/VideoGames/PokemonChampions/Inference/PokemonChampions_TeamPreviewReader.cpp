@@ -157,6 +157,19 @@ void add_tests_TeamPreviewReader(UnitTestDatabase& database){
         "PokemonChampions/TeamPreviewReader/RankedSingles_9.png",
         std::array<std::string, TEAM_PREVIEW_SLOTS>{"latias", "grimmsnarl", "heracross", "blastoise", "goodra-hisui", "rotom-heat"}
     );
+    database.add<Test_TeamPreviewReader>(
+        "PokemonChampions/TeamPreviewReader/RankedSingles_10.png",
+        std::array<std::string, TEAM_PREVIEW_SLOTS>{"metagross", "lucario", "primarina", "hippowdon", "latios", "corviknight"}
+    );
+    //  Unlike ranked battles, competitions don't show the type matchups.
+    database.add<Test_TeamPreviewReader>(
+        "PokemonChampions/TeamPreviewReader/CompetitionDoubles_1.png",
+        std::array<std::string, TEAM_PREVIEW_SLOTS>{"gengar", "ditto", "staraptor", "kangaskhan", "garchomp", "gliscor"}
+    );
+    database.add<Test_TeamPreviewReader>(
+        "PokemonChampions/TeamPreviewReader/CompetitionDoubles_2.png",
+        std::array<std::string, TEAM_PREVIEW_SLOTS>{"pelipper", "tatsugiri-curly", "gengar", "archaludon", "rillaboom", "raichu"}
+    );
 }
 
 
