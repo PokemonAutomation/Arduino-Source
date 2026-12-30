@@ -7,21 +7,36 @@ File Properties shows the engine version under **Details → Product version**.
 
 ## Rebuilding the prebuilt DLL
 
-From an x64 Visual Studio developer prompt, use the extracted upstream
-Tesseract source and a CMake installation prefix containing static Release
-builds of Leptonica, libjpeg-turbo, libtiff, libpng, and zlib. Build those
-libraries with the static MSVC runtime (`/MT`). Enable JPEG, TIFF, PNG, and
-zlib in Leptonica. Its embedded bitmap fonts require both JPEG and TIFF
-support even when the application supplies decoded pixels.
+The normal SerialPrograms build uses the checked-in binaries. To rebuild them,
+extract the upstream Tesseract 5.5.6 source and open an x64 Visual Studio
+developer prompt with CMake 3.24 or newer and Ninja on PATH.
 
-Run these commands from the Arduino-Source root, substituting your source and
-dependency paths. The resulting DLL includes Tesseract and its dependencies.
+Run these commands from the Arduino-Source root, adjusting `TESSERACT_SOURCE_DIR`
+to your source path. Start with a fresh build directory if you previously set
+`CMAKE_PREFIX_PATH` or `Leptonica_DIR` there.
 
 ```bat
-cmake -S 3rdParty/TesseractPA -B build/tesseract-5.5.6 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TRY_COMPILE_CONFIGURATION=Release -DTESSERACT_SOURCE_DIR=C:/src/tesseract-5.5.6 -DCMAKE_PREFIX_PATH=C:/deps/leptonica
-cmake --build build/tesseract-5.5.6 --target tesseractPA
-copy /Y build\tesseract-5.5.6\tesseractPA.dll 3rdPartyBinaries\
-copy /Y build\tesseract-5.5.6\tesseractPA.lib 3rdPartyBinaries\
+cmake -S 3rdParty/TesseractPA -B build/tesseractPA -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TRY_COMPILE_CONFIGURATION=Release -DTESSERACT_SOURCE_DIR=C:/src/tesseract-5.5.6
+cmake --build build/tesseractPA --target tesseractPA
+```
+
+On the first build, CMake downloads SHA-256-verified source archives for
+Leptonica, libjpeg-turbo, libtiff, libpng, and zlib. It builds static Release
+libraries with the static MSVC runtime (`/MT`) and installs them inside the
+build directory. Tesseract checks Leptonica's TIFF support during configuration,
+so CMake configures Tesseract after that install. Subsequent builds reuse the
+dependencies.
+
+To use an existing static installation instead, add
+`-DCMAKE_PREFIX_PATH=C:/deps/leptonica` to the configure command. The prefix
+must include all five libraries. Leptonica's embedded bitmap fonts need JPEG
+and TIFF support even when the application supplies decoded pixels.
+
+To replace the prebuilt binaries, run the following commands.
+
+```bat
+copy /Y build\tesseractPA\tesseractPA.dll 3rdPartyBinaries\
+copy /Y build\tesseractPA\tesseractPA.lib 3rdPartyBinaries\
 ```
 
 The app loads its language files from `DownloadedResources/Tesseract/`.
