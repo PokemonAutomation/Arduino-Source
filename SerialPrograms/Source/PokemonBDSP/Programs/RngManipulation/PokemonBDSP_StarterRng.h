@@ -41,7 +41,6 @@ struct BdspSkipResult{
     bool success = false;
     Pokemon::Xorshift128State state;
     uint64_t target_advance = 0;
-    uint64_t buffer = 0;
     std::string failure_reason;
 };
 

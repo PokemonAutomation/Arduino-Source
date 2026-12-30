@@ -149,7 +149,7 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
     SingleSwitchProgramEnvironment& env, ProControllerContext& context
 ){
     BdspSkipResult skip;
-    const BdspRngTargetInfo& target_info = bdsp_rng_target_info(BdspRngTarget::Starter);
+    const BdspRngTargetInfo& target_info = bdsp_rng_target_info("starter");
 
     env.log_info("Starting in the bedroom.");
     pbf_press_button(context, BUTTON_A, 100ms, 2000ms); //  open dialogue box
@@ -225,7 +225,6 @@ BdspSkipResult StarterRng::skip_advances_from_bedroom(
         to_skip = 0;
     }
     double wait_seconds = to_skip * 60 / BDSP_SKIP_ADVANCES_PER_MINUTE;
-    skip.buffer = buffer;
 
     log_target(env.logger(), "Target", hit.advances, target);
     env.log_info("Skipping " + std::to_string((uint64_t)to_skip) + " advances ("
@@ -260,7 +259,6 @@ struct StarterRng::Attempt{
     BlinkRecovery recovery;
 
     double lead_seconds = 0;    //  the soonest a press can be, from leaving the blinks
-    StarterTimeline timeline;       //  with the correction applied
     TargetSelectionResult selection;
     //  False if the clock could not be confirmed just before the press.
     bool clock_trusted = true;
@@ -325,14 +323,8 @@ bool StarterRng::solve_lake_state(
 
 
 bool StarterRng::choose_target(SingleSwitchProgramEnvironment& env, Attempt& attempt){
-    const BdspRngTargetInfo& target_info = bdsp_rng_target_info(BdspRngTarget::Starter);
+    const BdspRngTargetInfo& target_info = bdsp_rng_target_info("starter");
     const BlinkRecovery& recovery = attempt.recovery;
-
-    NavigationTimings timings;
-    timings.ready_seconds = seconds_from_briefcase_to_starly_ready();
-    timings.move_seconds = seconds_to_move_to_starter(attempt.starter) + 0.25;  //  small buffer
-    timings.prompt_seconds = seconds_from_select_to_confirm();
-    timings.guard_seconds = 0.30;
 
     //  A press cannot be sooner than the walk to the pre-briefcase position takes
     attempt.lead_seconds = seconds_to_pre_briefcase() + 15;
@@ -340,13 +332,10 @@ bool StarterRng::choose_target(SingleSwitchProgramEnvironment& env, Attempt& att
         attempt.lead_seconds * recovery.clock.humanoids / recovery.clock.tick_seconds
     ) + 1;
 
-    attempt.timeline = StarterTimeline{};
-    attempt.timeline.advances_after_accept = (uint32_t)m_correction.apply(attempt.timeline.advances_after_accept);
-
     TargetSearchRequest search;
     search.state = recovery.state;
-    search.timeline = attempt.timeline;
-    search.timings = timings;
+    search.timeline.advances_after_accept = (uint32_t)m_correction.apply(search.timeline.advances_after_accept);
+    search.starter = attempt.starter;
     search.pokemon = target_info.pokemon;
     search.humanoids = recovery.clock.humanoids;
     search.tick_seconds = recovery.clock.tick_seconds;
@@ -355,7 +344,6 @@ bool StarterRng::choose_target(SingleSwitchProgramEnvironment& env, Attempt& att
     search.window_advances = (uint64_t)(
         max_wait_minutes * 60 * recovery.clock.humanoids / recovery.clock.tick_seconds
     );
-    search.max_schedules = 8;
     const BdspRngFilterSnapshot& filters = attempt.filters;
     search.wanted = [&filters](const BdspPokemonResult& result){ return bdsp_filter_wants(filters, result); };
 
@@ -468,7 +456,7 @@ BdspAttemptOutcome StarterRng::check_outcome(
 
     StaticAttempt result;
     result.base_state = attempt.recovery.state;
-    result.pokemon = bdsp_rng_target_info(BdspRngTarget::Starter).pokemon;
+    result.pokemon = bdsp_rng_target_info("starter").pokemon;
     result.target_advance = target_advance;
     result.target = target;
     //  The final presses are timed in seconds rather than ticks, so every advance counts.

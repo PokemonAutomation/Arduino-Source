@@ -90,15 +90,6 @@ bool issue_starter_sequence(
 //  Mash through the battle with the wild Starly and the talk after it, back to the overworld.
 bool clear_starter_battle(SingleSwitchProgramEnvironment& env, ProControllerContext& context);
 
-double seconds_to_move_to_starter(BdspStarter starter);
-
-
-double seconds_from_select_to_confirm();
-
-
-double seconds_from_briefcase_to_starly_ready();
-
-
 double seconds_to_pre_briefcase();
 
 
@@ -125,25 +116,15 @@ struct PressSchedule{
     double confirm_seconds = 0;
 };
 
-//  How long the navigation between the presses takes.
-struct NavigationTimings{
-    double ready_seconds = 0;
-    double move_seconds = 0;
-    double prompt_seconds = 0;
-    double guard_seconds = 0.30;
-};
-
-
 struct TargetSearchRequest{
     Pokemon::Xorshift128State state;
     StarterTimeline timeline;
-    NavigationTimings timings;
+    BdspStarter starter = BdspStarter::Turtwig;
     Pokemon::BdspStaticTemplate pokemon;
     uint8_t humanoids = 1;
     double tick_seconds = BDSP_HUMANOID_TICK_SECONDS;
     uint64_t first_press = 0;
     uint64_t window_advances = 0;
-    size_t max_schedules = 8;
     std::function<bool(const Pokemon::BdspPokemonResult& result)> wanted;
 };
 

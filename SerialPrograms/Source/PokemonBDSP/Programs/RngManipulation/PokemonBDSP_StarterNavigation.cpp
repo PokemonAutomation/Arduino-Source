@@ -300,31 +300,10 @@ bool clear_starter_battle(SingleSwitchProgramEnvironment& env, ProControllerCont
 }
 
 
-double seconds_to_move_to_starter(BdspStarter starter){
-    return std::chrono::duration_cast<std::chrono::duration<double>>(
-        starly_press_to_select_ready(starter) - 80ms
-    ).count();
-}
-
-//  kept short to avoid extra blinks from the starter
-double seconds_from_select_to_confirm(){
-    return std::chrono::duration_cast<std::chrono::duration<double>>(
-        select_press_to_confirm_ready() + 100ms
-    ).count();
-}
-
-
 //  About how long navigate_to_pre_briefcase() takes.
 //  It waits on dialogue boxes, so this is typical rather than exact.
 double seconds_to_pre_briefcase(){
     return 21;
-}
-
-
-double seconds_from_briefcase_to_starly_ready(){
-    return std::chrono::duration_cast<std::chrono::duration<double>>(
-        briefcase_press_to_starly_ready()
-    ).count();
 }
 
 
@@ -407,17 +386,20 @@ static size_t first_free_blink(const StarterTimeline& timeline){
 }
 
 
-static size_t timeline_depth(const StarterTimeline& timeline, size_t max_schedules){
-    return first_free_blink(timeline) + 4 * max_schedules + 2;
+//  The most ways to time the presses after one briefcase press.
+const size_t MAX_SCHEDULES = 8;
+
+static size_t timeline_depth(const StarterTimeline& timeline){
+    return first_free_blink(timeline) + 4 * MAX_SCHEDULES + 2;
 }
 
 //  How many advances the scene can spend between the press and the starter.
 static void schedule_span_bounds(
-    const StarterTimeline& timeline, size_t max_schedules,
+    const StarterTimeline& timeline,
     uint64_t& lowest, uint64_t& highest
 ){
     lowest = first_free_blink(timeline) + 1 + timeline.advances_after_accept;
-    highest = timeline_depth(timeline, max_schedules) - 1 + timeline.advances_after_accept;
+    highest = timeline_depth(timeline) - 1 + timeline.advances_after_accept;
 }
 
 
@@ -425,31 +407,41 @@ static void schedule_span_bounds(
 static std::vector<PressSchedule> schedule_presses(
     const Xorshift128State& state,
     const StarterTimeline& timeline,
-    const NavigationTimings& timings,
-    uint64_t press,
-    size_t max_schedules
+    BdspStarter starter,
+    uint64_t press
 ){
     std::vector<PressSchedule> schedules;
+
+    auto to_seconds = [](Milliseconds duration){
+        return std::chrono::duration<double>(duration).count();
+    };
+    //  How long the navigation between the presses takes, with a small buffer.
+    const double ready_seconds = to_seconds(briefcase_press_to_starly_ready());
+    const double move_seconds = to_seconds(starly_press_to_select_ready(starter) + 170ms);
+    //  Kept short to avoid extra blinks from the starter.
+    const double prompt_seconds = to_seconds(select_press_to_confirm_ready() + 100ms);
+    //  How far the last two presses must stay from a blink.
+    const double guard_seconds = 0.30;
 
     size_t first_free = first_free_blink(timeline);
     size_t last_waited = first_free - 1 - timeline.second_burst;
 
     Xorshift128 rng(state);
     rng.advance(press);
-    std::vector<double> at = simulate_timeline(rng, timeline, timeline_depth(timeline, max_schedules));
+    std::vector<double> at = simulate_timeline(rng, timeline, timeline_depth(timeline));
     if (at.size() < first_free + 2){
         return schedules;
     }
 
     //  The second press goes between the last blink it waits for and the next.
     double starly = (at[last_waited] + at[last_waited + 1]) / 2;
-    if (starly < timings.ready_seconds){
+    if (starly < ready_seconds){
         return schedules;
     }
-    double earliest_select = starly + timings.move_seconds;
+    double earliest_select = starly + move_seconds;
 
     for (size_t blink = first_free;
-        blink + 1 < at.size() && schedules.size() < max_schedules;
+        blink + 1 < at.size() && schedules.size() < MAX_SCHEDULES;
         blink++
     ){
         double gap_start = at[blink];
@@ -458,11 +450,11 @@ static std::vector<PressSchedule> schedule_presses(
         //  Centred in the gap when there is room,
         //  pushed as late as the navigation demands when there is not.
         double select_at = std::max(
-            (gap_start + gap_end - timings.prompt_seconds) / 2, earliest_select
+            (gap_start + gap_end - prompt_seconds) / 2, earliest_select
         );
-        double confirm_at = select_at + timings.prompt_seconds;
-        if (select_at - gap_start < timings.guard_seconds
-            || gap_end - confirm_at < timings.guard_seconds
+        double confirm_at = select_at + prompt_seconds;
+        if (select_at - gap_start < guard_seconds
+            || gap_end - confirm_at < guard_seconds
         ){
             continue;
         }
@@ -482,17 +474,12 @@ static std::vector<PressSchedule> schedule_presses(
 TargetSelectionResult select_target(const TargetSearchRequest& request){
     TargetSelectionResult result;
 
-    if (!request.wanted){
-        result.failure_reason = "No filter was supplied, so nothing can be searched for.";
-        return result;
-    }
-
     BdspStaticSearcher searcher(request.state, request.pokemon, 0);
 
     //  How many advances the scene can spend between the press and the generation
     uint64_t lowest_span = 0;
     uint64_t highest_span = 0;
-    schedule_span_bounds(request.timeline, request.max_schedules, lowest_span, highest_span);
+    schedule_span_bounds(request.timeline, lowest_span, highest_span);
 
     int64_t last_press = (int64_t)(request.first_press + request.window_advances);
 
@@ -541,7 +528,7 @@ TargetSelectionResult select_target(const TargetSearchRequest& request){
             break;
         }
         for (const PressSchedule& option : schedule_presses(
-            request.state, request.timeline, request.timings, press, request.max_schedules
+            request.state, request.timeline, request.starter, press
         )){
             auto hit = wanted_targets.find(press + option.span);
             if (hit == wanted_targets.end()){

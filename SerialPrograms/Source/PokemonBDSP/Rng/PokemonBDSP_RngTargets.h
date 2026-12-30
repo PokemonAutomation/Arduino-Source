@@ -10,7 +10,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string>
-#include "Common/Cpp/Options/EnumDropdownDatabase.h"
 #include "Pokemon/Pokemon_BdspRng.h"
 
 namespace PokemonAutomation{
@@ -18,58 +17,14 @@ namespace NintendoSwitch{
 namespace PokemonBDSP{
 
 
-//  Keep in the same order as the table in PokemonBDSP_RngTargets.cpp.
-enum class BdspRngTarget{
-    Starter,
-    Dialga,
-    Palkia,
-    Giratina,
-    Regirock,
-    Regice,
-    Registeel,
-    Cresselia,
-    TrainerId,
-    Mesprit,
-    Uxie,
-    Azelf,
-    Heatran,
-    Regigigas,
-    Articuno,
-    Zapdos,
-    Moltres,
-    Raikou,
-    Entei,
-    Suicune,
-    Latias,
-    Latios,
-    Mewtwo,
-    Lugia,
-    HoOh,
-    Kyogre,
-    Groudon,
-    Rayquaza,
-    Mew,
-    Jirachi,
-    Darkrai,
-    Shaymin,
-    Arceus,
-    Drifloon,
-    Spiritomb,
-    Rotom,
-};
-
-
 struct BdspRngTargetInfo{
     const char* slug;
-    const char* display_name;
     Pokemon::BdspStaticTemplate pokemon;
 };
 
 
-const BdspRngTargetInfo& bdsp_rng_target_info(BdspRngTarget target);
+//  The target for a slug. "starter" is for all three starters.
 const BdspRngTargetInfo& bdsp_rng_target_info(const std::string& slug);
-
-const EnumDropdownDatabase<BdspRngTarget>& BdspRngTarget_Database();
 
 
 }
