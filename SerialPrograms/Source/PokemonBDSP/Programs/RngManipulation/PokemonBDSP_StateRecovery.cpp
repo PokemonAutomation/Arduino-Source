@@ -67,7 +67,6 @@ StateRecovery::StateRecovery()
         LockMode::LOCK_WHILE_RUNNING,
         0, 0, MAX_AUTO_HUMANOIDS
     )
-    , COLLECTION_DISPLAY(true)
     , GO_HOME_WHEN_DONE(false)
 {
     PA_ADD_OPTION(EYE_BOX);
@@ -132,7 +131,6 @@ void StateRecovery::program(SingleSwitchProgramEnvironment& env, ProControllerCo
     env.log("The blinks fit " + std::to_string(humanoids) + " character(s) rolling each tick.",
         COLOR_BLUE);
 
-    number_from_tick_start(recovery, PLAYER_SLOT);
     log_rng_state(env.logger(), recovery);
     STATE_DISPLAY.set_state(recovery.state, recovery.clock.anchor_advance);
 
