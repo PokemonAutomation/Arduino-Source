@@ -45,11 +45,11 @@ void OpponentTeamLink::show_and_send(
         }
         opponents += team[slot];
     }
-    logger.log("Opponent team:\n" + summary, COLOR_BLUE);
+    logger.info("Opponent team:\n" + summary, COLOR_BLUE);
 
     const std::string format_slug = battle_format_slug(format);
     const std::string rotomlabs_url = std::format("{}?opp={}&format={}", ROTOMLABS_URL, opponents, format_slug);
-    logger.log("RotomLabs: " + rotomlabs_url);
+    logger.info("RotomLabs: " + rotomlabs_url);
     ROTOMLABS_LINK.set_text(std::format(
         "<a href=\"{}\"><b>Open RotomLabs</b></a> (in your browser)",
         rotomlabs_url
