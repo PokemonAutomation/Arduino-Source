@@ -5,6 +5,7 @@
 #include <iostream>
 #include <optional>
 #include <QString>
+#include <QMetaEnum>
 #include <QApplication>
 #include <QSurfaceFormat>
 #include "Common/Cpp/Logging/LastLogTracker.h"
@@ -186,10 +187,14 @@ public:
         const auto us = std::chrono::duration_cast<std::chrono::microseconds>(
             std::chrono::steady_clock::now() - t0).count();
         if (us > 10000 && receiver != nullptr){
+            static const QMetaEnum event_types = QMetaEnum::fromType<QEvent::Type>();
+            std::string type_name = event_types.isValid()
+                ? QString::fromUtf8(event_types.valueToKey((int)event->type())).toStdString()
+                : std::to_string((int)event->type());
             global_logger_tagged().log(
                 "Slow GUI event: " + QString::fromUtf8(receiver->metaObject()->className()).toStdString()
                     + " (" + receiver->objectName().toStdString() + ")"
-                    + ", type " + std::to_string((int)event->type())
+                    + ", type " + type_name
                     + ", " + std::to_string(us / 1000) + "." + std::to_string(us % 1000 / 100) + " ms"
             );
         }
