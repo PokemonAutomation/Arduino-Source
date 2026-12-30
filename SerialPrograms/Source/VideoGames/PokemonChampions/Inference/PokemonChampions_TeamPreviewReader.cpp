@@ -19,11 +19,10 @@ namespace PokemonChampions{
 
 namespace{
 
-//  Layout of the opponent's column on a 1920x1080 screen: the first slot panel starts at
-//  y = 157 and each next one is 126 pixels lower. The sprite is drawn on a 108x108 square
-//  at x = 1618, aligned with the top of the panel.
-constexpr double SLOT_TOP = 157. / 1080;
-constexpr double SLOT_PITCH = 126. / 1080;
+//  Layout of the opponent's column: the top of the first slot panel, and the distance from
+//  each panel to the next one. The sprite is aligned with the top of the panel.
+constexpr double SLOT_TOP = 0.14537;
+constexpr double SLOT_PITCH = 0.11667;
 
 //  Diff (alpha) of the matching sprite is around 0.1. The next best sprite is above 0.25.
 constexpr double MAX_ALPHA = 0.20;
@@ -33,7 +32,7 @@ constexpr double ALPHA_SPREAD = 0.05;
 
 
 ImageFloatBox opponent_sprite_box(size_t slot){
-    return ImageFloatBox(1618. / 1920, SLOT_TOP + SLOT_PITCH * slot, 108. / 1920, 108. / 1080);
+    return ImageFloatBox(0.8427, SLOT_TOP + SLOT_PITCH * slot, 0.05625, 0.1);
 }
 
 
