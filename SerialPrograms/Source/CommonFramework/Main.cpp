@@ -8,6 +8,8 @@
 #include <QMetaEnum>
 #include <QApplication>
 #include <QSurfaceFormat>
+#include <QTimer>
+#include <atomic>
 #include "Common/Cpp/Logging/LastLogTracker.h"
 #include "Common/Cpp/Logging/FileLogger.h"
 #include "Common/Cpp/Logging/GlobalLogger.h"
@@ -177,11 +179,25 @@ std::optional<uint16_t> parse_mcp_port(const std::string& port_text){
 //  Diagnostic, not for merge: a QApplication that logs every GUI-thread event
 //  whose delivery takes over 10 ms, with the receiver's class and object name
 //  and the event's type number, to find out what stalls the thread.
+//  Diagnostic, not for merge: number of QEvent::UpdateRequest events seen.
+//  The receiver of an UpdateRequest is always the top-level window that
+//  contains the widget update() was called on, so this counts how fast
+//  windows are being asked to repaint, without the 10 ms threshold.
+static std::atomic<uint64_t> s_update_request_count{0};
+
+
 class SlowEventApplication : public QApplication{
 public:
     using QApplication::QApplication;
 
+    static uint64_t take_update_requests(){
+        return s_update_request_count.exchange(0);
+    }
+
     bool notify(QObject* receiver, QEvent* event) override{
+        if (event->type() == QEvent::UpdateRequest){
+            s_update_request_count.fetch_add(1, std::memory_order_relaxed);
+        }
         const auto t0 = std::chrono::steady_clock::now();
         const bool ret = QApplication::notify(receiver, event);
         const auto us = std::chrono::duration_cast<std::chrono::microseconds>(
@@ -458,6 +474,17 @@ int run_program(int argc, char *argv[]){
     w.show();
     w.raise(); //  bring the window to front on macOS
     set_permissions(w);
+
+    //  Diagnostic, not for merge: report repaint-request rate every second.
+    {
+        QTimer update_request_timer;
+        update_request_timer.setInterval(1000);
+        QObject::connect(&update_request_timer, &QTimer::timeout, []{
+            const uint64_t n = SlowEventApplication::take_update_requests();
+            global_logger_tagged().log("GUI UpdateRequests/s: " + std::to_string(n));
+        });
+        update_request_timer.start();
+    }
 
     const int ret = application.exec();
 
