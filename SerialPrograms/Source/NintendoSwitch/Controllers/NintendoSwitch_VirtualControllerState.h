@@ -14,26 +14,7 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 
 
-class ProControllerState;
 class JoyconState;
-
-
-
-struct ProControllerDeltas{
-    Button buttons = BUTTON_NONE;
-    int dpad_x = 0;
-    int dpad_y = 0;
-    int left_x = 0;
-    int left_y = 0;
-    int right_x = 0;
-    int right_y = 0;
-
-    void operator+=(const ProControllerDeltas& x);
-
-    //  Returns true if neutral.
-    bool to_state(ProControllerState& state) const;
-};
-
 
 
 struct JoyconDeltas{
