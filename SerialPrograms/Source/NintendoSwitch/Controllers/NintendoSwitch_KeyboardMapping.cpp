@@ -43,14 +43,14 @@ KeyboardMappingOption::KeyboardMappingOption()
         LockMode::UNLOCK_WHILE_RUNNING,
         false
     )
-    , LEFT_JOYCON2(true)
-    , RIGHT_JOYCON2(false)
+    , LEFT_JOYCON3(true)
+    , RIGHT_JOYCON3(false)
 {
     PA_ADD_STATIC(DESCRIPTION);
     PA_ADD_OPTION(ADVANCED_MODE);
     PA_ADD_OPTION(PRO_CONTROLLER3);
-    PA_ADD_OPTION(LEFT_JOYCON2);
-    PA_ADD_OPTION(RIGHT_JOYCON2);
+    PA_ADD_OPTION(LEFT_JOYCON3);
+    PA_ADD_OPTION(RIGHT_JOYCON3);
     ADVANCED_MODE.add_listener(*this);
 }
 
@@ -61,8 +61,8 @@ void KeyboardMappingOption::load_json(const JsonValue& json){
 }
 void KeyboardMappingOption::on_config_value_changed(void* object){
     PRO_CONTROLLER3.set_advanced_mode(ADVANCED_MODE);
-    LEFT_JOYCON2.set_advanced_mode(ADVANCED_MODE);
-    RIGHT_JOYCON2.set_advanced_mode(ADVANCED_MODE);
+    LEFT_JOYCON3.set_advanced_mode(ADVANCED_MODE);
+    RIGHT_JOYCON3.set_advanced_mode(ADVANCED_MODE);
 }
 
 

@@ -35,14 +35,14 @@ GamepadMappingOption::GamepadMappingOption()
         LockMode::UNLOCK_WHILE_RUNNING,
         false
     )
-    , LEFT_JOYCON(true)
-    , RIGHT_JOYCON(false)
+    , LEFT_JOYCON2(true)
+    , RIGHT_JOYCON2(false)
 {
     PA_ADD_STATIC(DESCRIPTION);
     PA_ADD_OPTION(ADVANCED_MODE);
     PA_ADD_OPTION(PRO_CONTROLLER2);
-    PA_ADD_OPTION(LEFT_JOYCON);
-    PA_ADD_OPTION(RIGHT_JOYCON);
+    PA_ADD_OPTION(LEFT_JOYCON2);
+    PA_ADD_OPTION(RIGHT_JOYCON2);
     ADVANCED_MODE.add_listener(*this);
 }
 
@@ -53,8 +53,8 @@ void GamepadMappingOption::load_json(const JsonValue& json){
 }
 void GamepadMappingOption::on_config_value_changed(void* object){
     PRO_CONTROLLER2.set_advanced_mode(ADVANCED_MODE);
-    LEFT_JOYCON.set_advanced_mode(ADVANCED_MODE);
-    RIGHT_JOYCON.set_advanced_mode(ADVANCED_MODE);
+    LEFT_JOYCON2.set_advanced_mode(ADVANCED_MODE);
+    RIGHT_JOYCON2.set_advanced_mode(ADVANCED_MODE);
 }
 
 

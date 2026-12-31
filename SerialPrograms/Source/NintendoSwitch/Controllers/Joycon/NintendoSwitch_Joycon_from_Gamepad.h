@@ -8,6 +8,7 @@
 #define PokemonAutomation_NintendoSwitch_Joycon_from_Gamepad_H
 
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
+#include "Common/Cpp/Options/FloatingPointOption.h"
 #include "Common/Cpp/Options/StringOption.h"
 #include "Common/Cpp/Options/EnumDropdownOption.h"
 #include "Common/Cpp/Options/EditableTableOption.h"
@@ -40,8 +41,9 @@ public:
     StringCell label;
     EnumDropdownCell<GamepadButton> gamepad_button;
     SimpleIntegerCell<ButtonFlagType> buttons;
-    SimpleIntegerCell<int8_t> joystick_x;
-    SimpleIntegerCell<int8_t> joystick_y;
+    //  Joystick coordinates: +x is right, +y is up.
+    FloatingPointCell joystick_x;
+    FloatingPointCell joystick_y;
 };
 
 

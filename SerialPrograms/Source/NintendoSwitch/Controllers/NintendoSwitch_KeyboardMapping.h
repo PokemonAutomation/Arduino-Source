@@ -32,8 +32,8 @@ public:
     StaticTextOption DESCRIPTION;
     BooleanCheckBoxOption ADVANCED_MODE;
     ProControllerFromKeyboardTable PRO_CONTROLLER3;
-    JoyconFromKeyboardTable LEFT_JOYCON2;
-    JoyconFromKeyboardTable RIGHT_JOYCON2;
+    JoyconFromKeyboardTable LEFT_JOYCON3;
+    JoyconFromKeyboardTable RIGHT_JOYCON3;
 };
 
 
