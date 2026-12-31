@@ -21,6 +21,12 @@ void JoyconState::clear(){
     buttons = BUTTON_NONE;
     joystick = JoystickPosition();
 }
+void JoyconState::operator+=(const JoyconState& x){
+    buttons |= x.buttons;
+
+    joystick.x += x.joystick.x;
+    joystick.y += x.joystick.y;
+}
 bool JoyconState::operator==(const ControllerState& x) const{
     if (typeid(*this) != typeid(x)){
         return false;
@@ -90,6 +96,10 @@ void JoyconState::execute(
     AbstractController& controller,
     Milliseconds duration
 ) const{
+    //  Clip the joystick magnitude to 1.0, keeping the angle constant.
+    JoystickPosition joystick = this->joystick;
+    JoystickTools::clip_magnitude(joystick.x, joystick.y);
+
     controller.cast_with_exception<JoyconController>().issue_full_controller_state(
         scope,
         enable_logging,
