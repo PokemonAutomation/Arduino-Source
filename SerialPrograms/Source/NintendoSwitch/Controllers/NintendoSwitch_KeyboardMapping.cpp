@@ -48,7 +48,7 @@ KeyboardMappingOption::KeyboardMappingOption()
 {
     PA_ADD_STATIC(DESCRIPTION);
     PA_ADD_OPTION(ADVANCED_MODE);
-    PA_ADD_OPTION(PRO_CONTROLLER2);
+    PA_ADD_OPTION(PRO_CONTROLLER3);
     PA_ADD_OPTION(LEFT_JOYCON2);
     PA_ADD_OPTION(RIGHT_JOYCON2);
     ADVANCED_MODE.add_listener(*this);
@@ -60,7 +60,7 @@ void KeyboardMappingOption::load_json(const JsonValue& json){
     KeyboardMappingOption::on_config_value_changed(this);
 }
 void KeyboardMappingOption::on_config_value_changed(void* object){
-    PRO_CONTROLLER2.set_advanced_mode(ADVANCED_MODE);
+    PRO_CONTROLLER3.set_advanced_mode(ADVANCED_MODE);
     LEFT_JOYCON2.set_advanced_mode(ADVANCED_MODE);
     RIGHT_JOYCON2.set_advanced_mode(ADVANCED_MODE);
 }

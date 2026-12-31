@@ -54,7 +54,7 @@ ProController::ProController(Logger& logger)
     : m_data(CONSTRUCT_TOKEN)
 {
     std::vector<std::shared_ptr<EditableTableRow>> keyboard_mapping =
-        ConsoleSettings::instance().KEYBOARD_MAPPINGS.PRO_CONTROLLER2.current_refs();
+        ConsoleSettings::instance().KEYBOARD_MAPPINGS.PRO_CONTROLLER3.current_refs();
 
     for (const auto& deltas : keyboard_mapping){
         const ProControllerFromKeyboardTableRow& row = static_cast<const ProControllerFromKeyboardTableRow&>(*deltas);
@@ -62,7 +62,7 @@ ProController::ProController(Logger& logger)
     }
 
     std::vector<std::shared_ptr<EditableTableRow>> gamepad_mapping =
-        ConsoleSettings::instance().GAMEPAD_MAPPINGS.PRO_CONTROLLER.current_refs();
+        ConsoleSettings::instance().GAMEPAD_MAPPINGS.PRO_CONTROLLER2.current_refs();
 
     for (const auto& deltas : gamepad_mapping){
         const ProControllerFromGamepadTableRow& row = static_cast<const ProControllerFromGamepadTableRow&>(*deltas);
