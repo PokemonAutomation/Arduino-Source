@@ -25,10 +25,14 @@ class BotBaseHandle;
 
 //  Panel-level configuration interface. A panel owns its sessions, so this
 //  exposes the panel's configuration JSON to the integrations. Implementors
-//  must make `to_json()` thread-safe: integrations call it from worker threads.
+//  must make `to_json()` thread-safe: integrations call it from worker
+//  threads. `load_json()` writes values and notifies listeners, so its
+//  thread-safety needs the same care; callers refuse to call it while the
+//  panel's program runs, because the option tree only disables widgets then.
 class TrackablePanel{
 public:
     virtual JsonValue to_json() const = 0;
+    virtual void load_json(const JsonValue& json) = 0;
 };
 
 

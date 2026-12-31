@@ -52,6 +52,8 @@ const std::string MCP_TOOL_INSTRUCTIONS =
     "If the panel is a program, it also says whether the program is running.\n"
     "- Call get_config to read a panel's current settings as JSON. Pass the panel_id from "
     "get_status, or omit it when only one panel is open.\n"
+    "- Call set_config to change a panel's settings. It is refused while the panel's program "
+    "is running or stopping; ask the user to stop it first if needed.\n"
     "- Call screenshot to see the screen. run_controller_commands also returns a screenshot, "
     "taken settle_ms after its commands finish.\n"
     "- run_controller_commands is refused while a program runs on the console, unless get_status "
@@ -429,6 +431,39 @@ void register_mcp_tools(
                 throw std::runtime_error(error);
             }
             return McpToolResult::text(std::move(config));
+        }
+    );
+
+    tools.add_tool(
+        "set_config",
+        "Change the open panel's settings by applying a JSON document, like the one get_config "
+        "returns. Keys you leave out keep their current values; unknown keys are ignored. "
+        "Refused while the panel's program is running or stopping.",
+        parse_json(R"({"type": "object", "properties": {
+            "panel_id": {
+                "type": "integer", "minimum": 1,
+                "description": "The panel to change, from get_status. Omit it when only one panel is open."
+            },
+            "config": {
+                "type": "object",
+                "description": "The new settings: a JSON object like the one get_config returned."
+            }
+        }, "required": ["config"], "additionalProperties": false})"),
+        [](const JsonValue& arguments_value){
+            const JsonObject& arguments = arguments_value.to_object_throw();
+            uint64_t panel_id = PanelTracker::MAX_ID;
+            if (arguments.get_value("panel_id") != nullptr){
+                panel_id = (uint64_t)get_integer_argument(arguments, "panel_id");
+            }
+            const JsonValue* config = arguments.get_value("config");
+            if (config == nullptr){
+                throw std::runtime_error("set_config: Missing required argument: config.");
+            }
+            const std::string error = PanelTracker::instance().set_config(panel_id, config->dump());
+            if (!error.empty()){
+                throw std::runtime_error(error);
+            }
+            return McpToolResult::text("Configuration updated.");
         }
     );
 
