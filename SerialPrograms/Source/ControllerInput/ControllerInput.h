@@ -30,6 +30,18 @@ public:
         return m_type;
     }
 
+    //  Type-erased pointer to the ControllerInputSource that produced this
+    //  state (e.g. the keyboard or gamepad tracker). The source stamps this
+    //  on when it creates the state; the state then flows through the
+    //  listeners unchanged, so consumers can tell which input it came from
+    //  and merge/track the live inputs separately.
+    const void* owner() const{
+        return m_owner;
+    }
+    void set_owner(const void* owner){
+        m_owner = owner;
+    }
+
     virtual void clear() = 0;
     virtual bool is_neutral() const = 0;
     virtual bool operator==(const ControllerInputState& state) const = 0;
@@ -39,6 +51,7 @@ public:
 
 private:
     const ControllerInputType m_type;
+    const void* m_owner = nullptr;
 };
 
 

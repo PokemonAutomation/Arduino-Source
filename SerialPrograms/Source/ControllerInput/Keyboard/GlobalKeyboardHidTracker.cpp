@@ -132,6 +132,7 @@ void KeyboardHidTracker::thread_loop(){
         }
 
         current = keys_to_state(pressed_native_keys);
+        current.set_owner(this);
 
 #if 0
         std::string str;

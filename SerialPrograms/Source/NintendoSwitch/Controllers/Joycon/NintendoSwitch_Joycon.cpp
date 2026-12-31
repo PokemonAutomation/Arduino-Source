@@ -10,6 +10,7 @@
 #include "ControllerInput/Gamepad/GamepadInput_State.h"
 #include "ControllerInput/Keyboard/KeyboardInput_State.h"
 #include "Controllers/RumbleListener.h"
+#include "Controllers/ControllerInputTracker.h"
 #include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch_JoyconState.h"
 #include "NintendoSwitch_Joycon.h"
@@ -34,6 +35,9 @@ struct JoyconController::Data{
     ListenerSet<RumbleListener> m_rumble_listeners;
     std::map<KeyboardKey, JoyconState> m_keyboard_mapping;
     std::map<GamepadButton, JoyconState> m_gamepad_mapping;
+    //  Tracks the live inputs of each source (keyboard, gamepad) so they
+    //  can be merged instead of overwriting each other.
+    ControllerInputTracker<JoyconState> m_input_tracker;
 };
 
 
@@ -141,6 +145,8 @@ void JoyconController::run_controller_input(const ControllerInputState& state){
         on_command_input(timestamp, controller_state);
     };
 
+    JoyconState input_state;
+
     switch (state.type()){
     case ControllerInputType::HID_Keyboard:{
         const KeyboardInputState& lstate = static_cast<const KeyboardInputState&>(state);
@@ -148,21 +154,17 @@ void JoyconController::run_controller_input(const ControllerInputState& state){
 
     //    cout << "keys() = " << lstate.keys().size() << endl;
 
-        JoyconState controller_state;
         for (KeyboardKey key : lstate.keys()){
             auto iter = map.find(key);
             if (iter != map.end()){
-                controller_state += iter->second;
+                input_state += iter->second;
             }
         }
-
-        execute_state(controller_state);
         break;
     }
     case ControllerInputType::StandardGamepad:{
         const GamepadInputState& gstate = static_cast<const GamepadInputState&>(state);
 
-        JoyconState controller_state;
         bool stick_mapped = false;
         for (const auto& [button, mapping] : m_data->m_gamepad_mapping){
             if (!gstate.is_pressed(button)){
@@ -175,7 +177,7 @@ void JoyconController::run_controller_input(const ControllerInputState& state){
                 stick_mapped = true;
             }
 
-            controller_state += mapping;
+            input_state += mapping;
         }
 
         if (!stick_mapped){
@@ -183,16 +185,20 @@ void JoyconController::run_controller_input(const ControllerInputState& state){
                 controller_class() == ControllerClass::NintendoSwitch_LeftJoycon
                     ? gstate.left_stick
                     : gstate.right_stick;
-            controller_state.joystick.x = stick.x;
-            controller_state.joystick.y = stick.y;
+            input_state.joystick.x = stick.x;
+            input_state.joystick.y = stick.y;
         }
-
-        execute_state(controller_state);
         break;
     }
     default:
         return;
     }
+
+    //  Merge this input with the live inputs of the other sources.
+    JoyconState combined_state;
+    m_data->m_input_tracker.issue_state(combined_state, state.owner(), input_state);
+
+    execute_state(combined_state);
 }
 
 

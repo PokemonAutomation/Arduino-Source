@@ -107,6 +107,7 @@ void GamepadTracker::thread_loop(){
         if (pad){
             current = read_gamepad(pad);
         }
+        current.set_owner(this);
         if (m_reset.exchange(false, std::memory_order_acq_rel)){
             gate.reset();
         }
