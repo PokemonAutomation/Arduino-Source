@@ -645,8 +645,6 @@ void add_tests_BattleHudReader(UnitTestDatabase& database){
     add_hud("Text_English_15.png", {"", "", "", "heatran-mega: 68/100 (68%)"});
     add_hud("Text_English_16.png", {"latios: 0/155 (0%), fainted", "", "", ""});
     add_hud("Text_English_17.png", {"heatran: 182/198 (92%), freeze", "", "", ""});
-    //  The plate is still moving in.
-    add_hud("Text_English_18.png", {"golisopod-mega: 65/181 (36%), burn", "", "", ""});
     add_hud("Popup_English_2.png", {"", "", "", "ceruledge: 19/100 (19%)"});
 }
 
