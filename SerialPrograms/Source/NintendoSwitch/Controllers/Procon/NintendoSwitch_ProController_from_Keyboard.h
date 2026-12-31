@@ -11,15 +11,10 @@
 #include "Common/Cpp/Options/StringOption.h"
 #include "Common/Cpp/Options/EditableTableOption.h"
 #include "ControllerInput/Keyboard/KeyBindingOption.h"
-#include "NintendoSwitch/Controllers/NintendoSwitch_ControllerButtons.h"
+#include "NintendoSwitch_ProControllerState.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
-
-
-struct ProControllerDeltas;
-
-
 
 
 class ProControllerFromKeyboardTableRow : public EditableTableRow{
@@ -30,10 +25,10 @@ public:
         bool advanced_mode,
         std::string description,
         KeyboardKey key,
-        const ProControllerDeltas& deltas
+        const ProControllerState& state
     );
     virtual std::unique_ptr<EditableTableRow> clone() const override;
-    ProControllerDeltas snapshot() const;
+    ProControllerState snapshot() const;
 
     void set_advanced_mode(bool enabled);
 
@@ -65,7 +60,7 @@ public:
     std::unique_ptr<EditableTableRow> make_mapping(
         std::string description,
         KeyboardKey key,
-        const ProControllerDeltas& deltas
+        const ProControllerState& state
     );
     std::vector<std::unique_ptr<EditableTableRow>> make_defaults();
 

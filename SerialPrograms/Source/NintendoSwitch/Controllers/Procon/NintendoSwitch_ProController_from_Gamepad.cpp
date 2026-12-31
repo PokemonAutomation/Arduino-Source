@@ -4,11 +4,30 @@
  *
  */
 
-#include "NintendoSwitch/Controllers/NintendoSwitch_VirtualControllerState.h"
 #include "NintendoSwitch_ProController_from_Gamepad.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
+
+namespace{
+
+//  Convenience for the default mappings below.
+ProControllerState make_state(
+    Button buttons = BUTTON_NONE,
+    JoystickPosition dpad = JoystickPosition(),
+    JoystickPosition left_joystick = JoystickPosition(),
+    JoystickPosition right_joystick = JoystickPosition()
+){
+    ProControllerState ret;
+    ret.buttons = buttons;
+    ret.dpad = dpad;
+    ret.left_joystick = left_joystick;
+    ret.right_joystick = right_joystick;
+    return ret;
+}
+
+}
+
 
 
 
@@ -17,29 +36,29 @@ namespace NintendoSwitch{
 std::vector<std::unique_ptr<EditableTableRow>> ProControllerFromGamepadTable::make_defaults(){
     std::vector<std::unique_ptr<EditableTableRow>> ret;
 
-    ret.emplace_back(make_mapping("Dpad Up",        GamepadButton::DPAD_UP,         ProControllerDeltas{.dpad_x =  0, .dpad_y = -1}));
-    ret.emplace_back(make_mapping("Dpad Right",     GamepadButton::DPAD_RIGHT,      ProControllerDeltas{.dpad_x = +1, .dpad_y =  0}));
-    ret.emplace_back(make_mapping("Dpad Down",      GamepadButton::DPAD_DOWN,       ProControllerDeltas{.dpad_x =  0, .dpad_y = +1}));
-    ret.emplace_back(make_mapping("Dpad Left",      GamepadButton::DPAD_LEFT,       ProControllerDeltas{.dpad_x = -1, .dpad_y =  0}));
+    ret.emplace_back(make_mapping("Dpad Up",        GamepadButton::DPAD_UP,         make_state(BUTTON_NONE, JoystickPosition(0, +1), JoystickPosition(), JoystickPosition())));
+    ret.emplace_back(make_mapping("Dpad Right",     GamepadButton::DPAD_RIGHT,      make_state(BUTTON_NONE, JoystickPosition(+1, 0), JoystickPosition(), JoystickPosition())));
+    ret.emplace_back(make_mapping("Dpad Down",      GamepadButton::DPAD_DOWN,       make_state(BUTTON_NONE, JoystickPosition(0, -1), JoystickPosition(), JoystickPosition())));
+    ret.emplace_back(make_mapping("Dpad Left",      GamepadButton::DPAD_LEFT,       make_state(BUTTON_NONE, JoystickPosition(-1, 0), JoystickPosition(), JoystickPosition())));
 
-    ret.emplace_back(make_mapping("A",              GamepadButton::EAST,            ProControllerDeltas{.buttons = BUTTON_A}));
-    ret.emplace_back(make_mapping("B",              GamepadButton::SOUTH,           ProControllerDeltas{.buttons = BUTTON_B}));
-    ret.emplace_back(make_mapping("X",              GamepadButton::NORTH,           ProControllerDeltas{.buttons = BUTTON_X}));
-    ret.emplace_back(make_mapping("Y",              GamepadButton::WEST,            ProControllerDeltas{.buttons = BUTTON_Y}));
+    ret.emplace_back(make_mapping("A",              GamepadButton::EAST,            make_state(BUTTON_A, JoystickPosition(), JoystickPosition(), JoystickPosition())));
+    ret.emplace_back(make_mapping("B",              GamepadButton::SOUTH,           make_state(BUTTON_B, JoystickPosition(), JoystickPosition(), JoystickPosition())));
+    ret.emplace_back(make_mapping("X",              GamepadButton::NORTH,           make_state(BUTTON_X, JoystickPosition(), JoystickPosition(), JoystickPosition())));
+    ret.emplace_back(make_mapping("Y",              GamepadButton::WEST,            make_state(BUTTON_Y, JoystickPosition(), JoystickPosition(), JoystickPosition())));
 
-    ret.emplace_back(make_mapping("L",              GamepadButton::LEFT_SHOULDER,   ProControllerDeltas{.buttons = BUTTON_L}));
-    ret.emplace_back(make_mapping("R",              GamepadButton::RIGHT_SHOULDER,  ProControllerDeltas{.buttons = BUTTON_R}));
-    ret.emplace_back(make_mapping("ZL",             GamepadButton::LEFT_TRIGGER,    ProControllerDeltas{.buttons = BUTTON_ZL}));
-    ret.emplace_back(make_mapping("ZR",             GamepadButton::RIGHT_TRIGGER,   ProControllerDeltas{.buttons = BUTTON_ZR}));
+    ret.emplace_back(make_mapping("L",              GamepadButton::LEFT_SHOULDER,   make_state(BUTTON_L, JoystickPosition(), JoystickPosition(), JoystickPosition())));
+    ret.emplace_back(make_mapping("R",              GamepadButton::RIGHT_SHOULDER,  make_state(BUTTON_R, JoystickPosition(), JoystickPosition(), JoystickPosition())));
+    ret.emplace_back(make_mapping("ZL",             GamepadButton::LEFT_TRIGGER,    make_state(BUTTON_ZL, JoystickPosition(), JoystickPosition(), JoystickPosition())));
+    ret.emplace_back(make_mapping("ZR",             GamepadButton::RIGHT_TRIGGER,   make_state(BUTTON_ZR, JoystickPosition(), JoystickPosition(), JoystickPosition())));
 
-    ret.emplace_back(make_mapping("-",              GamepadButton::BACK,            ProControllerDeltas{.buttons = BUTTON_MINUS}));
-    ret.emplace_back(make_mapping("+",              GamepadButton::START,           ProControllerDeltas{.buttons = BUTTON_PLUS}));
+    ret.emplace_back(make_mapping("-",              GamepadButton::BACK,            make_state(BUTTON_MINUS, JoystickPosition(), JoystickPosition(), JoystickPosition())));
+    ret.emplace_back(make_mapping("+",              GamepadButton::START,           make_state(BUTTON_PLUS, JoystickPosition(), JoystickPosition(), JoystickPosition())));
 
-    ret.emplace_back(make_mapping("L-Click",        GamepadButton::LEFT_STICK,      ProControllerDeltas{.buttons = BUTTON_LCLICK}));
-    ret.emplace_back(make_mapping("R-Click",        GamepadButton::RIGHT_STICK,     ProControllerDeltas{.buttons = BUTTON_RCLICK}));
+    ret.emplace_back(make_mapping("L-Click",        GamepadButton::LEFT_STICK,      make_state(BUTTON_LCLICK, JoystickPosition(), JoystickPosition(), JoystickPosition())));
+    ret.emplace_back(make_mapping("R-Click",        GamepadButton::RIGHT_STICK,     make_state(BUTTON_RCLICK, JoystickPosition(), JoystickPosition(), JoystickPosition())));
 
-    ret.emplace_back(make_mapping("Home",           GamepadButton::GUIDE,           ProControllerDeltas{.buttons = BUTTON_HOME}));
-    ret.emplace_back(make_mapping("Capture",        GamepadButton::MISC1,           ProControllerDeltas{.buttons = BUTTON_CAPTURE}));
+    ret.emplace_back(make_mapping("Home",           GamepadButton::GUIDE,           make_state(BUTTON_HOME, JoystickPosition(), JoystickPosition(), JoystickPosition())));
+    ret.emplace_back(make_mapping("Capture",        GamepadButton::MISC1,           make_state(BUTTON_CAPTURE, JoystickPosition(), JoystickPosition(), JoystickPosition())));
 
     return ret;
 }
@@ -80,19 +99,20 @@ ProControllerFromGamepadTableRow::ProControllerFromGamepadTableRow(
     bool advanced_mode,
     std::string description,
     GamepadButton gamepad_button,
-    const ProControllerDeltas& deltas
+    const ProControllerState& state
 )
     : ProControllerFromGamepadTableRow(parent_table)
 {
     label.set(std::move(description));
     this->gamepad_button.set(gamepad_button);
-    buttons.set(deltas.buttons);
-    dpad_x.set((int8_t)deltas.dpad_x);
-    dpad_y.set((int8_t)deltas.dpad_y);
-    left_stick_x.set((int8_t)deltas.left_x);
-    left_stick_y.set((int8_t)deltas.left_y);
-    right_stick_x.set((int8_t)deltas.right_x);
-    right_stick_y.set((int8_t)deltas.right_y);
+    buttons.set(state.buttons);
+    //  The table cells are in screen coordinates (+y down); the state uses +y up.
+    dpad_x.set((int8_t)state.dpad.x);
+    dpad_y.set((int8_t)-state.dpad.y);
+    left_stick_x.set((int8_t)state.left_joystick.x);
+    left_stick_y.set((int8_t)-state.left_joystick.y);
+    right_stick_x.set((int8_t)state.right_joystick.x);
+    right_stick_y.set((int8_t)-state.right_joystick.y);
     set_advanced_mode(advanced_mode);
 }
 std::unique_ptr<EditableTableRow> ProControllerFromGamepadTableRow::clone() const{
@@ -109,16 +129,14 @@ std::unique_ptr<EditableTableRow> ProControllerFromGamepadTableRow::clone() cons
     ret->set_advanced_mode(m_advanced_mode.load(std::memory_order_relaxed));
     return ret;
 }
-ProControllerDeltas ProControllerFromGamepadTableRow::snapshot() const{
-    return {
-        .buttons = (Button)buttons.current_value(),
-        .dpad_x = dpad_x,
-        .dpad_y = dpad_y,
-        .left_x = left_stick_x,
-        .left_y = left_stick_y,
-        .right_x = right_stick_x,
-        .right_y = right_stick_y,
-    };
+ProControllerState ProControllerFromGamepadTableRow::snapshot() const{
+    ProControllerState ret;
+    ret.buttons = (Button)buttons.current_value();
+    //  The table cells are in screen coordinates (+y down); the state uses +y up.
+    ret.dpad = JoystickPosition(dpad_x, -dpad_y);
+    ret.left_joystick = JoystickPosition(left_stick_x, -left_stick_y);
+    ret.right_joystick = JoystickPosition(right_stick_x, -right_stick_y);
+    return ret;
 }
 void ProControllerFromGamepadTableRow::set_advanced_mode(bool enabled){
     m_advanced_mode.store(enabled, std::memory_order_relaxed);
@@ -173,14 +191,14 @@ void ProControllerFromGamepadTable::set_advanced_mode(bool enabled){
 std::unique_ptr<EditableTableRow> ProControllerFromGamepadTable::make_mapping(
     std::string description,
     GamepadButton gamepad_button,
-    const ProControllerDeltas& deltas
+    const ProControllerState& state
 ){
     return std::make_unique<ProControllerFromGamepadTableRow>(
         *this,
         m_advanced_mode.load(std::memory_order_relaxed),
         std::move(description),
         gamepad_button,
-        deltas
+        state
     );
 }
 
