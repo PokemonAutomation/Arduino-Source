@@ -42,6 +42,14 @@ public:
 public:
     Button buttons = BUTTON_NONE;
     JoystickPosition joystick;
+
+    //  Combines two states, so that concurrent input sources
+    //  (e.g. keyboard and gamepad) don't overwrite each other:
+    //  - Buttons: OR. Any input that says pressed means it's pressed.
+    //  - Joystick: sum the vectors, keeping the full
+    //    representation for intermediates. Clipping the magnitude
+    //    to 1.0 happens in execute().
+    void operator+=(const JoyconState& x);
 };
 
 

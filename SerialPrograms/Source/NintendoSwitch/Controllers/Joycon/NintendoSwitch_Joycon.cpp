@@ -144,40 +144,47 @@ void JoyconController::run_controller_input(const ControllerInputState& state){
 
     switch (state.type()){
     case ControllerInputType::HID_Keyboard:{
-        JoyconState controller_state;
-        JoyconDeltas deltas;
         const KeyboardInputState& lstate = static_cast<const KeyboardInputState&>(state);
         const std::map<KeyboardKey, JoyconDeltas>& map = m_data->m_keyboard_mapping;
 
     //    cout << "keys() = " << lstate.keys().size() << endl;
 
+        JoyconState controller_state;
         for (KeyboardKey key : lstate.keys()){
             auto iter = map.find(key);
             if (iter != map.end()){
-                deltas += iter->second;
+                JoyconState key_state;
+                iter->second.to_state(key_state);
+                controller_state += key_state;
             }
         }
 
-        deltas.to_state(controller_state);
         execute_state(controller_state);
         break;
     }
     case ControllerInputType::StandardGamepad:{
-        JoyconState controller_state;
-        JoyconDeltas deltas;
         const GamepadInputState& gstate = static_cast<const GamepadInputState&>(state);
 
+        JoyconState controller_state;
+        bool stick_mapped = false;
         for (const auto& [button, mapping] : m_data->m_gamepad_mapping){
-            if (gstate.is_pressed(button)){
-                deltas += mapping;
+            if (!gstate.is_pressed(button)){
+                continue;
             }
+
+            JoyconState button_state;
+            mapping.to_state(button_state);
+
+            //  The analog stick on the Joycon's side passes through unless a
+            //  mapped button is moving the stick.
+            if (!button_state.joystick.is_neutral()){
+                stick_mapped = true;
+            }
+
+            controller_state += button_state;
         }
 
-        deltas.to_state(controller_state);
-
-        //  The analog stick on the Joycon's side passes through unless a mapped
-        //  button is moving the stick.
-        if (deltas.joystick_x == 0 && deltas.joystick_y == 0){
+        if (!stick_mapped){
             const GamepadStickPosition& stick =
                 controller_class() == ControllerClass::NintendoSwitch_LeftJoycon
                     ? gstate.left_stick
