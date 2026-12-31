@@ -53,8 +53,8 @@ JoyconController::JoyconController(Logger& logger, ControllerClass controller_cl
 {
     std::vector<std::shared_ptr<EditableTableRow>> keyboard_mapping =
         controller_class == ControllerClass::NintendoSwitch_LeftJoycon
-            ? ConsoleSettings::instance().KEYBOARD_MAPPINGS.LEFT_JOYCON2.current_refs()
-            : ConsoleSettings::instance().KEYBOARD_MAPPINGS.RIGHT_JOYCON2.current_refs();
+            ? ConsoleSettings::instance().KEYBOARD_MAPPINGS.LEFT_JOYCON3.current_refs()
+            : ConsoleSettings::instance().KEYBOARD_MAPPINGS.RIGHT_JOYCON3.current_refs();
 
     for (const auto& deltas : keyboard_mapping){
         const JoyconFromKeyboardTableRow& row = static_cast<const JoyconFromKeyboardTableRow&>(*deltas);
@@ -63,8 +63,8 @@ JoyconController::JoyconController(Logger& logger, ControllerClass controller_cl
 
     std::vector<std::shared_ptr<EditableTableRow>> gamepad_mapping =
         controller_class == ControllerClass::NintendoSwitch_LeftJoycon
-            ? ConsoleSettings::instance().GAMEPAD_MAPPINGS.LEFT_JOYCON.current_refs()
-            : ConsoleSettings::instance().GAMEPAD_MAPPINGS.RIGHT_JOYCON.current_refs();
+            ? ConsoleSettings::instance().GAMEPAD_MAPPINGS.LEFT_JOYCON2.current_refs()
+            : ConsoleSettings::instance().GAMEPAD_MAPPINGS.RIGHT_JOYCON2.current_refs();
 
     for (const auto& deltas : gamepad_mapping){
         const JoyconFromGamepadTableRow& row = static_cast<const JoyconFromGamepadTableRow&>(*deltas);

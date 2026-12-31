@@ -150,9 +150,9 @@ JoyconFromKeyboardTableRow::JoyconFromKeyboardTableRow(
     label.set(std::move(description));
     this->key.set(key);
     buttons.set(state.buttons);
-    //  The table cells are in screen coordinates (+y down); the state uses +y up.
-    joystick_x.set((int8_t)state.joystick.x);
-    joystick_y.set((int8_t)-state.joystick.y);
+    //  The table cells are in joystick coordinates (+x right, +y up).
+    joystick_x.set(state.joystick.x);
+    joystick_y.set(state.joystick.y);
     set_advanced_mode(advanced_mode);
 }
 std::unique_ptr<EditableTableRow> JoyconFromKeyboardTableRow::clone() const{
@@ -168,8 +168,8 @@ std::unique_ptr<EditableTableRow> JoyconFromKeyboardTableRow::clone() const{
 JoyconState JoyconFromKeyboardTableRow::snapshot() const{
     JoyconState ret;
     ret.buttons = (Button)buttons.current_value();
-    //  The table cells are in screen coordinates (+y down); the state uses +y up.
-    ret.joystick = JoystickPosition(joystick_x, -joystick_y);
+    //  The table cells are in joystick coordinates (+x right, +y up).
+    ret.joystick = JoystickPosition(joystick_x, joystick_y);
     return ret;
 }
 void JoyconFromKeyboardTableRow::set_advanced_mode(bool enabled){
