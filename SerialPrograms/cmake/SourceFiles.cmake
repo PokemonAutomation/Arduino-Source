@@ -304,6 +304,7 @@ file(GLOB CORE_LIBRARY_SOURCES
     Source/Controllers/ControllerConnection.h
     Source/Controllers/ControllerDescriptor.cpp
     Source/Controllers/ControllerDescriptor.h
+    Source/Controllers/ControllerInputTracker.h
     Source/Controllers/ControllerOption.cpp
     Source/Controllers/ControllerOption.h
     Source/Controllers/ControllerSession.cpp

@@ -11,6 +11,7 @@
 #include "ControllerInput/Gamepad/GamepadInput_State.h"
 #include "ControllerInput/Keyboard/KeyboardInput_State.h"
 #include "Controllers/RumbleListener.h"
+#include "Controllers/ControllerInputTracker.h"
 #include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch/Controllers/NintendoSwitch_ControllerButtons.h"
 #include "NintendoSwitch_ProControllerState.h"
@@ -36,6 +37,9 @@ struct ProController::Data{
     ListenerSet<RumbleListener> m_rumble_listeners;
     std::map<KeyboardKey, ProControllerState> m_keyboard_mapping;
     std::map<GamepadButton, ProControllerState> m_gamepad_mapping;
+    //  Tracks the live inputs of each source (keyboard, gamepad) so they
+    //  can be merged instead of overwriting each other.
+    ControllerInputTracker<ProControllerState> m_input_tracker;
 };
 
 
@@ -199,11 +203,13 @@ void ProController::run_controller_input(const ControllerInputState& state){
             replace_on_next_command();
 
             timestamp = current_time();
-            controller_state.execute(nullptr, false, *this, 2000ms);
+            controller_state.execute(nullptr, false, *this, CONTROLLER_INPUT_TRACKER_EXPIRATION);
         }
 
         on_command_input(timestamp, controller_state);
     };
+
+    ProControllerState input_state;
 
     switch (state.type()){
     case ControllerInputType::HID_Keyboard:{
@@ -212,21 +218,17 @@ void ProController::run_controller_input(const ControllerInputState& state){
 
     //    cout << "keys() = " << lstate.keys().size() << endl;
 
-        ProControllerState controller_state;
         for (KeyboardKey key : keyboard_state.keys()){
             auto iter = map.find(key);
             if (iter != map.end()){
-                controller_state += iter->second;
+                input_state += iter->second;
             }
         }
-
-        execute_state(controller_state);
         break;
     }
     case ControllerInputType::StandardGamepad:{
         const GamepadInputState& gamepad_state = static_cast<const GamepadInputState&>(state);
 
-        ProControllerState controller_state;
         bool left_mapped = false;
         bool right_mapped = false;
         for (const auto& [button, mapping] : m_data->m_gamepad_mapping){
@@ -242,24 +244,28 @@ void ProController::run_controller_input(const ControllerInputState& state){
                 right_mapped = true;
             }
 
-            controller_state += mapping;
+            input_state += mapping;
         }
 
         if (!left_mapped){
-            controller_state.left_joystick.x = gamepad_state.left_stick.x;
-            controller_state.left_joystick.y = gamepad_state.left_stick.y;
+            input_state.left_joystick.x = gamepad_state.left_stick.x;
+            input_state.left_joystick.y = gamepad_state.left_stick.y;
         }
         if (!right_mapped){
-            controller_state.right_joystick.x = gamepad_state.right_stick.x;
-            controller_state.right_joystick.y = gamepad_state.right_stick.y;
+            input_state.right_joystick.x = gamepad_state.right_stick.x;
+            input_state.right_joystick.y = gamepad_state.right_stick.y;
         }
-
-        execute_state(controller_state);
         break;
     }
     default:
         return;
     }
+
+    //  Merge this input with the live inputs of the other sources.
+    ProControllerState combined_state;
+    m_data->m_input_tracker.issue_state(combined_state, state.owner(), input_state);
+
+    execute_state(combined_state);
 }
 
 
