@@ -203,7 +203,7 @@ void ProController::run_controller_input(const ControllerInputState& state){
             replace_on_next_command();
 
             timestamp = current_time();
-            controller_state.execute(nullptr, false, *this, 2000ms);
+            controller_state.execute(nullptr, false, *this, CONTROLLER_INPUT_TRACKER_EXPIRATION);
         }
 
         on_command_input(timestamp, controller_state);
