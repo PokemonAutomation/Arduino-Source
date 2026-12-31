@@ -53,7 +53,7 @@ std::array<std::string, TEAM_PREVIEW_SLOTS> read_opponent_team(
         return team;
     }
 
-    const SpriteMatcher& matcher = SpriteMatcher::instance();
+    const SpriteMatcher& matcher = SpriteMatcher::team_preview();
     for (size_t slot = 0; slot < TEAM_PREVIEW_SLOTS; slot++){
         ImageMatch::ImageMatchResult result = matcher.match(screen, opponent_sprite_box(slot), 1, ALPHA_SPREAD);
         logger.log("Opponent slot " + std::to_string(slot + 1) + ":");

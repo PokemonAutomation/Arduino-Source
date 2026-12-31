@@ -2,7 +2,7 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  The menu sprites of the Pokemon.
+ *  The menu sprites of the Pokemon, and the icons of the status conditions in battle.
  */
 
 #ifndef PokemonAutomation_PokemonChampions_SpriteMatcher_H
@@ -17,14 +17,18 @@ namespace NintendoSwitch{
 namespace PokemonChampions{
 
 
-//  The slugs are form slugs. The ones of shiny sprites have a suffix: see `matched_forms()`.
 class SpriteMatcher : public ImageMatch::ExactImageDictionaryMatcher{
 public:
-    //  The first call loads the sprites.
-    static const SpriteMatcher& instance();
+    //  The first call of each one loads its sprites.
+
+    //  The slugs are form slugs. The ones of shiny sprites have a suffix: see `matched_forms()`.
+    static const SpriteMatcher& team_preview();
+    //  The slugs are the ones of `STATUS_CONDITION_SLUGS()`.
+    static const SpriteMatcher& status_icons();
 
 private:
-    SpriteMatcher();
+    //  `sheet`: the name of the files in Resources/PokemonChampions/, without the extension.
+    SpriteMatcher(const std::string& sheet);
 };
 
 //  The form slugs of these matches, from the closest one. The normal and shiny sprites of a form can both

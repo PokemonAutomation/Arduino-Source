@@ -14,17 +14,22 @@ namespace NintendoSwitch{
 namespace PokemonChampions{
 
 
-SpriteMatcher::SpriteMatcher()
+SpriteMatcher::SpriteMatcher(const std::string& sheet)
     : ExactImageDictionaryMatcher({1, 256})
 {
-    const SpriteDatabase sprites("PokemonChampions/MenuSprites.png", "PokemonChampions/MenuSprites.json");
+    const std::string path = "PokemonChampions/" + sheet;
+    const SpriteDatabase sprites((path + ".png").c_str(), (path + ".json").c_str());
     for (const auto& item : sprites){
         add(item.first, item.second.sprite.copy());
     }
 }
 
-const SpriteMatcher& SpriteMatcher::instance(){
-    static const SpriteMatcher matcher;
+const SpriteMatcher& SpriteMatcher::team_preview(){
+    static const SpriteMatcher matcher("MenuSprites");
+    return matcher;
+}
+const SpriteMatcher& SpriteMatcher::status_icons(){
+    static const SpriteMatcher matcher("StatusIcons");
     return matcher;
 }
 
