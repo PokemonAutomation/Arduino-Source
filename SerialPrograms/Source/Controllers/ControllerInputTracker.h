@@ -11,6 +11,10 @@
 #include "Common/Cpp/Concurrency/SpinLock.h"
 #include "Common/Cpp/Time.h"
 
+//#include <iostream>
+//using std::cout;
+//using std::endl;
+
 namespace PokemonAutomation{
 
 //  How long an input source's state stays live after its last update.
@@ -50,11 +54,10 @@ public:
 
         WallClock now = current_time();
 
-        if (!input_state.is_neutral()){
-            Entry& entry = m_owners[input_source];
-            entry.expiration = now + CONTROLLER_INPUT_TRACKER_EXPIRATION;
-            entry.state = input_state;
-        }
+        Entry& entry = m_owners[input_source];
+        entry.expiration = now + CONTROLLER_INPUT_TRACKER_EXPIRATION;
+        entry.state = input_state;
+
         //  A neutral input doesn't erase the entry; it expires on its own
         //  and is pruned opportunistically below.
 
@@ -63,10 +66,10 @@ public:
         combined_state.clear();
         WallClock prune_before = now - CONTROLLER_INPUT_TRACKER_RETENTION;
         for (auto iter = m_owners.begin(); iter != m_owners.end(); ){
-            if (wrapsafe_cmplt(iter->second.expiration, prune_before)){
+            if (iter->second.expiration < prune_before){
                 iter = m_owners.erase(iter);
             }else{
-                if (!wrapsafe_cmplt(now, iter->second.expiration)){
+                if (now < iter->second.expiration){
                     combined_state += iter->second.state;
                 }
                 ++iter;
