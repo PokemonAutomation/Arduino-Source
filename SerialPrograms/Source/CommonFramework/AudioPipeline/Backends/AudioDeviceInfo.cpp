@@ -7,6 +7,7 @@
 #include <QAudioDevice>
 #include <QMediaDevices>
 #include "Common/Cpp/Containers/Pimpl.tpp"
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/PrettyPrint.h"
 #include "Common/Cpp/Time.h"
 #include "CommonFramework/AudioPipeline/AudioInputChoice.h"
@@ -43,9 +44,7 @@ std::string native_formats_to_str(
     const AudioFormat& current
 ){
     std::string str = audio_source_display_name + ": input formats: ";
-    for (size_t i = 0; i < source_native_formats.size(); i++){
-        str += (i == 0 ? "" : ", ") + format_to_log_str(source_native_formats[i]);
-    }
+    str += StringTools::join(source_native_formats, ", ", format_to_log_str);
     str += ". Current: " + format_to_log_str(current) + ".";
     return str;
 }

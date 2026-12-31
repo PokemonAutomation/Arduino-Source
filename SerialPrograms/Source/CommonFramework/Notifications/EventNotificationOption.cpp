@@ -9,6 +9,7 @@
 #include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
 #include "Common/Cpp/Options/StringOption.h"
+#include "Common/Cpp/Strings/StringTools.h"
 #include "CommonFramework/Options/LabelCellOption.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "EventNotificationOption.h"
@@ -34,16 +35,7 @@ std::string EventNotificationOption::sanitize_tag(const std::string& token){
     return str;
 }
 std::string EventNotificationOption::tags_to_str(const std::vector<std::string>& tags){
-    std::string text;
-    bool first = true;
-    for (const std::string& tag : tags){
-        if (!first){
-            text += ", ";
-        }
-        first = false;
-        text += tag;
-    }
-    return text;
+    return StringTools::join(tags, ", ");
 }
 std::vector<std::string> EventNotificationOption::parse_tags(const std::string& str){
     std::vector<std::string> tags;

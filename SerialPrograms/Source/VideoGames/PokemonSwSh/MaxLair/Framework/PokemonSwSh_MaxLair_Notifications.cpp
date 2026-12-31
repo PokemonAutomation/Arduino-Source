@@ -6,6 +6,7 @@
 
 //#include "CommonFramework/Globals.h"
 //#include "CommonFramework/GlobalSettingsPanel.h"
+#include "Common/Cpp/Strings/StringTools.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "Pokemon/Pokemon_Strings.h"
@@ -146,20 +147,11 @@ void send_shiny_notification(
             }
         }else{
             str += "Ambiguous: ";
-            bool first = true;
-            for (const std::string& slug : *slugs){
-                if (!first){
-                    str += ", ";
-                }
-                first = false;
-//                    str += get_pokemon_name(slug).display_name();
+            str += StringTools::join(*slugs, ", ", [](const std::string& slug){
+//                return get_pokemon_name(slug).display_name();
                 const PokemonNames* names = get_pokemon_name_nothrow(slug);
-                if (names){
-                    str += names->display_name();
-                }else{
-                    str += slug;
-                }
-            }
+                return names ? names->display_name() : slug;
+            });
         }
         embeds.emplace_back(STRING_POKEMON + ":", std::move(str));
     }

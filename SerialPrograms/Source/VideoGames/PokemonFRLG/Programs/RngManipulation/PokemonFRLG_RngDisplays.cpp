@@ -8,6 +8,7 @@
 #include <vector>
 #include <iostream>
 #include <sstream>
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Pokemon/Resources/Pokemon_PokemonNames.h"
 #include "PokemonFRLG_RngStatsDatabase.h"
 #include "PokemonFRLG_RngDisplays.h"
@@ -164,23 +165,14 @@ RngCalibrationDisplay::RngCalibrationDisplay(std::string label)
 }
 
 std::string RngCalibrationDisplay::get_hits_string(const std::vector<AdvRngState>& rng_states){
-    std::string hits_string;
-    for (size_t i=0; i<rng_states.size(); i++){
-        if (i > 0){
-            hits_string += ", ";
-        }
-        AdvRngState hit = rng_states[i];
-        uint16_t seed = hit.seed;
+    if (rng_states.empty()){
+        return "No matches found";
+    }
+    return StringTools::join(rng_states, ", ", [](const AdvRngState& hit){
         std::ostringstream s;
-        s << std::hex << seed;
-        hits_string += s.str();
-        hits_string += "/";
-        hits_string += std::to_string(hit.advance);
-    }
-    if (hits_string.size() == 0){
-        hits_string += "No matches found";
-    }
-    return hits_string;
+        s << std::hex << hit.seed;
+        return s.str() + "/" + std::to_string(hit.advance);
+    });
 }
 
 void RngCalibrationDisplay::set_calibrations(const RngCalibrations& calibrations){

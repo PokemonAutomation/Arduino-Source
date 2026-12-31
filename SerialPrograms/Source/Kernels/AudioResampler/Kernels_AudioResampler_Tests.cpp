@@ -11,10 +11,12 @@
 #include <cstring>
 #include <numbers>
 #include <random>
+#include <span>
 #include <utility>
 #include "Common/Cpp/CpuId/CpuId.h"
 #include "Common/Cpp/Containers/AlignedVector.tpp"
 #include "Common/Cpp/Containers/GuardPageBuffer.h"
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "Kernels/KaiserWindow/Kernels_KaiserWindow.h"
 #include "Kernels_AudioResampler_BlockKernels.h"
@@ -57,15 +59,8 @@ AlignedVector<float> reference_lanes(
     return out;
 }
 std::string format_lanes(const float* v, size_t n){
-    std::string s;
     const size_t count = n < 4 ? n : 4;
-    for (size_t i = 0; i < count; i++){
-        if (i > 0){
-            s += ", ";
-        }
-        s += std::to_string(v[i]);
-    }
-    return s;
+    return StringTools::join(std::span(v, count), ", ", [](float x){ return std::to_string(x); });
 }
 
 

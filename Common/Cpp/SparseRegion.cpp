@@ -11,6 +11,7 @@
 
 #include <vector>
 #include <sstream>
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/Exceptions.h"
 #include "SparseRegion.h"
 
@@ -161,18 +162,14 @@ void SparseRegion<Type>::operator|=(const Region<Type>& region){
 
 template <typename Type>
 std::string SparseRegion<Type>::tostr(bool inclusive_end) const{
-    std::string ret;
-    for (const auto& item : m_ranges){
-        if (!ret.empty()){
-            ret += ", ";
-        }
-        ret += std::to_string(item.first);
+    return StringTools::join(m_ranges, ", ", [&](const auto& item){
+        std::string range = std::to_string(item.first);
         if (item.second - item.first != 1){
-            ret += "-";
-            ret += std::to_string(inclusive_end ? item.second - 1 : item.second);
+            range += "-";
+            range += std::to_string(inclusive_end ? item.second - 1 : item.second);
         }
-    }
-    return ret;
+        return range;
+    });
 }
 template <typename Type>
 std::string SparseRegion<Type>::dump() const{

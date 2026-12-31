@@ -8,6 +8,7 @@
 #include <string_view>
 #include "Common/Cpp/Color.h"
 #include "Common/Cpp/Logging/AbstractLogger.h"
+#include "Common/Cpp/Strings/StringTools.h"
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "PokemonChampions_OpponentTeamLink.h"
@@ -37,16 +38,12 @@ void OpponentTeamLink::show_and_send(
     const ImageViewRGB32& screen
 ){
     std::string summary;
-    std::string opponents;
     for (size_t slot = 0; slot < TEAM_PREVIEW_SLOTS; slot++){
         summary += std::format("{}. {}\n", slot + 1, champions_form_display_name(team[slot]));
-        if (slot > 0){
-            opponents += ",";
-        }
-        opponents += team[slot];
     }
     logger.info("Opponent team:\n" + summary, COLOR_BLUE);
 
+    const std::string opponents = StringTools::join(team, ",");
     const std::string format_slug = battle_format_slug(format);
     const std::string rotomlabs_url = std::format("{}?opp={}&format={}", ROTOMLABS_URL, opponents, format_slug);
     logger.info("RotomLabs: " + rotomlabs_url);
