@@ -224,6 +224,10 @@ void add_tests_AlphaDetector(UnitTestDatabase& database){
     database.add<Test_AlphaDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", false);
     database.add<Test_AlphaDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", false);
     database.add<Test_AlphaDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", false);
+    database.add<Test_AlphaDetector>("PokemonHome/SummaryScreen/scyther_Shiny.png", false);
+    database.add<Test_AlphaDetector>("PokemonHome/SummaryScreen/raticate_Shiny.png", false);
+    database.add<Test_AlphaDetector>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", false);
+    database.add<Test_AlphaDetector>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", false);
 }
 
 

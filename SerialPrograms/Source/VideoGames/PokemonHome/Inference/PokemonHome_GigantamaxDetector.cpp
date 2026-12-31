@@ -288,6 +288,10 @@ void add_tests_GigantamaxDetector(UnitTestDatabase& database){
     database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", false);
     database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", false);
     database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", false);
+    database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/scyther_Shiny.png", false);
+    database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/raticate_Shiny.png", false);
+    database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", false);
+    database.add<Test_GigantamaxDetector>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", false);
 }
 
 

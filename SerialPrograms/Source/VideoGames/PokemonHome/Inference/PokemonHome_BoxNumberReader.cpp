@@ -150,6 +150,10 @@ void add_tests_BoxNumberReader(UnitTestDatabase& database){
     database.add<Test_BoxNumberReader>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", std::nullopt);
     database.add<Test_BoxNumberReader>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", std::nullopt);
     database.add<Test_BoxNumberReader>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", std::nullopt);
+    database.add<Test_BoxNumberReader>("PokemonHome/SummaryScreen/scyther_Shiny.png", std::nullopt);
+    database.add<Test_BoxNumberReader>("PokemonHome/SummaryScreen/raticate_Shiny.png", std::nullopt);
+    database.add<Test_BoxNumberReader>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", std::nullopt);
+    database.add<Test_BoxNumberReader>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", std::nullopt);
 }
 
 }

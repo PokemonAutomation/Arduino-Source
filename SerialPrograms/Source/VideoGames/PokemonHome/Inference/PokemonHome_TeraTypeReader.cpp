@@ -499,6 +499,10 @@ void add_tests_TeraTypeReader(UnitTestDatabase& database){
     database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", PokemonTeraType::NONE);
     database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", PokemonTeraType::NONE);
     database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", PokemonTeraType::NONE);
+    database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/scyther_Shiny.png", PokemonTeraType::NONE);
+    database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/raticate_Shiny.png", PokemonTeraType::NONE);
+    database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", PokemonTeraType::NONE);
+    database.add<Test_TeraTypeReader>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", PokemonTeraType::NONE);
 
 }
 

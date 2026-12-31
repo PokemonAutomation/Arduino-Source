@@ -357,6 +357,10 @@ void add_tests_PageViewDetector(UnitTestDatabase& database){
     database.add<Test_PageViewDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", false);
     database.add<Test_PageViewDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", false);
     database.add<Test_PageViewDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", false);
+    database.add<Test_PageViewDetector>("PokemonHome/SummaryScreen/scyther_Shiny.png", false);
+    database.add<Test_PageViewDetector>("PokemonHome/SummaryScreen/raticate_Shiny.png", false);
+    database.add<Test_PageViewDetector>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", false);
+    database.add<Test_PageViewDetector>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", false);
 }
 
 }
