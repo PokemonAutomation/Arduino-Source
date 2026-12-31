@@ -8,7 +8,7 @@
 #define PokemonAutomation_Controllers_ControllerInputTracker_H
 
 #include <map>
-#include "Common/Cpp/Concurrency/Mutex.h"
+#include "Common/Cpp/Concurrency/SpinLock.h"
 #include "Common/Cpp/Time.h"
 
 namespace PokemonAutomation{
@@ -34,7 +34,8 @@ constexpr Milliseconds CONTROLLER_INPUT_TRACKER_RETENTION = Milliseconds(60000);
 //  ProControllerState and JoyconState).
 //
 //  The input sources deliver on different threads, so issue_state() may be
-//  called concurrently and takes an internal lock.
+//  called concurrently and takes an internal lock. The critical sections
+//  are very short, so a spinlock is used instead of a mutex.
 template <typename StateType>
 class ControllerInputTracker{
 public:
@@ -45,7 +46,7 @@ public:
         const void* input_source,
         const StateType& input_state
     ){
-        std::lock_guard<Mutex> lg(m_lock);
+        WriteSpinLock lg(m_lock);
 
         WallClock now = current_time();
 
@@ -79,7 +80,7 @@ private:
         StateType state;
     };
 
-    Mutex m_lock;
+    SpinLock m_lock;
     std::map<const void*, Entry> m_owners;
 };
 
