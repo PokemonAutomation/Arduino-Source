@@ -174,6 +174,10 @@ void add_tests_MenuSelectionArrowDetector(UnitTestDatabase& database){
     database.add<Test_MenuSelectionArrowDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png");
     database.add<Test_MenuSelectionArrowDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png");
     database.add<Test_MenuSelectionArrowDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png");
+    database.add<Test_MenuSelectionArrowDetector>("PokemonHome/SummaryScreen/scyther_Shiny.png");
+    database.add<Test_MenuSelectionArrowDetector>("PokemonHome/SummaryScreen/raticate_Shiny.png");
+    database.add<Test_MenuSelectionArrowDetector>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png");
+    database.add<Test_MenuSelectionArrowDetector>("PokemonHome/SummaryScreen/slowpoke_Shiny.png");
     database.add<Test_MenuSelectionArrowMovement>();
 }
 

@@ -297,6 +297,10 @@ void add_tests_OriginMarkReader(UnitTestDatabase& database){
     database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", OriginMark::GAMEBOYADVANCE);
     database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", OriginMark::GAMEBOYADVANCE);
     database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", OriginMark::GALAR);
+    database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/scyther_Shiny.png", OriginMark::NONE);
+    database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/raticate_Shiny.png", OriginMark::NONE);
+    database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", OriginMark::GAMEBOYADVANCE);
+    database.add<Test_OriginMarkReader>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", OriginMark::NONE);
 }
 
 

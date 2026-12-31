@@ -264,6 +264,10 @@ void add_tests_BoxGenderDetector(UnitTestDatabase& database){
     database.add<Test_BoxGenderDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", Pokemon::StatsHuntGenderFilter::Male);
     database.add<Test_BoxGenderDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", Pokemon::StatsHuntGenderFilter::Male);
     database.add<Test_BoxGenderDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", Pokemon::StatsHuntGenderFilter::Male);
+    database.add<Test_BoxGenderDetector>("PokemonHome/SummaryScreen/scyther_Shiny.png", Pokemon::StatsHuntGenderFilter::Female);
+    database.add<Test_BoxGenderDetector>("PokemonHome/SummaryScreen/raticate_Shiny.png", Pokemon::StatsHuntGenderFilter::Female);
+    database.add<Test_BoxGenderDetector>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", Pokemon::StatsHuntGenderFilter::Male);
+    database.add<Test_BoxGenderDetector>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", Pokemon::StatsHuntGenderFilter::Male);
 }
 
 

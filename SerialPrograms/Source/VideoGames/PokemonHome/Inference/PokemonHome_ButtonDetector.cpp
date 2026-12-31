@@ -505,6 +505,10 @@ void add_tests_ButtonDetector(UnitTestDatabase& database){
     database.add<Test_ButtonDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", ButtonType::ButtonB);
     database.add<Test_ButtonDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", ButtonType::ButtonB);
     database.add<Test_ButtonDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", ButtonType::ButtonB);
+    database.add<Test_ButtonDetector>("PokemonHome/SummaryScreen/scyther_Shiny.png", ButtonType::ButtonB);
+    database.add<Test_ButtonDetector>("PokemonHome/SummaryScreen/raticate_Shiny.png", ButtonType::ButtonB);
+    database.add<Test_ButtonDetector>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", ButtonType::ButtonB);
+    database.add<Test_ButtonDetector>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", ButtonType::ButtonB);
 
 }
 

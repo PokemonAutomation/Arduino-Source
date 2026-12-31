@@ -185,6 +185,10 @@ void add_tests_BoxSpacesReader(UnitTestDatabase& database){
     database.add<Test_BoxSpacesReader>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", std::nullopt);
     database.add<Test_BoxSpacesReader>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", std::nullopt);
     database.add<Test_BoxSpacesReader>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", std::nullopt);
+    database.add<Test_BoxSpacesReader>("PokemonHome/SummaryScreen/scyther_Shiny.png", std::nullopt);
+    database.add<Test_BoxSpacesReader>("PokemonHome/SummaryScreen/raticate_Shiny.png", std::nullopt);
+    database.add<Test_BoxSpacesReader>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", std::nullopt);
+    database.add<Test_BoxSpacesReader>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", std::nullopt);
 }
 
 }

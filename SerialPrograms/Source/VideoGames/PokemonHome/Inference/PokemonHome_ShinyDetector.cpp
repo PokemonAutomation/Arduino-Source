@@ -224,6 +224,10 @@ void add_tests_ShinyDetector(UnitTestDatabase& database){
     database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", true);
     database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", true);
     database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", true);
+    database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/scyther_Shiny.png", true);
+    database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/raticate_Shiny.png", true);
+    database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", true);
+    database.add<Test_ShinyDetector>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", true);
 }
 
 

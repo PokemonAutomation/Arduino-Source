@@ -48,6 +48,67 @@ private:
     bool m_resource;
 };
 
+class Test_LivingDexMismatch : public UnitTest{
+public:
+    Test_LivingDexMismatch()
+        : UnitTest("PokemonHome::LivingDexTemplate - Candidate rejection reasons")
+    {}
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        LivingDexEntry entry{"seaking", "none", 119, PokemonType::WATER, PokemonType::NONE, "seaking-male", true};
+        CollectedPokemonInfo pokemon{};
+        pokemon.national_dex_number = 119;
+        pokemon.gender = StatsHuntGenderFilter::Female;
+        pokemon.shiny = true;
+        std::string reason = entry.mismatch_reason(pokemon, true, std::nullopt);
+        if (!reason.contains("Male, read Female") || !reason.contains("water/none, read none/none")){
+            return UnitTestResult("Expected both gender and type mismatches, got " + reason);
+        }
+
+        pokemon.primary_type = PokemonType::WATER;
+        entry.slug = "seaking-female";
+        if (!entry.mismatch_reason(pokemon, true, std::nullopt).empty()){
+            return UnitTestResult("A matching female must be accepted.");
+        }
+        entry.has_gender_difference = false;
+        entry.slug = "seaking";
+        pokemon.gender = StatsHuntGenderFilter::Male;
+        pokemon.ot_name = "trainer";
+        if (!entry.mismatch_reason(pokemon, true, "trainer").empty()){
+            return UnitTestResult("A gender-neutral slot must accept either gender with a matching OT.");
+        }
+        reason = entry.mismatch_reason(pokemon, false, "another");
+        if (!reason.contains("OT name") || !reason.contains("non-shiny") || reason.contains("trainer")){
+            return UnitTestResult("Expected OT and shiny filter mismatches without trainer names, got " + reason);
+        }
+
+        entry = {"slowpoke", "none", 79, PokemonType::WATER, PokemonType::PSYCHIC, "slowpoke", false};
+        pokemon.national_dex_number = 79;
+        pokemon.primary_type = PokemonType::PSYCHIC;
+        reason = entry.mismatch_reason(pokemon, true, std::nullopt);
+        if (!reason.contains("water/psychic, read psychic/none")){
+            return UnitTestResult("Expected both ordered type pairs, got " + reason);
+        }
+        pokemon.primary_type = PokemonType::WATER;
+        pokemon.secondary_type = PokemonType::PSYCHIC;
+        if (!entry.mismatch_reason(pokemon, true, std::nullopt).empty()){
+            return UnitTestResult("A matching dual type must be accepted with the OT filter off.");
+        }
+
+        entry = {"blastoise", "gigantamax", 9, PokemonType::WATER, PokemonType::NONE, "blastoise-gigantamax", false};
+        if (!entry.mismatch_reason(pokemon, true, std::nullopt).contains("Dex #9, read #79")){
+            return UnitTestResult("Expected the template and observed Dex numbers.");
+        }
+        pokemon.national_dex_number = 9;
+        pokemon.secondary_type = PokemonType::NONE;
+        if (!entry.mismatch_reason(pokemon, true, std::nullopt).contains("Gigantamax")){
+            return UnitTestResult("Expected a missing Gigantamax mark.");
+        }
+        pokemon.gmax = true;
+        return entry.mismatch_reason(pokemon, true, std::nullopt).empty();
+    }
+};
+
 class Test_LivingDexCustomOption : public UnitTest{
 public:
     Test_LivingDexCustomOption()
@@ -170,6 +231,7 @@ void add_tests_LivingDexTemplate(UnitTestDatabase& database){
     }
     database.add<Test_LivingDexTemplate>("Too many slots", oversized.dump(), "capacity");
     database.add<Test_LivingDexCustomOption>();
+    database.add<Test_LivingDexMismatch>();
 }
 
 

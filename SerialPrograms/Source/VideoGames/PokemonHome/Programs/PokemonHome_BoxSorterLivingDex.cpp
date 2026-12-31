@@ -10,6 +10,7 @@
 #include <sstream>
 #include <vector>
 #include "Common/Cpp/Exceptions.h"
+#include "Common/Cpp/Filesystem/FilePath.h"
 #include "Common/Cpp/Strings/Unicode.h"
 #include "Common/Cpp/Json/JsonValue.h"
 #include "Common/Cpp/Json/JsonArray.h"
@@ -264,44 +265,45 @@ void validate_living_dex_template(const JsonValue& json, const std::string& path
     }
 }
 
-bool BoxSorterLivingDex::is_viable_for_dex(
-    const LivingDexEntry& entry, 
-    const CollectedPokemonInfo& pokemonInfo, 
-    const std::string& normalized_ot_name
-){
-    if (OT_NAME_LANGUAGE != Language::None){
-        if (normalized_ot_name != pokemonInfo.ot_name){
-            return false;
+std::string LivingDexEntry::mismatch_reason(
+    const CollectedPokemonInfo& pokemon, bool shiny,
+    const std::optional<std::string>& normalized_ot_name
+) const{
+    if (nat_id == 0){
+        return "template requires an empty slot";
+    }
+    if (nat_id != pokemon.national_dex_number){
+        return "expected Dex #" + std::to_string(nat_id) + ", read #" + std::to_string(pokemon.national_dex_number);
+    }
+
+    std::string reason;
+    auto add = [&](const std::string& detail){
+        if (!reason.empty()){
+            reason += ", ";
+        }
+        reason += detail;
+    };
+    if (normalized_ot_name && *normalized_ot_name != pokemon.ot_name){
+        add("OT name does not match the filter");
+    }
+    if (shiny != pokemon.shiny){
+        add(shiny ? "expected shiny, read non-shiny" : "expected non-shiny, read shiny");
+    }
+    if (has_gender_difference){
+        const auto expected = slug.ends_with("-female") ? StatsHuntGenderFilter::Female : StatsHuntGenderFilter::Male;
+        if (pokemon.gender != expected){
+            add("expected gender " + gender_to_string(expected) + ", read " + gender_to_string(pokemon.gender));
         }
     }
-
-    if (SHINY_DEX != pokemonInfo.shiny){
-        return false;
+    if (primary_type != pokemon.primary_type || secondary_type != pokemon.secondary_type){
+        const auto& types = POKEMON_TYPE_SLUGS();
+        add("expected types " + types.get_string(primary_type) + "/" + types.get_string(secondary_type)
+            + ", read " + types.get_string(pokemon.primary_type) + "/" + types.get_string(pokemon.secondary_type));
     }
-
-    if (entry.nat_id != pokemonInfo.national_dex_number){
-        return false;
+    if (form_slug == "gigantamax" && !pokemon.gmax){
+        add("Gigantamax mark missing");
     }
-
-    if (entry.has_gender_difference){
-        if (entry.slug.ends_with("-female") && pokemonInfo.gender != StatsHuntGenderFilter::Female){
-            return false;
-        }
-
-        if (entry.slug.ends_with("-male") && pokemonInfo.gender != StatsHuntGenderFilter::Male){
-            return false;
-        }
-    }
-
-    if (entry.primary_type != pokemonInfo.primary_type || entry.secondary_type != pokemonInfo.secondary_type){
-        return false;
-    }
-
-    if (entry.form_slug == "gigantamax" && !pokemonInfo.gmax){
-        return false;
-    }
-
-    return true;
+    return reason;
 }
 
 void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControllerContext& context){
@@ -390,10 +392,17 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
         living_dex_order.emplace_back(std::move(entry));
     }
 
-    std::string ot_name = static_cast<std::string>(OT_NAME);
-    env.log_info("OT Name user input: " + ot_name);
-    std::string ot_name_normalized = utf32_to_str(OCR::normalize_utf32(ot_name));
-    env.log_info("OT Name normalized: " + ot_name_normalized);
+    std::optional<std::string> ot_name_normalized;
+    if (OT_NAME_LANGUAGE != Language::None){
+        ot_name_normalized = utf32_to_str(OCR::normalize_utf32(static_cast<std::string>(OT_NAME)));
+    }
+    const auto& style = *LIVING_DEX_STYLE.database().find(LIVING_DEX_STYLE.current_value());
+    const std::string template_description = style.display + " (" + Filesystem::Path(path).filename().string()
+        + ", " + std::to_string(living_dex_order.size()) + " slots)";
+    env.log_info("Loaded living dex template " + template_description
+        + (SHINY_DEX ? ", shiny only" : ", non-shiny only")
+        + (ot_name_normalized ? ", OT filter enabled" : ", OT filter disabled")
+        + (DRY_RUN ? ", dry run" : ", live run"));
 
     //  TODO allow users to have rules for the "best" version of a pokemon to be kept in the living dex box
     //  It would be nice to add OT as most users that care about living dex also like to have it with their OT
@@ -462,14 +471,39 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
 
     for (size_t i = 0; i < living_dex_order.size(); i++){
         bool found = false;
-        LivingDexEntry entry = living_dex_order[i];
-        env.log_info("Looking for " + entry.slug + " in the living dex boxes.");
-        for(size_t j = i; j < living_dex_boxes_data.size(); j++){
+        const LivingDexEntry& entry = living_dex_order[i];
+        const std::string& target = entry.nat_id == 0 ? entry.species_slug : entry.slug;
+        env.log_info("Looking for " + target + " in the living dex boxes.");
+
+        //  Keep only the occupant and same-species candidates. Most comparisons
+        //  in the two searches are unrelated, and a later candidate may still fit.
+        constexpr size_t MAX_EXAMPLES = 3;
+        size_t mismatches = 0;
+        std::string details;
+        auto matches = [&](const CollectedPokemonInfo& pokemon, size_t first_box, size_t index){
+            const bool occupant = first_box == first_living_box && index == i;
+            if (!occupant && pokemon.national_dex_number != entry.nat_id){
+                return false;
+            }
+            const std::string reason = entry.mismatch_reason(pokemon, SHINY_DEX, ot_name_normalized);
+            if (reason.empty()){
+                return true;
+            }
+            mismatches++;
+            if (mismatches <= MAX_EXAMPLES){
+                const BoxCursor pos(index);
+                details += " " + pokemon.name_slug + " at box " + std::to_string(first_box + pos.box + 1)
+                    + ", row " + std::to_string(pos.row + 1) + ", column " + std::to_string(pos.column + 1)
+                    + " (" + reason + ").";
+            }
+            return false;
+        };
+        for (size_t j = i; j < living_dex_boxes_data.size(); j++){
             if (!living_dex_boxes_data[j].has_value()){
                 continue;
             }
 
-            if (!is_viable_for_dex(entry, *living_dex_boxes_data[j], ot_name_normalized)){
+            if (!matches(*living_dex_boxes_data[j], first_living_box, j)){
                 continue;
             }
 
@@ -504,14 +538,14 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
             continue;
         }
 
-        env.log_info("Could not find a pokemon for " + entry.slug + " in the living dex boxes, looking in reject boxes for a valid match.");
+        env.log_info("No match for " + target + " in the living dex boxes. Checking reject boxes.");
 
         for (size_t j = 0; j < reject_boxes_data.size(); j++){
             if (!reject_boxes_data[j].has_value()){
                 continue;
             }
 
-            if (!is_viable_for_dex(entry, *reject_boxes_data[j], ot_name_normalized)){
+            if (!matches(*reject_boxes_data[j], first_reject_box, j)){
                 continue;
             }
 
@@ -538,6 +572,12 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
             continue;
         }
 
+        if (mismatches > 0){
+            if (mismatches > MAX_EXAMPLES){
+                details += " " + std::to_string(mismatches - MAX_EXAMPLES) + " more mismatches.";
+            }
+            env.log_info("No match for template slot " + std::to_string(i + 1) + " (" + target + ")." + details);
+        }
         if (!living_dex_boxes_data[i].has_value()){
             continue;
         }
@@ -637,6 +677,8 @@ void BoxSorterLivingDex::program(SingleSwitchProgramEnvironment& env, ProControl
         );
     }
 
+    env.log_info((DRY_RUN ? "Finished planning living dex template " : "Finished sorting living dex template ")
+        + template_description + ".");
     send_program_finished_notification(env, NOTIFICATION_PROGRAM_FINISH);
 }
 

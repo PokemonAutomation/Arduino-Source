@@ -553,12 +553,20 @@ void add_tests_SummaryReader(UnitTestDatabase& database){
     database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", 7, 30783, 7);
     database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", 8, 33110, 35);
     database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", 9, 722138, 49);
+    database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/scyther_Shiny.png", 123, 50249, 13);
+    database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/raticate_Shiny.png", 20, 12856, 24);
+    database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", 86, 6180, 31);
+    database.add<Test_SummaryReader_Numbers>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", 79, 50249, 25);
     
     //  Types
     database.add<Test_SummaryReader_Types>("PokemonHome/SummaryScreen/bulbasaur_Regular.png", PokemonType::GRASS, PokemonType::POISON);
     database.add<Test_SummaryReader_Types>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", PokemonType::WATER, PokemonType::NONE);
     database.add<Test_SummaryReader_Types>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", PokemonType::WATER, PokemonType::NONE);
     database.add<Test_SummaryReader_Types>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", PokemonType::WATER, PokemonType::NONE);
+    database.add<Test_SummaryReader_Types>("PokemonHome/SummaryScreen/scyther_Shiny.png", PokemonType::BUG, PokemonType::FLYING);
+    database.add<Test_SummaryReader_Types>("PokemonHome/SummaryScreen/raticate_Shiny.png", PokemonType::NORMAL, PokemonType::NONE);
+    database.add<Test_SummaryReader_Types>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", PokemonType::WATER, PokemonType::NONE);
+    database.add<Test_SummaryReader_Types>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", PokemonType::WATER, PokemonType::PSYCHIC);
 
     //  Text
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/annihilape_Regular.png", "Hardy", "Inner Focus", Language::English);
@@ -728,6 +736,10 @@ void add_tests_SummaryReader(UnitTestDatabase& database){
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", "Docile", "Torrent", Language::English);
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", "Docile", "Torrent", Language::English);
     database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", "Gentle", "Rain Dish", Language::English);
+    database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/scyther_Shiny.png", "Mild", "Swarm", Language::English);
+    database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/raticate_Shiny.png", "Quirky", "Guts", Language::English);
+    database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", "Hardy", "Thick Fat", Language::English);
+    database.add<Test_SummaryReader_Text>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", "Sassy", "Oblivious", Language::English);
 
     //  OT Name
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/annihilape_Regular.png", "da1t0n", Language::English);
@@ -897,6 +909,10 @@ void add_tests_SummaryReader(UnitTestDatabase& database){
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", "dark0", Language::English);
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", "dark0", Language::English);
     database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", "dark0", Language::English);
+    database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/scyther_Shiny.png", "dark0", Language::English);
+    database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/raticate_Shiny.png", "dark0", Language::English);
+    database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", "dark0", Language::English);
+    database.add<Test_SummaryReader_OtName>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", "dark0", Language::English);
     
     //  Language of Origin
     database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/annihilape_Regular.png", "ENG");
@@ -1066,6 +1082,10 @@ void add_tests_SummaryReader(UnitTestDatabase& database){
     database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/squirtle_Shiny_GBA.png", "ENG");
     database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/wartortle_Shiny_GBA.png", "ENG");
     database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/blastoise_Shiny_Galar.png", "ENG");
+    database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/scyther_Shiny.png", "ENG");
+    database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/raticate_Shiny.png", "ENG");
+    database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/seel_Shiny_GBA.png", "ENG");
+    database.add<Test_SummaryReader_LanguageOfOrigin>("PokemonHome/SummaryScreen/slowpoke_Shiny.png", "ENG");
 
 }
     

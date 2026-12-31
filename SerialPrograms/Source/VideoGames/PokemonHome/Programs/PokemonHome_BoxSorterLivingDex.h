@@ -7,6 +7,7 @@
 #ifndef PokemonAutomation_PokemonHome_BoxSorterLivingDex_H
 #define PokemonAutomation_PokemonHome_BoxSorterLivingDex_H
 
+#include <optional>
 #include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "Common/Cpp/Options/PathOption.h"
 #include "Common/Cpp/Options/SimpleIntegerOption.h"
@@ -26,6 +27,22 @@ using namespace Pokemon;
 //  Throws ParseException with the file and entry location if the template is invalid.
 void validate_living_dex_template(const JsonValue& json, const std::string& path);
 
+struct LivingDexEntry{
+    std::string species_slug;
+    std::string form_slug;
+    uint16_t nat_id;
+    PokemonType primary_type;
+    PokemonType secondary_type;
+    std::string slug;
+    bool has_gender_difference;
+
+    //  An empty reason means the candidate fits this slot and all active filters.
+    std::string mismatch_reason(
+        const CollectedPokemonInfo& pokemon, bool shiny,
+        const std::optional<std::string>& normalized_ot_name
+    ) const;
+};
+
 class BoxSorterLivingDex_Descriptor : public SingleSwitchProgramDescriptor{
 public:
     BoxSorterLivingDex_Descriptor();
@@ -43,17 +60,6 @@ public:
     virtual void program(SingleSwitchProgramEnvironment& env, ProControllerContext& context) override;
 
 private:
-    struct LivingDexEntry{
-        std::string species_slug;
-        std::string form_slug;
-        uint16_t nat_id;
-        PokemonType primary_type;
-        PokemonType secondary_type;
-        std::string slug;
-        bool has_gender_difference;
-    };
-
-
     enum class LivingDexStyle{
         SORTED_BY_FORMS,
         SORTED_BY_SPECIES,
@@ -71,12 +77,6 @@ private:
         POKEPC_SPECIES_FIRST,
         CUSTOM,
     };
-
-    //  Checks if the given pokemon is viable for the living dex entry. 
-    //  Currently the checks include: 
-    // National Dex Id, Types (for regional forms), Gender (if no gender difference either is fine)
-    //  Shiny (if the user has selected to only include shinies in the living dex).
-    bool is_viable_for_dex(const LivingDexEntry& entry, const CollectedPokemonInfo& pokemonInfo, const std::string& normalized_ot_name);
 
     virtual void on_config_value_changed(void* object) override;
 
