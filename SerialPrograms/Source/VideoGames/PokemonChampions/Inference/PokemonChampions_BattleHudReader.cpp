@@ -11,6 +11,7 @@
 #include <memory>
 #include <utility>
 #include <vector>
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/ImageTools/ImageStats.h"
 #include "CommonFramework/ImageTypes/BinaryImage.h"
@@ -33,6 +34,7 @@ namespace PokemonChampions{
 namespace{
 
 //  All the plates have the same layout. These boxes are relative to the plate.
+const ImageFloatBox SPRITE_BOX(0.0541, 0.1786, 0.2432, 0.6429);
 const ImageFloatBox STATUS_BOX(0.1914, 0.0060, 0.1351, 0.3571);
 const ImageFloatBox HP_NUMBER_BOX(0.4392, 0.5952, 0.4617, 0.3095);
 
@@ -46,6 +48,11 @@ constexpr double HP_BAR_LEFT = 0.3626;  //  Where the bar ends at 0%, on the row
 constexpr double HP_BAR_WIDTH = 0.5;
 //  The bar is slanted: each row is this many pixels more to the left than the one above it.
 constexpr double HP_BAR_SLANT = 0.4;
+
+//  Diff (alpha) of the matching sprite is 0.157 at most. Without a match, the closest one is at least 0.25.
+constexpr double MAX_SPRITE_ALPHA = 0.17;
+//  Some forms have (almost) the same sprite, like Mega Latias and Mega Latios. The next closest one is 0.057 behind.
+constexpr double SPRITE_ALPHA_SPREAD = 0.03;
 
 //  Diff (alpha) of the matching icon is 0.133 at most. The other ones are at least 0.16, and 0.29 on a
 //  plate without an icon.
@@ -248,6 +255,15 @@ std::optional<BattleHp> read_hp_text(
 }
 
 
+//  The slugs of the forms that look like the sprite, from the closest one.
+std::vector<std::string> read_sprite(Logger& logger, const ImageViewRGB32& screen, BattleSlot slot){
+    const ImageFloatBox box = translate_to_parent(battle_plate_box(slot), SPRITE_BOX);
+    ImageMatch::ImageMatchResult result = SpriteMatcher::battle().match(screen, box, 0, SPRITE_ALPHA_SPREAD);
+    result.log(logger, MAX_SPRITE_ALPHA);
+    result.clear_beyond_alpha(MAX_SPRITE_ALPHA);
+    return matched_forms(result);
+}
+
 StatusCondition read_status(Logger& logger, const ImageViewRGB32& screen, BattleSlot slot){
     ImageMatch::ImageMatchResult result = SpriteMatcher::status_icons().match(
         screen, translate_to_parent(battle_plate_box(slot), STATUS_BOX), 0, 0
@@ -293,7 +309,14 @@ const EnumStringMap<StatusCondition>& STATUS_CONDITION_SLUGS(){
 }
 
 std::string BattlePokemon::to_str() const{
-    std::string str;
+    std::string str = slug;
+    if (str.empty()){
+        str = "(unknown)";
+        if (!candidates.empty()){
+            str += " " + StringTools::join(candidates, " or ");
+        }
+    }
+    str += ": ";
     if (hp){
         str += std::format("{}/{} ", hp->current, hp->max);
     }
@@ -356,6 +379,10 @@ std::optional<BattlePokemon> read_battle_pokemon(
 
     BattlePokemon pokemon;
     pokemon.status = read_status(logger, screen, slot);
+    pokemon.candidates = read_sprite(logger, screen, slot);
+    if (pokemon.candidates.size() == 1){
+        pokemon.slug = pokemon.candidates[0];
+    }
 
     //  The number is exact, but it can be misread. So it has to agree with the bar.
     pokemon.hp_ratio = read_hp_ratio(plate);
@@ -490,40 +517,70 @@ void add_tests_BattleHudReader(UnitTestDatabase& database){
     add("TeamPreviewReader/RankedDoubles_1.png", {false, false, false, false}, false);
     add("TeamPreviewReader/RankedSingles_1.png", {false, false, false, false}, false);
 
-    auto add_hp = [&](const std::string& image, std::array<std::string, 4> expected){
+    auto add_hud = [&](const std::string& image, std::array<std::string, 4> expected){
         database.add<Test_BattleHudReader>("PokemonChampions/Battle/" + image, std::move(expected));
     };
-    add_hp("Doubles_1.png", {
-        "158/158 (100%)", "197/197 (100%)",
-        "100/100 (100%)", "100/100 (100%)",
+    add_hud("Doubles_1.png", {
+        "ninetales-alola: 158/158 (100%)", "basculegion-male: 197/197 (100%)",
+        "metagross-mega: 100/100 (100%)", "whimsicott: 100/100 (100%)",
     });
-    add_hp("Doubles_2.png", {"85/164 (52%)", "26/158 (16%), sleep", "100/100 (100%)", "100/100 (100%)"});
-    add_hp("Doubles_3.png", {"", "0/198 (0%), fainted", "", ""});
-    add_hp("Doubles_4.png", {
-        "164/164 (100%)", "158/158 (100%)",
-        "100/100 (100%)", "100/100 (100%)",
+    add_hud("Doubles_2.png", {
+        "staraptor-mega: 85/164 (52%)", "ninetales-alola: 26/158 (16%), sleep",
+        "ditto: 100/100 (100%)", "gengar: 100/100 (100%)",
     });
-    //  It just fainted: the icon isn't there yet.
-    add_hp("Doubles_5.png", {"", "0/197 (0%), fainted", "", "13/100 (13%)"});
-    add_hp("Doubles_6.png", {"", "86/277 (31%)", "", ""});
-    add_hp("Doubles_7.png", {"90/227 (40%)", "64/198 (32%)", "100/100 (100%)", "11/100 (11%)"});
-    add_hp("Doubles_8.png", {"158/158 (100%)", "1/197 (1%)", "100/100 (100%)", "71/100 (71%)"});
-    add_hp("Doubles_10.png", {"197/197 (100%)", "113/277 (41%)", "100/100 (100%)", "51/100 (51%)"});
-    add_hp("Singles_1.png", {"198/198 (100%)", "", "", "100/100 (100%)"});
-    add_hp("Singles_2.png", {"36/198 (18%)", "", "", "42/100 (42%)"});
-    add_hp("Singles_3.png", {"169/169 (100%)", "", "", "15/100 (15%)"});
-    add_hp("Singles_4.png", {"", "", "", "0/100 (0%), fainted"});
-    add_hp("Singles_5.png", {"131/198 (66%)", "", "", "63/100 (63%)"});
-    add_hp("Singles_6.png", {"133/191 (70%)", "", "", "28/100 (28%)"});
-    add_hp("Singles_7.png", {"168/182 (92%)", "", "", ""});
-    add_hp("Singles_9.png", {"", "", "", "36/100 (36%)"});
+    add_hud("Doubles_3.png", {"", "heatran: 0/198 (0%), fainted", "", ""});
+    add_hud("Doubles_4.png", {
+        "staraptor: 164/164 (100%)", "ninetales-alola: 158/158 (100%)",
+        "kangaskhan: 100/100 (100%)", "gengar: 100/100 (100%)",
+    });
+    //  Basculegion just fainted: the icon isn't there yet.
+    add_hud("Doubles_5.png", {
+        "", "basculegion-male: 0/197 (0%), fainted", "", "indeedee-female: 13/100 (13%)",
+    });
+    add_hud("Doubles_6.png", {"", "regidrago: 86/277 (31%)", "", ""});
+    //  The Mega forms of Tatsugiri have the same sprite.
+    add_hud("Doubles_7.png", {
+        "farigiraf: 90/227 (40%)", "heatran: 64/198 (32%)",
+        "(unknown) tatsugiri-curly-mega or tatsugiri-droopy-mega or tatsugiri-stretchy-mega: 100/100 (100%)",
+        "gengar: 11/100 (11%)",
+    });
+    add_hud("Doubles_8.png", {
+        "ninetales-alola: 158/158 (100%)", "basculegion-male: 1/197 (1%)",
+        "sneasler: 100/100 (100%)", "indeedee-female: 71/100 (71%)",
+    });
+    add_hud("Doubles_10.png", {
+        "basculegion-male: 197/197 (100%)", "regidrago: 113/277 (41%)",
+        "archaludon: 100/100 (100%)", "pelipper: 51/100 (51%)",
+    });
+    add_hud("Singles_1.png", {
+        "heatran: 198/198 (100%)", "", "", "ninetales-alola: 100/100 (100%)",
+    });
+    add_hud("Singles_2.png", {
+        "heatran: 36/198 (18%)", "", "", "ampharos-mega: 42/100 (42%)",
+    });
+    add_hud("Singles_3.png", {
+        "gallade: 169/169 (100%)", "", "", "ampharos-mega: 15/100 (15%)",
+    });
+    add_hud("Singles_4.png", {
+        "", "", "", "ceruledge: 0/100 (0%), fainted",
+    });
+    add_hud("Singles_5.png", {
+        "heatran: 131/198 (66%)", "", "", "salamence: 63/100 (63%)",
+    });
+    add_hud("Singles_6.png", {
+        "empoleon: 133/191 (70%)", "", "", "indeedee-male: 28/100 (28%)",
+    });
+    add_hud("Singles_7.png", {"gliscor: 168/182 (92%)", "", "", ""});
+    add_hud("Singles_9.png", {"", "", "", "slowking-galar: 36/100 (36%)"});
     //  The HP is about to go down.
-    add_hp("Singles_10.png", {"", "", "", "69/100 (69%)"});
-    add_hp("Singles_11.png", {"", "", "", "15/100 (15%)"});
-    //  The plates are dark behind the dialog to forfeit.
-    add_hp("Dialog_English_1.png", {"181/181 (100%)", "", "", "100/100 (100%)"});
-    add_hp("Text_English_3.png", {"0/198 (0%), fainted", "", "", ""});
-    add_hp("Popup_English_2.png", {"", "", "", "19/100 (19%)"});
+    add_hud("Singles_10.png", {"", "", "", "slowking-galar: 69/100 (69%)"});
+    add_hud("Singles_11.png", {"", "", "", "slowking-galar: 15/100 (15%)"});
+    //  The plates are dark behind the dialog to forfeit. The sprite of the opponent can't be read.
+    add_hud("Dialog_English_1.png", {
+        "golisopod-mega: 181/181 (100%)", "", "", "(unknown): 100/100 (100%)",
+    });
+    add_hud("Text_English_3.png", {"heatran: 0/198 (0%), fainted", "", "", ""});
+    add_hud("Popup_English_2.png", {"", "", "", "ceruledge: 19/100 (19%)"});
 }
 
 
