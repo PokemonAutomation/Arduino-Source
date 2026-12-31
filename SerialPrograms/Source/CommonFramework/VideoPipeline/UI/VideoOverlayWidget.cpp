@@ -4,7 +4,10 @@
  *
  */
 
+#include <algorithm>
 #include <QPainter>
+#include <QPaintEvent>
+#include <QRegion>
 #include <QResizeEvent>
 #include "CommonFramework/GlobalServices.h"
 #include "VideoOverlayDrawer.h"
@@ -36,6 +39,7 @@ VideoOverlayWidget::VideoOverlayWidget(QWidget& parent, VideoOverlaySession& ses
     , m_texts(std::make_shared<std::vector<OverlayText>>(session.texts()))
     , m_images(std::make_shared<std::vector<OverlayImage>>(session.images()))
     , m_log(std::make_shared<std::vector<OverlayLogLine>>(session.log_texts()))
+    , m_content_changed(true)
 //    , m_stats(nullptr)
     , m_stats_paint(
         "VideoOverlayWidget::paintEvent",
@@ -67,19 +71,23 @@ void VideoOverlayWidget::async_update(){
 void VideoOverlayWidget::on_overlay_update_boxes(const std::shared_ptr<const std::vector<OverlayBox>>& boxes){
     WriteSpinLock lg(m_lock, "VideoOverlay::update_boxes()");
     m_boxes = boxes;
+    m_content_changed.store(true, std::memory_order_release);
 }
 void VideoOverlayWidget::on_overlay_update_text(const std::shared_ptr<const std::vector<OverlayText>>& texts){
     WriteSpinLock lg(m_lock, "VideoOverlay::update_text()");
     m_texts = texts;
+    m_content_changed.store(true, std::memory_order_release);
 }
 void VideoOverlayWidget::on_overlay_update_images(const std::shared_ptr<const std::vector<OverlayImage>>& images){
     WriteSpinLock lg(m_lock, "VideoOverlay::update_images()");
     m_images = images;
+    m_content_changed.store(true, std::memory_order_release);
 }
 
 void VideoOverlayWidget::on_overlay_update_log(const std::shared_ptr<const std::vector<OverlayLogLine>>& logs){
     WriteSpinLock lg(m_lock, "VideoOverlay::update_log_text()");
     m_log = logs;
+    m_content_changed.store(true, std::memory_order_release);
 }
 #if 0
 void VideoOverlayWidget::update_log_background(const std::shared_ptr<const std::vector<VideoOverlaySession::Box>>& bg_boxes){
@@ -88,8 +96,31 @@ void VideoOverlayWidget::update_log_background(const std::shared_ptr<const std::
 }
 #endif
 
+//  Requests only the paint that is needed: painting this translucent widget
+//  also repaints every widget behind it.
 void VideoOverlayWidget::on_watchdog_timeout(){
-    QMetaObject::invokeMethod(this, [this]{ this->update(); });
+    if (m_content_changed.exchange(false, std::memory_order_acq_rel)){
+        QMetaObject::invokeMethod(this, [this]{ this->update(); });
+        return;
+    }
+    if (!m_session.enabled_stats()){
+        return;
+    }
+
+    //  The stats change several times a second, and they cover a small corner.
+    std::vector<OverlayStatSnapshot> stats = m_session.stats();
+    size_t rows;
+    {
+        ReadSpinLock lg(m_lock, "VideoOverlay::on_watchdog_timeout()");
+        if (m_partial_stats_rows == 0 && stats == m_painted_stats){
+            return;
+        }
+        //  Cover what is on screen too, in case the new box is shorter.
+        rows = std::max({stats.size(), m_painted_stats.size(), m_partial_stats_rows});
+    }
+    QMetaObject::invokeMethod(this, [this, rows]{
+        this->update(overlay_stats_rect(rows, this->width(), this->height()));
+    });
 //    static int c = 0;
 //    cout << "VideoOverlayWidget::on_watchdog_timeout(): " << c++ << endl;
 }
@@ -97,7 +128,7 @@ void VideoOverlayWidget::on_watchdog_timeout(){
 
 void VideoOverlayWidget::resizeEvent(QResizeEvent* event){}
 
-void VideoOverlayWidget::paintEvent(QPaintEvent*){
+void VideoOverlayWidget::paintEvent(QPaintEvent* event){
     WallClock time0 = current_time();
 
     QPainter painter(this);
@@ -118,8 +149,20 @@ void VideoOverlayWidget::paintEvent(QPaintEvent*){
         if (m_session.enabled_log()){
             render_overlay_log(painter, *m_log, this->font(), this->width(), this->height());
         }
+        std::vector<OverlayStatSnapshot> stats;
         if (m_session.enabled_stats()){
-            render_overlay_stats(painter, m_session.stats(), this->font(), this->width(), this->height());
+            stats = m_session.stats();
+            render_overlay_stats(painter, stats, this->font(), this->width(), this->height());
+        }
+        //  A paint that doesn't cover the visible part of the stats box leaves
+        //  older stats on screen.
+        size_t rows = std::max({stats.size(), m_painted_stats.size(), m_partial_stats_rows});
+        const QRect box = overlay_stats_rect(rows, this->width(), this->height());
+        if (this->visibleRegion().intersected(box).subtracted(event->region()).isEmpty()){
+            m_painted_stats = std::move(stats);
+            m_partial_stats_rows = 0;
+        }else if (event->region().intersects(box)){
+            m_partial_stats_rows = rows;
         }
     }
 

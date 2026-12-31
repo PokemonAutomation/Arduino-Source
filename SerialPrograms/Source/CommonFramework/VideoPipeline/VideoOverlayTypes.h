@@ -109,6 +109,8 @@ struct OverlayLogLine{
 struct OverlayStatSnapshot{
     std::string text;
     Color color = COLOR_WHITE;
+
+    bool operator==(const OverlayStatSnapshot&) const = default;
 };
 
 class OverlayStat{

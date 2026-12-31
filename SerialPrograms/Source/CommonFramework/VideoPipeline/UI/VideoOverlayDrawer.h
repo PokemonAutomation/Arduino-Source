@@ -80,6 +80,9 @@ void render_overlay_log(
     QPainter& painter, const std::vector<OverlayLogLine>& log,
     const QFont& font, int width, int height
 );
+//  The part of an overlay of this size that "render_overlay_stats()" draws on
+//  for this many stats.
+QRect overlay_stats_rect(size_t stats, int width, int height);
 //  Render the overlay stats.
 void render_overlay_stats(
     QPainter& painter, const std::vector<OverlayStatSnapshot>& stats,
