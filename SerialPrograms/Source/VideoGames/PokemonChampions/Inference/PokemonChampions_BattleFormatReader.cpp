@@ -87,16 +87,18 @@ private:
 };
 
 void add_tests_BattleFormatReader(UnitTestDatabase& database){
-    for (int i = 1; i <= 10; i++){
+    for (int i = 1; i <= 11; i++){
         database.add<Test_BattleFormatReader>(
             std::format("PokemonChampions/TeamPreviewReader/RankedSingles_{}.png", i),
             BattleFormat::SINGLES
         );
     }
-    database.add<Test_BattleFormatReader>(
-        "PokemonChampions/TeamPreviewReader/RankedDoubles_1.png",
-        BattleFormat::DOUBLES
-    );
+    for (int i = 1; i <= 3; i++){
+        database.add<Test_BattleFormatReader>(
+            std::format("PokemonChampions/TeamPreviewReader/RankedDoubles_{}.png", i),
+            BattleFormat::DOUBLES
+        );
+    }
     for (int i = 1; i <= 2; i++){
         database.add<Test_BattleFormatReader>(
             std::format("PokemonChampions/TeamPreviewReader/CompetitionDoubles_{}.png", i),

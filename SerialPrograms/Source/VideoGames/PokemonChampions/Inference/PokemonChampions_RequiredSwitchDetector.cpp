@@ -140,9 +140,14 @@ void add_tests_RequiredSwitchDetector(UnitTestDatabase& database){
     add("RequiredSwitch_4.png", true);
     //  The background is white where the B button would be.
     add("RequiredSwitch_5.png", true);
+    //  Both Pokemon fainted in Doubles.
+    add("RequiredSwitch_6.png", true);
     //  Opened from the menu, to switch instead of using a move.
     add("OptionalSwitch_1.png", false);
     add("OptionalSwitch_2.png", false);
+    add("OptionalSwitch_3.png", false);
+    //  With a message over it.
+    add("OptionalSwitch_4.png", false);
     add("Singles_1.png", false);
     add("Doubles_1.png", false);
     add("Dialog_English_1.png", false);
