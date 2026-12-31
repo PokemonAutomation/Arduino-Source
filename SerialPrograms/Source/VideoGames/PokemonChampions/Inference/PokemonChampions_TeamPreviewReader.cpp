@@ -27,9 +27,10 @@ namespace{
 constexpr double SLOT_TOP = 0.14537;
 constexpr double SLOT_PITCH = 0.11667;
 
-//  Diff (alpha) of the matching sprite is around 0.1. The next best sprite is above 0.25.
+//  Diff (alpha) of the matching sprite is around 0.1. The next best sprite is usually above 0.25.
 constexpr double MAX_ALPHA = 0.20;
-constexpr double ALPHA_SPREAD = 0.05;
+//  Some forms only differ by their colors: Squawkabilly's White Plumage can be 0.042 behind the Blue one.
+constexpr double ALPHA_SPREAD = 0.03;
 
 //  A screen with fewer readable sprites than this isn't the team preview. Don't require all the slots:
 //  a team can have as few as 3 Pokemon in singles (4 in doubles), and a sprite can be unreadable.
@@ -198,6 +199,18 @@ void add_tests_TeamPreviewReader(UnitTestDatabase& database){
     database.add<Test_TeamPreviewReader>(
         "PokemonChampions/TeamPreviewReader/RankedSingles_10.png",
         std::array<std::string, TEAM_PREVIEW_SLOTS>{"metagross", "lucario", "primarina", "hippowdon", "latios", "corviknight"}
+    );
+    database.add<Test_TeamPreviewReader>(
+        "PokemonChampions/TeamPreviewReader/RankedSingles_11.png",
+        std::array<std::string, TEAM_PREVIEW_SLOTS>{"skeledirge", "staraptor", "squawkabilly-blue-plumage", "grimmsnarl", "gyarados", "goodra-hisui"}
+    );
+    database.add<Test_TeamPreviewReader>(
+        "PokemonChampions/TeamPreviewReader/RankedDoubles_2.png",
+        std::array<std::string, TEAM_PREVIEW_SLOTS>{"regigigas", "incineroar", "sinistcha", "salamence", "grafaiai", "starmie"}
+    );
+    database.add<Test_TeamPreviewReader>(
+        "PokemonChampions/TeamPreviewReader/RankedDoubles_3.png",
+        std::array<std::string, TEAM_PREVIEW_SLOTS>{"dondozo", "tatsugiri-stretchy", "farigiraf", "kangaskhan", "torkoal", "sylveon"}
     );
     //  Unlike ranked battles, competitions don't show the type matchups.
     database.add<Test_TeamPreviewReader>(

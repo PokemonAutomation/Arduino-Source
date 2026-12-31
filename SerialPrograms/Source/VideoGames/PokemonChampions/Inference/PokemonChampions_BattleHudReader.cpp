@@ -500,6 +500,14 @@ void add_tests_BattleHudReader(UnitTestDatabase& database){
     add("Battle/Doubles_10.png", {true, true, true, true}, true);
     //  The background of a Mega Evolution has the colors of a plate.
     add("Battle/Doubles_11.png", {false, false, false, false}, false);
+    add("Battle/Doubles_12.png", {true, true, true, true}, true);
+    add("Battle/Doubles_13.png", {true, true, true, true}, true);
+    add("Battle/Doubles_14.png", {true, true, true, true}, true);
+    //  Only one Pokemon is left on each side.
+    add("Battle/Doubles_15.png", {false, true, true, false}, true);
+    add("Battle/Doubles_16.png", {true, true, true, true}, true);
+    add("Battle/Doubles_17.png", {true, true, true, true}, true);
+    add("Battle/Doubles_18.png", {false, false, true, true}, false);
     add("Battle/Singles_1.png", {true, false, false, true}, true);
     add("Battle/Singles_2.png", {true, false, false, true}, true);
     add("Battle/Singles_3.png", {true, false, false, true}, true);
@@ -510,6 +518,15 @@ void add_tests_BattleHudReader(UnitTestDatabase& database){
     add("Battle/Singles_9.png", {false, false, false, true}, false);
     add("Battle/Singles_10.png", {false, false, false, true}, false);
     add("Battle/Singles_11.png", {false, false, false, true}, false);
+    add("Battle/Singles_12.png", {true, false, false, true}, true);
+    add("Battle/Singles_13.png", {true, false, false, true}, true);
+    add("Battle/Singles_14.png", {true, false, false, true}, true);
+    add("Battle/Singles_15.png", {true, false, false, true}, true);
+    add("Battle/Singles_16.png", {true, false, false, true}, true);
+    add("Battle/Singles_17.png", {true, false, false, true}, true);
+    //  The list of the Pokemon has no plates.
+    add("Battle/OptionalSwitch_3.png", {false, false, false, false}, false);
+    add("Battle/RequiredSwitch_6.png", {false, false, false, false}, false);
     //  The plates are dark behind the dialog to forfeit.
     add("Battle/Dialog_English_1.png", {true, false, false, true}, true);
     add("Battle/Text_English_3.png", {true, false, false, false}, false);
@@ -552,6 +569,32 @@ void add_tests_BattleHudReader(UnitTestDatabase& database){
         "basculegion-male: 197/197 (100%)", "regidrago: 113/277 (41%)",
         "archaludon: 100/100 (100%)", "pelipper: 51/100 (51%)",
     });
+    add_hud("Doubles_12.png", {
+        "farigiraf: 153/227 (67%)", "staraptor-mega: 38/164 (23%), paralysis",
+        "jolteon: 52/100 (52%), burn", "sceptile: 100/100 (100%)",
+    });
+    add_hud("Doubles_13.png", {
+        "basculegion-male: 197/197 (100%)", "regidrago: 99/277 (36%)",
+        "pelipper: 1/100 (1%)", "golisopod-mega: 100/100 (100%)",
+    });
+    add_hud("Doubles_14.png", {
+        "farigiraf: 63/227 (28%)", "staraptor-mega: 164/164 (100%)",
+        "rillaboom: 46/100 (46%)", "primarina: 49/100 (49%)",
+    });
+    add_hud("Doubles_15.png", {
+        "", "staraptor-mega: 11/164 (7%)", "ninetales-alola: 64/100 (64%)", "",
+    });
+    add_hud("Doubles_16.png", {
+        "staraptor-mega: 164/164 (100%)", "regidrago: 41/277 (15%)",
+        "meowscarada: 100/100 (100%)", "whimsicott: 63/100 (63%)",
+    });
+    add_hud("Doubles_17.png", {
+        "farigiraf: 107/227 (47%)", "staraptor: 13/164 (8%)",
+        "absol-mega-z: 100/100 (100%)", "sneasler: 100/100 (100%)",
+    });
+    add_hud("Doubles_18.png", {
+        "", "", "floette-eternal-flower-mega: 57/100 (57%)", "rillaboom: 6/100 (6%)",
+    });
     add_hud("Singles_1.png", {
         "heatran: 198/198 (100%)", "", "", "ninetales-alola: 100/100 (100%)",
     });
@@ -575,11 +618,35 @@ void add_tests_BattleHudReader(UnitTestDatabase& database){
     //  The HP is about to go down.
     add_hud("Singles_10.png", {"", "", "", "slowking-galar: 69/100 (69%)"});
     add_hud("Singles_11.png", {"", "", "", "slowking-galar: 15/100 (15%)"});
+    add_hud("Singles_12.png", {
+        "gallade: 149/169 (88%)", "", "", "hippowdon: 32/100 (32%)",
+    });
+    add_hud("Singles_13.png", {
+        "gallade: 159/169 (94%), bad-poison", "", "", "gliscor: 47/100 (47%), bad-poison",
+    });
+    add_hud("Singles_14.png", {
+        "golisopod-mega: 54/181 (30%), burn", "", "", "gengar-mega: 50/100 (50%)",
+    });
+    add_hud("Singles_15.png", {
+        "heatran: 182/198 (92%), freeze", "", "", "goodra-hisui: 88/100 (88%)",
+    });
+    add_hud("Singles_16.png", {
+        "gallade: 159/169 (94%)", "", "", "lucario-mega-z: 9/100 (9%)",
+    });
+    add_hud("Singles_17.png", {
+        "golisopod: 181/181 (100%)", "", "", "squawkabilly-blue-plumage: 100/100 (100%)",
+    });
     //  The plates are dark behind the dialog to forfeit. The sprite of the opponent can't be read.
     add_hud("Dialog_English_1.png", {
         "golisopod-mega: 181/181 (100%)", "", "", "(unknown): 100/100 (100%)",
     });
     add_hud("Text_English_3.png", {"heatran: 0/198 (0%), fainted", "", "", ""});
+    add_hud("Text_English_14.png", {"", "", "", "archaludon: 1/100 (1%)"});
+    add_hud("Text_English_15.png", {"", "", "", "heatran-mega: 68/100 (68%)"});
+    add_hud("Text_English_16.png", {"latios: 0/155 (0%), fainted", "", "", ""});
+    add_hud("Text_English_17.png", {"heatran: 182/198 (92%), freeze", "", "", ""});
+    //  The plate is still moving in.
+    add_hud("Text_English_18.png", {"golisopod-mega: 65/181 (36%), burn", "", "", ""});
     add_hud("Popup_English_2.png", {"", "", "", "ceruledge: 19/100 (19%)"});
 }
 
