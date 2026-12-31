@@ -30,6 +30,18 @@ const char Keyboard::NAME[] = "HID: Keyboard";
 
 class KeyboardState : public ControllerState{
 public:
+    //  Combines two states, so that concurrent input sources
+    //  (e.g. keyboard and mapped gamepad) don't overwrite each other.
+    //  A keyboard state is a set of pressed keys (the "button" rule):
+    //  any input that says a key is pressed means it's pressed.
+    //  There are no vectors involved, so there is nothing to clip
+    //  or round.
+    void operator+=(const KeyboardState& x){
+        for (KeyboardKey key : x.keys){
+            keys.insert(key);
+        }
+    }
+
     virtual void clear() override{
         keys.clear();
     }
@@ -135,10 +147,22 @@ void Keyboard::run_controller_input(const ControllerInputState& state){
     }else{
         replace_on_next_command();
 //        timestamp = current_time();
+
+        //  Merge the input into a KeyboardState. When multiple input
+        //  sources are tracked, their KeyboardStates will be combined
+        //  via operator+= (the union of pressed keys).
+        KeyboardState controller_state;
+        for (KeyboardKey key : lstate.keys()){
+            KeyboardState key_state;
+            key_state.keys.insert(key);
+            controller_state += key_state;
+        }
+
+//        on_command_input(timestamp, controller_state);
         issue_keys(
             nullptr,
             2000ms, 2000ms, 0ms,
-            std::vector<KeyboardKey>(lstate.keys().begin(), lstate.keys().end())
+            std::vector<KeyboardKey>(controller_state.keys.begin(), controller_state.keys.end())
         );
     }
 
