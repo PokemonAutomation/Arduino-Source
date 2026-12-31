@@ -146,13 +146,13 @@ ProControllerFromKeyboardTableRow::ProControllerFromKeyboardTableRow(
     label.set(std::move(description));
     this->key.set(key);
     buttons.set(state.buttons);
-    //  The table cells are in screen coordinates (+y down); the state uses +y up.
-    dpad_x.set((int8_t)state.dpad.x);
-    dpad_y.set((int8_t)-state.dpad.y);
-    left_stick_x.set((int8_t)state.left_joystick.x);
-    left_stick_y.set((int8_t)-state.left_joystick.y);
-    right_stick_x.set((int8_t)state.right_joystick.x);
-    right_stick_y.set((int8_t)-state.right_joystick.y);
+    //  The table cells are in joystick coordinates (+x right, +y up).
+    dpad_x.set(state.dpad.x);
+    dpad_y.set(state.dpad.y);
+    left_stick_x.set(state.left_joystick.x);
+    left_stick_y.set(state.left_joystick.y);
+    right_stick_x.set(state.right_joystick.x);
+    right_stick_y.set(state.right_joystick.y);
     set_advanced_mode(advanced_mode);
 }
 std::unique_ptr<EditableTableRow> ProControllerFromKeyboardTableRow::clone() const{
@@ -172,10 +172,10 @@ std::unique_ptr<EditableTableRow> ProControllerFromKeyboardTableRow::clone() con
 ProControllerState ProControllerFromKeyboardTableRow::snapshot() const{
     ProControllerState ret;
     ret.buttons = (Button)buttons.current_value();
-    //  The table cells are in screen coordinates (+y down); the state uses +y up.
-    ret.dpad = JoystickPosition(dpad_x, -dpad_y);
-    ret.left_joystick = JoystickPosition(left_stick_x, -left_stick_y);
-    ret.right_joystick = JoystickPosition(right_stick_x, -right_stick_y);
+    //  The table cells are in joystick coordinates (+x right, +y up).
+    ret.dpad = JoystickPosition(dpad_x, dpad_y);
+    ret.left_joystick = JoystickPosition(left_stick_x, left_stick_y);
+    ret.right_joystick = JoystickPosition(right_stick_x, right_stick_y);
     return ret;
 }
 void ProControllerFromKeyboardTableRow::set_advanced_mode(bool enabled){

@@ -31,7 +31,7 @@ private:
 public:
     StaticTextOption DESCRIPTION;
     BooleanCheckBoxOption ADVANCED_MODE;
-    ProControllerFromGamepadTable PRO_CONTROLLER;
+    ProControllerFromGamepadTable PRO_CONTROLLER2;
     JoyconFromGamepadTable LEFT_JOYCON;
     JoyconFromGamepadTable RIGHT_JOYCON;
 };
