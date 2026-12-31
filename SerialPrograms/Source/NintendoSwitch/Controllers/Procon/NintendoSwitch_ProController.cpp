@@ -178,7 +178,7 @@ bool ProController::run_string_command(Milliseconds duration, const std::string&
         if (position_iter == DPAD_POSITIONS.end()){
             return false;   //  invalid DPAD button combination
         }
-        state.dpad = position_iter->second;
+        state.dpad = dpad_to_joystick(position_iter->second);
     }
 
     state.execute(nullptr, true, *this, duration);
@@ -208,43 +208,54 @@ void ProController::run_controller_input(const ControllerInputState& state){
 
     switch (state.type()){
     case ControllerInputType::HID_Keyboard:{
-        ProControllerState controller_state;
-        ProControllerDeltas deltas;
         const KeyboardInputState& keyboard_state = static_cast<const KeyboardInputState&>(state);
         const std::map<KeyboardKey, ProControllerDeltas>& map = m_data->m_keyboard_mapping;
 
     //    cout << "keys() = " << lstate.keys().size() << endl;
 
+        ProControllerState controller_state;
         for (KeyboardKey key : keyboard_state.keys()){
             auto iter = map.find(key);
             if (iter != map.end()){
-                deltas += iter->second;
+                ProControllerState key_state;
+                iter->second.to_state(key_state);
+                controller_state += key_state;
             }
         }
 
-        deltas.to_state(controller_state);
         execute_state(controller_state);
         break;
     }
     case ControllerInputType::StandardGamepad:{
-        ProControllerState controller_state;
-        ProControllerDeltas deltas;
         const GamepadInputState& gamepad_state = static_cast<const GamepadInputState&>(state);
 
+        ProControllerState controller_state;
+        bool left_mapped = false;
+        bool right_mapped = false;
         for (const auto& [button, mapping] : m_data->m_gamepad_mapping){
-            if (gamepad_state.is_pressed(button)){
-                deltas += mapping;
+            if (!gamepad_state.is_pressed(button)){
+                continue;
             }
+
+            ProControllerState button_state;
+            mapping.to_state(button_state);
+
+            //  Analog sticks pass through unless a mapped button is moving that stick.
+            if (!button_state.left_joystick.is_neutral()){
+                left_mapped = true;
+            }
+            if (!button_state.right_joystick.is_neutral()){
+                right_mapped = true;
+            }
+
+            controller_state += button_state;
         }
 
-        deltas.to_state(controller_state);
-
-        //  Analog sticks pass through unless a mapped button is moving that stick.
-        if (deltas.left_x == 0 && deltas.left_y == 0){
+        if (!left_mapped){
             controller_state.left_joystick.x = gamepad_state.left_stick.x;
             controller_state.left_joystick.y = gamepad_state.left_stick.y;
         }
-        if (deltas.right_x == 0 && deltas.right_y == 0){
+        if (!right_mapped){
             controller_state.right_joystick.x = gamepad_state.right_stick.x;
             controller_state.right_joystick.y = gamepad_state.right_stick.y;
         }

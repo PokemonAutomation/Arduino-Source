@@ -42,9 +42,19 @@ public:
 
 public:
     Button buttons = BUTTON_NONE;
-    DpadPosition dpad = DPAD_NONE;
+    JoystickPosition dpad = JoystickPosition();
     JoystickPosition left_joystick;
     JoystickPosition right_joystick;
+
+    //  Combines two states, so that concurrent input sources
+    //  (e.g. keyboard and gamepad) don't overwrite each other:
+    //  - Buttons: OR. Any input that says pressed means it's pressed.
+    //  - Joysticks: sum the vectors, then clip the magnitude to 1.0
+    //    while keeping the angle constant.
+    //  - Dpad: same as the joysticks, but rounded to the nearest
+    //    direction based on the final angle. A magnitude less than
+    //    0.5 is treated as zero (no Dpad press).
+    void operator+=(const ProControllerState& x);
 };
 
 

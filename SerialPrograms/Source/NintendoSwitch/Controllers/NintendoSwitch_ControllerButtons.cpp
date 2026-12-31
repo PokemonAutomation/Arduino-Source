@@ -4,6 +4,7 @@
  *
  */
 
+#include <cmath>
 #include "Common/Cpp/EnumStringMap.h"
 #include "Common/Cpp/Strings/StringTools.h"
 #include "NintendoSwitch_ControllerButtons.h"
@@ -164,6 +165,54 @@ const std::string& dpad_to_code_string(DpadPosition dpad){
 
 DpadPosition string_to_dpad(std::string dpad_string){
     return DPAD_STRINGS.get_enum(dpad_string);
+}
+
+
+JoystickPosition dpad_to_joystick(DpadPosition dpad){
+    const double diagonal = 1.0 / std::sqrt(2.0);
+    switch (dpad){
+    case DPAD_UP:          return JoystickPosition(0.0,          +1.0);
+    case DPAD_UP_RIGHT:    return JoystickPosition(+diagonal,    +diagonal);
+    case DPAD_RIGHT:       return JoystickPosition(+1.0,          0.0);
+    case DPAD_DOWN_RIGHT:  return JoystickPosition(+diagonal,    -diagonal);
+    case DPAD_DOWN:        return JoystickPosition(0.0,          -1.0);
+    case DPAD_DOWN_LEFT:   return JoystickPosition(-diagonal,    -diagonal);
+    case DPAD_LEFT:        return JoystickPosition(-1.0,          0.0);
+    case DPAD_UP_LEFT:     return JoystickPosition(-diagonal,    +diagonal);
+    case DPAD_NONE:        break;
+    }
+    return JoystickPosition();
+}
+
+DpadPosition joystick_to_dpad(const JoystickPosition& joystick){
+    double mag_squared = joystick.x * joystick.x + joystick.y * joystick.y;
+    if (mag_squared < 0.25){
+        //  Magnitude less than 0.5. Treat as no Dpad press.
+        return DPAD_NONE;
+    }
+
+    constexpr double PI = 3.14159265358979323851;
+
+    //  Angle in degrees, counter-clockwise from +x (right).
+    //  +y (up) is 90 degrees.
+    double angle = std::atan2(joystick.y, joystick.x) * (180.0 / PI);
+    if (angle < 0.0){
+        angle += 360.0;
+    }
+
+    //  Sector index: 0 = right, 1 = up-right, 2 = up, etc.
+    size_t sector = (size_t)std::lround(angle / 45.0) % 8;
+    static const DpadPosition SECTORS[] = {
+        DPAD_RIGHT,
+        DPAD_UP_RIGHT,
+        DPAD_UP,
+        DPAD_UP_LEFT,
+        DPAD_LEFT,
+        DPAD_DOWN_LEFT,
+        DPAD_DOWN,
+        DPAD_DOWN_RIGHT,
+    };
+    return SECTORS[sector];
 }
 
 

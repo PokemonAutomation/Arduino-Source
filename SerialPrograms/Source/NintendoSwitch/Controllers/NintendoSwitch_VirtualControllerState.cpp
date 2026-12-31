@@ -39,35 +39,9 @@ bool ProControllerDeltas::to_state(ProControllerState& state) const{
     state.buttons = buttons;
     neutral = buttons == 0;
 
-    state.dpad = DPAD_NONE;
+    state.dpad = JoystickPosition(dpad_x, -dpad_y);
     if (dpad_x != 0 || dpad_y != 0){
         neutral = false;
-        do{
-            if (dpad_x == 0){
-                state.dpad = dpad_y > 0 ? DPAD_DOWN : DPAD_UP;
-                break;
-            }
-            if (dpad_y == 0){
-                state.dpad = dpad_x > 0 ? DPAD_RIGHT : DPAD_LEFT;
-                break;
-            }
-            if (dpad_x < 0 && dpad_y < 0){
-                state.dpad = DPAD_UP_LEFT;
-                break;
-            }
-            if (dpad_x < 0 && dpad_y > 0){
-                state.dpad = DPAD_DOWN_LEFT;
-                break;
-            }
-            if (dpad_x > 0 && dpad_y > 0){
-                state.dpad = DPAD_DOWN_RIGHT;
-                break;
-            }
-            if (dpad_x > 0 && dpad_y < 0){
-                state.dpad = DPAD_UP_RIGHT;
-                break;
-            }
-        }while (false);
     }
 
     state.left_joystick.x = 0;

@@ -157,7 +157,7 @@ void ProControllerStateRow::load_json(const JsonValue& json){
     state.load_json(obj);
 
     BUTTONS.replace_all(state.buttons);
-    DPAD.set(state.dpad);
+    DPAD.set(joystick_to_dpad(state.dpad));
     LEFT_JOYSTICK_X.set(state.left_joystick.x);
     LEFT_JOYSTICK_Y.set(state.left_joystick.y);
     RIGHT_JOYSTICK_X.set(state.right_joystick.x);
@@ -174,7 +174,7 @@ JsonValue ProControllerStateRow::to_json() const{
 
 void ProControllerStateRow::get_state(ProControllerState& state) const{
     state.buttons = BUTTONS;
-    state.dpad = DPAD;
+    state.dpad = dpad_to_joystick(DPAD);
     state.left_joystick.x = LEFT_JOYSTICK_X;
     state.left_joystick.y = LEFT_JOYSTICK_Y;
     state.right_joystick.x = RIGHT_JOYSTICK_X;
@@ -201,7 +201,7 @@ std::string get_controller_action(ProControllerState& state){
     if (state.buttons != BUTTON_NONE){
         action += "Button";
     }
-    if (state.dpad != DPAD_NONE){
+    if (!state.dpad.is_neutral()){
         if (action != ""){
             action += ", ";
         }
