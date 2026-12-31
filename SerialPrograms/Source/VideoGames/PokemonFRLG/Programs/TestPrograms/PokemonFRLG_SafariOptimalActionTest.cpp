@@ -6,6 +6,7 @@
 
 #include <chrono>
 #include <string>
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/Color.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
@@ -42,14 +43,7 @@ std::string safari_action_to_string(SafariBattleMenuOption action){
 }
 
 std::string safari_actions_to_string(const std::vector<SafariBattleMenuOption>& actions){
-    std::string ret;
-    for (size_t c = 0; c < actions.size(); c++){
-        if (!ret.empty()){
-            ret += " -> ";
-        }
-        ret += safari_action_to_string(actions[c]);
-    }
-    return ret;
+    return StringTools::join(actions, " -> ", safari_action_to_string);
 }
 
 }

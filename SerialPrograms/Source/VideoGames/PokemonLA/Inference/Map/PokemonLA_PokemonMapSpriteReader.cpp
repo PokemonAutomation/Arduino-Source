@@ -24,6 +24,7 @@
 #include "Common/Compiler.h"
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
@@ -843,17 +844,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         }
     }
 
-    {
-        std::ostringstream os;
-        os << "  Candidates: ";
-        for (size_t i = 0; i < result.candidates.size(); i++){
-            if (i > 0){
-                os << ", ";
-            }
-            os << result.candidates[i];
-        }
-        logger.debug(os.str());
-    }
+    logger.debug("  Candidates: " + StringTools::join(result.candidates, ", "));
 
     //  Should not happen if we correctly loads the sprite data.
     if (result.candidates.size() == 0){

@@ -3,6 +3,7 @@
  *  From: https://github.com/PokemonAutomation/
  *
  */
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/PrettyPrint.h"
 #include "Pokemon/Pokemon_Types.h"
 #include "VideoGames/PokemonSwSh/Resources/PokemonSwSh_MaxLairDatabase.h"
@@ -69,19 +70,9 @@ std::string PlayerState::dump() const{
     str += "% - dead:";
     str += health.value.dead < 0 ? "?" : (health.value.dead ? "yes" : "no");
     str += " - PP:{";
-    for (size_t c = 0; c < 4; c++){
-        str += std::to_string(pp[c]);
-        if (c + 1 < 4){
-            str += ", ";
-        }
-    }
+    str += StringTools::join(pp, ", ", [](int8_t x){ return std::to_string(x); });
     str += "} - blocked:{";
-    for (size_t c = 0; c < 4; c++){
-        str += move_blocked[c] ? "1" : "0";
-        if (c + 1 < 4){
-            str += ", ";
-        }
-    }
+    str += StringTools::join(move_blocked, ", ", [](bool x){ return x ? "1" : "0"; });
     str += "}";
     return str;
 }
@@ -96,42 +87,10 @@ std::string PathMap::dump() const{
     std::string str;
     str += "    Path Type: " + std::to_string((int)path_type);
     str += "\n";
-    {
-        str += "        Row 3: ";
-        bool first = true;
-        for (size_t c = 0; c < 4; c++){
-            if (!first){
-                str += ", ";
-            }
-            first = false;
-            str += POKEMON_TYPE_SLUGS().get_string(mon3[c]);
-        }
-        str += "\n";
-    }
-    {
-        str += "        Row 2: ";
-        bool first = true;
-        for (size_t c = 0; c < 4; c++){
-            if (!first){
-                str += ", ";
-            }
-            first = false;
-            str += POKEMON_TYPE_SLUGS().get_string(mon2[c]);
-        }
-        str += "\n";
-    }
-    {
-        str += "        Row 1: ";
-        bool first = true;
-        for (size_t c = 0; c < 2; c++){
-            if (!first){
-                str += ", ";
-            }
-            first = false;
-            str += POKEMON_TYPE_SLUGS().get_string(mon1[c]);
-        }
-        str += "\n";
-    }
+    auto type_to_slug = [](PokemonType type){ return POKEMON_TYPE_SLUGS().get_string(type); };
+    str += "        Row 3: " + StringTools::join(mon3, ", ", type_to_slug) + "\n";
+    str += "        Row 2: " + StringTools::join(mon2, ", ", type_to_slug) + "\n";
+    str += "        Row 1: " + StringTools::join(mon1, ", ", type_to_slug) + "\n";
     return str;
 }
 

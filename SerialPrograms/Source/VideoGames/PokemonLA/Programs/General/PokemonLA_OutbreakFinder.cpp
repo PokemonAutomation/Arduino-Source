@@ -6,6 +6,7 @@
 
 #include <iterator>
 #include <sstream>
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/Exceptions.h"
 #include "CommonFramework/StaticGlobals.h"
 #include "CommonFramework/GlobalAutoPaths.h"
@@ -608,17 +609,9 @@ void OutbreakFinder::program(SingleSwitchProgramEnvironment& env, ProControllerC
 
     env.update_stats();
 
-    os.str(""); //  clear ostringstream
-    os << "Found ";
-    for (size_t i = 0; i < found_outbreaks.size(); i++){
-        os << found_outbreaks[i];
-        if (i + 1 != found_outbreaks.size()){
-            os << ", ";
-        }
-    }
     send_program_finished_notification(
         env, NOTIFICATION_MATCHED,
-        os.str(),
+        "Found " + StringTools::join(found_outbreaks, ", "),
         env.console.video().snapshot()
     );
 

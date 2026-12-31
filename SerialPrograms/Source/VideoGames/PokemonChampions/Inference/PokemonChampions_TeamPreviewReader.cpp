@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <vector>
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/Logging/Logger.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
@@ -63,15 +64,9 @@ std::array<std::string, TEAM_PREVIEW_SLOTS> read_opponent_team(
         if (forms.size() == 1){
             team[slot] = forms[0];
         }else if (forms.size() > 1){
-            std::string candidates;
-            for (const std::string& form : forms){
-                if (!candidates.empty()){
-                    candidates += ", ";
-                }
-                candidates += form;
-            }
             logger.log(
-                "Opponent slot " + std::to_string(slot + 1) + " is ambiguous, leaving it empty. Candidates: " + candidates,
+                "Opponent slot " + std::to_string(slot + 1) + " is ambiguous, leaving it empty. Candidates: " +
+                StringTools::join(forms, ", "),
                 LogLevel::Warning
             );
         }

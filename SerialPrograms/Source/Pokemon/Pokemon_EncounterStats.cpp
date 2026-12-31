@@ -5,6 +5,7 @@
  */
 
 #include <string.h>
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/PrettyPrint.h"
 #include "Pokemon/Resources/Pokemon_PokemonNames.h"
 #include "Pokemon_EncounterStats.h"
@@ -49,14 +50,9 @@ std::string PokemonEncounterSet::dump() const{
     }
     if (m_set.size() <= 5){
         std::string str = "Ambiguous (";
-        bool first = true;
-        for (const std::string& slug : m_set){
-            if (!first){
-                str += ", ";
-            }
-            first = false;
-            str += get_pokemon_name(slug).display_name();
-        }
+        str += StringTools::join(m_set, ", ", [](const std::string& slug){
+            return get_pokemon_name(slug).display_name();
+        });
         str += ")";
         return str;
     }

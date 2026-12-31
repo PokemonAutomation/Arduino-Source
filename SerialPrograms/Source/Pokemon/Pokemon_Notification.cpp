@@ -5,6 +5,7 @@
  */
 
 #include <cmath>
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/PrettyPrint.h"
 #include "CommonFramework/Notifications/ProgramNotifications.h"
 #include "CommonFramework/Tools/ProgramEnvironment.h"
@@ -56,14 +57,9 @@ std::string pokemon_to_string(const EncounterResult& pokemon){
         str += get_pokemon_name(*pokemon.slug_candidates.begin()).display_name();
     }else{
         str += "Ambiguous: ";
-        bool first1 = true;
-        for (const std::string& slug : pokemon.slug_candidates){
-            if (!first1){
-                str += ", ";
-            }
-            first1 = false;
-            str += get_pokemon_name(slug).display_name();
-        }
+        str += StringTools::join(pokemon.slug_candidates, ", ", [](const std::string& slug){
+            return get_pokemon_name(slug).display_name();
+        });
     }
     return str;
 }
@@ -200,14 +196,9 @@ void send_catch_notification(
             str += get_pokemon_name(*pokemon_slugs->begin()).display_name();
         }else{
             str += "Ambiguous: ";
-            bool first = true;
-            for (const std::string& slug : *pokemon_slugs){
-                if (!first){
-                    str += ", ";
-                }
-                first = false;
-                str += get_pokemon_name(slug).display_name();
-            }
+            str += StringTools::join(*pokemon_slugs, ", ", [](const std::string& slug){
+                return get_pokemon_name(slug).display_name();
+            });
         }
         embeds.emplace_back("Species:", std::move(str));
     }

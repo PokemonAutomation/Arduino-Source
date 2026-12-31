@@ -16,6 +16,7 @@
 #include "Common/Cpp/Filesystem/FileIO.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
 #include "Common/Cpp/Json/JsonValue.h"
+#include "Common/Cpp/Strings/StringTools.h"
 #include "CommonFramework/Exceptions/OperationFailedException.h"
 #include "FileDownloader.h"
 
@@ -110,12 +111,9 @@ std::string download_file(Logger& logger, const std::string& url, std::chrono::s
         //  SSL failure would be misreported as a timeout.
         reply->abort();
         std::string str = "SSL error downloading " + url + ": ";
-        for (int i = 0; i < ssl_errors.size(); i++){
-            if (i != 0){
-                str += "; ";
-            }
-            str += ssl_errors.at(i).errorString().toStdString();
-        }
+        str += StringTools::join(ssl_errors, "; ", [](const QSslError& error){
+            return error.errorString().toStdString();
+        });
         throw_and_log<OperationFailedException>(logger, ErrorReportMode::NO_ERROR_REPORT, str);
     }else if (overall_timeout.count() > 0 && reply->isRunning()){
         //  The overall deadline elapsed while the request (typically the

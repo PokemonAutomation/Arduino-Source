@@ -5,6 +5,7 @@
  */
 
 #include <memory>
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/PrettyPrint.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "Integrations/PanelTracker.h"
@@ -61,17 +62,12 @@ void pai_status(DllSafeString& description){
             str += "* **Stats:** " + item.second.stats + "\n";
         }
         str += "* **Console ID(s):** ";
-        bool first = true;
         if (item.second.console_ids.empty()){
             str += "No consoles enabled.";
         }
-        for (uint64_t console_id : item.second.console_ids){
-            if (!first){
-                str += ", ";
-            }
-            first = false;
-            str += std::to_string(console_id);
-        }
+        str += StringTools::join(item.second.console_ids, ", ", [](uint64_t console_id){
+            return std::to_string(console_id);
+        });
         str += "\n\n";
     }
     if (str.empty()){

@@ -8,11 +8,11 @@
 #include <algorithm>
 #include <cctype>
 #include <limits>
-#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/ImageTools/ImageDiff.h"
@@ -149,15 +149,9 @@ std::string weather_name(WeatherIconType type){
 }
 
 std::string weather_detection_status_string(const std::vector<std::pair<WeatherIconType, bool>>& statuses){
-    std::ostringstream ss;
-    ss << "Detection map: ";
-    for (size_t c = 0; c < statuses.size(); c++){
-        if (c > 0){
-            ss << ", ";
-        }
-        ss << weather_name(statuses[c].first) << "=" << (statuses[c].second ? "true" : "false");
-    }
-    return ss.str();
+    return "Detection map: " + StringTools::join(statuses, ", ", [](const auto& status){
+        return std::string(weather_name(status.first)) + "=" + (status.second ? "true" : "false");
+    });
 }
 
 WeatherIconType weather_from_filename(const std::string& image){
@@ -196,14 +190,7 @@ bool expected_result_from_filename(const std::string& image){
 }
 
 std::string weather_list_string(const std::vector<WeatherIconType>& weathers){
-    std::ostringstream ss;
-    for (size_t c = 0; c < weathers.size(); c++){
-        if (c > 0){
-            ss << ", ";
-        }
-        ss << weather_name(weathers[c]);
-    }
-    return ss.str();
+    return StringTools::join(weathers, ", ", weather_name);
 }
 
 class WeatherFullMatcher : public ImageMatch::WaterfillTemplateMatcher{

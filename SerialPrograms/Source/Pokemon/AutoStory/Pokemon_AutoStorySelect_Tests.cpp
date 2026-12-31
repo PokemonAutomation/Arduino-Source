@@ -8,6 +8,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Pokemon_AutoStorySelect.h"
 #include "Pokemon_AutoStorySelect_Tests.h"
 
@@ -93,11 +94,9 @@ public:
 
 private:
     static std::string describe(const std::vector<std::pair<std::string, std::string>>& entries){
-        std::string text;
-        for (const auto& [slug, label] : entries){
-            text += (text.empty() ? "" : ", ") + slug + " \"" + label + "\"";
-        }
-        return "[" + text + "]";
+        return "[" + StringTools::join(entries, ", ", [](const auto& entry){
+            return entry.first + " \"" + entry.second + "\"";
+        }) + "]";
     }
 
     const AutoStorySelectScenario m_scenario;

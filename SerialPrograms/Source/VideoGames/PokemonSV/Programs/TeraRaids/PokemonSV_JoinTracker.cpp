@@ -7,6 +7,7 @@
 #include <cmath>
 #include "Common/Cpp/Filesystem/FileIO.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
+#include "Common/Cpp/Strings/StringTools.h"
 #include "Common/Cpp/Strings/Unicode.h"
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/PrettyPrint.h"
@@ -260,14 +261,7 @@ std::string JoinTracker::dump(size_t indent) const{
         ret += std::string(indent, ' ');
         ret += std::to_string(item.first) + " : ";
         ret += item.second->first + " => (";
-        bool first = true;
-        for (const std::string& code : item.second->second){
-            if (!first){
-                ret += ",";
-            }
-            first = false;
-            ret += code;
-        }
+        ret += StringTools::join(item.second->second, ",");
         ret += ")\r\n";
     }
 

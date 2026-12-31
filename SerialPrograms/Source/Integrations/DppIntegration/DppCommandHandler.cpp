@@ -9,6 +9,7 @@
 //#include <format>
 #include <unordered_set>
 #include "Common/Cpp/Concurrency/ScheduledTaskRunner.h"
+#include "Common/Cpp/Strings/StringTools.h"
 #include "CommonFramework/Globals.h"
 #include "CommonFramework/Notifications/MessageAttachment.h"
 #include "Integrations/IntegrationsAPI.h"
@@ -286,12 +287,7 @@ void Handler::add_command_help(dpp::commandhandler& handler){
                 std::string signature;
                 if (!params.empty()){
                     signature = cmd_name + "(";
-                    for (size_t i = 0; i < params.size(); ++i){
-                        signature += params[i].first;
-                        if (i + 1 < params.size()){
-                            signature += ", ";
-                        }
-                    }
+                    signature += StringTools::join(params, ", ", [](const auto& param){ return param.first; });
                     signature += ")";
                 }else{
                     signature = cmd_name;

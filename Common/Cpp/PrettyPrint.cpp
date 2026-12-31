@@ -7,6 +7,7 @@
 #include <format>
 #include <sstream>
 #include <iomanip>
+#include "Strings/StringTools.h"
 #include "Exceptions.h"
 #include "PrettyPrint.h"
 
@@ -223,19 +224,7 @@ std::string now_to_filestring(){
 }
 
 std::string set_to_str(const std::set<std::string>& set){
-    std::string str = "{";
-    bool first = true;
-    for (const std::string& item : set){
-        if (!first){
-            str += ", ";
-        }
-        first = false;
-        str += "\"";
-        str += item;
-        str += "\"";
-    }
-    str += "}";
-    return str;
+    return "{" + StringTools::join(set, ", ", [](const std::string& item){ return "\"" + item + "\""; }) + "}";
 }
 
 std::string duration_to_string(std::chrono::milliseconds milliseconds){

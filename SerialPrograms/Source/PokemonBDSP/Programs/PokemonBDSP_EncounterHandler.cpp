@@ -5,6 +5,7 @@
  */
 
 #include <sstream>
+#include "Common/Cpp/Strings/StringTools.h"
 #include "CommonFramework/Exceptions/OperationFailedExceptionWithScreenshot.h"
 #include "CommonFramework/Exceptions/FatalProgramException.h"
 #include "CommonFramework/Tools/ProgramEnvironment.h"
@@ -204,28 +205,10 @@ bool StandardEncounterHandler::handle_standard_encounter_end_battle(
     std::vector<EncounterResult> encounter_results = results(encounter);
     std::ostringstream os;
     if (encounter_results.size() > 0){
-        os << "Pokemon: (";
-        bool first_slug = true;
-        for (const auto& name: encounter_results[0].slug_candidates){
-            if (first_slug == false){
-                os << ",";
-            }
-            os << name;
-            first_slug = false;
-        }
-        os << ")";
+        os << "Pokemon: (" << StringTools::join(encounter_results[0].slug_candidates, ",") << ")";
     }
     if (encounter_results.size() > 1){
-        os << "(";
-        bool first_slug = true;
-        for (const auto& name: encounter_results[1].slug_candidates){
-            if (first_slug == false){
-                os << ",";
-            }
-            os << name;
-            first_slug = false;
-        }
-        os << ")";
+        os << "(" << StringTools::join(encounter_results[1].slug_candidates, ",") << ")";
     }
     m_stream.overlay().add_log(os.str(), COLOR_WHITE);
 
