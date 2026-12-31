@@ -11,7 +11,6 @@
 #include "ControllerInput/Keyboard/KeyboardInput_State.h"
 #include "Controllers/RumbleListener.h"
 #include "NintendoSwitch/NintendoSwitch_Settings.h"
-#include "NintendoSwitch/Controllers/NintendoSwitch_VirtualControllerState.h"
 #include "NintendoSwitch_JoyconState.h"
 #include "NintendoSwitch_Joycon.h"
 
@@ -33,8 +32,8 @@ const char RightJoycon::NAME[] = "Nintendo Switch: Right Joycon";
 
 struct JoyconController::Data{
     ListenerSet<RumbleListener> m_rumble_listeners;
-    std::map<KeyboardKey, JoyconDeltas> m_keyboard_mapping;
-    std::map<GamepadButton, JoyconDeltas> m_gamepad_mapping;
+    std::map<KeyboardKey, JoyconState> m_keyboard_mapping;
+    std::map<GamepadButton, JoyconState> m_gamepad_mapping;
 };
 
 
@@ -145,7 +144,7 @@ void JoyconController::run_controller_input(const ControllerInputState& state){
     switch (state.type()){
     case ControllerInputType::HID_Keyboard:{
         const KeyboardInputState& lstate = static_cast<const KeyboardInputState&>(state);
-        const std::map<KeyboardKey, JoyconDeltas>& map = m_data->m_keyboard_mapping;
+        const std::map<KeyboardKey, JoyconState>& map = m_data->m_keyboard_mapping;
 
     //    cout << "keys() = " << lstate.keys().size() << endl;
 
@@ -153,9 +152,7 @@ void JoyconController::run_controller_input(const ControllerInputState& state){
         for (KeyboardKey key : lstate.keys()){
             auto iter = map.find(key);
             if (iter != map.end()){
-                JoyconState key_state;
-                iter->second.to_state(key_state);
-                controller_state += key_state;
+                controller_state += iter->second;
             }
         }
 
@@ -172,16 +169,13 @@ void JoyconController::run_controller_input(const ControllerInputState& state){
                 continue;
             }
 
-            JoyconState button_state;
-            mapping.to_state(button_state);
-
             //  The analog stick on the Joycon's side passes through unless a
             //  mapped button is moving the stick.
-            if (!button_state.joystick.is_neutral()){
+            if (!mapping.joystick.is_neutral()){
                 stick_mapped = true;
             }
 
-            controller_state += button_state;
+            controller_state += mapping;
         }
 
         if (!stick_mapped){

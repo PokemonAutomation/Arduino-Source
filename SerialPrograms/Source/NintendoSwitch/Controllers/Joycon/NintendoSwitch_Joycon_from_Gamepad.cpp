@@ -4,11 +4,27 @@
  *
  */
 
-#include "NintendoSwitch/Controllers/NintendoSwitch_VirtualControllerState.h"
 #include "NintendoSwitch_Joycon_from_Gamepad.h"
+#include "NintendoSwitch_JoyconState.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
+
+namespace{
+
+//  Convenience for the default mappings below.
+JoyconState make_state(
+    Button buttons = BUTTON_NONE,
+    JoystickPosition joystick = JoystickPosition()
+){
+    JoyconState ret;
+    ret.buttons = buttons;
+    ret.joystick = joystick;
+    return ret;
+}
+
+}
+
 
 
 
@@ -18,35 +34,35 @@ std::vector<std::unique_ptr<EditableTableRow>> JoyconFromGamepadTable::make_defa
     std::vector<std::unique_ptr<EditableTableRow>> ret;
 
     if (left){
-        ret.emplace_back(make_mapping("Up",             GamepadButton::DPAD_UP,         JoyconDeltas{.buttons = BUTTON_UP}));
-        ret.emplace_back(make_mapping("Right",          GamepadButton::DPAD_RIGHT,      JoyconDeltas{.buttons = BUTTON_RIGHT}));
-        ret.emplace_back(make_mapping("Down",           GamepadButton::DPAD_DOWN,       JoyconDeltas{.buttons = BUTTON_DOWN}));
-        ret.emplace_back(make_mapping("Left",           GamepadButton::DPAD_LEFT,       JoyconDeltas{.buttons = BUTTON_LEFT}));
+        ret.emplace_back(make_mapping("Up",             GamepadButton::DPAD_UP,         make_state(BUTTON_UP)));
+        ret.emplace_back(make_mapping("Right",          GamepadButton::DPAD_RIGHT,      make_state(BUTTON_RIGHT)));
+        ret.emplace_back(make_mapping("Down",           GamepadButton::DPAD_DOWN,       make_state(BUTTON_DOWN)));
+        ret.emplace_back(make_mapping("Left",           GamepadButton::DPAD_LEFT,       make_state(BUTTON_LEFT)));
 
-        ret.emplace_back(make_mapping("L",              GamepadButton::LEFT_SHOULDER,   JoyconDeltas{.buttons = BUTTON_L}));
-        ret.emplace_back(make_mapping("ZL",             GamepadButton::LEFT_TRIGGER,    JoyconDeltas{.buttons = BUTTON_ZL}));
-        ret.emplace_back(make_mapping("JS-Click",       GamepadButton::LEFT_STICK,      JoyconDeltas{.buttons = BUTTON_LCLICK}));
+        ret.emplace_back(make_mapping("L",              GamepadButton::LEFT_SHOULDER,   make_state(BUTTON_L)));
+        ret.emplace_back(make_mapping("ZL",             GamepadButton::LEFT_TRIGGER,    make_state(BUTTON_ZL)));
+        ret.emplace_back(make_mapping("JS-Click",       GamepadButton::LEFT_STICK,      make_state(BUTTON_LCLICK)));
 
-        ret.emplace_back(make_mapping("-",              GamepadButton::BACK,            JoyconDeltas{.buttons = BUTTON_MINUS}));
-        ret.emplace_back(make_mapping("Capture",        GamepadButton::MISC1,           JoyconDeltas{.buttons = BUTTON_CAPTURE}));
+        ret.emplace_back(make_mapping("-",              GamepadButton::BACK,            make_state(BUTTON_MINUS)));
+        ret.emplace_back(make_mapping("Capture",        GamepadButton::MISC1,           make_state(BUTTON_CAPTURE)));
 
-        ret.emplace_back(make_mapping("SL",             GamepadButton::LEFT_PADDLE1,    JoyconDeltas{.buttons = BUTTON_LEFT_SL}));
-        ret.emplace_back(make_mapping("SR",             GamepadButton::LEFT_PADDLE2,    JoyconDeltas{.buttons = BUTTON_LEFT_SR}));
+        ret.emplace_back(make_mapping("SL",             GamepadButton::LEFT_PADDLE1,    make_state(BUTTON_LEFT_SL)));
+        ret.emplace_back(make_mapping("SR",             GamepadButton::LEFT_PADDLE2,    make_state(BUTTON_LEFT_SR)));
     }else{
-        ret.emplace_back(make_mapping("A",              GamepadButton::EAST,            JoyconDeltas{.buttons = BUTTON_A}));
-        ret.emplace_back(make_mapping("B",              GamepadButton::SOUTH,           JoyconDeltas{.buttons = BUTTON_B}));
-        ret.emplace_back(make_mapping("X",              GamepadButton::NORTH,           JoyconDeltas{.buttons = BUTTON_X}));
-        ret.emplace_back(make_mapping("Y",              GamepadButton::WEST,            JoyconDeltas{.buttons = BUTTON_Y}));
+        ret.emplace_back(make_mapping("A",              GamepadButton::EAST,            make_state(BUTTON_A)));
+        ret.emplace_back(make_mapping("B",              GamepadButton::SOUTH,           make_state(BUTTON_B)));
+        ret.emplace_back(make_mapping("X",              GamepadButton::NORTH,           make_state(BUTTON_X)));
+        ret.emplace_back(make_mapping("Y",              GamepadButton::WEST,            make_state(BUTTON_Y)));
 
-        ret.emplace_back(make_mapping("R",              GamepadButton::RIGHT_SHOULDER,  JoyconDeltas{.buttons = BUTTON_R}));
-        ret.emplace_back(make_mapping("ZR",             GamepadButton::RIGHT_TRIGGER,   JoyconDeltas{.buttons = BUTTON_ZR}));
-        ret.emplace_back(make_mapping("JS-Click",       GamepadButton::RIGHT_STICK,     JoyconDeltas{.buttons = BUTTON_RCLICK}));
+        ret.emplace_back(make_mapping("R",              GamepadButton::RIGHT_SHOULDER,  make_state(BUTTON_R)));
+        ret.emplace_back(make_mapping("ZR",             GamepadButton::RIGHT_TRIGGER,   make_state(BUTTON_ZR)));
+        ret.emplace_back(make_mapping("JS-Click",       GamepadButton::RIGHT_STICK,     make_state(BUTTON_RCLICK)));
 
-        ret.emplace_back(make_mapping("+",              GamepadButton::START,           JoyconDeltas{.buttons = BUTTON_PLUS}));
-        ret.emplace_back(make_mapping("Home",           GamepadButton::GUIDE,           JoyconDeltas{.buttons = BUTTON_HOME}));
+        ret.emplace_back(make_mapping("+",              GamepadButton::START,           make_state(BUTTON_PLUS)));
+        ret.emplace_back(make_mapping("Home",           GamepadButton::GUIDE,           make_state(BUTTON_HOME)));
 
-        ret.emplace_back(make_mapping("SL",             GamepadButton::RIGHT_PADDLE2,   JoyconDeltas{.buttons = BUTTON_RIGHT_SL}));
-        ret.emplace_back(make_mapping("SR",             GamepadButton::RIGHT_PADDLE1,   JoyconDeltas{.buttons = BUTTON_RIGHT_SR}));
+        ret.emplace_back(make_mapping("SL",             GamepadButton::RIGHT_PADDLE2,   make_state(BUTTON_RIGHT_SL)));
+        ret.emplace_back(make_mapping("SR",             GamepadButton::RIGHT_PADDLE1,   make_state(BUTTON_RIGHT_SR)));
     }
 
     return ret;
@@ -80,15 +96,16 @@ JoyconFromGamepadTableRow::JoyconFromGamepadTableRow(
     bool advanced_mode,
     std::string description,
     GamepadButton gamepad_button,
-    const JoyconDeltas& deltas
+    const JoyconState& state
 )
     : JoyconFromGamepadTableRow(parent_table)
 {
     label.set(std::move(description));
     this->gamepad_button.set(gamepad_button);
-    buttons.set(deltas.buttons);
-    joystick_x.set((int8_t)deltas.joystick_x);
-    joystick_y.set((int8_t)deltas.joystick_y);
+    buttons.set(state.buttons);
+    //  The table cells are in screen coordinates (+y down); the state uses +y up.
+    joystick_x.set((int8_t)state.joystick.x);
+    joystick_y.set((int8_t)-state.joystick.y);
     set_advanced_mode(advanced_mode);
 }
 std::unique_ptr<EditableTableRow> JoyconFromGamepadTableRow::clone() const{
@@ -101,12 +118,12 @@ std::unique_ptr<EditableTableRow> JoyconFromGamepadTableRow::clone() const{
     ret->set_advanced_mode(m_advanced_mode.load(std::memory_order_relaxed));
     return ret;
 }
-JoyconDeltas JoyconFromGamepadTableRow::snapshot() const{
-    return {
-        .buttons = (Button)buttons.current_value(),
-        .joystick_x = joystick_x,
-        .joystick_y = joystick_y,
-    };
+JoyconState JoyconFromGamepadTableRow::snapshot() const{
+    JoyconState ret;
+    ret.buttons = (Button)buttons.current_value();
+    //  The table cells are in screen coordinates (+y down); the state uses +y up.
+    ret.joystick = JoystickPosition(joystick_x, -joystick_y);
+    return ret;
 }
 void JoyconFromGamepadTableRow::set_advanced_mode(bool enabled){
     m_advanced_mode.store(enabled, std::memory_order_relaxed);
@@ -153,14 +170,14 @@ void JoyconFromGamepadTable::set_advanced_mode(bool enabled){
 std::unique_ptr<EditableTableRow> JoyconFromGamepadTable::make_mapping(
     std::string description,
     GamepadButton gamepad_button,
-    const JoyconDeltas& deltas
+    const JoyconState& state
 ){
     return std::make_unique<JoyconFromGamepadTableRow>(
         *this,
         m_advanced_mode.load(std::memory_order_relaxed),
         std::move(description),
         gamepad_button,
-        deltas
+        state
     );
 }
 

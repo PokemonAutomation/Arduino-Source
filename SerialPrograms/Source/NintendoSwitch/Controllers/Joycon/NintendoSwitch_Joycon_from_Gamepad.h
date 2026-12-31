@@ -12,15 +12,10 @@
 #include "Common/Cpp/Options/EnumDropdownOption.h"
 #include "Common/Cpp/Options/EditableTableOption.h"
 #include "ControllerInput/Gamepad/GamepadInput_Buttons.h"
-#include "NintendoSwitch/Controllers/NintendoSwitch_ControllerButtons.h"
+#include "NintendoSwitch_JoyconState.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
-
-
-struct JoyconDeltas;
-
-
 
 
 class JoyconFromGamepadTableRow : public EditableTableRow{
@@ -31,10 +26,10 @@ public:
         bool advanced_mode,
         std::string description,
         GamepadButton gamepad_button,
-        const JoyconDeltas& deltas
+        const JoyconState& state
     );
     virtual std::unique_ptr<EditableTableRow> clone() const override;
-    JoyconDeltas snapshot() const;
+    JoyconState snapshot() const;
 
     void set_advanced_mode(bool enabled);
 
@@ -62,7 +57,7 @@ public:
     std::unique_ptr<EditableTableRow> make_mapping(
         std::string description,
         GamepadButton gamepad_button,
-        const JoyconDeltas& deltas
+        const JoyconState& state
     );
     std::vector<std::unique_ptr<EditableTableRow>> make_defaults(bool left);
 
