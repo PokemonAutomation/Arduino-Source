@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <chrono>
 #include <format>
+#include <limits>
 #include <map>
 #include <stdexcept>
 #include <vector>
@@ -25,10 +26,14 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include "Common/Cpp/BitmapConversion.h"
+#include "Common/Cpp/Filesystem/FileIO.h"
+#include "Common/Cpp/Filesystem/Filesystem.h"
 #include "Common/Cpp/Json/JsonArray.h"
 #include "Common/Cpp/Json/JsonObject.h"
 #include "Common/Cpp/Logging/GlobalLogger.h"
 #include "Common/Cpp/Logging/LastLogTracker.h"
+#include "Common/Cpp/PrettyPrint.h"
+#include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/Globals.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/ImageTypes/ImageRGB32_OpenCV.h"
@@ -54,6 +59,8 @@ const std::string MCP_TOOL_INSTRUCTIONS =
     "get_status, or omit it when only one panel is open.\n"
     "- Call screenshot to see the screen. run_controller_commands also returns a screenshot, "
     "taken settle_ms after its commands finish.\n"
+    "- To keep a screenshot as a file, e.g. to measure pixels or to test image detection, "
+    "call screenshot with output \"path\" and format \"png\".\n"
     "- run_controller_commands is refused while a program runs on the console, unless get_status "
     "says that the program allows controller commands. "
     "If the user wants you to take over, ask them to stop the program in SerialPrograms.\n"
@@ -72,8 +79,12 @@ namespace{
 //  The JPEG quality of screenshots: high enough to read small text.
 const int SCREENSHOT_JPEG_QUALITY = 85;
 
-//  Input tools return screenshots at most this wide.
-const size_t INPUT_TOOL_SCREENSHOT_WIDTH = 1280;
+//  Screenshots returned as images are at most this wide by default: the width
+//  of 720p video.
+const size_t DEFAULT_MAX_SCREENSHOT_WIDTH = 1280;
+
+//  The max width that keeps a screenshot at its full size.
+const size_t NO_WIDTH_LIMIT = std::numeric_limits<size_t>::max();
 
 //  The longest that the commands of one run_controller_commands call may take.
 const Milliseconds MAX_INPUT_DURATION = 60s;
@@ -96,6 +107,15 @@ const Milliseconds INPUT_LOOKAHEAD = 1000ms;
 struct ControllerCommand{
     std::string text;
     Milliseconds duration{0};
+};
+
+
+//  The file format of a screenshot.
+enum class ScreenshotFormat{
+    //  Small, but loses some detail.
+    JPG,
+    //  Keeps every pixel exact.
+    PNG,
 };
 
 
@@ -280,23 +300,30 @@ void play_controller_commands(
 }
 
 
-//  Given a screen image, return it as base64 JPEG data for an MCP image block.
-std::string encode_jpeg_base64(const ImageViewRGB32& image){
+//  Given a screen image, return the bytes of an image file in that format.
+//  Throw `std::runtime_error` if the image can't be encoded.
+std::vector<uint8_t> encode_screenshot(const ImageViewRGB32& image, ScreenshotFormat format){
     //  An `ImageRGB32` stores each pixel as the bytes B, G, R, A, which OpenCV
-    //  calls BGRA. JPEG has no alpha, so drop it first.
+    //  calls BGRA. The screen has no transparency, so drop the alpha.
     cv::Mat bgr_image;
     cv::cvtColor(to_OpenCV_ref(image), bgr_image, cv::COLOR_BGRA2BGR);
-    std::vector<uint8_t> jpeg_bytes;
-    cv::imencode(".jpg", bgr_image, jpeg_bytes, {cv::IMWRITE_JPEG_QUALITY, SCREENSHOT_JPEG_QUALITY});
-    return pack_uchar_vector_to_base64(jpeg_bytes);
+
+    std::vector<uint8_t> file_bytes;
+    const bool is_encoded = format == ScreenshotFormat::PNG
+        ? cv::imencode(".png", bgr_image, file_bytes)
+        : cv::imencode(".jpg", bgr_image, file_bytes, {cv::IMWRITE_JPEG_QUALITY, SCREENSHOT_JPEG_QUALITY});
+    if (!is_encoded){
+        throw std::runtime_error("Unable to encode the screenshot.");
+    }
+    return file_bytes;
 }
 
 
 //  Given a console ID and the widest image the agent wants, return the
-//  console's current frame as a JPEG image block, shrunk to "max_width" if it
-//  is wider.
+//  console's current frame, shrunk to "max_width" if it is wider.
+//  Pass `NO_WIDTH_LIMIT` to keep the full size.
 //  Throw `std::runtime_error` if the console is gone or has no video.
-McpContent take_screenshot(uint64_t console_id, size_t max_width){
+std::shared_ptr<const ImageRGB32> grab_frame(uint64_t console_id, size_t max_width){
     std::shared_ptr<const ImageRGB32> frame;
     std::string error = PanelTracker::instance().grab_screenshot(console_id, frame);
     if (!error.empty()){
@@ -308,11 +335,47 @@ McpContent take_screenshot(uint64_t console_id, size_t max_width){
         ));
     }
     if (frame->width() <= max_width){
-        return McpContent::make_image(encode_jpeg_base64(*frame), "image/jpeg");
+        return frame;
     }
     const size_t scaled_height = frame->height() * max_width / frame->width();
-    ImageRGB32 scaled_frame = frame->scale_to(max_width, scaled_height);
-    return McpContent::make_image(encode_jpeg_base64(scaled_frame), "image/jpeg");
+    return std::make_shared<const ImageRGB32>(frame->scale_to(max_width, scaled_height));
+}
+
+
+//  Given a console ID, return its current frame as an MCP image block.
+//  See `grab_frame()` for "max_width" and the errors thrown.
+McpContent take_screenshot(uint64_t console_id, size_t max_width, ScreenshotFormat format){
+    const std::shared_ptr<const ImageRGB32> frame = grab_frame(console_id, max_width);
+    return McpContent::make_image(
+        pack_uchar_vector_to_base64(encode_screenshot(*frame, format)),
+        format == ScreenshotFormat::PNG ? "image/png" : "image/jpeg"
+    );
+}
+
+
+//  Given a console ID, save its current frame in the app's screenshot folder,
+//  where the Screenshot button also saves. Return the path of the new file,
+//  e.g. ".../Screenshots/screenshot-20261231-140322123456.png".
+//  See `grab_frame()` for "max_width" and the errors thrown.
+//  Also throw `std::runtime_error` if the file can't be written.
+std::string save_screenshot(
+    uint64_t console_id, size_t max_width, ScreenshotFormat format, Logger& logger
+){
+    const std::shared_ptr<const ImageRGB32> frame = grab_frame(console_id, max_width);
+    const std::string path = SCREENSHOTS_PATH() + "screenshot-" + now_to_filestring()
+        + (format == ScreenshotFormat::PNG ? ".png" : ".jpg");
+    const std::vector<uint8_t> file_bytes = encode_screenshot(*frame, format);
+
+    logger.log("Saving screenshot to: " + path, COLOR_PURPLE);
+    Filesystem::create_directories(Filesystem::Path(SCREENSHOTS_PATH()));
+    FileIO file(Filesystem::Path(path), FileMode::WRITE | FileMode::BINARY);
+    if (!file.is_open()
+        || file.write(file_bytes.data(), file_bytes.size()) != file_bytes.size()
+        || !file.flush()
+    ){
+        throw std::runtime_error("Unable to save the screenshot to: " + path);
+    }
+    return path;
 }
 
 
@@ -446,20 +509,40 @@ void register_mcp_tools(
 
     tools.add_tool(
         "screenshot",
-        "Capture the Switch's screen as a JPEG image.",
+        "Capture the Switch's screen. Return the image, or save it in SerialPrograms' "
+        "screenshot folder and return the file's path.",
         parse_json(R"({"type": "object", "properties": {)" + console_id_property + R"(,
+            "output": {
+                "type": "string", "enum": ["image", "path"], "default": "image",
+                "description": "\"image\" returns the image itself. \"path\" saves it to a file and returns only the file's full path."
+            },
+            "format": {
+                "type": "string", "enum": ["jpg", "png"], "default": "jpg",
+                "description": "\"jpg\" is small. \"png\" keeps every pixel exact."
+            },
             "max_width": {
-                "type": "integer", "minimum": 64, "maximum": 3840, "default": 1280,
-                "description": "Shrink the image to at most this many pixels wide."
+                "type": "integer", "minimum": 64, "maximum": 3840,
+                "description": "The widest the image may be, in pixels. A wider frame is shrunk to this width; a smaller one keeps its size and is never enlarged. If omitted, it is 1280 (720p) for a returned image, and a saved file keeps the video's native size."
             }
         }, "additionalProperties": false})"),
-        [](const JsonValue& arguments_value){
+        [&logger](const JsonValue& arguments_value){
             const JsonObject& arguments = arguments_value.to_object_throw();
             const uint64_t console_id = resolve_console_id(arguments);
+            const bool save_to_file = arguments.get_string_throw("output") == "path";
+            const ScreenshotFormat format = arguments.get_string_throw("format") == "png"
+                ? ScreenshotFormat::PNG
+                : ScreenshotFormat::JPG;
+
+            size_t max_width = save_to_file ? NO_WIDTH_LIMIT : DEFAULT_MAX_SCREENSHOT_WIDTH;
+            if (arguments.get_value("max_width") != nullptr){
+                max_width = (size_t)get_integer_argument(arguments, "max_width");
+            }
+
+            if (save_to_file){
+                return McpToolResult::text(save_screenshot(console_id, max_width, format, logger));
+            }
             McpToolResult result;
-            result.content.emplace_back(
-                take_screenshot(console_id, (size_t)get_integer_argument(arguments, "max_width"))
-            );
+            result.content.emplace_back(take_screenshot(console_id, max_width, format));
             return result;
         }
     );
@@ -520,7 +603,9 @@ void register_mcp_tools(
                 return result;
             }
             tool_scope.wait_for(Milliseconds(get_integer_argument(arguments, "settle_ms")));
-            result.content.emplace_back(take_screenshot(console_id, INPUT_TOOL_SCREENSHOT_WIDTH));
+            result.content.emplace_back(
+                take_screenshot(console_id, DEFAULT_MAX_SCREENSHOT_WIDTH, ScreenshotFormat::JPG)
+            );
             return result;
         }
     );
