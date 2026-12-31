@@ -18,9 +18,21 @@ namespace NintendoSwitch{
 
 void ProControllerState::clear(){
     buttons = BUTTON_NONE;
-    dpad = DPAD_NONE;
+    dpad = JoystickPosition();
     left_joystick = JoystickPosition();
     right_joystick = JoystickPosition();
+}
+void ProControllerState::operator+=(const ProControllerState& x){
+    buttons |= x.buttons;
+
+    left_joystick.x += x.left_joystick.x;
+    left_joystick.y += x.left_joystick.y;
+
+    right_joystick.x += x.right_joystick.x;
+    right_joystick.y += x.right_joystick.y;
+
+    dpad.x += x.dpad.x;
+    dpad.y += x.dpad.y;
 }
 bool ProControllerState::operator==(const ControllerState& x) const{
     if (typeid(*this) != typeid(x)){
@@ -45,7 +57,7 @@ bool ProControllerState::operator==(const ControllerState& x) const{
 }
 bool ProControllerState::is_neutral() const{
     return buttons == 0
-        && dpad == DPAD_NONE
+        && dpad.is_neutral()
         && left_joystick.is_neutral()
         && right_joystick.is_neutral();
 }
@@ -68,7 +80,7 @@ void ProControllerState::load_json(const JsonObject& json){
     {
         std::string dpad_string;
         if (json.read_string(dpad_string, "dpad")){
-            dpad = string_to_dpad(dpad_string);
+            dpad = dpad_to_joystick(string_to_dpad(dpad_string));
         }
     }
 
@@ -105,8 +117,8 @@ JsonObject ProControllerState::to_json() const{
     if (buttons != BUTTON_NONE){
         obj["buttons"] = button_to_string(buttons);
     }
-    if (dpad != DPAD_NONE){
-        obj["dpad"] = dpad_to_string(dpad);
+    if (!dpad.is_neutral()){
+        obj["dpad"] = dpad_to_string(joystick_to_dpad(dpad));
     }
     if (!left_joystick.is_neutral()){
         obj["lxf"] = left_joystick.x;
@@ -124,12 +136,19 @@ void ProControllerState::execute(
     AbstractController& controller,
     Milliseconds duration
 ) const{
+    //  Clip the stick magnitudes to 1.0, keeping the angle constant.
+    JoystickPosition left_joystick = this->left_joystick;
+    JoystickTools::clip_magnitude(left_joystick.x, left_joystick.y);
+    JoystickPosition right_joystick = this->right_joystick;
+    JoystickTools::clip_magnitude(right_joystick.x, right_joystick.y);
+
     controller.cast_with_exception<ProController>().issue_full_controller_state(
         scope,
         enable_logging,
         duration,
         buttons,
-        dpad,
+        //  Round to the nearest Dpad direction. Magnitude < 0.5 is no press.
+        joystick_to_dpad(dpad),
         left_joystick,
         right_joystick
     );
@@ -142,7 +161,7 @@ std::string ProControllerState::to_cpp(Milliseconds hold, Milliseconds release) 
             non_neutral_field = 0;
             non_neutral_fields++;
         }
-        if (dpad != DPAD_NONE){
+        if (!dpad.is_neutral()){
             non_neutral_field = 1;
             non_neutral_fields++;
         }
@@ -167,7 +186,7 @@ std::string ProControllerState::to_cpp(Milliseconds hold, Milliseconds release) 
         std::string ret;
         ret += "pbf_controller_state(context, "
             + button_to_code_string(buttons) + ", "
-            + dpad_to_code_string(dpad) + ", {"
+            + dpad_to_code_string(joystick_to_dpad(dpad)) + ", {"
             + tostr_fixed(left_joystick.x, 3) + ", " + tostr_fixed(left_joystick.y, 3) + "}, {"
             + tostr_fixed(right_joystick.x, 3) + ", " + tostr_fixed(right_joystick.y, 3) + "}, "
             + hold_str +");\n";
@@ -183,7 +202,7 @@ std::string ProControllerState::to_cpp(Milliseconds hold, Milliseconds release) 
             + hold_str + ", " + release_str + ");\n";
     case 1:
         return "pbf_press_dpad(context, "
-            + dpad_to_code_string(dpad) + ", "
+            + dpad_to_code_string(joystick_to_dpad(dpad)) + ", "
             + hold_str + ", " + release_str + ");\n";
     case 2:
         return "pbf_move_left_joystick(context, {"

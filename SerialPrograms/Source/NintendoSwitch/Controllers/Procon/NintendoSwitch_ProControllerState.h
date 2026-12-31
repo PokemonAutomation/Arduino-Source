@@ -42,9 +42,19 @@ public:
 
 public:
     Button buttons = BUTTON_NONE;
-    DpadPosition dpad = DPAD_NONE;
+    JoystickPosition dpad = JoystickPosition();
     JoystickPosition left_joystick;
     JoystickPosition right_joystick;
+
+    //  Combines two states, so that concurrent input sources
+    //  (e.g. keyboard and gamepad) don't overwrite each other:
+    //  - Buttons: OR. Any input that says pressed means it's pressed.
+    //  - Joysticks/dpad: sum the vectors, keeping the full
+    //    representation for intermediates. Clipping the stick
+    //    magnitudes to 1.0, and rounding the dpad to the nearest
+    //    direction (a magnitude less than 0.5 being treated as zero),
+    //    happens in execute().
+    void operator+=(const ProControllerState& x);
 };
 
 
