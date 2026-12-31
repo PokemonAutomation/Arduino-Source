@@ -24,6 +24,7 @@
 #include "Kernels/Waterfill/Kernels_Waterfill_Session.h"
 #include "Tests/ImageUnitTest.h"
 #include "PokemonChampions_BattleHudReader.h"
+#include "PokemonChampions_SpriteMatcher.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{
@@ -32,6 +33,7 @@ namespace PokemonChampions{
 namespace{
 
 //  All the plates have the same layout. These boxes are relative to the plate.
+const ImageFloatBox STATUS_BOX(0.1914, 0.0060, 0.1351, 0.3571);
 const ImageFloatBox HP_NUMBER_BOX(0.4392, 0.5952, 0.4617, 0.3095);
 
 //  Where the digits after the "/" start in `HP_NUMBER_BOX`.
@@ -44,6 +46,10 @@ constexpr double HP_BAR_LEFT = 0.3626;  //  Where the bar ends at 0%, on the row
 constexpr double HP_BAR_WIDTH = 0.5;
 //  The bar is slanted: each row is this many pixels more to the left than the one above it.
 constexpr double HP_BAR_SLANT = 0.4;
+
+//  Diff (alpha) of the matching icon is 0.133 at most. The other ones are at least 0.16, and 0.29 on a
+//  plate without an icon.
+constexpr double MAX_STATUS_ALPHA = 0.15;
 
 //  The sum of red, green and blue of a plate is at least around 120, even behind a dialog on a dark
 //  capture card. Anything darker than this is too dark to tell its color.
@@ -241,6 +247,19 @@ std::optional<BattleHp> read_hp_text(
     return BattleHp{*current, *max};
 }
 
+
+StatusCondition read_status(Logger& logger, const ImageViewRGB32& screen, BattleSlot slot){
+    ImageMatch::ImageMatchResult result = SpriteMatcher::status_icons().match(
+        screen, translate_to_parent(battle_plate_box(slot), STATUS_BOX), 0, 0
+    );
+    result.log(logger, MAX_STATUS_ALPHA);
+    result.clear_beyond_alpha(MAX_STATUS_ALPHA);
+    if (result.results.empty()){
+        return StatusCondition::NONE;
+    }
+    return STATUS_CONDITION_SLUGS().get_enum(result.results.begin()->second);
+}
+
 }
 
 
@@ -259,12 +278,29 @@ const std::string& battle_slot_name(BattleSlot slot){
 }
 
 
+const EnumStringMap<StatusCondition>& STATUS_CONDITION_SLUGS(){
+    static const EnumStringMap<StatusCondition> database{
+        {StatusCondition::NONE,         ""},
+        {StatusCondition::PARALYSIS,    "paralysis"},
+        {StatusCondition::FREEZE,       "freeze"},
+        {StatusCondition::BURN,         "burn"},
+        {StatusCondition::POISON,       "poison"},
+        {StatusCondition::BAD_POISON,   "bad-poison"},
+        {StatusCondition::SLEEP,        "sleep"},
+        {StatusCondition::FAINTED,      "fainted"},
+    };
+    return database;
+}
+
 std::string BattlePokemon::to_str() const{
     std::string str;
     if (hp){
         str += std::format("{}/{} ", hp->current, hp->max);
     }
     str += std::format("({:.0f}%)", hp_ratio * 100);
+    if (status != StatusCondition::NONE){
+        str += ", " + STATUS_CONDITION_SLUGS().get_string(status);
+    }
     if (selecting){
         str += ", selecting";
     }
@@ -324,6 +360,7 @@ std::optional<BattlePokemon> read_battle_pokemon(
 
     BattlePokemon pokemon;
     pokemon.selecting = state == PlateState::SELECTING;
+    pokemon.status = read_status(logger, screen, slot);
 
     //  The number is exact, but it can be misread. So it has to agree with the bar.
     pokemon.hp_ratio = read_hp_ratio(plate);
@@ -345,6 +382,11 @@ std::optional<BattlePokemon> read_battle_pokemon(
     }
     if (!pokemon.hp){
         logger.log("Unable to read the HP number.", LogLevel::Warning);
+    }
+
+    //  The icon only shows up a moment after the HP bar is empty.
+    if (pokemon.hp && pokemon.hp->current == 0){
+        pokemon.status = StatusCondition::FAINTED;
     }
 
     logger.log(battle_slot_name(slot) + ": " + pokemon.to_str());
@@ -460,13 +502,14 @@ void add_tests_BattleHudReader(UnitTestDatabase& database){
         "158/158 (100%), selecting", "197/197 (100%)",
         "100/100 (100%)", "100/100 (100%)",
     });
-    add_hp("Doubles_2.png", {"85/164 (52%)", "26/158 (16%)", "100/100 (100%)", "100/100 (100%)"});
-    add_hp("Doubles_3.png", {"", "0/198 (0%)", "", ""});
+    add_hp("Doubles_2.png", {"85/164 (52%)", "26/158 (16%), sleep", "100/100 (100%)", "100/100 (100%)"});
+    add_hp("Doubles_3.png", {"", "0/198 (0%), fainted", "", ""});
     add_hp("Doubles_4.png", {
         "164/164 (100%), selecting", "158/158 (100%)",
         "100/100 (100%)", "100/100 (100%)",
     });
-    add_hp("Doubles_5.png", {"", "0/197 (0%)", "", "13/100 (13%)"});
+    //  It just fainted: the icon isn't there yet.
+    add_hp("Doubles_5.png", {"", "0/197 (0%), fainted", "", "13/100 (13%)"});
     add_hp("Doubles_6.png", {"", "86/277 (31%)", "", ""});
     add_hp("Doubles_7.png", {"90/227 (40%), selecting", "64/198 (32%)", "100/100 (100%)", "11/100 (11%)"});
     add_hp("Doubles_8.png", {"158/158 (100%), selecting", "1/197 (1%)", "100/100 (100%)", "71/100 (71%)"});
@@ -474,7 +517,7 @@ void add_tests_BattleHudReader(UnitTestDatabase& database){
     add_hp("Singles_1.png", {"198/198 (100%), selecting", "", "", "100/100 (100%)"});
     add_hp("Singles_2.png", {"36/198 (18%), selecting", "", "", "42/100 (42%)"});
     add_hp("Singles_3.png", {"169/169 (100%), selecting", "", "", "15/100 (15%)"});
-    add_hp("Singles_4.png", {"", "", "", "0/100 (0%)"});
+    add_hp("Singles_4.png", {"", "", "", "0/100 (0%), fainted"});
     add_hp("Singles_5.png", {"131/198 (66%), selecting", "", "", "63/100 (63%)"});
     add_hp("Singles_6.png", {"133/191 (70%), selecting", "", "", "28/100 (28%)"});
     add_hp("Singles_7.png", {"168/182 (92%)", "", "", ""});
@@ -484,7 +527,7 @@ void add_tests_BattleHudReader(UnitTestDatabase& database){
     add_hp("Singles_11.png", {"", "", "", "15/100 (15%)"});
     //  The plates are dark behind the dialog to forfeit.
     add_hp("Dialog_English_1.png", {"181/181 (100%), selecting", "", "", "100/100 (100%)"});
-    add_hp("Text_English_3.png", {"0/198 (0%)", "", "", ""});
+    add_hp("Text_English_3.png", {"0/198 (0%), fainted", "", "", ""});
     add_hp("Popup_English_2.png", {"", "", "", "19/100 (19%)"});
 }
 

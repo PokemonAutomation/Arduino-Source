@@ -14,6 +14,7 @@
 #include <array>
 #include <optional>
 #include <string>
+#include "Common/Cpp/EnumStringMap.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "PokemonChampions_BattleFormatReader.h"
 
@@ -49,12 +50,28 @@ bool is_slot_used(BattleSlot slot, BattleFormat format);
 const std::string& battle_slot_name(BattleSlot slot);
 
 
+enum class StatusCondition{
+    NONE,
+    PARALYSIS,
+    FREEZE,
+    BURN,
+    POISON,
+    BAD_POISON,
+    SLEEP,
+    FAINTED,
+};
+//  Also the names of the icons in StatusIcons.json, e.g. "bad-poison". Empty for `NONE`.
+const EnumStringMap<StatusCondition>& STATUS_CONDITION_SLUGS();
+
+
 struct BattleHp{
     int current = 0;
     int max = 0;
 };
 
 struct BattlePokemon{
+    StatusCondition status = StatusCondition::NONE;
+
     //  How much HP is left, from 0 to 1.
     double hp_ratio = 0;
 
@@ -65,7 +82,7 @@ struct BattlePokemon{
     //  You are choosing what this Pokemon does.
     bool selecting = false;
 
-    //  One line for the logs, e.g. "120/183 (66%), selecting".
+    //  One line for the logs, e.g. "120/183 (66%), burn, selecting".
     std::string to_str() const;
 };
 
