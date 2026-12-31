@@ -42,6 +42,11 @@ void GamepadTracker::start(){
     //  SDL would otherwise catch SIGINT and SIGTERM and turn them into quit
     //  events that nothing here reads, so Ctrl+C and kill did nothing.
     SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
+#if defined(__linux__)
+    //  SDL polls udev for new evdev joysticks only in SDL_PumpEvents(), which
+    //  nothing here calls. Without udev, SDL_UpdateGamepads() watches /dev/input itself.
+    SDL_SetHint("SDL_JOYSTICK_DISABLE_UDEV", "1");
+#endif
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)){
         global_logger_tagged().log(
             std::string("Gamepad initialization failed: ") + SDL_GetError(),
