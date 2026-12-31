@@ -2,7 +2,7 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  Find the plates of the Pokemon in battle. They have the sprite, the HP and the status condition.
+ *  Read the plates of the Pokemon in battle: which Pokemon it is, its HP and its status condition.
  *
  *  Your plates are at the bottom left, and the opponent's are at the top right. In doubles, there
  *  are two on each side. The game hides them during most animations.
@@ -14,6 +14,7 @@
 #include <array>
 #include <optional>
 #include <string>
+#include <vector>
 #include "Common/Cpp/EnumStringMap.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "PokemonChampions_BattleFormatReader.h"
@@ -70,6 +71,11 @@ struct BattleHp{
 };
 
 struct BattlePokemon{
+    //  Form slug, e.g. "rotom-heat" or "charizard-mega-x". Empty if no sprite matches well enough,
+    //  or if more than one does. Then `candidates` has these.
+    std::string slug;
+    std::vector<std::string> candidates;
+
     StatusCondition status = StatusCondition::NONE;
 
     //  How much HP is left, from 0 to 1.
@@ -79,7 +85,7 @@ struct BattlePokemon{
     //  The game only shows a percentage for the opponent. So `max` is always 100 for them.
     std::optional<BattleHp> hp;
 
-    //  One line for the logs, e.g. "120/183 (66%), burn".
+    //  One line for the logs, e.g. "garchomp-mega: 120/183 (66%), burn".
     std::string to_str() const;
 };
 
