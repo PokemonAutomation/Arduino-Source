@@ -79,10 +79,7 @@ struct BattlePokemon{
     //  The game only shows a percentage for the opponent. So `max` is always 100 for them.
     std::optional<BattleHp> hp;
 
-    //  You are choosing what this Pokemon does.
-    bool selecting = false;
-
-    //  One line for the logs, e.g. "120/183 (66%), burn, selecting".
+    //  One line for the logs, e.g. "120/183 (66%), burn".
     std::string to_str() const;
 };
 
