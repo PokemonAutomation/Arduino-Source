@@ -301,9 +301,6 @@ std::string BattlePokemon::to_str() const{
     if (status != StatusCondition::NONE){
         str += ", " + STATUS_CONDITION_SLUGS().get_string(status);
     }
-    if (selecting){
-        str += ", selecting";
-    }
     return str;
 }
 
@@ -353,13 +350,11 @@ std::optional<BattlePokemon> read_battle_pokemon(
     }
     const bool own = is_own_slot(slot);
     const ImageViewRGB32 plate = extract_plate(screen, slot);
-    const PlateState state = detect_plate(plate, own);
-    if (state == PlateState::NOT_FOUND){
+    if (detect_plate(plate, own) == PlateState::NOT_FOUND){
         return std::nullopt;
     }
 
     BattlePokemon pokemon;
-    pokemon.selecting = state == PlateState::SELECTING;
     pokemon.status = read_status(logger, screen, slot);
 
     //  The number is exact, but it can be misread. So it has to agree with the bar.
@@ -499,34 +494,34 @@ void add_tests_BattleHudReader(UnitTestDatabase& database){
         database.add<Test_BattleHudReader>("PokemonChampions/Battle/" + image, std::move(expected));
     };
     add_hp("Doubles_1.png", {
-        "158/158 (100%), selecting", "197/197 (100%)",
+        "158/158 (100%)", "197/197 (100%)",
         "100/100 (100%)", "100/100 (100%)",
     });
     add_hp("Doubles_2.png", {"85/164 (52%)", "26/158 (16%), sleep", "100/100 (100%)", "100/100 (100%)"});
     add_hp("Doubles_3.png", {"", "0/198 (0%), fainted", "", ""});
     add_hp("Doubles_4.png", {
-        "164/164 (100%), selecting", "158/158 (100%)",
+        "164/164 (100%)", "158/158 (100%)",
         "100/100 (100%)", "100/100 (100%)",
     });
     //  It just fainted: the icon isn't there yet.
     add_hp("Doubles_5.png", {"", "0/197 (0%), fainted", "", "13/100 (13%)"});
     add_hp("Doubles_6.png", {"", "86/277 (31%)", "", ""});
-    add_hp("Doubles_7.png", {"90/227 (40%), selecting", "64/198 (32%)", "100/100 (100%)", "11/100 (11%)"});
-    add_hp("Doubles_8.png", {"158/158 (100%), selecting", "1/197 (1%)", "100/100 (100%)", "71/100 (71%)"});
-    add_hp("Doubles_10.png", {"197/197 (100%)", "113/277 (41%), selecting", "100/100 (100%)", "51/100 (51%)"});
-    add_hp("Singles_1.png", {"198/198 (100%), selecting", "", "", "100/100 (100%)"});
-    add_hp("Singles_2.png", {"36/198 (18%), selecting", "", "", "42/100 (42%)"});
-    add_hp("Singles_3.png", {"169/169 (100%), selecting", "", "", "15/100 (15%)"});
+    add_hp("Doubles_7.png", {"90/227 (40%)", "64/198 (32%)", "100/100 (100%)", "11/100 (11%)"});
+    add_hp("Doubles_8.png", {"158/158 (100%)", "1/197 (1%)", "100/100 (100%)", "71/100 (71%)"});
+    add_hp("Doubles_10.png", {"197/197 (100%)", "113/277 (41%)", "100/100 (100%)", "51/100 (51%)"});
+    add_hp("Singles_1.png", {"198/198 (100%)", "", "", "100/100 (100%)"});
+    add_hp("Singles_2.png", {"36/198 (18%)", "", "", "42/100 (42%)"});
+    add_hp("Singles_3.png", {"169/169 (100%)", "", "", "15/100 (15%)"});
     add_hp("Singles_4.png", {"", "", "", "0/100 (0%), fainted"});
-    add_hp("Singles_5.png", {"131/198 (66%), selecting", "", "", "63/100 (63%)"});
-    add_hp("Singles_6.png", {"133/191 (70%), selecting", "", "", "28/100 (28%)"});
+    add_hp("Singles_5.png", {"131/198 (66%)", "", "", "63/100 (63%)"});
+    add_hp("Singles_6.png", {"133/191 (70%)", "", "", "28/100 (28%)"});
     add_hp("Singles_7.png", {"168/182 (92%)", "", "", ""});
     add_hp("Singles_9.png", {"", "", "", "36/100 (36%)"});
     //  The HP is about to go down.
     add_hp("Singles_10.png", {"", "", "", "69/100 (69%)"});
     add_hp("Singles_11.png", {"", "", "", "15/100 (15%)"});
     //  The plates are dark behind the dialog to forfeit.
-    add_hp("Dialog_English_1.png", {"181/181 (100%), selecting", "", "", "100/100 (100%)"});
+    add_hp("Dialog_English_1.png", {"181/181 (100%)", "", "", "100/100 (100%)"});
     add_hp("Text_English_3.png", {"0/198 (0%), fainted", "", "", ""});
     add_hp("Popup_English_2.png", {"", "", "", "19/100 (19%)"});
 }
