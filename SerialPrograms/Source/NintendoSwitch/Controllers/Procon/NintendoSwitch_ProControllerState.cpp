@@ -27,15 +27,12 @@ void ProControllerState::operator+=(const ProControllerState& x){
 
     left_joystick.x += x.left_joystick.x;
     left_joystick.y += x.left_joystick.y;
-    JoystickTools::clip_magnitude(left_joystick.x, left_joystick.y);
 
     right_joystick.x += x.right_joystick.x;
     right_joystick.y += x.right_joystick.y;
-    JoystickTools::clip_magnitude(right_joystick.x, right_joystick.y);
 
     dpad.x += x.dpad.x;
     dpad.y += x.dpad.y;
-    dpad = dpad_to_joystick(joystick_to_dpad(dpad));
 }
 bool ProControllerState::operator==(const ControllerState& x) const{
     if (typeid(*this) != typeid(x)){
@@ -139,11 +136,18 @@ void ProControllerState::execute(
     AbstractController& controller,
     Milliseconds duration
 ) const{
+    //  Clip the stick magnitudes to 1.0, keeping the angle constant.
+    JoystickPosition left_joystick = this->left_joystick;
+    JoystickTools::clip_magnitude(left_joystick.x, left_joystick.y);
+    JoystickPosition right_joystick = this->right_joystick;
+    JoystickTools::clip_magnitude(right_joystick.x, right_joystick.y);
+
     controller.cast_with_exception<ProController>().issue_full_controller_state(
         scope,
         enable_logging,
         duration,
         buttons,
+        //  Round to the nearest Dpad direction. Magnitude < 0.5 is no press.
         joystick_to_dpad(dpad),
         left_joystick,
         right_joystick

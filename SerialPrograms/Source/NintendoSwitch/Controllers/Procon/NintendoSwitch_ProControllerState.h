@@ -49,11 +49,11 @@ public:
     //  Combines two states, so that concurrent input sources
     //  (e.g. keyboard and gamepad) don't overwrite each other:
     //  - Buttons: OR. Any input that says pressed means it's pressed.
-    //  - Joysticks: sum the vectors, then clip the magnitude to 1.0
-    //    while keeping the angle constant.
-    //  - Dpad: same as the joysticks, but rounded to the nearest
-    //    direction based on the final angle. A magnitude less than
-    //    0.5 is treated as zero (no Dpad press).
+    //  - Joysticks/dpad: sum the vectors, keeping the full
+    //    representation for intermediates. Clipping the stick
+    //    magnitudes to 1.0, and rounding the dpad to the nearest
+    //    direction (a magnitude less than 0.5 being treated as zero),
+    //    happens in execute().
     void operator+=(const ProControllerState& x);
 };
 
