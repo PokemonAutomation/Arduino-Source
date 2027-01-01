@@ -109,9 +109,9 @@ WallClock ProgramSession::last_state_change() const{
     return m_last_state_change.load(std::memory_order_relaxed);
 }
 
-void ProgramSession::internal_stop_program(){
+void ProgramSession::cancel_and_wait_for_finish(){
     {
-        std::lock_guard<Mutex> lg(program_lock());
+        std::lock_guard<Mutex> lg(m_lock);
         if (m_scope != nullptr){
             m_scope->cancel(std::make_exception_ptr(ProgramCancelledException()));
         }
@@ -158,16 +158,16 @@ void ProgramSession::report_all_downloads_done(){
 void ProgramSession::set_state(ProgramState state){
     switch (state){
     case ProgramState::NOT_READY:
-        m_logger.log("Program State: NOT_READY");
+        m_logger.info("Program State: NOT_READY");
         break;
     case ProgramState::STOPPED:
-        m_logger.log("Program State: STOPPED");
+        m_logger.info("Program State: STOPPED");
         break;
     case ProgramState::RUNNING:
-        m_logger.log("Program State: RUNNING");
+        m_logger.info("Program State: RUNNING");
         break;
     case ProgramState::STOPPING:
-        m_logger.log("Program State: STOPPING");
+        m_logger.info("Program State: STOPPING");
         break;
     }
     m_state.store(state, std::memory_order_relaxed);
@@ -298,6 +298,9 @@ std::string ProgramSession::stop_program(){
         case ProgramState::RUNNING:
             m_logger.log("Stopping program...");
             set_state(ProgramState::STOPPING);
+            if (m_scope != nullptr){
+                m_scope->cancel(std::make_exception_ptr(ProgramCancelledException()));
+            }
             break;
         case ProgramState::STOPPING:
             m_logger.log("Program is already stopping.", COLOR_RED);
@@ -310,7 +313,7 @@ std::string ProgramSession::stop_program(){
             );
         }
     }
-    internal_stop_program();
+    wait_for_finish();
     m_last_state_change.store(current_time(), std::memory_order_relaxed);
     return "";
 }
@@ -318,26 +321,35 @@ std::string ProgramSession::stop_program(){
 
 
 void ProgramSession::run_program(){
+    //  Keep the computer awake during the run, if the user's settings say so.
     SleepSuppressScope sleep_scope(GlobalSettings::instance().SLEEP_SUPPRESS->PROGRAM_RUNNING);
 
     {
         std::lock_guard<Mutex> lg(m_lock);
         if (current_state() != ProgramState::RUNNING){
+            //  Someone stopped the program before this thread started.
             return;
         }
 
+        //  Check the settings again, in case they changed after `start_program()`
+        //  checked them.
         std::string error = check_validity();
         if (!error.empty()){
             throw UserSetupError(logger(), std::move(error));
         }
 
+        //  Start this run's stats from zero, load the totals of the past runs, and
+        //  show both in the UI.
         m_current_stats = m_descriptor.make_stats();
         load_historical_stats();
         push_stats();
     }
 
+    //  Clear what the options remember from the last run. This keeps the user's
+    //  settings.
     m_instance->options().reset_state();
 
+    //  Notifications and error reports use this to say which program they are about.
     ProgramInfo program_info(
         identifier(),
         m_descriptor.category(),
@@ -346,23 +358,35 @@ void ProgramSession::run_program(){
     );
 
     {
+        //  While this exists, `m_scope` is set, so `stop_program()` can cancel the run.
         RunningProgramScope running_scope(*this);
+        //  Download the missing resources. This returns false if a download failed, in
+        //  which case the user has already been told why, or if the user stopped the
+        //  program.
         if (!download_prereqs(*m_scope)){
             return;
         }
+        //  What the program works with, e.g. its consoles and stats.
         std::unique_ptr<ProgramEnvironment> env = make_env(program_info);
         try{
             logger().log("<b>Starting Program: " + identifier() + "</b>");
             env->log_to_ui("- Starting Program -");
+            //  E.g. throw if the program needs video and there is none.
             m_instance->run_start_program_checks(m_descriptor, *env);
+            //  Run the program's own code. It returns if the program reaches its end.
+            //  If the program ends in any other way, it throws, and a catch below
+            //  handles that.
             internal_run_program(*env);
             env->log_to_ui("- Program Finished -");
             logger().log("Program finished normally!", COLOR_BLUE);
         }catch (OperationCancelledException&){
+            //  Something inside the program was cancelled. Treat it like a stop.
             env->log_to_ui("- Program Stopped -");
         }catch (ProgramCancelledException&){
+            //  The user stopped the program.
             env->log_to_ui("- Program Stopped -");
         }catch (ProgramFinishedException& e){
+            //  The program decided that it is done. This is not an error.
             logger().log("Program finished early!", COLOR_BLUE);
             env->log_to_ui("- Program Finished -");
             send_program_finished_notification(
@@ -371,6 +395,7 @@ void ProgramSession::run_program(){
                 e.screenshot_view()
             );
         }catch (InvalidConnectionStateException& e){
+            //  The controller connection was not ready for a command.
             logger().log("Program stopped due to connection issue.", COLOR_RED);
             env->log_to_ui("- Invalid Connection -", COLOR_RED);
             std::string message = e.message();
@@ -379,6 +404,7 @@ void ProgramSession::run_program(){
             }
             report_error(message);
         }catch (FatalProgramException& e){
+            //  An error that the program can't recover from.
             logger().log("Program stopped with an exception!", COLOR_RED);
             env->log_to_ui("- Program Error -", COLOR_RED);
 
@@ -389,6 +415,8 @@ void ProgramSession::run_program(){
             report_error(message);
             e.send_fatal_error_notif_and_telemetry_report(*env, m_instance->NOTIFICATION_ERROR_FATAL);
         }catch (OperationFailedExceptionWithScreenshot& e){
+            //  Something failed in the game. The report includes a screenshot.
+            //  This must come before its base class `OperationFailedException`.
             logger().log("Program stopped with an exception!", COLOR_RED);
             env->log_to_ui("- Program Error -", COLOR_RED);
 
@@ -409,6 +437,7 @@ void ProgramSession::run_program(){
             report_error(message);
             e.send_fatal_error_notif_and_telemetry_report(*env, m_instance->NOTIFICATION_ERROR_FATAL);
         }catch (Exception& e){
+            //  Any other error type of ours, e.g. a file error.
             logger().log("Program stopped with an exception!", COLOR_RED);
             env->log_to_ui("- Program Error -", COLOR_RED);
             std::string message = e.message();
@@ -421,6 +450,7 @@ void ProgramSession::run_program(){
                 message
             );
         }catch (std::exception& e){
+            //  An error from the C++ standard library or another library.
             logger().log("Program stopped with an exception!", COLOR_RED);
             env->log_to_ui("- Program Error -", COLOR_RED);
             std::string message = e.what();
@@ -433,6 +463,7 @@ void ProgramSession::run_program(){
                 message
             );
         }catch (...){
+            //  Something was thrown that is not an exception class.
             logger().log("Program stopped with an exception!", COLOR_RED);
             env->log_to_ui("- Unknown Error -", COLOR_RED);
             report_error("Unknown error.");

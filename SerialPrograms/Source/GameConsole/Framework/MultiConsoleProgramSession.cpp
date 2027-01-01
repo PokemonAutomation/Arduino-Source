@@ -14,7 +14,7 @@ namespace GameConsole{
 
 
 bool MultiConsoleProgramSession::try_shutdown(){
-    MultiConsoleProgramSession::internal_stop_program();
+    cancel_and_wait_for_finish();
     join_program_thread();
     return m_system.try_shutdown();
 }
@@ -143,7 +143,7 @@ void MultiConsoleProgramSession::internal_run_program(ProgramEnvironment& env){
 
 
 void MultiConsoleProgramSession::shutdown(){
-    internal_stop_program();
+    cancel_and_wait_for_finish();
 }
 void MultiConsoleProgramSession::startup(size_t switch_count){
     MultiConsoleProgramInstance& instance = static_cast<MultiConsoleProgramInstance&>(*m_instance);

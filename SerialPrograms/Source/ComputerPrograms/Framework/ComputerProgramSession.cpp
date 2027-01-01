@@ -28,7 +28,7 @@ ComputerProgramSession::ComputerProgramSession(const ComputerProgramDescriptor& 
 }
 
 ComputerProgramSession::~ComputerProgramSession(){
-    ComputerProgramSession::internal_stop_program();
+    cancel_and_wait_for_finish();
     join_program_thread();
 }
 

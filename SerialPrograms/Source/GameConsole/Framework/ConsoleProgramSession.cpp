@@ -14,7 +14,7 @@ namespace GameConsole{
 
 
 bool ConsoleProgramSession::try_shutdown(){
-    ConsoleProgramSession::internal_stop_program();
+    cancel_and_wait_for_finish();
     join_program_thread();
     return m_system.try_shutdown();
 }
