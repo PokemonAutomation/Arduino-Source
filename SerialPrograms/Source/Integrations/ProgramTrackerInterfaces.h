@@ -49,8 +49,9 @@ public:
     virtual std::string current_stats() const = 0;
 
     //  Returns empty string on success. Otherwise returns error string.
-    virtual std::string async_start() = 0;
-    virtual std::string async_stop() = 0;
+    //  These return before the program is fully started or stopped.
+    virtual std::string start_program() = 0;
+    virtual std::string stop_program() = 0;
 };
 
 
