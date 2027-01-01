@@ -13,30 +13,55 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <memory>
+#include <map>
+#include "Common/Cpp/Concurrency/Mutex.h"
 #include "VideoFrame.h"
 
 namespace PokemonAutomation{
 
 
 //  Reuses the byte buffers of copied frames, so a stream of frames of one size
-//  allocates no buffer per frame. A buffer may outlive the pool it came from.
-class CopiedYUVFramePool{
+//  allocates no buffer per frame. One process-wide pool per buffer size, in the
+//  style of `VideoFrameBufferCache`, but with none of its machinery: the copy
+//  path is a steady allocator at a couple of sizes, so there is no usage window
+//  to gate on and no prune schedule to run. Only the latest size keeps idle
+//  buffers; a buffer of an older size goes straight back to the allocator when
+//  its last owner lets go.
+//
+//  The cache is never destroyed, so a buffer never needs to keep its pool
+//  alive: it may outlive its source, and a mapped frame may outlive its frame.
+class CopiedYUVFrameBufferCache{
 public:
-    //  The most buffers kept, unless more than this are in use at once.
-    static constexpr size_t MAX_BUFFERS = 8;
+    //  The most idle buffers kept for the latest size, unless more than this
+    //  are in use at once.
+    static constexpr size_t MAX_IDLE_BUFFERS = 8;
 
-    //  The buffer returns to the pool, from any thread, when its last owner lets
-    //  go. Buffers of an older size are freed once the last of them has returned.
-    std::shared_ptr<uint8_t[]> allocate(size_t bytes);
+    //  The buffer returns to the cache, from any thread, when its last owner
+    //  lets go.
+    static std::shared_ptr<uint8_t[]> allocate(size_t bytes);
 
-    //  How many buffers of the latest size exist, in use or not.
-    size_t buffers() const;
-
-    //  Only one thread at a time may call allocate() or buffers().
+    //  How many buffers the cache holds for "bytes", in use or not: the latest
+    //  size's, or 0 for a size the cache no longer serves.
+    static size_t buffers(size_t bytes);
 
 private:
-    struct Blocks;
-    std::shared_ptr<Blocks> m_blocks;
+    CopiedYUVFrameBufferCache() = default;
+    ~CopiedYUVFrameBufferCache() = default;
+
+    //  Leaked on purpose: a process-wide pool must outlive every buffer it
+    //  handed out, and buffers may be returned after the static destructors
+    //  have run.
+    static CopiedYUVFrameBufferCache& instance(){
+        static CopiedYUVFrameBufferCache* cache = new CopiedYUVFrameBufferCache();
+        return *cache;
+    }
+
+    struct Entry;
+
+    mutable Mutex m_lock;
+    std::map<size_t, std::shared_ptr<Entry>> m_entries;
+    //  The latest size allocated. Only its buffers are kept idle.
+    size_t m_current = 0;
 };
 
 
@@ -44,8 +69,8 @@ class CopiedYUVFrame : public VideoFrame{
 public:
     //  Copy the planes of "source". The copy's rows are packed with no padding.
     //  "source" must be valid for its layout and size: the planes `YUVFrameView` names.
-    //  The copy's buffer comes from "pool" when there is one.
-    CopiedYUVFrame(WallClock timestamp, const YUVFrameView& source, CopiedYUVFramePool* pool = nullptr);
+    //  The copy's buffer comes from `CopiedYUVFrameBufferCache`.
+    CopiedYUVFrame(WallClock timestamp, const YUVFrameView& source);
 
     virtual ImageRGB32 to_ImageRGB32(bool force_full_range) const override;
     virtual std::unique_ptr<MappedYUVFrame> map_YUV() const override;

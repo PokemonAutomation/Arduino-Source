@@ -8,6 +8,7 @@
 #include <cstring>
 #include <array>
 #include <algorithm>
+#include <map>
 #include <mutex>
 #include <utility>
 #include "Common/Cpp/Concurrency/Mutex.h"
@@ -65,49 +66,65 @@ private:
 }
 
 
-//  The buffers of one size. Each buffer in use keeps this alive.
-struct CopiedYUVFramePool::Blocks{
-    Blocks(size_t bytes)
-        : bytes(bytes)
+//  The buffers of one size.
+struct CopiedYUVFrameBufferCache::Entry{
+    Entry(size_t bytes)
         //  A pooled block is never smaller than a pointer.
-        , pool(std::max(bytes, sizeof(void*)), MAX_BUFFERS)
+        : pool(std::max(bytes, sizeof(void*)), MAX_IDLE_BUFFERS)
     {}
 
-    const size_t bytes;
-    mutable Mutex lock;
     MemoryPool pool;
 };
 
-std::shared_ptr<uint8_t[]> CopiedYUVFramePool::allocate(size_t bytes){
-    if (!m_blocks || m_blocks->bytes != bytes){
-        m_blocks = std::make_shared<Blocks>(bytes);
+std::shared_ptr<uint8_t[]> CopiedYUVFrameBufferCache::allocate(size_t bytes){
+    CopiedYUVFrameBufferCache& cache = instance();
+    std::lock_guard<Mutex> lg(cache.m_lock);
+    if (cache.m_current != bytes){
+        cache.m_current = bytes;
+        //  Idle memory belongs to the latest size only: every other size keeps
+        //  just its buffers in use, and its returned buffers go straight back
+        //  to the allocator (see the deleter below).
+        for (const auto& entry : cache.m_entries){
+            if (entry.first != bytes){
+                entry.second->pool.prune_unused(0);
+            }
+        }
     }
-    std::shared_ptr<Blocks> blocks = m_blocks;
-    uint8_t* buffer;
-    {
-        std::lock_guard<Mutex> lg(blocks->lock);
-        buffer = static_cast<uint8_t*>(blocks->pool.allocate());
+    auto it = cache.m_entries.find(bytes);
+    if (it == cache.m_entries.end()){
+        it = cache.m_entries.emplace(bytes, std::make_shared<Entry>(bytes)).first;
     }
-    //  If this throws, it gives the buffer back first.
+    std::shared_ptr<Entry> entry = it->second;
+    //  If this throws, nothing was taken.
+    uint8_t* buffer = static_cast<uint8_t*>(entry->pool.allocate());
     return std::shared_ptr<uint8_t[]>(
         buffer,
-        [blocks = std::move(blocks)](uint8_t* ptr){
-            std::lock_guard<Mutex> lg(blocks->lock);
-            blocks->pool.free(ptr);
+        [entry, bytes, &cache](uint8_t* ptr){
+            std::lock_guard<Mutex> lg(cache.m_lock);
+            if (cache.m_current != bytes){
+                //  This size is no longer the latest: give the memory straight
+                //  back instead of keeping it idle for a size nothing asks for.
+                entry->pool.free_and_release(ptr);
+            } else{
+                entry->pool.free(ptr);
+            }
         }
     );
 }
-size_t CopiedYUVFramePool::buffers() const{
-    if (!m_blocks){
+
+size_t CopiedYUVFrameBufferCache::buffers(size_t bytes){
+    CopiedYUVFrameBufferCache& cache = instance();
+    std::lock_guard<Mutex> lg(cache.m_lock);
+    auto it = cache.m_entries.find(bytes);
+    if (it == cache.m_entries.end() || cache.m_current != bytes){
         return 0;
     }
-    std::lock_guard<Mutex> lg(m_blocks->lock);
-    return m_blocks->pool.total_allocations();
+    return it->second->pool.total_allocations();
 }
 
 
 
-CopiedYUVFrame::CopiedYUVFrame(WallClock timestamp, const YUVFrameView& source, CopiedYUVFramePool* pool)
+CopiedYUVFrame::CopiedYUVFrame(WallClock timestamp, const YUVFrameView& source)
     : VideoFrame(timestamp)
     , m_view(source)
 {
@@ -120,9 +137,7 @@ CopiedYUVFrame::CopiedYUVFrame(WallClock timestamp, const YUVFrameView& source, 
     }
 
     //  Uninitialized: every byte is written below.
-    std::shared_ptr<uint8_t[]> bytes = pool != nullptr
-        ? pool->allocate(total)
-        : std::make_shared_for_overwrite<uint8_t[]>(total);
+    std::shared_ptr<uint8_t[]> bytes = CopiedYUVFrameBufferCache::allocate(total);
     uint8_t* dst = bytes.get();
     for (size_t c = 0; c < planes; c++){
         const uint8_t* src = source.planes[c].data;
