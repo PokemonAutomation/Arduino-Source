@@ -43,11 +43,7 @@ void VideoSession::remove_frame_listener(VideoFrameListener& listener){
 
 
 bool VideoSession::try_shutdown() noexcept{
-    if (m_video_source){
-        m_video_source->remove_source_frame_listener(*this);
-        m_video_source->remove_rendered_frame_listener(*this);
-    }
-    bool success = global_watchdog().try_remove(*this);
+    bool success = true;
     {
         WriteSpinLock lg(m_queue_lock, PA_CURRENT_FUNCTION);
         m_shutting_down = true;
@@ -56,6 +52,11 @@ bool VideoSession::try_shutdown() noexcept{
             success = false;
         }
     }
+    if (m_video_source){
+        m_video_source->remove_source_frame_listener(*this);
+        m_video_source->remove_rendered_frame_listener(*this);
+    }
+    success &= global_watchdog().try_remove(*this);
     return success;
 }
 VideoSession::~VideoSession(){
