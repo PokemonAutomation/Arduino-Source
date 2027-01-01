@@ -30,7 +30,7 @@ SlotMachineFarmer_Descriptor::SlotMachineFarmer_Descriptor()
         "PokemonFRLG:SlotMachineFarmer",
         Pokemon::STRING_POKEMON + " FRLG", "Slot Machine Farmer",
         "Programs/PokemonFRLG/SlotMachineFarmer.html",
-        "Win Game Corner coins by timing the slot reels (LeafGreen).",
+        "Win Game Corner coins by timing the slot reels.",
         PanelQualityStanding::THIRD_PARTY_UNVETTED,
         ProgramControllerClass::StandardController_RequiresPrecision,
         FeedbackType::REQUIRED,
@@ -74,7 +74,7 @@ std::unique_ptr<StatsTracker> SlotMachineFarmer_Descriptor::make_stats() const{
 
 SlotMachineFarmer::SlotMachineFarmer()
     : DESCRIPTION(
-        "<b>Setup:</b> LeafGreen, sit at any Game Corner slot machine so the reels are on screen (betting phase). "
+        "<b>Setup:</b> Sit at any Game Corner slot machine so the reels are on screen (betting phase). "
         "Have at least 3 coins. Default borders/game box. The program bets with Down (R does not bet in the "
         "default HELP button mode).<br>"
         "The first ~20 spins calibrate timing (Press Offset).<br><br>"

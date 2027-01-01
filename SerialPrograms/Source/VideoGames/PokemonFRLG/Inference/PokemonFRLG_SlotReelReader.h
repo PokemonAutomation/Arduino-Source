@@ -2,7 +2,7 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  Reads the three Game Corner slot reels (LeafGreen). Each reel is centred at GBA x = 80 + 40 * reel and its
+ *  Reads the three Game Corner slot reels. Each reel is centred at GBA x = 80 + 40 * reel and its
  *  icons move down 8 px per frame, so every reel state (21 positions x 3 sub-steps) lies on an 8x8 cell grid.
  *  The reader averages the reel window into 8x8-cell colours and scores all 63 states against learned
  *  per-icon signatures (per-channel gain normalised, so moderate colour/brightness differences are tolerated).
