@@ -255,6 +255,10 @@ protected:
         request.opcode = PABB2_MESSAGE_CMD_NS2_OEM_CONTROLLER_BUTTONS_0X07;
         request.buttons.buttons[0] = buttons[0];
         request.buttons.buttons[1] = buttons[1];
+        //  The report's fixed tag byte at 0x04 (documented always
+        //  0x07). The request is a POD local, so leaving it unset
+        //  ships garbage in every button command.
+        request.buttons.unknown_0x04 = 0x07;
         request.buttons.stick[0] = stick[0];
         request.buttons.stick[1] = stick[1];
         request.buttons.stick[2] = stick[2];
@@ -347,6 +351,10 @@ protected:
         request.opcode = PABB2_MESSAGE_CMD_NS2_OEM_CONTROLLER_BUTTONS_0X08;
         request.buttons.buttons[0] = buttons[0];
         request.buttons.buttons[1] = buttons[1];
+        //  The report's fixed tag byte at 0x04 (documented always
+        //  0x07). The request is a POD local, so leaving it unset
+        //  ships garbage in every button command.
+        request.buttons.unknown_0x04 = 0x07;
         request.buttons.stick[0] = stick[0];
         request.buttons.stick[1] = stick[1];
         request.buttons.stick[2] = stick[2];
