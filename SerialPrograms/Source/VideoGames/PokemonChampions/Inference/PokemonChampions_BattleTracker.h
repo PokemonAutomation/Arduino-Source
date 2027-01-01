@@ -2,7 +2,8 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  Keep track of the state of a battle: put together the messages and popups from `BattleTextReader`.
+ *  Keep track of the state of a battle: put together the messages and popups from
+ *  `BattleTextReader`, and the plates from `BattleHudReader`.
  *
  *  It only knows what was on the screen, and doesn't work out anything from the rules of the game: stat
  *  stages, how many layers of Spikes there are, if an item is used up, which Ability a Pokemon has after a
@@ -18,6 +19,7 @@
 #define PokemonAutomation_PokemonChampions_BattleTracker_H
 
 #include <array>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -44,11 +46,14 @@ struct TrackedPokemon{
     //  It was sent out at least once.
     bool seen = false;
     bool fainted = false;
-    //  It is on the field.
+    //  It is on the field. `slot` is where, if its plate was on the screen since it was sent out.
     bool active = false;
+    std::optional<BattleSlot> slot;
 
     //  Negative if unknown. It is full when it is sent out for the first time.
     double hp_ratio = -1;
+    int hp = -1;
+    int max_hp = -1;
     StatusCondition status = StatusCondition::NONE;
 
     //  The game can only tell a few forms apart by their sprite. So `form` can miss the Mega.
@@ -64,10 +69,11 @@ struct TrackedPokemon{
 
     //  In English, e.g. "Mega Garchomp".
     std::string display_name() const;
-    //  e.g. "66%".
+    //  e.g. "120/183 (66%)" for yours and "66%" for the opponent's.
     std::string hp_to_str() const;
     //  One line with everything that is known.
-    std::string to_str() const;
+    //  `show_slot`: also write if it is on the left or on the right, as on the screen: "Garchomp (left): 100%".
+    std::string to_str(bool show_slot) const;
 
     //  It left the field.
     void leave();
@@ -86,6 +92,18 @@ public:
     BattleTracker(BattleFormat format, const std::vector<std::string>& opponent_team);
 
     void apply(const BattleEvent& event);
+
+    //  Put a Pokemon in the slot that its plate is in.
+    //  Returns the Pokemon, or nullptr if the plate isn't enough to tell which one it is.
+    const TrackedPokemon* apply(BattleSlot slot, const BattlePokemon& pokemon);
+
+    //  Same, but only if it is on the field, and has more HP than it had. Otherwise, returns nullptr.
+    //  This is for a plate with an HP bar that already goes down. It can't show too much HP. So if it has
+    //  more than before, the Pokemon was healed while its plate was hidden, e.g. by Regenerator.
+    const TrackedPokemon* apply_if_healed(BattleSlot slot, const BattlePokemon& pokemon);
+
+    //  Every plate is on the screen: the Pokemon that aren't there are not on the field.
+    void set_active_slots(const BattleHud& hud);
 
     const TrackedSide& side(BattleSide side) const{ return m_sides[side == BattleSide::OPPONENT]; }
 
@@ -107,6 +125,9 @@ private:
     //  Returns nullptr if there is no name, if the message doesn't tell its side, or if the name was misread:
     //  it isn't in the opponent's team, and the whole team is known.
     TrackedPokemon* find(const BattleEventName* name);
+
+    //  Find the Pokemon that is on the plate.
+    TrackedPokemon* find_plate(BattleSlot slot, const BattlePokemon& pokemon);
 
     void send_out(BattleSide side, TrackedPokemon& pokemon);
 
