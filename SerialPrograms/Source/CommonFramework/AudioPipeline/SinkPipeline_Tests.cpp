@@ -36,11 +36,13 @@
 #include "Common/Cpp/TestRunners/UnitTest.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "Common/Cpp/Containers/AlignedVector.tpp"
+#include "Common/Cpp/Concurrency/AsyncTask.h"
 #include "Kernels/AudioPipeline/Kernels_RawAudio2WorkingAudio.h"
 #include "Kernels/AudioPipeline/Kernels_WorkingAudio2RawAudio.h"
 #include "Kernels/AudioPipeline/Kernels_ChannelMixer.h"
 #include "Kernels/AudioResampler/Kernels_AudioResampler.h"
 #include "CommonFramework/GlobalAutoPaths.h"
+#include "CommonFramework/Tools/GlobalThreadPools.h"
 #include "CommonFramework/AudioPipeline/AudioFormat.h"
 #include "CommonFramework/AudioPipeline/AudioInputChoice.h"
 #include "CommonFramework/AudioPipeline/Backends/AudioDeviceInfo.h"
@@ -607,7 +609,7 @@ public:
         }
 
         std::atomic<bool> finished{false};
-        std::thread watchdog([&finished]{
+        AsyncTask watchdog = GlobalThreadPools::unlimited_normal().dispatch_now_blocking([&finished]{
             for (int i = 0; i < 300 && !finished.load(std::memory_order_relaxed); i++){
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
@@ -633,8 +635,8 @@ public:
         );
         QCoreApplication::processEvents(QEventLoop::AllEvents, 500);
 
-        finished.store(true, std::memory_order_relaxed);
-        watchdog.join();
+        finished.store(true, std::memory_order_release);
+        watchdog.wait_and_ignore_exceptions();
         return true;
     }
 };
