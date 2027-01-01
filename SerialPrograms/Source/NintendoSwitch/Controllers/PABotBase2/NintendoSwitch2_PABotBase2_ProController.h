@@ -25,9 +25,12 @@ class PABotBase2_ProController final :
 {
     using PABotBase2_Controller = NintendoSwitch::PABotBase2_Controller;
 
-    //  TODO: Exact values TBD
-    static constexpr double JOYSTICK_MIN_THRESHOLD = 1874. / 2048.; //  1874
-    static constexpr double JOYSTICK_MAX_THRESHOLD = 320. / 2048.;  //  320
+    //  Measured on a Switch 2 (system version 23.0.1) in the joystick
+    //  calibration screen, with the firmware's centered calibration
+    //  (0x800 +/- 0x7FF on all axes). The stick leaves neutral at 227 from
+    //  center and is fully tilted at 1740.
+    static constexpr double JOYSTICK_MIN_THRESHOLD = 1821. / 2048.; //  2048 - 227
+    static constexpr double JOYSTICK_MAX_THRESHOLD = 308. / 2048.;  //  2048 - 1740
 
 
 public:
