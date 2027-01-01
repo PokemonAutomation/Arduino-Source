@@ -48,7 +48,10 @@ std::unique_ptr<ProgramEnvironment> SingleSwitchProgramSession::make_env(const P
         system()
     );
 
-    ConsoleModelCell& console_type = static_cast<ConsoleModelCell&>(*system().extra_option());
+    ConsoleType console_type = ConsoleType::Unknown;
+    system().with_extra_option([&](ConfigOption& opt){
+        console_type = static_cast<ConsoleModelCell&>(opt);
+    });
 
     if (ConsoleSettings::instance().TRUST_USER_CONSOLE_SELECTION){
         env->console.state().set_console_type(system().logger(), console_type);

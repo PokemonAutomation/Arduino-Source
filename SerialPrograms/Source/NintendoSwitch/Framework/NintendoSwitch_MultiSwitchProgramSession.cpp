@@ -49,7 +49,10 @@ std::unique_ptr<ProgramEnvironment> MultiSwitchProgramSession::make_env(const Pr
         ConsoleHandle* handle = uptr.get();
         handles.emplace_back(std::move(uptr));
 
-        ConsoleModelCell& console_type = static_cast<ConsoleModelCell&>(*session.extra_option());
+        ConsoleType console_type = ConsoleType::Unknown;
+        session.with_extra_option([&](ConfigOption& opt){
+            console_type = static_cast<ConsoleModelCell&>(opt);
+        });
 
         ConsoleState& state = handle->state();
         if (ConsoleSettings::instance().TRUST_USER_CONSOLE_SELECTION){

@@ -88,6 +88,16 @@ public:
     const StreamHistorySession& stream_history() const{ return m_history; }
     ConfigOption* extra_option(){ return m_extra_option.get(); }
 
+    //  Runs fn against the extra option while holding m_lock.  The extra option
+    //  is otherwise only touched under m_lock, so callers that are not on the UI
+    //  thread (e.g. make_env() at program start, which can race a load_json()
+    //  from an integration worker) must read it through here.
+    template <typename Fn>
+    void with_extra_option(Fn&& fn){
+        std::lock_guard<Mutex> lg(m_lock);
+        fn(*m_extra_option);
+    }
+
 
 public:
     virtual VideoFeed& video_feed() noexcept override{ return video(); }
