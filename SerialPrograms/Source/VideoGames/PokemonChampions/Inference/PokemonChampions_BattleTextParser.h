@@ -2,9 +2,13 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
- *  Tell which name a text is, even if it has some OCR errors: it looks for the name that needs the fewest
- *  changes to become the text it is given. This is for the effects that the menus of a battle show, like
- *  the weather.
+ *  Turn the text of a battle message into an event: which move was used by which Pokemon, who
+ *  fainted, what the weather is, and so on.
+ *
+ *  The game builds each message from a template, like "The opposing {pokemon} used {move}!".
+ *  This has the templates of every battle message in every language, and the names that go in
+ *  them. So it can fix most OCR errors: it looks for the message that needs the fewest changes to
+ *  become the text it is given.
  */
 
 #ifndef PokemonAutomation_PokemonChampions_BattleTextParser_H
@@ -186,11 +190,16 @@ struct FieldEffect{
 const EnumStringMap<FieldEffect::Type>& FIELD_EFFECT_TYPE_SLUGS();
 
 
+//  This doesn't know nicknames: a message only fits if its Pokemon has the name of its species.
 //  Thread-safe.
 class BattleTextParser{
 public:
     static const BattleTextParser& instance();
     ~BattleTextParser();
+
+    //  Read a whole message. It can be on more than one line.
+    //  Returns nothing if the text isn't close enough to any message.
+    std::optional<BattleEvent> parse(Language language, const std::string& text) const;
 
     //  Read the name that a menu has for an effect, e.g. "Harsh Sunlight".
     //  Returns nothing if it isn't one that this knows.
