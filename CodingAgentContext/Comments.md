@@ -28,7 +28,9 @@ An empty comment is just `//`, with no trailing space:
 
 ## Trailing comments
 
-A trailing comment goes one space after the code it explains, then two spaces after `//`:
+A one-line comment that follows code starts its `//` on a 4-space boundary, leaving at
+least one space after the code, so it is always written `//  ` with two spaces before
+the text:
 
 ```cpp
 size_t total_system_memory = 0; //  in bytes
@@ -46,6 +48,9 @@ struct OemController_State0x05_Optical{
     uint16_t status1;       //  lift-off distance?; semantics open
 };
 ```
+
+Exceptions may apply to lists that want to further align the text, or to multi-line
+ASCII art that covers multiple lines after the code.
 
 ## Lists in comments
 
