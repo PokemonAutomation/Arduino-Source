@@ -7,7 +7,11 @@
 #include <cstdint>
 #include <cstring>
 #include <array>
+#include <algorithm>
+#include <mutex>
 #include <utility>
+#include "Common/Cpp/Concurrency/Mutex.h"
+#include "Common/Cpp/Containers/MemoryPool.h"
 #include "CopiedYUVFrame.h"
 
 namespace PokemonAutomation{
@@ -61,7 +65,49 @@ private:
 }
 
 
-CopiedYUVFrame::CopiedYUVFrame(WallClock timestamp, const YUVFrameView& source)
+//  The buffers of one size. Each buffer in use keeps this alive.
+struct CopiedYUVFramePool::Blocks{
+    Blocks(size_t bytes)
+        : bytes(bytes)
+        //  A pooled block is never smaller than a pointer.
+        , pool(std::max(bytes, sizeof(void*)), MAX_BUFFERS)
+    {}
+
+    const size_t bytes;
+    mutable Mutex lock;
+    MemoryPool pool;
+};
+
+std::shared_ptr<uint8_t[]> CopiedYUVFramePool::allocate(size_t bytes){
+    if (!m_blocks || m_blocks->bytes != bytes){
+        m_blocks = std::make_shared<Blocks>(bytes);
+    }
+    std::shared_ptr<Blocks> blocks = m_blocks;
+    uint8_t* buffer;
+    {
+        std::lock_guard<Mutex> lg(blocks->lock);
+        buffer = static_cast<uint8_t*>(blocks->pool.allocate());
+    }
+    //  If this throws, it gives the buffer back first.
+    return std::shared_ptr<uint8_t[]>(
+        buffer,
+        [blocks = std::move(blocks)](uint8_t* ptr){
+            std::lock_guard<Mutex> lg(blocks->lock);
+            blocks->pool.free(ptr);
+        }
+    );
+}
+size_t CopiedYUVFramePool::buffers() const{
+    if (!m_blocks){
+        return 0;
+    }
+    std::lock_guard<Mutex> lg(m_blocks->lock);
+    return m_blocks->pool.total_allocations();
+}
+
+
+
+CopiedYUVFrame::CopiedYUVFrame(WallClock timestamp, const YUVFrameView& source, CopiedYUVFramePool* pool)
     : VideoFrame(timestamp)
     , m_view(source)
 {
@@ -74,7 +120,9 @@ CopiedYUVFrame::CopiedYUVFrame(WallClock timestamp, const YUVFrameView& source)
     }
 
     //  Uninitialized: every byte is written below.
-    std::shared_ptr<uint8_t[]> bytes = std::make_shared_for_overwrite<uint8_t[]>(total);
+    std::shared_ptr<uint8_t[]> bytes = pool != nullptr
+        ? pool->allocate(total)
+        : std::make_shared_for_overwrite<uint8_t[]>(total);
     uint8_t* dst = bytes.get();
     for (size_t c = 0; c < planes; c++){
         const uint8_t* src = source.planes[c].data;
