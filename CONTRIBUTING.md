@@ -113,6 +113,9 @@ and [Git contribution guide](https://pokemonautomation.github.io/Developer/Git.h
   headers precede game headers, and same-folder headers come last. A `.cpp` file's own
   header is normally last. The guide covers exceptions, including panel lists whose
   includes follow registration order. Include what you use and remove unused includes.
+- Follow [Comment Style](CodingAgentContext/Comments.md): two spaces after `//`, trailing
+  comments on grouped declarations aligned to 4-space tab stops, and the list indentation
+  conventions. Leave commented-out code's spacing exactly as it is.
 
 ### Program Structure and Reuse
 
