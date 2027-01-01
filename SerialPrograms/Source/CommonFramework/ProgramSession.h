@@ -9,8 +9,8 @@
  *
  *  The state changes like this:
  *      STOPPED -> RUNNING              `start_program()`
- *      RUNNING -> STOPPING             `stop_program()`
- *      RUNNING or STOPPING -> STOPPED  `run_program()`, after it saved the stats
+ *      RUNNING -> STOPPING             `stop_program()`, or closing the panel
+ *      RUNNING or STOPPING -> STOPPED  `run_program()`, when the run is over
  *
  *  Each kind of program has a child class that says how to run it:
  *    - `ComputerProgramSession`: programs that don't use a console.
@@ -235,6 +235,8 @@ private:
     //    3. Run the program, and report any error that it ends with.
     //    4. Save the stats.
     //    5. Set the state to STOPPED.
+    //  If step 1 or 2 fails, or the user stops the program before step 1 or during
+    //  a download, skip to step 5.
     void run_program();
 
 
