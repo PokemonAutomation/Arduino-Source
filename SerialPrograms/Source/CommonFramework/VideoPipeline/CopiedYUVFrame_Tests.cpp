@@ -8,6 +8,8 @@
 #include <format>
 #include <string>
 #include <vector>
+#include <atomic>
+#include <thread>
 #include "Common/Cpp/Concurrency/Mutex.h"
 #include "CopiedYUVFrame.h"
 #include "CopiedYUVFrame_Tests.h"
@@ -229,7 +231,7 @@ private:
 
 class Test_CopiedYUVFrameBufferCache : public UnitTest{
 public:
-    enum class Case{ Reuse, Limit, Distinct, SizeChange, Frames, OutlivesSource };
+    enum class Case{ Reuse, Limit, Distinct, SizeChange, Frames, OutlivesSource, Threads };
 
     Test_CopiedYUVFrameBufferCache(const char* name, Case test_case)
         : UnitTest(std::string("VideoPipeline::CopiedYUVFrameBufferCache - ") + name)
@@ -370,6 +372,43 @@ public:
             }
             return true;
         }
+        case Case::Threads:{
+            //  Real contention on the cache's mutex and on the deleter's
+            //  cross-thread return: N threads hammer one size at once, so
+            //  buffers circulate between threads. This case holds the test
+            //  lock, so no other cache test runs beside it; the concurrency
+            //  is inside the case.
+            BYTES = 4700;
+            constexpr size_t THREAD_COUNT = 4;
+            constexpr size_t ITERATIONS = 500;
+            std::atomic<bool> failed{false};
+            std::vector<std::thread> threads;
+            threads.reserve(THREAD_COUNT);
+            for (size_t t = 0; t < THREAD_COUNT; t++){
+                threads.emplace_back([&failed, &BYTES, t]{
+                    for (size_t i = 0; i < ITERATIONS && !failed.load(); i++){
+                        std::shared_ptr<uint8_t[]> buffer = CopiedYUVFrameBufferCache::allocate(BYTES);
+                        memset(buffer.get(), (int)(t + 1), BYTES);
+                        //  While this buffer is live no other thread can hold
+                        //  it, so its bytes must still be this thread's.
+                        std::this_thread::yield();
+                        for (size_t b = 0; b < BYTES; b++){
+                            if (buffer[b] != (uint8_t)(t + 1)){
+                                failed = true;
+                                return;
+                            }
+                        }
+                    }
+                });
+            }
+            for (std::thread& thread : threads){
+                thread.join();
+            }
+            if (failed){
+                return "A thread read another thread's bytes through a buffer it held.";
+            }
+            return true;
+        }
         }
         return "Unknown case.";
     }
@@ -391,6 +430,7 @@ void add_tests_CopiedYUVFrame(UnitTestDatabase& database){
         database.add<Test_CopiedYUVFrameBufferCache>("SizeChange", Case::SizeChange);
         database.add<Test_CopiedYUVFrameBufferCache>("Frames", Case::Frames);
         database.add<Test_CopiedYUVFrameBufferCache>("OutlivesSource", Case::OutlivesSource);
+        database.add<Test_CopiedYUVFrameBufferCache>("Threads", Case::Threads);
     }
     using Case = Test_CopiedYUVFrame::Case;
     database.add<Test_CopiedYUVFrame>("Planes", Case::Planes);

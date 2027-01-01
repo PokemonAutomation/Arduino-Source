@@ -30,6 +30,10 @@ namespace PokemonAutomation{
 //
 //  The cache is never destroyed, so a buffer never needs to keep its pool
 //  alive: it may outlive its source, and a mapped frame may outlive its frame.
+//  Entries never leave the map, though: one map node and pool per distinct
+//  size ever allocated stays for the process lifetime. Its memory is bounded,
+//  because idle blocks are pruned and returned buffers of an older size go
+//  back to the allocator, so the accumulation is negligible.
 class CopiedYUVFrameBufferCache{
 public:
     //  The most idle buffers kept for the latest size, unless more than this

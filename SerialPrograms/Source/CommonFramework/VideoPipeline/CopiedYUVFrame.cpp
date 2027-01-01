@@ -9,7 +9,6 @@
 #include <array>
 #include <algorithm>
 #include <map>
-#include <mutex>
 #include <utility>
 #include "Common/Cpp/Concurrency/Mutex.h"
 #include "Common/Cpp/Containers/MemoryPool.h"
@@ -79,6 +78,15 @@ struct CopiedYUVFrameBufferCache::Entry{
 std::shared_ptr<uint8_t[]> CopiedYUVFrameBufferCache::allocate(size_t bytes){
     CopiedYUVFrameBufferCache& cache = instance();
     std::lock_guard<Mutex> lg(cache.m_lock);
+    auto it = cache.m_entries.find(bytes);
+    if (it == cache.m_entries.end()){
+        it = cache.m_entries.emplace(bytes, std::make_shared<Entry>(bytes)).first;
+    }
+    std::shared_ptr<Entry> entry = it->second;
+    //  If this throws, nothing was taken and the cache's size is unchanged;
+    //  at most an empty entry for this size stays in the map, which the next
+    //  allocate() reuses.
+    uint8_t* buffer = static_cast<uint8_t*>(entry->pool.allocate());
     if (cache.m_current != bytes){
         cache.m_current = bytes;
         //  Idle memory belongs to the latest size only: every other size keeps
@@ -90,17 +98,11 @@ std::shared_ptr<uint8_t[]> CopiedYUVFrameBufferCache::allocate(size_t bytes){
             }
         }
     }
-    auto it = cache.m_entries.find(bytes);
-    if (it == cache.m_entries.end()){
-        it = cache.m_entries.emplace(bytes, std::make_shared<Entry>(bytes)).first;
-    }
-    std::shared_ptr<Entry> entry = it->second;
-    //  If this throws, nothing was taken.
-    uint8_t* buffer = static_cast<uint8_t*>(entry->pool.allocate());
     return std::shared_ptr<uint8_t[]>(
         buffer,
         [entry, bytes, &cache](uint8_t* ptr){
             std::lock_guard<Mutex> lg(cache.m_lock);
+
             if (cache.m_current != bytes){
                 //  This size is no longer the latest: give the memory straight
                 //  back instead of keeping it idle for a size nothing asks for.
