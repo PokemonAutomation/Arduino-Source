@@ -1,5 +1,5 @@
 # templates/upload-symbols.yml
-# Template for uploading debug symbols to Discord
+# Template for uploading debug symbols to the local NAS and notifying Discord.
 
 parameters:
   stageName: ''
@@ -12,6 +12,7 @@ parameters:
   versionMinor: 0
   versionPatch: 0
   condition: ''
+  wakeTarget: '' # OS to wake for debug symbol upload. Currently, Windows is the one responsible. Empty string means no wake signal will be sent.
 
 stages:
   - stage: ${{ parameters.stageName }}
@@ -20,8 +21,17 @@ stages:
     condition: ${{ parameters.condition }}
 
     jobs:
+      - ${{ if ne(parameters.wakeTarget, '') }}:
+        - template: sleep-wake-signal.yml
+          parameters:
+            jobName: Wake_${{ parameters.wakeTarget }}
+            action: Wake
+            target: ${{ parameters.wakeTarget }}
+
       - job: UploadSymbols
         displayName: 'Upload Debug Symbols'
+        ${{ if ne(parameters.wakeTarget, '') }}:
+          dependsOn: Wake_${{ parameters.wakeTarget }}
         pool:
           name: ${{ parameters.poolName }}
 
@@ -313,20 +323,7 @@ stages:
 
               $timestamp = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
               if ([string]::IsNullOrEmpty($platforms)) {
-                Write-Host "No symbols were uploaded"
-                $errorPayload = @{
-                  embeds = @(
-                    @{
-                      title = "No Debug Symbols Uploaded"
-                      description = "No debug symbols were available to upload for this build."
-                      color = 15158332
-                      footer = @{ text = "Azure DevOps Pipeline" }
-                      timestamp = $timestamp
-                    }
-                  )
-                } | ConvertTo-Json -Depth 10
-                
-                Invoke-RestMethod -Uri $webhook -Method Post -Body $errorPayload -ContentType "application/json"
+                Write-Host "No symbols were uploaded. Skipping Discord notification."
                 exit 1
               }
 
@@ -347,7 +344,7 @@ stages:
               $utf8Bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
               Invoke-RestMethod -Uri $webhook -Method Post -Body $utf8Bytes -ContentType "application/json; charset=utf-8"
               Write-Host "✓ Discord notification sent"
-            displayName: 'Send Discord Notification'
+            displayName: 'Send Discord Notification (Windows/MacOS)'
             condition: always()
             env:
               DISCORD_SYMBOLS_WEBHOOK: $(DISCORD_SYMBOLS_WEBHOOK)
