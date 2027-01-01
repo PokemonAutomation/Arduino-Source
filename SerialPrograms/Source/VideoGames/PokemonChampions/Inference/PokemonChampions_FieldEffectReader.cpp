@@ -12,6 +12,7 @@
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 #include "CommonFramework/Logging/Logger.h"
+#include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "CommonTools/Images/BinaryImage_FilterRgb32.h"
 #include "CommonTools/OCR/OCR_Routines.h"
 #include "Tests/ImageUnitTest.h"
@@ -41,6 +42,9 @@ constexpr double MAX_GAP = 0.0615;
 constexpr double MIN_TEXT_WHITE = 0.00333;
 //  How much of a text is white, at most.
 constexpr double MAX_TEXT_DENSITY = 0.35;
+
+//  If a text can't be read, try again after this. Something may have been behind it.
+constexpr std::chrono::milliseconds RETRY_DELAY(300);
 
 
 struct EffectText{
@@ -127,9 +131,11 @@ bool read_turns(const std::string& text, FieldEffectTurns& effect){
     return true;
 }
 
+//  `all_read` is false if there is a number of turns, but it can't be read.
 std::optional<FieldEffectTurns> read_effect_text(
-    Logger& logger, Language language, const EffectText& text
+    Logger& logger, Language language, const EffectText& text, bool& all_read
 ){
+    all_read = false;
     if (text.parts.empty()){
         return std::nullopt;
     }
@@ -151,7 +157,7 @@ std::optional<FieldEffectTurns> read_effect_text(
     }
 
     FieldEffectTurns ret{*effect};
-    bool all_read = true;
+    all_read = true;
     if (text.parts.size() > 1){
         const std::string turns = read(Language::English, text.parts[1]);
         all_read = read_turns(turns, ret);
@@ -183,7 +189,39 @@ std::optional<FieldEffectTurns> read_field_effect(
     if (!screen){
         return std::nullopt;
     }
-    return read_effect_text(logger, language, find_effect_text(screen));
+    bool all_read;
+    return read_effect_text(logger, language, find_effect_text(screen), all_read);
+}
+
+
+
+FieldEffectWatcher::FieldEffectWatcher(Logger& logger, Language language, EffectCallback on_effect)
+    : VisualInferenceCallback("FieldEffectWatcher")
+    , m_logger(logger)
+    , m_language(language)
+    , m_on_effect(std::move(on_effect))
+{}
+
+void FieldEffectWatcher::make_overlays(VideoOverlaySet& items) const{
+    items.add(COLOR_GREEN, field_effect_box());
+}
+
+bool FieldEffectWatcher::process_frame(const ImageViewRGB32& frame, WallClock timestamp){
+    if (!frame){
+        return false;
+    }
+
+    const EffectText text = find_effect_text(frame);
+    if (!m_stabilizer.process_text(text.matrix, text.parts, timestamp, RETRY_DELAY)){
+        return false;
+    }
+    bool all_read;
+    const std::optional<FieldEffectTurns> effect = read_effect_text(m_logger, m_language, text, all_read);
+    if (effect && (all_read || m_stabilizer.is_last_attempt())){
+        m_stabilizer.set_read();
+        m_on_effect(*effect, timestamp);
+    }
+    return false;
 }
 
 

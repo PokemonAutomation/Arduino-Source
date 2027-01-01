@@ -15,6 +15,7 @@
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 #include "CommonFramework/Logging/Logger.h"
+#include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "CommonTools/Images/BinaryImage_FilterRgb32.h"
 #include "CommonTools/Images/ImageFilter.h"
 #include "CommonTools/OCR/OCR_Routines.h"
@@ -82,6 +83,17 @@ constexpr double MIN_LETTER_TOP = 0.095;
 //  The text can touch the edge of the image. The OCR needs some space there too.
 constexpr double LETTER_PADDING = 0.13;
 
+//  How many of the text pixels can change between two frames with the same text.
+constexpr double MAX_TEXT_CHANGE = 0.15;
+
+//  If the same message is back after less than this, it is because it wasn't detected for a moment.
+constexpr std::chrono::milliseconds SAME_MESSAGE_WINDOW(500);
+
+//  If a text can't be read, try again after this.
+constexpr std::chrono::milliseconds MESSAGE_RETRY_DELAY(300);
+constexpr std::chrono::milliseconds POPUP_RETRY_DELAY(200);
+constexpr size_t MAX_ATTEMPTS = 3;
+
 //  If only the first line looks like a message, it has to be a whole one: the first half of a message
 //  can be close to another message.
 constexpr double MAX_FIRST_LINE_ERROR = 0.10;
@@ -91,6 +103,36 @@ BattleSide popup_side(BattlePopupSlot slot){
     return slot == BattlePopupSlot::OWN_TOP || slot == BattlePopupSlot::OWN_BOTTOM
         ? BattleSide::OWN
         : BattleSide::OPPONENT;
+}
+
+
+//  Is it the same text on two frames? `lines` is where the text is on each one.
+bool is_same_text(
+    const PackedBinaryMatrix& matrix, const std::vector<ImagePixelBox>& lines,
+    const PackedBinaryMatrix& last_matrix, const std::vector<ImagePixelBox>& last_lines
+){
+    if (lines.size() != last_lines.size()){
+        return false;
+    }
+    //  The resolution of the video changed.
+    if (matrix.width() != last_matrix.width() || matrix.height() != last_matrix.height()){
+        return false;
+    }
+
+    size_t pixels = 0;
+    size_t changed = 0;
+    for (size_t c = 0; c < lines.size(); c++){
+        const size_t min_x = std::min(lines[c].min_x, last_lines[c].min_x);
+        const size_t max_x = std::max(lines[c].max_x, last_lines[c].max_x);
+        for (size_t y = lines[c].min_y; y < lines[c].max_y; y++){
+            for (size_t x = min_x; x < max_x; x++){
+                const bool current = matrix.get(x, y);
+                pixels += current;
+                changed += current != last_matrix.get(x, y);
+            }
+        }
+    }
+    return changed <= pixels * MAX_TEXT_CHANGE;
 }
 
 //  Find where the text is on a line of `matrix`, the white pixels of a text box. The width is 0 if there
@@ -338,6 +380,50 @@ ImageRGB32 white_text_to_black(
 }
 
 
+bool BattleTextStabilizer::process_text(
+    const PackedBinaryMatrix& matrix, const std::vector<ImagePixelBox>& lines,
+    WallClock timestamp, std::chrono::milliseconds retry_delay
+){
+    if (lines.empty()){
+        m_last_lines.clear();
+        m_attempts = 0;
+        return false;
+    }
+
+    if (timestamp - m_last_seen >= SAME_MESSAGE_WINDOW){
+        m_last_message.clear();
+    }
+    m_last_seen = timestamp;
+
+    const bool same = is_same_text(matrix, lines, m_last_matrix, m_last_lines);
+    m_last_matrix = matrix.copy();
+    m_last_lines = lines;
+    if (!same){
+        m_attempts = 0;
+        return false;
+    }
+    if (m_attempts >= MAX_ATTEMPTS || (m_attempts > 0 && timestamp - m_last_attempt < retry_delay)){
+        return false;
+    }
+    m_attempts++;
+    m_last_attempt = timestamp;
+    return true;
+}
+bool BattleTextStabilizer::is_last_attempt() const{
+    return m_attempts >= MAX_ATTEMPTS;
+}
+void BattleTextStabilizer::set_read(){
+    m_attempts = MAX_ATTEMPTS;
+}
+bool BattleTextStabilizer::is_new_message(std::string message){
+    if (message == m_last_message){
+        return false;
+    }
+    m_last_message = std::move(message);
+    return true;
+}
+
+
 std::optional<BattleEvent> read_battle_text(
     Logger& logger, Language language,
     const ImageViewRGB32& screen
@@ -355,6 +441,51 @@ std::optional<BattleEvent> read_battle_popup(
         return std::nullopt;
     }
     return read_popup(logger, language, find_popup(screen, slot), slot);
+}
+
+
+
+BattleTextWatcher::BattleTextWatcher(Logger& logger, Language language, EventCallback on_event)
+    : VisualInferenceCallback("BattleTextWatcher")
+    , m_logger(logger)
+    , m_language(language)
+    , m_on_event(std::move(on_event))
+{}
+
+void BattleTextWatcher::make_overlays(VideoOverlaySet& items) const{
+    items.add(COLOR_GREEN, message_box());
+    for (BattlePopupSlot slot : ALL_BATTLE_POPUP_SLOTS){
+        items.add(COLOR_GREEN, popup_box(slot));
+    }
+}
+
+bool BattleTextWatcher::process_frame(const ImageViewRGB32& frame, WallClock timestamp){
+    if (!frame){
+        return false;
+    }
+
+    auto report = [&](BattleTextStabilizer& stabilizer, const std::optional<BattleEvent>& event){
+        if (!event){
+            return;
+        }
+        stabilizer.set_read();
+        if (stabilizer.is_new_message(event->label + " " + event->to_str())){
+            m_on_event(*event, timestamp);
+        }
+    };
+
+    const BattleText message = find_message(frame);
+    if (m_message_stabilizer.process_text(message.matrix, message.lines, timestamp, MESSAGE_RETRY_DELAY)){
+        report(m_message_stabilizer, read_message(m_logger, m_language, message));
+    }
+    for (BattlePopupSlot slot : ALL_BATTLE_POPUP_SLOTS){
+        BattleTextStabilizer& stabilizer = m_popup_stabilizers[(size_t)slot];
+        const BattleText popup = find_popup(frame, slot);
+        if (stabilizer.process_text(popup.matrix, popup.lines, timestamp, POPUP_RETRY_DELAY)){
+            report(stabilizer, read_popup(m_logger, m_language, popup, slot));
+        }
+    }
+    return false;
 }
 
 
@@ -423,6 +554,64 @@ private:
     const std::vector<std::string> m_expected;
 };
 
+//  A message is on the screen for many frames. The watcher has to report it once each time.
+class Test_BattleTextWatcher : public ImageUnitTest{
+public:
+    Test_BattleTextWatcher(
+        const std::string& first, const std::string& second, Language language,
+        std::vector<std::string> expected
+    )
+        : ImageUnitTest("PokemonChampions::BattleTextWatcher - " + first, {first, second})
+        , m_language(language)
+        , m_expected(std::move(expected))
+    {
+        m_memory += PADDLE_OCR_SINGLE_LINE_MEMORY_ESTIMATE;
+    }
+
+private:
+    UnitTestResult run_on_images(
+        Logger& logger, CancellableScope&,
+        const std::vector<ImageRGB32>& images
+    ) const override{
+        ImageRGB32 blank(images[0].width(), images[0].height());
+        blank.fill(0xff000000);
+
+        std::vector<std::string> received;
+        BattleTextWatcher watcher(logger, m_language, [&](const BattleEvent& event, WallClock){
+            received.emplace_back(event.to_str());
+        });
+
+        WallClock time = current_time();
+        auto show = [&](const ImageRGB32& image, size_t frames){
+            for (size_t c = 0; c < frames; c++){
+                watcher.process_frame(image, time);
+                time += std::chrono::milliseconds(100);
+            }
+        };
+        show(blank, 2);
+        show(images[0], 10);
+        show(blank, 1);         //  Not detected for a moment
+        show(images[0], 5);
+        show(images[1], 10);
+        show(blank, 10);
+        show(images[1], 1);     //  Too short to be a message
+        show(blank, 10);
+        show(images[1], 10);
+
+        if (received != m_expected){
+            std::string str;
+            for (const std::string& event : received){
+                str += "\"" + event + "\" ";
+            }
+            return "Received " + str;
+        }
+        return true;
+    }
+
+    const Language m_language;
+    const std::vector<std::string> m_expected;
+};
+
 void add_tests_BattleTextReader(UnitTestDatabase& database){
     auto add = [&](const std::string& image, Language language, std::string expected){
         database.add<Test_BattleTextReader>("PokemonChampions/" + image, language, std::move(expected));
@@ -460,6 +649,17 @@ void add_tests_BattleTextReader(UnitTestDatabase& database){
     add("TeamPreviewReader/RankedSingles_1.png", Language::English, "");
     //  "Heatran is already selected." is about the menu. Nothing happened in the battle.
     add("Battle/OptionalSwitch_4.png", Language::English, "");
+
+    database.add<Test_BattleTextWatcher>(
+        "PokemonChampions/Battle/Text_English_1.png",
+        "PokemonChampions/Battle/Text_English_2.png",
+        Language::English,
+        std::vector<std::string>{
+            "other (BTL_STRID_SET_Juuden_E): opponent ampharos",
+            "move-used: own heatran, flash-cannon",
+            "move-used: own heatran, flash-cannon",
+        }
+    );
 
     database.add<Test_BattlePopupReader>(
         "PokemonChampions/Battle/Popup_English_1.png", Language::English,
