@@ -5,6 +5,7 @@
  */
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <chrono>
 #include <random>
@@ -170,7 +171,51 @@ bool McpServer::check_access(const AbstractHttpServer::Request& request, Abstrac
 }
 
 
-void McpServer::handle(const AbstractHttpServer::Request& request, AbstractHttpServer::Response& response){
+class McpServer::RunningCall final : public ToolCallContext{
+public:
+    RunningCall(
+        McpServer& server,
+        const std::string& session_id,
+        const JsonValue& request_id,
+        const AbstractHttpServer::HandlerContext& connection
+    )
+        : m_server(server)
+        , m_session_id(session_id)
+        , m_request_id(request_id)
+        , m_connection(connection)
+    {
+        std::lock_guard<Mutex> lg(m_server.m_lock);
+        m_server.m_running_calls.insert(this);
+    }
+    ~RunningCall(){
+        std::lock_guard<Mutex> lg(m_server.m_lock);
+        m_server.m_running_calls.erase(this);
+    }
+
+    bool is(const std::string& session_id, const JsonValue& request_id) const{
+        return m_session_id == session_id && m_request_id == request_id;
+    }
+    void cancel(){
+        m_cancelled.store(true, std::memory_order_release);
+    }
+    virtual bool client_is_waiting() const override{
+        return !m_cancelled.load(std::memory_order_acquire) && m_connection.connection_alive();
+    }
+
+private:
+    McpServer& m_server;
+    const std::string& m_session_id;
+    const JsonValue& m_request_id;
+    const AbstractHttpServer::HandlerContext& m_connection;
+    std::atomic<bool> m_cancelled{false};
+};
+
+
+void McpServer::handle(
+    const AbstractHttpServer::Request& request,
+    AbstractHttpServer::Response& response,
+    const AbstractHttpServer::HandlerContext& context
+){
     if (request.path != "/mcp" && request.path != "/mcp/"){
         text_response(response, 404, "Not found. The MCP endpoint is /mcp.\n");
         return;
@@ -271,7 +316,7 @@ void McpServer::handle(const AbstractHttpServer::Request& request, AbstractHttpS
 
         std::string joined;
         for (const JsonValue& message : batch){
-            std::string single = handle_message(message, new_session_id);
+            std::string single = handle_message(message, session_id, context, new_session_id);
             if (!single.empty()){
                 if (!joined.empty()){
                     joined += ",";
@@ -284,7 +329,7 @@ void McpServer::handle(const AbstractHttpServer::Request& request, AbstractHttpS
             reply = "[" + joined + "]";
         }
     }else{
-        reply = handle_message(body, new_session_id);
+        reply = handle_message(body, session_id, context, new_session_id);
         has_reply = !reply.empty();
     }
 
@@ -308,7 +353,12 @@ void McpServer::handle(const AbstractHttpServer::Request& request, AbstractHttpS
 }
 
 
-std::string McpServer::handle_message(const JsonValue& message, std::string& new_session_id){
+std::string McpServer::handle_message(
+    const JsonValue& message,
+    const std::string& session_id,
+    const AbstractHttpServer::HandlerContext& connection,
+    std::string& new_session_id
+){
     JsonRpcRequest request;
     int code = 0;
     std::string error_message;
@@ -320,6 +370,9 @@ std::string McpServer::handle_message(const JsonValue& message, std::string& new
 
     if (!request.has_id){
         //  Notification, e.g. notifications/initialized or notifications/cancelled.
+        if (request.method == "notifications/cancelled"){
+            handle_cancelled(request.params, session_id);
+        }
         return "";
     }
 
@@ -375,7 +428,8 @@ std::string McpServer::handle_message(const JsonValue& message, std::string& new
             McpToolResult result;
             try{
                 if (tool->handler != nullptr){
-                    result = tool->handler(arguments);
+                    RunningCall call(*this, session_id, id, connection);
+                    result = tool->handler(arguments, call);
                 }else{
                     result = McpToolResult::error("The tool \"" + tool->name + "\" has no implementation.");
                 }
@@ -405,6 +459,25 @@ std::string McpServer::handle_message(const JsonValue& message, std::string& new
     //  Includes "server/discover" (protocol 2026-07-28): "method not found"
     //  tells newer clients to fall back to the initialize handshake.
     return JsonRpc::error_response(id, int(JsonRpcError::METHOD_NOT_FOUND), "Method not found: " + request.method);
+}
+
+
+void McpServer::handle_cancelled(const JsonValue& params, const std::string& session_id){
+    //  Without a session, different clients can't be told apart, and they often use
+    //  the same request ids. One could cancel the call of another.
+    if (session_id.empty() || !params.is_object()){
+        return;
+    }
+    const JsonValue* request_id = params.to_object_throw().get_value("requestId");
+    if (request_id == nullptr){
+        return;
+    }
+    std::lock_guard<Mutex> lg(m_lock);
+    for (RunningCall* call : m_running_calls){
+        if (call->is(session_id, *request_id)){
+            call->cancel();
+        }
+    }
 }
 
 

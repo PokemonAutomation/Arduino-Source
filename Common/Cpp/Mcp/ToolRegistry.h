@@ -25,6 +25,17 @@ namespace PokemonAutomation{
 namespace Mcp{
 
 
+//  Tells a tool about the call that it is handling.
+class ToolCallContext{
+public:
+    virtual ~ToolCallContext() = default;
+
+    //  False once the client has cancelled this call or has disconnected.
+    //  Nobody gets the result then.
+    virtual bool client_is_waiting() const = 0;
+};
+
+
 //  One registered tool.
 struct McpTool{
     std::string name;
@@ -33,7 +44,7 @@ struct McpTool{
     JsonValue input_schema;
     //  Runs on the server's handler thread and may block (for example,
     //  while inputs execute on the program thread).
-    std::function<McpToolResult(const JsonValue& arguments)> handler;
+    std::function<McpToolResult(const JsonValue& arguments, const ToolCallContext& context)> handler;
 };
 
 
@@ -48,6 +59,14 @@ public:
         std::string description,
         JsonValue input_schema,
         std::function<McpToolResult(const JsonValue&)> handler
+    );
+    //  The same for a tool that can take long. It should end early when
+    //  "ToolCallContext::client_is_waiting()" turns false.
+    void add_tool(
+        std::string name,
+        std::string description,
+        JsonValue input_schema,
+        std::function<McpToolResult(const JsonValue&, const ToolCallContext&)> handler
     );
 
     //  Removes every tool, e.g. to register them again. A handler that is

@@ -77,8 +77,8 @@ std::string McpServerHost::start(){
 
     m_http_server.start(
         LOOPBACK_ADDRESS, m_port,
-        [this](const HttpServer::Request& request, HttpServer::Response& response, HttpServer::HandlerContext&){
-            m_mcp_server.handle(request, response);
+        [this](const HttpServer::Request& request, HttpServer::Response& response, HttpServer::HandlerContext& context){
+            m_mcp_server.handle(request, response, context);
         }
     );
 

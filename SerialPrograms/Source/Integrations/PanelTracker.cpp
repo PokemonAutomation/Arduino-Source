@@ -4,6 +4,8 @@
  *
  */
 
+#include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <limits>
 #include <memory>
@@ -267,6 +269,7 @@ std::string PanelTracker::stop_program(uint64_t panel_id){
 }
 std::string PanelTracker::wait_for_program_outcome(
     uint64_t panel_id, WallClock deadline, CancellableScope& scope,
+    const std::function<bool()>& is_caller_waiting,
     LastProgramOutcome& outcome
 ){
     std::string header = make_header("wait_for_program_outcome", panel_id);
@@ -303,7 +306,11 @@ std::string PanelTracker::wait_for_program_outcome(
     }
 
     try{
-        wait_scope.wait_until(deadline);
+        //  Wait in steps of a second, to check now and then if the caller still waits.
+        //  The listener stays between the steps, so no end of the run is missed.
+        while (current_time() < deadline && is_caller_waiting()){
+            wait_scope.wait_until(std::min(deadline, current_time() + std::chrono::seconds(1)));
+        }
     }catch (OperationCancelledException&){
         //  The listener woke this thread, or "scope" was cancelled without a reason.
     }

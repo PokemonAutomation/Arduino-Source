@@ -16,6 +16,7 @@
 #include <mutex>
 #include <random>
 #include <string>
+#include <utility>
 #include <vector>
 #include "Common/Cpp/Concurrency/ConditionVariable.h"
 #include "Common/Cpp/Concurrency/Mutex.h"
@@ -423,9 +424,9 @@ public:
         if (!start_server(server, listener, [&mcp](
             const AbstractHttpServer::Request& request,
             AbstractHttpServer::Response& response,
-            AbstractHttpServer::HandlerContext&
+            AbstractHttpServer::HandlerContext& context
         ){
-            mcp.handle(request, response);
+            mcp.handle(request, response, context);
         }, port)){
             return "Failed to start the server";
         }
@@ -501,9 +502,9 @@ public:
         if (!start_server(server, listener, [&mcp](
             const AbstractHttpServer::Request& request,
             AbstractHttpServer::Response& response,
-            AbstractHttpServer::HandlerContext&
+            AbstractHttpServer::HandlerContext& context
         ){
-            mcp.handle(request, response);
+            mcp.handle(request, response, context);
         }, port)){
             return "Failed to start the server";
         }
@@ -568,9 +569,9 @@ public:
         if (!start_server(server, listener, [&mcp](
             const AbstractHttpServer::Request& request,
             AbstractHttpServer::Response& response,
-            AbstractHttpServer::HandlerContext&
+            AbstractHttpServer::HandlerContext& context
         ){
-            mcp.handle(request, response);
+            mcp.handle(request, response, context);
         }, port)){
             return "Failed to start the server";
         }
@@ -674,9 +675,9 @@ public:
         if (!start_server(server, listener, [&mcp](
             const AbstractHttpServer::Request& request,
             AbstractHttpServer::Response& response,
-            AbstractHttpServer::HandlerContext&
+            AbstractHttpServer::HandlerContext& context
         ){
-            mcp.handle(request, response);
+            mcp.handle(request, response, context);
         }, port)){
             return "Failed to start the server";
         }
@@ -734,9 +735,9 @@ public:
         if (!start_server(server, listener, [&mcp](
             const AbstractHttpServer::Request& request,
             AbstractHttpServer::Response& response,
-            AbstractHttpServer::HandlerContext&
+            AbstractHttpServer::HandlerContext& context
         ){
-            mcp.handle(request, response);
+            mcp.handle(request, response, context);
         }, port)){
             return "Failed to start the server";
         }
@@ -821,9 +822,9 @@ public:
         if (!start_server(server, listener, [&mcp](
             const AbstractHttpServer::Request& request,
             AbstractHttpServer::Response& response,
-            AbstractHttpServer::HandlerContext&
+            AbstractHttpServer::HandlerContext& context
         ){
-            mcp.handle(request, response);
+            mcp.handle(request, response, context);
         }, port)){
             return "Failed to start the server";
         }
@@ -910,9 +911,9 @@ public:
         if (!start_server(server, listener, [&mcp](
             const AbstractHttpServer::Request& request,
             AbstractHttpServer::Response& response,
-            AbstractHttpServer::HandlerContext&
+            AbstractHttpServer::HandlerContext& context
         ){
-            mcp.handle(request, response);
+            mcp.handle(request, response, context);
         }, port)){
             return "Failed to start the server";
         }
@@ -1007,9 +1008,9 @@ public:
         if (!start_server(server, listener, [&mcp](
             const AbstractHttpServer::Request& request,
             AbstractHttpServer::Response& response,
-            AbstractHttpServer::HandlerContext&
+            AbstractHttpServer::HandlerContext& context
         ){
-            mcp.handle(request, response);
+            mcp.handle(request, response, context);
         }, port)){
             return "Failed to start the server";
         }
@@ -1040,6 +1041,155 @@ public:
 };
 
 
+class Test_Mcp_AbandonedCall : public TestMcpServer{
+public:
+    using TestMcpServer::TestMcpServer;
+
+    virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
+        NoOpLogger nop;
+        ToolRegistry tools;
+        //  A tool that runs until its client no longer waits for it.
+        std::atomic<int> started{0};
+        std::atomic<int> ended{0};
+        Waiter tool_waiter;
+        tools.add_tool(
+            "wait", "Runs until the client gives up.", JsonValue(),
+            [&](const JsonValue&, const ToolCallContext& context) -> McpToolResult{
+                started++;
+                tool_waiter.notify();
+                const auto deadline = std::chrono::steady_clock::now() + MCP_TEST_WAIT;
+                while (context.client_is_waiting() && std::chrono::steady_clock::now() < deadline){
+                    tool_waiter.wait_for(std::chrono::milliseconds(5), []{ return false; });
+                }
+                if (!context.client_is_waiting()){
+                    ended++;
+                }
+                tool_waiter.notify();
+                return McpToolResult::text("ended");
+            }
+        );
+        McpServer mcp(nop, tools, make_test_config());
+        HttpServer server(m_thread_pool);
+        TestMcpServerListener listener;
+        server.add_listener(listener);
+        uint16_t port;
+        if (!start_server(server, listener, [&mcp](
+            const AbstractHttpServer::Request& request,
+            AbstractHttpServer::Response& response,
+            AbstractHttpServer::HandlerContext& context
+        ){
+            mcp.handle(request, response, context);
+        }, port)){
+            return "Failed to start the server";
+        }
+
+        std::string error = run_client(port, started, ended, tool_waiter);
+        server.stop();
+        if (!error.empty()){
+            return error;
+        }
+        return true;
+    }
+
+private:
+    //  Return a new session's id, or an empty string on failure.
+    std::string open_session(uint16_t port) const{
+        TestMcpClient client(m_thread_pool);
+        RawResponse response;
+        std::string error;
+        if (!client.connect(port) || !client.request(
+            "POST", "/mcp", {{"Content-Type", "application/json"}}, rpc(1, "initialize"), response, error
+        )){
+            return "";
+        }
+        const auto session = response.headers.find("mcp-session-id");
+        return session == response.headers.end() ? "" : session->second;
+    }
+
+    //  Send a "notifications/cancelled" for request "request_id". Leave out the
+    //  session header if "session" is empty. Return an error, or an empty string.
+    std::string cancel(uint16_t port, const std::string& session, const std::string& request_id) const{
+        TestMcpClient client(m_thread_pool);
+        if (!client.connect(port)){
+            return "The cancelling client did not connect";
+        }
+        std::map<std::string, std::string> headers{{"Content-Type", "application/json"}};
+        if (!session.empty()){
+            headers["Mcp-Session-Id"] = session;
+        }
+        RawResponse response;
+        std::string error;
+        if (client.request("POST", "/mcp", headers,
+            "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/cancelled\",\"params\":{\"requestId\":" + request_id + "}}",
+            response, error
+        ) && response.status != 202){
+            error = "A cancel was answered with " + std::to_string(response.status);
+        }
+        return error;
+    }
+
+    //  Call the "wait" tool with request id "id", and don't wait for the answer.
+    bool start_call(TestMcpClient& client, uint16_t port, const std::string& session, int id) const{
+        const std::string body = rpc(id, "tools/call", "{\"name\":\"wait\"}");
+        return client.connect(port) && client.send_all(
+            "POST /mcp HTTP/1.1\r\nContent-Type: application/json\r\nMcp-Session-Id: " + session
+            + "\r\nContent-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body
+        );
+    }
+
+    std::string run_client(
+        uint16_t port, const std::atomic<int>& started, const std::atomic<int>& ended, Waiter& tool_waiter
+    ) const{
+        const std::string session = open_session(port);
+        const std::string other_session = open_session(port);
+        if (session.empty() || other_session.empty()){
+            return "initialize did not set Mcp-Session-Id";
+        }
+
+        TestMcpClient client(m_thread_pool);
+        if (!start_call(client, port, session, 7)
+            || !tool_waiter.wait_for(MCP_TEST_WAIT, [&]{ return started.load() == 1; })
+        ){
+            return "The first call did not start";
+        }
+        //  None of these name this call: another id, the same id as a string, another
+        //  session, and no session.
+        for (const auto& [cancel_session, request_id] : std::vector<std::pair<std::string, std::string>>{
+            {session, "8"}, {session, "\"7\""}, {other_session, "7"}, {"", "7"},
+        }){
+            const std::string error = cancel(port, cancel_session, request_id);
+            if (!error.empty()){
+                return error;
+            }
+        }
+        if (tool_waiter.wait_for(std::chrono::milliseconds(100), [&]{ return ended.load() != 0; })){
+            return "A cancel for another call ended this call";
+        }
+        const std::string error = cancel(port, session, "7");
+        if (!error.empty()){
+            return error;
+        }
+        if (!tool_waiter.wait_for(MCP_TEST_WAIT, [&]{ return ended.load() == 1; })){
+            return "The cancel did not end the call";
+        }
+
+        {
+            TestMcpClient leaving_client(m_thread_pool);
+            if (!start_call(leaving_client, port, session, 9)
+                || !tool_waiter.wait_for(MCP_TEST_WAIT, [&]{ return started.load() == 2; })
+            ){
+                return "The second call did not start";
+            }
+            //  The client disconnects here.
+        }
+        if (!tool_waiter.wait_for(MCP_TEST_WAIT, [&]{ return ended.load() == 2; })){
+            return "The call did not end after its client disconnected";
+        }
+        return "";
+    }
+};
+
+
 class Test_Mcp_Batch : public TestMcpServer{
 public:
     using TestMcpServer::TestMcpServer;
@@ -1056,9 +1206,9 @@ public:
         if (!start_server(server, listener, [&mcp](
             const AbstractHttpServer::Request& request,
             AbstractHttpServer::Response& response,
-            AbstractHttpServer::HandlerContext&
+            AbstractHttpServer::HandlerContext& context
         ){
-            mcp.handle(request, response);
+            mcp.handle(request, response, context);
         }, port)){
             return "Failed to start the server";
         }
@@ -1132,9 +1282,9 @@ public:
         if (!start_server(server, listener, [&mcp](
             const AbstractHttpServer::Request& request,
             AbstractHttpServer::Response& response,
-            AbstractHttpServer::HandlerContext&
+            AbstractHttpServer::HandlerContext& context
         ){
-            mcp.handle(request, response);
+            mcp.handle(request, response, context);
         }, port)){
             return "Failed to start the server";
         }
@@ -1244,6 +1394,9 @@ void add_tests_McpServer(UnitTestDatabase& database, ThreadPool& thread_pool){
     );
     database.add<Test_Mcp_Notification>(
         thread_pool, "McpServer - notifications get a 202"
+    );
+    database.add<Test_Mcp_AbandonedCall>(
+        thread_pool, "McpServer - a call ends when its client cancels it or disconnects"
     );
     database.add<Test_Mcp_Batch>(
         thread_pool, "McpServer - batches are answered as arrays"
