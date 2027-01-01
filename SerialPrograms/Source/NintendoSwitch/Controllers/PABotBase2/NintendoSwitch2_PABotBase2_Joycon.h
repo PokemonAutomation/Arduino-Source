@@ -311,7 +311,13 @@ protected:
         );
     }
 
-    //  Report 0x08 mirrors 0x07 with the right-side buttons.
+    //  Report 0x08's button bytes, MSB -> LSB per byte:
+    //
+    //      byte0: Rstickclick Plus ZR R | X Y A B
+    //      byte1: SL SR | - C | - - - | Home
+    //
+    //  (The right Joy-Con 2 has no d-pad and no capture; its face
+    //  buttons, ZR and R sit where the Pro controller's do.)
     virtual void populate_report(
         NintendoSwitch::SwitchControllerState& controller_state,
         uint8_t buttons[2],
@@ -319,14 +325,18 @@ protected:
     ) override{
         using namespace NintendoSwitch;
 
-        if (controller_state.buttons & BUTTON_DOWN){    buttons[0] |= 1 << 0; }
-        if (controller_state.buttons & BUTTON_RIGHT){   buttons[0] |= 1 << 1; }
-        if (controller_state.buttons & BUTTON_LEFT){    buttons[0] |= 1 << 2; }
-        if (controller_state.buttons & BUTTON_UP){      buttons[0] |= 1 << 3; }
-        if (controller_state.buttons & BUTTON_R){       buttons[0] |= 1 << 4; }
+        if (controller_state.buttons & BUTTON_RCLICK){    buttons[0] |= 1 << 7; }
+        if (controller_state.buttons & BUTTON_PLUS){     buttons[0] |= 1 << 6; }
+        if (controller_state.buttons & BUTTON_ZR){       buttons[0] |= 1 << 5; }
+        if (controller_state.buttons & BUTTON_R){        buttons[0] |= 1 << 4; }
+        if (controller_state.buttons & BUTTON_X){        buttons[0] |= 1 << 3; }
+        if (controller_state.buttons & BUTTON_Y){        buttons[0] |= 1 << 2; }
+        if (controller_state.buttons & BUTTON_A){        buttons[0] |= 1 << 1; }
+        if (controller_state.buttons & BUTTON_B){        buttons[0] |= 1 << 0; }
         if (controller_state.buttons & BUTTON_RIGHT_SL){ buttons[1] |= 1 << 7; }
         if (controller_state.buttons & BUTTON_RIGHT_SR){ buttons[1] |= 1 << 6; }
-        if (controller_state.buttons & BUTTON_CAPTURE){ buttons[1] |= 1 << 0; }
+        if (controller_state.buttons & BUTTON_C){        buttons[1] |= 1 << 4; }
+        if (controller_state.buttons & BUTTON_HOME){     buttons[1] |= 1 << 0; }
 
         stick = controller_state.right_joystick;
     }
