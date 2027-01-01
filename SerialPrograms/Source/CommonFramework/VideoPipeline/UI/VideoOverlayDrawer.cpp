@@ -24,6 +24,7 @@ namespace PokemonAutomation{
 
 //  Render overlay stats.
 constexpr double STATS_ROW_HEIGHT = 0.025;
+constexpr double STATS_TEXT_SIZE = 0.018;
 
 QRect overlay_stats_rect(size_t stats, int width, int height){
     int start_x = (int)(width * 0.78);
@@ -39,8 +40,6 @@ void render_overlay_stats(
     QPainter& painter, const std::vector<OverlayStatSnapshot>& lines,
     const QFont& font, int width, int height
 ){
-    const double TEXT_SIZE = 0.018;
-
     QColor box_color(10, 10, 10, 200);
     painter.setPen(box_color);
 
@@ -54,7 +53,7 @@ void render_overlay_stats(
         painter.setPen(QColor((uint32_t)stat.color));
 
         QFont text_font = font;
-        text_font.setPointSizeF(height * TEXT_SIZE);
+        text_font.setPointSizeF(height * STATS_TEXT_SIZE);
         painter.setFont(text_font);
 
         int x = start_x + width * 0.01;
