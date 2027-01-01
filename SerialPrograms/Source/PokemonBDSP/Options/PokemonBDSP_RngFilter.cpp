@@ -160,12 +160,24 @@ bool BdspRngFilterRow::matches(
         return false;
     }
 
-    if (!match_iv(iv_hp, ivs.hp)) return false;
-    if (!match_iv(iv_atk, ivs.attack)) return false;
-    if (!match_iv(iv_def, ivs.defense)) return false;
-    if (!match_iv(iv_spatk, ivs.spatk)) return false;
-    if (!match_iv(iv_spdef, ivs.spdef)) return false;
-    if (!match_iv(iv_speed, ivs.speed)) return false;
+    if (!match_iv(iv_hp, ivs.hp)){
+        return false;
+    }
+    if (!match_iv(iv_atk, ivs.attack)){
+        return false;
+    }
+    if (!match_iv(iv_def, ivs.defense)){
+        return false;
+    }
+    if (!match_iv(iv_spatk, ivs.spatk)){
+        return false;
+    }
+    if (!match_iv(iv_spdef, ivs.spdef)){
+        return false;
+    }
+    if (!match_iv(iv_speed, ivs.speed)){
+        return false;
+    }
 
     return true;
 }

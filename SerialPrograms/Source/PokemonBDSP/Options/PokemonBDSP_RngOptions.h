@@ -18,8 +18,8 @@
 #include "CommonFramework/Options/BoxOption.h"
 #include "CommonTools/Options/LanguageOCROption.h"
 #include "Pokemon/Pokemon_BdspRng.h"
-#include "PokemonBDSP_RngFilter.h"
 #include "VideoGames/PokemonSwSh/Options/PokemonSwSh_BallSelectOption.h"
+#include "PokemonBDSP_RngFilter.h"
 
 namespace PokemonAutomation{
 namespace NintendoSwitch{

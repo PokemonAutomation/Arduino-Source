@@ -68,7 +68,8 @@ PlacementCheck check_placement_against_stream(
 
 ReidentifyResult reidentify_advances(
     const ReidentifyRequest& request,
-    Logger* logger = nullptr
+    Logger* logger = nullptr,
+    Cancellable* cancellable = nullptr
 );
 
 
