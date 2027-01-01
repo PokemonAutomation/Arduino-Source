@@ -67,7 +67,7 @@ public:
     //  If "true" is returned, the listener will never be called, so the
     //  caller must handle the cancellation itself. The listener stays
     //  registered (and inert) until it is removed.
-    bool add_cancel_listener(CancelListener& listener);
+    [[nodiscard]] bool add_cancel_listener(CancelListener& listener);
     void remove_cancel_listener(CancelListener& listener) noexcept;
 
 
