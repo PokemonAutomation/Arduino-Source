@@ -4,7 +4,7 @@
  *
  *  REELS: the icon order of each reel strip, as seen in game.
  *  SIGNATURES: mean RGB of each 8x8 GBA-pixel cell of the reel windows, per cell row, icon, icon third and
- *  column, measured from LeafGreen screenshots.
+ *  column, measured from in-game screenshots.
  *  POLICY: reel stop positions to aim for, chosen to maximise the expected payout.
  */
 
