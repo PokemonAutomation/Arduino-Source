@@ -218,8 +218,6 @@ protected:
     //
     //      byte0: Lstickclick Minus ZL L | Up Left Right Down
     //      byte1: SL SR | - - - - - | Capture
-    //
-    //  The Joy-Con 2 has no stick click, minus or ZL.
     virtual void populate_report(
         NintendoSwitch::SwitchControllerState& controller_state,
         uint8_t buttons[2],
@@ -232,6 +230,9 @@ protected:
         if (controller_state.buttons & BUTTON_LEFT){    buttons[0] |= 1 << 2; }
         if (controller_state.buttons & BUTTON_UP){      buttons[0] |= 1 << 3; }
         if (controller_state.buttons & BUTTON_L){       buttons[0] |= 1 << 4; }
+        if (controller_state.buttons & BUTTON_ZL){      buttons[0] |= 1 << 5; }
+        if (controller_state.buttons & BUTTON_MINUS){   buttons[0] |= 1 << 6; }
+        if (controller_state.buttons & BUTTON_LCLICK){  buttons[0] |= 1 << 7; }
         if (controller_state.buttons & BUTTON_LEFT_SL){ buttons[1] |= 1 << 7; }
         if (controller_state.buttons & BUTTON_LEFT_SR){ buttons[1] |= 1 << 6; }
         if (controller_state.buttons & BUTTON_CAPTURE){ buttons[1] |= 1 << 0; }
