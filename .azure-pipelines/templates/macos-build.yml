@@ -179,7 +179,7 @@ stages:
               new=$(otool -l "$binary" 2>/dev/null \
                   | awk '/cmd LC_RPATH/{f=1} f && /path /{print $2; f=0}' || true)
               if [ -n "$new" ]; then
-                  ALL_RPATHS="$ALL_RPATHS $new"
+                  ALL_RPATHS=$(printf '%s\n%s\n' "$ALL_RPATHS" "$new")
               fi
           }
 
@@ -189,9 +189,6 @@ stages:
                   [ -n "$rpath" ] || continue
                   [ -f "$rpath/$libname" ] && echo "$rpath/$libname" && return 0
               done <<< "$ALL_RPATHS"
-              # Recorded here and checked after the resolve passes below: shipping such a
-              # dependency missing means a "Library not loaded" crash on a user machine,
-              # so the build fails instead of dropping it silently.
               echo "$libname" >> "$UNRESOLVED_RPATH_DEPS"
               echo "WARNING: unresolved @rpath dependency: $libname" >&2
               return 1
@@ -268,14 +265,6 @@ stages:
               resolve_deps "$plugin"
           done
 
-          if [ -s "$UNRESOLVED_RPATH_DEPS" ]; then
-              echo "ERROR: unresolved @rpath dependencies (these would ship missing from the package):"
-              sort -u "$UNRESOLVED_RPATH_DEPS"
-              rm -f "$UNRESOLVED_RPATH_DEPS"
-              exit 1
-          fi
-          rm -f "$UNRESOLVED_RPATH_DEPS"
-
           echo "=== Copying ONNX Runtime ==="
           # Must match ONNXRUNTIME_VERSION in SerialPrograms/CMakeLists.txt. ONNX Runtime
           # stopped publishing Intel macOS builds after 1.23.
@@ -337,6 +326,23 @@ stages:
           fi
 
           QT_FRAMEWORKS="$QT_FRAMEWORKS MultimediaQuick"
+
+          echo "=== Verifying no unresolved @rpath dependency is missing from the package ==="
+          missing_from_package=0
+          while IFS= read -r libname; do
+              [ -n "$libname" ] || continue
+              base=$(basename "$libname")
+              if [ -f "$FW_DIR/$libname" ] || [ -f "$FW_DIR/$base" ]; then
+                  echo "  OK: $libname was bundled by an explicit step"
+              else
+                  echo "ERROR: $libname is neither resolvable via rpath nor bundled in $FW_DIR"
+                  missing_from_package=1
+              fi
+          done < <(sort -u "$UNRESOLVED_RPATH_DEPS")
+          rm -f "$UNRESOLVED_RPATH_DEPS"
+          if [ "$missing_from_package" != "0" ]; then
+              exit 1
+          fi
 
           echo "=== Fixing all install IDs and references ==="
           fix_refs() {
