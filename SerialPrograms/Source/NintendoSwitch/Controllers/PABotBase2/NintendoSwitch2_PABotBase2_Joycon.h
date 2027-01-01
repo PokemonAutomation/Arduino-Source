@@ -119,50 +119,8 @@ public:
         default:;
         }
     }
-    //  The gyro API is being revamped; as in the Pro Controller 2 the
-    //  calls wait out their duration and do nothing else.
-    virtual void issue_gyro_accel_x(
-        Cancellable* cancellable,
-        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
-        int16_t value
-    ) override{
-        issue_nop(cancellable, delay);
-    }
-    virtual void issue_gyro_accel_y(
-        Cancellable* cancellable,
-        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
-        int16_t value
-    ) override{
-        issue_nop(cancellable, delay);
-    }
-    virtual void issue_gyro_accel_z(
-        Cancellable* cancellable,
-        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
-        int16_t value
-    ) override{
-        issue_nop(cancellable, delay);
-    }
-    virtual void issue_gyro_rotate_x(
-        Cancellable* cancellable,
-        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
-        int16_t value
-    ) override{
-        issue_nop(cancellable, delay);
-    }
-    virtual void issue_gyro_rotate_y(
-        Cancellable* cancellable,
-        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
-        int16_t value
-    ) override{
-        issue_nop(cancellable, delay);
-    }
-    virtual void issue_gyro_rotate_z(
-        Cancellable* cancellable,
-        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
-        int16_t value
-    ) override{
-        issue_nop(cancellable, delay);
-    }
+    //  The gyro API is being revamped; the Joycon context's NOP
+    //  default (as in the Pro Controller) covers it.
     virtual void issue_full_controller_state(
         Cancellable* cancellable,
         bool enable_logging,
