@@ -56,6 +56,7 @@ public:
 public:
     virtual void log(Logger& logger) const override;
     virtual const char* name() const override{ return "ProgramFinishedException"; }
+    virtual std::string message() const override{ return m_message; }
     ImageViewRGB32 screenshot_view() const;
     std::shared_ptr<const ImageRGB32> screenshot() const;
     VideoStream* video_stream() const;
