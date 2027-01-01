@@ -1883,6 +1883,8 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonChampions/PokemonChampions_Panels.h
     Source/VideoGames/PokemonChampions/PokemonChampions_Tests.cpp
     Source/VideoGames/PokemonChampions/PokemonChampions_Tests.h
+    Source/VideoGames/PokemonChampions/Programs/PokemonChampions_MatchLogger.cpp
+    Source/VideoGames/PokemonChampions/Programs/PokemonChampions_MatchLogger.h
     Source/VideoGames/PokemonChampions/Programs/PokemonChampions_OpponentTeamReader.cpp
     Source/VideoGames/PokemonChampions/Programs/PokemonChampions_OpponentTeamReader.h
     Source/VideoGames/PokemonFRLG/Inference/Box/PokemonFRLG_BoxCellOccupiedDetector.cpp
