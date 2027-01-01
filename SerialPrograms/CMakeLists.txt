@@ -235,6 +235,15 @@ include(cmake/CoreLib.cmake)
 add_library(SerialProgramsLib STATIC ${CORE_LIBRARY_SOURCES} ${LIBRARY_SOURCES})
 
 
+# Azure passes -DVERSION_MAJOR/VERSION_MINOR/VERSION_PATCH via cmake_version_params;
+# local and GitHub CI builds don't. Default them so the macOS bundle version
+# (CFBundleVersion) is always a valid "major.minor.patch" string.
+foreach(_version_var VERSION_MAJOR VERSION_MINOR VERSION_PATCH)
+    if (NOT DEFINED ${_version_var})
+        set(${_version_var} 0)
+    endif()
+endforeach()
+
 # Create binary target
 if (APPLE)
     set(SerialPrograms_ICON ${CMAKE_CURRENT_SOURCE_DIR}/../IconResource/icon.icns)
@@ -343,16 +352,27 @@ if (NOT DEFINED PACKAGES_TAG)
     set(PACKAGES_TAG "master")
 endif()
 
-# Clone Packages repo if not already present
+# Clone Packages repo if not already present.
+# Clone the default branch first, then checkout the requested ref: `git clone --branch`
+# rejects commit SHAs, while `git checkout` accepts branch names, tags and SHAs.
+# An existing Packages/ folder is reused untouched (some builds share or symlink one
+# folder; see AGENTS.md), so PACKAGES_TAG only applies to fresh clones.
 if (NOT EXISTS "${PACKAGES_DIR}")
-    message(STATUS "Cloning Packages repo (${PACKAGES_TAG}) at configure time...")
+    message(STATUS "Cloning Packages repo at ${PACKAGES_TAG}...")
     execute_process(
-        COMMAND git clone --branch ${PACKAGES_TAG} https://github.com/PokemonAutomation/Packages "${PACKAGES_DIR}"
+        COMMAND git clone https://github.com/PokemonAutomation/Packages "${PACKAGES_DIR}"
         WORKING_DIRECTORY "${REPO_ROOT_DIR}"
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+    execute_process(
+        COMMAND git checkout ${PACKAGES_TAG}
+        WORKING_DIRECTORY "${PACKAGES_DIR}"
+        COMMAND_ERROR_IS_FATAL ANY
     )
     add_custom_target(clone_packages DEPENDS "${PACKAGES_DIR}")
     add_dependencies(SerialPrograms clone_packages)
 else()
+    message(STATUS "Packages repo already present at ${PACKAGES_DIR}; reusing it as-is (PACKAGES_TAG=${PACKAGES_TAG} only applies to fresh clones).")
     add_custom_target(clone_packages COMMENT "Packages repo already present, skipping clone.")
 endif()
 
@@ -883,16 +903,12 @@ if (QT_MAJOR GREATER_EQUAL 6)
 
     # Where the app looks for QML modules at runtime.
     # macOS:   SerialPrograms.app/Contents/MacOS/qml
-    # Windows: <deploy>/Binaries64/qml (next to SerialPrograms.exe)
+    # Windows: ${WIN_DEPLOY_DIR}/qml (next to SerialPrograms.exe)
     # Linux:   <build-dir>/qml (next to the SerialPrograms binary)
     if (APPLE)
         set(_local_qml_root_dir "${CMAKE_BINARY_DIR}/SerialPrograms.app/Contents/MacOS/qml")
     elseif(WIN32)
-        if (PACKAGE_BUILD)
-            set(_local_qml_root_dir "${CMAKE_BINARY_DIR}/Output/Binaries64/qml")
-        else()
-            set(_local_qml_root_dir "${CMAKE_BINARY_DIR}/qml")
-        endif()
+        set(_local_qml_root_dir "${WIN_DEPLOY_DIR}/qml")
     else()
         set(_local_qml_root_dir "${CMAKE_BINARY_DIR}/qml")
     endif()

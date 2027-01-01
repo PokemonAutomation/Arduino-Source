@@ -514,11 +514,23 @@ stages:
               fi
           done
 
+          # The following script is used to integrate the AppImage into the user's desktop environment.
+          # It is executed when the AppImage is run for the first time, and it creates the necessary .desktop and icon files in the user's home directory.
+          # It also sets the custom icon for the AppImage and updates the icon cache and desktop database.
+          # The script checks if the integration has already been done by comparing a stamp file with the current AppImage's path, modification time, and size.
+          # If the integration has already been done, it exits without doing anything. Otherwise, it performs the integration and updates the stamp file.
+          # The script is designed to be idempotent, meaning it can be run multiple times without causing issues, and it will only perform the integration if necessary.
           cat > "$APP_DIR/usr/share/integrate.sh" <<'EOF'
           #!/bin/sh
           [ "${PA_NO_INTEGRATE:-0}" = "1" ] && exit 0
+          [ -n "${APPIMAGE:-}" ] || exit 0
           IC="$HOME/.local/share/icons/hicolor/256x256/apps/com.gameautomation.SerialPrograms.png"
           DE="$HOME/.local/share/applications/com.gameautomation.SerialPrograms.desktop"
+          STAMP="$HOME/.local/share/applications/.SerialPrograms.integrate"
+          KEY="$APPIMAGE $(stat -c '%Y-%s' "$APPIMAGE" 2>/dev/null || echo unknown)"
+          if [ -f "$DE" ] && [ "$(cat "$STAMP" 2>/dev/null)" = "$KEY" ]; then
+              exit 0
+          fi
           mkdir -p "$(dirname "$IC")" "$(dirname "$DE")" 2>/dev/null || exit 0
           cp "$APPDIR/usr/share/icons/hicolor/256x256/apps/com.gameautomation.SerialPrograms.png" "$IC" 2>/dev/null
           {
@@ -531,6 +543,7 @@ stages:
               echo "Categories=Utility;"
               echo "StartupWMClass=SerialPrograms"
           } > "$DE" 2>/dev/null || exit 0
+          printf '%s' "$KEY" > "$STAMP" 2>/dev/null
 
           command -v gio >/dev/null 2>&1 && gio set "$APPIMAGE" metadata::custom-icon "file://$IC" 2>/dev/null
           command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q "$HOME/.local/share/icons/hicolor" 2>/dev/null

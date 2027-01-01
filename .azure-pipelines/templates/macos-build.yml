@@ -112,6 +112,7 @@ stages:
           LIPO_ARCH=""
 
           mkdir -p "$FW_DIR" "$PLUGINS_DIR"
+          UNRESOLVED_RPATH_DEPS=$(mktemp)
 
           echo "=== Setting up Qt paths ==="
           if [ "$(architecture)" = "x64" ]; then
@@ -188,8 +189,11 @@ stages:
                   [ -n "$rpath" ] || continue
                   [ -f "$rpath/$libname" ] && echo "$rpath/$libname" && return 0
               done <<< "$ALL_RPATHS"
-              # Without this the dependency is silently dropped and the app only fails at runtime with "Library not loaded" on a user machine.
-              echo "WARNING: unresolved @rpath dependency: $libname (will be missing from the package)" >&2
+              # Recorded here and checked after the resolve passes below: shipping such a
+              # dependency missing means a "Library not loaded" crash on a user machine,
+              # so the build fails instead of dropping it silently.
+              echo "$libname" >> "$UNRESOLVED_RPATH_DEPS"
+              echo "WARNING: unresolved @rpath dependency: $libname" >&2
               return 1
           }
 
@@ -263,6 +267,14 @@ stages:
               add_rpaths_from "$plugin"
               resolve_deps "$plugin"
           done
+
+          if [ -s "$UNRESOLVED_RPATH_DEPS" ]; then
+              echo "ERROR: unresolved @rpath dependencies (these would ship missing from the package):"
+              sort -u "$UNRESOLVED_RPATH_DEPS"
+              rm -f "$UNRESOLVED_RPATH_DEPS"
+              exit 1
+          fi
+          rm -f "$UNRESOLVED_RPATH_DEPS"
 
           echo "=== Copying ONNX Runtime ==="
           # Must match ONNXRUNTIME_VERSION in SerialPrograms/CMakeLists.txt. ONNX Runtime
