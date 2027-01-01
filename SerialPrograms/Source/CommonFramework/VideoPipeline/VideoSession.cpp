@@ -7,6 +7,7 @@
 #include "Common/Cpp/EarlyShutdown.h"
 #include "CommonFramework/GlobalSettingsPanel.h"
 #include "CommonFramework/GlobalServices.h"
+#include "CommonFramework/Tools/GlobalThreadPools.h"
 #include "CommonFramework/VideoPipeline/VideoPipelineOptions.h"
 #include "VideoFrame.h"
 #include "Sources/VideoSource_Null.h"
@@ -49,6 +50,11 @@ bool VideoSession::try_shutdown() noexcept{
     return global_watchdog().try_remove(*this);
 }
 VideoSession::~VideoSession(){
+    //  Wait for any in-flight command task before tearing down: the task
+    //  captures `this` and must not outlive us.
+    if (m_command_task){
+        m_command_task.wait_and_ignore_exceptions();
+    }
     blocking_shutdown(
         m_logger,
         "VideoSession",
@@ -151,20 +157,13 @@ void VideoSession::load(const VideoSourceOption& option){
 
 void VideoSession::reset(){
     auto scope = m_sanitizer.check_scope();
-    {
-        WriteSpinLock lg(m_queue_lock, PA_CURRENT_FUNCTION);
-//        cout << "VideoSession::reset(): " << m_queued_commands.size() << endl;
-        m_queued_commands.emplace_back(
-            Command{
-                CommandType::RESET,
-                nullptr,
-                Resolution{},
-                VideoFormat::OTHER,
-                0
-            }
-        );
-    }
-    run_commands();
+    enqueue_command(Command{
+        CommandType::RESET,
+        nullptr,
+        Resolution{},
+        VideoFormat::OTHER,
+        0
+    });
 }
 void VideoSession::set_source(
     const std::shared_ptr<const VideoSourceDescriptor>& device,
@@ -173,54 +172,33 @@ void VideoSession::set_source(
     size_t fps
 ){
     auto scope = m_sanitizer.check_scope();
-    {
-        WriteSpinLock lg(m_queue_lock, PA_CURRENT_FUNCTION);
-//        cout << "VideoSession::set_source(): " << resolution.to_string() << endl;
-        m_queued_commands.emplace_back(
-            Command{
-                CommandType::SET_SOURCE,
-                device,
-                resolution,
-                format,
-                fps
-            }
-        );
-    }
-    run_commands();
+    enqueue_command(Command{
+        CommandType::SET_SOURCE,
+        device,
+        resolution,
+        format,
+        fps
+    });
 }
 void VideoSession::set_resolution(Resolution resolution){
     auto scope = m_sanitizer.check_scope();
-    {
-        WriteSpinLock lg(m_queue_lock, PA_CURRENT_FUNCTION);
-//        cout << "VideoSession::set_resolution(): " << m_queued_commands.size() << endl;
-        m_queued_commands.emplace_back(
-            Command{
-                CommandType::SET_RESOLUTION,
-                nullptr,
-                resolution,
-                VideoFormat::OTHER,
-                0
-            }
-        );
-    }
-    run_commands();
+    enqueue_command(Command{
+        CommandType::SET_RESOLUTION,
+        nullptr,
+        resolution,
+        VideoFormat::OTHER,
+        0
+    });
 }
 void VideoSession::set_format(VideoFormat format, size_t fps){
     auto scope = m_sanitizer.check_scope();
-    {
-        WriteSpinLock lg(m_queue_lock, PA_CURRENT_FUNCTION);
-//        cout << "VideoSession::set_resolution(): " << m_queued_commands.size() << endl;
-        m_queued_commands.emplace_back(
-            Command{
-                CommandType::SET_FORMAT,
-                nullptr,
-                {},
-                format,
-                fps
-            }
-        );
-    }
-    run_commands();
+    enqueue_command(Command{
+        CommandType::SET_FORMAT,
+        nullptr,
+        {},
+        format,
+        fps
+    });
 }
 
 void VideoSession::internal_reset(){
@@ -462,6 +440,46 @@ void VideoSession::internal_set_format(VideoFormat format, FramesPerSecond fps){
     );
 }
 
+void VideoSession::enqueue_command(Command command){
+    auto scope = m_sanitizer.check_scope();
+    bool dispatch = false;
+    {
+        WriteSpinLock lg(m_queue_lock, PA_CURRENT_FUNCTION);
+        m_queued_commands.emplace_back(std::move(command));
+        if (!m_command_task_active){
+            m_command_task_active = true;
+            dispatch = true;
+        }
+    }
+    if (dispatch){
+        //  Dispatched outside m_queue_lock: dispatch_now_blocking acquires the
+        //  thread pool's own blocking lock, which must not be taken while
+        //  holding a spinlock.
+        m_command_task = GlobalThreadPools::unlimited_normal().dispatch_now_blocking(
+            [this]{ command_task(); }
+        );
+    }
+}
+void VideoSession::command_task(){
+    while (true){
+        run_commands();
+        WriteSpinLock lg(m_queue_lock, PA_CURRENT_FUNCTION);
+        if (!m_queued_commands.empty()){
+            continue;
+        }
+        //  Queue is empty: declare the task finished, then re-check under the
+        //  same lock. An enqueue racing with this exit sees m_command_task_active
+        //  still set (so it does not dispatch) and leaves its command queued; the
+        //  re-check below catches it and we keep draining instead of exiting and
+        //  stranding that command.
+        m_command_task_active = false;
+        if (!m_queued_commands.empty()){
+            m_command_task_active = true;
+            continue;
+        }
+        break;
+    }
+}
 void VideoSession::run_commands(){
     auto scope = m_sanitizer.check_scope();
     if (!m_reset_lock.try_acquire_write()){
