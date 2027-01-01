@@ -209,6 +209,22 @@ void ToolRegistry::add_tool(
     JsonValue input_schema,
     std::function<McpToolResult(const JsonValue&)> handler
 ){
+    if (handler == nullptr){
+        throw std::runtime_error("The tool \"" + name + "\" has no handler.");
+    }
+    add_tool(
+        std::move(name), std::move(description), std::move(input_schema),
+        [handler = std::move(handler)](const JsonValue& arguments, const ToolCallContext&){
+            return handler(arguments);
+        }
+    );
+}
+void ToolRegistry::add_tool(
+    std::string name,
+    std::string description,
+    JsonValue input_schema,
+    std::function<McpToolResult(const JsonValue&, const ToolCallContext&)> handler
+){
     auto tool = std::make_shared<McpTool>();
     tool->name = std::move(name);
     tool->description = std::move(description);

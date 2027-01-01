@@ -505,11 +505,20 @@ uint64_t get_program_panel_id(const JsonObject& arguments){
 //  Return a sentence that says how the program ended, or that it is still running.
 //  Throw `std::runtime_error` if the panel is closed or its program was never
 //  started. "scope" ends the wait early by throwing when the MCP server stops.
-std::string wait_for_program_end(uint64_t panel_id, Seconds timeout, CancellableScope& scope){
+//  Also throw if "context" says that the client no longer waits for the result.
+std::string wait_for_program_end(
+    uint64_t panel_id, Seconds timeout, CancellableScope& scope, const Mcp::ToolCallContext& context
+){
     LastProgramOutcome program_outcome;
     const std::string error = PanelTracker::instance().wait_for_program_outcome(
-        panel_id, current_time() + timeout, scope, program_outcome
+        panel_id, current_time() + timeout, scope,
+        [&context]{ return context.client_is_waiting(); },
+        program_outcome
     );
+    if (!context.client_is_waiting()){
+        //  Nobody gets the result, so don't take screenshots for it.
+        throw std::runtime_error("The client no longer waits for this call, so it ended early.");
+    }
     if (!error.empty()){
         throw std::runtime_error(error);
     }
@@ -528,8 +537,10 @@ std::string wait_for_program_end(uint64_t panel_id, Seconds timeout, Cancellable
 //  that says, the status, and a screenshot of each of the panel's consoles.
 //  A console without video gets a line of text in place of its screenshot, so
 //  the agent still learns how the program ended.
-McpToolResult wait_for_program_update(uint64_t panel_id, Seconds timeout, CancellableScope& scope){
-    const std::string summary = wait_for_program_end(panel_id, timeout, scope);
+McpToolResult wait_for_program_update(
+    uint64_t panel_id, Seconds timeout, CancellableScope& scope, const Mcp::ToolCallContext& context
+){
+    const std::string summary = wait_for_program_end(panel_id, timeout, scope, context);
     McpToolResult update = McpToolResult::text(summary + "\n\n" + describe_status());
 
     //  If the panel was closed during the wait, it has no consoles here.
@@ -752,10 +763,10 @@ void register_mcp_tools(
                 "description": "How long until the update if the program keeps running. The program keeps running after it. Your MCP client may end a long call earlier: Claude Code does after 60 seconds, unless this server's timeout in its MCP settings is higher."
             }
         }, "additionalProperties": false})"),
-        [&tool_scope](const JsonValue& arguments_value){
+        [&tool_scope](const JsonValue& arguments_value, const Mcp::ToolCallContext& context){
             const JsonObject& arguments = arguments_value.to_object_throw();
             const Seconds timeout(get_integer_argument(arguments, "timeout_seconds"));
-            return wait_for_program_update(get_program_panel_id(arguments), timeout, tool_scope);
+            return wait_for_program_update(get_program_panel_id(arguments), timeout, tool_scope, context);
         }
     );
 

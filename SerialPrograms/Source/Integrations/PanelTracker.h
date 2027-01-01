@@ -12,6 +12,7 @@
 #define PokemonAutomation_PanelTracker_H
 
 #include <vector>
+#include <functional>
 #include <map>
 #include <memory>
 #include <limits>
@@ -86,10 +87,13 @@ public:
     //  If the program is not running, return at once with the outcome of its last
     //  run, or with an error if it was never started.
     //  Closing the panel during the wait is safe: that stops the program.
+    //  If "is_caller_waiting" returns false, nobody needs the outcome anymore: stop
+    //  waiting within a second. "outcome" is then NO_OUTCOME.
     //  If "scope" is cancelled first, throw the exception it was cancelled with.
     //  Returns an error string (empty on success).
     std::string wait_for_program_outcome(
         uint64_t panel_id, WallClock deadline, CancellableScope& scope,
+        const std::function<bool()>& is_caller_waiting,
         LastProgramOutcome& outcome
     );
 
