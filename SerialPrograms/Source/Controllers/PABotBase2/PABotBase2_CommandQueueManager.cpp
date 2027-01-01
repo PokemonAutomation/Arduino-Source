@@ -274,8 +274,14 @@ void CommandQueueManager::cv_wait(Cancellable* cancellable, std::unique_lock<Mut
         return;
     }
 
-    cancellable->add_cancel_listener(*this);
-    m_cv.wait(lg);
+    //  If already cancelled, the listener is registered but will never fire.
+    bool already_cancelled = cancellable->add_cancel_listener(*this);
+    //  A cancel that lands before the listener is registered calls no
+    //  listener, so its wake-up is lost. Skip the wait in that case: the
+    //  caller's loop rechecks cancellation and throws.
+    if (!already_cancelled){
+        m_cv.wait(lg);
+    }
 
     //  Unlock to remove. Otherwise, it may deadlock with "on_cancellable_cancel()"
     //  being called from a listener callback.

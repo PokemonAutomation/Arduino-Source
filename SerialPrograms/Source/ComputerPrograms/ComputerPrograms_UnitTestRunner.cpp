@@ -10,6 +10,7 @@
 #include "Common/Cpp/ExpressionEvaluator_Tests.h"
 #include "Common/Cpp/HttpServer/HttpServer_Tests.h"
 #include "Common/Cpp/ListenerSet.h"
+#include "Common/Cpp/CancellableScope.h"
 #include "Common/Cpp/Mcp/McpServer_Tests.h"
 #include "Common/Cpp/MoveOnlyFunction_Tests.h"
 #include "Common/Cpp/ScopeExit.h"
@@ -87,6 +88,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_BlackBorderDetector(ret);
     add_tests_ExpressionEvaluator(ret);
     add_tests_ListenerSet(ret);
+    add_tests_CancellableScope(ret);
     add_tests_MoveOnlyFunction(ret);
     add_tests_PeriodicRunner(ret);
     add_tests_MemoryPool(ret);

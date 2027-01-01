@@ -34,7 +34,12 @@ namespace std{
 #include "Time.h"
 #include "LifetimeSanitizer.h"
 
+class UnitTestDatabase;
+
 namespace PokemonAutomation{
+
+//  Unit tests.
+void add_tests_CancellableScope(UnitTestDatabase& database);
 
 
 class CancellableScope;
@@ -51,7 +56,17 @@ public:
             std::exception_ptr reason
         ) = 0;
     };
-    void add_cancel_listener(CancelListener& listener);
+    //  Add a listener. Returns true if this object was already cancelled at
+    //  the moment of registration.
+    //
+    //  Registration is serialized with cancel(), so a cancel that lands
+    //  after this call returns will always call the listener, and a cancel
+    //  that landed before this call returns "true".
+    //
+    //  If "true" is returned, the listener will never be called, so the
+    //  caller must handle the cancellation itself. The listener stays
+    //  registered (and inert) until it is removed.
+    bool add_cancel_listener(CancelListener& listener);
     void remove_cancel_listener(CancelListener& listener) noexcept;
 
 
