@@ -781,6 +781,8 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/Tools/VideoStream.h
     Source/CommonFramework/VideoPipeline/Backends/CameraImplementations.cpp
     Source/CommonFramework/VideoPipeline/Backends/CameraImplementations.h
+    Source/CommonFramework/VideoPipeline/Backends/CameraWidgetSDL.cpp
+    Source/CommonFramework/VideoPipeline/Backends/CameraWidgetSDL.h
     Source/CommonFramework/VideoPipeline/Backends/CameraWidgetQt6.5.cpp
     Source/CommonFramework/VideoPipeline/Backends/CameraWidgetQt6.5.h
     Source/CommonFramework/VideoPipeline/Backends/CameraWidgetQt6.cpp
@@ -817,6 +819,10 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/VideoSourceRhiDisplay.h
     Source/CommonFramework/VideoPipeline/CameraInfo.cpp
     Source/CommonFramework/VideoPipeline/CameraInfo.h
+    Source/CommonFramework/VideoPipeline/CameraMatching.cpp
+    Source/CommonFramework/VideoPipeline/CameraMatching.h
+    Source/CommonFramework/VideoPipeline/CameraMatching_Tests.cpp
+    Source/CommonFramework/VideoPipeline/CameraMatching_Tests.h
     Source/CommonFramework/VideoPipeline/CopiedYUVFrame.cpp
     Source/CommonFramework/VideoPipeline/CopiedYUVFrame.h
     Source/CommonFramework/VideoPipeline/CopiedYUVFrame_Tests.cpp

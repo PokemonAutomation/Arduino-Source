@@ -18,6 +18,7 @@
 #include "CameraWidgetQt6.h"
 #include "CameraWidgetQt6.5.h"
 #include "CameraWidgetQt6_QQuickWidget.h"
+#include "CameraWidgetSDL.h"
 
 
 namespace PokemonAutomation{
@@ -73,6 +74,15 @@ struct CameraBackends{
             m_backends.emplace_back(
                 "qt6-QVideoSink-QRhi", "Qt6: QVideoSink + GPU (QRhi)",
                 std::make_unique<CameraQt6QVideoSink::CameraBackend>(CameraQt6QVideoSink::Display::GPU)
+            );
+        }
+#endif
+#ifdef PA_SDL_CAMERA
+        //  Beta and developer builds only, until this is made a default backend.
+        if (IS_BETA_VERSION || STATIC_GLOBALS.DEVELOPER_MODE){
+            m_backends.emplace_back(
+                "sdl3-camera", "SDL3 Camera + GPU (QRhi)",
+                std::make_unique<CameraSDL::CameraBackend>()
             );
         }
 #endif
