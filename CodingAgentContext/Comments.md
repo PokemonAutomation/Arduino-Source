@@ -73,6 +73,7 @@ continuations to column 7 instead.
 
 ## Commented-out code
 
-Commented-out code is not prose. Do not reformat it to match the style above - leave its
-spacing and indentation exactly as they are. Obsolete commented-out code should be deleted
-rather than kept (see CONTRIBUTING.md).
+Commented-out code is not prose - do not reformat it with the two-space style above. The
+whitespace after `//` is the code's own indentation, so uncommenting it leaves properly
+formatted code. Obsolete commented-out code should be deleted rather than kept (see
+CONTRIBUTING.md).
