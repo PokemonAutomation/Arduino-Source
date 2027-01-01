@@ -9,6 +9,8 @@
  *  This has the templates of every battle message in every language, and the names that go in
  *  them. So it can fix most OCR errors: it looks for the message that needs the fewest changes to
  *  become the text it is given.
+ *
+ *  It does the same for the popups that show an Ability or an item.
  */
 
 #ifndef PokemonAutomation_PokemonChampions_BattleTextParser_H
@@ -200,6 +202,15 @@ public:
     //  Read a whole message. It can be on more than one line.
     //  Returns nothing if the text isn't close enough to any message.
     std::optional<BattleEvent> parse(Language language, const std::string& text) const;
+
+    //  Read the popup of an Ability (`ABILITY_REVEALED`) or of an item (`ITEM_USED`), from its two lines.
+    //  Its text doesn't tell the side of the Pokemon. So give the side of the screen that it is on.
+    //  Returns nothing if it isn't a known Ability or item.
+    std::optional<BattleEvent> parse_popup(
+        Language language,
+        const std::string& line0, const std::string& line1,
+        BattleSide side
+    ) const;
 
     //  Read the name that a menu has for an effect, e.g. "Harsh Sunlight".
     //  Returns nothing if it isn't one that this knows.

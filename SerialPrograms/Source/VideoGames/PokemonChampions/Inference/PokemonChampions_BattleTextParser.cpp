@@ -177,6 +177,21 @@ const std::map<std::string, Message>& MESSAGES(){
 }
 
 
+const JsonObject& popups_json(){
+    static const JsonValue json = load_json_file(RESOURCE_PATH() + "PokemonChampions/BattlePopups.json");
+    return json.to_object_throw();
+}
+
+//  By their key in the JSON file.
+const std::map<std::string, Message>& POPUPS(){
+    static const std::map<std::string, Message> database{
+        {"ability", {"msg_ui_btl_tokusei",  BattleEventType::ABILITY_REVEALED,  "", BattleSide::NONE, {}, {}}},
+        {"item",    {"msg_ui_btl_item",     BattleEventType::ITEM_USED,         "", BattleSide::NONE, {}, {}}},
+    };
+    return database;
+}
+
+
 //  The names of one type in one language: the normalized name, and its slug.
 using Names = std::map<std::u32string, std::string>;
 
@@ -356,6 +371,7 @@ struct InputText{
 
 struct BattleTextParser::LanguageTexts{
     std::vector<Template> templates;
+    std::vector<Template> popups;
     std::map<NameType, Names> names;
     std::map<FieldEffect::Type, Names> field_effects;
 };
@@ -375,7 +391,8 @@ public:
     {}
 
     //  Try the template, and keep it if it is the best one so far.
-    void match(const Template& item){
+    //  `need_fixed_text`: some of the text that isn't a name must be there too.
+    void match(const Template& item, bool need_fixed_text = true){
         //  This is the Levenshtein distance, but a name is matched as a whole.
         //  cells[i] is the best way to match the parts so far with the first i letters of the text.
         std::vector<FoundName> names;
@@ -415,14 +432,16 @@ public:
             fixed_cost -= names[c].match.cost;
             any_known_name |= names[c].match.slug != nullptr;
         }
-        //  A name alone isn't a message, even if the rest of "Go! Garchomp!" is short.
-        if (fixed_cost * 2 > (double)item.letters + 0.001){
-            return;
-        }
-        if (!found.empty() && !any_known_name &&
-            item.letters <= SHORT_MESSAGE_LETTERS && !m_input.has_exclamation_mark()
-        ){
-            return;
+        if (need_fixed_text){
+            //  A name alone isn't a message, even if the rest of "Go! Garchomp!" is short.
+            if (fixed_cost * 2 > (double)item.letters + 0.001){
+                return;
+            }
+            if (!found.empty() && !any_known_name &&
+                item.letters <= SHORT_MESSAGE_LETTERS && !m_input.has_exclamation_mark()
+            ){
+                return;
+            }
         }
         m_best_cost = cost;
         m_best = &item;
@@ -643,6 +662,12 @@ const BattleTextParser::LanguageTexts& BattleTextParser::texts(Language language
             }
         }
     }
+    for (const auto& item : POPUPS()){
+        const JsonObject& popups = popups_json().get_object_throw(item.first);
+        for (const JsonValue& text : popups.get_array_throw(code)){
+            ret->popups.emplace_back(make_template(item.second, text.to_string_throw()));
+        }
+    }
     ret->names.emplace(NameType::MEGA,      load_names("PokemonChampions/BattleMegas.json", code));
     ret->names.emplace(NameType::MOVE,      load_names("PokemonChampions/BattleMoves.json", code));
     ret->names.emplace(NameType::ITEM,      load_names("PokemonChampions/BattleItems.json", code));
@@ -674,6 +699,34 @@ std::optional<BattleEvent> BattleTextParser::parse(Language language, const std:
         matcher.match(item);
     }
     return matcher.result();
+}
+
+std::optional<BattleEvent> BattleTextParser::parse_popup(
+    Language language,
+    const std::string& line0, const std::string& line1,
+    BattleSide side
+) const{
+    //  There is a name on each line. If one is missing, a part of the other one could look like both.
+    if (OCR::normalize_utf32(line0).empty() || OCR::normalize_utf32(line1).empty()){
+        return std::nullopt;
+    }
+
+    const LanguageTexts& data = texts(language);
+    Matcher matcher(data.names, line0 + "\n" + line1);
+    for (const Template& item : data.popups){
+        //  Only a letter or two of a popup aren't names. So it is fine if they are all misread.
+        matcher.match(item, false);
+    }
+    std::optional<BattleEvent> ret = matcher.result();
+    if (!ret){
+        return std::nullopt;
+    }
+    for (BattleEventName& name : ret->names){
+        if (name.type == NameType::POKEMON){
+            name.side = side;
+        }
+    }
+    return ret;
 }
 
 std::optional<FieldEffect> BattleTextParser::parse_field_effect(Language language, const std::string& name) const{
@@ -832,6 +885,40 @@ private:
 };
 
 
+class Test_BattleTextParser_Popup : public UnitTest{
+public:
+    Test_BattleTextParser_Popup(
+        Language language, const std::string& line0, const std::string& line1,
+        BattleSide side, std::string expected
+    )
+        : UnitTest("PokemonChampions::BattleTextParser - Popup: " + language_data(language).name + ": " + line0 + " " + line1)
+        , m_language(language)
+        , m_line0(line0)
+        , m_line1(line1)
+        , m_side(side)
+        , m_expected(std::move(expected))
+    {}
+
+    virtual UnitTestResult run(Logger&, CancellableScope&) const override{
+        const std::optional<BattleEvent> event = BattleTextParser::instance().parse_popup(
+            m_language, m_line0, m_line1, m_side
+        );
+        const std::string received = event ? event->to_str() : "";
+        if (received != m_expected){
+            return "Expected \"" + m_expected + "\", received \"" + received + "\"";
+        }
+        return true;
+    }
+
+private:
+    const Language m_language;
+    const std::string m_line0;
+    const std::string m_line1;
+    const BattleSide m_side;
+    const std::string m_expected;
+};
+
+
 //  Read the name of every effect.
 class Test_BattleTextParser_FieldEffects : public UnitTest{
 public:
@@ -933,6 +1020,30 @@ void add_tests_BattleTextParser(UnitTestDatabase& database){
     add(Language::English, ",  5Win Ste", "");
     add(Language::English, "2-Win Streak!", "");
     add(Language::English, "g\n05:56", "");
+
+    auto add_popup = [&](
+        Language language, const std::string& line0, const std::string& line1,
+        BattleSide side, std::string expected
+    ){
+        database.add<Test_BattleTextParser_Popup>(language, line0, line1, side, std::move(expected));
+    };
+    const BattleSide OWN = BattleSide::OWN;
+    const BattleSide OPPONENT = BattleSide::OPPONENT;
+    add_popup(Language::English, "Garchomp’s", "Rough Skin", OPPONENT, "ability-revealed: opponent garchomp, rough-skin");
+    add_popup(Language::English, "Garchornp", "Rouqh Skin", OWN, "ability-revealed: own garchomp, rough-skin");
+    add_popup(Language::English, "Incineroar’s", "Sitrus Berry", OWN, "item-used: own incineroar, sitrus-berry");
+    add_popup(Language::Japanese, "ガブリアスの", "さめはだ", OWN, "ability-revealed: own garchomp, rough-skin");
+    add_popup(Language::Spanish, "Intimidación", "de Incineroar", OPPONENT, "ability-revealed: opponent incineroar, intimidate");
+    add_popup(Language::French, "Intimidation", "d’Archéduc", OWN, "ability-revealed: own decidueye, intimidate");
+    add_popup(Language::French, "Baie Sitrus", "de Carchacrok", OWN, "item-used: own garchomp, sitrus-berry");
+    add_popup(Language::German, "Rauhaut", "von Knakrack", OWN, "ability-revealed: own garchomp, rough-skin");
+    add_popup(Language::Italian, "Garchomp usa", "Baccacedro", OPPONENT, "item-used: opponent garchomp, sitrus-berry");
+    add_popup(Language::Korean, "한카리아스의", "까칠한피부", OWN, "ability-revealed: own garchomp, rough-skin");
+    add_popup(Language::ChineseSimplified, "烈咬陆鲨的", "粗糙皮肤", OWN, "ability-revealed: own garchomp, rough-skin");
+    add_popup(Language::ChineseTraditional, "烈咬陸鯊使用了", "文柚果！", OWN, "item-used: own garchomp, sitrus-berry");
+    add_popup(Language::English, "Garchomp’s", "Zzzzzzzz", OWN, "");
+    add_popup(Language::English, "", "Neutralizing Gas", OWN, "");
+    add_popup(Language::English, "Select Pokémon", "Communicating...", OWN, "");
 }
 
 
