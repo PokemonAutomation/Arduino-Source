@@ -19,6 +19,7 @@
 #define PokemonAutomation_PokemonChampions_BattleTracker_H
 
 #include <array>
+#include <map>
 #include <optional>
 #include <set>
 #include <string>
@@ -26,6 +27,7 @@
 #include "PokemonChampions_BattleFormatReader.h"
 #include "PokemonChampions_BattleHudReader.h"
 #include "PokemonChampions_BattleTextParser.h"
+#include "PokemonChampions_FieldEffectReader.h"
 
 namespace PokemonAutomation{
 
@@ -65,6 +67,7 @@ struct TrackedPokemon{
     //  What it showed so far, without duplicates. It may not have it anymore, or it can be from another
     //  Pokemon, e.g. after Knock Off, Skill Swap or Transform.
     std::vector<std::string> moves;
+    std::vector<std::string> items;
     std::vector<std::string> abilities;
 
     //  In English, e.g. "Mega Garchomp".
@@ -80,8 +83,19 @@ struct TrackedPokemon{
 };
 
 
+//  Weather, terrain, Trick Room, Tailwind, Spikes...
+struct TrackedEffect{
+    //  The last turn that it is there. 0 if this isn't known.
+    size_t last_turn = 0;
+    int total_turns = 0;
+};
+//  By slug.
+using TrackedEffects = std::map<std::string, TrackedEffect>;
+
+
 struct TrackedSide{
     std::vector<TrackedPokemon> pokemon;
+    TrackedEffects effects;
 };
 
 
@@ -90,6 +104,10 @@ public:
     //  `opponent_team`: form slugs from the team preview. Leave out the ones that aren't known.
     //  If all of them are known, the opponent can't have any other species.
     BattleTracker(BattleFormat format, const std::vector<std::string>& opponent_team);
+
+    //  It is your turn to choose what to do. Returns the number of the turn, from 1.
+    size_t start_turn();
+    size_t turn() const{ return m_turn; }
 
     void apply(const BattleEvent& event);
 
@@ -102,10 +120,21 @@ public:
     //  more than before, the Pokemon was healed while its plate was hidden, e.g. by Regenerator.
     const TrackedPokemon* apply_if_healed(BattleSlot slot, const BattlePokemon& pokemon);
 
+    //  An effect that a menu shows. Its turns are the ones that are left in turn(). So if the next turn
+    //  is about to start, call start_turn() first.
+    //  Returns a line for the log, or nothing if this isn't new.
+    std::string apply(const FieldEffectTurns& shown);
+
     //  Every plate is on the screen: the Pokemon that aren't there are not on the field.
     void set_active_slots(const BattleHud& hud);
 
     const TrackedSide& side(BattleSide side) const{ return m_sides[side == BattleSide::OPPONENT]; }
+
+    //  At most one.
+    const TrackedEffects& weather() const{ return m_weather; }
+    const TrackedEffects& terrain() const{ return m_terrain; }
+    //  The other effects on the whole field.
+    const TrackedEffects& field_effects() const{ return m_field_effects; }
 
     //  Same as `BattleEvent::value` for `BATTLE_ENDED`. Empty until the game says it.
     const std::string& result() const{ return m_result; }
@@ -131,14 +160,22 @@ private:
 
     void send_out(BattleSide side, TrackedPokemon& pokemon);
 
+    //  e.g. "Aurora Veil 7/8"
+    std::string effect_to_str(const std::string& name, const TrackedEffect& effect) const;
+
     void apply_pokemon(const BattleEvent& event, TrackedPokemon& pokemon);
+    void apply_item(const BattleEvent& event);
 
 private:
     const BattleFormat m_format;
     const bool m_opponent_team_complete;
 
+    size_t m_turn = 0;
     size_t m_next_id = 0;
     std::array<TrackedSide, 2> m_sides;
+    TrackedEffects m_weather;
+    TrackedEffects m_terrain;
+    TrackedEffects m_field_effects;
     std::string m_result;
 };
 

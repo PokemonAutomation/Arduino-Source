@@ -86,6 +86,9 @@ std::string TrackedPokemon::to_str(bool show_slot) const{
     if (!moves.empty()){
         ret += " | Moves: " + StringTools::join(moves, ", ", slug_to_title);
     }
+    if (!items.empty()){
+        ret += " | Items: " + StringTools::join(items, ", ", slug_to_title);
+    }
     if (!abilities.empty()){
         ret += " | Abilities: " + StringTools::join(abilities, ", ", slug_to_title);
     }
@@ -160,8 +163,58 @@ void BattleTracker::send_out(BattleSide pokemon_side, TrackedPokemon& pokemon){
     pokemon.fainted = false;
 }
 
+size_t BattleTracker::start_turn(){
+    //  These only last for the turn that they are used on.
+    for (TrackedSide& item : m_sides){
+        item.effects.erase("wide-guard");
+        item.effects.erase("quick-guard");
+    }
+    m_turn++;
+
+    //  The message that says that it ended is missing.
+    for (TrackedEffects* effects : {&m_weather, &m_terrain, &m_field_effects, &m_sides[0].effects, &m_sides[1].effects}){
+        std::erase_if(*effects, [&](const auto& item){
+            return item.second.last_turn != 0 && item.second.last_turn < m_turn;
+        });
+    }
+    return m_turn;
+}
+
 void BattleTracker::apply(const BattleEvent& event){
     switch (event.type){
+    case BattleEventType::WEATHER_STARTED:
+        m_weather = {{event.value, TrackedEffect()}};
+        return;
+    case BattleEventType::WEATHER_ENDED:
+        m_weather.clear();
+        return;
+    case BattleEventType::TERRAIN_STARTED:
+        m_terrain = {{event.value, TrackedEffect()}};
+        return;
+    case BattleEventType::TERRAIN_ENDED:
+        m_terrain.clear();
+        return;
+    case BattleEventType::FIELD_STARTED:
+        m_field_effects[event.value] = TrackedEffect();
+        return;
+    case BattleEventType::FIELD_ENDED:
+        m_field_effects.erase(event.value);
+        return;
+
+    case BattleEventType::SIDE_STARTED:
+        if (event.side != BattleSide::NONE){
+            side(event.side).effects[event.value] = TrackedEffect();
+        }
+        return;
+    case BattleEventType::SIDE_ENDED:
+        if (event.side != BattleSide::NONE){
+            side(event.side).effects.erase(event.value);
+        }
+        return;
+    case BattleEventType::SIDES_SWAPPED:
+        std::swap(m_sides[0].effects, m_sides[1].effects);
+        return;
+
     case BattleEventType::BATTLE_ENDED:
         m_result = event.value;
         return;
@@ -198,6 +251,7 @@ void BattleTracker::apply(const BattleEvent& event){
     if (TrackedPokemon* pokemon = find(event.pokemon())){
         apply_pokemon(event, *pokemon);
     }
+    apply_item(event);
 }
 
 void BattleTracker::apply_pokemon(const BattleEvent& event, TrackedPokemon& pokemon){
@@ -267,6 +321,14 @@ void BattleTracker::apply_pokemon(const BattleEvent& event, TrackedPokemon& poke
         pokemon.conditions.insert("transformed");
         return;
 
+    case BattleEventType::BLOWN_AWAY:
+        if (const BattleEventName* move = event.name(NameType::MOVE)){
+            side(event.pokemon()->side).effects.erase(move->slug);
+            //  Anything else than an effect on the side or Leech Seed is a move that traps.
+            pokemon.conditions.erase(move->slug == "leech-seed" ? "leech-seed" : "bound");
+        }
+        return;
+
     case BattleEventType::ABILITY_REVEALED:{
         const BattleEventName* ability = event.name(NameType::ABILITY);
         const std::string& slug = ability == nullptr ? event.value : ability->slug;
@@ -278,6 +340,89 @@ void BattleTracker::apply_pokemon(const BattleEvent& event, TrackedPokemon& poke
 
     default:
         return;
+    }
+}
+
+std::string BattleTracker::apply(const FieldEffectTurns& shown){
+    const std::string& value = shown.effect.value;
+    TrackedEffects* effects = nullptr;
+    std::string title;
+    std::string name = value;
+    switch (shown.effect.type){
+    case FieldEffect::Type::WEATHER:
+        effects = &m_weather;
+        title = "Weather";
+        break;
+    case FieldEffect::Type::TERRAIN:
+        effects = &m_terrain;
+        title = "Terrain";
+        break;
+    case FieldEffect::Type::FIELD:
+        effects = &m_field_effects;
+        title = "Field";
+        name = slug_to_title(value);
+        break;
+    case FieldEffect::Type::SIDE:{
+        //  The menu doesn't say which side it is on. The opponent's effects don't seem to be there.
+        const bool opponent =
+            side(BattleSide::OPPONENT).effects.contains(value) && !side(BattleSide::OWN).effects.contains(value);
+        effects = &side(opponent ? BattleSide::OPPONENT : BattleSide::OWN).effects;
+        title = opponent ? "Opponent's side" : "Your side";
+        name = slug_to_title(value);
+        break;
+    }
+    }
+
+    const bool only_one = effects == &m_weather || effects == &m_terrain;
+    const bool known = effects->contains(value);
+    if (only_one && !known){
+        effects->clear();
+    }
+    TrackedEffect& effect = (*effects)[value];
+    const std::string before = known ? effect_to_str(name, effect) : "";
+    if (shown.turns > 0){
+        effect.last_turn = m_turn + shown.turns - 1;
+        effect.total_turns = shown.total_turns;
+    }
+    const std::string after = effect_to_str(name, effect);
+    return before == after ? "" : title + ": " + after;
+}
+
+std::string BattleTracker::effect_to_str(const std::string& name, const TrackedEffect& effect) const{
+    std::string ret = name;
+    if (effect.last_turn >= m_turn && effect.last_turn != 0){
+        ret += std::format(" {}/{}", effect.last_turn - m_turn + 1, effect.total_turns);
+    }
+    return ret;
+}
+
+void BattleTracker::apply_item(const BattleEvent& event){
+    const BattleEventName* first_name = event.name(NameType::POKEMON, 0);
+    if (first_name == nullptr){
+        return;
+    }
+
+    //  Some messages are about an item that isn't one of the names.
+    const BattleEventName* item_name = event.name(NameType::ITEM);
+    const bool has_value =
+        event.type == BattleEventType::ITEM_USED ||
+        event.type == BattleEventType::ITEM_REVEALED ||
+        event.type == BattleEventType::ITEM_LOST;
+    const std::string item = item_name != nullptr ? item_name->slug : has_value ? event.value : "";
+    if (item.empty()){
+        return;
+    }
+
+    //  See `BattleEvent::names` for which Pokemon has the item.
+    if (event.value == "eaten"){
+        return;     //  The message doesn't name it.
+    }
+    const BattleEventName* second_name = event.name(NameType::POKEMON, 1);
+    const bool is_second = second_name != nullptr && event.value != "given" && (
+        event.type == BattleEventType::ITEM_REVEALED || event.type == BattleEventType::ITEM_LOST
+    );
+    if (TrackedPokemon* pokemon = find(is_second ? second_name : first_name)){
+        add_shown(pokemon->items, item);
     }
 }
 
@@ -451,12 +596,27 @@ std::string BattleTracker::result_from_faints() const{
 
 std::string BattleTracker::to_str() const{
     std::string ret;
+    auto slug = [&](const auto& effect){
+        return effect_to_str(effect.first, effect.second);
+    };
+    auto title = [&](const auto& effect){
+        return effect_to_str(slug_to_title(effect.first), effect.second);
+    };
+    ret += "Weather: " + (m_weather.empty() ? "none" : StringTools::join(m_weather, ", ", slug));
+    ret += " | Terrain: " + (m_terrain.empty() ? "none" : StringTools::join(m_terrain, ", ", slug));
+    if (!m_field_effects.empty()){
+        ret += " | Field: " + StringTools::join(m_field_effects, ", ", title);
+    }
+    ret += "\n";
 
     //  Singles only has one position on each side.
     const bool show_slot = m_format == BattleFormat::DOUBLES;
     for (BattleSide item : {BattleSide::OWN, BattleSide::OPPONENT}){
         const TrackedSide& current = side(item);
         ret += item == BattleSide::OWN ? "Your side" : "Opponent's side";
+        if (!current.effects.empty()){
+            ret += " (" + StringTools::join(current.effects, ", ", title) + ")";
+        }
         ret += ":\n";
 
         //  The ones on the field first.
@@ -554,6 +714,65 @@ void add_tests_BattleTracker(UnitTestDatabase& database){
         tracker.apply(slot, pokemon);
     };
 
+    database.add<Test_BattleTracker>(
+        "Singles", BattleFormat::SINGLES,
+        std::vector<std::string>{"rotom-wash", "garchomp", "charizard"},
+        [=](BattleTracker& tracker){
+            text(tracker, {"Alice sent out Garchomp!", "Go! Blaziken!"});
+            plate(tracker, BattleSlot::OWN_LEFT, {"blaziken"}, 155, 155);
+            plate(tracker, BattleSlot::OPPONENT_RIGHT, {"garchomp"}, 100, 100);
+            tracker.start_turn();
+            text(tracker, {
+                "Blaziken used Swords Dance!", "Blaziken’s Attack rose sharply!",
+                "The opposing Garchomp used Stealth Rock!", "Pointed stones float in the air around your side!",
+            });
+            tracker.start_turn();
+            text(tracker, {
+                "Alice withdrew Garchomp!", "Alice sent out Charizard!",
+                "Blaziken used Protect!",
+            });
+            plate(tracker, BattleSlot::OPPONENT_RIGHT, {"charizard"}, 100, 100);
+            tracker.start_turn();
+            text(tracker, {
+                "The opposing Charizard’s Charizardite Y is reacting to Alice’s Omni Ring!",
+                "The opposing Charizard has Mega Evolved into Mega Charizard Y!",
+                "The sunlight turned harsh!", "Blaziken was burned!",
+            });
+            plate(tracker, BattleSlot::OWN_LEFT, {"blaziken"}, 60, 155, StatusCondition::BURN);
+            plate(tracker, BattleSlot::OPPONENT_RIGHT, {"charizard-mega-y"}, 45, 100);
+        },
+        "Weather: sun | Terrain: none\n"
+        "Your side (Stealth Rock):\n"
+        "  > Blaziken: 60/155 (39%), burn | Moves: Swords Dance, Protect\n"
+        "Opponent's side:\n"
+        "  > Mega Charizard Y: 45% | Items: Charizardite Y\n"
+        "    Wash Rotom: not seen yet\n"
+        "    Garchomp: 100% | Moves: Stealth Rock\n"
+    );
+    database.add<Test_BattleTracker>(
+        "Doubles", BattleFormat::DOUBLES,
+        std::vector<std::string>{"garchomp", "incineroar"},
+        [=](BattleTracker& tracker){
+            text(tracker, {"Alice sent out Garchomp and Incineroar!", "Go! Farigiraf and Azumarill!"});
+            plate(tracker, BattleSlot::OPPONENT_LEFT, {"incineroar"}, 100, 100);
+            plate(tracker, BattleSlot::OPPONENT_RIGHT, {"garchomp"}, 100, 100);
+            plate(tracker, BattleSlot::OWN_LEFT, {"farigiraf"}, 219, 219);
+            plate(tracker, BattleSlot::OWN_RIGHT, {"azumarill"}, 207, 207);
+            tracker.start_turn();
+            text(tracker, {
+                "Farigiraf used Trick Room!", "Farigiraf twisted the dimensions!",
+                "The opposing Garchomp knocked off Azumarill’s Sitrus Berry!",
+                "The opposing Incineroar fainted!",
+            });
+        },
+        "Weather: none | Terrain: none | Field: Trick Room\n"
+        "Your side:\n"
+        "  > Farigiraf (left): 219/219 (100%) | Moves: Trick Room\n"
+        "  > Azumarill (right): 207/207 (100%) | Items: Sitrus Berry\n"
+        "Opponent's side:\n"
+        "  > Garchomp (right): 100%\n"
+        "    Incineroar: fainted\n"
+    );
     //  The messages don't tell who is on which side. The plates do.
     database.add<Test_BattleTracker>(
         "Doubles: both are replaced", BattleFormat::DOUBLES,
@@ -570,6 +789,7 @@ void add_tests_BattleTracker(UnitTestDatabase& database){
             plate(tracker, BattleSlot::OPPONENT_LEFT, {"sneasler"}, 100, 100);
             plate(tracker, BattleSlot::OPPONENT_RIGHT, {"charizard"}, 100, 100);
         },
+        "Weather: none | Terrain: none\n"
         "Your side:\n"
         "  > Farigiraf (left): 219/219 (100%)\n"
         "  > Azumarill: 100%\n"
@@ -593,6 +813,7 @@ void add_tests_BattleTracker(UnitTestDatabase& database){
             plate(tracker, BattleSlot::OWN_LEFT, {"azumarill"}, 207, 207);
             plate(tracker, BattleSlot::OWN_RIGHT, {"farigiraf"}, 200, 219);
         },
+        "Weather: none | Terrain: none\n"
         "Your side:\n"
         "  > Farigiraf (right): 200/219 (91%), confusion | Moves: Ally Switch\n"
         "  > Azumarill (left): 207/207 (100%), leech-seed\n"
@@ -612,11 +833,37 @@ void add_tests_BattleTracker(UnitTestDatabase& database){
             hud[BattleSlot::OPPONENT_RIGHT].emplace();
             tracker.set_active_slots(hud);
         },
+        "Weather: none | Terrain: none\n"
         "Your side:\n"
         "Opponent's side:\n"
         "  > Garchomp (right): 100%\n"
         "  > Sneasler (left): 100%\n"
         "    Incineroar: 100%\n"
+    );
+    using EffectType = FieldEffect::Type;
+    database.add<Test_BattleTracker>(
+        "Turns of the field effects", BattleFormat::SINGLES,
+        std::vector<std::string>{},
+        [=](BattleTracker& tracker){
+            tracker.start_turn();
+            tracker.apply({{EffectType::WEATHER, "rain"}, 1, 5});
+            text(tracker, {
+                "It started to snow!", "Pointed stones float in the air on the opposing side!",
+                "A tailwind started blowing on your side!",
+            });
+            tracker.start_turn();
+            tracker.apply({{EffectType::WEATHER, "snow"}, 4, 5});
+            tracker.apply({{EffectType::TERRAIN, "psychic"}, 2, 5});
+            tracker.apply({{EffectType::FIELD, "trick-room"}, 3, 5});
+            tracker.apply({{EffectType::SIDE, "stealth-rock"}});
+            tracker.apply({{EffectType::SIDE, "aurora-veil"}, 7, 8});
+            tracker.start_turn();
+            //  There is no message when the terrain ends.
+            tracker.start_turn();
+        },
+        "Weather: snow 2/5 | Terrain: none | Field: Trick Room 1/5\n"
+        "Your side (Aurora Veil 5/8, Tailwind):\n"
+        "Opponent's side (Stealth Rock):\n"
     );
     database.add<Test_BattleTracker>(
         "Misread names", BattleFormat::SINGLES,
@@ -626,11 +873,51 @@ void add_tests_BattleTracker(UnitTestDatabase& database){
             plate(tracker, BattleSlot::OWN_LEFT, {"blaziken"}, 155, 155);
             text(tracker, {"Blaziken used Swords Dance!"});
         },
+        "Weather: none | Terrain: none\n"
         "Your side:\n"
         "  > Blaziken: 155/155 (100%) | Moves: Protect, Swords Dance\n"
         "Opponent's side:\n"
         "  > Garchomp: 100%\n"
         "    Sneasler: not seen yet\n"
+    );
+    database.add<Test_BattleTracker>(
+        "Items and conditions", BattleFormat::SINGLES,
+        std::vector<std::string>{},
+        [=](BattleTracker& tracker){
+            text(tracker, {
+                "Alice sent out Garchomp!", "Go! Slowbro!",
+                "Slowbro returned its stats to normal using its White Herb!",
+                "Slowbro obtained a Choice Scarf.",
+                "Spikes were scattered on the ground all around your side!",
+                "Spikes were scattered on the ground all around your side!",
+                "Slowbro became confused!", "The opposing Garchomp became confused!",
+                "The opposing Garchomp snapped out of its confusion!",
+            });
+        },
+        "Weather: none | Terrain: none\n"
+        "Your side (Spikes):\n"
+        "  > Slowbro: 100%, confusion | Items: White Herb, Choice Scarf\n"
+        "Opponent's side:\n"
+        "  > Garchomp: 100%\n"
+    );
+    database.add<Test_BattleTracker>(
+        "Popups", BattleFormat::DOUBLES,
+        std::vector<std::string>{"garchomp", "incineroar"},
+        [=](BattleTracker& tracker){
+            text(tracker, {"Alice sent out Garchomp and Incineroar!", "Go! Farigiraf and Garchomp!"});
+            popup(tracker, BattleSide::OPPONENT, "Incineroar’s", "Intimidate");
+            popup(tracker, BattleSide::OPPONENT, "Garchomp’s", "Rocky Helmet");
+            popup(tracker, BattleSide::OWN, "Garchomp’s", "Rough Skin");
+            popup(tracker, BattleSide::OWN, "Farigiraf’s", "Sitrus Berry");
+            plate(tracker, BattleSlot::OPPONENT_LEFT, {"incineroar"}, 100, 100);
+        },
+        "Weather: none | Terrain: none\n"
+        "Your side:\n"
+        "  > Farigiraf: 100% | Items: Sitrus Berry\n"
+        "  > Garchomp: 100% | Abilities: Rough Skin\n"
+        "Opponent's side:\n"
+        "  > Garchomp: 100% | Items: Rocky Helmet\n"
+        "  > Incineroar (left): 100% | Abilities: Intimidate\n"
     );
     database.add<Test_BattleTracker>(
         "Switches without messages", BattleFormat::SINGLES,
@@ -641,6 +928,7 @@ void add_tests_BattleTracker(UnitTestDatabase& database){
             text(tracker, {"Go! Vaporeon!"});
             plate(tracker, BattleSlot::OPPONENT_RIGHT, {"sneasler"}, 100, 100);
         },
+        "Weather: none | Terrain: none\n"
         "Your side:\n"
         "  > Vaporeon: 100%\n"
         "    Espeon: 100%\n"
@@ -661,6 +949,7 @@ void add_tests_BattleTracker(UnitTestDatabase& database){
             empty_bar.candidates = {"garchomp"};
             tracker.apply(BattleSlot::OPPONENT_RIGHT, empty_bar);
         },
+        "Weather: none | Terrain: none\n"
         "Your side:\n"
         "  > Espeon: 0%\n"
         "Opponent's side:\n"
@@ -675,6 +964,7 @@ void add_tests_BattleTracker(UnitTestDatabase& database){
                 "Go! Umbreon!", "Umbreon fainted!", "Go! Vaporeon!", "Vaporeon fainted!",
             });
         },
+        "Weather: none | Terrain: none\n"
         "Your side:\n"
         "    Espeon: fainted\n"
         "    Umbreon: fainted\n"
@@ -695,6 +985,7 @@ void add_tests_BattleTracker(UnitTestDatabase& database){
             plate(tracker, BattleSlot::OPPONENT_RIGHT, {"gabite"}, 60, 100);
             plate(tracker, BattleSlot::OPPONENT_RIGHT, {"gengar-mega"}, 50, 100);
         },
+        "Weather: none | Terrain: none\n"
         "Your side:\n"
         "Opponent's side:\n"
         "  > Garchomp: 50%\n"
@@ -709,6 +1000,7 @@ void add_tests_BattleTracker(UnitTestDatabase& database){
         [=](BattleTracker& tracker){
             text(tracker, {"Alice sent out Garchomp!", "The opposing Gabite used Protect!"});
         },
+        "Weather: none | Terrain: none\n"
         "Your side:\n"
         "Opponent's side:\n"
         "  > Garchomp: 100%\n"
@@ -733,6 +1025,7 @@ void add_tests_BattleTracker(UnitTestDatabase& database){
             });
             popup(tracker, BattleSide::OPPONENT, "Tatsugiri’s", "Special Order");
         },
+        "Weather: none | Terrain: none\n"
         "Your side:\n"
         "  > Mega Staraptor: 100% | Abilities: Intimidate, Mummy\n"
         "Opponent's side:\n"
@@ -747,6 +1040,7 @@ void add_tests_BattleTracker(UnitTestDatabase& database){
             text(tracker, {"The opposing Ditto transformed into Staraptor!", "The opposing Ditto used Close Combat!"});
             plate(tracker, BattleSlot::OPPONENT_RIGHT, {"staraptor"}, 70, 100);
         },
+        "Weather: none | Terrain: none\n"
         "Your side:\n"
         "  > Staraptor: 100%\n"
         "Opponent's side:\n"
