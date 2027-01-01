@@ -96,7 +96,10 @@ public:
     }
 
     //  The context API forwards into the scheduler; the scheduled
-    //  state leaves as the native report in execute_state().
+    //  state leaves as the native report in execute_state(). The
+    //  side-specific commands (issue_joystick and
+    //  issue_full_controller_state) are implemented by the
+    //  left/right child classes.
     virtual void issue_buttons(
         Cancellable* cancellable,
         Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
@@ -104,56 +107,8 @@ public:
     ) override{
         NintendoSwitch::ControllerWithScheduler::issue_buttons(cancellable, delay, hold, cooldown, button);
     }
-    virtual void issue_joystick(
-        Cancellable* cancellable,
-        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
-        const JoystickPosition& position
-    ) override{
-        switch (controller_class()){
-        case ControllerClass::NintendoSwitch_LeftJoycon:
-            NintendoSwitch::ControllerWithScheduler::issue_left_joystick(cancellable, delay, hold, cooldown, position);
-            break;
-        case ControllerClass::NintendoSwitch_RightJoycon:
-            NintendoSwitch::ControllerWithScheduler::issue_right_joystick(cancellable, delay, hold, cooldown, position);
-            break;
-        default:;
-        }
-    }
     //  The gyro API is being revamped; the Joycon context's NOP
     //  default (as in the Pro Controller) covers it.
-    virtual void issue_full_controller_state(
-        Cancellable* cancellable,
-        bool enable_logging,
-        Milliseconds duration,
-        NintendoSwitch::Button button,
-        const JoystickPosition& joystick
-    ) override{
-        switch (controller_class()){
-        case ControllerClass::NintendoSwitch_LeftJoycon:
-            NintendoSwitch::ControllerWithScheduler::issue_full_controller_state(
-                cancellable,
-                enable_logging,
-                duration,
-                button,
-                NintendoSwitch::DPAD_NONE,
-                joystick,
-                {0, 0}
-            );
-            break;
-        case ControllerClass::NintendoSwitch_RightJoycon:
-            NintendoSwitch::ControllerWithScheduler::issue_full_controller_state(
-                cancellable,
-                enable_logging,
-                duration,
-                button,
-                NintendoSwitch::DPAD_NONE,
-                {0, 0},
-                joystick
-            );
-            break;
-        default:;
-        }
-    }
     virtual void issue_mash_button(
         Cancellable* cancellable,
         NintendoSwitch::Button button, Milliseconds duration,
@@ -234,6 +189,31 @@ public:
     }
 
 protected:
+    virtual void issue_joystick(
+        Cancellable* cancellable,
+        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
+        const JoystickPosition& position
+    ) override{
+        NintendoSwitch::ControllerWithScheduler::issue_left_joystick(cancellable, delay, hold, cooldown, position);
+    }
+    virtual void issue_full_controller_state(
+        Cancellable* cancellable,
+        bool enable_logging,
+        Milliseconds duration,
+        NintendoSwitch::Button button,
+        const JoystickPosition& joystick
+    ) override{
+        NintendoSwitch::ControllerWithScheduler::issue_full_controller_state(
+            cancellable,
+            enable_logging,
+            duration,
+            button,
+            NintendoSwitch::DPAD_NONE,
+            joystick,
+            {0, 0}
+        );
+    }
+
     //  Report 0x07's button bytes, MSB -> LSB per byte:
     //
     //      byte0: Lstickclick Minus ZL L | Up Left Right Down
@@ -306,6 +286,31 @@ public:
     }
 
 protected:
+    virtual void issue_joystick(
+        Cancellable* cancellable,
+        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
+        const JoystickPosition& position
+    ) override{
+        NintendoSwitch::ControllerWithScheduler::issue_right_joystick(cancellable, delay, hold, cooldown, position);
+    }
+    virtual void issue_full_controller_state(
+        Cancellable* cancellable,
+        bool enable_logging,
+        Milliseconds duration,
+        NintendoSwitch::Button button,
+        const JoystickPosition& joystick
+    ) override{
+        NintendoSwitch::ControllerWithScheduler::issue_full_controller_state(
+            cancellable,
+            enable_logging,
+            duration,
+            button,
+            NintendoSwitch::DPAD_NONE,
+            {0, 0},
+            joystick
+        );
+    }
+
     //  Report 0x08 mirrors 0x07 with the right-side buttons.
     virtual void populate_report(
         NintendoSwitch::SwitchControllerState& controller_state,

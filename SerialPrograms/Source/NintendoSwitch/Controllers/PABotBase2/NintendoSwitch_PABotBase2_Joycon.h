@@ -22,6 +22,7 @@ class PABotBase2_JoyCon :
     public JoyconType,
     public PABotBase2_OemController
 {
+protected:
     static constexpr double JOYSTICK_MIN_THRESHOLD = 1874. / 2048.; //  1874
     static constexpr double JOYSTICK_MAX_THRESHOLD = 260. / 2048.;  //  260
 
@@ -108,22 +109,8 @@ public:
         button &= m_valid_buttons;
         ControllerWithScheduler::issue_buttons(cancellable, delay, hold, cooldown, button);
     }
-    virtual void issue_joystick(
-        Cancellable* cancellable,
-        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
-        const JoystickPosition& position
-    ) override{
-        switch (this->controller_class()){
-        case ControllerClass::NintendoSwitch_LeftJoycon:
-            ControllerWithScheduler::issue_left_joystick(cancellable, delay, hold, cooldown, position);
-            break;
-        case ControllerClass::NintendoSwitch_RightJoycon:
-            ControllerWithScheduler::issue_right_joystick(cancellable, delay, hold, cooldown, position);
-            break;
-        default:
-            throw InternalProgramError(&m_logger, PA_CURRENT_FUNCTION, "Invalid joycon type.");
-        }
-    }
+    //  The side-specific commands (issue_joystick, issue_full_controller_state
+    //  and execute_state) are implemented by the left/right child classes.
 
     virtual void issue_gyro_accel_x(
         Cancellable* cancellable,
@@ -168,41 +155,6 @@ public:
         ControllerWithScheduler::issue_gyro_rotate_z(cancellable, delay, hold, cooldown, value);
     }
 
-    virtual void issue_full_controller_state(
-        Cancellable* cancellable,
-        bool enable_logging,
-        Milliseconds duration,
-        Button button,
-        const JoystickPosition& joystick
-    ) override{
-        button &= m_valid_buttons;
-        switch (this->controller_class()){
-        case ControllerClass::NintendoSwitch_LeftJoycon:
-            ControllerWithScheduler::issue_full_controller_state(
-                cancellable,
-                enable_logging,
-                duration,
-                button,
-                DPAD_NONE,
-                joystick,
-                {0, 0}
-            );
-            break;
-        case ControllerClass::NintendoSwitch_RightJoycon:
-            ControllerWithScheduler::issue_full_controller_state(
-                cancellable,
-                enable_logging,
-                duration,
-                button,
-                DPAD_NONE,
-                {0, 0},
-                joystick
-            );
-            break;
-        default:;
-        }
-    }
-
 
 public:
     //  High speed RPCs.
@@ -220,10 +172,62 @@ public:
 
 
 protected:
-    void execute_state_left_joycon(
+    const ControllerType m_controller_type;
+    Button m_valid_buttons;
+};
+
+
+
+class PABotBase2_LeftJoycon final : public PABotBase2_JoyCon<LeftJoycon>{
+public:
+    PABotBase2_LeftJoycon(
+        Logger& logger,
+        PABotBase2::Connection& connection,
+        ControllerType controller_type
+    )
+        : PABotBase2_JoyCon<LeftJoycon>(
+            logger,
+            connection,
+            ControllerClass::NintendoSwitch_LeftJoycon,
+            controller_type,
+            [this](double magnitude){ on_rumble(magnitude); }
+        )
+    {
+        m_valid_buttons = VALID_LEFT_JOYCON_BUTTONS;
+    }
+    ~PABotBase2_LeftJoycon(){
+        PABotBase2_OemController::stop();
+    }
+
+protected:
+    virtual void issue_joystick(
+        Cancellable* cancellable,
+        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
+        const JoystickPosition& position
+    ) override{
+        ControllerWithScheduler::issue_left_joystick(cancellable, delay, hold, cooldown, position);
+    }
+    virtual void issue_full_controller_state(
+        Cancellable* cancellable,
+        bool enable_logging,
+        Milliseconds duration,
+        Button button,
+        const JoystickPosition& joystick
+    ) override{
+        ControllerWithScheduler::issue_full_controller_state(
+            cancellable,
+            enable_logging,
+            duration,
+            button & m_valid_buttons,
+            DPAD_NONE,
+            joystick,
+            {0, 0}
+        );
+    }
+    virtual void execute_state(
         Cancellable* cancellable,
         const SuperscalarScheduler::ScheduleEntry& entry
-    ){
+    ) override{
         SwitchControllerState controller_state;
         for (auto& item : entry.state){
             static_cast<const SwitchCommand&>(*item).apply(controller_state);
@@ -269,10 +273,57 @@ protected:
             issue_report(cancellable, entry.duration, buttons, gyro);
         }
     }
-    void execute_state_right_joycon(
+};
+class PABotBase2_RightJoycon final : public PABotBase2_JoyCon<RightJoycon>{
+public:
+    PABotBase2_RightJoycon(
+        Logger& logger,
+        PABotBase2::Connection& connection,
+        ControllerType controller_type
+    )
+        : PABotBase2_JoyCon<RightJoycon>(
+            logger,
+            connection,
+            ControllerClass::NintendoSwitch_RightJoycon,
+            controller_type,
+            [this](double magnitude){ on_rumble(magnitude); }
+        )
+    {
+        m_valid_buttons = VALID_RIGHT_JOYCON_BUTTONS;
+    }
+    ~PABotBase2_RightJoycon(){
+        PABotBase2_OemController::stop();
+    }
+
+protected:
+    virtual void issue_joystick(
+        Cancellable* cancellable,
+        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
+        const JoystickPosition& position
+    ) override{
+        ControllerWithScheduler::issue_right_joystick(cancellable, delay, hold, cooldown, position);
+    }
+    virtual void issue_full_controller_state(
+        Cancellable* cancellable,
+        bool enable_logging,
+        Milliseconds duration,
+        Button button,
+        const JoystickPosition& joystick
+    ) override{
+        ControllerWithScheduler::issue_full_controller_state(
+            cancellable,
+            enable_logging,
+            duration,
+            button & m_valid_buttons,
+            DPAD_NONE,
+            {0, 0},
+            joystick
+        );
+    }
+    virtual void execute_state(
         Cancellable* cancellable,
         const SuperscalarScheduler::ScheduleEntry& entry
-    ){
+    ) override{
         SwitchControllerState controller_state;
         for (auto& item : entry.state){
             static_cast<const SwitchCommand&>(*item).apply(controller_state);
@@ -301,12 +352,6 @@ protected:
         buttons.right_joystick[1] = (uint8_t)(wx >> 8 | wy << 4);
         buttons.right_joystick[2] = (uint8_t)(wy >> 4);
 
-#if 0
-        cout << (int)controller_state.right_stick_x << " - "
-             << (int)controller_state.right_stick_y << ": "
-             << std::chrono::duration_cast<Milliseconds>(entry.duration).count() << endl;
-#endif
-
         OemController_State0x30_Gyro gyro{};
         bool gyro_active = populate_report_gyro(gyro, controller_state);
 
@@ -315,69 +360,6 @@ protected:
         }else{
             issue_report(cancellable, entry.duration, buttons, gyro);
         }
-    }
-    virtual void execute_state(
-        Cancellable* cancellable,
-        const SuperscalarScheduler::ScheduleEntry& entry
-    ) override{
-        switch (this->controller_class()){
-        case ControllerClass::NintendoSwitch_LeftJoycon:
-            execute_state_left_joycon(cancellable, entry);
-            break;
-        case ControllerClass::NintendoSwitch_RightJoycon:
-            execute_state_right_joycon(cancellable, entry);
-            break;
-        default:
-            throw InternalProgramError(&m_logger, PA_CURRENT_FUNCTION, "Invalid joycon type.");
-        }
-    }
-
-    const ControllerType m_controller_type;
-    Button m_valid_buttons;
-};
-
-
-
-class PABotBase2_LeftJoycon final : public PABotBase2_JoyCon<LeftJoycon>{
-public:
-    PABotBase2_LeftJoycon(
-        Logger& logger,
-        PABotBase2::Connection& connection,
-        ControllerType controller_type
-    )
-        : PABotBase2_JoyCon<LeftJoycon>(
-            logger,
-            connection,
-            ControllerClass::NintendoSwitch_LeftJoycon,
-            controller_type,
-            [this](double magnitude){ on_rumble(magnitude); }
-        )
-    {
-        m_valid_buttons = VALID_LEFT_JOYCON_BUTTONS;
-    }
-    ~PABotBase2_LeftJoycon(){
-        PABotBase2_OemController::stop();
-    }
-};
-class PABotBase2_RightJoycon final : public PABotBase2_JoyCon<RightJoycon>{
-public:
-    PABotBase2_RightJoycon(
-        Logger& logger,
-        PABotBase2::Connection& connection,
-        ControllerType controller_type
-    )
-        : PABotBase2_JoyCon<RightJoycon>(
-            logger,
-            connection,
-            ControllerClass::NintendoSwitch_RightJoycon,
-            controller_type,
-            [this](double magnitude){ on_rumble(magnitude); }
-        )
-    {
-        m_valid_buttons = VALID_RIGHT_JOYCON_BUTTONS;
-    }
-    ~PABotBase2_RightJoycon(){
-        PABotBase2_OemController::stop();
     }
 };
 
