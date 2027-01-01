@@ -10,6 +10,7 @@
 #include "Inference/PokemonChampions_BattleTextReader.h"
 #include "Inference/PokemonChampions_BattleTracker.h"
 #include "Inference/PokemonChampions_FieldEffectReader.h"
+#include "Inference/PokemonChampions_MatchWatcher.h"
 #include "Inference/PokemonChampions_RequiredSwitchDetector.h"
 #include "Inference/PokemonChampions_TeamPreviewReader.h"
 #include "PokemonChampions_Tests.h"
@@ -26,6 +27,7 @@ void add_tests(UnitTestDatabase& database){
     add_tests_BattleTextReader(database);
     add_tests_BattleTracker(database);
     add_tests_FieldEffectReader(database);
+    add_tests_MatchWatcher(database);
     add_tests_RequiredSwitchDetector(database);
     add_tests_TeamPreviewReader(database);
 }
