@@ -12,6 +12,7 @@
 #include "Common/Cpp/EventRateTracker.h"
 #include "Common/Cpp/Concurrency/SpinLock.h"
 #include "Common/Cpp/Concurrency/Watchdog.h"
+#include "Common/Cpp/Concurrency/AsyncTask.h"
 #include "VideoSourceOption.h"
 #include "VideoSource.h"
 
@@ -215,6 +216,16 @@ private:
         size_t fps;
     };
     void run_commands();
+    //  Self-chaining task that drains m_queued_commands. Dispatched by
+    //  enqueue_command() when no task is active; it keeps draining until the
+    //  queue is empty and then exits, so it does not hog a pool thread.
+    void command_task();
+    //  Enqueue a command and start the command task if one is not already
+    //  running. The enqueue and the active-flag check happen together under
+    //  m_queue_lock, and the task re-checks the queue after clearing the flag,
+    //  so a command can never be stranded between "task decided to exit" and
+    //  "enqueue decided not to dispatch".
+    void enqueue_command(Command command);
 
     void internal_reset();
     void internal_set_source(
@@ -253,6 +264,13 @@ private:
     //  This is needed to prevent re-entrant calls from event processing.
     SpinLock m_queue_lock;
     std::deque<Command> m_queued_commands;
+
+    //  Command-task lifecycle. m_command_task_active means "a command task is
+    //  running" and is read/written under m_queue_lock (see enqueue_command /
+    //  command_task). m_command_task is the dispatch handle; the destructor
+    //  waits on it so the task (which captures `this`) never outlives us.
+    bool m_command_task_active = false;
+    AsyncTask m_command_task;
 
     ListenerSet<StateListener> m_state_listeners;
     ListenerSet<VideoFrameListener> m_frame_listeners;
