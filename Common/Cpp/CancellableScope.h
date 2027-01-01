@@ -75,6 +75,9 @@ public:
     //  If object has been cancelled with an exception, rethrow the exception.
     bool throw_if_cancelled_with_exception() const;
 
+    //  Mark this object as cancelled, save the reason and call the cancel listeners.
+    //  This doesn't stop a running thread by itself. The thread stops when it calls
+    //  `throw_if_cancelled()`, which throws the reason.
     //  Returns true if it was already cancelled.
     virtual bool cancel(std::exception_ptr reason) noexcept;
 
@@ -122,10 +125,24 @@ class CancellableScope : public Cancellable{
 public:
     virtual ~CancellableScope() override;
 
+    //  Cancel this scope and everything attached to it, e.g. its child scopes.
+    //  This function itself does not wait for anything to end. But if a thread is
+    //  inside one of the wait functions below, that wait function stops waiting and
+    //  throws the reason on that thread. Code that is not waiting keeps running
+    //  until it calls a wait function or `throw_if_cancelled()`.
+    //
+    //  This function returns true if it was already cancelled. Returns false
+    //  otherwise.
     virtual bool cancel(std::exception_ptr exception = nullptr) noexcept override;
 
+    //  Wait for the given time or until this scope is cancelled.
+    //  If this scope is cancelled before or during the wait, this function throws the reason.
     void wait_for(std::chrono::milliseconds duration);
+    //  Wait until the given time or until this scope is cancelled.
+    //  If this scope is cancelled before or during the wait, this function throws the reason.
     void wait_until(WallClock stop);
+    //  Wait until this scope is cancelled.
+    //  If this scope is cancelled before or during the wait, this function throws the reason.
     void wait_until_cancel();
 
 protected:

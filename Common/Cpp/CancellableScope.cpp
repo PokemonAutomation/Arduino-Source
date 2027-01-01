@@ -143,11 +143,13 @@ CancellableScope::~CancellableScope(){
     detach();
 }
 bool CancellableScope::cancel(std::exception_ptr exception) noexcept{
+    //  Mark this scope as cancelled. If it already was, there is nothing left to do.
     if (Cancellable::cancel(exception)){
         return true;
     }
     Data& data(*m_impl);
     std::lock_guard lg(data.lock);
+    //  Cancel everything attached to this scope. Child scopes do the same with theirs.
     for (Cancellable* child : data.children){
 //        cout << "Canceling: " << child << endl;
 //        cout << "Canceling: " << child->name() << endl;
@@ -156,6 +158,7 @@ bool CancellableScope::cancel(std::exception_ptr exception) noexcept{
     }
 //    cout << "Done Canceling" << endl;
     data.children.clear();
+    //  Wake the threads that wait on this scope, e.g. in `wait_for()`.
     data.cv.notify_all();
     return false;
 }
