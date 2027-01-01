@@ -82,7 +82,7 @@ private:
 
         while (true)
         {
-            std::unique_lock<std::mutex> lg(m_lock);
+            std::unique_lock<Mutex> lg(m_lock);
             if (m_stopping)
             {
                 return;

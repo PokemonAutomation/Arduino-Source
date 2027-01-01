@@ -12,6 +12,8 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include "CommonFramework/Tools/GlobalThreadPools.h"
+#include "Concurrency/AsyncTask.h"
 #include "Concurrency/Mutex.h"
 #include "TestRunners/UnitTestDatabase.h"
 #include "ListenerSet.h"
@@ -255,7 +257,10 @@ class Test_ListenerSet_TryRemove : public UnitTest{
 public:
     Test_ListenerSet_TryRemove()
         : UnitTest("Common::ListenerSet - try_remove()")
-    {}
+    {
+        //  The test body dispatches one background task onto the global pool.
+        m_threads = 2;
+    }
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         Checker c;
@@ -296,7 +301,7 @@ public:
         BlockingListener b;
         ListenerSet<BlockingListener> set2(true);
         set2.add(b);
-        std::thread runner([&]{
+        AsyncTask runner = GlobalThreadPools::unlimited_normal().dispatch_now_blocking([&]{
             set2.run_method(&BlockingListener::ping);
         });
         while (!b.entered.load(std::memory_order_acquire)){
@@ -312,7 +317,7 @@ public:
         );
 
         b.release.store(true, std::memory_order_release);
-        runner.join();
+        runner.wait_and_rethrow_exceptions();
         c.expect(
             set2.try_remove(b),
             "try_remove() after the callback finished should return true"
@@ -337,7 +342,10 @@ class Test_ListenerSet_RemoveRunningListener : public UnitTest{
 public:
     Test_ListenerSet_RemoveRunningListener()
         : UnitTest("Common::ListenerSet - remove() of a running listener")
-    {}
+    {
+        //  The test body dispatches two background tasks onto the global pool.
+        m_threads = 3;
+    }
 
     virtual UnitTestResult run(Logger& logger, CancellableScope& scope) const override{
         Checker c;
@@ -345,7 +353,7 @@ public:
         ListenerSet<BlockingListener> set(true);
         set.add(b);
 
-        std::thread runner([&]{
+        AsyncTask runner = GlobalThreadPools::unlimited_normal().dispatch_now_blocking([&]{
             set.run_method(&BlockingListener::ping);
         });
         while (!b.entered.load(std::memory_order_acquire)){
@@ -353,7 +361,7 @@ public:
         }
 
         //  remove() must block until the running callback finishes.
-        std::thread remover([&]{
+        AsyncTask remover = GlobalThreadPools::unlimited_normal().dispatch_now_blocking([&]{
             set.remove(b);
         });
 
@@ -369,8 +377,8 @@ public:
         );
 
         b.release.store(true, std::memory_order_release);
-        runner.join();
-        remover.join();
+        runner.wait_and_rethrow_exceptions();
+        remover.wait_and_rethrow_exceptions();
 
         //  remove() can only acquire the node's lock after the callback
         //  released it, and "finished" is stored inside the callback,
@@ -535,9 +543,13 @@ public:
                 i++;
             }
         };
-        std::vector<std::thread> workers;
+        std::vector<AsyncTask> workers;
         for (int id = 0; id < WORKER_COUNT; id++){
-            workers.emplace_back(worker, id);
+            workers.emplace_back(
+                GlobalThreadPools::unlimited_normal().dispatch_now_blocking([&, id]{
+                    worker(id);
+                })
+            );
         }
         for (int i = 0; i < RUN_ITERATIONS; i++){
             set.run_on_all([&](TestListener& l){
@@ -546,8 +558,8 @@ public:
             });
         }
         stop.store(true, std::memory_order_relaxed);
-        for (auto& w : workers){
-            w.join();
+        for (AsyncTask& w : workers){
+            w.wait_and_rethrow_exceptions();
         }
         for (auto& item : storage){
             set.remove(item.second);

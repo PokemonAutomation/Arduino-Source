@@ -227,13 +227,15 @@ bool starved_wait_for(Waiter& waiter, bool& starved, Predicate&& predicate){
 //  While the test runs, this class ticks every 100 ms on the steady
 //  clock and records the longest gap between ticks; a gap of many
 //  seconds means the machine was stalled during the test. RAII: the
-//  destructor stops and joins the tick thread on every exit path,
-//  including an exception out of the test body (a leaked joinable
-//  std::thread would terminate the whole test process).
+//  destructor stops and waits for the tick task on every exit path,
+//  including an exception out of the test body.
 class StallWatchdog{
 public:
-    StallWatchdog(){
-        m_thread = std::thread([this]{
+    //  `thread_pool` must be a long-lived pool (the tests already run on
+    //  one, e.g. "GlobalThreadPools::unlimited_normal()"), which spawns a
+    //  fresh worker for the tick loop.
+    explicit StallWatchdog(ThreadPool& thread_pool)
+        : m_task(thread_pool.dispatch_now_blocking([this]{
             using std::chrono::steady_clock;
             auto last = steady_clock::now();
             while (!m_stop.load(std::memory_order_relaxed)){
@@ -244,8 +246,8 @@ public:
                         now - last
                     ).count();
                 if (gap > m_max_gap_seconds){
-                    //  Single writer (this thread); the test thread reads
-                    //  it only after finish() has joined.
+                    //  Single writer (the tick task); the test thread reads
+                    //  it only after finish() has waited for the task.
                     m_max_gap_seconds = gap;
                 }
                 //  A healthy machine ticks within a few milliseconds of
@@ -261,18 +263,18 @@ public:
                 }
                 last = now;
             }
-        });
-    }
+        }))
+    {}
     ~StallWatchdog(){
         finish();
     }
 
-    //  Stops the tick thread and joins it. Idempotent; call it before
+    //  Stops the tick task and waits for it. Idempotent; call it before
     //  reading max_gap_seconds().
     void finish(){
-        if (m_thread.joinable()){
+        if (m_task){
             m_stop.store(true, std::memory_order_relaxed);
-            m_thread.join();
+            m_task.wait_and_ignore_exceptions();
         }
     }
 
@@ -288,7 +290,7 @@ public:
     }
 
 private:
-    std::thread m_thread;
+    AsyncTask m_task;
     std::atomic<bool> m_stop{false};
     double m_max_gap_seconds = 0.0;
     double m_total_stall_seconds = 0.0;
@@ -661,7 +663,7 @@ public:
         //  Catches a mid-test machine stall that the start-of-test probe
         //  above and the timing_unreliable() re-probe on a failed wait
         //  both miss (see "StallWatchdog").
-        StallWatchdog stall_watchdog;
+        StallWatchdog stall_watchdog(this->m_thread_pool);
         RespondingListener server_listener;
         server_listener.echo = false;
         ServerSocket server(this->m_thread_pool);
@@ -940,7 +942,7 @@ public:
         //  deschedules) that the start-of-test probe above and the
         //  timing_unreliable() re-probes on a failed wait both miss: the
         //  send/close timings asserted below are wall-clock.
-        StallWatchdog stall_watchdog;
+        StallWatchdog stall_watchdog(m_thread_pool);
 
         //  Blocks the client's event thread for 6 s on the first data,
         //  and flags it when the block starts.
