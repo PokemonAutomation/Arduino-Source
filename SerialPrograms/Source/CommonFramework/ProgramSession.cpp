@@ -7,6 +7,7 @@
 #include <future>
 #include "Common/Cpp/Exceptions.h"
 #include "Common/Cpp/PanicDump.h"
+#include "Common/Cpp/ScopeExit.h"
 #include "Common/Cpp/Logging/GlobalLogger.h"
 #include "CommonFramework/GlobalSettingsPanel.h"
 #include "CommonFramework/Logging/Logger.h"
@@ -41,6 +42,12 @@ ProgramSession::RunningProgramScope::RunningProgramScope(ProgramSession& session
         );
     }
     session.m_scope = &m_scope;
+
+    //  If someone stopped the program while there was no scope to cancel yet,
+    //  cancel it now.
+    if (session.current_state() == ProgramState::STOPPING){
+        m_scope.cancel(std::make_exception_ptr(ProgramCancelledException()));
+    }
 }
 ProgramSession::RunningProgramScope::~RunningProgramScope(){
     {
@@ -112,6 +119,11 @@ WallClock ProgramSession::last_state_change() const{
 void ProgramSession::cancel_and_wait_for_finish(){
     {
         std::lock_guard<Mutex> lg(m_lock);
+        //  If the program is still starting, there is no scope to cancel yet.
+        //  set state to STOPPING to tell the `RunningProgramScope` to cancel.
+        if (current_state() == ProgramState::RUNNING){
+            set_state(ProgramState::STOPPING);
+        }
         if (m_scope != nullptr){
             m_scope->cancel(std::make_exception_ptr(ProgramCancelledException()));
         }
@@ -324,6 +336,19 @@ void ProgramSession::run_program(){
     //  Keep the computer awake during the run, if the user's settings say so.
     SleepSuppressScope sleep_scope(GlobalSettings::instance().SLEEP_SUPPRESS->PROGRAM_RUNNING);
 
+    //  However this function ends, set the state to STOPPED. Otherwise the program
+    //  can't be started again.
+    //  This must be the last thing that takes the lock: once the state is STOPPED,
+    //  `start_program()` can hold the lock while it waits for this thread to end.
+    //  It also comes after the stats are on disk, so an immediate restart cannot
+    //  load historical stats before the save finishes.
+    //  Take the lock, because `start_program()` and `stop_program()` check the
+    //  state and then act on it under the lock.
+    ScopeExit set_stopped([this]{
+        std::lock_guard<Mutex> lg(m_lock);
+        set_state(ProgramState::STOPPED);
+    });
+
     {
         std::lock_guard<Mutex> lg(m_lock);
         if (current_state() != ProgramState::RUNNING){
@@ -491,16 +516,6 @@ void ProgramSession::run_program(){
     }
 
     save_stats_to_file(std::move(stats_snapshot));
-
-    {
-        std::lock_guard<Mutex> lg(m_lock);
-
-        //  Publish STOPPED only after the stats are on disk, so an immediate
-        //  restart cannot load historical stats before the save finishes.
-        //  Must stay under the lock: the state machine in start/stop_program()
-        //  does check-then-act on m_state under it.
-        set_state(ProgramState::STOPPED);
-    }
 }
 
 
@@ -581,6 +596,10 @@ bool ProgramSession::download_prereqs(CancellableScope& scope){
         //  ProgramMissingResourceTracker is responsible for calling report_error() if
         //  the download fails, or if exceptions are thrown within the download.
         ProgramMissingResourceTracker missing_resource_tracker(scope, download_promise, *this);
+
+        if (scope.cancelled()){
+            return false;
+        }
 
         GlobalResourceDownloadManager& global_download_manager = GlobalResourceDownloadManager::instance();
         for (const std::string& resource_slug : missing_resources){
