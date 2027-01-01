@@ -1861,6 +1861,8 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleFormatReader.h
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleHudReader.cpp
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleHudReader.h
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleTextParser.cpp
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleTextParser.h
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_RequiredSwitchDetector.cpp
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_RequiredSwitchDetector.h
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_SpriteMatcher.cpp
