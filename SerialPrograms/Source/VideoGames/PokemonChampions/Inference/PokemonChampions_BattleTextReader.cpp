@@ -10,11 +10,13 @@
 #include <cstdlib>
 #include <vector>
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
+#include "CommonFramework/ImageTools/ImageStats.h"
 #include "CommonFramework/ImageTypes/BinaryImage.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 #include "CommonFramework/Logging/Logger.h"
 #include "CommonTools/Images/BinaryImage_FilterRgb32.h"
+#include "CommonTools/Images/ImageFilter.h"
 #include "CommonTools/OCR/OCR_Routines.h"
 #include "Tests/ImageUnitTest.h"
 #include "PokemonChampions_BattleTextReader.h"
@@ -28,7 +30,7 @@ namespace{
 
 //  How to tell the text from what is behind it. A text box has two lines.
 struct TextLayout{
-    //  The text starts at most this far from the left edge of the box. Relative to the width of the box.
+    //  The text starts at most this far from the edge that it is aligned to. Relative to the width of the box.
     double max_margin;
     //  Anything this far from the last letter isn't a part of the text. The widest space is the Japanese
     //  one, which is as wide as a letter. Relative to the width of the box.
@@ -41,6 +43,31 @@ constexpr TextLayout MESSAGE_LAYOUT{
     .max_gap = 0.0539,
     .min_white = 0.0007,
 };
+constexpr TextLayout POPUP_LAYOUT{
+    .max_margin = 0.0462,
+    .max_gap = 0.1025,
+    .min_white = 0.00148,
+};
+
+//  The text is between these, even with accents. The edges of the plate are more transparent.
+//  Relative to the height of the box.
+constexpr double POPUP_TEXT_TOP = 0.1167;
+constexpr double POPUP_TEXT_BOTTOM = 0.9167;
+
+//  The text of a popup is on a dark blue plate that lets a bit of the background through. This is the part
+//  of it that isn't too transparent. Relative to the box of the popup.
+const ImageFloatBox OWN_PLATE_BOX(0, POPUP_TEXT_TOP, 0.635, POPUP_TEXT_BOTTOM - POPUP_TEXT_TOP);
+const ImageFloatBox OPPONENT_PLATE_BOX(0.365, POPUP_TEXT_TOP, 0.635, POPUP_TEXT_BOTTOM - POPUP_TEXT_TOP);
+//  Pixels with at least this much red, green and blue are letters, or their smooth edges. They don't count
+//  for the color of the plate, which is about 112 on a white background.
+constexpr uint32_t MIN_PLATE_LETTER_COLOR = 0xff828282;
+//  How much of the plate can be letters. It is up to 0.12 in English.
+constexpr double MAX_PLATE_LETTERS = 0.25;
+constexpr double MAX_PLATE_BRIGHTNESS = 120;
+//  Your team on the team preview screen is 215.
+constexpr double MAX_PLATE_BLUE = 150;
+//  Up to 72 if something bright is behind the plate.
+constexpr double MAX_PLATE_STDDEV = 90;
 
 //  Each column of a line has a few pixels of text at most. A bright background has more.
 constexpr double MAX_TEXT_DENSITY = 0.25;
@@ -60,11 +87,17 @@ constexpr double LETTER_PADDING = 0.13;
 constexpr double MAX_FIRST_LINE_ERROR = 0.10;
 
 
+BattleSide popup_side(BattlePopupSlot slot){
+    return slot == BattlePopupSlot::OWN_TOP || slot == BattlePopupSlot::OWN_BOTTOM
+        ? BattleSide::OWN
+        : BattleSide::OPPONENT;
+}
+
 //  Find where the text is on a line of `matrix`, the white pixels of a text box. The width is 0 if there
-//  is none.
+//  is none. `from_right`: the text is aligned to the right edge.
 ImagePixelBox find_text_line(
     const PackedBinaryMatrix& matrix, size_t line,
-    const TextLayout& layout
+    const TextLayout& layout, bool from_right = false
 ){
     const size_t line_height = matrix.height() / 2;
     const size_t top = line * line_height;
@@ -73,11 +106,12 @@ ImagePixelBox find_text_line(
     const double max_gap = layout.max_gap * matrix.width();
     const double min_pixels = layout.min_white * matrix.width() * line_height;
 
-    //  The columns of the text.
+    //  Distances from the edge that the text is aligned to.
     size_t start = 0;
     size_t end = 0;
     size_t pixels = 0;
-    for (size_t x = 0; x < matrix.width(); x++){
+    for (size_t c = 0; c < matrix.width(); c++){
+        const size_t x = from_right ? matrix.width() - 1 - c : c;
         size_t column = 0;
         for (size_t y = top; y < bottom; y++){
             column += matrix.get(x, y);
@@ -86,21 +120,23 @@ ImagePixelBox find_text_line(
             continue;
         }
         if (pixels == 0){
-            if (x > max_margin){
+            if (c > max_margin){
                 break;
             }
-            start = x;
-        }else if (x - end > max_gap){
+            start = c;
+        }else if (c - end > max_gap){
             break;
         }
-        end = x + 1;
+        end = c + 1;
         pixels += column;
     }
 
     if (pixels < min_pixels || pixels > MAX_TEXT_DENSITY * (end - start) * line_height){
         return ImagePixelBox(0, top, 0, bottom);
     }
-    return ImagePixelBox(start, top, end, bottom);
+    return from_right
+        ? ImagePixelBox(matrix.width() - end, top, matrix.width() - start, bottom)
+        : ImagePixelBox(start, top, end, bottom);
 }
 
 struct BattleText{
@@ -111,6 +147,12 @@ struct BattleText{
 
 ImageFloatBox message_box(){
     return ImageFloatBox(0.1594, 0.7278, 0.68125, 0.1204);
+}
+//  The text of the popup, without the icon next to it.
+ImageFloatBox popup_box(BattlePopupSlot slot){
+    const bool own = popup_side(slot) == BattleSide::OWN;
+    const bool top = slot == BattlePopupSlot::OWN_TOP || slot == BattlePopupSlot::OPPONENT_TOP;
+    return ImageFloatBox(own ? 0.08125 : 0.6875, top ? 0.35 : 0.4833, 0.23125, 0.1111);
 }
 
 BattleText find_message(const ImageViewRGB32& screen){
@@ -136,10 +178,56 @@ BattleText find_message(const ImageViewRGB32& screen){
     return text;
 }
 
+//  There are always two lines, or none if there is no popup.
+BattleText find_popup(const ImageViewRGB32& screen, BattlePopupSlot slot){
+    const bool own = popup_side(slot) == BattleSide::OWN;
+    BattleText text;
+    text.image = extract_box_reference(screen, popup_box(slot)).copy();
+
+    const ImageViewRGB32 plate_image = extract_box_reference(
+        text.image, own ? OWN_PLATE_BOX : OPPONENT_PLATE_BOX
+    );
+    //  image_stats() ignores transparent pixels.
+    const ImageStats plate = image_stats(filter_rgb32_range(
+        plate_image, MIN_PLATE_LETTER_COLOR, 0xffffffff, Color(0), true
+    ));
+    const double pixels = (double)(plate_image.width() * plate_image.height());
+    if (plate.count < (1 - MAX_PLATE_LETTERS) * pixels ||
+        plate.average.r > MAX_PLATE_BRIGHTNESS ||
+        plate.average.g > MAX_PLATE_BRIGHTNESS ||
+        plate.average.b > MAX_PLATE_BLUE ||
+        plate.stddev.sum() > MAX_PLATE_STDDEV
+    ){
+        return text;
+    }
+
+    text.matrix = compress_rgb32_to_binary_range(text.image, 0xffc0c0c0, 0xffffffff);
+    const size_t text_top = (size_t)std::lround(POPUP_TEXT_TOP * text.matrix.height());
+    const size_t text_bottom = (size_t)std::lround(POPUP_TEXT_BOTTOM * text.matrix.height());
+    for (size_t y = 0; y < text.matrix.height(); y++){
+        if (y >= text_top && y < text_bottom){
+            continue;
+        }
+        for (size_t x = 0; x < text.matrix.width(); x++){
+            text.matrix.set(x, y, false);
+        }
+    }
+    for (size_t line = 0; line < 2; line++){
+        //  Your text starts at the left edge of the box. The opponent's ends at the right edge.
+        const ImagePixelBox box = find_text_line(text.matrix, line, POPUP_LAYOUT, !own);
+        if (box.width() == 0){
+            text.lines.clear();
+            break;
+        }
+        text.lines.emplace_back(box);
+    }
+    return text;
+}
+
 //  The image to give to the OCR for this line: a bit wider than the text, with black instead of what isn't
 //  close to a letter.
-//  What is behind the text can be bright enough to look like a part of it. Then the OCR thinks that the
-//  line is taller than it is, and shrinks the letters until it misses some.
+//  What is behind the text, or next to the plate of a popup, can be bright enough to look like a part of
+//  it. Then the OCR thinks that the line is taller than it is, and shrinks the letters until it misses some.
 ImageRGB32 extract_letters(const BattleText& text, const ImagePixelBox& line){
     const size_t margin = (size_t)std::lround(LETTER_MARGIN * line.height());
     const size_t letter_top = (size_t)std::lround(MIN_LETTER_TOP * line.height());
@@ -198,6 +286,31 @@ std::optional<BattleEvent> read_message(Logger& logger, Language language, const
     return event;
 }
 
+std::optional<BattleEvent> read_popup(
+    Logger& logger, Language language,
+    const BattleText& text, BattlePopupSlot slot
+){
+    if (text.lines.empty()){
+        return std::nullopt;
+    }
+
+    std::array<std::string, 2> lines;
+    for (size_t c = 0; c < lines.size(); c++){
+        lines[c] = OCR::ocr_read(language, white_text_to_black(extract_letters(text, text.lines[c])));
+    }
+
+    const std::optional<BattleEvent> event = BattleTextParser::instance().parse_popup(
+        language, lines[0], lines[1], popup_side(slot)
+    );
+    const std::string str = "Battle popup: \"" + lines[0] + " " + lines[1] + "\" -> ";
+    if (event){
+        logger.log(str + event->to_str());
+    }else{
+        logger.log(str + "Not an Ability or an item.", LogLevel::Warning);
+    }
+    return event;
+}
+
 }
 
 
@@ -234,6 +347,15 @@ std::optional<BattleEvent> read_battle_text(
     }
     return read_message(logger, language, find_message(screen));
 }
+std::optional<BattleEvent> read_battle_popup(
+    Logger& logger, Language language,
+    const ImageViewRGB32& screen, BattlePopupSlot slot
+){
+    if (!screen){
+        return std::nullopt;
+    }
+    return read_popup(logger, language, find_popup(screen, slot), slot);
+}
 
 
 
@@ -263,6 +385,42 @@ private:
 
     const Language m_language;
     const std::string m_expected;
+};
+
+class Test_BattlePopupReader : public ImageUnitTest{
+public:
+    //  `expected`: `BattleEvent::to_str()` of each popup on the screen.
+    Test_BattlePopupReader(const std::string& image, Language language, std::vector<std::string> expected)
+        : ImageUnitTest("PokemonChampions::BattlePopupReader - " + image, {image})
+        , m_language(language)
+        , m_expected(std::move(expected))
+    {
+        m_memory += PADDLE_OCR_SINGLE_LINE_MEMORY_ESTIMATE;
+    }
+
+private:
+    UnitTestResult run_on_images(
+        Logger& logger, CancellableScope&,
+        const std::vector<ImageRGB32>& images
+    ) const override{
+        std::vector<std::string> received;
+        for (BattlePopupSlot slot : ALL_BATTLE_POPUP_SLOTS){
+            if (const std::optional<BattleEvent> event = read_battle_popup(logger, m_language, images[0], slot)){
+                received.emplace_back(event->to_str());
+            }
+        }
+        if (received != m_expected){
+            std::string str;
+            for (const std::string& event : received){
+                str += "\"" + event + "\" ";
+            }
+            return "Received " + str;
+        }
+        return true;
+    }
+
+    const Language m_language;
+    const std::vector<std::string> m_expected;
 };
 
 void add_tests_BattleTextReader(UnitTestDatabase& database){
@@ -302,6 +460,69 @@ void add_tests_BattleTextReader(UnitTestDatabase& database){
     add("TeamPreviewReader/RankedSingles_1.png", Language::English, "");
     //  "Heatran is already selected." is about the menu. Nothing happened in the battle.
     add("Battle/OptionalSwitch_4.png", Language::English, "");
+
+    database.add<Test_BattlePopupReader>(
+        "PokemonChampions/Battle/Popup_English_1.png", Language::English,
+        std::vector<std::string>{"item-used: own heatran, air-balloon"}
+    );
+    database.add<Test_BattlePopupReader>(
+        "PokemonChampions/Battle/Popup_English_2.png", Language::English,
+        std::vector<std::string>{"ability-revealed: opponent ceruledge, weak-armor"}
+    );
+    database.add<Test_BattlePopupReader>(
+        "PokemonChampions/Battle/Popup_English_3.png", Language::English,
+        std::vector<std::string>{"ability-revealed: own ninetales, snow-warning"}
+    );
+    database.add<Test_BattlePopupReader>(
+        "PokemonChampions/Battle/Popup_English_4.png", Language::English,
+        std::vector<std::string>{
+            "ability-revealed: own heatran, synchronize",
+            "ability-revealed: opponent umbreon, flash-fire",
+        }
+    );
+    database.add<Test_BattlePopupReader>(
+        "PokemonChampions/Battle/Doubles_5.png", Language::English,
+        std::vector<std::string>{"item-used: opponent indeedee, rocky-helmet"}
+    );
+    database.add<Test_BattlePopupReader>(
+        "PokemonChampions/Battle/Text_English_12.png", Language::English,
+        std::vector<std::string>{"ability-revealed: opponent greninja, battle-bond"}
+    );
+    database.add<Test_BattlePopupReader>(
+        "PokemonChampions/Battle/Text_English_15.png", Language::English,
+        std::vector<std::string>{"ability-revealed: opponent heatran, water-compaction"}
+    );
+    //  Something bright is behind the plate.
+    database.add<Test_BattlePopupReader>(
+        "PokemonChampions/Battle/Text_English_21.png", Language::English,
+        std::vector<std::string>{"item-used: own farigiraf, sitrus-berry"}
+    );
+    database.add<Test_BattlePopupReader>(
+        "PokemonChampions/Battle/Text_English_22.png", Language::English,
+        std::vector<std::string>{"item-used: own basculegion, focus-sash"}
+    );
+    database.add<Test_BattlePopupReader>(
+        "PokemonChampions/Battle/Text_English_23.png", Language::English,
+        std::vector<std::string>{"item-used: opponent regidrago, life-orb"}
+    );
+
+    //  There is no popup on these.
+    for (const char* image : {
+        "Battle/Doubles_1.png",
+        "Battle/Doubles_7.png",
+        "Battle/Doubles_9.png",
+        "Battle/Singles_1.png",
+        "Battle/Singles_2.png",
+        "Battle/Singles_3.png",
+        "Battle/Text_English_2.png",
+        "Battle/Text_English_3.png",
+        "TeamPreviewReader/RankedDoubles_1.png",
+        "TeamPreviewReader/RankedSingles_1.png",
+    }){
+        database.add<Test_BattlePopupReader>(
+            std::string("PokemonChampions/") + image, Language::English, std::vector<std::string>{}
+        );
+    }
 }
 
 
