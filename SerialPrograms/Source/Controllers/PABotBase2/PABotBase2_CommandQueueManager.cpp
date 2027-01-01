@@ -43,18 +43,18 @@ bool CommandQueueManager::cancel(std::exception_ptr exception) noexcept{
 
 
 void CommandQueueManager::wait_for_all(Cancellable* cancellable){
-    std::unique_lock<Mutex> lg(m_lock);
+    Waiter waiter(*this, cancellable);
     while (!m_pending_commands.empty()){
-        throw_if_cancelled(cancellable);
-        cv_wait(cancellable, lg);
+        waiter.throw_if_cancelled();
+        waiter.wait();
     }
 }
 
 
 void CommandQueueManager::wait_for_command_finish(Cancellable* cancellable, uint8_t id){
-    std::unique_lock<Mutex> lg(m_lock);
+    Waiter waiter(*this, cancellable);
     while (true){
-        throw_if_cancelled(cancellable);
+        waiter.throw_if_cancelled();
 
         //  Command doesn't exist.
         auto iter = m_pending_commands.find(id);
@@ -62,7 +62,7 @@ void CommandQueueManager::wait_for_command_finish(Cancellable* cancellable, uint
             return;
         }
 
-        cv_wait(cancellable, lg);
+        waiter.wait();
     }
 }
 
@@ -149,14 +149,14 @@ CommandQueueManager::CancelResult CommandQueueManager::send_replace_on_next() no
 uint8_t CommandQueueManager::send_command(Cancellable* cancellable, MessageHeader& command){
     {
         bool need_to_wait = false;
-        std::unique_lock<Mutex> lg(m_lock);
+        Waiter waiter(*this, cancellable);
         try_push_pending_specials();
         while (true){
             if (need_to_wait){
-                cv_wait(cancellable, lg);
+                waiter.wait();
             }
             need_to_wait = true;
-            throw_if_cancelled(cancellable);
+            waiter.throw_if_cancelled();
 
             if (m_pending_commands.size() >= m_command_queue_size){
                 continue;
@@ -257,38 +257,54 @@ bool CommandQueueManager::try_push_pending_specials() noexcept{
 }
 
 
-void CommandQueueManager::on_cancellable_cancel(
-    Cancellable& cancellable,
-    std::exception_ptr reason
-){
-    {
-        std::unique_lock<Mutex> lg(m_lock);
+CommandQueueManager::Waiter::Waiter(CommandQueueManager& queue, Cancellable* cancellable)
+    : m_listener(queue)
+    , m_cancellable(cancellable)
+    , m_lock(queue.m_lock)
+{}
+CommandQueueManager::Waiter::~Waiter(){
+    if (m_registered){
+        //  Removal waits for any callback using this listener.
+        if (m_lock.owns_lock()){
+            m_lock.unlock();
+        }
+        m_cancellable->remove_cancel_listener(m_listener);
     }
-    m_cv.notify_all();
 }
 
+void CommandQueueManager::Waiter::Listener::on_cancellable_cancel(Cancellable&, std::exception_ptr){
+    //  The waiter holds this lock from its cancellation check until wait()
+    //  atomically releases it and starts waiting.
+    {
+        std::lock_guard<Mutex> lg(queue.m_lock);
+    }
+    queue.m_cv.notify_all();
+}
 
-void CommandQueueManager::cv_wait(Cancellable* cancellable, std::unique_lock<Mutex>& lg){
-    if (cancellable == nullptr){
-        m_cv.wait(lg);
+void CommandQueueManager::Waiter::wait(){
+    if (m_cancellable && !m_registered){
+        //  Each operation needs its own listener, even on the same scope.
+        //  Registration can block on a callback that needs the queue lock.
+        m_lock.unlock();
+        m_registered = m_cancellable->try_add_cancel_listener(m_listener);
+        m_lock.lock();
+
+        //  Recheck cancellation and the queue predicate after dropping the
+        //  lock. Only a subsequent call with the listener installed can sleep.
         return;
     }
-
-    cancellable->add_cancel_listener(*this);
-    m_cv.wait(lg);
-
-    //  Unlock to remove. Otherwise, it may deadlock with "on_cancellable_cancel()"
-    //  being called from a listener callback.
-    lg.unlock();
-    cancellable->remove_cancel_listener(*this);
-    lg.lock();
+    m_listener.queue.m_cv.wait(m_lock);
 }
 
-
-void CommandQueueManager::throw_if_cancelled(Cancellable* cancellable){
-    Cancellable::throw_if_cancelled();
-    if (cancellable){
-        cancellable->throw_if_cancelled();
+void CommandQueueManager::Waiter::throw_if_cancelled(){
+    //  Reading the reason takes the lock held during listener dispatch.
+    if (m_listener.queue.cancelled()){
+        m_lock.unlock();
+        m_listener.queue.throw_if_cancelled();
+    }
+    if (m_cancellable && m_cancellable->cancelled()){
+        m_lock.unlock();
+        m_cancellable->throw_if_cancelled();
     }
 }
 

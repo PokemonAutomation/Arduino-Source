@@ -54,6 +54,11 @@ public:
     void add_cancel_listener(CancelListener& listener);
     void remove_cancel_listener(CancelListener& listener) noexcept;
 
+    //  Register a new listener unless already cancelled. Returns false if
+    //  cancelled. May wait for callbacks, so don't hold locks they need.
+    //  As with add_cancel_listener(), registrations are unique by address.
+    [[nodiscard]] bool try_add_cancel_listener(CancelListener& listener);
+
 
 public:
     virtual ~Cancellable();

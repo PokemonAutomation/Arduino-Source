@@ -324,6 +324,8 @@ file(GLOB CORE_LIBRARY_SOURCES
     Source/Controllers/NullController.h
     Source/Controllers/PABotBase2/PABotBase2_CommandQueueManager.cpp
     Source/Controllers/PABotBase2/PABotBase2_CommandQueueManager.h
+    Source/Controllers/PABotBase2/PABotBase2_CommandQueueManager_Tests.cpp
+    Source/Controllers/PABotBase2/PABotBase2_CommandQueueManager_Tests.h
     Source/Controllers/PABotBase2/PABotBase2_Connection.cpp
     Source/Controllers/PABotBase2/PABotBase2_Connection.h
     Source/Controllers/PABotBase2/PABotBase2_DeviceHandle.cpp
