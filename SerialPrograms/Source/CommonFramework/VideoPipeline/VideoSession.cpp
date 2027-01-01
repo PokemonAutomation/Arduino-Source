@@ -47,7 +47,16 @@ bool VideoSession::try_shutdown() noexcept{
         m_video_source->remove_source_frame_listener(*this);
         m_video_source->remove_rendered_frame_listener(*this);
     }
-    return global_watchdog().try_remove(*this);
+    bool success = global_watchdog().try_remove(*this);
+    {
+        WriteSpinLock lg(m_queue_lock, PA_CURRENT_FUNCTION);
+        m_shutting_down = true;
+        m_queued_commands.clear();
+        if (m_command_task_active){
+            success = false;
+        }
+    }
+    return success;
 }
 VideoSession::~VideoSession(){
     //  Wait for any in-flight command task before tearing down: the task
@@ -445,6 +454,9 @@ void VideoSession::enqueue_command(Command command){
     bool dispatch = false;
     {
         WriteSpinLock lg(m_queue_lock, PA_CURRENT_FUNCTION);
+        if (m_shutting_down){
+            return;
+        }
         m_queued_commands.emplace_back(std::move(command));
         if (!m_command_task_active){
             m_command_task_active = true;
