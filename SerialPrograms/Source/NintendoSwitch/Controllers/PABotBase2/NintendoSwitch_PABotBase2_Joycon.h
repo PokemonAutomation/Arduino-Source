@@ -22,6 +22,7 @@ class PABotBase2_JoyCon :
     public JoyconType,
     public PABotBase2_OemController
 {
+protected:
     static constexpr double JOYSTICK_MIN_THRESHOLD = 1874. / 2048.; //  1874
     static constexpr double JOYSTICK_MAX_THRESHOLD = 260. / 2048.;  //  260
 
@@ -171,102 +172,6 @@ public:
 
 
 protected:
-    void execute_state_left_joycon(
-        Cancellable* cancellable,
-        const SuperscalarScheduler::ScheduleEntry& entry
-    ){
-        SwitchControllerState controller_state;
-        for (auto& item : entry.state){
-            static_cast<const SwitchCommand&>(*item).apply(controller_state);
-        }
-
-        OemController_State0x30_Buttons buttons{
-            .button3 = 0,
-            .button4 = 0,
-            .button5 = 0,
-            .left_joystick = {0x00, 0x08, 0x80},
-            .right_joystick = {0x00, 0x08, 0x80},
-            .vibrator = 0x00,
-        };
-
-        populate_report_buttons(buttons, controller_state);
-
-        {
-            SplitDpad dpad = convert_unified_to_split_dpad(controller_state.dpad);
-            buttons.button5 |= (dpad.down  ? 1 : 0) << 0;
-            buttons.button5 |= (dpad.up    ? 1 : 0) << 1;
-            buttons.button5 |= (dpad.right ? 1 : 0) << 2;
-            buttons.button5 |= (dpad.left  ? 1 : 0) << 3;
-        }
-
-        //  Left Stick
-        JoystickPosition left_stick = JoystickTools::map_to_range(
-            JOYSTICK_MIN_THRESHOLD,
-            JOYSTICK_MAX_THRESHOLD,
-            controller_state.left_joystick
-        );
-        uint16_t wx = JoystickTools::linear_float_to_u12(left_stick.x);
-        uint16_t wy = JoystickTools::linear_float_to_u12(left_stick.y);
-        buttons.left_joystick[0] = (uint8_t)wx;
-        buttons.left_joystick[1] = (uint8_t)(wx >> 8 | wy << 4);
-        buttons.left_joystick[2] = (uint8_t)(wy >> 4);
-
-        OemController_State0x30_Gyro gyro{};
-        bool gyro_active = populate_report_gyro(gyro, controller_state);
-
-        if (!gyro_active){
-            issue_report(cancellable, entry.duration, buttons);
-        }else{
-            issue_report(cancellable, entry.duration, buttons, gyro);
-        }
-    }
-    void execute_state_right_joycon(
-        Cancellable* cancellable,
-        const SuperscalarScheduler::ScheduleEntry& entry
-    ){
-        SwitchControllerState controller_state;
-        for (auto& item : entry.state){
-            static_cast<const SwitchCommand&>(*item).apply(controller_state);
-        }
-
-        OemController_State0x30_Buttons buttons{
-            .button3 = 0,
-            .button4 = 0,
-            .button5 = 0,
-            .left_joystick = {0x00, 0x08, 0x80},
-            .right_joystick = {0x00, 0x08, 0x80},
-            .vibrator = 0x00,
-        };
-
-        populate_report_buttons(buttons, controller_state);
-
-        //  Right Stick
-        JoystickPosition right_stick = JoystickTools::map_to_range(
-            JOYSTICK_MIN_THRESHOLD,
-            JOYSTICK_MAX_THRESHOLD,
-            controller_state.right_joystick
-        );
-        uint16_t wx = JoystickTools::linear_float_to_u12(right_stick.x);
-        uint16_t wy = JoystickTools::linear_float_to_u12(right_stick.y);
-        buttons.right_joystick[0] = (uint8_t)wx;
-        buttons.right_joystick[1] = (uint8_t)(wx >> 8 | wy << 4);
-        buttons.right_joystick[2] = (uint8_t)(wy >> 4);
-
-#if 0
-        cout << (int)controller_state.right_stick_x << " - "
-             << (int)controller_state.right_stick_y << ": "
-             << std::chrono::duration_cast<Milliseconds>(entry.duration).count() << endl;
-#endif
-
-        OemController_State0x30_Gyro gyro{};
-        bool gyro_active = populate_report_gyro(gyro, controller_state);
-
-        if (!gyro_active){
-            issue_report(cancellable, entry.duration, buttons);
-        }else{
-            issue_report(cancellable, entry.duration, buttons, gyro);
-        }
-    }
     const ControllerType m_controller_type;
     Button m_valid_buttons;
 };
@@ -323,7 +228,50 @@ protected:
         Cancellable* cancellable,
         const SuperscalarScheduler::ScheduleEntry& entry
     ) override{
-        execute_state_left_joycon(cancellable, entry);
+        SwitchControllerState controller_state;
+        for (auto& item : entry.state){
+            static_cast<const SwitchCommand&>(*item).apply(controller_state);
+        }
+
+        OemController_State0x30_Buttons buttons{
+            .button3 = 0,
+            .button4 = 0,
+            .button5 = 0,
+            .left_joystick = {0x00, 0x08, 0x80},
+            .right_joystick = {0x00, 0x08, 0x80},
+            .vibrator = 0x00,
+        };
+
+        populate_report_buttons(buttons, controller_state);
+
+        {
+            SplitDpad dpad = convert_unified_to_split_dpad(controller_state.dpad);
+            buttons.button5 |= (dpad.down  ? 1 : 0) << 0;
+            buttons.button5 |= (dpad.up    ? 1 : 0) << 1;
+            buttons.button5 |= (dpad.right ? 1 : 0) << 2;
+            buttons.button5 |= (dpad.left  ? 1 : 0) << 3;
+        }
+
+        //  Left Stick
+        JoystickPosition left_stick = JoystickTools::map_to_range(
+            JOYSTICK_MIN_THRESHOLD,
+            JOYSTICK_MAX_THRESHOLD,
+            controller_state.left_joystick
+        );
+        uint16_t wx = JoystickTools::linear_float_to_u12(left_stick.x);
+        uint16_t wy = JoystickTools::linear_float_to_u12(left_stick.y);
+        buttons.left_joystick[0] = (uint8_t)wx;
+        buttons.left_joystick[1] = (uint8_t)(wx >> 8 | wy << 4);
+        buttons.left_joystick[2] = (uint8_t)(wy >> 4);
+
+        OemController_State0x30_Gyro gyro{};
+        bool gyro_active = populate_report_gyro(gyro, controller_state);
+
+        if (!gyro_active){
+            issue_report(cancellable, entry.duration, buttons);
+        }else{
+            issue_report(cancellable, entry.duration, buttons, gyro);
+        }
     }
 };
 class PABotBase2_RightJoycon final : public PABotBase2_JoyCon<RightJoycon>{
@@ -376,7 +324,42 @@ protected:
         Cancellable* cancellable,
         const SuperscalarScheduler::ScheduleEntry& entry
     ) override{
-        execute_state_right_joycon(cancellable, entry);
+        SwitchControllerState controller_state;
+        for (auto& item : entry.state){
+            static_cast<const SwitchCommand&>(*item).apply(controller_state);
+        }
+
+        OemController_State0x30_Buttons buttons{
+            .button3 = 0,
+            .button4 = 0,
+            .button5 = 0,
+            .left_joystick = {0x00, 0x08, 0x80},
+            .right_joystick = {0x00, 0x08, 0x80},
+            .vibrator = 0x00,
+        };
+
+        populate_report_buttons(buttons, controller_state);
+
+        //  Right Stick
+        JoystickPosition right_stick = JoystickTools::map_to_range(
+            JOYSTICK_MIN_THRESHOLD,
+            JOYSTICK_MAX_THRESHOLD,
+            controller_state.right_joystick
+        );
+        uint16_t wx = JoystickTools::linear_float_to_u12(right_stick.x);
+        uint16_t wy = JoystickTools::linear_float_to_u12(right_stick.y);
+        buttons.right_joystick[0] = (uint8_t)wx;
+        buttons.right_joystick[1] = (uint8_t)(wx >> 8 | wy << 4);
+        buttons.right_joystick[2] = (uint8_t)(wy >> 4);
+
+        OemController_State0x30_Gyro gyro{};
+        bool gyro_active = populate_report_gyro(gyro, controller_state);
+
+        if (!gyro_active){
+            issue_report(cancellable, entry.duration, buttons);
+        }else{
+            issue_report(cancellable, entry.duration, buttons, gyro);
+        }
     }
 };
 
