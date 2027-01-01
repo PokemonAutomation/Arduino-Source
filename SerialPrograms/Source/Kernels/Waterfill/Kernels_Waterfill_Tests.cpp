@@ -434,7 +434,7 @@ private:
 
             //  Compare the kept pixels in the bounding box. If their number is the area of the
             //  object, then no pixel is outside of the box.
-            std::unique_ptr<PackedBinaryMatrix_IB> pixels = object.packed_matrix();
+            std::unique_ptr<PackedBinaryMatrix_IB> pixels = object.packed_mask();
             size_t pixel_count = 0;
             for (size_t y = 0; y < pixels->height(); y++){
                 for (size_t x = 0; x < pixels->width(); x++){

@@ -64,8 +64,8 @@ bool is_arrow_pointed_up(
         if (!session->find_object_on_bit(region0, true, 0, 0)){
             return false;
         }
-//        PackedBinaryMatrix matrix0 = region0.packed_matrix();
-//        cout << region0.packed_matrix().dump() << endl;
+//        PackedBinaryMatrix matrix0 = region0.packed_mask();
+//        cout << region0.packed_mask().dump() << endl;
 
         size_t border_count = 0;
         double border_sumsqr = 0;
@@ -127,8 +127,8 @@ bool is_arrow_pointed_up(
 //        cout << inverted.dump_tiles() << endl;
 
 //        cout << region1.mask_on_image.dump() << endl;
-//        cout << region1.packed_matrix().dump() << endl;
-//        cout << region1.packed_matrix().dump_tiles() << endl;
+//        cout << region1.packed_mask().dump() << endl;
+//        cout << region1.packed_mask().dump_tiles() << endl;
 //        cout << region1.width() << " x " << region1.height() << endl;
 
         size_t border_count = 0;
@@ -283,7 +283,7 @@ bool is_arrow(const ImageViewRGB32& image, const WaterfillObject& object){
 
     ImageRGB32 cropped = extract_box_reference(image, object).copy();
 
-    PackedBinaryMatrix matrix = object.packed_matrix();
+    PackedBinaryMatrix matrix = object.packed_mask();
     filter_by_mask(matrix, cropped, Color(0), true);
 
 

@@ -31,7 +31,7 @@ std::pair<PackedBinaryMatrix, size_t> remove_center_pixels(
     const WaterfillObject& object,
     size_t num_pixels_to_remove
 ){
-    PackedBinaryMatrix matrix = object.packed_matrix();
+    PackedBinaryMatrix matrix = object.packed_mask();
     size_t width = matrix.width();
     size_t height = matrix.height();
 //    cout << matrix.dump() << endl;
@@ -183,7 +183,7 @@ bool match_template_by_waterfill_impl(
                 //  Crop the object's bounding box and make the pixels that are not the object's own transparent, so
                 //  the masked RMSD compares the object's shape too.
                 ImageRGB32 object_image = extract_box_reference(image, object).copy();
-                filter_by_mask(object.packed_matrix(), object_image, Color(0), true);
+                filter_by_mask(object.packed_mask(), object_image, Color(0), true);
                 const double rmsd_masked = masked_matcher->rmsd_masked(object_image);
                 matched = rmsd_masked < rmsd_masked_threshold;
                 if (debug_mode){

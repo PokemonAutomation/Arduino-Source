@@ -462,7 +462,7 @@ bool is_square_sparkle(const Kernels::Waterfill::WaterfillObject& object, double
     }
 
     size_t box_area = width * height;
-    const PackedBinaryMatrix matrix = object.packed_matrix();
+    const PackedBinaryMatrix matrix = object.packed_mask();
 
     size_t center_x = (size_t)object.center_of_gravity_x() - object.min_x;
     size_t center_y = (size_t)object.center_of_gravity_y() - object.min_y;
@@ -692,7 +692,7 @@ bool is_line_sparkle(const Kernels::Waterfill::WaterfillObject& object, size_t m
         return false;
     }
 
-    PackedBinaryMatrix matrix = object.packed_matrix();
+    PackedBinaryMatrix matrix = object.packed_mask();
 
     //  Make sure it's actually a line.
 

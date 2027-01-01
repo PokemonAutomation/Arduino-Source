@@ -58,8 +58,10 @@ public:
         return Rectangle<size_t>(min_x, min_y, max_x, max_y);
     }
 
+    //  Return the part of `mask_on_image` inside the enclosing rectangle. The bit (0, 0) of the
+    //  returned mask is the pixel (min_x, min_y) of the image.
     //  Note: `mask_on_image` must be constructed before calling this function.
-    std::unique_ptr<PackedBinaryMatrix_IB> packed_matrix() const{
+    std::unique_ptr<PackedBinaryMatrix_IB> packed_mask() const{
         return mask_on_image->submatrix(min_x, min_y, max_x - min_x, max_y - min_y);
     }
 
@@ -127,7 +129,7 @@ public:
     //  Which pixels belong to this object, as a mask with the size and coordinates of the
     //  image that waterfill ran on. That image can itself be a crop of the full screen.
     //  Null unless the object was found with `keep_mask = true`.
-    //  `packed_matrix()` returns the part of this mask inside the enclosing rectangle.
+    //  `packed_mask()` returns the part of this mask inside the enclosing rectangle.
     std::unique_ptr<SparseBinaryMatrix_IB> mask_on_image;
 };
 

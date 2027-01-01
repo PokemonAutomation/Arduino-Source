@@ -242,7 +242,7 @@ ImageRGB32 PokeballSpriteMatcher::remove_white_border(const ImageViewRGB32& imag
         if (!iter->find_next(object, true)){
             return ret;
         }
-        filter_by_mask(object.packed_matrix(), ret, Color(0xffffffff), false);
+        filter_by_mask(object.packed_mask(), ret, Color(0xffffffff), false);
     }
     {
         auto matrix = compress_rgb32_to_binary_range(ret, 0x00808080, 0xffffffff);
@@ -252,7 +252,7 @@ ImageRGB32 PokeballSpriteMatcher::remove_white_border(const ImageViewRGB32& imag
         if (!iter->find_next(object, true)){
             return ret;
         }
-        filter_by_mask(object.packed_matrix(), ret, Color(0x00000000), false);
+        filter_by_mask(object.packed_mask(), ret, Color(0x00000000), false);
     }
     return ret;
 }

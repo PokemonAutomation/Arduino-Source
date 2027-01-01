@@ -86,7 +86,7 @@ std::vector<ImagePixelBox> merge_overlapping_boxes(std::vector<ImagePixelBox>& b
 
 
 bool detect_sphere(const Kernels::Waterfill::WaterfillObject& object, ImageRGB32* image, size_t offset_x, size_t offset_y){
-    PackedBinaryMatrix matrix = object.packed_matrix();
+    PackedBinaryMatrix matrix = object.packed_mask();
 
     cout << "Object area in detection sphere: " << object.area << endl;
     double threshold = 0.3;

@@ -106,7 +106,7 @@ void WaterfillTemplateMaker::program(ConsoleProgramEnvironment& env, Cancellable
             global_logger_tagged().log("Failed to waterfill inverse.", COLOR_RED);
             return;
         }
-        filter_by_mask(object.packed_matrix(), stripped, Color(0), false);
+        filter_by_mask(object.packed_mask(), stripped, Color(0), false);
     }
     stripped.save("WaterfillTemplateMaker-2-Stripped.png");
 
@@ -140,7 +140,7 @@ void WaterfillTemplateMaker::program(ConsoleProgramEnvironment& env, Cancellable
             global_logger_tagged().log("Failed to waterfill inverse.", COLOR_RED);
             return;
         }
-        filter_by_mask(object.packed_matrix(), filtered, Color(0), false);
+        filter_by_mask(object.packed_mask(), filtered, Color(0), false);
         filtered.save("image-filtered.png");
 //        extract_box_reference(filtered, *largest_object).save("image-filtered.png");
     }
