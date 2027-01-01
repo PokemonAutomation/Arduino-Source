@@ -79,7 +79,7 @@ const ImageMatch::ExactImageMatcher& masked_arrow_matcher(){
             }
         }
         ImageRGB32 masked_arrow = extract_box_reference(arrow_box, arrow).copy();
-        filter_by_mask(arrow.packed_matrix(), masked_arrow, Color(0), true);
+        filter_by_mask(arrow.packed_mask(), masked_arrow, Color(0), true);
         return ImageMatch::ExactImageMatcher(std::move(masked_arrow));
     }();
     return matcher;

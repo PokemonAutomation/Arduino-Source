@@ -208,7 +208,7 @@ std::optional<int> read_hp_number(
 
     ImageRGB32 text(merged.width() + 2 * padding, merged.height() + 2 * padding);
     text.fill(0xffffffff);
-    filter_by_mask(merged.packed_matrix(), text, padding, padding, COLOR_BLACK, false);
+    filter_by_mask(merged.packed_mask(), text, padding, padding, COLOR_BLACK, false);
     const int number = OCR::read_number(logger, text);
     if (number < 0){
         return std::nullopt;

@@ -112,7 +112,7 @@ char read_5S(
     return best_result;
 
 #if 0
-    PackedBinaryMatrix matrix = object.packed_matrix();
+    PackedBinaryMatrix matrix = object.packed_mask();
 
     size_t width = matrix.width();
     size_t height = matrix.height();
@@ -176,7 +176,7 @@ std::vector<WaterfillOCRResult> waterfill_OCR(
         [&](size_t index){
             WaterfillObject& object = ret[index].object;
             ImageRGB32 cropped = extract_box_reference(filtered, object).copy();
-            PackedBinaryMatrix tmp(object.packed_matrix());
+            PackedBinaryMatrix tmp(object.packed_mask());
             filter_by_mask(tmp, cropped, Color(0xffffffff), true);
             ImageRGB32 padded = pad_image(cropped, cropped.width(), 0xffffffff);
             ret[index].ocr = OCR::ocr_read(Language::English, padded);
@@ -189,7 +189,7 @@ std::vector<WaterfillOCRResult> waterfill_OCR(
     for (size_t c = 0; c < ret.size(); c++){
         cout << ret[c].ocr << endl;
         ImageRGB32 cropped = extract_box_reference(filtered, ret[c].object).copy();
-        filter_by_mask(ret[c].object.packed_matrix(), cropped, Color(0xffffffff), true);
+        filter_by_mask(ret[c].object.packed_mask(), cropped, Color(0xffffffff), true);
         ImageRGB32 padded = pad_image(cropped, cropped.width(), 0xffffffff);
         padded.save("letter-" + std::to_string(count) + ".png");
         count++;

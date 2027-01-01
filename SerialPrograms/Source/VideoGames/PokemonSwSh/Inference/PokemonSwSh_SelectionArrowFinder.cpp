@@ -51,12 +51,12 @@ bool is_selection_arrow(const ImageViewRGB32& image, const WaterfillObject& obje
     }
 
     ImageRGB32 cropped = extract_box_reference(image, object).copy();
-    auto packed_matrix = object.packed_matrix();
-    size_t matrix_width = packed_matrix->width();
-    size_t matrix_height = packed_matrix->height();
+    auto packed_mask = object.packed_mask();
+    size_t matrix_width = packed_mask->width();
+    size_t matrix_height = packed_mask->height();
     try{
         filter_by_mask(
-            std::move(packed_matrix),
+            std::move(packed_mask),
             cropped,
             COLOR_WHITE,
             true

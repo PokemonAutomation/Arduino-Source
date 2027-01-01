@@ -160,7 +160,7 @@ std::string read_number_waterfill_no_normalization(
     for (const auto& item : map){
         const WaterfillObject& object = item.second;
         ImageRGB32 cropped = extract_box_reference(filtered, object).copy();
-        PackedBinaryMatrix tmp(object.packed_matrix());
+        PackedBinaryMatrix tmp(object.packed_mask());
         filter_by_mask(tmp, cropped, Color(0xffffffff), true);
 
         //  Tesseract doesn't like numbers that are too big. So scale it down.

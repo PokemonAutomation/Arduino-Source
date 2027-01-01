@@ -386,7 +386,7 @@ ImageRGB32 filter_name_image(const ImageViewRGB32& image){
         auto iter = session->make_iterator(4);
         WaterfillObject object;
         while (iter->find_next(object, true)){
-            auto packed = object.packed_matrix();
+            auto packed = object.packed_mask();
 //            cout << packed->width() << " x " << packed->height() << " : " << object.min_x << " x " << object.min_y << endl;
 
             //  Touches border.

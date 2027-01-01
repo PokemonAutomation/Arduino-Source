@@ -1032,7 +1032,7 @@ close_game_from_home(console, context);
         WaterfillObject object;
         iter->find_next(object, true);
         ImageRGB32 masked = extract_box_reference(cropped, object).copy();
-        filter_by_mask(object.packed_matrix(), masked, Color(0x00000000), false);
+        filter_by_mask(object.packed_mask(), masked, Color(0x00000000), false);
         masked.save("temp.png");
     }
 
