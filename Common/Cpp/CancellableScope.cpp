@@ -8,9 +8,10 @@
 #include <set>
 #include <atomic>
 #include <stdexcept>
-#include <thread>
 #include "Common/Cpp/Concurrency/Mutex.h"
 #include "Common/Cpp/Concurrency/ConditionVariable.h"
+#include "Common/Cpp/Concurrency/AsyncTask.h"
+#include "Common/Cpp/Concurrency/ThreadPool.h"
 #include "Containers/Pimpl.tpp"
 #include "Concurrency/SpinLock.h"
 #include "Exceptions.h"
@@ -322,17 +323,20 @@ public:
 
 
 //
-//  Stress: race "cancel()" against "add_cancel_listener()" from two threads.
-//  The guarantee: every registration either returns true (the listener is
-//  never called) or gets its listener called by the cancel - never both, and
-//  never neither.
+//  Stress: race "cancel()" against "add_cancel_listener()" on two pool
+//  threads. The guarantee: every registration either returns true (the
+//  listener is never called) or gets its listener called by the cancel -
+//  never both, and never neither.
 //
 class Test_Cancellable_AddRacesCancel final : public UnitTest{
+    ThreadPool& m_pool;
+
 public:
     static constexpr int ITERATIONS = 2000;
 
-    Test_Cancellable_AddRacesCancel()
+    Test_Cancellable_AddRacesCancel(ThreadPool& pool)
         : UnitTest("Common::Cancellable - add races cancel")
+        , m_pool(pool)
     {
         m_threads = 2;
     }
@@ -343,14 +347,14 @@ public:
             CancellableHolder<CancellableScope> cancellable;
             TestCancelListener listener;
             std::atomic<bool> added{false};
-            std::thread adder([&]{
+            AsyncTask adder = m_pool.dispatch([&]{
                 added.store(cancellable.add_cancel_listener(listener), std::memory_order_release);
             });
-            std::thread canceller([&]{
+            AsyncTask canceller = m_pool.dispatch([&]{
                 cancellable.cancel();
             });
-            adder.join();
-            canceller.join();
+            adder.wait_and_rethrow_exceptions();
+            canceller.wait_and_rethrow_exceptions();
             bool was_cancelled = added.load(std::memory_order_acquire);
             int calls = listener.calls.load(std::memory_order_acquire);
             if (was_cancelled){
@@ -376,9 +380,9 @@ public:
 
 
 
-void add_tests_CancellableScope(UnitTestDatabase& database){
+void add_tests_CancellableScope(UnitTestDatabase& database, ThreadPool& pool){
     database.add<Test_Cancellable_AddCancelOrdering>();
-    database.add<Test_Cancellable_AddRacesCancel>();
+    database.add<Test_Cancellable_AddRacesCancel>(pool);
 }
 
 

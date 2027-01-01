@@ -88,7 +88,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_BlackBorderDetector(ret);
     add_tests_ExpressionEvaluator(ret);
     add_tests_ListenerSet(ret);
-    add_tests_CancellableScope(ret);
+    add_tests_CancellableScope(ret, GlobalThreadPools::unlimited_normal());
     add_tests_MoveOnlyFunction(ret);
     add_tests_PeriodicRunner(ret);
     add_tests_MemoryPool(ret);

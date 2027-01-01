@@ -35,11 +35,12 @@ namespace std{
 #include "LifetimeSanitizer.h"
 
 class UnitTestDatabase;
+class ThreadPool;
 
 namespace PokemonAutomation{
 
 //  Unit tests.
-void add_tests_CancellableScope(UnitTestDatabase& database);
+void add_tests_CancellableScope(UnitTestDatabase& database, ThreadPool& pool);
 
 
 class CancellableScope;
