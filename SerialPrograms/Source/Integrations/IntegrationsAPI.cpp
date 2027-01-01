@@ -33,33 +33,36 @@ void pai_run_command(DllSafeString& error, const char* commands){
 
 void pai_status(DllSafeString& description){
     std::string str;
-    for (const auto& item : PanelTracker::instance().all_programs()){
-        str += "__**Program " + std::to_string(item.first) + "**__\n";
+    for (const auto& item : PanelTracker::instance().all_panels()){
+        str += item.second.has_program ? "__**Program " : "__**Panel ";
+        str += std::to_string(item.first) + "**__\n";
         str += "* **Name:** " + item.second.name + "\n";
-        str += "* **State:** ";
-        WallClock now = current_time();
-        switch (item.second.state){
-        case ProgramState::NOT_READY:
-            str += "Not Ready";
-            break;
-        case ProgramState::STOPPED:
-            str += "Stopped";
-            break;
-        case ProgramState::RUNNING:
-            str += "Running";
-            str += " (";
-            str += duration_to_string(
-                std::chrono::duration_cast<std::chrono::milliseconds>(now - item.second.last_state_change)
-            );
-            str += ")";
-            break;
-        case ProgramState::STOPPING:
-            str += "Stopping";
-            break;
-        }
-        str += "\n";
-        if (!item.second.stats.empty()){
-            str += "* **Stats:** " + item.second.stats + "\n";
+        if (item.second.has_program){
+            str += "* **State:** ";
+            WallClock now = current_time();
+            switch (item.second.state){
+            case ProgramState::NOT_READY:
+                str += "Not Ready";
+                break;
+            case ProgramState::STOPPED:
+                str += "Stopped";
+                break;
+            case ProgramState::RUNNING:
+                str += "Running";
+                str += " (";
+                str += duration_to_string(
+                    std::chrono::duration_cast<std::chrono::milliseconds>(now - item.second.last_state_change)
+                );
+                str += ")";
+                break;
+            case ProgramState::STOPPING:
+                str += "Stopping";
+                break;
+            }
+            str += "\n";
+            if (!item.second.stats.empty()){
+                str += "* **Stats:** " + item.second.stats + "\n";
+            }
         }
         str += "* **Console ID(s):** ";
         if (item.second.console_ids.empty()){
