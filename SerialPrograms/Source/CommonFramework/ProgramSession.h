@@ -77,16 +77,6 @@ public:
     Logger& logger(){ return m_logger; }
 
 
-    //    - return struct that contains the list of missing resources and boolean upgrade_warning.
-    //    - upgrade_warning: is true if we need to warn the user to upgrade CC.
-    //      i.e. the resource that was/will be downloaded is more updated than what the program is expecting
-    //    - a resource is considered to be missing if its ResourceVersionStatus is OUTDATED or NOT_APPLICABLE.
-    //    - throw OperationFailedException if one of the required_resources isn't found within remote_resource_download_list
-    RequiredResourceResult find_missing_resources();
-
-    bool download_prereqs(CancellableScope& scope);
-
-
 public:
     //  Getters
 
@@ -96,12 +86,6 @@ public:
     std::string historical_stats() const;
     virtual WallClock last_state_change() const final;
 
-    //  Temporary for migration.
-    StatsTracker* current_stats_tracker(){ return m_current_stats.get(); }
-    const StatsTracker* historical_stats_tracker() const{ return m_historical_stats.get(); }
-
-    Mutex& program_lock() const{ return m_lock; }
-
 
 public:
     //  Program Control
@@ -109,12 +93,18 @@ public:
     //  Returns empty string on success. Otherwise returns error string.
     //  Note that these are asynchronous and will return before they are finished.
 
-    std::string start_program();    //  Returns before the program is fully started up.
-    std::string stop_program();     //  Returns before the program is completely stopped.
+    virtual std::string start_program() override final;     //  Returns before the program is fully started up.
+    virtual std::string stop_program() override final;      //  Returns before the program is completely stopped.
 
-    //  Temporary
-    virtual std::string async_start() override{ return start_program(); }
-    virtual std::string async_stop() override{ return stop_program(); }
+
+protected:
+    //  Getters for the child classes
+
+    //  Temporary for migration.
+    StatsTracker* current_stats_tracker(){ return m_current_stats.get(); }
+    const StatsTracker* historical_stats_tracker() const{ return m_historical_stats.get(); }
+
+    Mutex& program_lock() const{ return m_lock; }
 
 
 protected:
@@ -128,10 +118,7 @@ public:
     void report_stats_changed();
     void report_error(const std::string& message);
 
-    void validate_resource_list();
     void report_download_error(const std::string& message);
-    void report_download_added(std::shared_ptr<ResourceDownload> download_ptr);
-    void report_all_downloads_done();
 
 
 protected:
@@ -155,7 +142,40 @@ private:
 
 
 private:
+    class RunningProgramScope{
+    public:
+        RunningProgramScope(ProgramSession& session);
+        ~RunningProgramScope();
+
+    private:
+        ProgramSession& m_session;
+        CancellableHolder<CancellableScope> m_scope;
+    };
+
+    void wait_for_finish(){
+        std::unique_lock<Mutex> lg(m_lock);
+        m_cv.wait(lg, [this]{ return m_scope == nullptr; });
+    }
+
     void run_program();
+
+
+private:
+    //  Resources that the program needs
+
+    void validate_resource_list();
+
+    //    - return struct that contains the list of missing resources and boolean upgrade_warning.
+    //    - upgrade_warning: is true if we need to warn the user to upgrade CC.
+    //      i.e. the resource that was/will be downloaded is more updated than what the program is expecting
+    //    - a resource is considered to be missing if its ResourceVersionStatus is OUTDATED or NOT_APPLICABLE.
+    //    - throw OperationFailedException if one of the required_resources isn't found within remote_resource_download_list
+    RequiredResourceResult find_missing_resources();
+
+    bool download_prereqs(CancellableScope& scope);
+
+    void report_download_added(std::shared_ptr<ResourceDownload> download_ptr);
+    void report_all_downloads_done();
 
 
 private:
@@ -182,21 +202,6 @@ private:
 
 protected:
     std::unique_ptr<ProgramInstance> m_instance;
-
-    class RunningProgramScope{
-    public:
-        RunningProgramScope(ProgramSession& session);
-        ~RunningProgramScope();
-
-    private:
-        ProgramSession& m_session;
-        CancellableHolder<CancellableScope> m_scope;
-    };
-
-    void wait_for_finish(){
-        std::unique_lock<Mutex> lg(m_lock);
-        m_cv.wait(lg, [this]{ return m_scope == nullptr; });
-    }
 
     CancellableScope* m_scope;
 };

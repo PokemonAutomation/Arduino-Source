@@ -207,7 +207,7 @@ std::string PanelTracker::start_program(uint64_t panel_id){
     if (program == nullptr){
         return error;
     }
-    return program->async_start();
+    return program->start_program();
 }
 std::string PanelTracker::stop_program(uint64_t panel_id){
     std::string header = make_header("stop_program", panel_id);
@@ -217,7 +217,7 @@ std::string PanelTracker::stop_program(uint64_t panel_id){
     if (program == nullptr){
         return error;
     }
-    return program->async_stop();
+    return program->stop_program();
 }
 std::string PanelTracker::get_config(uint64_t panel_id, std::string& config){
     std::string header = make_header("get_config", panel_id);
