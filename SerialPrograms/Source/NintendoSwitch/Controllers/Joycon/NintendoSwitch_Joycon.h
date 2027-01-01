@@ -96,37 +96,51 @@ public:
         const JoystickPosition& position
     ) = 0;
 
-    //  Gyro: Accelerometer (experimental - API subject to change)
+    //  Gyro: Accelerometer (experimental - API subject to change).
+    //  The API is being revamped; as in the Pro Controller the calls
+    //  wait out their duration and do nothing else by default.
     virtual void issue_gyro_accel_x(
         Cancellable* cancellable,
         Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
         int16_t value
-    ) = 0;
+    ){
+        issue_nop(cancellable, delay);
+    }
     virtual void issue_gyro_accel_y(
         Cancellable* cancellable,
         Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
         int16_t value
-    ) = 0;
+    ){
+        issue_nop(cancellable, delay);
+    }
     virtual void issue_gyro_accel_z(
         Cancellable* cancellable,
         Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
         int16_t value
-    ) = 0;
+    ){
+        issue_nop(cancellable, delay);
+    }
     virtual void issue_gyro_rotate_x(
         Cancellable* cancellable,
         Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
         int16_t value
-    ) = 0;
+    ){
+        issue_nop(cancellable, delay);
+    }
     virtual void issue_gyro_rotate_y(
         Cancellable* cancellable,
         Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
         int16_t value
-    ) = 0;
+    ){
+        issue_nop(cancellable, delay);
+    }
     virtual void issue_gyro_rotate_z(
         Cancellable* cancellable,
         Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
         int16_t value
-    ) = 0;
+    ){
+        issue_nop(cancellable, delay);
+    }
 
     //
     //  Press all the following buttons/joysticks simultaneously for the

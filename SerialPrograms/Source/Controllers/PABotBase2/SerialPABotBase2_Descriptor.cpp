@@ -15,6 +15,7 @@
 #include "NintendoSwitch/Controllers/PABotBase2/NintendoSwitch_PABotBase2_WiredController.h"
 #include "NintendoSwitch/Controllers/PABotBase2/NintendoSwitch_PABotBase2_ProController.h"
 #include "NintendoSwitch/Controllers/PABotBase2/NintendoSwitch_PABotBase2_Joycon.h"
+#include "NintendoSwitch/Controllers/PABotBase2/NintendoSwitch2_PABotBase2_Joycon.h"
 #include "NintendoSwitch/Controllers/PABotBase2/NintendoSwitch2_PABotBase2_ProController.h"
 
 #include "SerialPABotBase2_Connection.h"
@@ -140,6 +141,27 @@ std::unique_ptr<AbstractController> SerialPABotBase2_Descriptor::make_controller
                 controller_type
             )
         );
+
+    case ControllerType::NintendoSwitch2_WiredLeftJoycon:
+    case ControllerType::NintendoSwitch2_WirelessLeftJoycon:
+        return std::unique_ptr<AbstractController>(
+            new PokemonAutomation::NintendoSwitch2::PABotBase2_LeftJoycon(
+                logger,
+                static_cast<PABotBase2::Connection&>(connection),
+                controller_type
+            )
+        );
+
+    case ControllerType::NintendoSwitch2_WiredRightJoycon:
+    case ControllerType::NintendoSwitch2_WirelessRightJoycon:
+        return std::unique_ptr<AbstractController>(
+            new PokemonAutomation::NintendoSwitch2::PABotBase2_RightJoycon(
+                logger,
+                static_cast<PABotBase2::Connection&>(connection),
+                controller_type
+            )
+        );
+
 
     default:;
     }
