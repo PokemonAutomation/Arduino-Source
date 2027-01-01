@@ -108,13 +108,8 @@ public:
         button &= m_valid_buttons;
         ControllerWithScheduler::issue_buttons(cancellable, delay, hold, cooldown, button);
     }
-    //  The side-specific commands are implemented by the left/right
-    //  child classes.
-    virtual void issue_joystick(
-        Cancellable* cancellable,
-        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
-        const JoystickPosition& position
-    ) override = 0;
+    //  The side-specific commands (issue_joystick, issue_full_controller_state
+    //  and execute_state) are implemented by the left/right child classes.
 
     virtual void issue_gyro_accel_x(
         Cancellable* cancellable,
@@ -158,14 +153,6 @@ public:
     ) override{
         ControllerWithScheduler::issue_gyro_rotate_z(cancellable, delay, hold, cooldown, value);
     }
-
-    virtual void issue_full_controller_state(
-        Cancellable* cancellable,
-        bool enable_logging,
-        Milliseconds duration,
-        Button button,
-        const JoystickPosition& joystick
-    ) override = 0;
 
 
 public:
@@ -280,12 +267,6 @@ protected:
             issue_report(cancellable, entry.duration, buttons, gyro);
         }
     }
-    //  Implemented by the left/right child classes.
-    virtual void execute_state(
-        Cancellable* cancellable,
-        const SuperscalarScheduler::ScheduleEntry& entry
-    ) override = 0;
-
     const ControllerType m_controller_type;
     Button m_valid_buttons;
 };

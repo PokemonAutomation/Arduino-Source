@@ -97,8 +97,9 @@ public:
 
     //  The context API forwards into the scheduler; the scheduled
     //  state leaves as the native report in execute_state(). The
-    //  side-specific commands are implemented by the left/right
-    //  child classes.
+    //  side-specific commands (issue_joystick and
+    //  issue_full_controller_state) are implemented by the
+    //  left/right child classes.
     virtual void issue_buttons(
         Cancellable* cancellable,
         Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
@@ -106,20 +107,8 @@ public:
     ) override{
         NintendoSwitch::ControllerWithScheduler::issue_buttons(cancellable, delay, hold, cooldown, button);
     }
-    virtual void issue_joystick(
-        Cancellable* cancellable,
-        Milliseconds delay, Milliseconds hold, Milliseconds cooldown,
-        const JoystickPosition& position
-    ) override = 0;
     //  The gyro API is being revamped; the Joycon context's NOP
     //  default (as in the Pro Controller) covers it.
-    virtual void issue_full_controller_state(
-        Cancellable* cancellable,
-        bool enable_logging,
-        Milliseconds duration,
-        NintendoSwitch::Button button,
-        const JoystickPosition& joystick
-    ) override = 0;
     virtual void issue_mash_button(
         Cancellable* cancellable,
         NintendoSwitch::Button button, Milliseconds duration,
