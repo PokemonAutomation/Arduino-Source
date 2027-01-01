@@ -34,7 +34,12 @@ struct Cancellable::Data{
 
 
 void Cancellable::add_cancel_listener(CancelListener& listener){
+    Data& data(*m_impl);
+    WriteSpinLock lg(data.lock);
     m_impl->m_listeners.add(listener);
+    if (data.cancelled.load(std::memory_order_relaxed)){
+        listener.on_cancellable_cancel(*this, data.cancel_reason);
+    }
 }
 void Cancellable::remove_cancel_listener(CancelListener& listener) noexcept{
     m_impl->m_listeners.remove(listener);
