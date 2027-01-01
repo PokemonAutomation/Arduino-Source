@@ -66,9 +66,13 @@ const OemController_State0x07 OemController_State0x07_NEUTRAL_STATE = {
     .buttons0 = 0,
     .buttons1 = 0,
     .unknown_0x04 = 0x07,
+    //  The center of our flash calibration (0x130A8).
     .stick = {0x00, 0x08, 0x80},
-    .unknown_0x08 = 0,
-    .optical = {},
+    //  0x38 if feature bit 5 is set (the console sets it), otherwise 0x30.
+    .unknown_0x08 = 0x38,
+    //  0xFF = lifted. 0x00 means the mouse sensor is on a surface, which
+    //  a genuine Joy-Con only reports while it is used as a mouse.
+    .optical = {.delta_x = 0, .delta_y = 0, .coveredness = 0xFF},
     .motion_length = 0,
     .motion_data = {},
     .reserved = {},
@@ -88,8 +92,10 @@ const OemController_State0x08 OemController_State0x08_NEUTRAL_STATE = {
     .buttons1 = 0,
     .unknown_0x04 = 0x07,
     .stick = {0x00, 0x08, 0x80},
-    .unknown_0x08 = 0,
-    .optical = {},
+    .unknown_0x08 = 0x38,
+    //  0xFF = lifted. 0x00 means the mouse sensor is on a surface, which
+    //  a genuine Joy-Con only reports while it is used as a mouse.
+    .optical = {.delta_x = 0, .delta_y = 0, .coveredness = 0xFF},
     .nfc_state = 0,
     .motion_length = 0,
     .motion_data = {},
