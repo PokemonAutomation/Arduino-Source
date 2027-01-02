@@ -4,15 +4,6 @@
  *
  */
 
-#include <chrono>
-#include <set>
-#include "Common/CRC32/pabb_CRC32.h"
-#include "CommonFramework/Logging/Logger.h"
-//#include "CommonFramework/PersistentSettings.h"
-#ifdef QT_CORE_LIB
-#include "CommonFramework/Panels/PanelTools.h"
-#include "NintendoSwitch/NintendoSwitch_SettingsPanel.h"
-#endif
 #include "Joycon/NintendoSwitch_JoyconSettings.h"
 #include "Procon/NintendoSwitch_ProconSettings.h"
 #include "NintendoSwitch_ControllerSettings.h"
@@ -215,168 +206,15 @@ const std::shared_ptr<const StringSelectDatabase>& CONTROLLER_DATABASE(){
     return database;
 }
 
-
-
-
-
-uint32_t invert_RGB32(uint32_t x){
-    uint8_t r = (uint8_t)(x >> 16);
-    uint8_t g = (uint8_t)(x >>  8);
-    uint8_t b = (uint8_t)(x >>  0);
-    r = 255 - r;
-    g = 255 - g;
-    b = 255 - b;
-    return
-        ((uint32_t)r << 16) |
-        ((uint32_t)g <<  8) |
-        ((uint32_t)b <<  0);
-}
-
-const ControllerColors& random_official_colors(uint32_t& seed, const uint8_t* mac_address){
-    const std::vector<const ControllerColors*>& DATABASE = OFFICIAL_CONTROLLER_COLORS();
-
-    //  Ban all colors are the similar to the stock colors.
-    static const std::set<std::string> BLACK_LIST{
+const std::set<std::string>& STOCK_LIKE_CONTROLLER_COLORS(){
+    static const std::set<std::string> database{
         "Developer Black",
         "Stock: Grey / Grey",
         "Procon: Stock Black",
         "Procon: Monster Hunter Rise",
         "Procon: Monster Hunter Sunbreak",
     };
-
-    size_t index = 0;
-    for (size_t c = 0; c < 100; c++, seed++){
-        if (mac_address){
-            pabb_crc32c_buffer(&seed, mac_address, 6 * sizeof(uint8_t));
-        }else{
-            uint64_t seed64 = std::chrono::high_resolution_clock::now().time_since_epoch().count();
-            pabb_crc32c_buffer(&seed, &seed64, sizeof(seed64));
-        }
-
-        index = seed % DATABASE.size();
-//        cout << "index = " << index << ", seed = " << seed << ", size = " << DATABASE.size() << endl;
-
-        if (!BLACK_LIST.contains(DATABASE[index]->name)){
-            break;
-        }
-    }
-    return *DATABASE[index];
-}
-
-
-
-
-
-ControllerSettingsRow::ControllerSettingsRow(EditableTableOption& parent_table)
-    : EditableTableRow(parent_table)
-    , name(false, LockMode::UNLOCK_WHILE_RUNNING, "", "COM3")
-    , controller_mac_address(LockMode::UNLOCK_WHILE_RUNNING, 6, nullptr)
-    , button_color(
-        LockMode::UNLOCK_WHILE_RUNNING,
-        false,
-        0x0A1E19, 0x0A1E19
-    )
-    , body_color(
-        LockMode::UNLOCK_WHILE_RUNNING,
-        false,
-        0xd0d0d0, 0xd0d0d0
-    )
-    , official_color(
-        CONTROLLER_DATABASE(),
-        LockMode::UNLOCK_WHILE_RUNNING,
-        0
-    )
-    , randomize("Randomize")
-    , m_pending_official_load(0)
-{}
-void ControllerSettingsRow::add_listeners(){
-    button_color.add_listener(*this);
-//    body_color.add_listener(*this);
-    official_color.add_listener(*this);
-    randomize.add_listener(static_cast<ButtonListener&>(*this));
-}
-void ControllerSettingsRow::remove_listeners(){
-    randomize.remove_listener(static_cast<ButtonListener&>(*this));
-    official_color.remove_listener(*this);
-//    body_color.remove_listener(*this);
-    button_color.remove_listener(*this);
-}
-void ControllerSettingsRow::copy_from(const ControllerSettingsRow& row){
-    name.set((std::string)row.name);
-    controller_mac_address = row.controller_mac_address;
-    button_color.set(row.button_color);
-    body_color.set(row.body_color);
-    official_color.set_by_index(row.official_color.index());
-}
-void ControllerSettingsRow::set_to_custom(){
-    if (m_pending_official_load.load(std::memory_order_relaxed) == 0){
-        official_color.set_by_index(0);
-    }
-}
-void ControllerSettingsRow::on_config_value_changed(void* object){
-    if (object == &button_color){
-        set_to_custom();
-        return;
-    }
-
-    if (object != &official_color){
-        return;
-    }
-
-    size_t index = official_color.index();
-    if (index == 0){
-        return;
-    }
-
-    try{
-        m_pending_official_load++;
-
-        load_official_colors(*OFFICIAL_CONTROLLER_COLORS()[index - 1]);
-
-        m_pending_official_load--;
-    }catch (...){
-        m_pending_official_load--;
-        throw;
-    }
-}
-
-
-
-
-ControllerSettingsTable::ControllerSettingsTable(std::string label)
-    : EditableTableOption(std::move(label), LockMode::UNLOCK_WHILE_RUNNING)
-{}
-std::shared_ptr<const ControllerSettingsRow> ControllerSettingsTable::find_row(
-    const uint8_t mac_address[6]
-) const{
-    for (const std::shared_ptr<EditableTableRow>& item : current_refs()){
-        std::shared_ptr<const ControllerSettingsRow> row = std::static_pointer_cast<const ControllerSettingsRow>(item);
-        if (row->controller_mac_address == mac_address){
-            global_logger_tagged().log("ControllerSettingsTable: Found matching MAC address. Loading profile...");
-            return row;
-        }
-    }
-    return nullptr;
-}
-void ControllerSettingsTable::add_row(
-    std::unique_ptr<ControllerSettingsRow> row,
-    const uint8_t mac_address[6],
-    const std::string& name
-){
-    global_logger_tagged().log("ControllerSettingsTable: Creating new profile...");
-
-    row->name.set(name);
-    row->controller_mac_address.set(mac_address);
-
-    this->append_row(std::move(row));
-//    PERSISTENT_SETTINGS().write();
-
-#ifdef QT_CORE_LIB
-    //  This is brutal (tech-debt). The only way to force the settings to save
-    //  is to load the panel. TODO: Redesign panels to allow external editing.
-    //  This is also coming in from a different thread (not the main Qt thread).
-    OptionsPanelWrapper<ConsoleSettingsPanel>().make_panel()->save_settings();
-#endif
+    return database;
 }
 
 
