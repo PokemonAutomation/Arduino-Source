@@ -384,14 +384,14 @@ file(GLOB CORE_LIBRARY_SOURCES
     Source/NintendoSwitch/Controllers/PABotBase2/NintendoSwitch2_PABotBase2_ProController.h
     Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.cpp
     Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.h
+    Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProControllerSettings.cpp
+    Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProControllerSettings.h
+    Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProControllerState.cpp
+    Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProControllerState.h
     Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController_from_Gamepad.cpp
     Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController_from_Gamepad.h
     Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController_from_Keyboard.cpp
     Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController_from_Keyboard.h
-    Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProControllerState.cpp
-    Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProControllerState.h
-    Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProconSettings.cpp
-    Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProconSettings.h
     Source/NintendoSwitch/NintendoSwitch_Settings.cpp
     Source/NintendoSwitch/NintendoSwitch_Settings.h
     Source/NintendoSwitch/Options/NintendoSwitch_CodeEntrySettingsOption.cpp

@@ -13,7 +13,7 @@
 #include "NintendoSwitch/NintendoSwitch_SettingsPanel.h"
 #endif
 #include "NintendoSwitch/Controllers/NintendoSwitch_ControllerSettings.h"
-#include "NintendoSwitch_ProconSettings.h"
+#include "NintendoSwitch_ProControllerSettings.h"
 
 //#include <iostream>
 //using std::cout;

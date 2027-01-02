@@ -5,7 +5,7 @@
  */
 
 #include "Joycon/NintendoSwitch_JoyconSettings.h"
-#include "Procon/NintendoSwitch_ProconSettings.h"
+#include "Procon/NintendoSwitch_ProControllerSettings.h"
 #include "NintendoSwitch_ControllerSettings.h"
 
 //#include <iostream>
