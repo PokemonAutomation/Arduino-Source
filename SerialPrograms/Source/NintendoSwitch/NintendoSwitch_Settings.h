@@ -40,9 +40,9 @@ class ConsoleSettings : public BatchOption{
 public:
     static ConsoleSettings& instance();
 
-    ProconControllerSettingsTable PROCON_SETTINGS;
-    LeftJoyconControllerSettingsTable LEFT_JOYCON_SETTINGS;
-    RightJoyconControllerSettingsTable RIGHT_JOYCON_SETTINGS;
+    ProconSettingsTable PROCON_SETTINGS;
+    LeftJoyconSettingsTable LEFT_JOYCON_SETTINGS;
+    RightJoyconSettingsTable RIGHT_JOYCON_SETTINGS;
 
     BooleanCheckBoxOption TRUST_USER_CONSOLE_SELECTION;
     MillisecondsOption BLIND_START_GAME_MASH;

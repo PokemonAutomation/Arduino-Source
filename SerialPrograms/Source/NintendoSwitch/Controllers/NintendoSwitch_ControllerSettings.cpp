@@ -437,7 +437,7 @@ ControllerProfile ControllerSettingsRow::random_profile(
 
 
 
-ProconControllerSettingsTable::ProconControllerSettingsTable()
+ProconSettingsTable::ProconSettingsTable()
     : Base(
         "<b>OEM Controller Settings (Pro Controller):</b><br><br>"
         "The OEM Pro Controllers (official Pro Controllers) support colors. "
@@ -453,7 +453,7 @@ ProconControllerSettingsTable::ProconControllerSettingsTable()
         LockMode::UNLOCK_WHILE_RUNNING
     )
 {}
-std::vector<std::string> ProconControllerSettingsTable::make_header() const{
+std::vector<std::string> ProconSettingsTable::make_header() const{
     return std::vector<std::string>{
         "Name",
         "MAC Address",
@@ -465,7 +465,7 @@ std::vector<std::string> ProconControllerSettingsTable::make_header() const{
         "Quick Select",
     };
 }
-LeftJoyconControllerSettingsTable::LeftJoyconControllerSettingsTable()
+LeftJoyconSettingsTable::LeftJoyconSettingsTable()
     : Base(
         "<b>OEM Controller Settings (Left Joy-Con):</b><br><br>"
         "The OEM Left Joy-Cons (official Joy-Cons) support colors. "
@@ -481,7 +481,7 @@ LeftJoyconControllerSettingsTable::LeftJoyconControllerSettingsTable()
         LockMode::UNLOCK_WHILE_RUNNING
     )
 {}
-std::vector<std::string> LeftJoyconControllerSettingsTable::make_header() const{
+std::vector<std::string> LeftJoyconSettingsTable::make_header() const{
     return std::vector<std::string>{
         "Name",
         "MAC Address",
@@ -491,7 +491,7 @@ std::vector<std::string> LeftJoyconControllerSettingsTable::make_header() const{
         "Quick Select",
     };
 }
-RightJoyconControllerSettingsTable::RightJoyconControllerSettingsTable()
+RightJoyconSettingsTable::RightJoyconSettingsTable()
     : Base(
         "<b>OEM Controller Settings (Right Joy-Con):</b><br><br>"
         "The OEM Right Joy-Cons (official Joy-Cons) support colors. "
@@ -507,7 +507,7 @@ RightJoyconControllerSettingsTable::RightJoyconControllerSettingsTable()
         LockMode::UNLOCK_WHILE_RUNNING
     )
 {}
-std::vector<std::string> RightJoyconControllerSettingsTable::make_header() const{
+std::vector<std::string> RightJoyconSettingsTable::make_header() const{
     return std::vector<std::string>{
         "Name",
         "MAC Address",
@@ -567,15 +567,15 @@ ControllerProfile ControllerSettingsTable_t<RowType, CONTROLLER>::get_or_make_pr
 }
 
 template class ControllerSettingsTable_t<
-    ProconControllerSettingsRow,
+    ProconSettingsRow,
     ControllerType::NintendoSwitch_WirelessProController
 >;
 template class ControllerSettingsTable_t<
-    LeftJoyconControllerSettingsRow,
+    LeftJoyconSettingsRow,
     ControllerType::NintendoSwitch_WirelessLeftJoycon
 >;
 template class ControllerSettingsTable_t<
-    RightJoyconControllerSettingsRow,
+    RightJoyconSettingsRow,
     ControllerType::NintendoSwitch_WirelessRightJoycon
 >;
 
