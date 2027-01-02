@@ -20,14 +20,18 @@ namespace NintendoSwitch{
 
 
 //  The colors of the Joy-Con 2 design block that the controller flash serves
-//  to the console. Design formats 0x02 and 0x03 have the same layout:
-//  body, buttons, accent, stick cap. "design_format" tells the console which
-//  Joy-Con 2 design this is.
+//  to the console. The design formats share their first four segments:
+//    0x02, 0x03: body, buttons, accent, stick cap
+//    0x05:       body, buttons, stick skirt, stick cap, rail insert
+//  The accent and stick skirt share the same slot. The segments that a format
+//  doesn't use are ignored when writing.
 struct NintendoSwitch2_JoyconProfile{
     uint32_t button_color;
     uint32_t body_color;
     uint32_t accent_color;
     uint32_t stick_cap_color;
+    uint32_t rail_insert_color;
+    //  0x02, 0x03 or 0x05.
     uint8_t design_format;
     std::string official_name;
 };
@@ -52,7 +56,8 @@ public:
             body_color,
             accent_color,
             stick_cap_color,
-            m_design_format,
+            rail_insert_color,
+            design_format(),
             official_color.slug(),
         };
     }
@@ -61,11 +66,15 @@ public:
         body_color.set(profile.body_color);
         accent_color.set(profile.accent_color);
         stick_cap_color.set(profile.stick_cap_color);
-        m_design_format = profile.design_format;
+        rail_insert_color.set(profile.rail_insert_color);
+        set_design_format(profile.design_format);
         official_color.set_by_slug(profile.official_name);
     }
 
 private:
+    uint8_t design_format() const;
+    void set_design_format(uint8_t format);
+
     virtual void on_config_value_changed(void* object) override;
     virtual void on_press(ButtonCell& button) override;
 
@@ -76,14 +85,13 @@ public:
     ColorCell body_color;
     ColorCell accent_color;
     ColorCell stick_cap_color;
+    ColorCell rail_insert_color;
+    StringSelectCell design;
     StringSelectCell official_color;
     ButtonCell randomize;
 
 private:
     const ControllerType m_controller;
-    //  Not saved to the settings file. Custom colors keep the format of the
-    //  last applied official color, or the default of 0x02.
-    uint8_t m_design_format = 0x02;
     std::atomic<size_t> m_pending_official_load;
 };
 

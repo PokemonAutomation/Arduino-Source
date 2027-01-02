@@ -18,14 +18,25 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 
 
-//  The colors of the Pro Controller 2 design block (design format 0x01)
-//  that the controller flash serves to the console:
-//  body, buttons, accent, grip.
+//  The colors of the Pro Controller 2 design block that the controller flash
+//  serves to the console. The two design formats share their first four
+//  segments, and format 0x04 adds the triggers, stick caps and stick skirts:
+//    0x01: body, buttons, accent, grip
+//    0x04: body, buttons, backplate, grip, left trigger, right trigger,
+//          stick caps, left stick skirt, right stick skirt
+//  The segments that a format doesn't use are ignored when writing.
 struct NintendoSwitch2_ProControllerProfile{
     uint32_t button_color;
     uint32_t body_color;
     uint32_t accent_color;
     uint32_t grip_color;
+    uint32_t left_trigger_color;
+    uint32_t right_trigger_color;
+    uint32_t stick_cap_color;
+    uint32_t left_stick_skirt_color;
+    uint32_t right_stick_skirt_color;
+    //  0x01 or 0x04.
+    uint8_t design_format;
     std::string official_name;
 };
 
@@ -45,6 +56,12 @@ public:
             body_color,
             accent_color,
             grip_color,
+            left_trigger_color,
+            right_trigger_color,
+            stick_cap_color,
+            left_stick_skirt_color,
+            right_stick_skirt_color,
+            design_format(),
             official_color.slug(),
         };
     }
@@ -53,10 +70,19 @@ public:
         body_color.set(profile.body_color);
         accent_color.set(profile.accent_color);
         grip_color.set(profile.grip_color);
+        left_trigger_color.set(profile.left_trigger_color);
+        right_trigger_color.set(profile.right_trigger_color);
+        stick_cap_color.set(profile.stick_cap_color);
+        left_stick_skirt_color.set(profile.left_stick_skirt_color);
+        right_stick_skirt_color.set(profile.right_stick_skirt_color);
+        set_design_format(profile.design_format);
         official_color.set_by_slug(profile.official_name);
     }
 
 private:
+    uint8_t design_format() const;
+    void set_design_format(uint8_t format);
+
     virtual void on_config_value_changed(void* object) override;
     virtual void on_press(ButtonCell& button) override;
 
@@ -67,6 +93,12 @@ public:
     ColorCell body_color;
     ColorCell accent_color;
     ColorCell grip_color;
+    ColorCell left_trigger_color;
+    ColorCell right_trigger_color;
+    ColorCell stick_cap_color;
+    ColorCell left_stick_skirt_color;
+    ColorCell right_stick_skirt_color;
+    StringSelectCell design;
     StringSelectCell official_color;
     ButtonCell randomize;
 

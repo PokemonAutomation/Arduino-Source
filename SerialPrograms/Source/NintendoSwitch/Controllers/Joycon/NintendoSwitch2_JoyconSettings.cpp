@@ -23,32 +23,62 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 
 
-//  The official Joy-Con 2 colors. Design formats 0x02 and 0x03 have the same
-//  layout. The accent color differs between the two sides.
-//  The Blue and Light Yellow Joy-Con 2s are missing here because their design
-//  format and accent color are unknown.
+//  The design formats this table supports, in the same order as the "Design"
+//  dropdown. The Blue and Light Yellow Joy-Con 2s are missing because their
+//  design format is unknown.
+const std::vector<uint8_t>& NINTENDOSWITCH2_JOYCON_DESIGNS(){
+    static const std::vector<uint8_t> designs{
+        0x02,    //  Standard
+        0x03,    //  Light Purple / Light Green
+        0x05,    //  TLoZ 40th Anniversary Edition
+    };
+    return designs;
+}
+const std::shared_ptr<const StringSelectDatabase>& NINTENDOSWITCH2_JOYCON_DESIGN_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database = []{
+        std::shared_ptr<StringSelectDatabase> db = std::make_shared<StringSelectDatabase>();
+        db->add_entry(StringSelectEntry("Standard", "Standard"));
+        db->add_entry(StringSelectEntry("Light Purple / Light Green", "Light Purple / Light Green"));
+        db->add_entry(StringSelectEntry("TLoZ 40th Anniversary Edition", "TLoZ 40th Anniversary Edition"));
+        return db;
+    }();
+    return database;
+}
+
+
+//  The official Joy-Con 2 colors. The colors that a format doesn't use are
+//  zero. The body, buttons, stick cap and accent differ between the two sides
+//  for some designs.
 struct NintendoSwitch2_JoyconColors{
     std::string name;
     uint8_t design_format;
-    uint32_t body;
-    uint32_t buttons;
-    uint32_t stick_cap;
+    uint32_t left_body;
+    uint32_t left_buttons;
+    uint32_t left_stick_cap;
     uint32_t left_accent;
+    uint32_t right_body;
+    uint32_t right_buttons;
+    uint32_t right_stick_cap;
     uint32_t right_accent;
+    uint32_t rail_insert;
 
     void write_to_profile(NintendoSwitch2_JoyconProfile& profile, ControllerType controller) const{
         profile.official_name = name;
         profile.design_format = design_format;
-        profile.body_color = body;
-        profile.button_color = buttons;
-        profile.stick_cap_color = stick_cap;
+        profile.rail_insert_color = rail_insert;
         switch (controller){
         case ControllerType::NintendoSwitch2_WiredLeftJoycon:
         case ControllerType::NintendoSwitch2_WirelessLeftJoycon:
+            profile.body_color = left_body;
+            profile.button_color = left_buttons;
+            profile.stick_cap_color = left_stick_cap;
             profile.accent_color = left_accent;
             break;
         case ControllerType::NintendoSwitch2_WiredRightJoycon:
         case ControllerType::NintendoSwitch2_WirelessRightJoycon:
+            profile.body_color = right_body;
+            profile.button_color = right_buttons;
+            profile.stick_cap_color = right_stick_cap;
             profile.accent_color = right_accent;
             break;
         default:;
@@ -57,8 +87,9 @@ struct NintendoSwitch2_JoyconColors{
 };
 const std::vector<NintendoSwitch2_JoyconColors>& NINTENDOSWITCH2_OFFICIAL_JOYCON_COLORS(){
     const static std::vector<NintendoSwitch2_JoyconColors> database{
-        {"Joy-Con 2: Stock",                       0x02, 0x323232, 0xAAAAAA, 0x323232, 0x9BE1E6, 0xFF8C5F},
-        {"Joy-Con 2: Light Purple / Light Green",  0x03, 0x323232, 0xAAAAAA, 0x323232, 0xE7B6F5, 0xA2F1BA},
+        {"Joy-Con 2: Stock",                       0x02, 0x323232, 0xAAAAAA, 0x323232, 0x9BE1E6, 0x323232, 0xAAAAAA, 0x323232, 0xFF8C5F, 0x000000},
+        {"Joy-Con 2: Light Purple / Light Green",  0x03, 0x323232, 0xAAAAAA, 0x323232, 0xE7B6F5, 0x323232, 0xAAAAAA, 0x323232, 0xA2F1BA, 0x000000},
+        {"Joy-Con 2: TLoZ 40th Anniversary",       0x05, 0x3C644B, 0x001E0A, 0x001E0A, 0xCDB941, 0x649B6E, 0x19281E, 0x19281E, 0xCDB941, 0x323232},
     };
     return database;
 }
@@ -126,9 +157,28 @@ NintendoSwitch2_JoyconProfile NintendoSwitch2_JoyconSettingsTable::random_profil
 
 
 
+uint8_t NintendoSwitch2_JoyconSettingsRow::design_format() const{
+    const std::vector<uint8_t>& designs = NINTENDOSWITCH2_JOYCON_DESIGNS();
+    size_t index = design.index();
+    if (index >= designs.size()){
+        return designs[0];
+    }
+    return designs[index];
+}
+void NintendoSwitch2_JoyconSettingsRow::set_design_format(uint8_t format){
+    const std::vector<uint8_t>& designs = NINTENDOSWITCH2_JOYCON_DESIGNS();
+    for (size_t c = 0; c < designs.size(); c++){
+        if (designs[c] == format){
+            design.set_by_index(c);
+            return;
+        }
+    }
+    design.set_by_index(0);
+}
 NintendoSwitch2_JoyconSettingsRow::~NintendoSwitch2_JoyconSettingsRow(){
     randomize.remove_listener(static_cast<ButtonListener&>(*this));
     official_color.remove_listener(*this);
+    rail_insert_color.remove_listener(*this);
     stick_cap_color.remove_listener(*this);
     accent_color.remove_listener(*this);
     body_color.remove_listener(*this);
@@ -162,6 +212,16 @@ NintendoSwitch2_JoyconSettingsRow::NintendoSwitch2_JoyconSettingsRow(
         false,
         0x323232, 0x323232
     )
+    , rail_insert_color(
+        LockMode::UNLOCK_WHILE_RUNNING,
+        false,
+        0x000000, 0x000000
+    )
+    , design(
+        NINTENDOSWITCH2_JOYCON_DESIGN_DATABASE(),
+        LockMode::UNLOCK_WHILE_RUNNING,
+        0
+    )
     , official_color(
         NINTENDOSWITCH2_JOYCON_DATABASE(),
         LockMode::UNLOCK_WHILE_RUNNING,
@@ -175,8 +235,10 @@ NintendoSwitch2_JoyconSettingsRow::NintendoSwitch2_JoyconSettingsRow(
     add_option(controller_mac_address, "Controller MAC Address");
     add_option(button_color, "Button");
     add_option(body_color, "Body");
-    add_option(accent_color, "Accent");
+    add_option(accent_color, "Accent / Stick Skirt");
     add_option(stick_cap_color, "Stick Cap");
+    add_option(rail_insert_color, "Rail Insert");
+    add_option(design, "Design");
     add_option(randomize, "Randomize");
     add_option(official_color, "Official Color");
 
@@ -188,6 +250,7 @@ NintendoSwitch2_JoyconSettingsRow::NintendoSwitch2_JoyconSettingsRow(
     body_color.add_listener(*this);
     accent_color.add_listener(*this);
     stick_cap_color.add_listener(*this);
+    rail_insert_color.add_listener(*this);
     official_color.add_listener(*this);
     randomize.add_listener(static_cast<ButtonListener&>(*this));
 }
@@ -199,7 +262,8 @@ std::unique_ptr<EditableTableRow> NintendoSwitch2_JoyconSettingsRow::clone() con
     ret->body_color.set(body_color);
     ret->accent_color.set(accent_color);
     ret->stick_cap_color.set(stick_cap_color);
-    ret->m_design_format = m_design_format;
+    ret->rail_insert_color.set(rail_insert_color);
+    ret->design.set_by_index(design.index());
     ret->official_color.set_by_index(official_color.index());
     return ret;
 }
@@ -208,7 +272,8 @@ void NintendoSwitch2_JoyconSettingsRow::on_config_value_changed(void* object){
         object == &button_color ||
         object == &body_color ||
         object == &accent_color ||
-        object == &stick_cap_color
+        object == &stick_cap_color ||
+        object == &rail_insert_color
     ){
         if (m_pending_official_load.load(std::memory_order_relaxed) == 0){
             official_color.set_by_index(0);
@@ -260,8 +325,10 @@ std::vector<std::string> NintendoSwitch2_JoyconSettingsTable::make_header() cons
         "MAC Address",
         "Button",
         "Body",
-        "Accent",
+        "Accent / Stick Skirt",
         "Stick Cap",
+        "Rail Insert",
+        "Design",
         "",
         "Quick Select",
     };

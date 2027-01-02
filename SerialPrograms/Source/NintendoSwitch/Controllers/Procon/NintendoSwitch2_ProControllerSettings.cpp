@@ -23,27 +23,59 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 
 
-//  The official Pro Controller 2 colors. Design format 0x01.
-//  The Zelda design (format 0x04) has a different layout (backplate,
-//  triggers, stick skirts) and is not supported by this table.
+//  The design formats this table supports, in the same order as the "Design"
+//  dropdown.
+const std::vector<uint8_t>& NINTENDOSWITCH2_PROCON_DESIGNS(){
+    static const std::vector<uint8_t> designs{
+        0x01,    //  Standard
+        0x04,    //  TLoZ 40th Anniversary Edition
+    };
+    return designs;
+}
+const std::shared_ptr<const StringSelectDatabase>& NINTENDOSWITCH2_PROCON_DESIGN_DATABASE(){
+    static const std::shared_ptr<const StringSelectDatabase> database = []{
+        std::shared_ptr<StringSelectDatabase> db = std::make_shared<StringSelectDatabase>();
+        db->add_entry(StringSelectEntry("Standard", "Standard"));
+        db->add_entry(StringSelectEntry("TLoZ 40th Anniversary Edition", "TLoZ 40th Anniversary Edition"));
+        return db;
+    }();
+    return database;
+}
+
+
+//  The official Pro Controller 2 colors. The colors that format 0x01 doesn't
+//  use are zero.
 struct NintendoSwitch2_ProconColors{
     std::string name;
+    uint8_t design_format;
     uint32_t body;
     uint32_t buttons;
     uint32_t accent;
     uint32_t grip;
+    uint32_t left_trigger;
+    uint32_t right_trigger;
+    uint32_t stick_caps;
+    uint32_t left_stick_skirt;
+    uint32_t right_stick_skirt;
 
     void write_to_profile(NintendoSwitch2_ProControllerProfile& profile) const{
         profile.official_name = name;
+        profile.design_format = design_format;
         profile.body_color = body;
         profile.button_color = buttons;
         profile.accent_color = accent;
         profile.grip_color = grip;
+        profile.left_trigger_color = left_trigger;
+        profile.right_trigger_color = right_trigger;
+        profile.stick_cap_color = stick_caps;
+        profile.left_stick_skirt_color = left_stick_skirt;
+        profile.right_stick_skirt_color = right_stick_skirt;
     }
 };
 const std::vector<NintendoSwitch2_ProconColors>& NINTENDOSWITCH2_OFFICIAL_PROCON_COLORS(){
     const static std::vector<NintendoSwitch2_ProconColors> database{
-        {"Pro Controller 2: Stock Black",  0x232323, 0xA0A0A0, 0xE6E6E6, 0x323232},
+        {"Pro Controller 2: Stock Black",                0x01, 0x232323, 0xA0A0A0, 0xE6E6E6, 0x323232, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000},
+        {"Pro Controller 2: TLoZ 40th Anniversary",      0x04, 0x232323, 0xA0A0A0, 0xCDB941, 0x3C644B, 0xCDB941, 0xCDB941, 0x282828, 0x286E4B, 0xCDB941},
     };
     return database;
 }
@@ -112,9 +144,32 @@ NintendoSwitch2_ProControllerProfile NintendoSwitch2_ProconSettingsTable::random
 
 
 
+uint8_t NintendoSwitch2_ProconSettingsRow::design_format() const{
+    const std::vector<uint8_t>& designs = NINTENDOSWITCH2_PROCON_DESIGNS();
+    size_t index = design.index();
+    if (index >= designs.size()){
+        return designs[0];
+    }
+    return designs[index];
+}
+void NintendoSwitch2_ProconSettingsRow::set_design_format(uint8_t format){
+    const std::vector<uint8_t>& designs = NINTENDOSWITCH2_PROCON_DESIGNS();
+    for (size_t c = 0; c < designs.size(); c++){
+        if (designs[c] == format){
+            design.set_by_index(c);
+            return;
+        }
+    }
+    design.set_by_index(0);
+}
 NintendoSwitch2_ProconSettingsRow::~NintendoSwitch2_ProconSettingsRow(){
     randomize.remove_listener(static_cast<ButtonListener&>(*this));
     official_color.remove_listener(*this);
+    right_stick_skirt_color.remove_listener(*this);
+    left_stick_skirt_color.remove_listener(*this);
+    stick_cap_color.remove_listener(*this);
+    right_trigger_color.remove_listener(*this);
+    left_trigger_color.remove_listener(*this);
     grip_color.remove_listener(*this);
     accent_color.remove_listener(*this);
     body_color.remove_listener(*this);
@@ -144,6 +199,36 @@ NintendoSwitch2_ProconSettingsRow::NintendoSwitch2_ProconSettingsRow(EditableTab
         false,
         0x323232, 0x323232
     )
+    , left_trigger_color(
+        LockMode::UNLOCK_WHILE_RUNNING,
+        false,
+        0x000000, 0x000000
+    )
+    , right_trigger_color(
+        LockMode::UNLOCK_WHILE_RUNNING,
+        false,
+        0x000000, 0x000000
+    )
+    , stick_cap_color(
+        LockMode::UNLOCK_WHILE_RUNNING,
+        false,
+        0x000000, 0x000000
+    )
+    , left_stick_skirt_color(
+        LockMode::UNLOCK_WHILE_RUNNING,
+        false,
+        0x000000, 0x000000
+    )
+    , right_stick_skirt_color(
+        LockMode::UNLOCK_WHILE_RUNNING,
+        false,
+        0x000000, 0x000000
+    )
+    , design(
+        NINTENDOSWITCH2_PROCON_DESIGN_DATABASE(),
+        LockMode::UNLOCK_WHILE_RUNNING,
+        0
+    )
     , official_color(
         NINTENDOSWITCH2_PROCON_DATABASE(),
         LockMode::UNLOCK_WHILE_RUNNING,
@@ -156,8 +241,14 @@ NintendoSwitch2_ProconSettingsRow::NintendoSwitch2_ProconSettingsRow(EditableTab
     add_option(controller_mac_address, "Controller MAC Address");
     add_option(button_color, "Button");
     add_option(body_color, "Body");
-    add_option(accent_color, "Accent");
+    add_option(accent_color, "Accent / Backplate");
     add_option(grip_color, "Grip");
+    add_option(left_trigger_color, "Trigger (L)");
+    add_option(right_trigger_color, "Trigger (R)");
+    add_option(stick_cap_color, "Stick Caps");
+    add_option(left_stick_skirt_color, "Stick Skirt (L)");
+    add_option(right_stick_skirt_color, "Stick Skirt (R)");
+    add_option(design, "Design");
     add_option(randomize, "Randomize");
     add_option(official_color, "Official Color");
 
@@ -169,6 +260,11 @@ NintendoSwitch2_ProconSettingsRow::NintendoSwitch2_ProconSettingsRow(EditableTab
     body_color.add_listener(*this);
     accent_color.add_listener(*this);
     grip_color.add_listener(*this);
+    left_trigger_color.add_listener(*this);
+    right_trigger_color.add_listener(*this);
+    stick_cap_color.add_listener(*this);
+    left_stick_skirt_color.add_listener(*this);
+    right_stick_skirt_color.add_listener(*this);
     official_color.add_listener(*this);
     randomize.add_listener(static_cast<ButtonListener&>(*this));
 }
@@ -180,6 +276,12 @@ std::unique_ptr<EditableTableRow> NintendoSwitch2_ProconSettingsRow::clone() con
     ret->body_color.set(body_color);
     ret->accent_color.set(accent_color);
     ret->grip_color.set(grip_color);
+    ret->left_trigger_color.set(left_trigger_color);
+    ret->right_trigger_color.set(right_trigger_color);
+    ret->stick_cap_color.set(stick_cap_color);
+    ret->left_stick_skirt_color.set(left_stick_skirt_color);
+    ret->right_stick_skirt_color.set(right_stick_skirt_color);
+    ret->design.set_by_index(design.index());
     ret->official_color.set_by_index(official_color.index());
     return ret;
 }
@@ -188,7 +290,12 @@ void NintendoSwitch2_ProconSettingsRow::on_config_value_changed(void* object){
         object == &button_color ||
         object == &body_color ||
         object == &accent_color ||
-        object == &grip_color
+        object == &grip_color ||
+        object == &left_trigger_color ||
+        object == &right_trigger_color ||
+        object == &stick_cap_color ||
+        object == &left_stick_skirt_color ||
+        object == &right_stick_skirt_color
     ){
         if (m_pending_official_load.load(std::memory_order_relaxed) == 0){
             official_color.set_by_index(0);
@@ -237,8 +344,14 @@ std::vector<std::string> NintendoSwitch2_ProconSettingsTable::make_header() cons
         "MAC Address",
         "Button",
         "Body",
-        "Accent",
+        "Accent / Backplate",
         "Grip",
+        "Trigger (L)",
+        "Trigger (R)",
+        "Stick Caps",
+        "Stick Skirt (L)",
+        "Stick Skirt (R)",
+        "Design",
         "",
         "Quick Select",
     };
