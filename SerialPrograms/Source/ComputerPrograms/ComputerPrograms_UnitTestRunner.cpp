@@ -42,6 +42,7 @@
 #include "CommonTools/VisualDetectors/BlackBorderDetector.h"
 #include "CommonTools/OCR/OCR_Tests.h"
 #include "Controllers/JoystickTools_Tests.h"
+#include "Controllers/PABotBase2/PABotBase2_CommandQueueManager_Tests.h"
 #include "ML/Inference/ML_PaddleOCRPipeline.h"
 #include "ML/Models/ML_ModelCache.h"
 #if __APPLE__
@@ -109,6 +110,7 @@ UnitTestDatabase make_UNIT_TESTS_ALL(){
     add_tests_VideoFrameRhiUniforms(ret);
     add_tests_SnapshotManager(ret);
     add_tests_JoystickTools(ret);
+    PABotBase2::add_tests_CommandQueue(ret);
     ML::add_tests_ModelCache(ret);
 #if __APPLE__
     //  Only macOS uses it, to work around CoreML.

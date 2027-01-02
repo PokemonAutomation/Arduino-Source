@@ -36,6 +36,16 @@ struct Cancellable::Data{
 void Cancellable::add_cancel_listener(CancelListener& listener){
     m_impl->m_listeners.add(listener);
 }
+bool Cancellable::try_add_cancel_listener(CancelListener& listener){
+    //  Serialize with cancel() even when it skips dispatch on an empty set.
+    Data& data(*m_impl);
+    ReadSpinLock lg(data.lock);
+    if (data.cancelled.load(std::memory_order_relaxed)){
+        return false;
+    }
+    data.m_listeners.add(listener);
+    return true;
+}
 void Cancellable::remove_cancel_listener(CancelListener& listener) noexcept{
     m_impl->m_listeners.remove(listener);
 }

@@ -22,7 +22,7 @@ namespace PABotBase2{
 
 
 
-class CommandQueueManager final : public Cancellable, public Cancellable::CancelListener{
+class CommandQueueManager final : public Cancellable{
 public:
     CommandQueueManager(
         Logger& logger,
@@ -70,12 +70,27 @@ public:
 private:
     bool try_push_pending_specials() noexcept;
 
-    virtual void on_cancellable_cancel(
-        Cancellable& cancellable,
-        std::exception_ptr reason
-    ) override;
-    void cv_wait(Cancellable* cancellable, std::unique_lock<Mutex>& lg);
-    void throw_if_cancelled(Cancellable* cancellable);
+    friend class Test_CommandQueue;
+    class Waiter{
+    public:
+        Waiter(CommandQueueManager& queue, Cancellable* cancellable);
+        ~Waiter();
+
+        void throw_if_cancelled();
+        void wait();
+
+    private:
+        struct Listener final : Cancellable::CancelListener{
+            explicit Listener(CommandQueueManager& p_queue) : queue(p_queue) {}
+            virtual void on_cancellable_cancel(Cancellable&, std::exception_ptr) override;
+            CommandQueueManager& queue;
+        };
+
+        Listener m_listener;
+        Cancellable* m_cancellable;
+        bool m_registered = false;
+        std::unique_lock<Mutex> m_lock;
+    };
 
 
 private:
