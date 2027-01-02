@@ -207,6 +207,41 @@ ConsoleSettings::ConsoleSettings()
         PA_ADD_STATIC(GAMEPAD_SECTION);
         PA_ADD_OPTION(GAMEPAD_MAPPINGS);
     }
+
+    PROCON_SETTINGS.add_listener(*this);
+    LEFT_JOYCON_SETTINGS.add_listener(*this);
+    RIGHT_JOYCON_SETTINGS.add_listener(*this);
+    update_controller_settings_visibility();
+}
+void ConsoleSettings::update_controller_settings_visibility(){
+    size_t procon_rows = PROCON_SETTINGS.current_rows();
+    size_t left_joycon_rows = LEFT_JOYCON_SETTINGS.current_rows();
+    size_t right_joycon_rows = RIGHT_JOYCON_SETTINGS.current_rows();
+
+    PROCON_SETTINGS.set_visibility(
+        procon_rows ? ConfigOptionState::ENABLED : ConfigOptionState::HIDDEN
+    );
+    LEFT_JOYCON_SETTINGS.set_visibility(
+        left_joycon_rows ? ConfigOptionState::ENABLED : ConfigOptionState::HIDDEN
+    );
+    RIGHT_JOYCON_SETTINGS.set_visibility(
+        right_joycon_rows ? ConfigOptionState::ENABLED : ConfigOptionState::HIDDEN
+    );
+
+    CONTROLLER_SETTINGS_TEXT.set_visibility(
+        (procon_rows || left_joycon_rows || right_joycon_rows)
+            ? ConfigOptionState::ENABLED
+            : ConfigOptionState::HIDDEN
+    );
+}
+void ConsoleSettings::on_config_value_changed(void* object){
+    if (
+        object == &PROCON_SETTINGS
+        || object == &LEFT_JOYCON_SETTINGS
+        || object == &RIGHT_JOYCON_SETTINGS
+    ){
+        update_controller_settings_visibility();
+    }
 }
 void ConsoleSettings::load_json(const JsonValue& json){
     if (m_loaded){

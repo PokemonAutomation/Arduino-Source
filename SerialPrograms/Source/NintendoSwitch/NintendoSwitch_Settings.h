@@ -35,9 +35,12 @@ public:
 };
 
 
-class ConsoleSettings : public BatchOption{
+class ConsoleSettings : public BatchOption, public ConfigOption::Listener{
     ConsoleSettings();
     virtual void load_json(const JsonValue& json) override;
+
+    //  ConfigOption::Listener
+    virtual void on_config_value_changed(void* object) override;
 public:
     static ConsoleSettings& instance();
 
@@ -76,6 +79,10 @@ public:
     GamepadMappingOption GAMEPAD_MAPPINGS;
 
 private:
+    //  Hide each controller settings table when it has no rows. Also hide
+    //  the explanation when all of them are empty.
+    void update_controller_settings_visibility();
+
     bool m_loaded = false;
 };
 
