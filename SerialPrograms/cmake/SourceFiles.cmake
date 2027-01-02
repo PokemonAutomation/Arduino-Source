@@ -353,6 +353,8 @@ file(GLOB CORE_LIBRARY_SOURCES
     Source/NintendoSwitch/Controllers/Joycon/NintendoSwitch_Joycon.cpp
     Source/NintendoSwitch/Controllers/Joycon/NintendoSwitch_Joycon.h
     Source/NintendoSwitch/Controllers/Joycon/NintendoSwitch_Joycon_from_Gamepad.cpp
+    Source/NintendoSwitch/Controllers/Joycon/NintendoSwitch2_JoyconSettings.cpp
+    Source/NintendoSwitch/Controllers/Joycon/NintendoSwitch2_JoyconSettings.h
     Source/NintendoSwitch/Controllers/Joycon/NintendoSwitch_Joycon_from_Gamepad.h
     Source/NintendoSwitch/Controllers/Joycon/NintendoSwitch_Joycon_from_Keyboard.cpp
     Source/NintendoSwitch/Controllers/Joycon/NintendoSwitch_Joycon_from_Keyboard.h
@@ -382,6 +384,8 @@ file(GLOB CORE_LIBRARY_SOURCES
     Source/NintendoSwitch/Controllers/PABotBase2/NintendoSwitch2_PABotBase2_OemController.cpp
     Source/NintendoSwitch/Controllers/PABotBase2/NintendoSwitch2_PABotBase2_OemController.h
     Source/NintendoSwitch/Controllers/PABotBase2/NintendoSwitch2_PABotBase2_ProController.h
+    Source/NintendoSwitch/Controllers/Procon/NintendoSwitch2_ProControllerSettings.cpp
+    Source/NintendoSwitch/Controllers/Procon/NintendoSwitch2_ProControllerSettings.h
     Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.cpp
     Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.h
     Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProControllerSettings.cpp
