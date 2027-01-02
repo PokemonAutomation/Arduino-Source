@@ -12,7 +12,8 @@
 #include "Common/Cpp/Options/BooleanCheckBoxOption.h"
 #include "Common/Cpp/Options/TimeDurationOption.h"
 #include "Options/NintendoSwitch_CodeEntrySettingsOption.h"
-#include "Controllers/NintendoSwitch_ControllerSettings.h"
+#include "Controllers/Joycon/NintendoSwitch_JoyconSettings.h"
+#include "Controllers/Procon/NintendoSwitch_ProconSettings.h"
 #include "Controllers/NintendoSwitch_KeyboardMapping.h"
 #include "Controllers/NintendoSwitch_GamepadMapping.h"
 
@@ -40,7 +41,10 @@ class ConsoleSettings : public BatchOption{
 public:
     static ConsoleSettings& instance();
 
-    ControllerSettingsTable CONTROLLER_SETTINGS;
+    StaticTextOption CONTROLLER_SETTINGS_TEXT;
+    ProconSettingsTable PROCON_SETTINGS;
+    JoyconSettingsTable LEFT_JOYCON_SETTINGS;
+    JoyconSettingsTable RIGHT_JOYCON_SETTINGS;
 
     BooleanCheckBoxOption TRUST_USER_CONSOLE_SELECTION;
     MillisecondsOption BLIND_START_GAME_MASH;

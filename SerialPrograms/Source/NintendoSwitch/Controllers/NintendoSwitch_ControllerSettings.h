@@ -2,17 +2,19 @@
  *
  *  From: https://github.com/PokemonAutomation/
  *
+ *  The official color schemes. These are shared by the settings tables of all
+ *  the controller types.
+ *
  */
 
 #ifndef PokemonAutomation_NintendoSwitch_ControllerSettings_H
 #define PokemonAutomation_NintendoSwitch_ControllerSettings_H
 
-#include "Common/Cpp/Options/StringOption.h"
-#include "Common/Cpp/Options/ColorOption.h"
-#include "Common/Cpp/Options/EnumDropdownOption.h"
-#include "Common/Cpp/Options/MacAddressOption.h"
-#include "Common/Cpp/Options/ButtonOption.h"
-#include "Common/Cpp/Options/EditableTableOption.h"
+#include <stdint.h>
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
 #include "CommonTools/Options/StringSelectOption.h"
 #include "Controllers/ControllerTypes.h"
 
@@ -20,79 +22,30 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 
 
+struct JoyconProfile;
+struct ProControllerProfile;
 
-struct ControllerProfile{
-    uint32_t button_color;
-    uint32_t body_color;
-    uint32_t left_grip;
-    uint32_t right_grip;
-    std::string official_name;
+
+//  Every color scheme can be applied to every controller type.
+struct ControllerColors{
+    std::string name;
+
+    ControllerColors(std::string p_name)
+        : name(std::move(p_name))
+    {}
+    virtual ~ControllerColors() = default;
+    virtual void write_to_profile(ProControllerProfile& profile) const = 0;
+    virtual void write_to_profile(JoyconProfile& profile, ControllerType controller) const = 0;
 };
 
-class ControllerSettingsRow
-    : public EditableTableRow
-    , public ConfigOption::Listener
-    , private ButtonListener
-{
-public:
-    ~ControllerSettingsRow();
-    ControllerSettingsRow(EditableTableOption& parent_table, bool random_profile = true);
-    virtual std::unique_ptr<EditableTableRow> clone() const override;
+const std::vector<const ControllerColors*> OFFICIAL_CONTROLLER_COLORS();
 
-    operator ControllerProfile() const{
-        return {
-            button_color,
-            body_color,
-            left_grip,
-            right_grip,
-            official_color.slug(),
-        };
-    }
-    void set_profile(const ControllerProfile& profile){
-        button_color.set(profile.button_color);
-        body_color.set(profile.body_color);
-        left_grip.set(profile.left_grip);
-        right_grip.set(profile.right_grip);
-        official_color.set_by_slug(profile.official_name);
-    }
+//  The dropdown options. Index 0 is "Custom". The rest are
+//  OFFICIAL_CONTROLLER_COLORS() in the same order.
+const std::shared_ptr<const StringSelectDatabase>& CONTROLLER_DATABASE();
 
-private:
-    virtual void on_config_value_changed(void* object) override;
-    virtual void on_press(ButtonCell& button) override;
-
-public:
-    StringCell name;
-    MacAddressCell controller_mac_address;
-    EnumDropdownCell<ControllerType> controller;
-    ColorCell button_color;
-    ColorCell body_color;
-    ColorCell left_grip;
-    ColorCell right_grip;
-    StringSelectCell official_color;
-    ButtonCell randomize;
-
-private:
-    std::atomic<size_t> m_pending_official_load;
-};
-
-
-class ControllerSettingsTable : public EditableTableOption_t<ControllerSettingsRow>{
-public:
-    ControllerSettingsTable();
-    virtual std::vector<std::string> make_header() const override;
-
-    static ControllerProfile random_profile(
-        ControllerType controller,
-        const uint8_t* mac_address
-    );
-
-    ControllerProfile get_or_make_profile(
-        const uint8_t mac_address[6],
-        const std::string& name,
-        ControllerType controller
-    );
-
-};
+//  The names of the color schemes that are similar to the stock colors.
+const std::set<std::string>& STOCK_LIKE_CONTROLLER_COLORS();
 
 
 }
