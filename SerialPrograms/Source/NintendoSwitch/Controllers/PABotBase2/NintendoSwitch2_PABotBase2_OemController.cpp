@@ -5,7 +5,6 @@
  */
 
 #include <cmath>
-
 #include "Common/Cpp/ColoredText.h"
 #include "Common/PABotBase2/Controllers/PABotBase2_Controller_NS2_OemController.h"
 #include "Controllers/SerialPort/SerialPABotBase.h"
