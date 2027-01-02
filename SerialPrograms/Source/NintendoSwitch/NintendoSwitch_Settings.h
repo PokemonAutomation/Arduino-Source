@@ -13,6 +13,8 @@
 #include "Common/Cpp/Options/TimeDurationOption.h"
 #include "Options/NintendoSwitch_CodeEntrySettingsOption.h"
 #include "Controllers/NintendoSwitch_ControllerSettings.h"
+#include "Controllers/Joycon/NintendoSwitch_JoyconSettings.h"
+#include "Controllers/Procon/NintendoSwitch_ProconSettings.h"
 #include "Controllers/NintendoSwitch_KeyboardMapping.h"
 #include "Controllers/NintendoSwitch_GamepadMapping.h"
 

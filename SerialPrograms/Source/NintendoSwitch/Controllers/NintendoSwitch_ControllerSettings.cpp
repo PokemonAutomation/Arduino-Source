@@ -4,9 +4,6 @@
  *
  */
 
-#include <chrono>
-#include <set>
-#include "Common/CRC32/pabb_CRC32.h"
 #include "CommonFramework/Logging/Logger.h"
 //#include "CommonFramework/PersistentSettings.h"
 #ifdef QT_CORE_LIB
@@ -23,30 +20,28 @@
 namespace PokemonAutomation{
 namespace NintendoSwitch{
 
+#ifdef QT_CORE_LIB
+void console_settings_panel_force_save(){
+    OptionsPanelWrapper<ConsoleSettingsPanel>().make_panel()->save_settings();
+}
+#endif
 
-
-uint32_t average_colors(uint32_t x, uint32_t y){
-    //  Average the two button colors.
-    uint32_t red = ((x >> 16) & 0xff) + ((y >> 16) & 0xff);
-    uint32_t green = ((x >> 8) & 0xff) + ((y >> 8) & 0xff);
-    uint32_t blue = ((x >> 0) & 0xff) + ((y >> 0) & 0xff);
-    red /= 2;
-    green /= 2;
-    blue /= 2;
-    return (red << 16) | (green << 8) | (blue << 0);
+std::string controller_settings_description(std::string name){
+    return
+        "<b>OEM Controller Settings (" + name + "):</b><br><br>"
+        "The OEM " + name + "s (official Joy-Cons and Pro Controllers) support colors. "
+        "This table will let you customize those colors."
+        "<br>"
+        "The \"Name\" column is an arbitrary text field to help you identify which device it is. "
+        "By default it uses the name of the serial port. But this can be misleading if the port has changed. "
+        "<br>"
+        "Do not change the MAC address as it is used to identify which device the row belongs to. "
+        "Changing it will not actually change the MAC address of the device."
+        "<br><br>"
+        "Changes take effect after resetting the device.";
 }
 
 
-
-struct ControllerColors{
-    std::string name;
-
-    ControllerColors(std::string p_name)
-        : name(std::move(p_name))
-    {}
-    virtual ~ControllerColors() = default;
-    virtual void write_to_profile(ControllerProfile& profile, ControllerType controller) const = 0;
-};
 
 struct JoyconColors : public ControllerColors{
     uint32_t left_body;
@@ -68,18 +63,17 @@ struct JoyconColors : public ControllerColors{
         , right_buttons(p_right_buttons)
     {}
 
-    virtual void write_to_profile(ControllerProfile& profile, ControllerType controller) const override{
+    virtual void write_to_procon_profile(ProControllerProfile& profile, ControllerType controller) const override{
+        profile.official_name = name;
+        //  Set the grips to the joycon colors.
+        profile.left_grip = left_body;
+        profile.right_grip = right_body;
+        profile.body_color = average_colors(left_buttons, right_buttons);
+        profile.button_color = average_colors(left_body, right_body);
+    }
+    virtual void write_to_joycon_profile(JoyconProfile& profile, ControllerType controller) const override{
         profile.official_name = name;
         switch (controller){
-        case ControllerType::NintendoSwitch_WirelessProController:
-        case ControllerType::NintendoSwitch_WiredProController:{
-            //  Set the grips to the joycon colors.
-            profile.left_grip = left_body;
-            profile.right_grip = right_body;
-            profile.body_color = average_colors(left_buttons, right_buttons);
-            profile.button_color = average_colors(left_body, right_body);
-            break;
-        }
         case ControllerType::NintendoSwitch_WiredLeftJoycon:
         case ControllerType::NintendoSwitch_WirelessLeftJoycon:
             profile.button_color = left_buttons;
@@ -114,30 +108,17 @@ struct ProconColors : public ControllerColors{
         , buttons(p_buttons)
     {}
 
-    virtual void write_to_profile(ControllerProfile& profile, ControllerType controller) const override{
+    virtual void write_to_procon_profile(ProControllerProfile& profile, ControllerType controller) const override{
         profile.official_name = name;
-        switch (controller){
-        case ControllerType::NintendoSwitch_WirelessProController:
-        case ControllerType::NintendoSwitch_WiredProController:{
-            //  Set the grips to the joycon colors.
-            profile.left_grip = left_grip;
-            profile.right_grip = right_grip;
-            profile.body_color = body;
-            profile.button_color = buttons;
-            break;
-        }
-        case ControllerType::NintendoSwitch_WiredLeftJoycon:
-        case ControllerType::NintendoSwitch_WirelessLeftJoycon:
-            profile.button_color = buttons;
-            profile.body_color = left_grip;
-            break;
-        case ControllerType::NintendoSwitch_WiredRightJoycon:
-        case ControllerType::NintendoSwitch_WirelessRightJoycon:
-            profile.button_color = buttons;
-            profile.body_color = right_grip;
-            break;
-        default:;
-        }
+        profile.left_grip = left_grip;
+        profile.right_grip = right_grip;
+        profile.body_color = body;
+        profile.button_color = buttons;
+    }
+    virtual void write_to_joycon_profile(JoyconProfile& profile, ControllerType controller) const override{
+        profile.official_name = name;
+        profile.button_color = buttons;
+        profile.body_color = left_grip;
     }
 };
 
@@ -201,7 +182,7 @@ std::vector<const ControllerColors*> make_OFFICIAL_CONTROLLER_COLORS(){
     }
     return ret;
 }
-const std::vector<const ControllerColors*> OFFICIAL_CONTROLLER_COLORS(){
+const std::vector<const ControllerColors*>& OFFICIAL_CONTROLLER_COLORS(){
     static const std::vector<const ControllerColors*> database = make_OFFICIAL_CONTROLLER_COLORS();
     return database;
 }
@@ -225,318 +206,6 @@ const std::shared_ptr<const StringSelectDatabase>& CONTROLLER_DATABASE(){
     static const std::shared_ptr<const StringSelectDatabase> database =
         std::make_shared<StringSelectDatabase>(make_CONTROLLER_DATABASE());
     return database;
-}
-
-
-
-
-
-ControllerSettingsRow::~ControllerSettingsRow(){
-    randomize.remove_listener(static_cast<ButtonListener&>(*this));
-    official_color.remove_listener(*this);
-    button_color.remove_listener(*this);
-    left_grip.remove_listener(*this);
-    right_grip.remove_listener(*this);
-}
-ControllerSettingsRow::ControllerSettingsRow(
-    EditableTableOption& parent_table,
-    ControllerType controller,
-    bool random_profile
-)
-    : EditableTableRow(parent_table)
-    , name(false, LockMode::UNLOCK_WHILE_RUNNING, "", "COM3")
-    , controller_mac_address(LockMode::UNLOCK_WHILE_RUNNING, 6, nullptr)
-    , button_color(
-        LockMode::UNLOCK_WHILE_RUNNING,
-        false,
-        0x0A1E19, 0x0A1E19
-    )
-    , body_color(
-        LockMode::UNLOCK_WHILE_RUNNING,
-        false,
-        0xd0d0d0, 0xd0d0d0
-    )
-    , left_grip(
-        LockMode::UNLOCK_WHILE_RUNNING,
-        false,
-        0x82FF96, 0x82FF96
-    )
-    , right_grip(
-        LockMode::UNLOCK_WHILE_RUNNING,
-        false,
-        0x96F5F5, 0x96F5F5
-    )
-    , official_color(
-        CONTROLLER_DATABASE(),
-        LockMode::UNLOCK_WHILE_RUNNING,
-        0
-    )
-    , randomize("Randomize")
-    , m_controller_type(controller)
-    , m_pending_official_load(0)
-{
-    add_option(name, "Name");
-    add_option(controller_mac_address, "Controller MAC Address");
-    add_option(button_color, "Button");
-    add_option(body_color, "Body");
-
-    //  Joy-Cons don't have grips, so those cells are not shown for them.
-    if (controller == ControllerType::NintendoSwitch_WirelessProController){
-        add_option(left_grip, "Left Grip");
-        add_option(right_grip, "Right Grip");
-    }
-
-    add_option(randomize, "Randomize");
-    add_option(official_color, "Official Color");
-
-    if (random_profile){
-        set_profile(ControllerSettingsRow::random_profile(controller, nullptr));
-    }
-
-    button_color.add_listener(*this);
-    left_grip.add_listener(*this);
-    right_grip.add_listener(*this);
-    official_color.add_listener(*this);
-    randomize.add_listener(static_cast<ButtonListener&>(*this));
-}
-void ControllerSettingsRow::copy_fields_from(const ControllerSettingsRow& other){
-    name.set((std::string)other.name);
-    controller_mac_address = other.controller_mac_address;
-    button_color.set(other.button_color);
-    body_color.set(other.body_color);
-    left_grip.set(other.left_grip);
-    right_grip.set(other.right_grip);
-    official_color.set_by_index(other.official_color.index());
-}
-void ControllerSettingsRow::on_config_value_changed(void* object){
-    if (object == &button_color ||
-        object == &left_grip ||
-        object == &right_grip
-    ){
-        if (m_pending_official_load.load(std::memory_order_relaxed) == 0){
-            official_color.set_by_index(0);
-        }
-        return;
-    }
-
-    if (object != &official_color){
-        return;
-    }
-
-    size_t index = official_color.index();
-    if (index == 0){
-        return;
-    }
-
-    try{
-        m_pending_official_load++;
-
-        ControllerProfile profile{};
-        OFFICIAL_CONTROLLER_COLORS()[index - 1]->write_to_profile(profile, m_controller_type);
-        this->set_profile(profile);
-
-        m_pending_official_load--;
-    }catch (...){
-        m_pending_official_load--;
-        throw;
-    }
-
-}
-void ControllerSettingsRow::on_press(ButtonCell& button){
-    set_profile(random_profile(m_controller_type, nullptr));
-}
-
-uint32_t invert_RGB32(uint32_t x){
-    uint8_t r = (uint8_t)(x >> 16);
-    uint8_t g = (uint8_t)(x >>  8);
-    uint8_t b = (uint8_t)(x >>  0);
-    r = 255 - r;
-    g = 255 - g;
-    b = 255 - b;
-    return
-        ((uint32_t)r << 16) |
-        ((uint32_t)g <<  8) |
-        ((uint32_t)b <<  0);
-}
-bool is_black(uint32_t x){
-    uint8_t r = (uint8_t)(x >> 16);
-    uint8_t g = (uint8_t)(x >>  8);
-    uint8_t b = (uint8_t)(x >>  0);
-    return r < 0x20 && g < 0x20 && b < 0x20;
-}
-
-ControllerProfile ControllerSettingsRow::random_profile(
-    ControllerType controller,
-    const uint8_t* mac_address
-){
-    const std::vector<const ControllerColors*>& DATABASE = OFFICIAL_CONTROLLER_COLORS();
-
-    //  Ban all colors are the similar to the stock colors.
-    static const std::set<std::string> BLACK_LIST{
-        "Developer Black",
-        "Stock: Grey / Grey",
-        "Procon: Stock Black",
-        "Procon: Monster Hunter Rise",
-        "Procon: Monster Hunter Sunbreak",
-    };
-
-    ControllerProfile profile;
-
-    uint32_t seed = 0;
-    for (size_t c = 0; c < 100; c++, seed++){
-        if (mac_address){
-            pabb_crc32c_buffer(&seed, mac_address, 6 * sizeof(uint8_t));
-        }else{
-            uint64_t seed64 = std::chrono::high_resolution_clock::now().time_since_epoch().count();
-            pabb_crc32c_buffer(&seed, &seed64, sizeof(seed64));
-        }
-
-        size_t index = seed % DATABASE.size();
-//        cout << "index = " << index << ", seed = " << seed << ", size = " << DATABASE.size() << endl;
-
-        DATABASE[index]->write_to_profile(profile, controller);
-        if (BLACK_LIST.contains(profile.official_name)){
-            continue;
-        }
-
-//        cout << "name: " << profile.official_name << endl;
-
-        //  Apply random shuffles.
-        if (seed & 0x80000000){
-            profile.official_name.clear();
-            std::swap(profile.body_color, profile.button_color);
-        }
-        if (seed & 0x40000000){
-            profile.official_name.clear();
-            profile.body_color = invert_RGB32(profile.body_color);
-        }
-        if (seed & 0x20000000){
-            profile.official_name.clear();
-            profile.left_grip = invert_RGB32(profile.left_grip);
-        }
-        if (seed & 0x10000000){
-            profile.official_name.clear();
-            profile.right_grip = invert_RGB32(profile.right_grip);
-        }
-
-        //  Run blacklists.
-        if (is_black(profile.left_grip)){
-            continue;
-        }
-        if (is_black(profile.right_grip)){
-            continue;
-        }
-
-        break;
-    }
-
-//    cout << "name: " << profile.official_name << endl;
-
-    return profile;
-}
-
-
-
-static std::string controller_settings_description(std::string name){
-    return
-        "<b>OEM Controller Settings (" + name + "):</b><br><br>"
-        "The OEM " + name + "s (official Joy-Cons and Pro Controllers) support colors. "
-        "This table will let you customize those colors."
-        "<br>"
-        "The \"Name\" column is an arbitrary text field to help you identify which device it is. "
-        "By default it uses the name of the serial port. But this can be misleading if the port has changed. "
-        "<br>"
-        "Do not change the MAC address as it is used to identify which device the row belongs to. "
-        "Changing it will not actually change the MAC address of the device."
-        "<br><br>"
-        "Changes take effect after resetting the device.";
-}
-
-ProconSettingsTable::ProconSettingsTable()
-    : ControllerSettingsTableBase(
-        controller_settings_description("Pro Controller"),
-        LockMode::UNLOCK_WHILE_RUNNING
-    )
-{}
-std::vector<std::string> ProconSettingsTable::make_header() const{
-    return std::vector<std::string>{
-        "Name",
-        "MAC Address",
-        "Button",
-        "Body",
-        "Left Grip",
-        "Right Grip",
-        "",
-        "Quick Select",
-    };
-}
-JoyconSettingsTable::JoyconSettingsTable(ControllerType controller)
-    : ControllerSettingsTableBase(
-        controller_settings_description(
-            controller == ControllerType::NintendoSwitch_WirelessLeftJoycon
-                ? "Left Joy-Con" : "Right Joy-Con"
-        ),
-        LockMode::UNLOCK_WHILE_RUNNING
-    )
-    , m_controller(controller)
-{}
-std::vector<std::string> JoyconSettingsTable::make_header() const{
-    return std::vector<std::string>{
-        "Name",
-        "MAC Address",
-        "Button",
-        "Body",
-        "",
-        "Quick Select",
-    };
-}
-
-
-ControllerProfile ControllerSettingsTableBase::get_or_make_profile(
-    const uint8_t mac_address[6],
-    const std::string& name
-){
-//    cout << "ControllerSettingsTable::get_or_make_profile(): " << this << endl;
-
-    ControllerProfile profile{};
-
-    bool found = false;
-    run_on_all_rows<ControllerSettingsRow>([&](const ControllerSettingsRow& row){
-        if (row.controller_mac_address != mac_address){
-            return false;
-        }
-
-        global_logger_tagged().log("ControllerSettingsTable: Found matching MAC address. Loading profile...");
-        found = true;
-        profile = row;
-        return true;
-    });
-
-    if (found){
-        return profile;
-    }
-
-    global_logger_tagged().log("ControllerSettingsTable: Creating new profile...");
-
-    profile = ControllerSettingsRow::random_profile(controller_type(), mac_address);
-
-    std::unique_ptr<EditableTableRow> row(make_row());
-    ControllerSettingsRow& settings_row = static_cast<ControllerSettingsRow&>(*row);
-    settings_row.name.set(name);
-    settings_row.controller_mac_address.set(mac_address);
-    settings_row.set_profile(profile);
-
-    append_row(std::move(row));
-//    PERSISTENT_SETTINGS().write();
-
-#ifdef QT_CORE_LIB
-    //  This is brutal (tech-debt). The only way to force the settings to save
-    //  is to load the panel. TODO: Redesign panels to allow external editing.
-    //  This is also coming in from a different thread (not the main Qt thread).
-    OptionsPanelWrapper<ConsoleSettingsPanel>().make_panel()->save_settings();
-#endif
-
-    return profile;
 }
 
 

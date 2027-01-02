@@ -309,31 +309,82 @@ bool PABotBase2_OemController::run_preconnect_configure(
         }
     }
 
-    NintendoSwitch::ControllerProfile profile;
+    PABB_NintendoSwitch_ControllerColors colors{};
     {
         ConsoleSettings& settings = ConsoleSettings::instance();
         switch (controller_type){
         case ControllerType::NintendoSwitch_WiredProController:
-        case ControllerType::NintendoSwitch_WirelessProController:
-            profile = settings.PROCON_SETTINGS.get_or_make_profile(
+        case ControllerType::NintendoSwitch_WirelessProController:{
+            ProControllerProfile profile = settings.PROCON_SETTINGS.get_or_make_profile(
                 controller_mac_address,
                 ""
             );
+            {
+                Color color(profile.body_color);
+                colors.body[0] = color.red();
+                colors.body[1] = color.green();
+                colors.body[2] = color.blue();
+            }
+            {
+                Color color(profile.button_color);
+                colors.buttons[0] = color.red();
+                colors.buttons[1] = color.green();
+                colors.buttons[2] = color.blue();
+            }
+            {
+                Color color(profile.left_grip);
+                colors.left_grip[0] = color.red();
+                colors.left_grip[1] = color.green();
+                colors.left_grip[2] = color.blue();
+            }
+            {
+                Color color(profile.right_grip);
+                colors.right_grip[0] = color.red();
+                colors.right_grip[1] = color.green();
+                colors.right_grip[2] = color.blue();
+            }
             break;
+        }
         case ControllerType::NintendoSwitch_WiredLeftJoycon:
-        case ControllerType::NintendoSwitch_WirelessLeftJoycon:
-            profile = settings.LEFT_JOYCON_SETTINGS.get_or_make_profile(
+        case ControllerType::NintendoSwitch_WirelessLeftJoycon:{
+            JoyconProfile profile = settings.LEFT_JOYCON_SETTINGS.get_or_make_profile(
                 controller_mac_address,
                 ""
             );
+            {
+                Color color(profile.body_color);
+                colors.body[0] = color.red();
+                colors.body[1] = color.green();
+                colors.body[2] = color.blue();
+            }
+            {
+                Color color(profile.button_color);
+                colors.buttons[0] = color.red();
+                colors.buttons[1] = color.green();
+                colors.buttons[2] = color.blue();
+            }
             break;
+        }
         case ControllerType::NintendoSwitch_WiredRightJoycon:
-        case ControllerType::NintendoSwitch_WirelessRightJoycon:
-            profile = settings.RIGHT_JOYCON_SETTINGS.get_or_make_profile(
+        case ControllerType::NintendoSwitch_WirelessRightJoycon:{
+            JoyconProfile profile = settings.RIGHT_JOYCON_SETTINGS.get_or_make_profile(
                 controller_mac_address,
                 ""
             );
+            {
+                Color color(profile.body_color);
+                colors.body[0] = color.red();
+                colors.body[1] = color.green();
+                colors.body[2] = color.blue();
+            }
+            {
+                Color color(profile.button_color);
+                colors.buttons[0] = color.red();
+                colors.buttons[1] = color.green();
+                colors.buttons[2] = color.blue();
+            }
             break;
+        }
         default:
             break;
         }
@@ -346,31 +397,7 @@ bool PABotBase2_OemController::run_preconnect_configure(
     };
 #pragma pack(pop)
     Message message{};
-
-    {
-        Color color(profile.body_color);
-        message.colors.body[0] = color.red();
-        message.colors.body[1] = color.green();
-        message.colors.body[2] = color.blue();
-    }
-    {
-        Color color(profile.button_color);
-        message.colors.buttons[0] = color.red();
-        message.colors.buttons[1] = color.green();
-        message.colors.buttons[2] = color.blue();
-    }
-    {
-        Color color(profile.left_grip);
-        message.colors.left_grip[0] = color.red();
-        message.colors.left_grip[1] = color.green();
-        message.colors.left_grip[2] = color.blue();
-    }
-    {
-        Color color(profile.right_grip);
-        message.colors.right_grip[0] = color.red();
-        message.colors.right_grip[1] = color.green();
-        message.colors.right_grip[2] = color.blue();
-    }
+    message.colors = colors;
 
 
     message.request.message_bytes = sizeof(message);
