@@ -84,6 +84,14 @@ public:
     //  returns that panel's configuration.
     std::string get_config(uint64_t panel_id, std::string& config);
 
+    //  Apply a configuration JSON object to the panel.
+    //  Returns an error string (empty on success).
+    //  Refuses while the panel's program is running or stopping: changing
+    //  settings mid-run would bypass the option tree's run-time locks, which
+    //  only disable widgets.
+    //  The ID can be MAX_ID, which assumes there is only one panel.
+    std::string set_config(uint64_t panel_id, const std::string& config);
+
 
 public:
     std::string run_controller_command(

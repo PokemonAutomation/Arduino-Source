@@ -238,6 +238,59 @@ std::string PanelTracker::get_config(uint64_t panel_id, std::string& config){
     config = panel->to_json().dump();
     return "";
 }
+std::string PanelTracker::set_config(uint64_t panel_id, const std::string& config){
+    std::string header = make_header("set_config", panel_id);
+    std::string error;
+
+    TrackablePanel* panel;
+    {
+        std::lock_guard<Mutex> lg(m_lock);
+        auto iter = resolve_id(m_panels, panel_id, header, "panels", error);
+        if (iter == m_panels.end()){
+            m_logger.log(error, COLOR_RED);
+            return error;
+        }
+        //  Refuse to change settings while the panel's program runs. The
+        //  option tree only disables widgets then; the values themselves stay
+        //  writable, so the gate lives here, where every integration path
+        //  meets. The check and the apply below cannot be atomic without
+        //  holding the program's lock across `load_json()`, which would risk
+        //  deadlock: listeners can call back into the program. This is the
+        //  same race window the controller-command policy has, and an agent
+        //  racing it would have to start a program mid-call on purpose.
+        TrackableProgram* program = iter->second.program;
+        if (program != nullptr){
+            const ProgramState state = program->current_state();
+            if (state == ProgramState::RUNNING || state == ProgramState::STOPPING){
+                error = header + ": The program \"" + program->identifier() + "\" is "
+                    + (state == ProgramState::RUNNING ? "running" : "stopping")
+                    + ". Stop it before changing its settings.";
+                m_logger.log(error, COLOR_RED);
+                return error;
+            }
+        }
+        panel = iter->second.panel;
+    }
+    //  Parse and apply outside `m_lock`: `load_json()` takes the panel's
+    //  session locks and notifies listeners, and the tracker lock should not
+    //  be held across them.
+    JsonValue json;
+    try{
+        json = parse_json(config);
+    }
+    catch (const std::exception& e){
+        error = header + ": Could not parse the config JSON: " + e.what();
+        m_logger.log(error, COLOR_RED);
+        return error;
+    }
+    if (!json.is_object()){
+        error = header + ": The config must be a JSON object.";
+        m_logger.log(error, COLOR_RED);
+        return error;
+    }
+    panel->load_json(json);
+    return "";
+}
 std::string PanelTracker::run_controller_command(
     uint64_t console_id, uint64_t controller_index,
     Milliseconds duration,

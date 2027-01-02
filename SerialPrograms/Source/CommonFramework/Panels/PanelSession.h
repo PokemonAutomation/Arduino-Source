@@ -37,7 +37,7 @@ public:
 public:
     virtual void restore_defaults(){}
     virtual JsonValue to_json() const override;
-    virtual void load_json(const JsonValue& json);
+    virtual void load_json(const JsonValue& json) override;
     void load_json_from_global();
 
 
