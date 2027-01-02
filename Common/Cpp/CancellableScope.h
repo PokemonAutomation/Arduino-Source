@@ -64,9 +64,13 @@ public:
     //  after this call returns will always call the listener, and a cancel
     //  that landed before this call returns "true".
     //
-    //  If "true" is returned, the listener will never be called, so the
-    //  caller must handle the cancellation itself. The listener stays
-    //  registered (and inert) until it is removed.
+    //  If "true" is returned, the listener was not registered and will
+    //  never be called, so the caller must handle the cancellation itself.
+    //  (Removing a listener that was never registered is a no-op.)
+    //
+    //  cancel() stores the cancellation under the lock and dispatches the
+    //  listeners after releasing it, so a listener's callback never runs
+    //  while this call holds the lock.
     [[nodiscard]] bool add_cancel_listener(CancelListener& listener);
     void remove_cancel_listener(CancelListener& listener) noexcept;
 

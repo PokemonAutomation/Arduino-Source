@@ -322,6 +322,8 @@ file(GLOB CORE_LIBRARY_SOURCES
     Source/Controllers/JoystickTools_Tests.h
     Source/Controllers/NullController.cpp
     Source/Controllers/NullController.h
+    Source/Controllers/PABotBase2/PABotBase2_CommandQueueCancelRace_Tests.cpp
+    Source/Controllers/PABotBase2/PABotBase2_CommandQueueCancelRace_Tests.h
     Source/Controllers/PABotBase2/PABotBase2_CommandQueueManager.cpp
     Source/Controllers/PABotBase2/PABotBase2_CommandQueueManager.h
     Source/Controllers/PABotBase2/PABotBase2_Connection.cpp
