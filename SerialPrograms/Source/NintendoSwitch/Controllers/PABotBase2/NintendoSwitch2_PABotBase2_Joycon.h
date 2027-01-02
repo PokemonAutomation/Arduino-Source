@@ -19,10 +19,15 @@ namespace NintendoSwitch2{
 //  The Joy-Con 2's native reports carry the same 12-bit stick packing
 //  as the Pro Controller 2's (0x09); the motion payload is not
 //  populated yet and the firmware zero-fills the rest of the state.
-//  The thresholds are the S1 Joy-Con's until a genuine Joy-Con 2
-//  dump says otherwise.
-static constexpr double JOYSTICK_MIN_THRESHOLD = 1874. / 2048.;  //  1874
-static constexpr double JOYSTICK_MAX_THRESHOLD = 260. / 2048.;   //  260
+//
+//  The thresholds are measured on a Switch 2 (system version 23.0.1) in
+//  the joystick calibration screen, with the firmware's centered
+//  calibration (0x800 +/- 0x7FF on both axes). The stick leaves neutral
+//  at 227 from center and is fully tilted at 1740. These are the same as
+//  the Pro Controller 2's because the firmware gives the Joy-Cons the
+//  same stick parameters.
+static constexpr double JOYSTICK_MIN_THRESHOLD = 1821. / 2048.;  //  2048 - 227
+static constexpr double JOYSTICK_MAX_THRESHOLD = 308. / 2048.;   //  2048 - 1740
 
 
 //  The shared Joy-Con 2 controller object: the S1 Joycon context API
