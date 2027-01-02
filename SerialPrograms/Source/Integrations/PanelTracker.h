@@ -30,6 +30,7 @@ class ImageRGB32;
 class VideoFeed;
 class AudioFeed;
 class PanelDescriptor;
+class CancellableScope;
 
 
 //  The state of an open panel and of its program.
@@ -50,6 +51,8 @@ struct PanelTrackingState{
     bool allow_commands_while_running = false;
     //  Program stats. Only set when there is a program.
     std::string stats;
+    //  How the program's last run ended. Only set when there is a program.
+    LastProgramOutcome last_program_outcome;
 };
 
 
@@ -77,6 +80,18 @@ public:
 //    void change_program (uint64_t program_id, std::string program_identifier);
     std::string start_program       (uint64_t panel_id);
     std::string stop_program        (uint64_t panel_id);
+
+    //  Wait until the program's current run ends or "deadline" passes, then store
+    //  how the run ended in "outcome": NO_OUTCOME if it is still running.
+    //  If the program is not running, return at once with the outcome of its last
+    //  run, or with an error if it was never started.
+    //  Closing the panel during the wait is safe: that stops the program.
+    //  If "scope" is cancelled first, throw the exception it was cancelled with.
+    //  Returns an error string (empty on success).
+    std::string wait_for_program_outcome(
+        uint64_t panel_id, WallClock deadline, CancellableScope& scope,
+        LastProgramOutcome& outcome
+    );
 
     //  Serialize the panel's configuration as JSON into `config`.
     //  Returns an error string (empty on success).

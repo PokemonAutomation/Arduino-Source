@@ -65,7 +65,11 @@ void ProgramSession::add_listener(Listener& listener){
     m_listeners.add(listener);
 }
 void ProgramSession::remove_listener(Listener& listener){
+    //  Hold the lock until the end, so that `~ProgramSession()` can't destroy this
+    //  object while this function still uses it.
+    std::lock_guard<Mutex> lg(m_lock);
     m_listeners.remove(listener);
+    m_cv.notify_all();
 }
 
 
@@ -87,6 +91,11 @@ ProgramSession::ProgramSession(const ProgramDescriptor& descriptor)
 ProgramSession::~ProgramSession(){
 //    ProgramSession::request_program_stop();
 //    join_program_thread();
+
+    //  The program has ended, so every thread that waited for its outcome is awake.
+    //  Wait until those threads have removed their listeners.
+    std::unique_lock<Mutex> lg(m_lock);
+    m_cv.wait(lg, [this]{ return m_listeners.empty(); });
 }
 
 void ProgramSession::join_program_thread() noexcept{
@@ -114,6 +123,11 @@ std::string ProgramSession::historical_stats() const{
 }
 WallClock ProgramSession::last_state_change() const{
     return m_last_state_change.load(std::memory_order_relaxed);
+}
+ProgramState ProgramSession::state_and_last_outcome(LastProgramOutcome& last_outcome) const{
+    std::lock_guard<Mutex> lg(m_lock);
+    last_outcome = m_last_program_outcome;
+    return current_state();
 }
 
 void ProgramSession::cancel_and_wait_for_finish(){
@@ -260,6 +274,7 @@ std::string ProgramSession::start_program(){
         //  Now start the program.
         m_logger.log("Starting program...");
         m_last_state_change.store(current_time(), std::memory_order_relaxed);
+        m_last_program_outcome = LastProgramOutcome{};
         set_state(ProgramState::RUNNING);
         m_program_thread = GlobalThreadPools::unlimited_realtime().dispatch_now_blocking(
             [this]{
@@ -336,23 +351,31 @@ void ProgramSession::run_program(){
     //  Keep the computer awake during the run, if the user's settings say so.
     SleepSuppressScope sleep_scope(GlobalSettings::instance().SLEEP_SUPPRESS->PROGRAM_RUNNING);
 
-    //  However this function ends, set the state to STOPPED. Otherwise the program
-    //  can't be started again.
+    //  How this run ended. Every expected way out of this function changes it.
+    LastProgramOutcome program_outcome{ProgramOutcomeType::FAILED, "Unknown error."};
+
+    //  However this function ends, set the state to STOPPED and report the outcome.
+    //  Otherwise the program can't be started again.
     //  This must be the last thing that takes the lock: once the state is STOPPED,
     //  `start_program()` can hold the lock while it waits for this thread to end.
     //  It also comes after the stats are on disk, so an immediate restart cannot
     //  load historical stats before the save finishes.
     //  Take the lock, because `start_program()` and `stop_program()` check the
     //  state and then act on it under the lock.
-    ScopeExit set_stopped([this]{
+    ScopeExit end_run([&]{
         std::lock_guard<Mutex> lg(m_lock);
+        m_last_program_outcome = program_outcome;
+        //  Set the state first, so a thread that a listener wakes sees the program
+        //  as stopped.
         set_state(ProgramState::STOPPED);
+        m_listeners.run_method(&Listener::outcome_determined, program_outcome);
     });
 
     {
         std::lock_guard<Mutex> lg(m_lock);
         if (current_state() != ProgramState::RUNNING){
             //  Someone stopped the program before this thread started.
+            program_outcome = {ProgramOutcomeType::STOPPED, ""};
             return;
         }
 
@@ -360,7 +383,10 @@ void ProgramSession::run_program(){
         //  checked them.
         std::string error = check_validity();
         if (!error.empty()){
-            throw UserSetupError(logger(), std::move(error));
+            m_logger.log(error, COLOR_RED);
+            push_error(error);
+            program_outcome = {ProgramOutcomeType::FAILED, std::move(error)};
+            return;
         }
 
         //  Start this run's stats from zero, load the totals of the past runs, and
@@ -389,10 +415,22 @@ void ProgramSession::run_program(){
         //  which case the user has already been told why, or if the user stopped the
         //  program.
         if (!download_prereqs(*m_scope)){
+            if (current_state() == ProgramState::STOPPING){
+                program_outcome = {ProgramOutcomeType::STOPPED, ""};
+            }else{
+                program_outcome = {ProgramOutcomeType::FAILED, "Could not download the resources that the program needs."};
+            }
             return;
         }
         //  What the program works with, e.g. its consoles and stats.
-        std::unique_ptr<ProgramEnvironment> env = make_env(program_info);
+        std::unique_ptr<ProgramEnvironment> env;
+        try{
+            env = make_env(program_info);
+        }catch (ProgramCancelledException&){
+            //  The user stopped the program before it was ready to run.
+            program_outcome = {ProgramOutcomeType::STOPPED, ""};
+            return;
+        }
         try{
             logger().log("<b>Starting Program: " + identifier() + "</b>");
             env->log_to_ui("- Starting Program -");
@@ -400,20 +438,27 @@ void ProgramSession::run_program(){
             m_instance->run_start_program_checks(m_descriptor, *env);
             //  Run the program's own code. It returns if the program reaches its end.
             //  If the program ends in any other way, it throws, and a catch below
-            //  handles that.
+            //  turns that into the outcome.
             internal_run_program(*env);
+            //  Some programs return instead of throwing when the user stops them, e.g.
+            //  the Unit Test Runner. This throws if the program was stopped.
+            m_scope->throw_if_cancelled();
             env->log_to_ui("- Program Finished -");
             logger().log("Program finished normally!", COLOR_BLUE);
+            program_outcome = {ProgramOutcomeType::FINISHED, ""};
         }catch (OperationCancelledException&){
             //  Something inside the program was cancelled. Treat it like a stop.
             env->log_to_ui("- Program Stopped -");
+            program_outcome = {ProgramOutcomeType::STOPPED, ""};
         }catch (ProgramCancelledException&){
             //  The user stopped the program.
             env->log_to_ui("- Program Stopped -");
+            program_outcome = {ProgramOutcomeType::STOPPED, ""};
         }catch (ProgramFinishedException& e){
             //  The program decided that it is done. This is not an error.
             logger().log("Program finished early!", COLOR_BLUE);
             env->log_to_ui("- Program Finished -");
+            program_outcome = {ProgramOutcomeType::FINISHED, e.message()};
             send_program_finished_notification(
                 *env, m_instance->NOTIFICATION_PROGRAM_FINISH,
                 e.message(),
@@ -428,6 +473,7 @@ void ProgramSession::run_program(){
                 message = e.name();
             }
             report_error(message);
+            program_outcome = {ProgramOutcomeType::FAILED, message};
         }catch (FatalProgramException& e){
             //  An error that the program can't recover from.
             logger().log("Program stopped with an exception!", COLOR_RED);
@@ -438,6 +484,7 @@ void ProgramSession::run_program(){
                 message = e.name();
             }
             report_error(message);
+            program_outcome = {ProgramOutcomeType::FAILED, message};
             e.send_fatal_error_notif_and_telemetry_report(*env, m_instance->NOTIFICATION_ERROR_FATAL);
         }catch (OperationFailedExceptionWithScreenshot& e){
             //  Something failed in the game. The report includes a screenshot.
@@ -450,6 +497,7 @@ void ProgramSession::run_program(){
                 message = e.name();
             }
             report_error(message);
+            program_outcome = {ProgramOutcomeType::FAILED, message};
             e.send_fatal_error_notif_and_telemetry_report(*env, m_instance->NOTIFICATION_ERROR_FATAL);
         }catch (OperationFailedException& e){ //  no screenshot
             logger().log("Program stopped with an exception!", COLOR_RED);
@@ -460,6 +508,7 @@ void ProgramSession::run_program(){
                 message = e.name();
             }
             report_error(message);
+            program_outcome = {ProgramOutcomeType::FAILED, message};
             e.send_fatal_error_notif_and_telemetry_report(*env, m_instance->NOTIFICATION_ERROR_FATAL);
         }catch (Exception& e){
             //  Any other error type of ours, e.g. a file error.
@@ -470,6 +519,7 @@ void ProgramSession::run_program(){
                 message = e.name();
             }
             report_error(message);
+            program_outcome = {ProgramOutcomeType::FAILED, message};
             send_program_fatal_error_notification(
                 *env, m_instance->NOTIFICATION_ERROR_FATAL,
                 message
@@ -483,6 +533,7 @@ void ProgramSession::run_program(){
                 message = "Unknown std::exception.";
             }
             report_error(message);
+            program_outcome = {ProgramOutcomeType::FAILED, message};
             send_program_fatal_error_notification(
                 *env, m_instance->NOTIFICATION_ERROR_FATAL,
                 message
@@ -492,6 +543,7 @@ void ProgramSession::run_program(){
             logger().log("Program stopped with an exception!", COLOR_RED);
             env->log_to_ui("- Unknown Error -", COLOR_RED);
             report_error("Unknown error.");
+            program_outcome = {ProgramOutcomeType::FAILED, "Unknown error."};
             send_program_fatal_error_notification(
                 *env, m_instance->NOTIFICATION_ERROR_FATAL,
                 "Unknown error."
