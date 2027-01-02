@@ -82,8 +82,7 @@ std::unique_ptr<EditableTableRow> JoyconSettingsRow::clone() const{
     return ret;
 }
 void JoyconSettingsRow::on_config_value_changed(void* object){
-    if (object == &button_color
-//        || object == &body_color
+    if (object == &button_color || object == &body_color
     ){
         if (m_pending_official_load.load(std::memory_order_relaxed) == 0){
             official_color.set_by_index(0);

@@ -96,7 +96,7 @@ std::unique_ptr<EditableTableRow> ProconSettingsRow::clone() const{
 }
 void ProconSettingsRow::on_config_value_changed(void* object){
     if (object == &button_color ||
-//        object == &body_color ||
+        object == &body_color ||
         object == &left_grip ||
         object == &right_grip
     ){
