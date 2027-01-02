@@ -12,13 +12,17 @@
 #include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch2_PABotBase2_OemController.h"
 
+//#include <iostream>
+//using std::cout;
+//using std::endl;
+
 namespace PokemonAutomation{
 namespace NintendoSwitch2{
 
 using namespace std::chrono_literals;
 
 
-namespace {
+namespace{
 
 
 //  One 16-byte HD rumble frame (output reports 0x01 / 0x02), decoded.
@@ -99,6 +103,16 @@ void PABotBase2_OemController::add_message_loggers(PABotBase2::MessageLogger& me
             str += ", controller_type = 0x" + tostr_hex(message->controller_type);
             str += ", address = 0x" + tostr_hex(message->address);
             str += ", bytes = " + std::to_string(message->bytes);
+            return str;
+        }
+    );
+    message_logger.add_message<Message_Feedback_NS2_OemController_Rumble>(
+        "PABB2_MESSAGE_INFO_NS2_OEM_CONTROLLER_RUMBLE",
+        PABB2_MESSAGE_INFO_NS2_OEM_CONTROLLER_RUMBLE,
+        false,
+        [](const Message_Feedback_NS2_OemController_Rumble* message){
+            std::string str;
+            str += tostr_hexbytes(&message->data, sizeof(OemController_RumbleState));
             return str;
         }
     );
