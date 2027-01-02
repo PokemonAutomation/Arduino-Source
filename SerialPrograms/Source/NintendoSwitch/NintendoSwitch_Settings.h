@@ -41,8 +41,8 @@ public:
     static ConsoleSettings& instance();
 
     ProconSettingsTable PROCON_SETTINGS;
-    LeftJoyconSettingsTable LEFT_JOYCON_SETTINGS;
-    RightJoyconSettingsTable RIGHT_JOYCON_SETTINGS;
+    JoyconSettingsTable LEFT_JOYCON_SETTINGS{ControllerType::NintendoSwitch_WirelessLeftJoycon};
+    JoyconSettingsTable RIGHT_JOYCON_SETTINGS{ControllerType::NintendoSwitch_WirelessRightJoycon};
 
     BooleanCheckBoxOption TRUST_USER_CONSOLE_SELECTION;
     MillisecondsOption BLIND_START_GAME_MASH;

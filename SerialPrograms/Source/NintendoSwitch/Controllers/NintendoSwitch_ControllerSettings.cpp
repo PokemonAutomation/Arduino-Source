@@ -437,10 +437,10 @@ ControllerProfile ControllerSettingsRow::random_profile(
 
 
 
-ProconSettingsTable::ProconSettingsTable()
-    : Base(
-        "<b>OEM Controller Settings (Pro Controller):</b><br><br>"
-        "The OEM Pro Controllers (official Pro Controllers) support colors. "
+static std::string controller_settings_description(std::string name){
+    return
+        "<b>OEM Controller Settings (" + name + "):</b><br><br>"
+        "The OEM " + name + "s (official Joy-Cons and Pro Controllers) support colors. "
         "This table will let you customize those colors."
         "<br>"
         "The \"Name\" column is an arbitrary text field to help you identify which device it is. "
@@ -449,7 +449,12 @@ ProconSettingsTable::ProconSettingsTable()
         "Do not change the MAC address as it is used to identify which device the row belongs to. "
         "Changing it will not actually change the MAC address of the device."
         "<br><br>"
-        "Changes take effect after resetting the device.",
+        "Changes take effect after resetting the device.";
+}
+
+ProconSettingsTable::ProconSettingsTable()
+    : ControllerSettingsTableBase(
+        controller_settings_description("Pro Controller"),
         LockMode::UNLOCK_WHILE_RUNNING
     )
 {}
@@ -465,49 +470,17 @@ std::vector<std::string> ProconSettingsTable::make_header() const{
         "Quick Select",
     };
 }
-LeftJoyconSettingsTable::LeftJoyconSettingsTable()
-    : Base(
-        "<b>OEM Controller Settings (Left Joy-Con):</b><br><br>"
-        "The OEM Left Joy-Cons (official Joy-Cons) support colors. "
-        "This table will let you customize those colors."
-        "<br>"
-        "The \"Name\" column is an arbitrary text field to help you identify which device it is. "
-        "By default it uses the name of the serial port. But this can be misleading if the port has changed. "
-        "<br>"
-        "Do not change the MAC address as it is used to identify which device the row belongs to. "
-        "Changing it will not actually change the MAC address of the device."
-        "<br><br>"
-        "Changes take effect after resetting the device.",
+JoyconSettingsTable::JoyconSettingsTable(ControllerType controller)
+    : ControllerSettingsTableBase(
+        controller_settings_description(
+            controller == ControllerType::NintendoSwitch_WirelessLeftJoycon
+                ? "Left Joy-Con" : "Right Joy-Con"
+        ),
         LockMode::UNLOCK_WHILE_RUNNING
     )
+    , m_controller(controller)
 {}
-std::vector<std::string> LeftJoyconSettingsTable::make_header() const{
-    return std::vector<std::string>{
-        "Name",
-        "MAC Address",
-        "Button",
-        "Body",
-        "",
-        "Quick Select",
-    };
-}
-RightJoyconSettingsTable::RightJoyconSettingsTable()
-    : Base(
-        "<b>OEM Controller Settings (Right Joy-Con):</b><br><br>"
-        "The OEM Right Joy-Cons (official Joy-Cons) support colors. "
-        "This table will let you customize those colors."
-        "<br>"
-        "The \"Name\" column is an arbitrary text field to help you identify which device it is. "
-        "By default it uses the name of the serial port. But this can be misleading if the port has changed. "
-        "<br>"
-        "Do not change the MAC address as it is used to identify which device the row belongs to. "
-        "Changing it will not actually change the MAC address of the device."
-        "<br><br>"
-        "Changes take effect after resetting the device.",
-        LockMode::UNLOCK_WHILE_RUNNING
-    )
-{}
-std::vector<std::string> RightJoyconSettingsTable::make_header() const{
+std::vector<std::string> JoyconSettingsTable::make_header() const{
     return std::vector<std::string>{
         "Name",
         "MAC Address",
@@ -519,8 +492,7 @@ std::vector<std::string> RightJoyconSettingsTable::make_header() const{
 }
 
 
-template <typename RowType, ControllerType CONTROLLER>
-ControllerProfile ControllerSettingsTable_t<RowType, CONTROLLER>::get_or_make_profile(
+ControllerProfile ControllerSettingsTableBase::get_or_make_profile(
     const uint8_t mac_address[6],
     const std::string& name
 ){
@@ -529,7 +501,7 @@ ControllerProfile ControllerSettingsTable_t<RowType, CONTROLLER>::get_or_make_pr
     ControllerProfile profile{};
 
     bool found = false;
-    this->run_on_all_rows([&](const ControllerSettingsRow& row){
+    run_on_all_rows<ControllerSettingsRow>([&](const ControllerSettingsRow& row){
         if (row.controller_mac_address != mac_address){
             return false;
         }
@@ -546,14 +518,15 @@ ControllerProfile ControllerSettingsTable_t<RowType, CONTROLLER>::get_or_make_pr
 
     global_logger_tagged().log("ControllerSettingsTable: Creating new profile...");
 
-    profile = ControllerSettingsRow::random_profile(CONTROLLER, mac_address);
+    profile = ControllerSettingsRow::random_profile(controller_type(), mac_address);
 
-    std::unique_ptr<RowType> row(new RowType(*this, false));
-    row->name.set(name);
-    row->controller_mac_address.set(mac_address);
-    row->set_profile(profile);
+    std::unique_ptr<EditableTableRow> row(make_row());
+    ControllerSettingsRow& settings_row = static_cast<ControllerSettingsRow&>(*row);
+    settings_row.name.set(name);
+    settings_row.controller_mac_address.set(mac_address);
+    settings_row.set_profile(profile);
 
-    this->append_row(std::move(row));
+    append_row(std::move(row));
 //    PERSISTENT_SETTINGS().write();
 
 #ifdef QT_CORE_LIB
@@ -565,19 +538,6 @@ ControllerProfile ControllerSettingsTable_t<RowType, CONTROLLER>::get_or_make_pr
 
     return profile;
 }
-
-template class ControllerSettingsTable_t<
-    ProconSettingsRow,
-    ControllerType::NintendoSwitch_WirelessProController
->;
-template class ControllerSettingsTable_t<
-    LeftJoyconSettingsRow,
-    ControllerType::NintendoSwitch_WirelessLeftJoycon
->;
-template class ControllerSettingsTable_t<
-    RightJoyconSettingsRow,
-    ControllerType::NintendoSwitch_WirelessRightJoycon
->;
 
 
 

@@ -112,35 +112,18 @@ public:
         return ret;
     }
 };
-class LeftJoyconSettingsRow : public ControllerSettingsRow{
+class JoyconSettingsRow : public ControllerSettingsRow{
 public:
-    LeftJoyconSettingsRow(EditableTableOption& parent_table, bool random_profile = true)
-        : ControllerSettingsRow(
-            parent_table,
-            ControllerType::NintendoSwitch_WirelessLeftJoycon,
-            random_profile
-        )
+    JoyconSettingsRow(
+        EditableTableOption& parent_table,
+        ControllerType controller,
+        bool random_profile = true
+    )
+        : ControllerSettingsRow(parent_table, controller, random_profile)
     {}
     virtual std::unique_ptr<EditableTableRow> clone() const override{
-        std::unique_ptr<LeftJoyconSettingsRow> ret(
-            new LeftJoyconSettingsRow(parent())
-        );
-        ret->copy_fields_from(*this);
-        return ret;
-    }
-};
-class RightJoyconSettingsRow : public ControllerSettingsRow{
-public:
-    RightJoyconSettingsRow(EditableTableOption& parent_table, bool random_profile = true)
-        : ControllerSettingsRow(
-            parent_table,
-            ControllerType::NintendoSwitch_WirelessRightJoycon,
-            random_profile
-        )
-    {}
-    virtual std::unique_ptr<EditableTableRow> clone() const override{
-        std::unique_ptr<RightJoyconSettingsRow> ret(
-            new RightJoyconSettingsRow(parent())
+        std::unique_ptr<JoyconSettingsRow> ret(
+            new JoyconSettingsRow(parent(), controller_type())
         );
         ret->copy_fields_from(*this);
         return ret;
@@ -150,10 +133,12 @@ public:
 
 //  A settings table bound to a single controller type. Rows are keyed by MAC
 //  address alone since the controller type is implied by the table.
-template <typename RowType, ControllerType CONTROLLER>
-class ControllerSettingsTable_t : public EditableTableOption_t<RowType>{
+class ControllerSettingsTableBase : public EditableTableOption{
 public:
-    using EditableTableOption_t<RowType>::EditableTableOption_t;
+    using EditableTableOption::EditableTableOption;
+
+    //  The controller type whose colors this table configures.
+    virtual ControllerType controller_type() const = 0;
 
     ControllerProfile get_or_make_profile(
         const uint8_t mac_address[6],
@@ -161,44 +146,31 @@ public:
     );
 };
 
-class ProconSettingsTable
-    : public ControllerSettingsTable_t<
-        ProconSettingsRow,
-        ControllerType::NintendoSwitch_WirelessProController
-    >{
+class ProconSettingsTable : public ControllerSettingsTableBase{
 public:
-    using Base = ControllerSettingsTable_t<
-        ProconSettingsRow,
-        ControllerType::NintendoSwitch_WirelessProController
-    >;
     ProconSettingsTable();
+    virtual ControllerType controller_type() const override{
+        return ControllerType::NintendoSwitch_WirelessProController;
+    }
+    virtual std::unique_ptr<EditableTableRow> make_row() override{
+        return std::unique_ptr<EditableTableRow>(new ProconSettingsRow(*this));
+    }
     virtual std::vector<std::string> make_header() const override;
 };
-class LeftJoyconSettingsTable
-    : public ControllerSettingsTable_t<
-        LeftJoyconSettingsRow,
-        ControllerType::NintendoSwitch_WirelessLeftJoycon
-    >{
+
+//  One class serves both the left and right Joy-Con tables; the two
+//  instances differ only in which side they are bound to.
+class JoyconSettingsTable : public ControllerSettingsTableBase{
 public:
-    using Base = ControllerSettingsTable_t<
-        LeftJoyconSettingsRow,
-        ControllerType::NintendoSwitch_WirelessLeftJoycon
-    >;
-    LeftJoyconSettingsTable();
+    JoyconSettingsTable(ControllerType controller);
+    virtual ControllerType controller_type() const override{ return m_controller; }
+    virtual std::unique_ptr<EditableTableRow> make_row() override{
+        return std::unique_ptr<EditableTableRow>(new JoyconSettingsRow(*this, m_controller));
+    }
     virtual std::vector<std::string> make_header() const override;
-};
-class RightJoyconSettingsTable
-    : public ControllerSettingsTable_t<
-        RightJoyconSettingsRow,
-        ControllerType::NintendoSwitch_WirelessRightJoycon
-    >{
-public:
-    using Base = ControllerSettingsTable_t<
-        RightJoyconSettingsRow,
-        ControllerType::NintendoSwitch_WirelessRightJoycon
-    >;
-    RightJoyconSettingsTable();
-    virtual std::vector<std::string> make_header() const override;
+
+private:
+    const ControllerType m_controller;
 };
 
 
