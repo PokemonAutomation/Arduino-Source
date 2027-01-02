@@ -28,7 +28,11 @@ public:
         , m_stoppers(std::move(stoppers))
     {
         for (Cancellable* stopper : m_stoppers){
-            stopper->add_cancel_listener(*this);
+            if (stopper->add_cancel_listener(*this)){
+                //  The stopper was already cancelled, so the listener will
+                //  never fire. Cancel the subscope right here instead.
+                m_subscope.cancel(stopper->cancel_reason());
+            }
         }
     }
     ~CancellableSetSession(){

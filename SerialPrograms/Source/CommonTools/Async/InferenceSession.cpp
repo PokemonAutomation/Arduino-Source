@@ -43,7 +43,12 @@ InferenceSession::InferenceSession(
             switch (callback.callback->type()){
             case InferenceType::EXTERNAL:{
                 ExternalInferenceCallback& stopper = static_cast<ExternalInferenceCallback&>(*callback.callback);
-                stopper.add_cancel_listener(*this);
+                if (stopper.add_cancel_listener(*this)){
+                    //  The stopper was already cancelled, so the listener will
+                    //  never fire. Record the trigger and cancel right here.
+                    m_triggered.store(&stopper, std::memory_order_release);
+                    m_scope.cancel(stopper.cancel_reason());
+                }
                 break;
             }
             case InferenceType::VISUAL:{

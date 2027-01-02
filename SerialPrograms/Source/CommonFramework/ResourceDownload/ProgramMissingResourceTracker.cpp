@@ -30,7 +30,11 @@ ProgramMissingResourceTracker::ProgramMissingResourceTracker(CancellableScope& s
     , m_promise(p)
     , m_session(session)
 {
-    scope.add_cancel_listener(*this);
+    if (scope.add_cancel_listener(*this)){
+        //  The scope was already cancelled, so the listener will never fire.
+        //  Handle the cancellation right here instead.
+        on_cancellable_cancel(scope, scope.cancel_reason());
+    }
 }
 
 void ProgramMissingResourceTracker::add_resource(const std::shared_ptr<ResourceDownload>& resource){
