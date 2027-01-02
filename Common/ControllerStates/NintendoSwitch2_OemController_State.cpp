@@ -115,7 +115,9 @@ const OemController_State0x09 OemController_State0x09_NEUTRAL_STATE = {
     .buttons = {},
     .left_stick = {0x00, 0x08, 0x80},
     .right_stick = {0x00, 0x08, 0x80},
-    .unknown_0x0B = 0x30,
+    //  Rumble status: idle. A genuine controller clears bit 3 while it is
+    //  playing rumble. We have no motors, so we are always idle.
+    .unknown_0x0B = 0x38,
     .nfc_state = 0,
     .headset_audio_state = 0,
     .motion_length = 0,
@@ -136,7 +138,9 @@ const OemController_State0x0A OemController_State0x0A_NEUTRAL_STATE = {
     .buttons = {},
     .left_stick = {0x00, 0x08, 0x80},
     .right_stick = {0x00, 0x08, 0x80},
-    .unknown_0x0B = 0x30,
+    //  Rumble status: idle. A genuine controller clears bit 3 while it is
+    //  playing rumble. We have no motors, so we are always idle.
+    .unknown_0x0B = 0x38,
     .left_trigger = 0,
     .right_trigger = 0,
     .motion_length = 0,
