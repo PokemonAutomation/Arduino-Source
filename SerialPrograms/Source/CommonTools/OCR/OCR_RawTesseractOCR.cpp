@@ -4,6 +4,7 @@
  *
  */
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include "3rdParty/TesseractPA/TesseractPA.h"
@@ -13,6 +14,8 @@
 #include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/Logging/Logger.h"
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
+#include "CommonFramework/ImageTools/ImageStats.h"
+#include "CommonTools/ImageMatch/ImageCropper.h"
 #include "OCR_RawTesseractOCR.h"
 
 //#include <iostream>
@@ -184,6 +187,26 @@ struct OcrGlobals{
 };
 
 
+//  A large blank margin can skew Tesseract's threshold for a single line.
+//  Keep a small border around the text and leave tightly cropped inputs alone.
+static ImageViewRGB32 trim_line_margins(const ImageViewRGB32& image){
+    if (!image){
+        return image;
+    }
+    const FloatPixel background = image_border_stats(image).average;
+    const ImagePixelBox text = ImageMatch::enclosing_rectangle_with_pixel_filter(
+        image, [&](Color pixel){
+            return euclidean_distance(pixel, background) > 32;
+        }
+    );
+    const size_t height = text.height();
+    if (height == 0 || text.min_y < height || image.height() - text.max_y < height){
+        return image;
+    }
+    const size_t padding = std::max<size_t>(1, height / 10);
+    return image.sub_image(0, text.min_y - padding, image.width(), height + 2 * padding);
+}
+
 std::string tesseract_ocr_read(Language language, const ImageViewRGB32& image, PageSegMode psm){
 //    static size_t c = 0;
 //    image.save("ocr-" + std::to_string(c++) + ".png");
@@ -205,7 +228,8 @@ std::string tesseract_ocr_read(Language language, const ImageViewRGB32& image, P
         }
     }
     //  Delegate to pool (which has its own locking for instance management).
-    std::string ret = iter->second.run(image, static_cast<int>(psm));
+    const ImageViewRGB32 input = psm == PageSegMode::SINGLE_LINE ? trim_line_margins(image) : image;
+    std::string ret = iter->second.run(input, static_cast<int>(psm));
 
 //    global_logger_tagged().log(ret);
 

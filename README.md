@@ -20,7 +20,7 @@ This is the source code for all the main Arduino programs.
 | [nlohmann json](https://github.com/nlohmann/json) | MIT |
 | [D++](https://github.com/brainboxdotcc/DPP) | Apache 2.0 |
 | [Tesseract](https://github.com/tesseract-ocr/tesseract) | Apache 2.0 |
-| [Tesseract for Windows](https://github.com/peirick/Tesseract-OCR_for_Windows) | Apache 2.0 |
+| [Leptonica](https://github.com/DanBloomberg/leptonica) (used by the [Windows Tesseract build](3rdParty/TesseractPA/README.md)) | BSD-2-Clause |
 | [OpenCV](https://github.com/opencv/opencv) | Apache 2.0 |
 | [ONNX](https://github.com/microsoft/onnxruntime) | MIT |
 | [sdbus-c++](https://github.com/Kistler-Group/sdbus-cpp) | LGPLv2.1 |

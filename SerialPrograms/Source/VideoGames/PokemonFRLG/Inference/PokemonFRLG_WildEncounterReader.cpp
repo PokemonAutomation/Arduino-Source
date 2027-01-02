@@ -4,15 +4,14 @@
  *
  */
 
-#include <opencv2/imgproc.hpp>
+#include <vector>
 #include "Common/Cpp/Color.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
 #include "CommonFramework/GlobalSettingsPanel.h"
 #include "CommonFramework/ImageTypes/ImageViewRGB32.h"
 #include "CommonFramework/VideoPipeline/VideoOverlayScopes.h"
 #include "CommonFramework/ImageTypes/ImageRGB32.h"
-#include "CommonTools/Images/ImageFilter.h"
-#include "CommonTools/OCR/OCR_NumberReader.h"
+#include "CommonTools/OCR/OCR_Routines.h"
 #include "Tests/ImageUnitTest.h"
 #include "Tests/TestUtils.h"
 #include "Pokemon/Inference/Pokemon_NameReader.h"
@@ -52,27 +51,30 @@ PokemonFRLG_WildEncounter WildEncounterReader::read_encounter(
 
     ImageViewRGB32 name_box = extract_box_reference(game_screen, jpn ? m_box_name_jpn : m_box_name);
 
-    //  Dark text on the light battle HP bar. Blur to close the gaps in the GBA
-    //  font, then let the matcher try each threshold in turn.
-    ImageRGB32 name_ready = preprocess_for_ocr(name_box);
+    //  The battle font has a dark core and a lighter shadow. Keeping both
+    //  connected prevents the OCR from splitting strokes into extra letters.
+    static const std::vector<OCR::TextColorRange> name_filters{
+        {combine_rgb(0, 0, 0), combine_rgb(168, 168, 168)},
+        {combine_rgb(0, 0, 0), combine_rgb(184, 184, 184)},
+        {combine_rgb(0, 0, 0), combine_rgb(200, 200, 200)},
+    };
+    const ImageRGB32 name_ready = preprocess_for_ocr(name_box);
 
     OCR::StringMatchResult name_result;
-    if (subset.size() == 0){
+    if (subset.empty()){
         name_result = Pokemon::PokemonNameReader::instance().read_substring(
-            logger, language, name_ready,
-            DARK_TEXT_FILTERS(),
-            0.01, 0.50, max_log10p);
+            logger, language, name_ready, name_filters, 0.01, 0.50, max_log10p
+        );
     }else{
         name_result = Pokemon::PokemonNameReader(subset).read_substring(
-            logger, language, name_ready,
-            DARK_TEXT_FILTERS(),
-            0.01, 0.50, max_log10p);
+            logger, language, name_ready, name_filters, 0.01, 0.50, max_log10p
+        );
     }
-   
+
     if (!name_result.results.empty()){
         encounter.name = name_result.results.begin()->second.token;
     }else{
-    logger.log("Failed to read species name.", COLOR_RED);
+        logger.log("Failed to read species name.", COLOR_RED);
         if (GlobalSettings::instance().SAVE_DEBUG_IMAGES){
             name_box.save("DebugDumps/ocr_encounter_box.png");
             name_ready.save("DebugDumps/ocr_encounter_ready.png");
