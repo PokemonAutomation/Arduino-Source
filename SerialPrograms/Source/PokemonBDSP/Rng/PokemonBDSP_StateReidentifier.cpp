@@ -15,12 +15,21 @@ namespace PokemonBDSP{
 using namespace Pokemon;
 
 
+//  How many advances to go through between checks for the program being stopped.
+const uint64_t CANCEL_CHECK_INTERVAL = 65536;
+
+
 //  bits 1-3 say whether a blink happened, bit 0 says which kind.
-static std::vector<uint8_t> generate_nibbles(const Xorshift128State& base_state, uint64_t count){
+static std::vector<uint8_t> generate_nibbles(
+    const Xorshift128State& base_state, uint64_t count, Cancellable* cancellable = nullptr
+){
     std::vector<uint8_t> ret;
     ret.reserve((size_t)count);
     Xorshift128 rng(base_state);
     for (uint64_t c = 0; c < count; c++){
+        if (cancellable != nullptr && (c % CANCEL_CHECK_INTERVAL) == 0){
+            cancellable->throw_if_cancelled();
+        }
         ret.emplace_back((uint8_t)(rng.next() & 0x0f));
     }
     return ret;
@@ -32,7 +41,8 @@ static bool nibble_blinked(uint8_t nibble){
 
 static ReidentifyResult reidentify_by_intervals(
     const ReidentifyRequest& request,
-    Logger* logger
+    Logger* logger,
+    Cancellable* cancellable
 ){
     ReidentifyResult result;
 
@@ -47,10 +57,13 @@ static ReidentifyResult reidentify_by_intervals(
     }
     uint64_t span = span_ticks * stride;
 
-    std::vector<uint8_t> nibbles = generate_nibbles(request.base_state, request.search_max + span + 1);
+    std::vector<uint8_t> nibbles = generate_nibbles(request.base_state, request.search_max + span + 1, cancellable);
 
     uint64_t first_match = 0;
     for (uint64_t start = request.search_min; start <= request.search_max; start++){
+        if (cancellable != nullptr && (start % CANCEL_CHECK_INTERVAL) == 0){
+            cancellable->throw_if_cancelled();
+        }
         if (!nibble_blinked(nibbles[(size_t)start])){
             continue;
         }
@@ -114,7 +127,8 @@ static ReidentifyResult reidentify_by_intervals(
 
 static ReidentifyResult reidentify_by_types(
     const ReidentifyRequest& request,
-    Logger* logger
+    Logger* logger,
+    Cancellable* cancellable
 ){
     ReidentifyResult result;
 
@@ -131,12 +145,15 @@ static ReidentifyResult reidentify_by_types(
     //  Blinks average one in eight ticks; allow enough time for uncommonly spaced out blinks
     uint64_t stride = request.humanoids;
     uint64_t reach = (uint64_t)observed * 64 * stride;
-    std::vector<uint8_t> nibbles = generate_nibbles(request.base_state, request.search_max + reach + 1);
+    std::vector<uint8_t> nibbles = generate_nibbles(request.base_state, request.search_max + reach + 1, cancellable);
 
     uint64_t first_match = 0;
     uint64_t last_match_end = 0;
 
     for (uint64_t phase = 0; phase < stride; phase++){
+        if (cancellable != nullptr){
+            cancellable->throw_if_cancelled();
+        }
         std::vector<uint64_t> positions;
         std::vector<BlinkType> observed_types;
         for (uint64_t index = phase; index < nibbles.size(); index += stride){
@@ -239,7 +256,8 @@ PlacementCheck check_placement_against_stream(
 
 ReidentifyResult reidentify_advances(
     const ReidentifyRequest& request,
-    Logger* logger
+    Logger* logger,
+    Cancellable* cancellable
 ){
     ReidentifyResult result;
 
@@ -258,14 +276,14 @@ ReidentifyResult reidentify_advances(
             result.failure_reason = "No intervals were given.";
             return result;
         }
-        return reidentify_by_intervals(request, logger);
+        return reidentify_by_intervals(request, logger, cancellable);
 
     case ReidentifyMethod::Types:
         if (request.types.empty()){
             result.failure_reason = "No blink types were given.";
             return result;
         }
-        return reidentify_by_types(request, logger);
+        return reidentify_by_types(request, logger, cancellable);
     }
 
     result.failure_reason = "Unknown reidentification method.";

@@ -6,8 +6,10 @@
 
 #include <algorithm>
 #include <chrono>
-#include <fstream>
+#include <exception>
+#include <sstream>
 #include "Common/Cpp/PrettyPrint.h"
+#include "Common/Cpp/Filesystem/FileIO.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
 #include "CommonFramework/GlobalAutoPaths.h"
 #include "CommonFramework/VideoPipeline/VideoFeed.h"
@@ -50,6 +52,12 @@ static long long epoch_milliseconds(WallClock time){
     return std::chrono::duration_cast<std::chrono::milliseconds>(time.time_since_epoch()).count();
 }
 
+//  Returns false if the file could not be written.
+static bool save_text(const std::string& path, const std::string& text){
+    FileIO file(path, FileMode::WRITE);
+    return file.is_open() && file.write(text) == text.size() && file.flush();
+}
+
 void write_recovery_record(
     SingleSwitchProgramEnvironment& env,
     const std::string& folder,
@@ -67,18 +75,23 @@ void write_recovery_record(
     }
     try{
         Filesystem::create_directories(Filesystem::Path(folder));
-    }catch (...){}
+    }catch (const std::exception&){
+        env.log_warning("Unable to create the blink recovery record folder: " + folder);
+        return;
+    }
 
+    bool saved = true;
     for (const std::unique_ptr<EyeBlinkWatcher>& watcher : watchers){
-        std::ofstream file(folder + watcher->label() + ".csv");
+        std::ostringstream file;
         file << "epoch_ms,match\n";
         for (const BlinkMatchSample& sample : watcher->samples()){
             file << epoch_milliseconds(sample.timestamp) << "," << tostr_fixed(sample.match, 5) << "\n";
         }
+        saved &= save_text(folder + watcher->label() + ".csv", file.str());
     }
 
     {
-        std::ofstream file(folder + "streams.csv");
+        std::ostringstream file;
         file << "stream,label,seconds,type\n";
         for (size_t s = 0; s < trace.streams.size() && s < watchers.size(); s++){
             for (const BlinkEvent& event : trace.streams[s]){
@@ -86,10 +99,11 @@ void write_recovery_record(
                     << "," << blink_type_name(event.type) << "\n";
             }
         }
+        saved &= save_text(folder + "streams.csv", file.str());
     }
 
     {
-        std::ofstream file(folder + "summary.txt");
+        std::ostringstream file;
         file << "outcome=" << outcome << "\n";
         file << "reason=" << reason << "\n";
         file << "humanoids=" << (int)humanoids << "\n";
@@ -120,6 +134,11 @@ void write_recovery_record(
         file << "state_kind=" << state_kind << "\n";
         file << "state=" << tostr_hex_padded(8, state.s0) << "," << tostr_hex_padded(8, state.s1)
             << "," << tostr_hex_padded(8, state.s2) << "," << tostr_hex_padded(8, state.s3) << "\n";
+        saved &= save_text(folder + "summary.txt", file.str());
+    }
+    if (!saved){
+        env.log_warning("Unable to write all of the blink recovery record to " + folder);
+        return;
     }
     env.log_info("Saved blink recovery record to " + folder);
 }

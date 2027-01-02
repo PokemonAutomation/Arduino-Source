@@ -908,7 +908,7 @@ BlinkRecovery reidentify_state_from_blinks(
                 }
             }
 
-            ReidentifyResult found = reidentify_advances(request, nullptr);
+            ReidentifyResult found = reidentify_advances(request, nullptr, &context);
             if (!found.success){
                 last_failure = watchers[w]->label() + ": " + found.failure_reason;
                 //  A longer pattern fits fewer places.

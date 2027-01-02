@@ -9,9 +9,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <filesystem>
 #include <format>
-#include <fstream>
 #include <iterator>
 #include <map>
 #include <optional>
@@ -19,6 +17,7 @@
 #include <string>
 #include <vector>
 #include "Common/Cpp/CancellableScope.h"
+#include "Common/Cpp/Filesystem/FileIO.h"
 #include "Common/Cpp/TestRunners/UnitTest.h"
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
 #include "CommonFramework/GlobalAutoPaths.h"
@@ -75,16 +74,28 @@ std::vector<std::string> split_fields(const std::string& text, char separator){
     return ret;
 }
 
+//  Returns false if the file could not be read.
+bool load_text(const std::string& path, std::istringstream& stream){
+    std::string text;
+    if (!file_to_string(path, text)){
+        return false;
+    }
+    //  The file may have Windows line endings.
+    std::erase(text, '\r');
+    stream.str(std::move(text));
+    return true;
+}
+
 //  Returns an error message, or "" if the record loaded.
 std::string load_blink_record(const std::string& name, BlinkRecord& record){
     const std::string folder = UNIT_TEST_RESOURCE_PATH() + "PokemonBDSP/BlinkRecovery/" + name + "/";
-    if (!std::filesystem::exists(std::filesystem::path(folder + "summary.txt"))){
-        return "Missing blink recovery record: " + folder;
-    }
 
     std::map<std::string, std::string> summary;
     {
-        std::ifstream file(folder + "summary.txt");
+        std::istringstream file;
+        if (!load_text(folder + "summary.txt", file)){
+            return "Missing blink recovery record: " + folder;
+        }
         std::string line;
         while (std::getline(file, line)){
             size_t equals = line.find('=');
@@ -116,7 +127,10 @@ std::string load_blink_record(const std::string& name, BlinkRecord& record){
 
     //  Each eye's match scores: epoch_ms,match
     for (const std::string& label : record.labels){
-        std::ifstream file(folder + label + ".csv");
+        std::istringstream file;
+        if (!load_text(folder + label + ".csv", file)){
+            return "Missing " + label + ".csv in " + folder;
+        }
         std::string line;
         std::getline(file, line);
         record.matches.emplace_back();
@@ -135,7 +149,10 @@ std::string load_blink_record(const std::string& name, BlinkRecord& record){
 
     //  The blinks the program read: stream,label,seconds,type
     record.saved_blinks.resize(record.labels.size());
-    std::ifstream file(folder + "streams.csv");
+    std::istringstream file;
+    if (!load_text(folder + "streams.csv", file)){
+        return "Missing streams.csv in " + folder;
+    }
     std::string line;
     std::getline(file, line);
     while (std::getline(file, line)){
