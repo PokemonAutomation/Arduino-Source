@@ -24,7 +24,7 @@ class PABotBase2_JoyCon :
 {
 protected:
     static constexpr double JOYSTICK_MIN_THRESHOLD = 1874. / 2048.; //  1874
-    static constexpr double JOYSTICK_MAX_THRESHOLD = 260. / 2048.;  //  260
+    static constexpr double JOYSTICK_MAX_THRESHOLD = 320. / 2048.;  //  320
 
 public:
     PABotBase2_JoyCon(
