@@ -9,7 +9,6 @@
 
 #include <atomic>
 #include <cstdint>
-
 #include "Controllers/ControllerStatusThread.h"
 #include "NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.h"
 #include "NintendoSwitch_PABotBase2_Controller.h"
