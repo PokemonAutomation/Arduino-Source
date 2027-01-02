@@ -4,8 +4,8 @@
  *
  */
 
-#ifndef PokemonAutomation_NintendoSwitch_ProconSettings_H
-#define PokemonAutomation_NintendoSwitch_ProconSettings_H
+#ifndef PokemonAutomation_NintendoSwitch_ProControllerSettings_H
+#define PokemonAutomation_NintendoSwitch_ProControllerSettings_H
 
 #include "Common/Cpp/Options/StringOption.h"
 #include "Common/Cpp/Options/ColorOption.h"
