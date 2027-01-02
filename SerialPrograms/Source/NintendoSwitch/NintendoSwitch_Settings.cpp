@@ -162,7 +162,9 @@ ConsoleSettings::ConsoleSettings()
     , KEYBOARD_SECTION("<font size=4><b>Keyboard to Controller Mappings:</b></font>")
     , GAMEPAD_SECTION("<font size=4><b>Gamepad to Controller Mappings:</b></font>")
 {
-    PA_ADD_OPTION(CONTROLLER_SETTINGS);
+    PA_ADD_OPTION(PROCON_SETTINGS);
+    PA_ADD_OPTION(LEFT_JOYCON_SETTINGS);
+    PA_ADD_OPTION(RIGHT_JOYCON_SETTINGS);
     PA_ADD_OPTION(TRUST_USER_CONSOLE_SELECTION);
     PA_ADD_OPTION(BLIND_START_GAME_MASH);
     PA_ADD_OPTION(CLOSE_GAME_DELAY);

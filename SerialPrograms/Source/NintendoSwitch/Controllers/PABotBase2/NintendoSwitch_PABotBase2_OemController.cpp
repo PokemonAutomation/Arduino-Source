@@ -309,12 +309,35 @@ bool PABotBase2_OemController::run_preconnect_configure(
         }
     }
 
-    NintendoSwitch::ControllerProfile profile =
-        PokemonAutomation::NintendoSwitch::ConsoleSettings::instance().CONTROLLER_SETTINGS.get_or_make_profile(
-            controller_mac_address,
-            "",
-            controller_type
-        );
+    NintendoSwitch::ControllerProfile profile;
+    {
+        ConsoleSettings& settings = ConsoleSettings::instance();
+        switch (controller_type){
+        case ControllerType::NintendoSwitch_WiredProController:
+        case ControllerType::NintendoSwitch_WirelessProController:
+            profile = settings.PROCON_SETTINGS.get_or_make_profile(
+                controller_mac_address,
+                ""
+            );
+            break;
+        case ControllerType::NintendoSwitch_WiredLeftJoycon:
+        case ControllerType::NintendoSwitch_WirelessLeftJoycon:
+            profile = settings.LEFT_JOYCON_SETTINGS.get_or_make_profile(
+                controller_mac_address,
+                ""
+            );
+            break;
+        case ControllerType::NintendoSwitch_WiredRightJoycon:
+        case ControllerType::NintendoSwitch_WirelessRightJoycon:
+            profile = settings.RIGHT_JOYCON_SETTINGS.get_or_make_profile(
+                controller_mac_address,
+                ""
+            );
+            break;
+        default:
+            break;
+        }
+    }
 
 #pragma pack(push, 1)
     struct Message{
