@@ -100,6 +100,7 @@ ControllerSelectorWidget::ControllerSelectorWidget(
 
 //    m_dropdowns->addSpacing(5);
     m_controllers_dropdown = new NoWheelCompactComboBox(this);
+    m_controllers_dropdown->setMaxVisibleItems(20);
 //    m_controllers_dropdown->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     m_dropdowns->addWidget(m_controllers_dropdown, 3);
     refresh_controllers(session.controller_type(), session.available_controllers());
