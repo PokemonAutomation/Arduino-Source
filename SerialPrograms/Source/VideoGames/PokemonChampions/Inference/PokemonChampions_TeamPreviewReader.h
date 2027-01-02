@@ -11,6 +11,7 @@
 #include <optional>
 #include <string>
 #include "CommonFramework/ImageTools/ImageBoxes.h"
+#include "CommonFramework/ImageTypes/ImageRGB32.h"
 #include "CommonTools/InferenceCallbacks/VisualInferenceCallback.h"
 #include "PokemonChampions_BattleFormatReader.h"
 
@@ -63,12 +64,14 @@ public:
     virtual void make_overlays(VideoOverlaySet& items) const override;
     virtual bool process_frame(const ImageViewRGB32& frame, WallClock timestamp) override;
 
-    //  Only use this when the inference session is over.
+    //  Only use these when the inference session is over.
     const TeamPreview& preview() const{ return m_preview; }
+    const ImageRGB32& screen() const{ return m_screen; }
 
 private:
     Logger& m_logger;
     TeamPreview m_preview;
+    ImageRGB32 m_screen;
 };
 
 

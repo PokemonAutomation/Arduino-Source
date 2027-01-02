@@ -40,7 +40,7 @@ std::string battle_format_slug(BattleFormat format){
 
 
 ImageFloatBox pokemon_to_select_box(){
-    return ImageFloatBox(226. / 1920, 930. / 1080, 20. / 1920, 34. / 1080);
+    return ImageFloatBox(0.1177, 0.8611, 0.0104, 0.0315);
 }
 
 BattleFormat read_battle_format(Logger& logger, const ImageViewRGB32& screen){

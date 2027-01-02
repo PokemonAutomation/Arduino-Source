@@ -18,6 +18,7 @@
 #include "Common/Cpp/EnumStringMap.h"
 #include "CommonFramework/ImageTools/ImageBoxes.h"
 #include "PokemonChampions_BattleFormatReader.h"
+#include "PokemonChampions_BattleTextParser.h"
 
 namespace PokemonAutomation{
 
@@ -45,6 +46,9 @@ constexpr std::array<BattleSlot, 4> ALL_BATTLE_SLOTS{
 };
 constexpr bool is_own_slot(BattleSlot slot){
     return slot == BattleSlot::OWN_LEFT || slot == BattleSlot::OWN_RIGHT;
+}
+constexpr BattleSide battle_slot_side(BattleSlot slot){
+    return is_own_slot(slot) ? BattleSide::OWN : BattleSide::OPPONENT;
 }
 //  Always true if the format is unknown.
 bool is_slot_used(BattleSlot slot, BattleFormat format);
@@ -108,6 +112,22 @@ std::optional<BattlePokemon> read_battle_pokemon(
 //  Only read how much of the HP bar is left, from 0 to 1. This is fast enough for every frame.
 //  Returns nothing if the plate isn't on the screen.
 std::optional<double> read_battle_hp_ratio(const ImageViewRGB32& screen, BattleSlot slot);
+
+
+struct BattleHud{
+    std::array<std::optional<BattlePokemon>, 4> pokemon;
+
+    const std::optional<BattlePokemon>& operator[](BattleSlot slot) const{ return pokemon[(size_t)slot]; }
+    std::optional<BattlePokemon>& operator[](BattleSlot slot){ return pokemon[(size_t)slot]; }
+};
+
+//  Read all the plates on the screen. Give the format if you know it, so that this only looks at the
+//  plates that it uses.
+BattleHud read_battle_hud(
+    Logger& logger,
+    const ImageViewRGB32& screen,
+    BattleFormat format = BattleFormat::UNKNOWN
+);
 
 void make_battle_hud_overlays(VideoOverlaySet& items, BattleFormat format = BattleFormat::UNKNOWN);
 

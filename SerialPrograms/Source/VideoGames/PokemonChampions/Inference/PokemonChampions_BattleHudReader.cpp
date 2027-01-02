@@ -404,6 +404,11 @@ std::optional<BattlePokemon> read_battle_pokemon(
     }
     if (!pokemon.hp){
         logger.log("Unable to read the HP number.", LogLevel::Warning);
+        //  A gray background can have the colors of the plate of a Pokemon that fainted.
+        if (pokemon.hp_ratio == 0 && pokemon.slug.empty() && pokemon.status != StatusCondition::FAINTED){
+            logger.log(battle_slot_name(slot) + ": There is nothing on this plate.", LogLevel::Warning);
+            return std::nullopt;
+        }
     }
 
     //  The icon only shows up a moment after the HP bar is empty.
@@ -413,6 +418,17 @@ std::optional<BattlePokemon> read_battle_pokemon(
 
     logger.log(battle_slot_name(slot) + ": " + pokemon.to_str());
     return pokemon;
+}
+
+
+BattleHud read_battle_hud(Logger& logger, const ImageViewRGB32& screen, BattleFormat format){
+    BattleHud hud;
+    for (BattleSlot slot : ALL_BATTLE_SLOTS){
+        if (is_slot_used(slot, format)){
+            hud[slot] = read_battle_pokemon(logger, screen, slot);
+        }
+    }
+    return hud;
 }
 
 void make_battle_hud_overlays(VideoOverlaySet& items, BattleFormat format){
@@ -470,9 +486,9 @@ private:
         Logger& logger, CancellableScope&,
         const std::vector<ImageRGB32>& images
     ) const override{
+        const BattleHud hud = read_battle_hud(logger, images[0]);
         for (BattleSlot slot : ALL_BATTLE_SLOTS){
-            const std::optional<BattlePokemon> pokemon = read_battle_pokemon(logger, images[0], slot);
-            const std::string received = pokemon ? pokemon->to_str() : "";
+            const std::string received = hud[slot] ? hud[slot]->to_str() : "";
             const std::string& expected = m_expected[(size_t)slot];
             if (received != expected){
                 return battle_slot_name(slot) + ": expected \"" + expected + "\", received \"" + received + "\"";

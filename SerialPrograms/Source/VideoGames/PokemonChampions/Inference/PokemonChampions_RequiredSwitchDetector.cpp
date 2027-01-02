@@ -97,8 +97,11 @@ bool detect_back_button(const ImageViewRGB32& screen){
 }
 
 
+bool detect_pokemon_list(const ImageViewRGB32& screen){
+    return screen && detect_panel(screen);
+}
 bool detect_required_switch(const ImageViewRGB32& screen){
-    return screen && detect_panel(screen) && !detect_back_button(screen);
+    return detect_pokemon_list(screen) && !detect_back_button(screen);
 }
 
 void make_required_switch_overlays(VideoOverlaySet& items){

@@ -126,6 +126,9 @@ bool TeamPreviewWatcher::process_frame(const ImageViewRGB32& frame, WallClock){
     //  The sprites slide in. So read them until they don't change.
     const bool stable = preview->opponent_team == m_preview.opponent_team;
     m_preview = std::move(*preview);
+    if (stable){
+        m_screen = frame.copy();
+    }
     return stable;
 }
 

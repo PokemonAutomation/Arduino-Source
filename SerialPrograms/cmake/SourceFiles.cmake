@@ -1866,6 +1866,16 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleFormatReader.h
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleHudReader.cpp
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleHudReader.h
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleTextParser.cpp
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleTextParser.h
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleTextReader.cpp
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleTextReader.h
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleTracker.cpp
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_BattleTracker.h
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_FieldEffectReader.cpp
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_FieldEffectReader.h
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_MatchWatcher.cpp
+    Source/VideoGames/PokemonChampions/Inference/PokemonChampions_MatchWatcher.h
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_RequiredSwitchDetector.cpp
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_RequiredSwitchDetector.h
     Source/VideoGames/PokemonChampions/Inference/PokemonChampions_SpriteMatcher.cpp
@@ -1878,6 +1888,8 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonChampions/PokemonChampions_Panels.h
     Source/VideoGames/PokemonChampions/PokemonChampions_Tests.cpp
     Source/VideoGames/PokemonChampions/PokemonChampions_Tests.h
+    Source/VideoGames/PokemonChampions/Programs/PokemonChampions_MatchLogger.cpp
+    Source/VideoGames/PokemonChampions/Programs/PokemonChampions_MatchLogger.h
     Source/VideoGames/PokemonChampions/Programs/PokemonChampions_OpponentTeamReader.cpp
     Source/VideoGames/PokemonChampions/Programs/PokemonChampions_OpponentTeamReader.h
     Source/VideoGames/PokemonFRLG/Inference/Box/PokemonFRLG_BoxCellOccupiedDetector.cpp
