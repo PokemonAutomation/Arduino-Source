@@ -260,7 +260,7 @@ struct OemController_State0x09{
     //  MSB->LSB, byte2: - - - C GL GR Capture Home
     uint8_t left_stick[3];
     uint8_t right_stick[3];
-    uint8_t unknown_0x0B;   //  0x38 if feature bit 5 is set, otherwise 0x30
+    uint8_t unknown_0x0B;   //  Rumble status: 0x38 idle, 0x30/0x31 while playing rumble
     uint8_t nfc_state;      //  0x00-0x07, 0x00 = idle
     uint8_t headset_audio_state;   //  0x07/0x0F headset, 0x05/0x0D headphones, 0x00 otherwise
     uint8_t motion_length;  //  0x28 ordinary / 0x1e compact / 0x00
@@ -298,7 +298,7 @@ struct OemController_State0x0A{
     //  MSB->LSB, byte2: - - - C | - - | Capture Home
     uint8_t left_stick[3];
     uint8_t right_stick[3];
-    uint8_t unknown_0x0B;  //  0x38 if feature bit 5 is set, otherwise 0x30
+    uint8_t unknown_0x0B;  //  Rumble status: 0x38 idle, 0x30/0x31 while playing rumble
     uint8_t left_trigger;
     uint8_t right_trigger;
     uint8_t motion_length;
