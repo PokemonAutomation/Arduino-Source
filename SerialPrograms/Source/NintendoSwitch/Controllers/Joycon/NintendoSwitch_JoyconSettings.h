@@ -1,4 +1,4 @@
-/*  Nintendo Switch Joy-Con Settings
+/*  Nintendo Switch Joycon Settings
  *
  *  From: https://github.com/PokemonAutomation/
  *
@@ -13,44 +13,53 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 
 
+struct JoyconProfile{
+    uint32_t button_color;
+    uint32_t body_color;
+    std::string official_name;
+};
 
-class JoyconSettingsRow : public ControllerSettingsRow<JoyconProfile>{
+
+class JoyconSettingsRow : public ControllerSettingsRow{
 public:
+    ~JoyconSettingsRow();
     JoyconSettingsRow(
         EditableTableOption& parent_table,
         ControllerType controller,
         bool random_profile = true
-    )
-        : ControllerSettingsRow<JoyconProfile>(parent_table, controller, random_profile)
-    {}
-    virtual std::unique_ptr<EditableTableRow> clone() const override{
-        std::unique_ptr<JoyconSettingsRow> ret(
-            new JoyconSettingsRow(parent(), controller_type())
-        );
-        ret->copy_fields_from(*this);
-        return ret;
-    }
-};
+    );
+    virtual std::unique_ptr<EditableTableRow> clone() const override;
 
-//  One class serves both the left and right Joy-Con tables; the two
-//  instances differ only in which side they are bound to.
-class JoyconSettingsTable : public ControllerSettingsTable_t<JoyconProfile>{
-public:
-    using Base = ControllerSettingsTable_t<JoyconProfile>;
-    JoyconSettingsTable(ControllerType controller);
-    virtual ControllerType controller_type() const override{ return m_controller; }
-    virtual std::unique_ptr<EditableTableRow> make_row() override{
-        return std::unique_ptr<EditableTableRow>(new JoyconSettingsRow(*this, m_controller));
-    }
-    virtual std::vector<std::string> make_header() const override;
+    operator JoyconProfile() const;
+    void set_profile(const JoyconProfile& profile);
+
+private:
+    virtual void load_official_colors(const ControllerColors& colors) override;
+    virtual void on_press(ButtonCell& button) override;
 
 private:
     const ControllerType m_controller;
 };
 
 
+//  This is used for both the left and right joycons.
+//  "controller" is the wireless controller type of that side.
+class JoyconSettingsTable : public ControllerSettingsTable{
+public:
+    JoyconSettingsTable(ControllerType controller);
+    virtual std::vector<std::string> make_header() const override;
+    virtual std::unique_ptr<EditableTableRow> make_row() override;
+
+    JoyconProfile get_or_make_profile(
+        const uint8_t mac_address[6],
+        const std::string& name
+    );
+
+private:
+    const ControllerType m_controller;
+};
 
 
 }
 }
-#endif
+#endif

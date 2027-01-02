@@ -309,87 +309,6 @@ bool PABotBase2_OemController::run_preconnect_configure(
         }
     }
 
-    PABB_NintendoSwitch_ControllerColors colors{};
-    {
-        ConsoleSettings& settings = ConsoleSettings::instance();
-        switch (controller_type){
-        case ControllerType::NintendoSwitch_WiredProController:
-        case ControllerType::NintendoSwitch_WirelessProController:{
-            ProControllerProfile profile = settings.PROCON_SETTINGS.get_or_make_profile(
-                controller_mac_address,
-                ""
-            );
-            {
-                Color color(profile.body_color);
-                colors.body[0] = color.red();
-                colors.body[1] = color.green();
-                colors.body[2] = color.blue();
-            }
-            {
-                Color color(profile.button_color);
-                colors.buttons[0] = color.red();
-                colors.buttons[1] = color.green();
-                colors.buttons[2] = color.blue();
-            }
-            {
-                Color color(profile.left_grip);
-                colors.left_grip[0] = color.red();
-                colors.left_grip[1] = color.green();
-                colors.left_grip[2] = color.blue();
-            }
-            {
-                Color color(profile.right_grip);
-                colors.right_grip[0] = color.red();
-                colors.right_grip[1] = color.green();
-                colors.right_grip[2] = color.blue();
-            }
-            break;
-        }
-        case ControllerType::NintendoSwitch_WiredLeftJoycon:
-        case ControllerType::NintendoSwitch_WirelessLeftJoycon:{
-            JoyconProfile profile = settings.LEFT_JOYCON_SETTINGS.get_or_make_profile(
-                controller_mac_address,
-                ""
-            );
-            {
-                Color color(profile.body_color);
-                colors.body[0] = color.red();
-                colors.body[1] = color.green();
-                colors.body[2] = color.blue();
-            }
-            {
-                Color color(profile.button_color);
-                colors.buttons[0] = color.red();
-                colors.buttons[1] = color.green();
-                colors.buttons[2] = color.blue();
-            }
-            break;
-        }
-        case ControllerType::NintendoSwitch_WiredRightJoycon:
-        case ControllerType::NintendoSwitch_WirelessRightJoycon:{
-            JoyconProfile profile = settings.RIGHT_JOYCON_SETTINGS.get_or_make_profile(
-                controller_mac_address,
-                ""
-            );
-            {
-                Color color(profile.body_color);
-                colors.body[0] = color.red();
-                colors.body[1] = color.green();
-                colors.body[2] = color.blue();
-            }
-            {
-                Color color(profile.button_color);
-                colors.buttons[0] = color.red();
-                colors.buttons[1] = color.green();
-                colors.buttons[2] = color.blue();
-            }
-            break;
-        }
-        default:
-            break;
-        }
-    }
-
 #pragma pack(push, 1)
     struct Message{
         Message_NS1_OemController_Spi request;
@@ -397,8 +316,42 @@ bool PABotBase2_OemController::run_preconnect_configure(
     };
 #pragma pack(pop)
     Message message{};
-    message.colors = colors;
 
+    auto set_color = [](uint8_t (&dest)[3], uint32_t rgb){
+        Color color(rgb);
+        dest[0] = color.red();
+        dest[1] = color.green();
+        dest[2] = color.blue();
+    };
+
+    ConsoleSettings& settings = ConsoleSettings::instance();
+    switch (controller_type){
+    case ControllerType::NintendoSwitch_WiredProController:
+    case ControllerType::NintendoSwitch_WirelessProController:{
+        ProControllerProfile profile = settings.PROCON_SETTINGS.get_or_make_profile(controller_mac_address, "");
+        set_color(message.colors.body, profile.body_color);
+        set_color(message.colors.buttons, profile.button_color);
+        set_color(message.colors.left_grip, profile.left_grip);
+        set_color(message.colors.right_grip, profile.right_grip);
+        break;
+    }
+    case ControllerType::NintendoSwitch_WiredLeftJoycon:
+    case ControllerType::NintendoSwitch_WirelessLeftJoycon:
+    case ControllerType::NintendoSwitch_WiredRightJoycon:
+    case ControllerType::NintendoSwitch_WirelessRightJoycon:{
+        bool is_left =
+            controller_type == ControllerType::NintendoSwitch_WiredLeftJoycon ||
+            controller_type == ControllerType::NintendoSwitch_WirelessLeftJoycon;
+        JoyconSettingsTable& table = is_left
+            ? settings.LEFT_JOYCON_SETTINGS
+            : settings.RIGHT_JOYCON_SETTINGS;
+        JoyconProfile profile = table.get_or_make_profile(controller_mac_address, "");
+        set_color(message.colors.body, profile.body_color);
+        set_color(message.colors.buttons, profile.button_color);
+        break;
+    }
+    default:;
+    }
 
     message.request.message_bytes = sizeof(message);
     message.request.opcode = PABB2_MESSAGE_REQ_NS1_OEM_CONTROLLER_WRITE_SPI;

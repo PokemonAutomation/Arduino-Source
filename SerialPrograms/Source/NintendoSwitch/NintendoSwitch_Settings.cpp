@@ -68,6 +68,21 @@ ConsoleSettings& ConsoleSettings::instance(){
 }
 ConsoleSettings::ConsoleSettings()
     : BatchOption(LockMode::LOCK_WHILE_RUNNING)
+    , CONTROLLER_SETTINGS_TEXT(
+        "<b>OEM Controller Settings:</b><br><br>"
+        "The OEM controllers (official Joycons and Pro Controller) support colors. "
+        "These tables will let you customize those colors."
+        "<br>"
+        "The \"Name\" column is an arbitrary text field to help you identify which device it is. "
+        "By default it uses the name of the serial port. But this can be misleading if the port has changed. "
+        "<br>"
+        "Do not change the MAC address as it is used to identify which device the row belongs to. "
+        "Changing it will not actually change the MAC address of the device."
+        "<br><br>"
+        "Changes take effect after resetting the device."
+    )
+    , LEFT_JOYCON_SETTINGS(ControllerType::NintendoSwitch_WirelessLeftJoycon)
+    , RIGHT_JOYCON_SETTINGS(ControllerType::NintendoSwitch_WirelessRightJoycon)
     , TRUST_USER_CONSOLE_SELECTION(
         "<b>Trust User Console Selection:</b><br>"
         "Trust that the user's selection for the console type (Switch 1 vs. Switch 2) is correct.<br>"
@@ -162,6 +177,7 @@ ConsoleSettings::ConsoleSettings()
     , KEYBOARD_SECTION("<font size=4><b>Keyboard to Controller Mappings:</b></font>")
     , GAMEPAD_SECTION("<font size=4><b>Gamepad to Controller Mappings:</b></font>")
 {
+    PA_ADD_STATIC(CONTROLLER_SETTINGS_TEXT);
     PA_ADD_OPTION(PROCON_SETTINGS);
     PA_ADD_OPTION(LEFT_JOYCON_SETTINGS);
     PA_ADD_OPTION(RIGHT_JOYCON_SETTINGS);

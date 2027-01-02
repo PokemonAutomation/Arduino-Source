@@ -13,41 +13,51 @@ namespace PokemonAutomation{
 namespace NintendoSwitch{
 
 
-
-class ProconSettingsRow : public ControllerSettingsRow<ProControllerProfile>{
-public:
-    ProconSettingsRow(EditableTableOption& parent_table, bool random_profile = true)
-        : ControllerSettingsRow<ProControllerProfile>(
-            parent_table,
-            ControllerType::NintendoSwitch_WirelessProController,
-            random_profile
-        )
-    {}
-    virtual std::unique_ptr<EditableTableRow> clone() const override{
-        std::unique_ptr<ProconSettingsRow> ret(
-            new ProconSettingsRow(parent())
-        );
-        ret->copy_fields_from(*this);
-        return ret;
-    }
+struct ProControllerProfile{
+    uint32_t button_color;
+    uint32_t body_color;
+    uint32_t left_grip;
+    uint32_t right_grip;
+    std::string official_name;
 };
 
-class ProconSettingsTable : public ControllerSettingsTable_t<ProControllerProfile>{
+
+class ProconSettingsRow : public ControllerSettingsRow{
 public:
-    using Base = ControllerSettingsTable_t<ProControllerProfile>;
+    ~ProconSettingsRow();
+    ProconSettingsRow(
+        EditableTableOption& parent_table,
+        bool random_profile = true
+    );
+    virtual std::unique_ptr<EditableTableRow> clone() const override;
+
+    operator ProControllerProfile() const;
+    void set_profile(const ProControllerProfile& profile);
+
+private:
+    virtual void load_official_colors(const ControllerColors& colors) override;
+    virtual void on_config_value_changed(void* object) override;
+    virtual void on_press(ButtonCell& button) override;
+
+public:
+    ColorCell left_grip;
+    ColorCell right_grip;
+};
+
+
+class ProconSettingsTable : public ControllerSettingsTable{
+public:
     ProconSettingsTable();
-    virtual ControllerType controller_type() const override{
-        return ControllerType::NintendoSwitch_WirelessProController;
-    }
-    virtual std::unique_ptr<EditableTableRow> make_row() override{
-        return std::unique_ptr<EditableTableRow>(new ProconSettingsRow(*this));
-    }
     virtual std::vector<std::string> make_header() const override;
+    virtual std::unique_ptr<EditableTableRow> make_row() override;
+
+    ProControllerProfile get_or_make_profile(
+        const uint8_t mac_address[6],
+        const std::string& name
+    );
 };
 
 
-
-
 }
 }
-#endif
+#endif
