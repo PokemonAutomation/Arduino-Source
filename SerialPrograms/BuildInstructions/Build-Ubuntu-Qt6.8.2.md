@@ -17,7 +17,7 @@ sudo apt install libopencv-dev
 
 Install SDL 3.2 or newer with its development headers and CMake package. If available in your distribution, use `sudo apt install libsdl3-dev`; otherwise follow the [SDL installation instructions](https://wiki.libsdl.org/SDL3/README-linux).
 
-SDL support is disabled by default. Enable it with `-DPA_SDL=ON` when configuring CMake.
+SDL support is enabled by default. Disable it with `-DPA_SDL=OFF` when configuring CMake.
 
 ## Install Qt 6.8.2:
 

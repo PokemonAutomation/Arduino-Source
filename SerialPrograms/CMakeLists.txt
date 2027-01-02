@@ -101,8 +101,8 @@ option(PA_CORE_ONLY "Build only the GUI-free core (basic microcontroller functio
 # listing, so every file would be recompiled on every run.
 option(PA_ASSEMBLY_LISTINGS "Write an assembly listing of every source file to Assembly/ (MSVC and clang-cl only)" ON)
 
-# Enable SDL by giving -DPA_SDL=ON on the CMake command line
-option(PA_SDL "Enable SDL library" OFF)
+# SDL is enabled by default. Disable it with -DPA_SDL=OFF on the CMake command line.
+option(PA_SDL "Enable SDL library" ON)
 
 if(PA_CORE_ONLY)
     message(STATUS "PA_CORE_ONLY: building only the GUI-free core")
@@ -513,8 +513,14 @@ else() # macOS and Linux
         # not the shared include root that also exposes incompatible Qt headers.
         set(PA_SAVED_FIND_PACKAGE_RESOLVE_SYMLINKS "${CMAKE_FIND_PACKAGE_RESOLVE_SYMLINKS}")
         set(CMAKE_FIND_PACKAGE_RESOLVE_SYMLINKS TRUE)
-        find_package(SDL3 3.2 REQUIRED CONFIG)
+        find_package(SDL3 3.2 QUIET CONFIG)
         set(CMAKE_FIND_PACKAGE_RESOLVE_SYMLINKS "${PA_SAVED_FIND_PACKAGE_RESOLVE_SYMLINKS}")
+        if (NOT SDL3_FOUND)
+            message(FATAL_ERROR "SDL3 3.2 or newer was not found, but PA_SDL is enabled. "
+                "Install it (e.g. 'sudo apt install libsdl3-dev' on Ubuntu or 'brew install sdl3' on "
+                "macOS, see SerialPrograms/BuildInstructions/CompilingForMac.md), or configure with "
+                "-DPA_SDL=OFF to build without SDL support.")
+        endif()
         get_target_property(SDL3_INCLUDE_DIRS SDL3::Headers INTERFACE_INCLUDE_DIRECTORIES)
         # BEFORE to prefer the packaged SDL headers over the bundled Windows headers.
         target_include_directories(SerialProgramsLib SYSTEM BEFORE PRIVATE ${SDL3_INCLUDE_DIRS})

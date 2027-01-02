@@ -55,9 +55,9 @@ If you are unable or unwilling to use the online installer, the alternative is t
 
 *This Qt6 standalone file is 2GB in size and is being hosted by our staff for our own developers. We don't want the entire world converging here and overrunning the server.
 
-## Optional SDL support
+## SDL support
 
-SDL support is disabled by default. Enable it with `-DPA_SDL=ON` when configuring CMake.
+SDL support is enabled by default. Disable it with `-DPA_SDL=OFF` when configuring CMake.
 
 ## Setup:
 

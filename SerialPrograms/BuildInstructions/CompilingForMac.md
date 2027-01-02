@@ -159,7 +159,7 @@ Install SDL 3.2 or newer before configuring the program:
 brew install sdl3
 ```
 
-SDL support is disabled by default. Enable it with `-DPA_SDL=ON` when configuring CMake.
+SDL support is enabled by default. Disable it with `-DPA_SDL=OFF` when configuring CMake.
 
 ### Install DPP (optional)
 DPP is a library for Discord integration. If you need discord webhooks for notification you need to install it.

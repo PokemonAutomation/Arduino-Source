@@ -70,7 +70,7 @@ For OpenCV, Tesseract and SDL3 on Linux and macOS, the agents don't have to matc
 
 - **Windows files:** `3rdParty/SDL3/`, `SDL3.dll` and `SDL3.lib`.
 - **Linux and macOS** use the installed package, 3.2 or newer.
-- SDL is only compiled in with `-DPA_SDL=ON`. GitHub CI passes it, but the Azure pipelines don't yet. To enable it there, Koi must first install SDL3 on the Linux and Mac agents, otherwise configuring fails.
+- SDL is compiled in by default (disable with `-DPA_SDL=OFF`). The Azure pipelines need SDL3 installed on the Linux and Mac agents, otherwise configuring fails.
 
 ### ONNX Runtime
 
