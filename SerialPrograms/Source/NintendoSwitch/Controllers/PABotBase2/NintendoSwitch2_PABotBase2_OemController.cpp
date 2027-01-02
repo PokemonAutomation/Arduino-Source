@@ -4,16 +4,77 @@
  *
  */
 
+#include <cmath>
 #include "Common/Cpp/ColoredText.h"
 #include "Common/PABotBase2/Controllers/PABotBase2_Controller_NS2_OemController.h"
 #include "Controllers/SerialPort/SerialPABotBase.h"
 #include "NintendoSwitch/NintendoSwitch_Settings.h"
 #include "NintendoSwitch2_PABotBase2_OemController.h"
 
+//#include <iostream>
+//using std::cout;
+//using std::endl;
+
 namespace PokemonAutomation{
 namespace NintendoSwitch2{
 
 using namespace std::chrono_literals;
+
+
+namespace{
+
+
+//  One 16-byte HD rumble frame (output reports 0x01 / 0x02), decoded.
+//  Byte 0 is 0x50 | a 4-bit counter. Bytes 1-5 are a 40-bit
+//  little-endian pack of four 10-bit fields: hi_freq, hi_amp, lo_freq,
+//  lo_amp. Bytes 6-15 are zero. The units of the frequency and
+//  amplitude values are not documented, so they are reported raw.
+struct RumbleBands{
+    uint16_t hi_freq;
+    uint16_t hi_amp;
+    uint16_t lo_freq;
+    uint16_t lo_amp;
+};
+
+RumbleBands parse_rumble_frame(const uint8_t frame[16]){
+    uint64_t packed = 0;
+    for (size_t c = 1; c <= 5; c++){
+        packed |= (uint64_t)frame[c] << (8 * (c - 1));
+    }
+    return RumbleBands{
+        (uint16_t)(packed & 0x3FF),
+        (uint16_t)((packed >> 10) & 0x3FF),
+        (uint16_t)((packed >> 20) & 0x3FF),
+        (uint16_t)((packed >> 30) & 0x3FF),
+    };
+}
+
+std::string rumble_bands_to_str(const RumbleBands& bands){
+    std::string ret;
+    if (bands.lo_amp != 0){
+        ret += "[";
+        ret += std::to_string(bands.lo_amp) + " x " + std::to_string(bands.lo_freq);
+        ret += "]";
+    }
+    if (bands.hi_amp != 0){
+        if (!ret.empty()){
+            ret += " ";
+        }
+        ret += "[";
+        ret += std::to_string(bands.hi_amp) + " x " + std::to_string(bands.hi_freq);
+        ret += "]";
+    }
+    return ret;
+}
+
+double rumble_energy(const RumbleBands& bands){
+    return
+        (double)bands.lo_amp * bands.lo_freq * bands.lo_freq +
+        (double)bands.hi_amp * bands.hi_freq * bands.hi_freq;
+}
+
+
+}
 
 void PABotBase2_OemController::add_message_loggers(PABotBase2::MessageLogger& message_logger){
     using namespace PABotBase2;
@@ -41,6 +102,16 @@ void PABotBase2_OemController::add_message_loggers(PABotBase2::MessageLogger& me
             str += ", controller_type = 0x" + tostr_hex(message->controller_type);
             str += ", address = 0x" + tostr_hex(message->address);
             str += ", bytes = " + std::to_string(message->bytes);
+            return str;
+        }
+    );
+    message_logger.add_message<Message_Feedback_NS2_OemController_Rumble>(
+        "PABB2_MESSAGE_INFO_NS2_OEM_CONTROLLER_RUMBLE",
+        PABB2_MESSAGE_INFO_NS2_OEM_CONTROLLER_RUMBLE,
+        false,
+        [](const Message_Feedback_NS2_OemController_Rumble* message){
+            std::string str;
+            str += tostr_hexbytes(&message->data, sizeof(OemController_RumbleState));
             return str;
         }
     );
@@ -225,6 +296,67 @@ PABotBase2_OemController::PABotBase2_OemController(
                 m_error_string = "Disconnected by console.";
             }
 
+        }
+    );
+
+    connection.device().add_message_handler(
+        PABB2_MESSAGE_INFO_NS2_OEM_CONTROLLER_RUMBLE,
+        [this](const MessageHeader* header){
+            if (header->message_bytes != sizeof(Message_Feedback_NS2_OemController_Rumble)){
+                m_logger.log(
+                    "PABB2_MESSAGE_INFO_NS2_OEM_CONTROLLER_RUMBLE: **(invalid size = " + std::to_string(header->message_bytes) + ")**",
+                    COLOR_RED
+                );
+                return;
+            }
+
+            //  The console sends a rumble frame about every 5 ms while it
+            //  is rumbling. Drop everything closer than 100 ms to the
+            //  last message we kept.
+            int64_t now_ms =
+                std::chrono::duration_cast<Milliseconds>(
+                    current_time().time_since_epoch()
+                ).count();
+            int64_t last_ms = m_last_rumble_time_ms.load(std::memory_order_relaxed);
+            if (now_ms - last_ms < 100){
+                return;
+            }
+            m_last_rumble_time_ms.store(now_ms, std::memory_order_relaxed);
+
+            const auto* message = (const Message_Feedback_NS2_OemController_Rumble*)header;
+            RumbleBands left = parse_rumble_frame(message->data.left);
+            RumbleBands right = parse_rumble_frame(message->data.right);
+
+            std::string str;
+            std::string str_left = rumble_bands_to_str(left);
+            std::string str_right = rumble_bands_to_str(right);
+            if (!str_left.empty()){
+                if (!str.empty()){
+                    str += ", ";
+                }
+                str += "Left = ";
+                str += str_left;
+            }
+            if (!str_right.empty()){
+                if (!str.empty()){
+                    str += " - ";
+                }
+                str += "Right = ";
+                str += str_right;
+            }
+
+            double energy = rumble_energy(left) + rumble_energy(right);
+            double magnitude = std::log10(energy + 1);
+
+            if (m_on_rumble){
+                m_on_rumble(magnitude);
+            }
+
+            if (str.empty()){
+                return;
+            }
+
+            m_logger.log("Rumble: " + str + " - Magnitude = " + tostr_fixed(magnitude, 3), COLOR_ORANGE);
         }
     );
 

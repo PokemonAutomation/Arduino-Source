@@ -7,6 +7,8 @@
 #ifndef PokemonAutomation_NintendoSwitch2_PABotBase2_OemController_H
 #define PokemonAutomation_NintendoSwitch2_PABotBase2_OemController_H
 
+#include <atomic>
+#include <cstdint>
 #include "Controllers/ControllerStatusThread.h"
 #include "NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.h"
 #include "NintendoSwitch_PABotBase2_Controller.h"
@@ -61,6 +63,11 @@ protected:
     Milliseconds m_timing_variation;
 
     std::function<void(double magnitude)> m_on_rumble;
+
+    //  Rumble message throttle: the console sends a rumble frame about
+    //  every 5 ms while it is rumbling. Keep at most one per 100 ms.
+    //  Milliseconds since the epoch; 0 lets the first message through.
+    std::atomic<int64_t> m_last_rumble_time_ms{0};
 
     std::unique_ptr<ControllerStatusThread> m_status_thread;
 
